@@ -1,0 +1,239 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
+using HarmonyLib;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace THOIFNet;
+
+[HarmonyPatch(typeof(ShopInner),nameof(ShopInner.RenewUI))]
+internal static class NativeShopRoll
+{
+    // Cut immediately before the two drawing loops. All random choices and lock checks above
+    // them are the shipped game's code. No hidden shop instance or guest UI is necessary.
+    [HarmonyReversePatch]
+    internal static void Roll(ShopInner instance,List<RowCfgShopItem> rows,bool dontRe,bool dontRenew)
+    {
+        IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> source)
+        {
+            var code=source.ToList();
+            int draw=code.FindIndex(i=>i.LoadsField(AccessTools.Field(typeof(ShopInner),nameof(ShopInner.ItemParent))));
+            int start=code.FindLastIndex(draw,i=>i.opcode==OpCodes.Ldc_I4_0);
+            if(start<0 || !code[start+1].opcode.Name.StartsWith("stloc",StringComparison.Ordinal) || code[start+2].opcode.FlowControl!=FlowControl.Branch)
+                throw new InvalidOperationException("原生商店抽样边界已变动");
+            foreach(var op in code.Take(start)) yield return op;
+            code[start].opcode=OpCodes.Ret;code[start].operand=null;
+            yield return code[start];
+        }
+        _=Transpiler(null!);
+        throw new NotSupportedException("Harmony reverse patch");
+    }
+}
+
+[HarmonyPatch(typeof(ShopInner),nameof(ShopInner.Data),MethodType.Getter)]
+internal static class PersonalShopData
+{
+    private static bool Prefix(ref PlayerData __result)
+    {
+        if (CoopSession.Hero==null) return true;
+        __result=BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data;
+        return false;
+    }
+}
+
+[HarmonyPatch]
+internal static class PersonalShopButtons
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        foreach(var name in new[]{"Buy","Refresh","Lock1","Lock2","Lock3","Lock1_1","Lock2_1","Lock3_1","OpenBag","OpenMerge"})
+            foreach(var method in AccessTools.GetDeclaredMethods(typeof(ShopInner)).Where(m=>m.Name==name)) yield return method;
+        foreach(var name in new[]{"Buy","LevelUp","OpenBag"})
+            yield return AccessTools.Method(typeof(ShopOut),name);
+    }
+    private static bool Prefix(MethodBase __originalMethod,object[] __args)
+    {
+        if (CoopSession.Hero is not HeroRun run) return true;
+        var t=run.Trade;
+        var page=__originalMethod.DeclaringType==typeof(ShopInner)?TradePage.Inner:TradePage.Outer;
+        if (t.Rendering || t.LocalPage!=page) return false;
+        string name=__originalMethod.Name;
+        if (name.StartsWith("Lock",StringComparison.Ordinal)) t.Request(TradeOp.Lock,name[4]-'1');
+        else if (name=="Buy") t.Request(TradeOp.Buy,(int)__args[0]);
+        else if (name=="LevelUp") t.Request(TradeOp.Upgrade,(int)__args[0]);
+        else if (name=="Refresh") t.Request(TradeOp.Refresh);
+        else if (name=="OpenBag") t.Request(TradeOp.Bag);
+        else if (name=="OpenMerge" && !ShopInner.Instance.CantOprate &&
+            !DynamicPanel.Instance.ExistFrame && !DynamicPanel.Instance.ExistTeaching && !DynamicPanel.Instance.ExistTC)
+            t.Request(TradeOp.OpenMerge);
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(NewPanelBase),nameof(NewPanelBase.Hide))]
+internal static class PersonalShopClose
+{
+    private static bool Prefix(NewPanelBase __instance)
+    {
+        if (CoopSession.Hero is not HeroRun run || run.Trade.Rendering) return true;
+        var page=__instance is ShopInner?TradePage.Inner:__instance is ShopOut?TradePage.Outer:__instance is EquipPanel?TradePage.Bag:__instance is SpellCardMerge?TradePage.Merge:
+            __instance is 香薰界面?TradePage.Aroma:__instance is 契约界面?TradePage.Contract:__instance is SellAndExchangePanel?run.Trade.LocalPage:TradePage.None;
+        if (page==TradePage.None || run.Trade.LocalPage!=page) return true;
+        if (__instance.gameObject.activeInHierarchy && !__instance.HideDuration && !DynamicPanel.Instance.ExistFrame &&
+            !DynamicPanel.Instance.ExistTeaching && !DynamicPanel.Instance.ExistTC)
+            run.Trade.Request(page==TradePage.Merge?TradeOp.Back:TradeOp.Close);
+        return false;
+    }
+}
+
+[HarmonyPatch]
+internal static class PersonalSpellMerge
+{
+    [HarmonyPatch(typeof(SpellCardMerge),nameof(SpellCardMerge.Comfirm)), HarmonyPrefix]
+    private static bool Submit(SpellCardMerge __instance)
+    {
+        if (CoopSession.Hero is not HeroRun run) return true;
+        if (run.Trade.LocalPage!=TradePage.Merge || __instance.NeedReturn1() || __instance.已选元素.Count<2) return false;
+        var bag=run.Personal(CoopSession.Host?1:2).CurKnapsack;
+        run.Trade.Request(TradeOp.MergeCards,cards:__instance.已选元素.Select(tool=>bag.IndexOf(tool.Prop)).ToArray());
+        return false;
+    }
+
+    [HarmonyPatch(typeof(SpellCardMerge),nameof(SpellCardMerge.InitItem)), HarmonyPrefix]
+    private static void ResetTools(SpellCardMerge __instance)
+    {
+        if (CoopSession.Hero==null) return;
+        foreach(Transform item in __instance.ItemParent) item.gameObject.SetActive(false);
+        __instance.Tools.Clear();
+        __instance.CurTool=null;
+    }
+
+    [HarmonyPatch(typeof(SpellCardMerge),nameof(SpellCardMerge.Click)), HarmonyPrefix]
+    private static bool Deselect(SpellCardMerge __instance,GameObject go)
+    {
+        if (CoopSession.Hero is not HeroRun run) return true;
+        if (run.Trade.LocalPage!=TradePage.Merge || run.Trade.Awaiting || __instance.NeedReturn1()) return false;
+        var tool=go.GetComponent<SelectedTool>();
+        if (!__instance.已选元素.Remove(tool)) return true;
+        var background=go.transform.Find("道具图标背景");
+        background.Find("勾勾").gameObject.SetActive(false);
+        background.GetComponent<Image>().color=Color.white;
+        background.Find("道具图标").GetComponent<Image>().color=Color.white;
+        __instance.CurGo=null;
+        __instance.Selected(go);
+        __instance.更新右侧界面();
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(ShopInner),"Update")]
+internal static class PersonalRefreshButton
+{
+    private static void Postfix(ShopInner __instance)
+    {
+        if (CoopSession.Hero?.Trade.LocalPage!=TradePage.Inner) return;
+        var d=__instance.Data;var costs=HoreModeSettings.Instance.刷新消耗;
+        __instance.RefreshBtn.SetActive(d.RefreshTime>0 || d.CoinInner>=costs[Math.Min(d.当前刷新次数,costs.Count-1)]);
+        __instance.Coin.text=d.CoinInner.ToString();
+    }
+}
+
+[HarmonyPatch(typeof(EquipPanel),nameof(EquipPanel.CantChange),MethodType.Getter)]
+internal static class TradeBagInspect
+{
+    private static bool Prefix(ref bool __result)
+    {
+        if (CoopSession.Hero?.Trade.LocalPage!=TradePage.Bag) return true;
+        __result=true;return false;
+    }
+}
+
+// Native get-effects can open a second reward after a purchase. Keep its draw on the host,
+// and send the existing AwardPanel to the buyer, even when the other player has one open.
+[HarmonyPatch(typeof(HoreModeSettings),"AA158")]
+internal static class PersonalBonusDraw
+{
+    private static bool Visible(GameObject go)=>!HeroTrade.Delivering && CoopSession.Hero?.Rewards.DrawingBonus!=true && go.activeInHierarchy;
+    private static bool Showing(GameManager gm,PanelEnum page)=>!HeroTrade.Delivering && CoopSession.Hero?.Rewards.DrawingBonus!=true && gm.IsShow(page);
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
+    {
+        foreach(var op in code)
+        {
+            if(op.Calls(AccessTools.PropertyGetter(typeof(GameObject),nameof(GameObject.activeInHierarchy))))
+            {op.opcode=OpCodes.Call;op.operand=AccessTools.Method(typeof(PersonalBonusDraw),nameof(Visible));}
+            if(op.Calls(AccessTools.Method(typeof(GameManager),nameof(GameManager.IsShow),new[]{typeof(PanelEnum)})))
+            {op.opcode=OpCodes.Call;op.operand=AccessTools.Method(typeof(PersonalBonusDraw),nameof(Showing));}
+            yield return op;
+        }
+    }
+}
+[HarmonyPatch(typeof(AwardPanel1),nameof(AwardPanel1.InitItem))]
+internal static class PersonalBonusItems
+{
+    private static bool Prefix(List<RowCfgShopItem> __2)
+    {
+        if(CoopSession.Hero?.Rewards is {DrawingBonus:true} rewards)
+        {
+            rewards.AddBonus(__2);return false;
+        }
+        if(!HeroTrade.Delivering) return true;
+        CoopSession.Hero!.Trade.AddPrize(__2);return false;
+    }
+}
+[HarmonyPatch]
+internal static class PersonalBonusChoice
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        foreach(var name in new[]{"Take","Sell","All"}) yield return AccessTools.Method(typeof(AwardPanel1),name);
+    }
+    internal static bool ArtReady(AwardPanel1 panel)=>panel.ItemParent.Cast<Transform>().Where(card=>card.gameObject.activeInHierarchy)
+        .All(card=>card.Find("名字").GetComponent<Image>().enabled && card.Find("图标").GetComponent<Image>().enabled);
+
+    private static bool Prefix(MethodBase __originalMethod,object[] __args)
+    {
+        if(CoopSession.Hero!=null && !ArtReady(AwardPanel1.Instance)) return false;
+        if(CoopSession.Hero?.Camp.Phase==CampPhase.Rewards)
+        {
+            CoopSession.Hero.Rewards.Pick(__originalMethod.Name switch
+            {
+                "Take"=>(int)__args[0],
+                "All"=>BattleReward.TakeAll,
+                _=>-1
+            });
+            return false;
+        }
+        if (CoopSession.Hero is not HeroRun run || run.Trade.LocalPage is not (TradePage.Inner or TradePage.Service or TradePage.Exchange or TradePage.Sacrifice)) return true;
+        if (__originalMethod.Name=="Take") run.Trade.Request(TradeOp.TakePrize,(int)__args[0]);
+        if (__originalMethod.Name=="Sell") run.Trade.Request(TradeOp.SellPrize);
+        return false;
+    }
+}
+
+// The native close callbacks advance the single-player dialogue queue and use the world's
+// recycler singleton. Each co-op peer closes only its personal panel.
+[HarmonyPatch]
+internal static class PersonalServiceClose
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(香薰界面),"Close");
+        foreach(var type in new[]{typeof(契约界面),typeof(SellAndExchangePanel)})
+            foreach(var name in new[]{"Close","HideInterval"}) yield return AccessTools.Method(type,name);
+    }
+    private static bool Prefix(NewPanelBase __instance,MethodBase __originalMethod)
+    {
+        if (CoopSession.Hero is not HeroRun run || !run.CampEntered) return true;
+        if (__originalMethod.Name=="Close" && __instance.gameObject.activeInHierarchy && !__instance.CantOprate && !__instance.HideDuration && !DynamicPanel.Instance.ExistFrame && !__instance.NeedReturn())
+            run.Trade.Request(TradeOp.Close);
+        if (__instance is SellAndExchangePanel sale && __originalMethod.Name=="HideInterval")
+        {
+            sale.Per=false; sale.XJ=false;
+            UIMgr.Instance.TempPlayerUI5.SetActive(false);
+        }
+        return false;
+    }
+}

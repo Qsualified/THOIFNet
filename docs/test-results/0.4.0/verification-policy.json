@@ -1,0 +1,8 @@
+{
+  "FinalDll": "e6e3b90a1627e0f7ffac7c2037519c4b6720e22169c6a20e6252a0946ccee5bd",
+  "CandidateEvidencePolicy": "Per-case hashes are preserved; earlier candidate checks are not relabeled as final-DLL checks.",
+  "SavePolicy": "Isolated saves, formal Save*.xml read locks, before/after SHA256. No private save bytes in release.",
+  "BossCheckScope": "Accelerated native HP-setter phase transitions after short attack samples. Not natural full clears or complete random-attack coverage.",
+  "EquipmentScope": "82 native passive/badge activations and owner-container isolation; 13 weapon/spell internal rounds; representative dynamic effects. Conditional triggers and combinations remain pending.",
+  "InstallerEvidence": "artifacts/0.4.0/verification.json is produced by testing the packaged offline installer; it is a delivery sidecar to avoid self-referential package hashes."
+}

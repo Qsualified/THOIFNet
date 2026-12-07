@@ -1,0 +1,1236 @@
+{
+  "baseline": "56795200f292f37fcd2b372953bd41864fbd4721",
+  "branch": "migration",
+  "dateHK": "2026-11-22",
+  "game": "Steam 1.0.91",
+  "mod": "0.5.5 migration",
+  "protocol": 13,
+  "gameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "productionSha256": "61c6ebf9a27445d939a267ef6cd83cfa7673a65586e6fb76bf6cb3c3129dcb53",
+  "testSha256": "781699857879bc0f492afec9b630b42132cc11286546fbbba8e091d105d15e28",
+  "assertionsPerBuild": 3134,
+  "environment": "Two isolated Unity processes on one PC. Both muted; IPv4 UDP loopback only. All product screens are native game panels.",
+  "observedSockets": [
+    "TradeCut: tested host and client UDP 127.0.0.1:63739 and 127.0.0.1:63740"
+  ],
+  "cases": {
+    "direct": {
+      "session": "efc85efbe1da49d3afe2d50156277e1c",
+      "roles": {
+        "host": {
+          "logSha256": "94d09473065d0a35342547815ad0ee8bd11ca9470db97ba5db6ae45d4225c539",
+          "testSha256": "f8196e5d929d5390a94989d9eb7829f0d48a97ecab0c09903a146245e97a4445",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked listen",
+            "S5 outer P1 coins=200->196 strength=2->3 item=119 owned=False head=f37c7a354c9f80dd46204139ebe5490ecdd9d3b29578276f9eb3103a09404da3",
+            "HERO CAMP checked native 529 discount belongs only to P1",
+            "HERO CAMP checked F05 displayed effective row and charge 103/45",
+            "HERO CAMP checked own charge and sold slot only",
+            "S5 inner P1 raw=103 effective=103 price=45 coins=100->55 receipt=103 sold=1,0,0",
+            "HERO CAMP checked secondary prize visible only to P2",
+            "HERO CAMP checked other page close preserves focus and clock",
+            "HERO CAMP checked owner refresh price",
+            "HERO CAMP checked lock retained through actual redraw",
+            "S5 wheel owner=2 seed=2 result=兑换券",
+            "HERO CAMP checked wheel quota and native ticket P2 only",
+            "HERO CAMP checked host stayed waiting",
+            "HERO CAMP checked F02 waiting guest, host paid bank",
+            "HERO CAMP checked bank quota and direct meta",
+            "S5 direct bank P1 meta=196->206 deposit=25 total=20",
+            "S5 wheel owner=1 seed=18 result=重启次数",
+            "S5 F06 P1 shared retries=0->1",
+            "S5 wheel owner=2 seed=18 result=重启次数",
+            "S5 F06 P2 shared retries=1->2",
+            "HERO CAMP checked terminal adds only formula delta",
+            "S5 terminal meta=206 delta=0 balance=206",
+            "HERO CAMP checked same connection reopened with personal purchase",
+            "HERO CAMP PASS S5 Trade"
+          ],
+          "requestToReceiptMs": {},
+          "firstRunMetrics": {
+            "Frames": 2660,
+            "AverageRttMs": 0.19736842105263158,
+            "SnapshotAgeAverageMs": 0.0,
+            "WallFrameMs": {
+              "Samples": 2660,
+              "Average": 19.7636375,
+              "P95": 33.9079,
+              "P99": 48.3736,
+              "Max": 408.4013
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "2"
+          ]
+        },
+        "client": {
+          "logSha256": "3b7aee3bcd26d1871f86344ad434b41b19deb0b726826f6a524f7f6f2ee0e62f",
+          "testSha256": "f8196e5d929d5390a94989d9eb7829f0d48a97ecab0c09903a146245e97a4445",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked connect",
+            "S5 outer P2 coins=250->238 strength=2->2 item=119 owned=True head=f37c7a354c9f80dd46204139ebe5490ecdd9d3b29578276f9eb3103a09404da3",
+            "HERO CAMP checked F05 displayed effective row and charge 432/60",
+            "HERO CAMP checked own charge and sold slot only",
+            "S5 inner P2 raw=432 effective=432 price=60 coins=151->91 receipt=432 sold=0,1,0",
+            "HERO CAMP checked secondary prize visible only to P2",
+            "S5 nested prize P2=19",
+            "HERO CAMP checked other page close preserves focus and clock",
+            "HERO CAMP checked owner refresh price",
+            "HERO CAMP checked lock retained through actual redraw",
+            "HERO CAMP checked coupon visible zero",
+            "HERO CAMP checked free purchase other prices restored",
+            "S5 coupon P2 wallet=77->77 slot=2 free=0 prices=40,10,60",
+            "HERO CAMP checked terminal adds only formula delta",
+            "S5 terminal meta=238 delta=0 balance=238",
+            "HERO CAMP checked same connection reopened with personal purchase",
+            "HERO CAMP PASS S5 Trade"
+          ],
+          "requestToReceiptMs": {},
+          "firstRunMetrics": {
+            "Frames": 3044,
+            "AverageRttMs": 0.0,
+            "SnapshotAgeAverageMs": 17.79359,
+            "WallFrameMs": {
+              "Samples": 3044,
+              "Average": 17.4201069,
+              "P95": 31.1244,
+              "P99": 41.4326,
+              "Max": 366.487
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "3"
+          ]
+        }
+      },
+      "formalSaveGuard": "20261122-060104-066-31424",
+      "formalSaveSha256": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      }
+    },
+    "swap": {
+      "session": "672d4ffe9f1047148f048874a4b8cc6e",
+      "roles": {
+        "host": {
+          "logSha256": "68a39b01c9624b5bdf0b1bdbc3fba6100cee02c50b1b72f91a77d127358d421a",
+          "testSha256": "f8196e5d929d5390a94989d9eb7829f0d48a97ecab0c09903a146245e97a4445",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked listen",
+            "HERO CAMP checked M08 restart and swap 238/2/15,102,119,501",
+            "HERO CAMP checked terminal adds only formula delta",
+            "S5 terminal meta=238 delta=0 balance=238",
+            "HERO CAMP PASS S5 TradeResume"
+          ],
+          "requestToReceiptMs": {},
+          "firstRunMetrics": {
+            "Frames": 2226,
+            "AverageRttMs": 0.6181491464510332,
+            "SnapshotAgeAverageMs": 0.0,
+            "WallFrameMs": {
+              "Samples": 2226,
+              "Average": 12.2237434,
+              "P95": 16.7795,
+              "P99": 37.1083,
+              "Max": 359.4587
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "2"
+          ]
+        },
+        "client": {
+          "logSha256": "3e0df0785b809964090076f7a8a057d0aa52bc4b47ab364480b103e7a9bc455b",
+          "testSha256": "f8196e5d929d5390a94989d9eb7829f0d48a97ecab0c09903a146245e97a4445",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked M08 restart and swap 206/3/15,102,501",
+            "HERO CAMP checked terminal adds only formula delta",
+            "S5 terminal meta=206 delta=0 balance=206",
+            "HERO CAMP PASS S5 TradeResume"
+          ],
+          "requestToReceiptMs": {},
+          "firstRunMetrics": {
+            "Frames": 2872,
+            "AverageRttMs": 1.3325208913649025,
+            "SnapshotAgeAverageMs": 16.22114,
+            "WallFrameMs": {
+              "Samples": 2872,
+              "Average": 9.71261,
+              "P95": 14.0713,
+              "P99": 33.1507,
+              "Max": 261.7167
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "2"
+          ]
+        }
+      },
+      "formalSaveGuard": "20261122-060315-880-3012",
+      "formalSaveSha256": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      }
+    },
+    "disconnect": {
+      "session": "e724218fcfe348b69372c229f9dd781f",
+      "roles": {
+        "host": {
+          "logSha256": "a4582951f4841418dd3ac64458b8c0b8fe739a2094cff5365d7e91b2bdfec8df",
+          "testSha256": "b66570b925b73e2924967923c40ccd21e8a8743cee41c0c25790f7e971a60f7f",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked listen",
+            "HERO pair resend revisions 3..4",
+            "HERO CAMP checked D01 real purchase before first battle survives cut",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS S5 TradeCut"
+          ],
+          "requestToReceiptMs": {},
+          "firstRunMetrics": {
+            "Frames": 2418,
+            "AverageRttMs": 0.03598014888337469,
+            "SnapshotAgeAverageMs": 0.0,
+            "WallFrameMs": {
+              "Samples": 2418,
+              "Average": 16.7397671,
+              "P95": 31.4348,
+              "P99": 49.8212,
+              "Max": 511.3783
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "2"
+          ]
+        },
+        "client": {
+          "logSha256": "174d2d149feb622ff047e16e3d64ac83f4076f008a329bb2c6e6bc62a161750c",
+          "testSha256": "b66570b925b73e2924967923c40ccd21e8a8743cee41c0c25790f7e971a60f7f",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked connect",
+            "S5 D12 dropped purchase ACK 37e0ac791116ada87f63b3654a0bb09c2505b2c48b400dd1144c2ff2ab093bd8",
+            "HERO CAMP checked one item after old request and stale reply",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS S5 TradeCut"
+          ],
+          "requestToReceiptMs": {
+            "Open": [
+              203.96,
+              81.78
+            ],
+            "Buy": [
+              125.85
+            ],
+            "Close": [
+              108.32
+            ],
+            "Bag": [
+              52.77
+            ]
+          },
+          "firstRunMetrics": {
+            "Frames": 2822,
+            "AverageRttMs": 0.15379163713678243,
+            "SnapshotAgeAverageMs": 17.4295788,
+            "WallFrameMs": {
+              "Samples": 2822,
+              "Average": 14.5878448,
+              "P95": 30.3456,
+              "P99": 49.7015,
+              "Max": 353.0347
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "2"
+          ]
+        }
+      },
+      "formalSaveGuard": "20261122-060824-186-13320",
+      "formalSaveSha256": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      }
+    },
+    "weak": {
+      "session": "d904789bc5fd42db8c8894b1e7b7fc69",
+      "roles": {
+        "host": {
+          "logSha256": "6013931356c6b90da6c243ae2e08a1c74972ef128464e39a1ea83c0ec5fb03e5",
+          "testSha256": "16e39f2040f5a21f16492743d11ac9df881a43bbabda9ab039a3ddc39833f043",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked listen",
+            "S5 outer P1 coins=200->196 strength=2->3 item=119 owned=False head=d53b28dbea3caa9d8c2bd67aac19eb2ed12a671bc3e8a6f9a8e7511716d125b3",
+            "HERO CAMP checked native 529 discount belongs only to P1",
+            "HERO CAMP checked F05 displayed effective row and charge 103/45",
+            "HERO CAMP checked own charge and sold slot only",
+            "S5 inner P1 raw=103 effective=103 price=45 coins=100->55 receipt=103 sold=1,0,0",
+            "HERO CAMP checked secondary prize visible only to P2",
+            "HERO CAMP checked other page close preserves focus and clock",
+            "HERO CAMP checked owner refresh price",
+            "HERO CAMP checked native refresh reads owner 529",
+            "HERO CAMP checked lock retained through actual redraw",
+            "S5 wheel owner=2 seed=2 result=兑换券",
+            "HERO CAMP checked wheel quota and native ticket P2 only",
+            "HERO CAMP checked host stayed waiting",
+            "HERO CAMP checked F02 waiting guest, host paid bank",
+            "HERO CAMP checked bank quota and direct meta",
+            "S5 direct bank P1 meta=196->206 deposit=25 total=20",
+            "HERO CAMP checked F02 host paid shop while P2 waited",
+            "S5 wheel owner=1 seed=18 result=重启次数",
+            "S5 F06 P1 shared retries=0->1",
+            "S5 wheel owner=2 seed=18 result=重启次数",
+            "S5 F06 P2 shared retries=1->2",
+            "HERO CAMP checked terminal adds only formula delta",
+            "S5 terminal meta=206 delta=0 balance=206",
+            "HERO CAMP checked same connection reopened with personal purchase",
+            "HERO CAMP PASS S5 Trade"
+          ],
+          "requestToReceiptMs": {},
+          "firstRunMetrics": {
+            "Frames": 2760,
+            "AverageRttMs": 121.62391304347825,
+            "SnapshotAgeAverageMs": 0.0,
+            "WallFrameMs": {
+              "Samples": 2760,
+              "Average": 20.13499,
+              "P95": 39.6616,
+              "P99": 53.8988,
+              "Max": 407.8458
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "2"
+          ]
+        },
+        "client": {
+          "logSha256": "6397391e11c07037643373fc1f3f50515163c1327eb1d113d998d56818250169",
+          "testSha256": "16e39f2040f5a21f16492743d11ac9df881a43bbabda9ab039a3ddc39833f043",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked connect",
+            "S5 outer P2 coins=250->238 strength=2->2 item=119 owned=True head=d53b28dbea3caa9d8c2bd67aac19eb2ed12a671bc3e8a6f9a8e7511716d125b3",
+            "HERO CAMP checked F05 displayed effective row and charge 432/60",
+            "HERO CAMP checked own charge and sold slot only",
+            "S5 inner P2 raw=432 effective=432 price=60 coins=151->91 receipt=432 sold=0,1,0",
+            "HERO CAMP checked secondary prize visible only to P2",
+            "S5 nested prize P2=24",
+            "HERO CAMP checked other page close preserves focus and clock",
+            "HERO CAMP checked owner refresh price",
+            "HERO CAMP checked lock retained through actual redraw",
+            "HERO CAMP checked native wallet HUD matches buyer",
+            "HERO CAMP checked native wheel prompt resolved",
+            "S5 wheel text 有人要玩幸运抽奖吗？ / (似乎还剩3次机会) / 10枚金币 / 不抽",
+            "HERO CAMP checked coupon visible zero",
+            "HERO CAMP checked free purchase other prices restored",
+            "S5 coupon P2 wallet=77->77 slot=1 free=0 prices=40,40,40",
+            "HERO CAMP checked terminal adds only formula delta",
+            "S5 terminal meta=238 delta=0 balance=238",
+            "HERO CAMP checked same connection reopened with personal purchase",
+            "HERO CAMP PASS S5 Trade"
+          ],
+          "requestToReceiptMs": {
+            "Open": [
+              202.97,
+              171.9,
+              151.84,
+              128.87,
+              132.23
+            ],
+            "Buy": [
+              254.65,
+              470.64,
+              230.98
+            ],
+            "Close": [
+              140.33,
+              154.79,
+              140.03,
+              140.21
+            ],
+            "Lock": [
+              179.83
+            ],
+            "TakePrize": [
+              226.48
+            ],
+            "Equip": [
+              198.81
+            ],
+            "Bag": [
+              318.32
+            ],
+            "Refresh": [
+              157.02
+            ],
+            "Use": [
+              211.11,
+              144.27
+            ]
+          },
+          "firstRunMetrics": {
+            "Frames": 3172,
+            "AverageRttMs": 116.8704287515763,
+            "SnapshotAgeAverageMs": 68.5544357,
+            "WallFrameMs": {
+              "Samples": 3172,
+              "Average": 17.7944527,
+              "P95": 35.9322,
+              "P99": 47.2227,
+              "Max": 317.984
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "2"
+          ]
+        }
+      },
+      "formalSaveGuard": "20261122-061847-944-18364",
+      "formalSaveSha256": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      }
+    },
+    "twoBattles": {
+      "session": "351b4549a3854fd0b1149fd93d2cbe5e",
+      "roles": {
+        "host": {
+          "logSha256": "36a8e97bfd8d1d56e0f0eb60dd8bb12ae3b9d2578d772bff0b7c23b2756ca490",
+          "testSha256": "60f2184409d450a4a97ce97509d8ab53d8838d4153c3fd78150dee621cace95a",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked listen",
+            "HERO CAMP checked new battle attempt 1",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "HERO CAMP checked P2 begins with native clean grade",
+            "HERO CAMP checked down timer active at victory",
+            "HERO CAMP checked immediate revive only downed owner",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "HERO CAMP checked personal grade and native payout differ",
+            "HERO CAMP checked native optional items",
+            "HERO CAMP checked other choice stays open",
+            "HERO CAMP checked old timer preserved HP and clock",
+            "HERO CAMP checked native camp experience per owner",
+            "HERO CAMP checked return history once",
+            "HERO CAMP checked replicated return camp",
+            "HERO CAMP checked actual return merchant accepted refresh after win",
+            "HERO CAMP checked new battle attempt 2",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "HERO CAMP checked native second battle experience per owner",
+            "HERO CAMP checked claimed item still belongs to buyer",
+            "HERO CAMP checked second battle owner snapshot",
+            "HERO CAMP checked down timer active at victory",
+            "HERO CAMP checked victory delivered before original revive deadline",
+            "HERO CAMP checked immediate revive only downed owner",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "HERO CAMP checked ordinary win then abandon after two battles",
+            "HERO CAMP checked both menus usable after immediate disconnect",
+            "HERO CAMP PASS S4 TwoBattles"
+          ],
+          "requestToReceiptMs": {},
+          "firstRunMetrics": {
+            "Frames": 2265,
+            "AverageRttMs": 0.3350993377483444,
+            "SnapshotAgeAverageMs": 0.0,
+            "WallFrameMs": {
+              "Samples": 2265,
+              "Average": 19.8483467,
+              "P95": 38.0393,
+              "P99": 51.1619,
+              "Max": 409.6406
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "7"
+          ]
+        },
+        "client": {
+          "logSha256": "6c528eddcf338691498edf7e127c75dcba7eec3f4c285e1fe2faabb59fb4f1f8",
+          "testSha256": "60f2184409d450a4a97ce97509d8ab53d8838d4153c3fd78150dee621cace95a",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked new battle attempt 1",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "HERO CAMP checked personal grade and native payout differ",
+            "HERO CAMP checked other choice stays open",
+            "HERO CAMP checked replicated return camp",
+            "HERO CAMP checked actual return merchant accepted refresh after win",
+            "HERO CAMP checked new battle attempt 2",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "HERO CAMP checked ordinary win then abandon after two battles",
+            "HERO CAMP checked both menus usable after immediate disconnect",
+            "HERO CAMP PASS S4 TwoBattles"
+          ],
+          "requestToReceiptMs": {
+            "Bag": [
+              44.27
+            ],
+            "Close": [
+              59.74,
+              37.38
+            ],
+            "Open": [
+              74.74
+            ],
+            "Refresh": [
+              31.07
+            ]
+          },
+          "firstRunMetrics": {
+            "Frames": 2594,
+            "AverageRttMs": 0.20084811102544334,
+            "SnapshotAgeAverageMs": 15.6141348,
+            "WallFrameMs": {
+              "Samples": 2594,
+              "Average": 17.7244682,
+              "P95": 34.8664,
+              "P99": 46.7028,
+              "Max": 310.5025
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "4"
+          ]
+        }
+      },
+      "formalSaveGuard": "20261122-063316-421-8320",
+      "formalSaveSha256": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      }
+    },
+    "npc": {
+      "session": "0cb2bb634f4d471cbfae8cf7c6d7cd73",
+      "roles": {
+        "host": {
+          "logSha256": "c06215552fd60106892474e1479be664258392d2193b07f8d304949639cceb5a",
+          "testSha256": "781699857879bc0f492afec9b630b42132cc11286546fbbba8e091d105d15e28",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked listen",
+            "S5 NPC act P2 Open/0 rev=0 busy=0 position=(-1.50, -0.66, 0.00)",
+            "S5 NPC act P2 Open/0 rev=0 busy=0 position=(-1.50, -0.66, 0.00)",
+            "S5 NPC act P2 Open/0 rev=0 busy=0 position=(-1.50, -0.66, 0.00)",
+            "S5 NPC fixture row=4005 enum=4005 at=(-9.89, 1.10, 0.00) range=2 active=True",
+            "S5 NPC fixture row=3110 enum=3110 at=(-9.89, 1.10, 0.00) range=3 active=True",
+            "S5 NPC fixture row=3060 enum=3060 at=(-9.89, 1.10, 0.00) range=3 active=True",
+            "S5 NPC fixture row=3070 enum=3070 at=(-9.89, 1.10, 0.00) range=3 active=True",
+            "S5 NPC fixture row=4000 enum=4000 at=(-9.89, 1.10, 0.00) range=3 active=True",
+            "S5 aroma P1 distance=(0.00, 0.00, 0.00) busy=0 waiting=0",
+            "S5 aroma P2 distance=(0.00, 0.00, 0.00) busy=0 waiting=0",
+            "S5 NPC request Open/4005 page=None pending=False connected=True visit=1:1",
+            "S5 NPC act P1 Open/4005 rev=0 busy=1 position=(-9.89, 1.10, 0.00)",
+            "S5 NPC act P2 Open/4005 rev=0 busy=3 position=(-9.68, 1.10, 0.00)",
+            "S5 NPC request Use/0 page=Aroma pending=False connected=True visit=1:1",
+            "S5 NPC act P1 Use/0 rev=1 busy=3 position=(-10.18, -0.18, 0.00)",
+            "HERO CAMP checked personal aroma charge and busy elevator refusal",
+            "S5 NPC request Refresh/0 page=Aroma pending=False connected=True visit=1:1",
+            "S5 NPC act P1 Refresh/0 rev=2 busy=3 position=(-10.18, -0.18, 0.00)",
+            "S5 NPC act P2 Use/1 rev=1 busy=3 position=(-9.60, -0.61, 0.00)",
+            "S5 NPC act P2 Refresh/0 rev=2 busy=3 position=(-9.60, -0.66, 0.00)",
+            "HERO CAMP checked personal aroma lock through refresh",
+            "S5 NPC act P2 Close/0 rev=3 busy=1 position=(-9.60, -0.66, 0.00)",
+            "S5 NPC request Close/0 page=Aroma pending=False connected=True visit=1:1",
+            "S5 NPC act P1 Close/0 rev=3 busy=0 position=(-10.18, -0.66, 0.00)",
+            "S5 NPC act P2 Open/3110 rev=4 busy=2 position=(-9.60, -0.66, 0.00)",
+            "S5 NPC request Open/3110 page=None pending=False connected=True visit=1:1",
+            "S5 NPC act P1 Open/3110 rev=4 busy=3 position=(-10.18, -0.66, 0.00)",
+            "S5 NPC request Use/0 page=Contract pending=False connected=True visit=1:1",
+            "S5 NPC act P1 Use/0 rev=5 busy=2 position=(-10.18, -0.66, 0.00)",
+            "S5 NPC act P2 Use/1 rev=5 busy=0 position=(-9.60, -0.66, 0.00)",
+            "S5 NPC request Open/3060 page=None pending=False connected=True visit=1:1",
+            "S5 NPC act P1 Open/3060 rev=6 busy=1 position=(-10.18, -0.66, 0.00)",
+            "S5 NPC act P2 Open/3070 rev=6 busy=3 position=(-9.60, -0.66, 0.00)",
+            "HERO CAMP checked native selected sale quote and both currency icons",
+            "S5 NPC request Use/103 page=Recycle pending=False connected=True visit=1:1",
+            "S5 NPC act P1 Use/103 rev=7 busy=2 position=(-10.18, -0.66, 0.00)",
+            "S5 NPC act P2 Use/103 rev=7 busy=0 position=(-9.60, -0.66, 0.00)",
+            "HERO CAMP checked sale pays quoted amount in correct currency",
+            "S5 NPC P1 aroma=12/8 refresh=2 curse=340 sale=0->45 quote=45",
+            "S5 NPC request Open/4000 page=None pending=False connected=True visit=1:1",
+            "S5 NPC act P1 Open/4000 rev=8 busy=0 position=(-10.18, -0.66, 0.00)",
+            "S5 NPC act P2 Open/4000 rev=8 busy=0 position=(-9.60, -0.66, 0.00)",
+            "HERO CAMP checked owner sees native snack compensation or fragments",
+            "S5 snack P1 coins=45->55 fragments=0 tip=奖励_给金币_勇者模式",
+            "HERO CAMP checked terminal adds only formula delta",
+            "S5 terminal meta=100 delta=1 balance=101",
+            "HERO CAMP PASS S5 TradeNpc"
+          ],
+          "requestToReceiptMs": {},
+          "firstRunMetrics": {
+            "Frames": 2261,
+            "AverageRttMs": 0.49181777974347635,
+            "SnapshotAgeAverageMs": 0.0,
+            "WallFrameMs": {
+              "Samples": 2261,
+              "Average": 18.721159,
+              "P95": 35.5623,
+              "P99": 53.5285,
+              "Max": 359.7277
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "2"
+          ]
+        },
+        "client": {
+          "logSha256": "503ecda279eb5ba56ae543a56adbb26528c66df42d3d505a17f1a98db18db11a",
+          "testSha256": "781699857879bc0f492afec9b630b42132cc11286546fbbba8e091d105d15e28",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked connect",
+            "S5 NPC request Open/0 page=None pending=False connected=True visit=1:1",
+            "S5 NPC request Open/0 page=None pending=False connected=True visit=1:1",
+            "S5 NPC request Open/0 page=None pending=False connected=True visit=1:1",
+            "S5 NPC request Open/4005 page=None pending=False connected=True visit=1:1",
+            "S5 NPC request Use/1 page=Aroma pending=False connected=True visit=1:1",
+            "HERO CAMP checked personal aroma charge and busy elevator refusal",
+            "S5 NPC request Refresh/0 page=Aroma pending=False connected=True visit=1:1",
+            "HERO CAMP checked personal aroma lock through refresh",
+            "S5 NPC request Close/0 page=Aroma pending=False connected=True visit=1:1",
+            "S5 NPC request Open/3110 page=None pending=False connected=True visit=1:1",
+            "S5 NPC request Use/1 page=Contract pending=False connected=True visit=1:1",
+            "S5 NPC request Open/3070 page=None pending=False connected=True visit=1:1",
+            "HERO CAMP checked native selected sale quote and both currency icons",
+            "S5 NPC request Use/103 page=Sacrifice pending=False connected=True visit=1:1",
+            "HERO CAMP checked sale pays quoted amount in correct currency",
+            "S5 NPC P2 aroma=14/4 refresh=2 curse=341 sale=104->107 quote=3",
+            "S5 NPC request Open/4000 page=None pending=False connected=True visit=1:1",
+            "HERO CAMP checked owner sees native snack compensation or fragments",
+            "S5 snack P2 coins=0->0 fragments=2 tip=奖励_加血碎片_勇者模式",
+            "HERO CAMP checked terminal adds only formula delta",
+            "S5 terminal meta=107 delta=0 balance=107",
+            "HERO CAMP PASS S5 TradeNpc"
+          ],
+          "requestToReceiptMs": {
+            "Open": [
+              70.51,
+              52.19,
+              67.14,
+              32.81
+            ],
+            "Use": [
+              59.78,
+              90.34,
+              107.18
+            ],
+            "Refresh": [
+              64.27
+            ],
+            "Close": [
+              24.66
+            ]
+          },
+          "firstRunMetrics": {
+            "Frames": 2516,
+            "AverageRttMs": 0.3640699523052464,
+            "SnapshotAgeAverageMs": 14.91733,
+            "WallFrameMs": {
+              "Samples": 2516,
+              "Average": 17.0683441,
+              "P95": 35.1904,
+              "P99": 45.8681,
+              "Max": 270.9848
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "2"
+          ]
+        }
+      },
+      "formalSaveGuard": "20261122-064837-434-33408",
+      "formalSaveSha256": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      }
+    },
+    "finalDirect": {
+      "session": "bc8fbee8173247f5accdac59cf81eb0c",
+      "roles": {
+        "host": {
+          "logSha256": "725186ee8f101114c4c0ae65bab740cf65397e3335745288f5d59b0b2680b6e3",
+          "testSha256": "781699857879bc0f492afec9b630b42132cc11286546fbbba8e091d105d15e28",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked listen",
+            "S5 outer P1 coins=200->196 strength=2->3 item=119 owned=False head=da8dbde6e99f8b1824c59227817e58371d8ccf0fb1d77b05c306135e3450f969",
+            "HERO CAMP checked native 529 discount belongs only to P1",
+            "HERO CAMP checked F05 displayed effective row and charge 103/45",
+            "HERO CAMP checked own charge and sold slot only",
+            "S5 inner P1 raw=103 effective=103 price=45 coins=100->55 receipt=103 sold=1,0,0",
+            "HERO CAMP checked secondary prize visible only to P2",
+            "HERO CAMP checked other page close preserves focus and clock",
+            "HERO CAMP checked owner refresh price",
+            "HERO CAMP checked native refresh reads owner 529",
+            "HERO CAMP checked lock retained through actual redraw",
+            "S5 wheel owner=2 seed=2 result=兑换券",
+            "HERO CAMP checked wheel quota and native ticket P2 only",
+            "HERO CAMP checked host stayed waiting",
+            "HERO CAMP checked F02 waiting guest, host paid bank",
+            "HERO CAMP checked bank quota and direct meta",
+            "S5 direct bank P1 meta=196->206 deposit=25 total=20",
+            "HERO CAMP checked F02 host paid shop while P2 waited",
+            "S5 wheel owner=1 seed=18 result=重启次数",
+            "S5 F06 P1 shared retries=0->1",
+            "S5 wheel owner=2 seed=18 result=重启次数",
+            "S5 F06 P2 shared retries=1->2",
+            "HERO CAMP checked terminal adds only formula delta",
+            "S5 terminal meta=206 delta=0 balance=206",
+            "HERO CAMP checked same connection reopened with personal purchase",
+            "HERO CAMP PASS S5 Trade"
+          ],
+          "requestToReceiptMs": {},
+          "firstRunMetrics": {
+            "Frames": 2627,
+            "AverageRttMs": 0.12714122573277503,
+            "SnapshotAgeAverageMs": 0.0,
+            "WallFrameMs": {
+              "Samples": 2627,
+              "Average": 20.1608238,
+              "P95": 39.1046,
+              "P99": 52.1169,
+              "Max": 341.4623
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "2"
+          ]
+        },
+        "client": {
+          "logSha256": "47a5616568ad08106668c2c7393584841cfe2d6c315a5d916720f6c716d3a6bf",
+          "testSha256": "781699857879bc0f492afec9b630b42132cc11286546fbbba8e091d105d15e28",
+          "resolution": "2560x1440",
+          "markers": [
+            "HERO CAMP checked connect",
+            "S5 outer P2 coins=250->238 strength=2->2 item=119 owned=True head=da8dbde6e99f8b1824c59227817e58371d8ccf0fb1d77b05c306135e3450f969",
+            "HERO CAMP checked F05 displayed effective row and charge 432/60",
+            "HERO CAMP checked own charge and sold slot only",
+            "S5 inner P2 raw=432 effective=432 price=60 coins=151->91 receipt=432 sold=0,1,0",
+            "HERO CAMP checked secondary prize visible only to P2",
+            "S5 nested prize P2=21",
+            "HERO CAMP checked other page close preserves focus and clock",
+            "HERO CAMP checked owner refresh price",
+            "HERO CAMP checked lock retained through actual redraw",
+            "HERO CAMP checked native wallet HUD matches buyer",
+            "HERO CAMP checked native wheel prompt resolved",
+            "S5 wheel text 有人要玩幸运抽奖吗？ / (似乎还剩3次机会) / 10枚金币 / 不抽",
+            "HERO CAMP checked coupon visible zero",
+            "HERO CAMP checked free purchase other prices restored",
+            "S5 coupon P2 wallet=77->77 slot=1 free=0 prices=40,40,60",
+            "HERO CAMP checked terminal adds only formula delta",
+            "S5 terminal meta=238 delta=0 balance=238",
+            "HERO CAMP checked same connection reopened with personal purchase",
+            "HERO CAMP PASS S5 Trade"
+          ],
+          "requestToReceiptMs": {
+            "Open": [
+              176.89,
+              88.81,
+              39.82,
+              40.16,
+              48.75
+            ],
+            "Buy": [
+              153.32,
+              99.6,
+              95.56
+            ],
+            "Close": [
+              44.33,
+              32.62,
+              49.58,
+              45.5
+            ],
+            "Lock": [
+              34.88
+            ],
+            "TakePrize": [
+              96.65
+            ],
+            "Equip": [
+              25.58
+            ],
+            "Bag": [
+              163.02
+            ],
+            "Refresh": [
+              44.78
+            ],
+            "Use": [
+              90.77,
+              26.57
+            ]
+          },
+          "firstRunMetrics": {
+            "Frames": 2971,
+            "AverageRttMs": 0.24941097273645238,
+            "SnapshotAgeAverageMs": 14.6231394,
+            "WallFrameMs": {
+              "Samples": 2971,
+              "Average": 18.0292759,
+              "P95": 36.0046,
+              "P99": 50.7605,
+              "Max": 315.8826
+            }
+          },
+          "sessionExceptions": [],
+          "nativeDiagnostics": [
+            "2"
+          ]
+        }
+      },
+      "formalSaveGuard": "20261122-065159-730-3636",
+      "formalSaveSha256": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      }
+    }
+  },
+  "restrictions": [
+    "Controlled balances, discount slot, locked raw draw, NPC selection and wheel RNG seed.",
+    "No remote machine, full natural run or long-duration performance comparison."
+  ],
+  "pairedScreenshots": [
+    {
+      "case": "weak",
+      "stage": "outer-before",
+      "host": {
+        "file": "outer-before-host.png",
+        "sha256": "fa83a7b4af1ac50dda588edc0983141e5bfbaf4936fbedd551086eff7bd1a782",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "outer-before-guest.png",
+        "sha256": "d115f8f1f7edb5aa53515f7b09534cd3f8e63868733f7eda5464c11ff337db40",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "weak",
+      "stage": "outer-after",
+      "host": {
+        "file": "outer-after-host.png",
+        "sha256": "04819f065a09e7659d54e50822d9994c29ac413b1b5e0c98988c28c98c091777",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "outer-after-guest.png",
+        "sha256": "f4ea4946e40ddc1479e107b1163b52aa852a57759f2c7d4d35c22e6a6beb8260",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "weak",
+      "stage": "inner-before",
+      "host": {
+        "file": "inner-before-host.png",
+        "sha256": "63de2ebca24786a683a9c2646c6dbc9224832f783fec1adbdff525beb633b400",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "inner-before-guest.png",
+        "sha256": "74ef669d1bba8d6a780b7fbbbfc42d2ab76f91ff75b4fefb3947a015fce7d5c9",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "weak",
+      "stage": "inner-after",
+      "host": {
+        "file": "inner-after-host.png",
+        "sha256": "4f70a11b067967d728442a6446b8276b9e89de960f4e3b03391b5ccc9908e442",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "inner-after-guest.png",
+        "sha256": "33ebda27f2849145c4f21feccfbd81103f1a8b291740f6ae245cc5f0d9c6e7a5",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "weak",
+      "stage": "bags",
+      "host": {
+        "file": "bags-host.png",
+        "sha256": "36eed8d641df9582801e2c7bd6d16d658853f48b5505b65b1a16d383aba5c2fe",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "bags-guest.png",
+        "sha256": "80e2e46ac005035e985cdbe783d0389cb374c2c62ac831c8d968005b3fbd8554",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "weak",
+      "stage": "refresh",
+      "host": {
+        "file": "refresh-host.png",
+        "sha256": "3dff221332d7979f75b5bac6dfa5a98560fde32b0e44bf168fd85425acdf9271",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "refresh-guest.png",
+        "sha256": "af3e374582289a7f5a9cc5e767a0936a7a819c2e01ca84e8379b7aa357e53313",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "weak",
+      "stage": "wheel",
+      "host": {
+        "file": "wheel-host.png",
+        "sha256": "0f28224bec7727cfb321f174dd56ef80f843bd90b0c826dcbee9659541faf853",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "wheel-guest.png",
+        "sha256": "5fb0645edabb45473f65d51d0fb610dfeff9b36d96dafc452ae33982d38313c1",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "weak",
+      "stage": "coupon-before",
+      "host": {
+        "file": "coupon-before-host.png",
+        "sha256": "7273c33aa731144c0cecfb207cd0f493c5ac654b3778a0b3b617d3cdc858131a",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "coupon-before-guest.png",
+        "sha256": "a098af7ba33bb60538cb5332a1dc247e217371b7caf2c1a6fa889aee6647258c",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "weak",
+      "stage": "coupon-after",
+      "host": {
+        "file": "coupon-after-host.png",
+        "sha256": "d5a28898a058d00221d27bca26dbff3d4becc6ccaf66a3dac1e329d6ef851f4e",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "coupon-after-guest.png",
+        "sha256": "e89e32f9e3376723661c5baee6e0cac0a6a94fb31acd1740f20689217a06e19b",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "twoBattles",
+      "stage": "fight1",
+      "host": {
+        "file": "fight1-host.png",
+        "sha256": "e15d1379db9a0c8f9042335b9d9b63bb742b505d13c022dac2c17a316910187e",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "fight1-guest.png",
+        "sha256": "389c51711883dd9a1210904bf89a17c5e0a009e99ba68eae93b2eaf1f6f5cbe9",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "twoBattles",
+      "stage": "return-bags",
+      "host": {
+        "file": "return-bags-host.png",
+        "sha256": "c082f681097db226ffba7a6f0ed66fbcf424900a67e04047b03ed85a87bea683",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "return-bags-guest.png",
+        "sha256": "2e016c7d087b1a6fd1f61a094e1774ce52b60d4fea1256483bd6b0b007315dd8",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "twoBattles",
+      "stage": "first-win-shop",
+      "host": {
+        "file": "first-win-shop-host.png",
+        "sha256": "9589121e73002a083c80d3fbaed4cd59c697c3b051d0d73947abac7977a8fba4",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "first-win-shop-guest.png",
+        "sha256": "2645357fc1ed3b66e7b259e81c6d278b03e1606f1e4525a64659bab5ad7b3e66",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "twoBattles",
+      "stage": "fight2",
+      "host": {
+        "file": "fight2-host.png",
+        "sha256": "749979975c89360f8adc3e5c1e42c43a0ed7540ed6e0b5fa01961c2809d5bb3b",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "fight2-guest.png",
+        "sha256": "e92974935c3c3afba3ee6a239eaedd7e6aa8fdb266a25668e5eba698131aedf5",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "npc",
+      "stage": "aroma",
+      "host": {
+        "file": "aroma-host.png",
+        "sha256": "1eadffafbd980240e3e56566b7a9fa25b2240fe9d2e0f1bea45a9c4970596c4f",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "aroma-guest.png",
+        "sha256": "634f51e7fade90bd9f44bc7fae983474403827764cd2f647bd0ea9aae5af8cde",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "npc",
+      "stage": "contracts",
+      "host": {
+        "file": "contracts-host.png",
+        "sha256": "a646cf683e2d9f30ed9e86003053c3420dcf1f7a315695434505ff647eb00d53",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "contracts-guest.png",
+        "sha256": "279e3a2325dc9ac302529094321b953a44e506823f80996f4fad9a24495df81d",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    },
+    {
+      "case": "npc",
+      "stage": "sales",
+      "host": {
+        "file": "sales-host.png",
+        "sha256": "ced14a3959fd1707a7d954a294113853866bae434cf6bae627b8694cea7df2ef",
+        "size": [
+          2560,
+          1440
+        ]
+      },
+      "client": {
+        "file": "sales-guest.png",
+        "sha256": "e4430157e7fa3e3813ea8c76a603dbde25269da7c1dab66fae50ebfec443c081",
+        "size": [
+          2560,
+          1440
+        ]
+      }
+    }
+  ],
+  "nativeDiagnosticsNote": "The native Addressables warning for 解锁强度点.png precedes the run. DOTween Safe Mode counts are retained per process. No claim of warning-free native execution.",
+  "reproducedBeforeFix": [
+    {
+      "session": "acdc83600947443b89b15de4a6c31cf3",
+      "role": "host",
+      "marker": "NullReferenceException",
+      "logSha256": "85c24a9447fa4b5c4a800d20049f4fddd545f2b04b43e63d776c8b2d17819d50",
+      "observation": "Leaving while the native outer shop is open could poll a released wallet."
+    },
+    {
+      "session": "4a485353d336433f8739acbc2768f947",
+      "role": "client",
+      "marker": "Hero camp both service clients ready",
+      "logSha256": "6bb9d9ab0c65d4e66062f35765dd40d8b386080d9a2d8e949e19f61896b51d48",
+      "observation": "An early interaction was left pending before the second host actor became ready."
+    },
+    {
+      "session": "79478c55c736495992b34e5acc0c0b9c",
+      "role": "client",
+      "marker": "香薰界面.Update",
+      "logSha256": "82a200203b9605e7e097009d23f952d1be49a65246ce7ba10e26b9d790197be4",
+      "observation": "A fading aroma page still needed its buyer slot."
+    },
+    {
+      "session": "2ca5f8c4dfdb4d4dab5f1ff06d5ff8be",
+      "role": "host",
+      "marker": "Use/-1",
+      "logSha256": "7ce1d958278d4a677e743d5d5a83fc96ef7d87bb927ff239575d0f89c516c3cd",
+      "observation": "Native hover selects the description; clicking selects the item for sale."
+    },
+    {
+      "session": "d6f6ea9ec6ae40d28588fdc675fa4090",
+      "role": "client",
+      "marker": "sale pays quoted amount",
+      "logSha256": "d4899cb331159379ab7664cc6ca8994af4795571deadb6128cfba13456046d77",
+      "observation": "The sacrifice credited meta coins but originally showed the run-coin sprite."
+    },
+    {
+      "session": "7bcefbfd2d334ff28332a385cfec0a65",
+      "role": "host",
+      "marker": "at ImageEx.SetSpriteAsync",
+      "logSha256": "68207420805ec8a089b4cb811efa8fccd38a6b6430c517805140fb56ba5f3f8b",
+      "observation": "A native health sprite completed after its target was destroyed during immediate return to menu."
+    }
+  ],
+  "impairment": {
+    "GamePassed": true,
+    "Mode": "HeroCamp",
+    "ClosedEndpointIcmp": 0,
+    "OneWayDelayMs": 50,
+    "JitterMs": 20,
+    "LossPercent": 1,
+    "BandwidthMbitPerDirection": 10,
+    "BurstEverySeconds": 17,
+    "BurstDurationMs": 120,
+    "Seed": 20261110,
+    "Directions": {
+      "host_to_client": {
+        "received": 6403,
+        "dropped": 99,
+        "burst_dropped": 39,
+        "forwarded": 6304,
+        "bytes": 3938615,
+        "reordered": 2250,
+        "max_queue_ms": 14.786999998250394,
+        "mean_injected_delay_ms": 51.455344294152255
+      },
+      "client_to_host": {
+        "received": 2303,
+        "dropped": 36,
+        "burst_dropped": 10,
+        "forwarded": 2267,
+        "bytes": 166667,
+        "reordered": 246,
+        "max_queue_ms": 0.19260000044596381,
+        "mean_injected_delay_ms": 49.88465670844929
+      }
+    }
+  }
+}

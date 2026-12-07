@@ -1,0 +1,356 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
+using UnityEngine;
+
+namespace THOIFNet;
+
+internal sealed class CoopActor
+{
+    internal readonly int Id;
+    internal readonly Player Player;
+    internal readonly GameObject Root;
+    internal readonly PlayerData Data;
+    internal readonly object State;
+    internal GameInput Input;
+    internal float SprintDebounceUntil;
+    internal uint SprintInput,StartedSprintInput,ActionInput;
+    internal bool Initialized;
+    internal bool Ready;
+    internal int HeroPropAward;
+    internal bool UsedDreamDiary;
+    internal bool Dead;
+    internal bool LifelineAvailable=true;
+    internal Coroutine? Revival;
+    internal bool Destroying;
+    internal Collider2D[] DeathColliders = System.Array.Empty<Collider2D>();
+    internal Renderer[] DeathRenderers = System.Array.Empty<Renderer>();
+    internal CoopActor(int id, Player player)
+    {
+        Id = id;
+        Player = player;
+        Root = player.transform.parent.gameObject;
+        var run = CoopSession.Hero;
+        Data = run != null ? run.Personal(id) : id == 1 ? BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data : UnityEngine.Object.Instantiate(CoopSession.Template);
+        if (run == null) EquipmentCatalog.Apply(Data,NetworkSession.Instance?.Lobby.Choices[id-1]??EquipmentCatalog.Default,id);
+        State = ActorFields.Create();
+        for(var i=0;i<ActorContexts.Fields.Length;i++)
+        {
+            var field=ActorContexts.Fields[i];
+            if(field.DeclaringType==typeof(PlayerNormal)) {ActorFields.Set(State,i,0);continue;}
+            if(field.DeclaringType==typeof(BEIceShield)) {ActorFields.Set(State,i,false);continue;}
+            if(id==2 && field.DeclaringType==typeof(PlayerEmitterA)) {ActorFields.Set(State,i,field.FieldType.IsValueType?Activator.CreateInstance(field.FieldType):null);continue;}
+            if(field.DeclaringType!=typeof(SpellChange)) continue;
+            if(field.Name==nameof(SpellChange.PlayerNormal)) ActorFields.Set(State,i,player.GetComponent<PlayerNormal>());
+            else if(id==2)
+            {
+                var slot=field.Name==nameof(SpellChange.QTimes)?0:1;
+                var card=Data.CurEquipSpellCards[slot].ID;
+                var count=card<0?0:DataMgr.SpellCardDic[card].times;
+                ActorFields.Set(State,i,run != null ? (slot == 0 ? Data.QTimes : Data.ETimes) : card<0?0:count==0?9999999:count);
+            }
+        }
+        if (id == 2)
+        {
+            for (var i = 0; i < ActorContexts.Fields.Length; i++)
+            {
+                var field = ActorContexts.Fields[i];
+                var value=ActorFields.Get(State,i);
+                if (value is Delegate action)
+                {
+                    Delegate? filtered = null;
+                    foreach (var invocation in action.GetInvocationList())
+                        if (ActorContexts.Resolve(invocation.Target) == null)
+                            filtered = Delegate.Combine(filtered, invocation);
+                    ActorFields.Set(State,i,filtered);
+                }
+                else if (field.DeclaringType == typeof(Player) && value is IList list)
+                {
+                    var copy = (IList)Activator.CreateInstance(field.FieldType);
+                    foreach (var item in list) copy.Add(item);
+                    ActorFields.Set(State,i,copy);
+                }
+            }
+        }
+    }
+    internal ActorScope Enter() => ActorContexts.Enter(this);
+    internal void Capture() {ActorFields.CapturePlayer(State);ActorFields.CaptureInput(State);}
+    internal void Apply()
+    {
+        ActorFields.ApplyPlayer(State);ActorFields.ApplyInput(State);
+        BindSave();
+    }
+    internal void BindSave()
+    {
+        if (CoopSession.Hero != null) CoopSession.Hero.Bind(Id);
+        else BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data = Data;
+    }
+}
+
+internal readonly struct ActorScope : IDisposable
+{
+    private readonly CoopActor? actor;
+    private readonly CoopActor? previous;
+    private readonly bool ambientInPlace;
+    internal ActorScope(CoopActor actor, CoopActor? previous,bool ambientInPlace=false)
+    {this.actor=actor;this.previous=previous;this.ambientInPlace=ambientInPlace;}
+    public void Dispose()
+    {
+        if(actor==null) return;
+        var perfStart=System.Diagnostics.Stopwatch.GetTimestamp();
+        actor.Capture();
+        ActorContexts.Current = previous;
+        if (previous != null) previous.Apply();
+        else if(ambientInPlace && !actor.Dead) actor.BindSave();
+        else ActorContexts.ApplyAmbient();
+        Performance.ContextTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-perfStart;
+    }
+}
+
+internal static class ActorContexts
+{
+    internal static readonly List<CoopActor> Actors = new List<CoopActor>();
+    internal static CoopActor? Current;
+    internal static CoopActor? Primary => Actors.Count == 0 ? null : Actors[0];
+    internal static readonly FieldInfo[] Fields = new[] { typeof(Player), typeof(InputMgr),typeof(PlayerNormal),typeof(PlayerEmitterA),typeof(BEIceShield),typeof(PlayerAttack) }
+        .SelectMany(t => t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
+        .Where(f => !f.IsLiteral && !f.IsInitOnly)
+        .Concat(new[]{AccessTools.Field(typeof(SpellChange),nameof(SpellChange.QTimes)),AccessTools.Field(typeof(SpellChange),nameof(SpellChange.ETimes)),AccessTools.Field(typeof(SpellChange),nameof(SpellChange.PlayerNormal))}).ToArray();
+    private static readonly Dictionary<int, CoopActor> components = new Dictionary<int, CoopActor>();
+    private static readonly Dictionary<Type, FieldInfo?> ownerFields = new Dictionary<Type, FieldInfo?>();
+    internal static CoopActor Register(Player player, int id)
+    {
+        var actor = new CoopActor(id, player);
+        Actors.Add(actor);
+        foreach (var component in actor.Root.GetComponentsInChildren<Component>(true))
+            if (component != null) components[component.GetInstanceID()] = actor;
+        return actor;
+    }
+    internal static void Bind(GameObject root,CoopActor actor)
+    {foreach(var component in root.GetComponentsInChildren<Component>(true)) if(component!=null) components[component.GetInstanceID()]=actor;}
+    private static readonly AccessTools.FieldRef<BuffContainer,IBuffOwner> buffOwner=AccessTools.FieldRefAccess<BuffContainer,IBuffOwner>("_owner");
+    internal static CoopActor? Resolve(object? target)
+    {
+        if (target is Component component)
+        {
+            if(component==null) return null;
+            var id=component.GetInstanceID();
+            if(component is Bullet && ProjectileOwners.Owners.TryGetValue(id,out var projectileOwner)) return projectileOwner;
+            if(component is Collider2D)
+            {
+                var bullet=component.GetComponentInParent<Bullet>();
+                if(bullet!=null && ProjectileOwners.Owners.TryGetValue(bullet.GetInstanceID(),out var collisionOwner)) return collisionOwner;
+            }
+            if(components.TryGetValue(id,out var mapped)) return mapped;
+            var transform=component.transform;
+            foreach(var candidate in Actors)
+                if(candidate.Root!=null && transform.IsChildOf(candidate.Root.transform))
+                {components[id]=candidate;return candidate;}
+            return null;
+        }
+        if(target is BuffContainer container) {var owner=buffOwner(container);return owner==null?null:Resolve(owner.Mono);}
+        if(target is BaseBuffEffect effect) return Resolve(effect.BaseBuff.Owner.Mono);
+        if(target is BaseBuff buff) return Resolve(buff.Owner.Mono);
+        if (target == null) return null;
+        var type = target.GetType();
+        if (!ownerFields.TryGetValue(type, out var field))
+            ownerFields[type] = field = type.GetField("<>4__this", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        return field == null ? null : Resolve(field.GetValue(target));
+    }
+    internal static void Reset()
+    {
+        ActorEventPatch.Reset();BuffEventPatch.Reset();ActorTweenContext.Owners.Clear();
+        Actors.Clear(); components.Clear(); Current=null; ProjectileOwners.Owners.Clear();
+    }
+    private static CoopActor Ambient
+    {
+        get {foreach(var actor in Actors) if(!actor.Dead) return actor; return Primary!;}
+    }
+    private static void CaptureAmbient()
+    {
+        ActorFields.CapturePlayer(Ambient.State);ActorFields.CaptureInput(Primary!.State);
+    }
+    internal static void ApplyAmbient()
+    {
+        var player=Ambient;
+        ActorFields.ApplyPlayer(player.State);ActorFields.ApplyInput(Primary!.State);
+        if (CoopSession.Hero != null) CoopSession.Hero.Bind(1);
+        else BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data=player.Data;
+    }
+    internal static ActorScope Enter(CoopActor actor)
+    {
+        if(Current==actor) return default;
+        var perfStart=System.Diagnostics.Stopwatch.GetTimestamp();
+        var previous=Current;
+        // With the living primary in ambient scope, both Player and InputMgr
+        // already belong to this actor. A native menu can still have bound a save.
+        if(previous==null && actor==Primary && !actor.Dead)
+        {
+            actor.BindSave();Current=actor;
+            Performance.ContextTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-perfStart;
+            return new ActorScope(actor,null,ambientInPlace:true);
+        }
+        if(previous!=null) previous.Capture(); else CaptureAmbient();
+        actor.Apply();
+        Current=actor;
+        Performance.ContextTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-perfStart;Performance.ContextSwitches++;
+        return new ActorScope(actor,previous);
+    }
+}
+
+[HarmonyPatch]
+internal static class ActorMethodPatch
+{
+    private static readonly MethodInfo emitterUpdate=AccessTools.DeclaredMethod(typeof(Emitter),"Update");
+    private static readonly AccessTools.FieldRef<Emitter,bool> autoShot=AccessTools.FieldRefAccess<Emitter,bool>("_isAutoShoot");
+    private static readonly AccessTools.FieldRef<Emitter,bool> autoArmed=AccessTools.FieldRefAccess<Emitter,bool>("auto");
+#if THOIFNET_TEST
+    private static readonly bool profile=Environment.GetEnvironmentVariable("THOIFNET_CONTEXT_PROFILE")=="1";
+    private static readonly Dictionary<MethodBase,int> switches=new();
+    internal static void ReportProfile()
+    {
+        if(!profile || !CoopSession.Host) return;
+        Plugin.Log.LogInfo("ACTOR CONTEXTS total="+switches.Values.Sum()+" top="+string.Join(", ",switches.OrderByDescending(p=>p.Value)
+            .Take(20).Select(p=>$"{p.Key.DeclaringType!.FullName}.{p.Key.Name}={p.Value}")));
+    }
+#endif
+    private static MethodBase[]? targets;
+    internal static IEnumerable<MethodBase> TargetMethods()
+    {
+        if(targets==null)
+        {
+            var discovered=new List<MethodBase>();
+            foreach(var target in FindTargets()) {discovered.Add(target);yield return target;}
+            targets=discovered.ToArray();
+        }
+        else foreach(var target in targets) yield return target;
+    }
+    private static IEnumerable<MethodBase> FindTargets()
+    {
+        var roots = GameTypes.All(typeof(Player).Assembly).Where(t =>
+            (t.Name.StartsWith("Player", StringComparison.Ordinal) && typeof(Component).IsAssignableFrom(t)) || typeof(PlayerStateBase).IsAssignableFrom(t) ||
+            t == typeof(PlayerSpine) || t == typeof(SpineBase) || t == typeof(AuxItemMgr) || t==typeof(BuffContainer) || typeof(BaseBuffEffect).IsAssignableFrom(t) || t==typeof(WuZi) || t==typeof(RewardTool) || t==typeof(CanHitItem) || t==typeof(TriggerEvent) || typeof(Emitter).IsAssignableFrom(t)).ToArray();
+        foreach (var root in roots)
+        {
+            foreach (var method in root.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                if (method.GetMethodBody() is MethodBody body && !(root == typeof(Player) && method.Name == "Start") && !PureInstanceMethod(method,body))
+                    yield return method;
+            foreach (var nested in NestedTypes(root))
+                foreach (var method in nested.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                    if (!nested.IsValueType && !method.ContainsGenericParameters && method.GetMethodBody() is MethodBody body && !PureInstanceMethod(method,body))
+                        yield return method;
+        }
+    }
+    private static bool PureInstanceMethod(MethodInfo method,MethodBody body)
+    {
+        if(method.IsGenericMethod || method.DeclaringType!.IsGenericType || method.ReturnType.IsGenericType ||
+            body.ExceptionHandlingClauses.Count!=0 || body.LocalVariables.Count!=0 ||
+            method.Name is "OnEnter" or "OnDestroy") return false;
+        var il=body.GetILAsByteArray()!;
+        if(il.Length==0 || il.Length>32 || il[il.Length-1]!=0x2a) return false;
+        // Accept only straight-line loads and arithmetic, plus a setter that stores directly to
+        // this. An unknown opcode, a prefix, or an indirect read/write keeps the patch.
+        int end=il.Length-1;
+        for(int index=0;index<end;)
+        {
+            int opcode=il[index++];
+            switch(opcode)
+            {
+                case >=0x02 and <=0x05: // ldarg.0 through ldarg.3
+                case >=0x14 and <=0x1e: // ldnull, ldc.i4.m1 through ldc.i4.8
+                case >=0x58 and <=0x5a: // add, sub, mul (unchecked)
+                case >=0x5f and <=0x66: // bitwise operations, shifts, neg, not
+                    break;
+                case 0x0e: // ldarg.s
+                case 0x1f: // ldc.i4.s
+                    index++;break;
+                case 0x20: // ldc.i4
+                case 0x22: // ldc.r4
+                    index+=4;break;
+                case 0x21: // ldc.i8
+                case 0x23: // ldc.r8
+                    index+=8;break;
+                case 0x7b: // ldfld: the immediately preceding instruction must be ldarg.0
+                    if(index!=2 || il[0]!=0x02) return false;
+                    goto case 0x7d;
+                case 0x7d: // stfld: only ldarg.0, ldarg.1, stfld, ret
+                    if(opcode==0x7d && !(method.IsSpecialName && method.Name.StartsWith("set_",StringComparison.Ordinal) &&
+                        il.Length==8 && index==3 && il[0]==0x02 && il[1]==0x03)) return false;
+                    var field=method.Module.ResolveField(BitConverter.ToInt32(il,index));
+                    if(field.IsStatic || field.FieldType.IsGenericType || field.DeclaringType!.IsGenericType) return false;
+                    index+=4;break;
+                default:
+                    return false;
+            }
+        }
+        return !method.GetParameters().Any(parameter=>parameter.ParameterType.IsGenericType);
+    }
+    private static IEnumerable<Type> NestedTypes(Type type)
+    {
+        foreach (var child in type.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic))
+        {
+            yield return child;
+            foreach (var nested in NestedTypes(child)) yield return nested;
+        }
+    }
+    internal static bool Prefix(object __instance, MethodBase __originalMethod, out ActorScope __state)
+    {
+        __state = default;
+        if (!CoopSession.Active) return true;
+        if (!CoopSession.Host) return false;
+        var actor = ActorContexts.Resolve(__instance);
+        if (actor == null) return true;
+        if(__instance is Player && __originalMethod.Name=="OnDestroy") actor.Destroying=true;
+        if (actor.Dead && !actor.Destroying && !(__instance is CanHitItem) && __originalMethod.Name!="OnDestroy" && !__originalMethod.IsSpecialName && __originalMethod.Name!="OnDisable" && __originalMethod.Name!="OnRemove" && __originalMethod.Name!="StopShoot" && __originalMethod.Name!="OnRecycle") return false;
+        // The base update only decrements two instance timers when it neither
+        // destroys the emitter, starts an automatic shot nor tracks a target.
+        if(__originalMethod==emitterUpdate && __instance is Emitter emitter &&
+            !emitter.Die && !emitter.朝向目标方向 && !(autoShot(emitter) && autoArmed(emitter))) return true;
+#if THOIFNET_TEST
+        if(profile && actor!=ActorContexts.Current && CoopSession.Hero is {Level:-1,Camp.Phase:CampPhase.Free} && actor.Ready)
+        {
+            switches.TryGetValue(__originalMethod,out var count);
+            switches[__originalMethod]=count+1;
+        }
+#endif
+        __state = actor.Enter();
+        return true;
+    }
+    internal static Exception? Finalizer(Exception? __exception, ActorScope __state)
+    {
+        __state.Dispose();
+        return __exception;
+    }
+}
+
+// Only state entry publishes an action. Keep the postfix out of every other
+// actor method while still capturing before ActorMethodPatch restores ambient state.
+[HarmonyPatch]
+internal static class ActorStateActionPatch
+{
+    private static IEnumerable<MethodBase> TargetMethods()=>ActorMethodPatch.TargetMethods().Where(method=>
+        method.Name=="OnEnter" && typeof(PlayerStateBase).IsAssignableFrom(method.DeclaringType));
+
+    private static void Postfix(PlayerStateBase __instance)
+    {
+        if(!CoopSession.Active || !CoopSession.Host) return;
+        var actor=ActorContexts.Resolve(__instance);
+        if(actor!=null) NetworkSession.Instance?.Actions.Capture(actor);
+    }
+}
+
+// Spine invokes native animation callbacks outside Player.Update as well.
+[HarmonyPatch(typeof(Spine.Unity.SkeletonAnimation),nameof(Spine.Unity.SkeletonAnimation.Update),new[]{typeof(float)})]
+internal static class ActorSkeletonUpdate
+{
+    private static void Prefix(Spine.Unity.SkeletonAnimation __instance,out ActorScope __state)
+    {
+        __state=default;
+        if(!CoopSession.Active || !CoopSession.Host) return;
+        var actor=ActorContexts.Resolve(__instance);if(actor!=null) __state=actor.Enter();
+    }
+    private static Exception? Finalizer(Exception? __exception,ActorScope __state) {__state.Dispose();return __exception;}
+}

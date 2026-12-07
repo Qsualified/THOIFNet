@@ -1,0 +1,295 @@
+{
+  "issue": "NET-LIFE-001",
+  "status": "PASSED_MASTER_ONLY_VALIDATION",
+  "base": "c72a3097509e220ba74f024ba20704f2b1ed2f7d",
+  "sourceFix": "e8c47540d988e48f6015094a0bd2e7abfe11c159",
+  "dateHongKong": "2026-11-18",
+  "builds": [
+    {
+      "test": false,
+      "command": [
+        "<PWSH_EXE>",
+        "-NoProfile",
+        "-File",
+        "<REPO_ROOT>\\.cache\\worktrees\\net-life-001\\scripts\\Build.ps1",
+        "-GamePath",
+        "<STEAM_DIR>\\steamapps\\common\\东方冰之勇者记 ~ Touhou Hero of Ice Fairy"
+      ],
+      "exitCode": 0,
+      "dllSha256": "fbd3c238e7872d693a8b573cc817076bbe87062e4c809acb43b4d106995d5e26"
+    },
+    {
+      "test": true,
+      "command": [
+        "<PWSH_EXE>",
+        "-NoProfile",
+        "-File",
+        "<REPO_ROOT>\\.cache\\worktrees\\net-life-001\\scripts\\Build.ps1",
+        "-GamePath",
+        "<STEAM_DIR>\\steamapps\\common\\东方冰之勇者记 ~ Touhou Hero of Ice Fairy",
+        "-Test"
+      ],
+      "exitCode": 0,
+      "dllSha256": "796c556c3eb5857e9db53e46ec5b91ad922ca444adb6baaf4b0038730b1f1a98"
+    }
+  ],
+  "isolation": {
+    "base": "c72a3097509e220ba74f024ba20704f2b1ed2f7d",
+    "productionFixMatchesE8c4754": true,
+    "productionWorldDiffOnlyOneLine": true,
+    "pluginTestHarnessMatchesApprovedD214439": true,
+    "absentFromDefaultDll": {
+      "THOIFNET_EXPECT_DISCONNECT": true,
+      "ReplicaObservationTest": true,
+      "ClientPlayerShellTest": true,
+      "THOIFNET_PLAYER_SHELL": true
+    },
+    "experimentCommitsAreNotAncestors": true,
+    "newHarmonyPatches": 0,
+    "protocolChanged": false,
+    "phase0Reaudit": false,
+    "phase2Started": false,
+    "release": false
+  },
+  "sourceStableDuringValidation": true,
+  "cases": {
+    "disconnect-client": {
+      "accepted": true,
+      "scriptExit": 1,
+      "elapsedSeconds": 44.48,
+      "dllSha256": "796c556c3eb5857e9db53e46ec5b91ad922ca444adb6baaf4b0038730b1f1a98",
+      "injected": true,
+      "killedPid": 31288,
+      "formalSavesUnchanged": true,
+      "roles": {
+        "host": {
+          "disconnectCleanupPass": true,
+          "returnedToMenu": true,
+          "normalCleanupCompleted": false,
+          "frontendChecks": 0,
+          "frontendPass": false,
+          "flowChecks": 0,
+          "flowComplete": false,
+          "clientPassed": false,
+          "worldNetworkExitErrors": [],
+          "experimentMarkers": 0,
+          "nativeResourceExceptions": [
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite"
+          ]
+        },
+        "client": {
+          "disconnectCleanupPass": false,
+          "returnedToMenu": false,
+          "normalCleanupCompleted": false,
+          "frontendChecks": 0,
+          "frontendPass": false,
+          "flowChecks": 0,
+          "flowComplete": false,
+          "clientPassed": false,
+          "worldNetworkExitErrors": [],
+          "experimentMarkers": 0,
+          "nativeResourceExceptions": [
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite"
+          ]
+        }
+      },
+      "formalSaveCount": 4,
+      "faultExitExplanation": "Raw exit 1 retained: killed peer cannot emit normal snapshot completion; survivor judged by DISCONNECT CLEANUP PASS."
+    },
+    "disconnect-host": {
+      "accepted": true,
+      "scriptExit": 1,
+      "elapsedSeconds": 44.44,
+      "dllSha256": "796c556c3eb5857e9db53e46ec5b91ad922ca444adb6baaf4b0038730b1f1a98",
+      "injected": true,
+      "killedPid": 8252,
+      "formalSavesUnchanged": true,
+      "roles": {
+        "host": {
+          "disconnectCleanupPass": false,
+          "returnedToMenu": false,
+          "normalCleanupCompleted": false,
+          "frontendChecks": 0,
+          "frontendPass": false,
+          "flowChecks": 0,
+          "flowComplete": false,
+          "clientPassed": false,
+          "worldNetworkExitErrors": [],
+          "experimentMarkers": 0,
+          "nativeResourceExceptions": [
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite"
+          ]
+        },
+        "client": {
+          "disconnectCleanupPass": true,
+          "returnedToMenu": true,
+          "normalCleanupCompleted": false,
+          "frontendChecks": 0,
+          "frontendPass": false,
+          "flowChecks": 0,
+          "flowComplete": false,
+          "clientPassed": false,
+          "worldNetworkExitErrors": [],
+          "experimentMarkers": 0,
+          "nativeResourceExceptions": [
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite"
+          ]
+        }
+      },
+      "formalSaveCount": 4,
+      "faultExitExplanation": "Raw exit 1 retained: killed peer cannot emit normal snapshot completion; survivor judged by DISCONNECT CLEANUP PASS."
+    },
+    "normal-exit": {
+      "accepted": true,
+      "scriptExit": 0,
+      "elapsedSeconds": 112.65,
+      "dllSha256": "796c556c3eb5857e9db53e46ec5b91ad922ca444adb6baaf4b0038730b1f1a98",
+      "injected": false,
+      "killedPid": null,
+      "formalSavesUnchanged": true,
+      "roles": {
+        "host": {
+          "disconnectCleanupPass": false,
+          "returnedToMenu": true,
+          "normalCleanupCompleted": false,
+          "frontendChecks": 38,
+          "frontendPass": true,
+          "flowChecks": 0,
+          "flowComplete": false,
+          "clientPassed": false,
+          "worldNetworkExitErrors": [],
+          "experimentMarkers": 0,
+          "nativeResourceExceptions": [
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite"
+          ]
+        },
+        "client": {
+          "disconnectCleanupPass": false,
+          "returnedToMenu": true,
+          "normalCleanupCompleted": false,
+          "frontendChecks": 24,
+          "frontendPass": true,
+          "flowChecks": 0,
+          "flowComplete": false,
+          "clientPassed": false,
+          "worldNetworkExitErrors": [],
+          "experimentMarkers": 0,
+          "nativeResourceExceptions": [
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite"
+          ]
+        }
+      },
+      "formalSaveCount": 4
+    },
+    "flow": {
+      "accepted": true,
+      "scriptExit": 0,
+      "elapsedSeconds": 129.77,
+      "dllSha256": "796c556c3eb5857e9db53e46ec5b91ad922ca444adb6baaf4b0038730b1f1a98",
+      "injected": false,
+      "killedPid": null,
+      "formalSavesUnchanged": true,
+      "roles": {
+        "host": {
+          "disconnectCleanupPass": false,
+          "returnedToMenu": true,
+          "normalCleanupCompleted": true,
+          "frontendChecks": 0,
+          "frontendPass": false,
+          "flowChecks": 17,
+          "flowComplete": true,
+          "clientPassed": false,
+          "worldNetworkExitErrors": [],
+          "experimentMarkers": 0,
+          "nativeResourceExceptions": [
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite"
+          ]
+        },
+        "client": {
+          "disconnectCleanupPass": false,
+          "returnedToMenu": true,
+          "normalCleanupCompleted": true,
+          "frontendChecks": 0,
+          "frontendPass": false,
+          "flowChecks": 58,
+          "flowComplete": false,
+          "clientPassed": true,
+          "worldNetworkExitErrors": [],
+          "experimentMarkers": 0,
+          "nativeResourceExceptions": [
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "UnityEngine.AddressableAssets.InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite",
+            "InvalidKeyException: Exception of type 'UnityEngine.AddressableAssets.InvalidKeyException' was thrown., Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点.png, Type=UnityEngine.Sprite"
+          ]
+        }
+      },
+      "formalSaveCount": 4
+    }
+  },
+  "limitations": [
+    "Development-side isolated two-process tests only; real local/remote playtests pending.",
+    "Native missing-sprite InvalidKeyException retained, not fixed.",
+    "No Phase 0 re-audit, Player prototype, Phase 2, installation, packaging or release."
+  ],
+  "rawEvidence": {
+    "path": "validation-raw.zip",
+    "sha256": "557f0353c7153264d9aafb09a3c4aed6317e0bff4b31dabef94502565d16d9f2",
+    "files": 42,
+    "bytes": 74049,
+    "manifest": "manifest.json inside zip; UTF-8 Unity logs and original harness outputs preserved"
+  }
+}

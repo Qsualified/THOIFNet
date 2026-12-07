@@ -1,0 +1,8 @@
+{
+  "Version": "0.3.1",
+  "Protocol": 4,
+  "GameVersion": "1.0.91",
+  "GameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "ModSha256": "1ec48cd45c527bdd45f97da08cf9ccac150b47b7f4524c3e5bd08a0c65710849",
+  "LiteNetLibSha256": "654afbb1f05f57add5e124ed9492975085fc1e86077e608b665a7d93025d591a"
+}

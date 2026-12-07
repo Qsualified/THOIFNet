@@ -1,0 +1,38 @@
+@echo off
+setlocal DisableDelayedExpansion
+chcp 65001 >nul
+set "THOIFNET_INSTALLER=%~f0"
+set "PSModulePath="
+powershell.exe -NoLogo -NoProfile -Sta -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $parts=[IO.File]::ReadAllText($env:THOIFNET_INSTALLER,[Text.Encoding]::UTF8) -split '(?m)^# THOIFNET_(?:POWERSHELL|PAYLOAD)\r?$'; & ([ScriptBlock]::Create($parts[1]))"
+set "THOIFNET_EXITCODE=%ERRORLEVEL%"
+echo.
+pause >nul
+exit /b %THOIFNET_EXITCODE%
+# THOIFNET_POWERSHELL
+$ErrorActionPreference='Stop'
+Write-Host 'THOIFNet v__VERSION__ 双人合作安装向导' -ForegroundColor Cyan
+$tempRoot=[IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')+'\'
+$work=Join-Path $tempRoot ('THOIFNet-Setup-'+[Guid]::NewGuid().ToString('N'))
+try {
+    New-Item -ItemType Directory -Path $work | Out-Null
+    Write-Host '正在校验并解压内置安装包……'
+    $zip=Join-Path $work 'package.zip'
+    [IO.File]::WriteAllBytes($zip,[Convert]::FromBase64String($parts[2]))
+    if((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '__PACKAGE_SHA256__') {
+        throw '安装包校验失败，请重新获取完整的安装脚本。'
+    }
+    Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $work 'package')
+    & (Join-Path $work 'package\scripts\Install.ps1') -InstallerPath $env:THOIFNET_INSTALLER
+} catch {
+    Write-Host '安装失败，请查看错误提示。' -ForegroundColor Red
+    throw
+} finally {
+    if(Test-Path -LiteralPath $work) {
+        $resolvedWork=(Resolve-Path -LiteralPath $work).Path
+        if(-not($resolvedWork.StartsWith($tempRoot,[StringComparison]::OrdinalIgnoreCase))) {throw '临时目录超出清理范围。'}
+        Remove-Item -LiteralPath $resolvedWork -Recurse -Force
+    }
+    Write-Host '按任意键关闭窗口。'
+}
+# THOIFNET_PAYLOAD
+__PAYLOAD__

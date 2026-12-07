@@ -1,0 +1,61 @@
+[
+  {
+    "Directory": "<REPO_ROOT>\\.cache\\test-host",
+    "Markers": [
+      "[Info   :   BepInEx] Loading [THOIFNet 双人合作 0.3.2]\r",
+      "[Info   :THOIFNet 双人合作] ISOLATION ready: <REPO_ROOT>\\.cache\\test-host\\THOIFNet-TestSave\\run-3d0754b8d4044144ae16e726e8cdf758\r",
+      "[Info   :THOIFNet 双人合作] Performance recorder: GC counter available=False allocation counter=False mainThread=True memory=True\r",
+      "[Info   :THOIFNet 双人合作] THOIFNet 0.3.2 loaded; isolated=True\r",
+      "[Info   :THOIFNet 双人合作] Peer connected: host\r",
+      "[Info   :THOIFNet 双人合作] Starting isolated cooperative Clownpiece stage (task=1, level=1)\r",
+      "[Info   :THOIFNet 双人合作] Environment registered: renderers=29 lights=0\r",
+      "[Info   :THOIFNet 双人合作] Actor 1 started: HP=0\r",
+      "[Info   :THOIFNet 双人合作] Actor 2 started: HP=0\r",
+      "[Info   :THOIFNet 双人合作] Actor 2 released from intro independently\r",
+      "[Info   :THOIFNet 双人合作] Environment registered: renderers=29 lights=0\r",
+      "[Info   :THOIFNet 双人合作] Actor 1 started: HP=0\r",
+      "[Info   :THOIFNet 双人合作] Actor 2 started: HP=0\r",
+      "[Info   :THOIFNet 双人合作] Actor 2 released from intro independently\r",
+      "[Info   :THOIFNet 双人合作] Cooperative result: WIN\r",
+      "[Info   :THOIFNet 双人合作] VISUALTEST COMPLETE dashes=11 distinct-stage-effects=24\r",
+      "[Info   :THOIFNet 双人合作] Peer disconnected: RemoteConnectionClose\r",
+      "[Info   :THOIFNet 双人合作] Performance report saved: <REPO_ROOT>\\.cache\\test-host\\THOIFNet-TestSave\\run-3d0754b8d4044144ae16e726e8cdf758\\performance.json\r",
+      "[Info   :THOIFNet 双人合作] Cooperative session returned to main menu\r",
+      "[Info   :THOIFNet 双人合作] NETTEST host cleanup completed\r"
+    ],
+    "BattleErrors": null,
+    "LatestRun": "<REPO_ROOT>\\.cache\\test-host\\THOIFNet-TestSave\\run-3d0754b8d4044144ae16e726e8cdf758",
+    "Timeout": false
+  },
+  {
+    "Directory": "<REPO_ROOT>\\.cache\\test-client",
+    "Markers": [
+      "[Info   :   BepInEx] Loading [THOIFNet 双人合作 0.3.2]\r",
+      "[Info   :THOIFNet 双人合作] ISOLATION ready: <REPO_ROOT>\\.cache\\test-client\\THOIFNet-TestSave\\run-c0826c069360453ca8e2687c084a900a\r",
+      "[Info   :THOIFNet 双人合作] Performance recorder: GC counter available=False allocation counter=False mainThread=True memory=True\r",
+      "[Info   :THOIFNet 双人合作] THOIFNet 0.3.2 loaded; isolated=True\r",
+      "[Info   :THOIFNet 双人合作] Peer connected: client\r",
+      "[Info   :THOIFNet 双人合作] Starting isolated cooperative Clownpiece stage (task=1, level=1)\r",
+      "[Info   :THOIFNet 双人合作] Environment registered: renderers=29 lights=0\r",
+      "[Info   :THOIFNet 双人合作] Native client HUD initialized for P2\r",
+      "[Info   :THOIFNet 双人合作] Environment registered: renderers=29 lights=0\r",
+      "[Info   :THOIFNet 双人合作] Native client HUD initialized for P2\r",
+      "[Info   :THOIFNet 双人合作] Cooperative result: WIN\r",
+      "[Info   :THOIFNet 双人合作] PRESENTATIONTEST PASS native P2 HUD and background; pooled=4397 created=1051\r",
+      "[Info   :THOIFNet 双人合作] FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden\r",
+      "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health\r",
+      "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy\r",
+      "[Info   :THOIFNet 双人合作] FLOWTEST PASS camera and background interpolation camera=0 background=0\r",
+      "[Info   :THOIFNet 双人合作] FLOWTEST PASS unrelated HUD elements stay hidden\r",
+      "[Info   :THOIFNet 双人合作] FLOWTEST PASS native boss health matches host\r",
+      "[Info   :THOIFNet 双人合作] NETTEST snapshots=2875 HP=7,7 Boss=150/150 stage=5/5 hazards=2 P1=(-5.50, 0.17, 0.00) P2=(-16.71, 0.17, 0.00)\r",
+      "[Info   :THOIFNet 双人合作] NETTEST client passed=True\r",
+      "[Info   :THOIFNet 双人合作] Performance report saved: <REPO_ROOT>\\.cache\\test-client\\THOIFNet-TestSave\\run-c0826c069360453ca8e2687c084a900a\\performance.json\r",
+      "[Info   :THOIFNet 双人合作] Cooperative session returned to main menu\r",
+      "[Info   :THOIFNet 双人合作] NETTEST client cleanup completed; original save and native HUD restored\r"
+    ],
+    "BattleErrors": null,
+    "LatestRun": "<REPO_ROOT>\\.cache\\test-client\\THOIFNet-TestSave\\run-c0826c069360453ca8e2687c084a900a",
+    "Timeout": false
+  }
+]

@@ -1,0 +1,927 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection.Emit;
+using System.Threading.Tasks;
+using DG.Tweening;
+using HarmonyLib;
+using LiteNetLib.Utils;
+using Rabi;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace THOIFNet;
+
+// Rooms with a hero pair reuse the original, story-unlocked main-menu button.
+[HarmonyPatch(typeof(MainMenuPanel),nameof(MainMenuPanel.StartHeroMode))]
+internal static class HeroMenuEntry
+{
+    private static bool Prefix(MainMenuPanel __instance)
+    {
+        var room=NetworkSession.Instance;
+        if(room?.Pair==null) return true;
+        if(room.CanBeginHero && DataMgr.UnlockHeroMode())
+        {
+            AudioMgr.PlaySound(__instance.ClickClip);
+            room.RequestHero();
+        }
+        return false;
+    }
+}
+
+// Join the native scene load after both operations have started, before native battle entry.
+[HarmonyPatch(typeof(SceneManager),nameof(SceneManager.ChangeSceneAsync))]
+internal static class HeroBattleSceneResources
+{
+    private static void Postfix(string scenePath,ref Task __result)
+    {
+        if(CoopSession.Hero is not {Leaving:false} run) return;
+        if(run.Level>=0 && run.Camp.Phase==CampPhase.Loading && scenePath==ToolFun.Get1K2K4KPath(DataMgr.AssetPathDic[run.Row.sceneId]))
+            __result=Task.WhenAll(__result,run.Camp.BattleResources);
+        else if(run.Level==-1 && CoopSession.Host && scenePath==ToolFun.Get1K2K4KPath(
+            BaseSingleTon<ConfigManager>.Instance.cfgScene[EnumScene.A999].path))
+            __result=Task.WhenAll(__result,PlayerMarkers.Prewarm(DataMgr.AssetPathDic[run.Row.playerId]));
+    }
+}
+
+internal enum CampAction : byte { Wait, Cancel, Bag, CloseBag }
+internal enum CampPhase : byte { Free, Selecting, Departing, Loading, Fighting, Rewards, Retrying, Terminal }
+
+internal sealed class HeroCamp
+{
+    internal CampPhase Phase { get; private set; }
+    internal uint Visit { get; private set; }
+    internal uint Cycle { get; private set; }
+    internal int Waiting { get; private set; }
+    internal int Bags { get; private set; }
+    internal int[] Selection { get; private set; } = Array.Empty<int>();
+    internal NewPanelBase? GuestSelection { get; private set; }
+    private float nextSelectionUpdate;
+    private static readonly AccessTools.FieldRef<CameraFollow,Vector4> airWallBounds =
+        AccessTools.FieldRefAccess<CameraFollow,Vector4>("m_AirWallPos");
+    internal static Vector4 Walls => airWallBounds(CameraFollow.Instance);
+    private bool submitting;
+    private bool cancelSent;
+    private GameObject? cancelTip;
+    internal bool CancelTipVisible => cancelTip && cancelTip!.activeInHierarchy;
+    internal void SetEndingPhase(CampPhase phase)
+    {
+        Phase=phase;
+        if(CoopSession.Host) Publish();
+    }
+    internal void ShowRewards() { Phase=CampPhase.Rewards; Publish(); }
+    internal bool IntroSeen { get; private set; }
+    private GameObject? intro;
+    private uint? introEpoch;
+    internal Task BattleResources {get;private set;}=Task.CompletedTask;
+    private InteractableObject? elevator;
+    private readonly Dictionary<InteractableObject,GameObject> targetParents=new();
+    internal void ClearTargetCache()=>targetParents.Clear();
+    private int guestTarget=-1, guestTip=-1, presentedTip=-1;
+    private TransText? guestBagKeyboard;
+    private Color guestBagKeyboardColor;
+    internal int GuestOutline { get; private set; } = -1;
+    internal bool GuestBagHint { get; private set; }
+    internal int[] GuestProps = Array.Empty<int>();
+    internal bool Committing => submitting && Phase==CampPhase.Selecting;
+    internal bool GuestNearLift=>guestTarget==4003;
+    internal bool Selecting => Phase == CampPhase.Selecting && !submitting;
+    // The 5202 opening releases the players before the boss appears. Walking
+    // into the native trigger starts the light and dialogue sequence.
+    internal bool Blocks(int actor) => Phase != CampPhase.Fighting &&
+        !(Phase==CampPhase.Loading && CoopSession.Hero!.Level==5202 && !CoopSession.Starting) &&
+        (Phase != CampPhase.Free || ((Waiting | Bags | CoopSession.Hero!.Trade.BusyMask) & (1 << (actor-1))) != 0);
+
+    internal void NewVisit()
+    {
+        ClearTargetCache();
+        CoopSession.Hero!.Trade.NewVisit();
+        CoopSession.Hero.Rewards.Close();
+        Visit++; Cycle=1; Waiting=Bags=0; Selection=Array.Empty<int>(); Phase=CampPhase.Free; IntroSeen=false;
+        submitting=cancelSent=false; elevator=null; guestTarget=guestTip=-1;
+    }
+
+    internal static InteractableObject? Target(CoopActor actor,int id=0,bool tradeOnly=false)
+    {
+        var position=actor.Player.transform.position;
+        var parents=CoopSession.Hero!.Camp.targetParents;
+        float best=float.PositiveInfinity;
+        InteractableObject? selected=null;
+        foreach(var npc in BaseSingleTon<IntermissionManager>.Instance._interactableObjectDict.Values)
+        {
+            if(!npc.HaveLogicParams) continue;
+            if(!parents.TryGetValue(npc,out var parent))
+            {
+                parent=npc.transform.Find("Parent").gameObject;
+                parents.Add(npc,parent);
+            }
+            if(!parent.activeInHierarchy || npc.CanInteractInMove && npc.Moving) continue;
+            if(tradeOnly)
+            {
+                int row=HeroTrade.NpcId(npc);
+                if(!HeroTrade.Supported(row) || id!=0 && id!=row) continue;
+            }
+            var delta=npc.transform.position-position;
+            float distance=Mathf.Abs(delta.x);
+            if(distance>npc.InteractableRangeRadius || distance>=best || Mathf.Abs(delta.y)>20f) continue;
+            selected=npc;
+            best=distance;
+        }
+        return selected;
+    }
+
+    internal bool FreeToInteract(HeroRun run,int actor)
+    {
+        var modal=DynamicPanel.Instance;
+        return run.CampEntered && run.Level==-1 && !run.Leaving && !CoopSession.Starting &&
+            !Blocks(actor) && !Plugin.Instance.Paused && Time.timeScale!=0 &&
+            !PausePanel.Instance.gameObject.activeInHierarchy && !DialoguePanel.Instance.gameObject.activeInHierarchy &&
+            !modal.ExistFrame && !modal.ExistTC && !modal.ExistTeaching;
+    }
+
+    private bool CanCancelWait(HeroRun run) =>
+        run is {CampEntered:true,Level:-1,Leaving:false} && !CoopSession.Starting && Phase==CampPhase.Free &&
+        !cancelSent && (Waiting & (CoopSession.Host?1:2))!=0 && run.Trade.LocalPage==TradePage.None &&
+        !Plugin.Instance.Paused && Time.timeScale!=0 &&
+        !PausePanel.Instance.gameObject.activeInHierarchy && !DialoguePanel.Instance.gameObject.activeInHierarchy &&
+        !DynamicPanel.Instance.ExistFrame && !DynamicPanel.Instance.ExistTC && !DynamicPanel.Instance.ExistTeaching;
+
+    internal bool CancelWait(HeroRun run)
+    {
+        if(!CanCancelWait(run)) return false;
+        cancelSent=!CoopSession.Host;
+        Local(CampAction.Cancel);
+        HideCancelTip();
+        return true;
+    }
+
+    private void HideCancelTip()
+    {
+        if(cancelTip) cancelTip!.SetActive(false);
+    }
+
+    internal void PresentCancelTip(HeroRun run)
+    {
+        if(!CanCancelWait(run))
+        {
+            HideCancelTip();
+            return;
+        }
+        var panel=DynamicPanel.Instance;
+        if(!cancelTip)
+        {
+            Font font=panel.NpcTip.font;
+            const string text="取消准备";
+            if(!font || !text.All(font.HasCharacter)) return;
+
+            // Clone the native layout, glyph and underline beside NPCTip.
+            var source=panel.NPCTip.transform;
+            cancelTip=new GameObject("HeroElevatorCancelTip",typeof(RectTransform));
+            cancelTip.SetActive(false);
+            var root=(RectTransform)cancelTip.transform;
+            root.SetParent(source.parent,false);
+            root.anchorMin=Vector2.zero;
+            root.anchorMax=Vector2.one;
+            root.offsetMin=root.offsetMax=Vector2.zero;
+            var bar=new GameObject("Background",typeof(RectTransform),typeof(UnityEngine.UI.Image));
+            var background=bar.GetComponent<UnityEngine.UI.Image>();
+            background.color=Color.black;
+            background.raycastTarget=false;
+            var strip=background.rectTransform;
+            strip.SetParent(root,false);
+            strip.anchorMin=Vector2.zero;
+            strip.anchorMax=Vector2.right;
+            strip.offsetMin=Vector2.zero;
+            strip.offsetMax=new Vector2(0,115);
+            var clone=UnityEngine.Object.Instantiate(source.gameObject,root,false);
+            clone.SetActive(true);
+            // Use the settled native appearance even when the source was cloned during a fade.
+            UnityEngine.Object.DestroyImmediate(clone.GetComponent<Animator>());
+            var marker=clone.GetComponentInChildren<Tool035>(true);
+            marker.Tip.SetActive(false);
+            UnityEngine.Object.DestroyImmediate(marker);
+            var key=clone.GetComponent<KeyTip>();
+            key.Keyborad=SoraKey.AEsc;
+            key.Gamepad=SoraKey.AEast;
+            var label=NativeLobbyPage.PlainText(clone.GetComponentInChildren<TransText>(true),text,font);
+            label.color=Color.white;
+            clone.GetComponent<AdjustTipPos>().TargetText=label;
+            clone.GetComponentInChildren<AutoAdjustSize>(true).TargetText=label;
+            foreach(var graphic in clone.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+            {
+                graphic.raycastTarget=false;
+                var color=graphic.color;
+                color.a=1;
+                graphic.color=color;
+            }
+        }
+        panel.NPCTip.SetActive(false);
+        cancelTip!.SetActive(true);
+    }
+
+    private bool PresentGuestHints(HeroRun run)
+    {
+        bool free=Phase==CampPhase.Free && FreeToInteract(run,2) && !run.FixedView.CampCameraLocked &&
+            run.Trade.LocalPage==TradePage.None;
+        int tip=free?guestTip:-1;
+        if(free && guestBagKeyboard==null)
+        {
+            var bag=UIMgr.Instance.OpenBagTip;
+            var input=bag.GetComponent<InputTipTool>();
+            guestBagKeyboard=input.KeyBoard[0].GetComponent<TransText>();
+            guestBagKeyboardColor=guestBagKeyboard.color;
+        }
+        GuestBagHint=free;
+        GuestOutline=free?guestTarget:-1;
+        var panel=DynamicPanel.Instance;
+        if(tip>=0)
+        {
+            panel.NPCTip.SetActive(true);
+            if(tip!=presentedTip || !panel.NpcTipGo.activeSelf || panel.NpcTip.transId!=tip)
+                panel.ShowNpcTip(tip);
+        }
+        else if(presentedTip>=0)
+        {
+            panel.HideNpcTip();
+            panel.NPCTip.SetActive(false);
+        }
+        presentedTip=tip;
+        return free;
+    }
+
+    internal void PresentGuestBagText()
+    {
+        // Native UI animation rewrites the keyboard label's vertex alpha during Update.
+        if(GuestBagHint) guestBagKeyboard!.color=Color.white;
+    }
+
+    internal void HideHints()
+    {
+        if(cancelTip)
+        {
+            HideCancelTip();
+            UnityEngine.Object.Destroy(cancelTip);
+            cancelTip=null;
+        }
+        guestTarget=guestTip=presentedTip=GuestOutline=-1;
+        GuestBagHint=false;
+        if(guestBagKeyboard is TransText label)
+        {
+            label.color=guestBagKeyboardColor;
+            guestBagKeyboard=null;
+        }
+        if(CoopSession.Host)
+        {
+            var manager=BaseSingleTon<IntermissionManager>.Instance;
+            manager._selectedObjId=-1;
+            foreach(var npc in manager._interactableObjectDict.Values) npc.HideOutLine();
+        }
+        DynamicPanel.Instance.HideNpcTip();
+        DynamicPanel.Instance.NPCTip.SetActive(false);
+        UIMgr.Instance.OpenBagTip.SetActive(false);
+    }
+    internal void Local(CampAction action)
+    {
+        var room=NetworkSession.Instance!;
+        if (action is CampAction.Bag or CampAction.CloseBag)
+        {
+            CoopSession.Hero!.Trade.Request(action==CampAction.Bag?TradeOp.Bag:TradeOp.Close);
+            return;
+        }
+        if (room.Host) Act(1, action);
+        else room.Send(Message.CampAction,w=>{w.Put(room.Epoch);w.Put(Visit);w.Put(Cycle);w.Put((byte)action);});
+    }
+    internal void Act(int actor, CampAction action)
+    {
+        var room=NetworkSession.Instance!;
+        if (Plugin.Instance.LeavingRoom || !room.Connected || Phase!=CampPhase.Free || !room.RemoteReady || CoopSession.Starting ||
+            !CoopSession.Hero!.CampEntered || ActorContexts.Actors.Count!=2 || !ActorContexts.Actors[1].Ready) return;
+        int bit=1<<(actor-1);
+        var owner=ActorContexts.Actors[actor-1];
+        if (owner.Dead) return;
+        if (action is CampAction.Bag or CampAction.CloseBag) return;
+        int before=Waiting|Bags;
+        switch(action)
+        {
+            case CampAction.Wait:
+                if (((Bags | CoopSession.Hero!.Trade.BusyMask) & bit)!=0 || !Near(owner)) return;
+                Waiting|=bit; break;
+            case CampAction.Cancel: Waiting &= ~bit; break;
+        }
+        if (((before ^ (Waiting|Bags)) & bit)!=0)
+            using(owner.Enter()) Player.StateDic[((Waiting|Bags)&bit)!=0 ? State.Static : State.Normal].OnEnter();
+        if (Waiting==3) OpenSelection();
+        Publish();
+    }
+    private void OpenSelection()
+    {
+        var modal=DynamicPanel.Instance;
+        if (modal.ExistTC || modal.ExistTeaching || modal.ExistFrame) return;
+        var page=CoopSession.Hero!.Shared.Out.Count==0 ? (NewPanelBase)LevelSelected.Instance : RoomSelected.Instance;
+        if (page.gameObject.activeInHierarchy || page.NeedReturn()) return;
+        Phase=CampPhase.Selecting;
+        HideCancelTip();
+        using (ActorContexts.Actors[0].Enter()) page.Show();
+        if (page.gameObject.activeInHierarchy)
+        {
+            HeroSelectionView.Capture(selectionBuffer);
+            Selection=selectionBuffer.ToArray();
+        }
+        else Phase=CampPhase.Free;
+    }
+    internal bool Near(CoopActor actor)
+    {
+        if (!elevator) elevator=UnityEngine.Object.FindObjectsByType<InteractableObject>(FindObjectsSortMode.None)
+            .FirstOrDefault(n=>(int)n.enumInteractableObject==4003);
+        if (!elevator) return false;
+        var delta=actor.Player.transform.position-elevator!.transform.position;
+        return Mathf.Abs(delta.x)<=elevator.InteractableRangeRadius && Mathf.Abs(delta.y)<=20;
+    }
+    internal void CancelSelection()
+    {
+        if (!Selecting) return;
+        CoopSession.Hero!.Trade.NewVisit();
+        Cycle++; Phase=CampPhase.Free; Waiting=0; Selection=Array.Empty<int>();
+        foreach (var actor in ActorContexts.Actors)
+            using(actor.Enter()) Player.StateDic[State.Normal].OnEnter();
+        Publish();
+    }
+    internal void SetBag(int actor,bool opened)
+    {
+        int bit=1<<(actor-1);
+        int before=Bags, waiting=Waiting;
+        if (opened)
+        {
+            Waiting&=~bit;Bags|=bit;
+            if(actor==(CoopSession.Host?1:2)) HideCancelTip();
+        }
+        else Bags&=~bit;
+        if(Bags!=before || Waiting!=waiting) Publish();
+    }
+    internal void Publish()
+    {
+        var room=NetworkSession.Instance!;
+        bool targetVisible=Phase==CampPhase.Free && !Blocks(2);
+        room.Send(Message.CampState,w=>{
+            w.Put(room.Epoch);w.Put(Visit);w.Put(Cycle);w.Put((byte)Phase);
+            w.Put((byte)Waiting);w.Put((byte)Bags);w.Put(targetVisible?guestTarget:-1);w.Put(targetVisible?guestTip:-1);
+            w.Put(CoopSession.Hero!.Shared.重开次数);w.PutArray(Selection);w.PutArray(GuestProps);
+        });
+    }
+    private readonly System.Collections.Generic.List<int> selectionBuffer=new();
+    internal void Tick(NetworkSession room)
+    {
+        var run=CoopSession.Hero!;
+        if (Phase==CampPhase.Rewards) run.Rewards.Present(room);
+        if (!room.Host) run.Trade.FinishGuestFade();
+        bool guestFree=!room.Host && PresentGuestHints(run);
+        if(!room.Host && introEpoch==room.Epoch && CombatTips.HeroPrefab(run.BossPath) is GameObject prefab)
+        {
+            introEpoch=null;
+            var boss=prefab.GetComponent<Boss>();
+            intro=UnityEngine.Object.Instantiate(boss.StartSpine,UIMgr.Instance.transform);
+            intro.GetComponent<RectTransform>().anchoredPosition=boss.StartSpinePos;
+            UnityEngine.Object.Destroy(intro,3f);
+            IntroSeen=true;
+            Plugin.Log.LogInfo("HERO guest opening "+intro.name);
+        }
+        if (room.Host && Phase==CampPhase.Loading && Boss.Instance && Boss.Instance.StartSpine && !IntroSeen)
+        {
+            var title=UIMgr.Instance.transform.Find(Boss.Instance.StartSpine.name+"(Clone)");
+            if (title)
+            {
+                IntroSeen=true;
+                room.Send(Message.HeroIntro,w=>w.Put(room.Epoch));
+                Plugin.Log.LogInfo("HERO native opening "+title.name);
+            }
+        }
+        if (room.Host && (Phase==CampPhase.Retrying || Phase==CampPhase.Loading && (IntroSeen || run.Level==5202 && Boss.Instance && Boss.Instance.InCombat)) && room.RemoteReady && !CoopSession.Starting &&
+            ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Ready && !LoadingPanel.Instance.gameObject.activeInHierarchy &&
+            Boss.Instance && CoopSession.NativeBattleControlsOpen)
+        {
+            if (Phase==CampPhase.Loading) run.Endgame.Snapshot();
+            run.Personal(2).重开次数=run.Shared.重开次数;
+            Phase=CampPhase.Fighting;
+            GameInput.RefreshMovement();
+            Plugin.Log.LogInfo($"HERO battle ready level={run.Level} owners={string.Join(",",ActorContexts.Actors.Select(a=>a.Data.QUniID1))}");
+            Publish();
+        }
+        if (room.Host && Phase==CampPhase.Terminal) run.Endgame.Settle(run);
+        if (Phase==CampPhase.Terminal) {run.Endgame.HoldClock();return;}
+        if (room.Host && Phase==CampPhase.Fighting && run.Endgame.TeamDown)
+            run.Endgame.ResolveDown(run);
+        if (!run.CampEntered || run.Level!=-1 || CoopSession.Starting) return;
+        if (room.Host && room.RemoteReady && ActorContexts.Actors.Count==2 && Phase==CampPhase.Free)
+        {
+            if(ActorContexts.Actors[1].Ready) run.Trade.SyncGuestInventory();
+            if (Waiting==3)
+            {
+                OpenSelection();
+                if (Selecting) { Publish(); return; }
+            }
+            var actor=ActorContexts.Actors[1];
+            InteractableObject? selected=null;
+            if(actor.Ready && FreeToInteract(run,2) && BaseSingleTon<BattleManager>.Instance.IsIntermission &&
+                DynamicPanel.Instance.ShowNPCTip && CameraFollow.Instance && !CameraFollow.Instance.Performance)
+            {
+                using(actor.Enter())
+                    if(!Player.InTheInteraction && !Player.IsPerformancing && Player.CurrentState.State!=State.Static)
+                        selected=Target(actor);
+            }
+            int target=selected ? (int)selected!.enumInteractableObject : -1;
+            int tip=selected ? selected!.GetInteractTipId() : -1;
+            if (guestTarget!=target || guestTip!=tip)
+            {
+                guestTarget=target; guestTip=tip; Publish();
+            }
+        }
+        if (room.Host && Selecting && Time.unscaledTime>=nextSelectionUpdate)
+        {
+            nextSelectionUpdate=Time.unscaledTime+.08f;
+            HeroSelectionView.Capture(selectionBuffer);
+            if (!selectionBuffer.SequenceEqual(Selection)) {Selection=selectionBuffer.ToArray(); Publish();}
+        }
+        run.Trade.OfferDeferredMerge();
+        run.Trade.TickPrompt();
+        if (!Application.isFocused || Phase!=CampPhase.Free) return;
+        if (run.Trade.Input(room)) return;
+        // Keep physical Escape available if it is no longer bound to a native action.
+        if (InputMgr.m_Focus && Keyboard.current?.escapeKey.wasPressedThisFrame==true && CancelWait(run)) return;
+        if (!room.Host && guestFree && HeroTrade.InteractPressed && GuestNearLift) Local(CampAction.Wait);
+    }
+    private uint lastTipEpoch;
+    internal void CloseSelection(bool leaving=false)
+    {
+        if(GuestSelection)
+        {
+            GuestSelection!.gameObject.SetActive(false);
+            UnityEngine.Object.Destroy(GuestSelection.gameObject);
+        }
+        GuestSelection=null;
+        if(leaving)
+        {
+            var level=LevelSelected.Instance;
+            var room=RoomSelected.Instance;
+            level.Queue=room.Queue=false;
+            room.扳手Trans.DOKill();
+            foreach(var page in new NewPanelBase[]{level,room})
+            {
+                HeroTrade.ClosePage(page);
+                page.HideDuration=page.CantOprate=false;
+                var group=page.GetComponent<CanvasGroup>();
+                group.alpha=0;
+                group.interactable=true;
+            }
+            Selection=Array.Empty<int>();
+        }
+    }
+    internal void CloseIntro()
+    {
+        if (intro && !CoopSession.Host) UnityEngine.Object.Destroy(intro);
+        intro=null;introEpoch=null;
+    }
+    internal bool BeginSubmission()
+    {
+        if (!CoopSession.Host || !Selecting) return false;
+        submitting=true; return true;
+    }
+    internal void Commit()
+    {
+        var run=CoopSession.Hero!;
+        if (!NetworkSession.Instance!.CaptureHero(run,run.Shared.CurDataIndex)) return;
+        Phase=CampPhase.Departing;
+        Plugin.Log.LogInfo($"HERO departure committed visit={Visit} cycle={Cycle} task={run.Shared.CurTaskID} levelAward={run.Shared.CurDataIndex}");
+        Publish();
+    }
+    internal void StartBattleScene(HeroRun run, RowCfgLevel row)
+    {
+        var room=NetworkSession.Instance!;
+        if (Phase!=CampPhase.Departing) throw new InvalidOperationException("战斗场景缺少已提交的电梯出发");
+        var guest=run.Personal(2);
+        guest.CurTaskID=run.Shared.CurTaskID;
+        guest.CurDataIndex=run.Shared.CurDataIndex;
+        guest.CurData3=run.Shared.CurData3;
+        guest.CurLevel=run.Shared.CurLevel;
+        uint epoch=room.Epoch+1;
+        room.Send(Message.HeroScene,w=>{w.Put(room.Epoch);w.Put(epoch);w.Put(row.id);w.Put(run.Shared.CurTaskID);});
+        room.FlushLatencySensitive();
+        run.Scene++; run.Level=row.id; run.CampEntered=false; Phase=CampPhase.Loading; CoopSession.Starting=true;
+        HideHints();
+        HeroRun.StopTracking(); room.ResetHeroScene(epoch);
+        BattleResources=Task.WhenAll(EquipmentVisuals.LoadHeroAuxiliaries(),CombatTips.LoadHeroDeclarations(row,run.BossPath));
+    }
+    internal static void Receive(NetworkSession room,Message type,NetDataReader r)
+    {
+        var run=CoopSession.Hero;
+        uint epoch=r.GetUInt();
+        if (epoch!=room.Epoch || run==null || run.Leaving) {r.SkipBytes(r.AvailableBytes);return;}
+        var camp=run.Camp;
+        if(type==Message.HeroEncounterTip && !room.Host)
+        {
+            Protocol.Require(r,4);
+            int row=r.GetInt();
+            var settings=HoreModeSettings.Instance;
+            if(row<0 || row>=settings.Data3s.Count) throw new InvalidDataException("未知勇者危险遭遇");
+            if(camp.lastTipEpoch==epoch) return;
+            camp.lastTipEpoch=epoch;
+            run.Shared.CurData3=run.Personal(2).CurData3=row;
+            UnityEngine.Object.Destroy(UnityEngine.Object.Instantiate(settings.EventTip,UIMgr.Instance.transform),3f);
+            return;
+        }
+        if (type==Message.HeroIntro && !room.Host)
+        {
+            if (camp.Phase!=CampPhase.Loading || camp.IntroSeen) return;
+            camp.introEpoch=epoch;
+            return;
+        }
+        if (type==Message.HeroScene && !room.Host)
+        {
+            uint next=r.GetUInt(); int level=r.GetInt(), task=r.GetInt();
+            var cfg=BaseSingleTon<ConfigManager>.Instance;
+            if (level==-1 && next==epoch+1 && camp.Phase==CampPhase.Rewards)
+            {
+                run.Rewards.Close(); run.Bind(1);
+                room.ResetHeroScene(next);
+                run.Shared.CurTaskID=task;
+                BaseSingleTon<FsmManager>.Instance.ChangeState<ChangeScenePrucedure>("GamePrucedure",true,cfg.cfgLevel[-1]);
+                return;
+            }
+            if (next!=epoch+1 || camp.Phase!=CampPhase.Departing || !cfg.cfgTask[task].levels.Contains(level))
+                throw new InvalidDataException("勇者战斗目标不匹配");
+            run.Level=level; run.Scene++; run.CampEntered=false; camp.Phase=CampPhase.Loading;
+            camp.HideHints();
+            run.Shared.CurData3=run.Personal(2).CurData3=-1;
+            run.Shared.CurTaskID=task; CoopSession.Starting=true; room.ResetHeroScene(next);
+            camp.BattleResources=Task.WhenAll(EquipmentVisuals.LoadHeroAuxiliaries(),CombatTips.LoadHeroDeclarations(run.Row,run.BossPath));
+            var gm=BaseMonoSingleTon<GameManager>.Instance;
+            gm.CurTaskId=task; gm.CurLevelIndex=gm.CurTaskLevels.IndexOf(level);
+            BaseSingleTon<FsmManager>.Instance.ChangeState<ChangeScenePrucedure>("GamePrucedure",true,cfg.cfgLevel[level]);
+            return;
+        }
+        uint visit=r.GetUInt(), cycle=r.GetUInt();
+        if (type==Message.CampAction && room.Host)
+        {
+            var action=(CampAction)r.GetByte();
+            if (action>CampAction.CloseBag) throw new InvalidDataException("未知营地操作");
+            if (visit==camp.Visit && cycle==camp.Cycle) camp.Act(2,action);
+#if THOIFNET_TEST
+            else if (HeroCampTest.Enabled) HeroCampTest.StaleReceived++;
+#endif
+            return;
+        }
+        if (type!=Message.CampState || room.Host) throw new InvalidDataException("营地消息方向错误");
+        Protocol.Require(r,17);
+        var phase=(CampPhase)r.GetByte(); int waiting=r.GetByte(), bags=r.GetByte();
+        var (target,tip)=Protocol.ReadCampTarget(r);
+        int retries=r.GetInt();
+        int words=r.GetUShort();
+        if(words>256) throw new InvalidDataException("营地选房状态过长");
+        Protocol.Require(r,words*4+2);
+        var selection=new int[words];
+        for(int i=0;i<words;i++) selection[i]=r.GetInt();
+        int count=r.GetUShort();
+        if (count*4!=r.AvailableBytes) throw new InvalidDataException("营地装备列表长度错误");
+        var props=new int[count];
+        for(int i=0;i<count;i++)
+        {
+            props[i]=r.GetInt();
+            if (!DataMgr.PropsDic.ContainsKey(props[i])) throw new InvalidDataException("未知 HUD 道具");
+        }
+        if (phase>CampPhase.Terminal || waiting>3 || bags>3 || (bags&waiting)!=0)
+            throw new InvalidDataException("营地状态错误");
+        if (visit<camp.Visit || visit==camp.Visit && cycle<camp.Cycle) return;
+        if(phase==CampPhase.Retrying && run.Level==5202 && run.Shared.重开次数==0 && retries==-1)
+            run.Endgame.ShowHotelNotice();
+        run.Shared.重开次数=retries; run.Personal(2).重开次数=retries;
+        bool propsChanged=!camp.GuestProps.SequenceEqual(props);
+        camp.GuestProps=props;
+        if (phase==CampPhase.Fighting)
+        {
+            run.Endgame.CloseRetry();
+            if(camp.Phase!=CampPhase.Fighting) GameInput.RefreshMovement();
+            if(propsChanged) CoopHud.HeroPropsReady(props);
+        }
+        if(camp.Visit!=visit || camp.Cycle!=cycle) CoopSession.Hero!.Trade.NewVisit();
+        if(phase!=CampPhase.Free || (waiting&2)==0)
+        {
+            camp.cancelSent=false;
+            camp.HideCancelTip();
+        }
+        camp.Visit=visit; camp.Cycle=cycle; camp.Phase=phase; camp.Waiting=waiting; camp.Bags=bags;
+        camp.guestTarget=target; camp.guestTip=tip;
+        if(phase==CampPhase.Selecting)
+        {
+            if(selection.Length==0 || selection[0] is not (1 or 2)) throw new InvalidDataException("未知的营地选房面板");
+            if(camp.GuestSelection==null || !selection.SequenceEqual(camp.Selection))
+            {
+                if(camp.GuestSelection==null || (camp.GuestSelection is LevelSelected)!=(selection[0]==1))
+                {
+                    camp.CloseSelection();
+                    camp.Selection=Array.Empty<int>();
+                    camp.GuestSelection=HeroSelectionView.Create(selection[0]);
+                }
+                HeroSelectionView.Apply(camp.GuestSelection,selection,camp.Selection);
+            }
+        }
+        // The host's native Hide tween continues into departure or cancellation.
+        else if(phase is not (CampPhase.Free or CampPhase.Departing)) camp.CloseSelection();
+        camp.Selection=selection;
+    }
+}
+
+[HarmonyPatch(typeof(IntermissionManager),"OnPlayerPositionChanged")]
+internal static class HeroHostCampTarget
+{
+    private static bool Prefix() => CoopSession.Hero==null ||
+        CoopSession.Host && !CoopSession.Hero.Leaving && ActorContexts.Primary is CoopActor first && Player.Instance==first.Player;
+}
+
+[HarmonyPatch(typeof(ActionManager),nameof(ActionManager.TryExecuteAction))]
+internal static class HeroSharedReisenNotice
+{
+    private static void Prefix(ActionManager __instance,int __0)
+    {
+        if(__0==660601 && !__instance.Playing && CoopSession.Host && CoopSession.Hero is {Level:-1} run)
+            run.Personal(2).看过通关铃仙的弹窗=true;
+    }
+}
+
+[HarmonyPatch]
+internal static class HeroCampPageTasks
+{
+    private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+    {
+        yield return AccessTools.DeclaredMethod(typeof(ShopOut),nameof(ShopOut.ShowInterval));
+        yield return AccessTools.DeclaredMethod(typeof(ShopInner),nameof(ShopInner.ShowInterval));
+        yield return AccessTools.DeclaredMethod(typeof(LevelSelected),nameof(LevelSelected.ShowInterval));
+    }
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
+    {
+        foreach(var instruction in code)
+        {
+            yield return instruction;
+            if(instruction.opcode==OpCodes.Newobj && instruction.operand is System.Reflection.ConstructorInfo constructor &&
+                constructor.DeclaringType==typeof(Action<int>))
+            {
+                yield return new CodeInstruction(OpCodes.Ldarg_0);
+                yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(HeroCampPageTasks),nameof(Guard)));
+            }
+        }
+    }
+
+    private static Action<int> Guard(Action<int> callback,NewPanelBase page)
+    {
+        var run=CoopSession.Hero;
+        if(run==null) return callback;
+        return frame=>{
+            if(CoopSession.Hero==run && !run.Leaving && run.Camp.Phase!=CampPhase.Terminal && page.gameObject.activeInHierarchy)
+                callback(frame);
+        };
+    }
+}
+
+[HarmonyPatch]
+internal static class HeroGuestCampTips
+{
+    private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+    {
+        yield return AccessTools.DeclaredMethod(typeof(DynamicPanel),"Update");
+        yield return AccessTools.DeclaredMethod(typeof(UIMgr),"Update");
+    }
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code,System.Reflection.MethodBase original)
+    {
+        bool bag=original.DeclaringType==typeof(UIMgr);
+        var field=bag?AccessTools.Field(typeof(UIMgr),nameof(UIMgr.OpenBagTip)):
+            AccessTools.Field(typeof(DynamicPanel),nameof(DynamicPanel.NPCTip));
+        var setActive=AccessTools.Method(typeof(GameObject),nameof(GameObject.SetActive));
+        var replacement=AccessTools.Method(typeof(HeroGuestCampTips),bag?nameof(SetBagTip):nameof(SetNpcTip));
+        bool tip=false;
+        int calls=0;
+        foreach(var instruction in code)
+        {
+            if(instruction.LoadsField(field)) tip=true;
+            if(tip && instruction.Calls(setActive))
+            {
+                instruction.opcode=OpCodes.Call;
+                instruction.operand=replacement;
+                tip=false;
+                calls++;
+            }
+            yield return instruction;
+        }
+        if(calls!=(bag?2:1)) throw new InvalidOperationException($"Unexpected camp tip calls in {original.DeclaringType}.{original.Name}: {calls}");
+    }
+
+    private static void SetBagTip(GameObject tip,bool visible) =>
+        tip.SetActive(!CoopSession.Host && CoopSession.Hero is HeroRun run ? run.Camp.GuestBagHint : visible);
+
+    private static void SetNpcTip(GameObject tip,bool visible)
+    {
+        tip.SetActive(CoopSession.Hero is HeroRun run
+            ? !run.Camp.CancelTipVisible && (CoopSession.Host?visible:run.Camp.GuestOutline>=0 && DynamicPanel.Instance.NpcTipGo.activeSelf)
+            : visible);
+    }
+}
+
+[HarmonyPatch(typeof(InputMgr),"Event",new[]{typeof(UnityEngine.InputSystem.InputAction.CallbackContext)})]
+internal static class HeroOwnerInput
+{
+    private static bool Prefix(UnityEngine.InputSystem.InputAction.CallbackContext __0)
+    {
+        var run=CoopSession.Hero;
+        if (run==null || !__0.performed) return true;
+        var name=__0.action.name;
+        if (InputMgr.m_Focus && HeroConfirmation.HandleInput(name)) return false;
+        if (name is "Start" or "East" && InputMgr.m_Focus && run.Trade.CancelQuestion()) return false;
+        // Player.Update reads Startt to open pause. Intercept before Event sets it
+        // or invokes the native StartD/EastD callbacks.
+        if (InputMgr.m_Focus && (__0.control is UnityEngine.InputSystem.Controls.KeyControl {keyCode:Key.Escape} ||
+            name=="East" && __0.control.device is Gamepad) && run.Camp.CancelWait(run)) return false;
+        if (run is {CampEntered:true,Level:-1} && name=="Select")
+        {
+            // Consume the rebound bag action before Player.OpenBag freezes the actor.
+            // Leave Select available to the native cutscenes outside free camp.
+            if (run.Camp.Phase!=CampPhase.Free) return true;
+            if (InputMgr.m_Focus) run.Trade.ToggleBag();
+            return false;
+        }
+        if (run.Trade.LocalPage is TradePage.Bag or TradePage.Merge && name is "Start" or "East" or "Mouse1" &&
+            InputMgr.m_Focus && !DynamicPanel.Instance.ExistFrame && !DynamicPanel.Instance.ExistTC && !DynamicPanel.Instance.ExistTeaching)
+        {
+            run.Trade.Request(run.Trade.LocalPage==TradePage.Merge && name!="Start"?TradeOp.Back:TradeOp.Close);
+            return false;
+        }
+        if (InputMgr.m_Focus && run.Trade.LocalPage==TradePage.Inner && name is "LB" or "RB")
+        {
+            ShopInner.Instance.OpenMerge();
+            return false;
+        }
+        if (InputMgr.m_Focus && run.Trade.LocalPage==TradePage.Merge && name is "South" or "West" or "North")
+        {
+            var merge=SpellCardMerge.Instance;
+            if (!merge.NeedReturn1())
+            {
+                if (name=="South") merge.Comfirm();
+                else if (merge.CurTool) merge.Click(merge.CurTool.gameObject);
+            }
+            return false;
+        }
+        if (!run.Camp.Blocks(CoopSession.Host?1:2)) return true;
+        return !(name.StartsWith("Player",StringComparison.Ordinal) || name is "Jump" or "Sprint" or "ShootKeyboard" or "ShootGamepad" or "ReleaseSkill" or "ChangeSkill");
+    }
+}
+
+[HarmonyPatch(typeof(InteractableObject),"OnEnable")]
+internal static class HeroCampObjectEnabled
+{
+    private static void Postfix(InteractableObject __instance)
+    {
+        if (CoopSession.Host && CoopSession.Hero?.Level==-1)
+            NetworkSession.Instance?.World.Spawned(__instance.gameObject);
+    }
+}
+
+// Native elevator events move and layer only the ambient player.
+[HarmonyPatch(typeof(HeroModePerformance),"LateUpdate")]
+internal static class HeroLiftPassengers
+{
+    private static bool Prefix()=>CoopSession.Host || CoopSession.Hero==null;
+    private static void Postfix()
+    {
+        if(!CoopSession.Host || CoopSession.Hero is not {Level:-1, Leaving:false} || CoopSession.Starting ||
+            ActorContexts.Actors.Count!=2) return;
+        var first=ActorContexts.Actors[0].Player;
+        var second=ActorContexts.Actors[1];
+        if(!second.Player || !first || !HeroModePerformance.Performance && second.Ready) return;
+        second.Player.transform.position=first.transform.position+Vector3.left*.6f;
+        var order=Player.Spine.Anim.GetComponent<Renderer>().sortingOrder;
+        using(second.Enter()) Player.Spine.Anim.GetComponent<Renderer>().sortingOrder=order;
+    }
+}
+
+[HarmonyPatch(typeof(HeroModePerformance),nameof(HeroModePerformance.离场演出结束))]
+internal static class HeroLiftAnimationEnd
+{
+    private static bool Prefix() => CoopSession.Hero is not HeroRun run ||
+        CoopSession.Host && !Plugin.Instance.LeavingRoom && !run.Leaving && run.Camp.Phase==CampPhase.Departing;
+}
+
+[HarmonyPatch(typeof(InteractableObject),nameof(InteractableObject.OnInteract))]
+internal static class HeroCampInteraction
+{
+    private static bool Prefix(InteractableObject __instance)
+    {
+        if (CoopSession.Hero is not HeroRun run) return true;
+        if (CoopSession.Host && (int)__instance.enumInteractableObject==4003)
+            run.Camp.Act(ActorContexts.Current?.Id??1,CampAction.Wait);
+        else if (CoopSession.Host && ActorContexts.Current?.Id!=2 && HeroTrade.Supported(HeroTrade.NpcId(__instance)))
+            run.Trade.Request(TradeOp.Open,HeroTrade.NpcId(__instance));
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(NewPanelBase),nameof(NewPanelBase.Show))]
+internal static class HeroCampPage
+{
+    private static bool Prefix(NewPanelBase __instance)
+    {
+        if (CoopSession.Hero is not HeroRun run) return true;
+        if (__instance is AwardPanel1 && (HeroTrade.Delivering || run.Rewards.DrawingBonus)) return false;
+        if (!run.CampEntered) return true;
+        if (__instance is LevelSelected || __instance is RoomSelected) return CoopSession.Host && run.Camp.Selecting;
+        return __instance is not EquipPanel;
+    }
+}
+[HarmonyPatch(typeof(FuKaDaoJuPanel),nameof(FuKaDaoJuPanel.Show))]
+internal static class HeroPersonalBag
+{
+    private static bool Prefix()
+    {
+        if (CoopSession.Hero is not HeroRun run || !run.CampEntered) return true;
+        return false;
+    }
+}
+[HarmonyPatch(typeof(NewPanelBase),nameof(NewPanelBase.Hide))]
+internal static class HeroSelectionClosed
+{
+    private static void Postfix(NewPanelBase __instance)
+    {
+        if (CoopSession.Host && CoopSession.Hero is {Leaving:false} run && __instance.HideDuration &&
+            (__instance is LevelSelected || __instance is RoomSelected)) run.Camp.CancelSelection();
+    }
+}
+[HarmonyPatch(typeof(LevelSelected),nameof(LevelSelected.BBB))]
+internal static class HeroFirstDepart
+{
+    private static bool Prefix()
+    {
+        if (CoopSession.Hero is not HeroRun run) return true;
+        if (!run.Camp.BeginSubmission()) return false;
+        var second=ActorContexts.Actors[1];
+        using(second.Enter())
+        {
+            second.Data.CurLevelIndex=run.Shared.CurLevelIndex; second.Data.Continue=false;
+            // The native initializer samples the shared route even for a fresh personal slot.
+            // Let the host's following native call consume that draw once for the actual world.
+            var random=UnityEngine.Random.state;
+            try { DataMgr.InitHeroMode(second.Data.CurLevelIndex); }
+            finally { UnityEngine.Random.state=random; }
+        }
+        return true;
+    }
+}
+[HarmonyPatch(typeof(DataMgr),nameof(DataMgr.NextLevel))]
+internal static class HeroTargetSelected
+{
+    private static void Postfix()
+    {
+        if (CoopSession.Hero is HeroRun run && run.Camp.Committing)
+            run.Camp.Commit();
+    }
+}
+[HarmonyPatch(typeof(RoomSelected),nameof(RoomSelected.出发))]
+internal static class HeroRoomDepart
+{
+    private static bool Prefix() => CoopSession.Hero==null || CoopSession.Hero.Camp.BeginSubmission();
+    private static void Postfix()
+    {
+        if (CoopSession.Hero is HeroRun run && run.Camp.Committing) run.Camp.Commit();
+    }
+}
+
+// AAA performs one shared scene change, then applies grants and writes a snapshot.
+// Reuse the game's actual personal tail for P2, including effects and unique item references.
+[HarmonyPatch(typeof(LevelSelected),nameof(LevelSelected.AAA),new Type[]{})]
+internal static class HeroFirstGrants
+{
+    private static bool personal;
+    private static bool Prefix() => CoopSession.Hero==null || CoopSession.Host && !Plugin.Instance.LeavingRoom && CoopSession.Hero.Leaving==false;
+    private static void Next() { if (!personal) DataMgr.RealNextLevel(); }
+    private static void Hide(LevelSelected panel) { if (!personal) panel.Hide(); }
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
+    {
+        foreach (var c in code)
+        {
+            if (c.Calls(AccessTools.Method(typeof(DataMgr),nameof(DataMgr.RealNextLevel))))
+                c.operand=AccessTools.Method(typeof(HeroFirstGrants),nameof(Next));
+            else if (c.Calls(AccessTools.Method(typeof(NewPanelBase),nameof(NewPanelBase.Hide))))
+            { c.opcode=OpCodes.Call; c.operand=AccessTools.Method(typeof(HeroFirstGrants),nameof(Hide)); }
+            yield return c;
+        }
+    }
+    private static void Postfix(LevelSelected __instance)
+    {
+        if (personal || CoopSession.Hero is not HeroRun run || !CoopSession.Host || run.Leaving || Plugin.Instance.LeavingRoom) return;
+        var second=ActorContexts.Actors[1];
+        using(second.Enter())
+        {
+            second.Data.CurHots=run.Shared.CurHots.ToList();
+            personal=true;
+            try {__instance.AAA();} finally {personal=false;}
+        }
+        Plugin.Log.LogInfo($"HERO first grants task={run.Shared.CurTaskID} snapshot Q={run.Shared.QUniID1}/{second.Data.QUniID1}");
+    }
+}

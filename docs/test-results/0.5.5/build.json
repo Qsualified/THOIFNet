@@ -1,0 +1,345 @@
+{
+  "Version": "0.5.5",
+  "Protocol": 8,
+  "Status": "validated release",
+  "ModSha256": "09e6d5e2beeb220fc3d02abfccf9f6ecdac4fdd0335ddb91eda084667098dcbf",
+  "SourceCommit": "539a00b030d525f451f398f5cbc90a6cd0dd025a",
+  "Build": [
+    {
+      "Mode": "default",
+      "BepInPlugin": "0.5.5",
+      "PluginConstant": "0.5.5",
+      "AssemblyVersion": "0.5.5.0",
+      "FileVersion": "0.5.5.0",
+      "InformationalVersion": "0.5.5+539a00b030d525f451f398f5cbc90a6cd0dd025a",
+      "Protocol": 8,
+      "TestTypeCount": 0,
+      "ModSha256": "09e6d5e2beeb220fc3d02abfccf9f6ecdac4fdd0335ddb91eda084667098dcbf",
+      "LiteNetLibSha256": "163f38631c96225846e79578ca52bb681fc37380cf71f915afdacb9d97719d10",
+      "Command": "pwsh -File scripts/Build.ps1 -GamePath <game-dir>",
+      "ProtocolAssertions": 3108,
+      "Warnings": 0,
+      "Errors": 0,
+      "LogSha256": "1b4f55746c59c7685046889b41bc9a7a56afdee21c530c23f1105f95aa79d095",
+      "CompiledWindowTitleAndStartupMessagesVerified": true
+    },
+    {
+      "Mode": "test",
+      "BepInPlugin": "0.5.5",
+      "PluginConstant": "0.5.5",
+      "AssemblyVersion": "0.5.5.0",
+      "FileVersion": "0.5.5.0",
+      "InformationalVersion": "0.5.5+539a00b030d525f451f398f5cbc90a6cd0dd025a",
+      "Protocol": 8,
+      "TestTypeCount": 4,
+      "ModSha256": "c33243eabf2c639828e0415f560342940e82eaef6cfa17f7030c6e40eaced921",
+      "LiteNetLibSha256": "163f38631c96225846e79578ca52bb681fc37380cf71f915afdacb9d97719d10",
+      "Command": "pwsh -File scripts/Build.ps1 -GamePath <game-dir> -Test",
+      "ProtocolAssertions": 3108,
+      "Warnings": 0,
+      "Errors": 0,
+      "LogSha256": "2d57a7a866c8260f20dd1b076bee14ebcd8ef5725adb035ac39b3aae5c8606a1",
+      "CompiledWindowTitleAndStartupMessagesVerified": true
+    }
+  ],
+  "DotnetSdk": "10.0.401",
+  "VerifiedGameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "BuildDateHongKong": "2026-11-19",
+  "Scope": "Production/test compilation, protocol assertions, both DLLs and source provenance, offline install/upgrade and isolated local production two-peer smoke. Native startup asset and prior DOTween warnings are recorded.",
+  "Sources": {
+    "Directory.Build.props": "2b00367e7886035d5e26130eb9d4d62aa6ed463d7bdda97c011b6f8be3896947",
+    "scripts/Build.ps1": "3445050707bc5449117b394f098c62f11c45a1b461cf4b442b03b5783837dd21",
+    "scripts/Install.ps1": "b76bccb1abbd7a2987d9b30621b64d6fcfc7780b9b984a906c29223c6be8ce05",
+    "scripts/Package-README.md": "e7096e2190038fb5bf09c4bebc9bc6e7718d4c2009ca6fe390a2e8828fd30b6e",
+    "scripts/package.py": "7ef452eff450cf0c9b59a82c9fe6c41d7eb2d9f7f99e94e6fb262ce536771402",
+    "scripts/Setup.cmd.in": "2ca153e149fbe014adbf0c5a319afaececf6de47dce39064725df34e2556d74b",
+    "scripts/Test-Package.ps1": "2145b5263018c79c5952364ace9e0508f339e9f45f64b4c23d194a9104ceb2bc",
+    "src/LiteNetLib.Unity/LiteNetLib.Unity.csproj": "d4cc396d56ea744469d65d1934f93b69c20ab9034288b798132e65d915333de8",
+    "src/THOIFNet/ActionDiagnostics.cs": "0b01edcc4ef953ce9c4e9f1bb2fd3fa41671adb8facef4849a5131ea94749d8d",
+    "src/THOIFNet/ActorCallbacks.cs": "abb51d9a38e771a06151a3b34a9bc6aa20cc06943f6b707136a4227e47fca8c6",
+    "src/THOIFNet/ActorContexts.cs": "ed93fde8e964c91741e88d7bd667376d059aa5b45e2f17b71a8b413ec77e7690",
+    "src/THOIFNet/ActorFields.cs": "49f5e1b4fa148b8a3aabec038f4161e80e42fc1376b2337f1f13791dd0f2e7b0",
+    "src/THOIFNet/AsyncActorContexts.cs": "9f8966ddba885bb7805edc98a033984016d9b881291c3e8fc58c179ced6884ee",
+    "src/THOIFNet/BattleExitTraceTest.cs": "c1dc79e53fd4f13ff16066e5ce401058313060386a8433195a71dcb56f16656c",
+    "src/THOIFNet/BattleHud.cs": "988e6315d80dc70bca4925d4d8f3671ea80aa660f47a47a0aa255ec243d43813",
+    "src/THOIFNet/BattleMusic.cs": "aaab37acf56f99e9a11edb3fe4cd68b5607ef938f55753617913e14650f4e54f",
+    "src/THOIFNet/BattleVisuals.cs": "74edfada455445c9e1d8e06e1f947abd7352060ca73a3916ca7a2357587562e3",
+    "src/THOIFNet/CameraDiagnostics.cs": "c9e6005aa2aa2c33d4257e6033f8b8b8838e40ac84f3a21a841960560d80e860",
+    "src/THOIFNet/ClientPrediction.cs": "f4c62788c1dc842b026a0e65208caa0bbdce3ea3c31308bc89ae9b41e910d0cd",
+    "src/THOIFNet/ClientPresentation.cs": "9f7f30fc25c52312eac8a7bc7899bbc9b46ad1b6a9c58cf1aa486ed1390ff957",
+    "src/THOIFNet/CombatTips.cs": "27afe4a05b094335fe5362ccdafe5bc92280dc6c711bb3642c77ae5e91447d3d",
+    "src/THOIFNet/ContentTest.cs": "f870f8cd81800e4d561eb569d4c4df7fe9aa0f1dc1972c1dd8ce041045a361ae",
+    "src/THOIFNet/CoopSession.cs": "512ecddaff0b967efbf85cefe4b042094b18c49a316e57e7210972b87a0abde6",
+    "src/THOIFNet/Diagnostics.cs": "175d165a9c53d272a3ccd2633f89ded24a395c72ea033baccb6efe8f6c2d484a",
+    "src/THOIFNet/EncounterCatalog.cs": "424d5675f6c5ffd3009a331972fa35d5ec4c8130977fa8ab37cfd655914d84e6",
+    "src/THOIFNet/EncounterFlow.cs": "0be1afb6b7f66e473326f00ca19e32a0ee38afc159395275c73dc3dcbcdd7314",
+    "src/THOIFNet/EncounterUI.cs": "1bd17aa70886e88e4d5c3adedcf3fd80669a7e2978df04425f5434b3f4c8a4c8",
+    "src/THOIFNet/EquipmentLobby.cs": "3092eecbab7b9827f5bb4e9d724f4aa0eb061f9ddf41641b6b8c7a00b10498aa",
+    "src/THOIFNet/EquipmentRuntime.cs": "dbdd21e521cfdac8cedb054dfb99a1e4fea591f00f63fb1ab952acd2908b1b3c",
+    "src/THOIFNet/EquipmentTest.cs": "66fd083772a95eaedb01e9a2a7b0fd4f64465680e1d3898f3b3a8d0e23a2c6a1",
+    "src/THOIFNet/EquipmentUI.cs": "91d41bb6911de0e94e50488910e3b79e0fef84eeb2b0c0abafafaa136b532e7f",
+    "src/THOIFNet/FrontendTest.cs": "69c33c5a7ec8379e4ba42c0bb60ce12a29fa46d7c2975f1186bdbd1f27baf7dc",
+    "src/THOIFNet/GameInput.cs": "167f68f624c2e58b6dca293d5708f9df69f0aab204aa3e28ef74f944c26ce260",
+    "src/THOIFNet/GameTypes.cs": "b6b49f4a2813dea43a81c6f84007696b953fcafe2264f739a2c7bfc55932f39e",
+    "src/THOIFNet/InputChannel.cs": "14f7d3d968452bbff7eab7276e4672d08ef7f62e7317c1aaac2519376ac56304",
+    "src/THOIFNet/InputTest.cs": "2f374064cac58add27119402549a3c757a6369fce4705f8ddd28b6aa07d56ed9",
+    "src/THOIFNet/IntegrationTest.cs": "1e50ec1f77bf03f358cdc7b6d236a1523b8be7fc11e0b32129aec9eb1afd916a",
+    "src/THOIFNet/LaserTest.cs": "489936ef415d7e407061f86412cb001f84bdff5a86236eeae7ad2c6c96ed6908",
+    "src/THOIFNet/NativeLobbyPage.cs": "561b5235d6d73e5ef16b6d26ad808c586c9ea453452b4d056e4f05d71dc9a3c4",
+    "src/THOIFNet/NetworkSession.cs": "a12dc0f3c25680cedce17a610fef849c966301422e62f5d8472eda20c412661f",
+    "src/THOIFNet/NetworkTiming.cs": "41fc628c9196dd0447cced54d38fac75a8fa710fdf8fd1f64c7a6c31e59c9e25",
+    "src/THOIFNet/Performance.cs": "246cd76b68364d2295cdcf7834fdc192828bc327c9a62eadb60be7199e8575ff",
+    "src/THOIFNet/PlayerBeamView.cs": "f3388dae9b9ec39fe00630e3aabaa39cb2c746a27bc8f6fafb88f2d11fa419a2",
+    "src/THOIFNet/PlayerCollision.cs": "c0eff433c0ad240a3da28c086c41025b80371812fe259754777c7a39ad46c00e",
+    "src/THOIFNet/Plugin.cs": "e55fb832f0058eec5d1cffd11854455d0a0de82e9685f49dda3dbcba82b039a4",
+    "src/THOIFNet/Protocol.cs": "e85f0e718470802b9d923c227798a0b33cd2703aa642e8d233e963d453f08674",
+    "src/THOIFNet/RenderBuffer.cs": "da23c686ebfa0b198010d1b1e4afbe93b603c9f9805a45d91ba3b9eaa4f5ac88",
+    "src/THOIFNet/ResponseTest.cs": "0ef92e563c79ecbd6815f4661e1f9c5dab6d15b621ffc0b987a44f3775a01fc8",
+    "src/THOIFNet/RoundPresentation.cs": "48169692a31869fc680a2bd67f1ca973726f2ac34acad1241fec364d01bea008",
+    "src/THOIFNet/SceneEnvironment.cs": "a437ca86e3ef4a99de28c168ee80612ee93b76c19878ddcf9a5825eafc6fc209",
+    "src/THOIFNet/THOIFNet.csproj": "87a4e5eb79b1ecff4e92ce1d0cc0499f69df97aadf5452535097e03d9e612d46",
+    "src/THOIFNet/VisualTest.cs": "ca7e262ac92fc004b410ac0f8cc547b9d097ea4fc70518f9c1db25659a8618e0",
+    "src/THOIFNet/WorldReplication.cs": "43bb45d18befe9d42bc9ebf8d0274f3461b1ea83681c7291815b29c5393460bf",
+    "tests/Program.cs": "2a0c9077f7f79bc9ddf1387e775e4e97b69d6d24672fa375bc3fbadee72a8d71",
+    "tests/THOIFNet.Tests.csproj": "2aafd174257841a2509755069fca041e9491aaa234625f2889d81849ef03abc4",
+    "tools/ValidationDriver/Driver.cs": "4b2f8c5c98d8111c3078ac1c59f5f58d1d13344b0a6d6161961db3b984d88cd5",
+    "tools/ValidationDriver/ValidationDriver.csproj": "7c7e5deb9f1565500c6a657b76612151c72b156c948959e23dbc95965210638d"
+  },
+  "PackagingCommand": "py -3 scripts/package.py",
+  "ReviewBaselineRebuild": {
+    "Commit": "dbec7f4a054afdd8714ebd0bc7cf6a368b99279d",
+    "Exit": 1,
+    "RecordedSha256": "fa2942f89ff0e33b812bba0d964f2ddc81be0846f55418330d47211e34b449c0",
+    "RebuiltSha256": "1a3209d26021da348dfd1095519b94f9cdf663dcd14311cdf8efb4eee39d4330"
+  },
+  "PackagingValidation": {
+    "Command": "pwsh -NoProfile -File scripts/Build.ps1 -Package",
+    "PlayerDocPaths": [
+      "README.md",
+      "CHANGELOG.md",
+      "docs/NETWORK.md"
+    ],
+    "SourceDocsFileCount": 14,
+    "ManifestAndInstallerPayloadHashesVerified": true,
+    "RejectedBeforeArchive": [
+      "THOIFNet.dll SHA256 mismatch",
+      "LiteNetLib.dll SHA256 mismatch",
+      "Source SHA256 mismatch"
+    ],
+    "Scope": "Local zip and installer payload verification only; no installation, release, or Unity playtest.",
+    "UniqueMemberNamesVerified": [
+      "player ZIP",
+      "source ZIP",
+      "installer embedded ZIP"
+    ],
+    "RejectedDuplicateMembersBeforeInstallerAndManifest": [
+      "player ZIP",
+      "source ZIP"
+    ]
+  },
+  "PreviousBuildEvidence": "https://github.com/Qsualified/THOIFNet/blob/d6159547573e668598781009df22c199b66c0b5b/docs/test-results/0.5.5/build.json",
+  "ProductionIlAudit": {
+    "Mode": "default",
+    "Sha256": "09e6d5e2beeb220fc3d02abfccf9f6ecdac4fdd0335ddb91eda084667098dcbf",
+    "Switches": [
+      "--thoifnet-force"
+    ],
+    "TestTypes": [],
+    "PlayerShell": []
+  },
+  "TargetGame": {
+    "Distribution": "Steam",
+    "Version": "1.0.91",
+    "BuildID": 23940636
+  },
+  "CandidateInstallerAcceptance": {
+    "InstallerSha256": "452d6b4f63571a3d9b1c7c5580497b6267434fb1e7b495e9ae8e931c2279e3a0",
+    "EmbeddedZipSha256": "ae0b16702d12d1d70f5aef923a5957701b41d369f65516059bc2c0afda3649d2",
+    "ManifestSha256": "2bffb341f557a0b97b57bedd66fa18282e8b5e1bf3e0cd18d25b9a621fc69c19",
+    "VerifiedSourceFiles": 57,
+    "AcceptanceLogSha256": "948477a7625755306c6e59ffb1a85b5a777b8013d2b37e8784165114312dba42",
+    "Invocation": "cmd.exe /d /c <fixture>/Install-THOIFNet.cmd on Windows PowerShell 5.1 with private TMP/TEMP",
+    "FreshInstall": {
+      "THOIFNet.dll": "09e6d5e2beeb220fc3d02abfccf9f6ecdac4fdd0335ddb91eda084667098dcbf",
+      "LiteNetLib.dll": "163f38631c96225846e79578ca52bb681fc37380cf71f915afdacb9d97719d10"
+    },
+    "UpgradeBaseline": {
+      "THOIFNet.dll": "9dc512050c9652397d019884a807fb248332c731438bbf305859a5e41b332753",
+      "LiteNetLib.dll": "60285630b4491ee56e596bf9d615371f7a1e0afb65850684000362b9ba694057"
+    },
+    "UpgradedInstall": {
+      "THOIFNet.dll": "09e6d5e2beeb220fc3d02abfccf9f6ecdac4fdd0335ddb91eda084667098dcbf",
+      "LiteNetLib.dll": "163f38631c96225846e79578ca52bb681fc37380cf71f915afdacb9d97719d10"
+    },
+    "SharedAndOtherFilesUnchanged": 22,
+    "UnsupportedGameRejected": true,
+    "IncompatibleLoaderPreserved": true,
+    "CorruptEmbeddedChecksumRejected": true,
+    "InstallerTempDirectoriesCleaned": true,
+    "FormalSaveFilesChecked": 4,
+    "FormalSavesUnchanged": true
+  },
+  "ProductionRuntimeAcceptance": {
+    "Passed": true,
+    "Scope": "Automated local two-peer smoke against the installed production DLLs",
+    "ModSha256": "09e6d5e2beeb220fc3d02abfccf9f6ecdac4fdd0335ddb91eda084667098dcbf",
+    "LiteNetLibSha256": "163f38631c96225846e79578ca52bb681fc37380cf71f915afdacb9d97719d10",
+    "DriverSha256": "1cdb1ad62ae8ca7b075d066b5d6cf932fddd60e921e637f81d2243c3f84c5c47",
+    "FormalSavesUnchanged": true,
+    "FormalSaveFiles": 4,
+    "RawRunnerRecordSha256": "4e8728e1a92f5552a5140d150137c921395cc7863a82eae699661a0b98dcad27",
+    "AuditNote": "The original log regexp matched UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException inside previously recorded DOTween safe-mode warnings. Both in-game drivers completed; the full raw record is preserved. Uncaught exceptions and relevant BepInEx errors were checked separately.",
+    "NativeControlResultSha256": "1499bb1ace438f45046be37bd4720a73dac07b6688471d23dd92b5462f579d6c",
+    "NativeControlLogSha256": "bd180e7ab44067d03b9bb899a9ede24d6bb8ed1eccb33962cbefde6f637a48bc",
+    "NativeControlRecordedAssetMessages": 8,
+    "Peers": {
+      "host": {
+        "Passed": true,
+        "Observed": [
+          "main-menu",
+          "f8-startup.png",
+          "lobby",
+          "equipment-page",
+          "loadout-103",
+          "combat-1",
+          "pause-1",
+          "combat-2",
+          "pause-2",
+          "combat-3",
+          "pause-3",
+          "battle-exit",
+          "encounter-page",
+          "equipment-page",
+          "loadout-103",
+          "combat-4",
+          "left-room"
+        ],
+        "ResultSha256": "fd82c6fa4379b7bf30cc3830c5f55b3baaca9a7bab031fbe685a295272331dc8",
+        "F8ScreenshotSha256": "0cd9f95dda5b00d228a2b9c0a46ec34a68d31a42aa164362b7c151c1fd8f8e90",
+        "UnityLogSha256": "ff4fb895657cf30595805d6f6a8ef21f44c7c6f6a08de977169aa58080140063",
+        "RecordedNativeStartupMessages": 8,
+        "RecordedDotweenSafeModeNullTargets": 4
+      },
+      "guest": {
+        "Passed": true,
+        "Observed": [
+          "main-menu",
+          "f8-startup.png",
+          "lobby",
+          "equipment-page",
+          "loadout-103",
+          "combat-1",
+          "pause-1",
+          "combat-2",
+          "pause-2",
+          "combat-3",
+          "pause-3",
+          "battle-exit",
+          "equipment-page",
+          "loadout-103",
+          "combat-4",
+          "left-room"
+        ],
+        "ResultSha256": "b84cb3703df003ef7363e00a215ba80f336a07ce16d19623fae9199861cc2e3c",
+        "F8ScreenshotSha256": "3024717a390ca2641c3bce246420b172407efc25d4da267d9b1450d44cda175f",
+        "UnityLogSha256": "5cc717413575694f15d3aef47d3e05b10ce4d44d4d7c176c4e719a8485aa8f55",
+        "RecordedNativeStartupMessages": 8,
+        "RecordedDotweenSafeModeNullTargets": 0
+      }
+    },
+    "ReviewedReceiptSha256": "8557f8f13b3c9e5220beb3c484b40a2c125e4b38b158bcf611238c16c0c5bc40",
+    "F8VersionVisuallyVerified": "v0.5.5",
+    "RuntimeDriver": "Cache-local external BepInEx acceptance role with isolated saves and scripted actions on native production paths. It is not installed by the release package.",
+    "KnownStartupAsset": "Atlas/AutoCopiedSprites/解锁强度点.png; native Addressables sprite error reproduced with SteamClientLaunch=1 and THOIFNet skipped",
+    "KnownDotweenHistory": "https://github.com/Qsualified/THOIFNet/blob/d6159547573e668598781009df22c199b66c0b5b/docs/test-results/stability-round/pr4-follow-up.json"
+  },
+  "ReleaseDateHongKong": "2026-11-19",
+  "NotVerified": [
+    "User long-term play on their own machine",
+    "Real two-machine Sakura Frp over the Internet",
+    "Resource faults outside the documented smoke and native-control case"
+  ],
+  "FinalInstallerAcceptance": {
+    "InstallerSha256": "7dfcdb1f8f3bbe29bd0ef0aedb7e71dd762a2c885ec39521f8306383e11f4d4f",
+    "EmbeddedZipSha256": "4abdc751d942033ddff002cc4df0c6b864516f6ff42bfa91954a30bbfdcd2580",
+    "VerifiedSourceFiles": 57,
+    "InstallationReceiptSha256": "19856dd35e029721f1883c255116e17de50ae06a0239b2bb8b8ef64f44bc23a5",
+    "CompleteRuntimeReceiptSha256": "0194c87fd36c8fa04718ed16af374386cfbaac94bce37903b6057b58982caafb",
+    "ExternalDriverSha256": "1cdb1ad62ae8ca7b075d066b5d6cf932fddd60e921e637f81d2243c3f84c5c47",
+    "FreshInstalled": {
+      "THOIFNet.dll": "09e6d5e2beeb220fc3d02abfccf9f6ecdac4fdd0335ddb91eda084667098dcbf",
+      "LiteNetLib.dll": "163f38631c96225846e79578ca52bb681fc37380cf71f915afdacb9d97719d10"
+    },
+    "UpgradeBaseline": {
+      "THOIFNet.dll": "9dc512050c9652397d019884a807fb248332c731438bbf305859a5e41b332753",
+      "LiteNetLib.dll": "60285630b4491ee56e596bf9d615371f7a1e0afb65850684000362b9ba694057"
+    },
+    "UpgradedInstalled": {
+      "THOIFNet.dll": "09e6d5e2beeb220fc3d02abfccf9f6ecdac4fdd0335ddb91eda084667098dcbf",
+      "LiteNetLib.dll": "163f38631c96225846e79578ca52bb681fc37380cf71f915afdacb9d97719d10"
+    },
+    "SharedAndOtherFilesUnchanged": 22,
+    "UnsupportedGameRejected": true,
+    "IncompatibleLoaderPreserved": true,
+    "CorruptEmbeddedChecksumRejected": true,
+    "InstallerTempDirectoriesCleaned": true,
+    "FormalSaveFilesChecked": 4,
+    "FormalSavesUnchanged": true,
+    "TwoPeerSmokePassed": true,
+    "Peers": {
+      "host": {
+        "Passed": true,
+        "Observed": [
+          "main-menu",
+          "f8-startup.png",
+          "lobby",
+          "equipment-page",
+          "loadout-103",
+          "combat-1",
+          "pause-1",
+          "combat-2",
+          "pause-2",
+          "combat-3",
+          "pause-3",
+          "battle-exit",
+          "encounter-page",
+          "equipment-page",
+          "loadout-103",
+          "combat-4",
+          "left-room"
+        ],
+        "ResultSha256": "caea5f4e55da655b54ec45a874f5aea31219dc8329b3a45fd8435b5b9b849d53",
+        "F8ScreenshotSha256": "6dfe93b388adaa8fb61c3342bf218d06b7d6d54bfdae56481f09cd6e2d980d53",
+        "UnityLogSha256": "4b1ab87f4fa356cadafbc41654d94227407bfc2cc19af021f176d5a352e4bb07",
+        "RecordedNativeStartupMessages": 8,
+        "RecordedDotweenSafeModeNullTargets": 4
+      },
+      "guest": {
+        "Passed": true,
+        "Observed": [
+          "main-menu",
+          "f8-startup.png",
+          "lobby",
+          "equipment-page",
+          "loadout-103",
+          "combat-1",
+          "pause-1",
+          "combat-2",
+          "pause-2",
+          "combat-3",
+          "pause-3",
+          "battle-exit",
+          "equipment-page",
+          "loadout-103",
+          "combat-4",
+          "left-room"
+        ],
+        "ResultSha256": "3c3f460434841371eadb0d13c8b448460d5961c06729e7ed695b9c3a04546c28",
+        "F8ScreenshotSha256": "bbc56490b7805d3c56dac7f92e4e932c459507fdee7b474b5cd620913b132f60",
+        "UnityLogSha256": "184ab08491c6f4077b6bcc6e1834eaae8686257b96569c64c5f04c6f9ddf7166",
+        "RecordedNativeStartupMessages": 8,
+        "RecordedDotweenSafeModeNullTargets": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+[submodule "vendor/LiteNetLib"]
+	path = vendor/LiteNetLib
+	url = https://github.com/RevenantX/LiteNetLib.git
+[submodule "vendor/UnityDoorstop"]
+	path = vendor/UnityDoorstop
+	url = https://github.com/NeighTools/UnityDoorstop.git

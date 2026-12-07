@@ -1,0 +1,229 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Reflection;
+using System.Reflection.Emit;
+using HarmonyLib;
+using UnityEngine;
+using Object=UnityEngine.Object;
+
+namespace THOIFNet;
+
+// Only equipment-created native objects are intercepted. Their combat stays on the host.
+internal static class EquipmentVisuals
+{
+    internal static readonly string[] Keys={"急冻气泡","冰榴弹0","冰榴弹1","冰榴弹2","冰榴弹3","冰榴弹4","冰榴弹5","物资预制体","冰护盾持续","冰护盾破碎","暴风雪","暴风雪发射器","吸血攻击1","红光冲击波","加血特效","加血持续特效","加攻持续特效","绝对零度1","绝对零度2"};
+    private static readonly Dictionary<string,GameObject> prefabs=new Dictionary<string,GameObject>();
+    private static readonly Dictionary<int,string> names=new Dictionary<int,string>();
+    internal static readonly Dictionary<string,Sprite> Sprites=new Dictionary<string,Sprite>(StringComparer.Ordinal);
+    internal static readonly HashSet<string> RewardKeys=new HashSet<string>();
+    private static readonly Dictionary<(int Actor,string Key),int> spawned=new Dictionary<(int,string),int>();
+    internal static int HeldResources=>handles.Count;
+    internal static object Report=>new {HeldResources=handles.Count,Preloaded=prefabs.Count,Spawns=spawned.Select(p=>new {p.Key.Actor,p.Key.Key,Count=p.Value}).ToArray()};
+    private static uint generation;
+    private static readonly Dictionary<string,AsyncOperationHandle<GameObject>> handles=new(StringComparer.Ordinal);
+    // Native CreateAux buffs and the Dream Diary's first cast use these prefabs.
+    private static readonly string[] heroAuxiliaries={"攻击阴阳玉","护身鼓","小月球","红光冲击波"};
+    internal static AsyncOperationHandle<GameObject> BeginPrefabLoad(string path) =>
+        Addressables.LoadAssetAsync<GameObject>(ChangeScenePrucedure.GetPath(path));
+
+    internal static GameObject LoadedPrefab(string path,AsyncOperationHandle<GameObject> handle) =>
+        handle.Status==AsyncOperationStatus.Succeeded ? handle.Result :
+            throw new InvalidOperationException("Prefab preload failed: "+path,handle.OperationException);
+
+    internal static Task LoadHeroAuxiliaries() =>
+        Task.WhenAll(Keys.Union(heroAuxiliaries,StringComparer.Ordinal).Select(key=>PreloadAsync(key,DataMgr.AssetPathDic[key])));
+
+    internal static IEnumerator Preload(string key,string path)
+    {
+        var work=PreloadAsync(key,path);
+        while(!work.IsCompleted) yield return null;
+        work.GetAwaiter().GetResult();
+    }
+
+    private static async Task PreloadAsync(string key,string path)
+    {
+        if(prefabs.ContainsKey(key)) return;
+        var current=generation;
+        if(!handles.TryGetValue(key,out var handle)) handles.Add(key,handle=BeginPrefabLoad(path));
+        await handle.Task;
+        if(current==generation && !prefabs.ContainsKey(key)) Cache(key,LoadedPrefab(path,handle));
+    }
+    internal static void Clear()
+    {
+        generation++;
+        foreach(var handle in handles.Values) Addressables.Release(handle);
+        handles.Clear();prefabs.Clear();names.Clear();RewardKeys.Clear();Sprites.Clear();spawned.Clear();
+    }
+    internal static void Cache(string key,GameObject prefab)
+    {
+        prefabs[key]=prefab;names[prefab.GetInstanceID()]=key;
+        foreach(var renderer in prefab.GetComponentsInChildren<SpriteRenderer>(true)) if(renderer.sprite!=null) Sprites[renderer.sprite.name]=renderer.sprite;
+        if(prefab.TryGetComponent<Bullet>(out var bullet))
+        {
+            var subData=new object[]{bullet.bulletPropertySubData,bullet.bulletPropertySubData_1,bullet.bulletPropertySubData_2};
+            for(var i=0;i<subData.Length;i++)
+            {
+                var asset=(GameObject)AccessTools.Field(subData[i].GetType(),"subObjAsset").GetValue(subData[i]);
+                if(asset!=null) Cache(key+"/Sub/"+i,asset);
+            }
+        }
+        foreach(var item in prefab.GetComponentsInChildren<CanHitItem>(true))
+        {
+            if(item.HitEffect!=null) Cache(key+"/HitEffect",item.HitEffect);
+            if(item.DieEffect!=null) Cache(key+"/DieEffect",item.DieEffect);
+        }
+        var beams=prefab.GetComponentsInChildren<PlayerJG>(true);
+        for(var i=0;i<beams.Length;i++) if(beams[i].HitEffectPrefab!=null) Cache(key+"/Hit/"+i,beams[i].HitEffectPrefab);
+        if(prefab.TryGetComponent<WuZi>(out var supply)) {Cache(key+"/Warning",supply.Warning);Cache(key+"/Reward",supply.RewardTool);}
+        if(prefab.TryGetComponent<RewardTool>(out var tool))
+            foreach(var id in tool.RewardCfgIds) RewardKeys.Add(BaseSingleTon<ConfigManager>.Instance.cfgReward[id].prefab);
+        if(prefab.TryGetComponent<Reward>(out var reward))
+        {
+            var effects=new[]{reward.创主角身上的特效,reward.UIPrefab,reward.EatEffect,reward.DesEffect};
+            for(var i=0;i<effects.Length;i++) if(effects[i]!=null) Cache(key+"/Effect/"+i,effects[i]);
+            for(var i=0;i<reward.Clips.Count;i++) Cache(key+"/Clip/"+i,reward.Clips[i]);
+        }
+    }
+    internal static bool Known(GameObject prefab)=>names.ContainsKey(prefab.GetInstanceID());
+    internal static GameObject Prefab(string key)
+    {
+        if(!prefabs.TryGetValue(key,out var prefab)) throw new System.IO.InvalidDataException("Equipment prefab was not preloaded: "+key);
+        return prefab;
+    }
+    internal static void TrackKnownEffect(GameObject prefab,GameObject clone)
+    {
+        if(prefab!=null && clone!=null && names.ContainsKey(prefab.GetInstanceID())) Track(prefab,clone);
+    }
+    private static void Track(GameObject prefab,GameObject clone)
+    {
+        if(!CoopSession.Active || !CoopSession.Host || ActorContexts.Current==null) return;
+        var owner=ActorContexts.Current;ActorContexts.Bind(clone,owner);
+        if(clone.transform is RectTransform) return;
+        if(names.TryGetValue(prefab.GetInstanceID(),out var key))
+        {
+            spawned.TryGetValue((owner.Id,key),out var count);spawned[(owner.Id,key)]=count+1;
+            var lifetime=clone.AddComponent<EquipmentLifetime>();lifetime.Key=key;
+            NetworkSession.Instance!.World.SpawnEquipment(clone,key);
+        }
+        else if(clone.GetComponent<Thing>()!=null) NetworkSession.Instance!.World.Spawned(clone);
+        else throw new InvalidOperationException("Equipment visual is not registered: "+prefab.name);
+    }
+    internal static GameObject Spawn(GameObject prefab) {var clone=Object.Instantiate(prefab);Track(prefab,clone);if(ActorContexts.Current==null) BattleVisuals.TrackKnown(prefab,clone);return clone;}
+    internal static GameObject Spawn(GameObject prefab,Transform parent) {var clone=Object.Instantiate(prefab,parent);Track(prefab,clone);if(ActorContexts.Current==null) BattleVisuals.TrackKnown(prefab,clone);return clone;}
+    internal static GameObject Spawn(GameObject prefab,Transform parent,bool world) {var clone=Object.Instantiate(prefab,parent,world);Track(prefab,clone);if(ActorContexts.Current==null) BattleVisuals.TrackKnown(prefab,clone);return clone;}
+    private static readonly AccessTools.FieldRef<BaseBulletPropertyComp,Bullet> propertyBullet=AccessTools.FieldRefAccess<BaseBulletPropertyComp,Bullet>("bullet");
+    internal static GameObject SpawnProjectileChild(GameObject prefab,BaseBulletPropertyComp property)
+    {
+        var bullet=propertyBullet(property);
+        if(!bullet.isFromEnemy) return Spawn(prefab);
+        var clone=Object.Instantiate(prefab);
+        BattleVisuals.TrackKnown(prefab,clone,enemyProjectile:true);
+#if THOIFNET_TEST
+        VisualTest.ProjectileChild(bullet,prefab);
+#endif
+        return clone;
+    }
+}
+internal sealed class EquipmentLifetime : MonoBehaviour
+{
+    internal string Key="";
+    private void OnEnable() {if(Key.Length>0) NetworkSession.Instance?.World.SpawnEquipment(gameObject,Key);}
+    private void OnDisable()=>NetworkSession.Instance?.World.Recycled(gameObject);
+    private void OnDestroy()=>NetworkSession.Instance?.World.Recycled(gameObject);
+}
+[HarmonyPatch]
+internal static class EquipmentInstantiationPatch
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        foreach(var type in GameTypes.All(typeof(Player).Assembly))
+        {
+            var root=type;while(root.DeclaringType!=null) root=root.DeclaringType;
+            if(!typeof(BaseBuffEffect).IsAssignableFrom(root) && !typeof(BaseBulletPropertyComp).IsAssignableFrom(root) && root!=typeof(WuZi) && root!=typeof(RewardTool) && root!=typeof(Reward) && root!=typeof(Player) && root!=typeof(PlayerLaserEmitter) && root!=typeof(PlayerJG)) continue;
+            foreach(var method in type.GetMethods(BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.DeclaredOnly))
+                if((root!=typeof(Player) || method.Name=="A20" || type.Name.StartsWith("<A20>",StringComparison.Ordinal)) && method.GetMethodBody()!=null && !method.ContainsGenericParameters && GameTypes.CallsAny(method,"Instantiate")) yield return method;
+        }
+    }
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,MethodBase __originalMethod)
+    {
+        foreach(var instruction in instructions)
+        {
+            if(instruction.operand is MethodInfo method && method.DeclaringType==typeof(Object) && method.Name=="Instantiate" && method.IsGenericMethod && method.GetGenericArguments()[0]==typeof(GameObject))
+            {
+                var types=method.GetParameters().Select(p=>p.ParameterType==method.GetGenericMethodDefinition().GetGenericArguments()[0]?typeof(GameObject):p.ParameterType).ToArray();
+                if(typeof(BaseBulletPropertyComp).IsAssignableFrom(__originalMethod.DeclaringType) && types.Length==1)
+                {
+                    var loadOwner=new CodeInstruction(OpCodes.Ldarg_0);
+                    instruction.MoveLabelsTo(loadOwner);instruction.MoveBlocksTo(loadOwner);
+                    yield return loadOwner;
+                    instruction.operand=AccessTools.Method(typeof(EquipmentVisuals),nameof(EquipmentVisuals.SpawnProjectileChild));
+                }
+                else instruction.operand=AccessTools.Method(typeof(EquipmentVisuals),nameof(EquipmentVisuals.Spawn),types);
+                if(instruction.operand==null) throw new InvalidOperationException("Unsupported equipment instantiation: "+method);
+            }
+            yield return instruction;
+        }
+    }
+}
+[HarmonyPatch(typeof(GameManager),"AA1")]
+internal static class SupplySpawnPatch
+{
+    private static bool Prefix(string path)
+    {
+        if(!CoopSession.Active || path!="物资预制体") return true;
+        if(CoopSession.Host) Spawn(ActorContexts.Current!,NetworkSession.Instance!.Epoch,path);
+        return false;
+    }
+    private static async void Spawn(CoopActor actor,uint epoch,string key)
+    {
+        var prefab=(await BaseSingleTon<AssetManager>.Instance.LoadAssetAsync<GameObject>(DataMgr.AssetPathDic[key])).Result;
+        if(NetworkSession.Instance==null || NetworkSession.Instance.Epoch!=epoch || actor.Player==null || actor.Dead) return;
+        using(actor.Enter())
+        {
+            var clone=EquipmentVisuals.Spawn(prefab);
+            clone.transform.position=new Vector3(Player.Heart.position.x,clone.transform.position.y,0);
+        }
+    }
+}
+
+[HarmonyPatch]
+internal static class BuffEventPatch
+{
+    private static readonly Dictionary<(CoopActor,Delegate),Action<object[]>> wrappers=new Dictionary<(CoopActor,Delegate),Action<object[]>>();
+    internal static void Reset()=>wrappers.Clear();
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(EventManager),nameof(EventManager.RegisterEvent));
+        yield return AccessTools.Method(typeof(EventManager),nameof(EventManager.UnRegisterEvent));
+    }
+    private static void Prefix(ref Action<object[]> __1,MethodBase __originalMethod)
+    {
+        if(!CoopSession.Active || !CoopSession.Host) return;
+        var owner=ActorContexts.Resolve(__1.Target)??ActorContexts.Current;
+        if(owner==null) return;
+        var key=(owner,(Delegate)__1);
+        if(!wrappers.TryGetValue(key,out var wrapper))
+        {
+            if(__originalMethod.Name==nameof(EventManager.UnRegisterEvent)) return;
+            var original=__1;
+            wrapper=args=>{
+                if(owner.Player==null || owner.Dead || (ActorContexts.Current!=null && ActorContexts.Current!=owner)) return;
+                using(owner.Enter()) original(args);
+            };
+            wrappers.Add(key,wrapper);
+        }
+        __1=wrapper;
+    }
+}
+
+
+[HarmonyPatch(typeof(ToolFun),nameof(ToolFun.ShowEffect),new[]{typeof(GameObject),typeof(Vector3),typeof(bool),typeof(Transform)})]
+internal static class EquipmentNativeEffect
+{
+    private static void Postfix(GameObject prefab,GameObject __result)=>EquipmentVisuals.TrackKnownEffect(prefab,__result);
+}

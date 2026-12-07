@@ -1,0 +1,44 @@
+[
+  {
+    "File": "performance-20261111-1016433807904-client-p38384-r2.json",
+    "OriginalPath": "<STEAM_DIR>\\steamapps\\common\\东方冰之勇者记 ~ Touhou Hero of Ice Fairy\\BepInEx\\THOIFNet-Reports\\performance-20261111-1016433807904-client-p38384-r2.json",
+    "Sha256": "e513c730a54fbbe29ecfbba7b41013c66f306d29cce99b3b7624c35fe0d41b9f",
+    "Bytes": 21495
+  },
+  {
+    "File": "performance-20261111-1016433807904-host-p13068-r2.json",
+    "OriginalPath": "<STEAM_DIR>\\steamapps\\common\\东方冰之勇者记 ~ Touhou Hero of Ice Fairy\\BepInEx\\THOIFNet-Reports\\performance-20261111-1016433807904-host-p13068-r2.json",
+    "Sha256": "76d9b6a8fe14f0c0821beb92ca70870210c27198fd26a497b903be21fcb2455c",
+    "Bytes": 66405
+  },
+  {
+    "File": "performance-20261111-1025226714146-client-p15312-r1.json",
+    "OriginalPath": "<STEAM_DIR>\\steamapps\\common\\东方冰之勇者记 ~ Touhou Hero of Ice Fairy\\BepInEx\\THOIFNet-Reports\\performance-20261111-1025226714146-client-p15312-r1.json",
+    "Sha256": "07c408ac03bad29ac313333731e420e92646377111a0cd903e2f885e1ba46219",
+    "Bytes": 12636
+  },
+  {
+    "File": "performance-20261111-1025226846249-host-p34112-r1.json",
+    "OriginalPath": "<STEAM_DIR>\\steamapps\\common\\东方冰之勇者记 ~ Touhou Hero of Ice Fairy\\BepInEx\\THOIFNet-Reports\\performance-20261111-1025226846249-host-p34112-r1.json",
+    "Sha256": "1c229f784b3abc75984f0ff1f74a7f326b199dfd3227819a65879c0ffb4e4fbc",
+    "Bytes": 59277
+  },
+  {
+    "File": "performance-20261111-1045532538477-client-p28092-r1.json",
+    "OriginalPath": "<STEAM_DIR>\\steamapps\\common\\东方冰之勇者记 ~ Touhou Hero of Ice Fairy\\BepInEx\\THOIFNet-Reports\\performance-20261111-1045532538477-client-p28092-r1.json",
+    "Sha256": "ea6834c0fe64cc5f9fce7ad321be0c18b9861b84264f177ccc0a21453de9d9b3",
+    "Bytes": 23123
+  },
+  {
+    "File": "performance-20261111-1045532583518-host-p34832-r1.json",
+    "OriginalPath": "<STEAM_DIR>\\steamapps\\common\\东方冰之勇者记 ~ Touhou Hero of Ice Fairy\\BepInEx\\THOIFNet-Reports\\performance-20261111-1045532583518-host-p34832-r1.json",
+    "Sha256": "b9f604d80322fd73c28ddb269e40a8dbaa4d506fe4dddafd51b307d5f26ab953",
+    "Bytes": 115136
+  },
+  {
+    "File": "performance.json",
+    "OriginalPath": "<STEAM_DIR>\\steamapps\\common\\东方冰之勇者记 ~ Touhou Hero of Ice Fairy\\BepInEx\\THOIFNet-Reports\\performance.json",
+    "Sha256": "58671be208fd259c566d66746865f72ce4b768ad3e1e118bf5d444109ab1a72a",
+    "Bytes": 6334
+  }
+]

@@ -1,0 +1,4959 @@
+{
+  "round": 2,
+  "protocolBefore": 18,
+  "protocolAfter": 19,
+  "scope": "Steam 1.0.91，隔离存档，单机双端 UDP 回环，测试构建。营地脚本固定 70 秒移动，Flow 运行相同旧 Boss 五阶段。主机按真实状态迁移统计 ContextSwitches。",
+  "build": [
+    {
+      "Mode": "default",
+      "BepInPlugin": "1.0.0",
+      "PluginConstant": "1.0.0",
+      "AssemblyVersion": "1.0.0.0",
+      "FileVersion": "1.0.0.0",
+      "InformationalVersion": "1.0.0",
+      "Protocol": 19,
+      "TestTypeCount": 0,
+      "TestTypes": [],
+      "PluginTestMethods": [],
+      "Switches": [
+        "--thoifnet-force"
+      ],
+      "ModSha256": "04af1a8c8df67a1371c3a48566ae8a33b1e80bad77d0c05976663af2f88698be",
+      "LiteNetLibSha256": "1eed947f84d42154812f8cef6a8cfc450e1662faa074275f12a2b4fe3d7c65a4",
+      "ProtocolAssertions": 3188,
+      "Warnings": 0,
+      "Errors": 0,
+      "LogSha256": "f79d55e54959c8c563f9225f89b392fd1221ca2d3346945766aeeb7df0055427",
+      "CompiledWindowTitleAndStartupMessagesVerified": true
+    },
+    {
+      "Mode": "test",
+      "BepInPlugin": "1.0.0",
+      "PluginConstant": "1.0.0",
+      "AssemblyVersion": "1.0.0.0",
+      "FileVersion": "1.0.0.0",
+      "InformationalVersion": "1.0.0",
+      "Protocol": 19,
+      "TestTypeCount": 26,
+      "TestTypes": [
+        "BattleExitTraceTest",
+        "ConcurrentSprintTest",
+        "ConsolidationPauseInputTest",
+        "ConsolidationTest",
+        "ContentTest",
+        "EquipmentTest",
+        "FrontendTest",
+        "HeroBattleSaveTest",
+        "HeroCampStabilityTest",
+        "HeroCampTest",
+        "HeroEndgameTest",
+        "HeroExperienceTest",
+        "HeroLifecycleTest",
+        "HeroModeFlowTest",
+        "HeroPairTest",
+        "HeroPostBattleTest",
+        "HeroRetryOrderTest",
+        "HeroRouteTest",
+        "HeroTradeTest",
+        "HeroTwoBattlesTest",
+        "InputTest",
+        "IntegrationTest",
+        "LaserTest",
+        "ResponseTest",
+        "ReviveAuditTest",
+        "VisualTest"
+      ],
+      "PluginTestMethods": [
+        "NetworkTest",
+        "LoadoutUITest",
+        "<NetworkTest>b__28_0",
+        "<LoadoutUITest>g__Pointer|29_3"
+      ],
+      "Switches": [
+        "--thoifnet-benchmark",
+        "--thoifnet-clienttest",
+        "--thoifnet-contenttest",
+        "--thoifnet-dualtest",
+        "--thoifnet-equipmenttest",
+        "--thoifnet-flowtest",
+        "--thoifnet-force",
+        "--thoifnet-frontendtest",
+        "--thoifnet-hero-camp",
+        "--thoifnet-hero-lifecycle",
+        "--thoifnet-hero-pair-test",
+        "--thoifnet-hosttest",
+        "--thoifnet-inputtest",
+        "--thoifnet-isolated",
+        "--thoifnet-lasertest",
+        "--thoifnet-loadouttest",
+        "--thoifnet-loopback",
+        "--thoifnet-responsetest",
+        "--thoifnet-smoke",
+        "--thoifnet-visualtest"
+      ],
+      "ModSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+      "LiteNetLibSha256": "1eed947f84d42154812f8cef6a8cfc450e1662faa074275f12a2b4fe3d7c65a4",
+      "ProtocolAssertions": 3188,
+      "Warnings": 0,
+      "Errors": 0,
+      "LogSha256": "c694c175c7cb9f35c02f77ba3665bb59dfd3cb058122202d9a6f7271113ad7a1",
+      "CompiledWindowTitleAndStartupMessagesVerified": true
+    }
+  ],
+  "buildBefore": {
+    "protocol": 18,
+    "testDllSha256": "558c38c58e73c01706d075816387cadf7974ca9fca31a269dc3fe0c4307a2d14"
+  },
+  "buildAfterBeforeCampPrewarm": {
+    "protocol": 19,
+    "testDllSha256": "330dedc6666cb60960d53f090ed11df464b93f27f85c8c25b145aa4e4cf9a370"
+  },
+  "startupProfileBeforeActorChanges": [
+    "PATCH PROFILE ProjectileCollisionPatch methods=1 ms=22.577",
+    "PATCH PROFILE EquipmentCollisionContext methods=4 ms=29.665",
+    "PATCH PROFILE ActorMethodPatch methods=1364 ms=3049.665",
+    "PATCH PROFILE AsyncActorContexts methods=22 ms=264.599",
+    "PATCH PROFILE BattleVisualInstantiation methods=82 ms=818.082",
+    "PATCH PROFILE ClientCameraLogic methods=5 ms=32.513",
+    "PATCH PROFILE CoopCameraTarget methods=3 ms=22.435",
+    "PATCH PROFILE CoopPauseNativeTimers methods=7 ms=59.565",
+    "PATCH PROFILE EncounterFlowScope methods=47 ms=155.648",
+    "PATCH PROFILE EquipmentInstantiationPatch methods=25 ms=173.123",
+    "PATCH PROFILE HeroDreamDiary methods=1 ms=38.829",
+    "PATCH PROFILE HeroGuestBattleGrowth methods=1 ms=33.363",
+    "PATCH PROFILE HeroOwnerInput methods=1 ms=31.009",
+    "PATCH PROFILE HeroRouteItems methods=9 ms=111.513",
+    "PATCH PROFILE HeroPersonalGem methods=1 ms=24.091",
+    "PATCH PROFILE PersonalVisitQuotas methods=1 ms=21.687",
+    "PATCH PROFILE PersonalCampWalletDisplay methods=2 ms=21.741",
+    "PATCH PROFILE PersonalShopButtons methods=14 ms=58.808",
+    "PATCH PROFILE InputDamageTrace methods=1 ms=20.083",
+    "PATCH PROFILE IsolatedDeviceInput methods=1 ms=26.971",
+    "PATCH PROFILE ObserveReceipt methods=1 ms=20.806",
+    "PATCH PROFILE ObserveNpcAction methods=1 ms=20.126",
+    "Patches applied in 7742ms",
+    "ACTOR CONTEXTS total=83109 top=Emitter.Update=51100, PlayerLaserEmitter.LateUpdate=9100, PlayerLaserEmitter.Update=9100, PlayerEmitterA.Update=4200, Player.LateUpdate=700, PlayerXuLiEmitter.Update=700, PlayerXuLiEmitter1.Update=700, Player.Update=700, PlayerNormal.Update=700, PlayerFly.Update=700, PlayerSprint.Update=700, PlayerSpine.Update=700, PlayerShoot.Update=700, PlayerFallThrough.Update=700, PlayerHeart.Update=700, RangeEmitter.Update=700, Player.FixedUpdate=403, PlayerJump.FixedUpdate=403, AIEmitter.FixedUpdate=403",
+    "PATCH PROFILE ProjectileCollisionPatch methods=1 ms=20.140",
+    "PATCH PROFILE EquipmentCollisionContext methods=4 ms=27.324",
+    "PATCH PROFILE ActorMethodPatch methods=1364 ms=3044.296",
+    "PATCH PROFILE AsyncActorContexts methods=22 ms=244.611",
+    "PATCH PROFILE BattleVisualInstantiation methods=82 ms=835.596",
+    "PATCH PROFILE ClientCameraLogic methods=5 ms=22.856",
+    "PATCH PROFILE CoopCameraTarget methods=3 ms=20.080",
+    "PATCH PROFILE CoopPauseNativeTimers methods=7 ms=58.935",
+    "PATCH PROFILE EncounterFlowScope methods=47 ms=192.596",
+    "PATCH PROFILE EquipmentInstantiationPatch methods=25 ms=143.140",
+    "PATCH PROFILE EquipmentDamageTrace methods=2 ms=21.537",
+    "PATCH PROFILE HeroDreamDiary methods=1 ms=32.106",
+    "PATCH PROFILE HeroTargetSelected methods=1 ms=27.727",
+    "PATCH PROFILE HeroFirstGrants methods=1 ms=22.277",
+    "PATCH PROFILE HeroBaseRoute methods=1 ms=21.977",
+    "PATCH PROFILE HeroRouteItems methods=9 ms=102.748",
+    "PATCH PROFILE HeroPersonalGem methods=1 ms=24.628",
+    "PATCH PROFILE PersonalShopButtons methods=14 ms=48.920",
+    "Patches applied in 7643ms"
+  ],
+  "startupProfileAfterActorChanges": [
+    "PATCH PROFILE ActorMethodPatch methods=1338 ms=2350.550",
+    "Patches applied in 6264ms",
+    "PATCH PROFILE ActorMethodPatch methods=1338 ms=2344.057",
+    "Patches applied in 6195ms"
+  ],
+  "startupSmoke": [
+    {
+      "Run": "baseline-1",
+      "PatchMilliseconds": 6437,
+      "LogSha256": "1BBC05866BF2FBA315C6491CCB3D7364B7C0EF2A4704647EA3C080B4CC029256",
+      "SaveHashesUnchanged": true
+    },
+    {
+      "Run": "final-1",
+      "PatchMilliseconds": 7749,
+      "LogSha256": "7623B7C5E19D6A804C4198B1B34773FFB7B69CBE55DF42C0F016501408179838",
+      "SaveHashesUnchanged": true
+    },
+    {
+      "Run": "baseline-2",
+      "PatchMilliseconds": 5733,
+      "LogSha256": "40B66C47726A94FF694EC924DF8415C9C42ABE32829A828E4B938A52E8251095",
+      "SaveHashesUnchanged": true
+    },
+    {
+      "Run": "final-2",
+      "PatchMilliseconds": 5596,
+      "LogSha256": "D26CADEC8B08F86A776E9C428C539113C3980F3B1BC2F79914A4F38A8BD4EFC6",
+      "SaveHashesUnchanged": true
+    }
+  ],
+  "formalSaves": {
+    "initialCandidateSuite": {
+      "count": 4,
+      "unchanged": true,
+      "before": [
+        {
+          "Name": "Save1.xml",
+          "SHA256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+        },
+        {
+          "Name": "Save2.xml",
+          "SHA256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+        },
+        {
+          "Name": "Save3.xml",
+          "SHA256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+        },
+        {
+          "Name": "Save4.xml",
+          "SHA256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+        }
+      ],
+      "after": [
+        {
+          "Name": "Save1.xml",
+          "SHA256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+        },
+        {
+          "Name": "Save2.xml",
+          "SHA256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+        },
+        {
+          "Name": "Save3.xml",
+          "SHA256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+        },
+        {
+          "Name": "Save4.xml",
+          "SHA256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+        }
+      ]
+    },
+    "finalSuite": {
+      "count": 4,
+      "unchanged": true,
+      "before": [
+        {
+          "Name": "Save1.xml",
+          "SHA256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+        },
+        {
+          "Name": "Save2.xml",
+          "SHA256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+        },
+        {
+          "Name": "Save3.xml",
+          "SHA256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+        },
+        {
+          "Name": "Save4.xml",
+          "SHA256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+        }
+      ],
+      "after": [
+        {
+          "Name": "Save1.xml",
+          "SHA256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+        },
+        {
+          "Name": "Save2.xml",
+          "SHA256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+        },
+        {
+          "Name": "Save3.xml",
+          "SHA256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+        },
+        {
+          "Name": "Save4.xml",
+          "SHA256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+        }
+      ]
+    },
+    "finalRegression": {
+      "count": 4,
+      "unchanged": true,
+      "before": [
+        {
+          "Name": "Save1.xml",
+          "SHA256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+        },
+        {
+          "Name": "Save2.xml",
+          "SHA256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+        },
+        {
+          "Name": "Save3.xml",
+          "SHA256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+        },
+        {
+          "Name": "Save4.xml",
+          "SHA256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+        }
+      ],
+      "after": [
+        {
+          "Name": "Save1.xml",
+          "SHA256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+        },
+        {
+          "Name": "Save2.xml",
+          "SHA256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+        },
+        {
+          "Name": "Save3.xml",
+          "SHA256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+        },
+        {
+          "Name": "Save4.xml",
+          "SHA256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+        }
+      ]
+    }
+  },
+  "runs": {
+    "baseline-camp": {
+      "testReportSha256": "fc981691e71bc42deeb45744589010608c46bbea4b8d85c0e1f6f25ae1d6844b",
+      "scriptLogSha256": "8ec5b0e6c01a293ba48d748e2c5d39f5595f2cc513b218dcf744237ff8f7df86",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": null,
+        "markers": [
+          "Patches applied in 7462ms",
+          "HERO CAMP checked listen",
+          "HERO CAMP checked N01 prompt consumed before cancel",
+          "HERO CAMP checked N01 cancel",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "HERO CAMP checked opening the bag replaces own elevator readiness",
+          "HERO CAMP checked both use elevator (waiting=3, bags=0, phase=Selecting)",
+          "HERO CAMP checked first tutorial closed into level selection",
+          "HERO CAMP checked main menu has no level, room, dialogue or tutorial overlays",
+          "HERO CAMP PASS stability disconnect cleanup"
+        ],
+        "performanceSha256": "ca9d60244ee19f5d2dd62824256b2a02de35ec62727a469b532b9d8c932f8d43",
+        "dllSha256": "558c38c58e73c01706d075816387cadf7974ca9fca31a269dc3fe0c4307a2d14",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 0,
+          "TargetFrameRate": 120,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 9741,
+        "retainedFrames": 9741,
+        "summary": {
+          "Frames": 9517,
+          "SyncAverageMs": 0.174087375,
+          "ContextSwitchesPerFrame": 254.98591993275193,
+          "ContextAverageMs": 0.8124522,
+          "ReliableQueueMax": 8,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 5
+        },
+        "details": {
+          "Frames": 9741,
+          "WallFrameMs": {
+            "Samples": 9741,
+            "Average": 10.5584679,
+            "P95": 12.2183,
+            "P99": 14.2715,
+            "Max": 1819.64722
+          },
+          "CreationMs": {
+            "Samples": 9741,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 9741,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 9741,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 9741,
+            "Average": 0.0007882764,
+            "P95": 0.0011,
+            "P99": 0.0012,
+            "Max": 0.0332
+          },
+          "Gc0": 15,
+          "Gc1": 15,
+          "Gc2": 15,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": null,
+        "managedHeapBytes": {
+          "start": 830562304,
+          "end": 1158164480,
+          "change": 327602176
+        },
+        "mostExpensiveCreationFrames": [],
+        "campMovement": {
+          "sha256": "8915a7664f979ca99a2b73f5824b7f5e4c49b2dfb42a92ce66d5bce062e7d313",
+          "frames": 7004,
+          "seconds": 69.985,
+          "skeletonAverageMs": 0.0,
+          "corrections": 0,
+          "correctionUnitsMax": 0.0,
+          "cameraErrorMax": 0.0,
+          "followErrorMax": 0.0,
+          "visibleMaskFrames": 0
+        }
+      },
+      "client": {
+        "battleErrors": null,
+        "markers": [
+          "Patches applied in 7357ms",
+          "HERO CAMP checked connect",
+          "HERO CAMP checked N01 own first prompt",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "HERO CAMP checked merchant mesh matches native clipping (7068 vertices, 1 submeshes)",
+          "HERO CAMP checked first elevator tutorial rendered on guest over native level selection",
+          "HERO CAMP checked main menu has no level, room, dialogue or tutorial overlays",
+          "HERO CAMP PASS stability disconnect cleanup"
+        ],
+        "performanceSha256": "fe96752da1a12beab5a08a9d7dae7e777ac727e54f0d56b1f768beecb474c801",
+        "dllSha256": "558c38c58e73c01706d075816387cadf7974ca9fca31a269dc3fe0c4307a2d14",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 0,
+          "TargetFrameRate": 120,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 11908,
+        "retainedFrames": 11908,
+        "summary": {
+          "Frames": 11778,
+          "SyncAverageMs": 1.07037437,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 0,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 5
+        },
+        "details": {
+          "Frames": 11908,
+          "WallFrameMs": {
+            "Samples": 11908,
+            "Average": 8.624213,
+            "P95": 8.9429,
+            "P99": 9.4332,
+            "Max": 1831.65344
+          },
+          "CreationMs": {
+            "Samples": 11908,
+            "Average": 0.034060657,
+            "P95": 0.0005,
+            "P99": 0.0006,
+            "Max": 213.8144
+          },
+          "QueueWaitMs": {
+            "Samples": 5,
+            "Average": 22.3274231,
+            "P95": 24.1794586,
+            "P99": 24.1794586,
+            "Max": 80.63316
+          },
+          "QueueLengthMax": 1,
+          "PoseMs": {
+            "Samples": 11908,
+            "Average": 0.05917457,
+            "P95": 0.0841,
+            "P99": 0.1192,
+            "Max": 1.0435
+          },
+          "SkeletonMs": {
+            "Samples": 11908,
+            "Average": 0.714661658,
+            "P95": 1.6608,
+            "P99": 1.8276,
+            "Max": 4.4585
+          },
+          "BackgroundMs": {
+            "Samples": 11908,
+            "Average": 0.117013864,
+            "P95": 0.1544,
+            "P99": 0.1809,
+            "Max": 0.8591
+          },
+          "Gc0": 10,
+          "Gc1": 10,
+          "Gc2": 10,
+          "Corrections": 165,
+          "CorrectionUnits": {
+            "Samples": 165,
+            "Average": 0.1244366,
+            "P95": 0.302314758,
+            "P99": 0.382144928,
+            "Max": 0.416543961
+          }
+        },
+        "combat": null,
+        "managedHeapBytes": {
+          "start": 830824448,
+          "end": 1128058880,
+          "change": 297234432
+        },
+        "mostExpensiveCreationFrames": [
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 29.4678078,
+            "Stage": 0,
+            "CreationMs": 213.8144,
+            "WallFrameMs": 223.0162,
+            "DecodeMs": 0.4179,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.4724884,
+            "Stage": 0,
+            "CreationMs": 72.5122,
+            "WallFrameMs": 83.6327,
+            "DecodeMs": 5.3266,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 29.5352077,
+            "Stage": 0,
+            "CreationMs": 56.8242,
+            "WallFrameMs": 67.398,
+            "DecodeMs": 2.411,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.5513248,
+            "Stage": 0,
+            "CreationMs": 48.7425,
+            "WallFrameMs": 55.7164,
+            "DecodeMs": 0.0428,
+            "ReliableQueue": 0
+          }
+        ],
+        "campMovement": {
+          "sha256": "26730236861258e8eb96e862f810933b507924247d296aae84b4078ccf8acd83",
+          "frames": 8393,
+          "seconds": 69.987,
+          "skeletonAverageMs": 0.4838934350053616,
+          "corrections": 165,
+          "correctionUnitsMax": 0.416543961,
+          "cameraErrorMax": 0.0,
+          "followErrorMax": 0.412093163,
+          "visibleMaskFrames": 0
+        }
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      }
+    },
+    "candidate-camp": {
+      "testReportSha256": "15c76efcf1124afd579257196dd503985563ee8c262572919750ee773b7b18c4",
+      "scriptLogSha256": "d3b6830999d2200aee27ae9d046e64d1aa104f01af642033cb8f0101ffc88974",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": null,
+        "markers": [
+          "Patches applied in 6470ms",
+          "HERO CAMP checked listen",
+          "HERO CAMP checked N01 prompt consumed before cancel",
+          "HERO CAMP checked N01 cancel",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "HERO CAMP checked opening the bag replaces own elevator readiness",
+          "HERO CAMP checked both use elevator (waiting=3, bags=0, phase=Selecting)",
+          "HERO CAMP checked first tutorial closed into level selection",
+          "HERO CAMP checked main menu has no level, room, dialogue or tutorial overlays",
+          "HERO CAMP PASS stability disconnect cleanup"
+        ],
+        "performanceSha256": "eaa4e2c15a189c737bac885be43583c60efd9b06973f6efa02f757d9ef018a55",
+        "dllSha256": "330dedc6666cb60960d53f090ed11df464b93f27f85c8c25b145aa4e4cf9a370",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 0,
+          "TargetFrameRate": 120,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 10713,
+        "retainedFrames": 10713,
+        "summary": {
+          "Frames": 10478,
+          "SyncAverageMs": 0.144440427,
+          "ContextSwitchesPerFrame": 51.945409429280396,
+          "ContextAverageMs": 0.227079973,
+          "ReliableQueueMax": 8,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 5
+        },
+        "details": {
+          "Frames": 10713,
+          "WallFrameMs": {
+            "Samples": 10713,
+            "Average": 9.648998,
+            "P95": 11.3226,
+            "P99": 13.4558,
+            "Max": 1762.22375
+          },
+          "CreationMs": {
+            "Samples": 10713,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 10713,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 10713,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 10713,
+            "Average": 0.0008771679,
+            "P95": 0.0012,
+            "P99": 0.0013,
+            "Max": 0.021
+          },
+          "Gc0": 14,
+          "Gc1": 14,
+          "Gc2": 14,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": null,
+        "managedHeapBytes": {
+          "start": 829554688,
+          "end": 1151078400,
+          "change": 321523712
+        },
+        "mostExpensiveCreationFrames": [],
+        "campMovement": {
+          "sha256": "d6c2bb3f4d344c7b40655ae2117fdcdb851675b2c7046565b9b93f97f95abe7d",
+          "frames": 7769,
+          "seconds": 69.987,
+          "skeletonAverageMs": 0.0,
+          "corrections": 0,
+          "correctionUnitsMax": 0.0,
+          "cameraErrorMax": 0.0,
+          "followErrorMax": 0.0,
+          "visibleMaskFrames": 0
+        }
+      },
+      "client": {
+        "battleErrors": null,
+        "markers": [
+          "Patches applied in 6335ms",
+          "HERO CAMP checked connect",
+          "HERO CAMP checked N01 own first prompt",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "HERO CAMP checked merchant mesh matches native clipping (7068 vertices, 1 submeshes)",
+          "HERO CAMP checked first elevator tutorial rendered on guest over native level selection",
+          "HERO CAMP checked main menu has no level, room, dialogue or tutorial overlays",
+          "HERO CAMP PASS stability disconnect cleanup"
+        ],
+        "performanceSha256": "45f8bbfb835006e51fa56c29f20c0e9d55009716fbb01ab557589e4c862b4efc",
+        "dllSha256": "330dedc6666cb60960d53f090ed11df464b93f27f85c8c25b145aa4e4cf9a370",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 0,
+          "TargetFrameRate": 120,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 11986,
+        "retainedFrames": 11986,
+        "summary": {
+          "Frames": 11859,
+          "SyncAverageMs": 1.06008911,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 5
+        },
+        "details": {
+          "Frames": 11986,
+          "WallFrameMs": {
+            "Samples": 11986,
+            "Average": 8.613454,
+            "P95": 8.9748,
+            "P99": 9.486,
+            "Max": 1729.55627
+          },
+          "CreationMs": {
+            "Samples": 11986,
+            "Average": 0.0355503745,
+            "P95": 0.0005,
+            "P99": 0.0006,
+            "Max": 167.5242
+          },
+          "QueueWaitMs": {
+            "Samples": 5,
+            "Average": 82.45659,
+            "P95": 82.660675,
+            "P99": 82.660675,
+            "Max": 184.808731
+          },
+          "QueueLengthMax": 2,
+          "PoseMs": {
+            "Samples": 11986,
+            "Average": 0.056284,
+            "P95": 0.0851,
+            "P99": 0.1151,
+            "Max": 0.7606
+          },
+          "SkeletonMs": {
+            "Samples": 11986,
+            "Average": 0.7120826,
+            "P95": 1.6912,
+            "P99": 1.8439,
+            "Max": 5.2315
+          },
+          "BackgroundMs": {
+            "Samples": 11986,
+            "Average": 0.111883029,
+            "P95": 0.1599,
+            "P99": 0.1803,
+            "Max": 1.0485
+          },
+          "Gc0": 10,
+          "Gc1": 10,
+          "Gc2": 10,
+          "Corrections": 175,
+          "CorrectionUnits": {
+            "Samples": 175,
+            "Average": 0.127106667,
+            "P95": 0.3724308,
+            "P99": 0.484418869,
+            "Max": 0.9000001
+          }
+        },
+        "combat": null,
+        "managedHeapBytes": {
+          "start": 829816832,
+          "end": 1121886208,
+          "change": 292069376
+        },
+        "mostExpensiveCreationFrames": [
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.2898827,
+            "Stage": 0,
+            "CreationMs": 167.5242,
+            "WallFrameMs": 172.2888,
+            "DecodeMs": 0.0,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.3901081,
+            "Stage": 0,
+            "CreationMs": 93.2197,
+            "WallFrameMs": 100.2242,
+            "DecodeMs": 0.2514,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 27.2768116,
+            "Stage": 0,
+            "CreationMs": 72.4102,
+            "WallFrameMs": 84.4939,
+            "DecodeMs": 6.4086,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 27.34744,
+            "Stage": 0,
+            "CreationMs": 45.1917,
+            "WallFrameMs": 52.3559,
+            "DecodeMs": 0.0,
+            "ReliableQueue": 0
+          }
+        ],
+        "campMovement": {
+          "sha256": "d395b0b99bb08d6f609d78c7ed9916687e2e404c600427432a9d6d695b514b06",
+          "frames": 8394,
+          "seconds": 69.983,
+          "skeletonAverageMs": 0.4677779842744818,
+          "corrections": 174,
+          "correctionUnitsMax": 0.495080948,
+          "cameraErrorMax": 0.0,
+          "followErrorMax": 0.311151981,
+          "visibleMaskFrames": 0
+        }
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      }
+    },
+    "final-camp": {
+      "testReportSha256": "40a1f1cb66735e95dfee84d0b075fc4b65d7114df39944b371a1b705b5503d35",
+      "scriptLogSha256": "1744b74646fa0f5feaf496edc36760ade02ec96367f5d274314689dbddfe4ad6",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": null,
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=2350.550",
+          "Patches applied in 6264ms",
+          "HERO CAMP checked listen",
+          "HERO CAMP checked N01 prompt consumed before cancel",
+          "HERO CAMP checked N01 cancel",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked opening the bag replaces own elevator readiness",
+          "HERO CAMP checked both use elevator (waiting=3, bags=0, phase=Selecting)",
+          "HERO CAMP checked first tutorial closed into level selection",
+          "HERO CAMP checked main menu has no level, room, dialogue or tutorial overlays",
+          "HERO CAMP PASS stability disconnect cleanup"
+        ],
+        "performanceSha256": "5540b98b8ca69c3c9d9f1318327f7444998f0d86220b4aca84aa1c78062a1091",
+        "dllSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 0,
+          "TargetFrameRate": 120,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 11132,
+        "retainedFrames": 11132,
+        "summary": {
+          "Frames": 10894,
+          "SyncAverageMs": 0.14170596,
+          "ContextSwitchesPerFrame": 51.95162474756747,
+          "ContextAverageMs": 0.224009112,
+          "ReliableQueueMax": 8,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 5
+        },
+        "details": {
+          "Frames": 11132,
+          "WallFrameMs": {
+            "Samples": 11132,
+            "Average": 9.385206,
+            "P95": 10.2692,
+            "P99": 12.2143,
+            "Max": 1718.21655
+          },
+          "CreationMs": {
+            "Samples": 11132,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 11132,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 11132,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 11132,
+            "Average": 0.0009279375,
+            "P95": 0.0012,
+            "P99": 0.0014,
+            "Max": 0.023
+          },
+          "Gc0": 15,
+          "Gc1": 15,
+          "Gc2": 15,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": null,
+        "managedHeapBytes": {
+          "start": 818999296,
+          "end": 1158860800,
+          "change": 339861504
+        },
+        "mostExpensiveCreationFrames": [],
+        "campMovement": {
+          "sha256": "207de2dae063a0881a31999b63a4618eaff766732d01b2598eb5e5b27540044f",
+          "frames": 7848,
+          "seconds": 69.987,
+          "skeletonAverageMs": 0.0,
+          "corrections": 0,
+          "correctionUnitsMax": 0.0,
+          "cameraErrorMax": 0.0,
+          "followErrorMax": 0.0,
+          "visibleMaskFrames": 0
+        }
+      },
+      "client": {
+        "battleErrors": null,
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=2344.057",
+          "Patches applied in 6195ms",
+          "HERO CAMP checked connect",
+          "HERO CAMP checked N01 own first prompt",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "HERO CAMP checked merchant mesh matches native clipping (7068 vertices, 1 submeshes)",
+          "HERO CAMP checked first elevator tutorial rendered on guest over native level selection",
+          "HERO CAMP checked main menu has no level, room, dialogue or tutorial overlays",
+          "HERO CAMP PASS stability disconnect cleanup"
+        ],
+        "performanceSha256": "4875f0aeff332a17cbbdb255bfba3052596764e9eae3c7b1edea165693f29a6e",
+        "dllSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 0,
+          "TargetFrameRate": 120,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 12141,
+        "retainedFrames": 12141,
+        "summary": {
+          "Frames": 12011,
+          "SyncAverageMs": 0.965556145,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 5
+        },
+        "details": {
+          "Frames": 12141,
+          "WallFrameMs": {
+            "Samples": 12141,
+            "Average": 8.595842,
+            "P95": 8.9785,
+            "P99": 9.4111,
+            "Max": 1720.25671
+          },
+          "CreationMs": {
+            "Samples": 12141,
+            "Average": 0.003155259,
+            "P95": 0.0005,
+            "P99": 0.0006,
+            "Max": 23.6925
+          },
+          "QueueWaitMs": {
+            "Samples": 5,
+            "Average": 49.0982056,
+            "P95": 95.97015,
+            "P99": 95.97015,
+            "Max": 121.053696
+          },
+          "QueueLengthMax": 1,
+          "PoseMs": {
+            "Samples": 12141,
+            "Average": 0.0426128,
+            "P95": 0.0563,
+            "P99": 0.0675,
+            "Max": 0.6377
+          },
+          "SkeletonMs": {
+            "Samples": 12141,
+            "Average": 0.694130063,
+            "P95": 1.5843,
+            "P99": 1.7473,
+            "Max": 2.6363
+          },
+          "BackgroundMs": {
+            "Samples": 12141,
+            "Average": 0.106023319,
+            "P95": 0.145,
+            "P99": 0.1628,
+            "Max": 0.5467
+          },
+          "Gc0": 10,
+          "Gc1": 10,
+          "Gc2": 10,
+          "Corrections": 146,
+          "CorrectionUnits": {
+            "Samples": 146,
+            "Average": 0.1357392,
+            "P95": 0.3609047,
+            "P99": 0.4513378,
+            "Max": 0.4819889
+          }
+        },
+        "combat": null,
+        "managedHeapBytes": {
+          "start": 817016832,
+          "end": 1166901248,
+          "change": 349884416
+        },
+        "mostExpensiveCreationFrames": [
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 27.1126881,
+            "Stage": 0,
+            "CreationMs": 23.6925,
+            "WallFrameMs": 125.0658,
+            "DecodeMs": 10.3818,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 27.1290073,
+            "Stage": 0,
+            "CreationMs": 6.1804,
+            "WallFrameMs": 16.3183,
+            "DecodeMs": 0.1762,
+            "ReliableQueue": 0
+          }
+        ],
+        "campMovement": {
+          "sha256": "d39682fd94ac1588180614cc86ed0d1626b423a91aa8d8c5aab824912497e695",
+          "frames": 8393,
+          "seconds": 69.98,
+          "skeletonAverageMs": 0.4559115095913261,
+          "corrections": 146,
+          "correctionUnitsMax": 0.4819889,
+          "cameraErrorMax": 0.0,
+          "followErrorMax": 0.4261484,
+          "visibleMaskFrames": 0
+        }
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      }
+    },
+    "baseline-flow": {
+      "testReportSha256": "9b894f3b31446d899ae70747e1319213fa7f8ab5abad10adeda469b267c64a0c",
+      "scriptLogSha256": "0175b800fe00683ec656b5bcc1b08170d132b6fde3787d3e03bf3da7ad45a4fc",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": null,
+        "markers": [
+          "Patches applied in 6423ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS one death leaves teammate alive",
+          "FLOWTEST PASS AI targets living teammate after P1 dies",
+          "FLOWTEST PASS remote P2 still damages boss after P1 dies",
+          "FLOWTEST PASS boss continues after P1 death",
+          "FLOWTEST PASS all dead pauses with defeat",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS retry creates two healthy actors",
+          "FLOWTEST PASS async spell cost stays on P2",
+          "FLOWTEST PASS P2 spell consumes only P2 charge",
+          "FLOWTEST PASS retry replaces old actor contexts",
+          "FLOWTEST PASS host pause",
+          "FLOWTEST PASS native time-scale changes cannot cancel room pause",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS native invincibility declaration actually visible",
+          "FLOWTEST PASS five native phases reach cooperative victory",
+          "FLOWTEST PASS one initial entity scan per battle round",
+          "FLOWTEST COMPLETE",
+          "NETTEST host cleanup completed"
+        ],
+        "performanceSha256": "9a3d921be2ba32968f4e85228ce71d0b1fc5fb0dff12c9ec28f88a496cab34a6",
+        "dllSha256": "558c38c58e73c01706d075816387cadf7974ca9fca31a269dc3fe0c4307a2d14",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 9376,
+        "retainedFrames": 9376,
+        "summary": {
+          "Frames": 6856,
+          "SyncAverageMs": 0.612877846,
+          "ContextSwitchesPerFrame": 301.7686697782964,
+          "ContextAverageMs": 1.02147412,
+          "ReliableQueueMax": 119,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 552
+        },
+        "details": {
+          "Frames": 9376,
+          "WallFrameMs": {
+            "Samples": 9376,
+            "Average": 9.412414,
+            "P95": 14.2444,
+            "P99": 21.485,
+            "Max": 585.7096
+          },
+          "CreationMs": {
+            "Samples": 9376,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 9376,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 9376,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 9376,
+            "Average": 0.0008294902,
+            "P95": 0.0012,
+            "P99": 0.0014,
+            "Max": 0.0104
+          },
+          "Gc0": 13,
+          "Gc1": 13,
+          "Gc2": 13,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": {
+          "frames": 8249,
+          "PoseMsAverage": 0.0,
+          "SkeletonMsAverage": 0.0,
+          "BackgroundMsAverage": 0.0008275427191538369,
+          "WallFrameMsAverage": 9.063879838295552,
+          "ContextAverageMs": 0.9830424403681658,
+          "ContextSwitchesPerFrame": 294.1926294096254,
+          "SyncAverageMs": 0.5540683500160019,
+          "creationMaxMs": 0.0,
+          "reliableQueueMax": 66,
+          "peakEntities": 552
+        },
+        "managedHeapBytes": {
+          "start": 1043173376,
+          "end": 1127530496,
+          "change": 84357120
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "client": {
+        "battleErrors": null,
+        "markers": [
+          "Patches applied in 6227ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS dead player HUD shows spectator status",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS music source is paused",
+          "FLOWTEST PASS paused music samples remain stationary",
+          "FLOWTEST PASS music resumes with advancing source samples",
+          "FLOWTEST PASS isolated listener stays silent while music plays",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "NETTEST client passed=True",
+          "NETTEST client cleanup completed; original save and native HUD restored"
+        ],
+        "performanceSha256": "7b1b42c52ef30efea8d098002f4007db94ff5ee1811f047eddfb75a8e767a311",
+        "dllSha256": "558c38c58e73c01706d075816387cadf7974ca9fca31a269dc3fe0c4307a2d14",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 12730,
+        "retainedFrames": 12730,
+        "summary": {
+          "Frames": 9516,
+          "SyncAverageMs": 1.48441112,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 586
+        },
+        "details": {
+          "Frames": 12730,
+          "WallFrameMs": {
+            "Samples": 12730,
+            "Average": 6.909403,
+            "P95": 10.4526,
+            "P99": 19.988,
+            "Max": 574.1673
+          },
+          "CreationMs": {
+            "Samples": 12730,
+            "Average": 0.0334520675,
+            "P95": 0.0006,
+            "P99": 0.622,
+            "Max": 62.9298
+          },
+          "QueueWaitMs": {
+            "Samples": 501,
+            "Average": 2.15618348,
+            "P95": 3.84521484,
+            "P99": 26.6418457,
+            "Max": 72.01767
+          },
+          "QueueLengthMax": 79,
+          "PoseMs": {
+            "Samples": 12730,
+            "Average": 0.231144592,
+            "P95": 0.6348,
+            "P99": 0.8301,
+            "Max": 1.7212
+          },
+          "SkeletonMs": {
+            "Samples": 12730,
+            "Average": 0.4241025,
+            "P95": 0.5709,
+            "P99": 0.7362,
+            "Max": 5.2501
+          },
+          "BackgroundMs": {
+            "Samples": 12730,
+            "Average": 0.0450527333,
+            "P95": 0.0616,
+            "P99": 0.0764,
+            "Max": 0.6069
+          },
+          "Gc0": 6,
+          "Gc1": 6,
+          "Gc2": 6,
+          "Corrections": 7,
+          "CorrectionUnits": {
+            "Samples": 7,
+            "Average": 0.290808231,
+            "P95": 0.322932243,
+            "P99": 0.322932243,
+            "Max": 1.13625717
+          }
+        },
+        "combat": {
+          "frames": 11363,
+          "PoseMsAverage": 0.2357547641055179,
+          "SkeletonMsAverage": 0.44719475574795386,
+          "BackgroundMsAverage": 0.04629889969556454,
+          "WallFrameMsAverage": 6.563556291472323,
+          "ContextAverageMs": 0.0,
+          "ContextSwitchesPerFrame": 0.0,
+          "SyncAverageMs": 1.402472448770571,
+          "creationMaxMs": 10.8443,
+          "reliableQueueMax": 1,
+          "peakEntities": 586
+        },
+        "managedHeapBytes": {
+          "start": 1044213760,
+          "end": 1093898240,
+          "change": 49684480
+        },
+        "mostExpensiveCreationFrames": [
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 27.3780346,
+            "Stage": 0,
+            "CreationMs": 62.9298,
+            "WallFrameMs": 81.2911,
+            "DecodeMs": 7.7709,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 27.4800072,
+            "Stage": 1,
+            "CreationMs": 18.9007,
+            "WallFrameMs": 49.8214,
+            "DecodeMs": 0.1574,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 27.430191,
+            "Stage": 0,
+            "CreationMs": 8.0804,
+            "WallFrameMs": 52.1514,
+            "DecodeMs": 3.9573,
+            "ReliableQueue": 0
+          }
+        ]
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      }
+    },
+    "candidate-flow": {
+      "testReportSha256": "bea5bc61f8ab2085bc63cf889aabfab0c41ac77e2ef18c4eab9e258980ae1bb0",
+      "scriptLogSha256": "76ca7ecc8cec57b6ec734a003ec2ad2aaac15a44632558c61b019a0e6af1f196",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": null,
+        "markers": [
+          "Patches applied in 6765ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+          "FLOWTEST PASS one death leaves teammate alive",
+          "FLOWTEST PASS AI targets living teammate after P1 dies",
+          "FLOWTEST PASS remote P2 still damages boss after P1 dies",
+          "FLOWTEST PASS boss continues after P1 death",
+          "FLOWTEST PASS all dead pauses with defeat",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+          "FLOWTEST PASS retry creates two healthy actors",
+          "FLOWTEST PASS async spell cost stays on P2",
+          "FLOWTEST PASS P2 spell consumes only P2 charge",
+          "FLOWTEST PASS retry replaces old actor contexts",
+          "FLOWTEST PASS host pause",
+          "FLOWTEST PASS native time-scale changes cannot cancel room pause",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS native invincibility declaration actually visible",
+          "FLOWTEST PASS five native phases reach cooperative victory",
+          "FLOWTEST PASS one initial entity scan per battle round",
+          "FLOWTEST COMPLETE",
+          "NETTEST host cleanup completed"
+        ],
+        "performanceSha256": "e568ee9be19085bd57457365346a86e4323993cafb284485f6e1c39f83c7abab",
+        "dllSha256": "c8ec958aeb293ea021cd57cc8b3fca424e81ce9fb09709578acd9138dc138b8e",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 9443,
+        "retainedFrames": 9443,
+        "summary": {
+          "Frames": 6997,
+          "SyncAverageMs": 0.5534982,
+          "ContextSwitchesPerFrame": 53.530941832213806,
+          "ContextAverageMs": 0.267643362,
+          "ReliableQueueMax": 95,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 536
+        },
+        "details": {
+          "Frames": 9443,
+          "WallFrameMs": {
+            "Samples": 9443,
+            "Average": 8.94872952,
+            "P95": 12.7771,
+            "P99": 20.9072,
+            "Max": 617.795
+          },
+          "CreationMs": {
+            "Samples": 9443,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 9443,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 9443,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 9443,
+            "Average": 0.000811966544,
+            "P95": 0.0011,
+            "P99": 0.0013,
+            "Max": 0.0335
+          },
+          "Gc0": 8,
+          "Gc1": 8,
+          "Gc2": 8,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": {
+          "frames": 8293,
+          "PoseMsAverage": 0.0,
+          "SkeletonMsAverage": 0.0,
+          "BackgroundMsAverage": 0.0008152417700513687,
+          "WallFrameMsAverage": 8.557645078663935,
+          "ContextAverageMs": 0.2677812312555167,
+          "ContextSwitchesPerFrame": 53.85578198480646,
+          "SyncAverageMs": 0.5195176641840107,
+          "creationMaxMs": 0.0,
+          "reliableQueueMax": 52,
+          "peakEntities": 536
+        },
+        "managedHeapBytes": {
+          "start": 1014595584,
+          "end": 1089212416,
+          "change": 74616832
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "client": {
+        "battleErrors": null,
+        "markers": [
+          "Patches applied in 6860ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS dead player HUD shows spectator status",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS music source is paused",
+          "FLOWTEST PASS paused music samples remain stationary",
+          "FLOWTEST PASS music resumes with advancing source samples",
+          "FLOWTEST PASS isolated listener stays silent while music plays",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "NETTEST client passed=True",
+          "NETTEST client cleanup completed; original save and native HUD restored"
+        ],
+        "performanceSha256": "331923e954fd8b042276d040fc635b2b8ac62cd3e2a44939d754305871196159",
+        "dllSha256": "c8ec958aeb293ea021cd57cc8b3fca424e81ce9fb09709578acd9138dc138b8e",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 11668,
+        "retainedFrames": 11668,
+        "summary": {
+          "Frames": 8750,
+          "SyncAverageMs": 1.50802982,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 553
+        },
+        "details": {
+          "Frames": 11668,
+          "WallFrameMs": {
+            "Samples": 11668,
+            "Average": 7.21796274,
+            "P95": 10.3506,
+            "P99": 20.0139,
+            "Max": 642.556
+          },
+          "CreationMs": {
+            "Samples": 11668,
+            "Average": 0.0298074819,
+            "P95": 0.0007,
+            "P99": 0.5334,
+            "Max": 74.9767
+          },
+          "QueueWaitMs": {
+            "Samples": 481,
+            "Average": 2.17646313,
+            "P95": 3.01551819,
+            "P99": 29.30832,
+            "Max": 87.10098
+          },
+          "QueueLengthMax": 79,
+          "PoseMs": {
+            "Samples": 11668,
+            "Average": 0.2507852,
+            "P95": 0.6379,
+            "P99": 0.8209,
+            "Max": 1.7249
+          },
+          "SkeletonMs": {
+            "Samples": 11668,
+            "Average": 0.428860217,
+            "P95": 0.5661,
+            "P99": 0.7121,
+            "Max": 1.5889
+          },
+          "BackgroundMs": {
+            "Samples": 11668,
+            "Average": 0.0480295755,
+            "P95": 0.0684,
+            "P99": 0.0834,
+            "Max": 0.6918
+          },
+          "Gc0": 6,
+          "Gc1": 6,
+          "Gc2": 6,
+          "Corrections": 6,
+          "CorrectionUnits": {
+            "Samples": 6,
+            "Average": 32.6437454,
+            "P95": 97.0,
+            "P99": 97.0,
+            "Max": 97.0
+          }
+        },
+        "combat": {
+          "frames": 10385,
+          "PoseMsAverage": 0.25531568411593647,
+          "SkeletonMsAverage": 0.45246347000828113,
+          "BackgroundMsAverage": 0.04929766949918151,
+          "WallFrameMsAverage": 6.820888253632161,
+          "ContextAverageMs": 0.0,
+          "ContextSwitchesPerFrame": 0.0,
+          "SyncAverageMs": 1.4503105108935965,
+          "creationMaxMs": 4.386,
+          "reliableQueueMax": 1,
+          "peakEntities": 553
+        },
+        "managedHeapBytes": {
+          "start": 1059209216,
+          "end": 1089339392,
+          "change": 30130176
+        },
+        "mostExpensiveCreationFrames": [
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.5637665,
+            "Stage": 0,
+            "CreationMs": 74.9767,
+            "WallFrameMs": 87.9861,
+            "DecodeMs": 3.0637,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.67487,
+            "Stage": 1,
+            "CreationMs": 23.002,
+            "WallFrameMs": 59.0401,
+            "DecodeMs": 0.1637,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.6158371,
+            "Stage": 0,
+            "CreationMs": 5.5322,
+            "WallFrameMs": 52.0691,
+            "DecodeMs": 5.4407,
+            "ReliableQueue": 0
+          }
+        ]
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      }
+    },
+    "baseline-response": {
+      "testReportSha256": "45995556975aa0cad1e02693ac496db2dcce181c3300923cda4ec65233479c9f",
+      "scriptLogSha256": "cb565a0b295af922fd5b02ecdc1ebeeeefec212f52bba75a939b62c916805df8",
+      "formalSavesVerified": true,
+      "timeout": true,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": null,
+        "markers": [
+          "Patches applied in 7194ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "RESPONSETEST HOST PASS accepted=101 flights=1 rejected=0 edges=208"
+        ],
+        "performanceSha256": "64c1e578e97601f45bbd170ca6a0ef57331efd978def9e40f70bf38fdb63128d",
+        "dllSha256": "558c38c58e73c01706d075816387cadf7974ca9fca31a269dc3fe0c4307a2d14",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 12964,
+        "retainedFrames": 12964,
+        "summary": {
+          "Frames": 12587,
+          "SyncAverageMs": 0.542844236,
+          "ContextSwitchesPerFrame": 306.0450464765234,
+          "ContextAverageMs": 1.039516,
+          "ReliableQueueMax": 66,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 330
+        },
+        "details": {
+          "Frames": 12964,
+          "WallFrameMs": {
+            "Samples": 12964,
+            "Average": 9.996528,
+            "P95": 14.5659,
+            "P99": 20.4834,
+            "Max": 625.8924
+          },
+          "CreationMs": {
+            "Samples": 12964,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 12964,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 12964,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 12964,
+            "Average": 0.0009330762,
+            "P95": 0.0012,
+            "P99": 0.0015,
+            "Max": 0.0466
+          },
+          "Gc0": 15,
+          "Gc1": 15,
+          "Gc2": 15,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": {
+          "frames": 12402,
+          "PoseMsAverage": 0.0,
+          "SkeletonMsAverage": 0.0,
+          "BackgroundMsAverage": 0.000935083048037494,
+          "WallFrameMsAverage": 9.844292194242865,
+          "ContextAverageMs": 1.0427673962305275,
+          "ContextSwitchesPerFrame": 306.53668763102723,
+          "SyncAverageMs": 0.542406682749879,
+          "creationMaxMs": 0.0,
+          "reliableQueueMax": 33,
+          "peakEntities": 330
+        },
+        "managedHeapBytes": {
+          "start": 1051193344,
+          "end": 1127755776,
+          "change": 76562432
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "client": {
+        "battleErrors": null,
+        "markers": [
+          "Patches applied in 7194ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "RESPONSETEST CLIENT PASS taps=100 feedbackP95Ms=7.9366",
+          "NETTEST client passed=True"
+        ],
+        "performanceSha256": "215bb07c2bb48887c433ac9063d50b2fb3087483de9b4435883e0fa49c424af9",
+        "dllSha256": "558c38c58e73c01706d075816387cadf7974ca9fca31a269dc3fe0c4307a2d14",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 18058,
+        "retainedFrames": 18058,
+        "summary": {
+          "Frames": 17660,
+          "SyncAverageMs": 1.37984526,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 342
+        },
+        "details": {
+          "Frames": 18058,
+          "WallFrameMs": {
+            "Samples": 18058,
+            "Average": 7.150019,
+            "P95": 10.0617,
+            "P99": 14.2752,
+            "Max": 581.8881
+          },
+          "CreationMs": {
+            "Samples": 18058,
+            "Average": 0.0181304738,
+            "P95": 0.0006,
+            "P99": 0.4397,
+            "Max": 80.3363
+          },
+          "QueueWaitMs": {
+            "Samples": 360,
+            "Average": 5.52362871,
+            "P95": 2.2354126,
+            "P99": 162.6854,
+            "Max": 383.419037
+          },
+          "QueueLengthMax": 7,
+          "PoseMs": {
+            "Samples": 18058,
+            "Average": 0.237128213,
+            "P95": 0.4548,
+            "P99": 0.5752,
+            "Max": 2.0316
+          },
+          "SkeletonMs": {
+            "Samples": 18058,
+            "Average": 0.450149238,
+            "P95": 0.5911,
+            "P99": 0.7664,
+            "Max": 3.3123
+          },
+          "BackgroundMs": {
+            "Samples": 18058,
+            "Average": 0.04863659,
+            "P95": 0.0665,
+            "P99": 0.0891,
+            "Max": 1.2869
+          },
+          "Gc0": 5,
+          "Gc1": 5,
+          "Gc2": 5,
+          "Corrections": 602,
+          "CorrectionUnits": {
+            "Samples": 592,
+            "Average": 0.8277241,
+            "P95": 1.26706886,
+            "P99": 1.40393162,
+            "Max": 97.0
+          }
+        },
+        "combat": {
+          "frames": 17395,
+          "PoseMsAverage": 0.24184944983673473,
+          "SkeletonMsAverage": 0.4567977317737856,
+          "BackgroundMsAverage": 0.04893360653354412,
+          "WallFrameMsAverage": 7.018084766596723,
+          "ContextAverageMs": 0.0,
+          "ContextSwitchesPerFrame": 0.0,
+          "SyncAverageMs": 1.3776130521241738,
+          "creationMaxMs": 7.7029,
+          "reliableQueueMax": 1,
+          "peakEntities": 342
+        },
+        "managedHeapBytes": {
+          "start": 1045782528,
+          "end": 1123655680,
+          "change": 77873152
+        },
+        "mostExpensiveCreationFrames": [
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.8378868,
+            "Stage": 0,
+            "CreationMs": 80.3363,
+            "WallFrameMs": 100.4716,
+            "DecodeMs": 7.8394,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.9431267,
+            "Stage": 1,
+            "CreationMs": 24.0686,
+            "WallFrameMs": 52.8603,
+            "DecodeMs": 0.1333,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.89027,
+            "Stage": 0,
+            "CreationMs": 9.6794,
+            "WallFrameMs": 52.3794,
+            "DecodeMs": 2.411,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "combat",
+            "Time": 42.3499565,
+            "Stage": 1,
+            "CreationMs": 5.8653,
+            "WallFrameMs": 184.955,
+            "DecodeMs": 1.243,
+            "ReliableQueue": 0
+          }
+        ]
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      }
+    },
+    "candidate-response": {
+      "testReportSha256": "569905ac61f96bf0bc447464f147bc439175282c691aa0291d4176207bdbac0d",
+      "scriptLogSha256": "74c6326458af517f2c17468a07d7c752f1450ea0853d30f6a50c505c43f5928d",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": null,
+        "markers": [
+          "Patches applied in 6544ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+          "RESPONSETEST HOST PASS accepted=101 flights=1 rejected=0 edges=208",
+          "NETTEST host cleanup completed"
+        ],
+        "performanceSha256": "d627b23a4855d38790cc4c87bc5c92a867b78639c5af0fb11cac598a81b28f46",
+        "dllSha256": "c8ec958aeb293ea021cd57cc8b3fca424e81ce9fb09709578acd9138dc138b8e",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 14796,
+        "retainedFrames": 14796,
+        "summary": {
+          "Frames": 14363,
+          "SyncAverageMs": 0.444385439,
+          "ContextSwitchesPerFrame": 54.59841258789946,
+          "ContextAverageMs": 0.271117359,
+          "ReliableQueueMax": 92,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 336
+        },
+        "details": {
+          "Frames": 14796,
+          "WallFrameMs": {
+            "Samples": 14796,
+            "Average": 8.74830151,
+            "P95": 11.9682,
+            "P99": 14.9766,
+            "Max": 624.0596
+          },
+          "CreationMs": {
+            "Samples": 14796,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 14796,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 14796,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 14796,
+            "Average": 0.0007650311,
+            "P95": 0.001,
+            "P99": 0.0012,
+            "Max": 0.0296
+          },
+          "Gc0": 12,
+          "Gc1": 12,
+          "Gc2": 12,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": {
+          "frames": 14179,
+          "PoseMsAverage": 0.0,
+          "SkeletonMsAverage": 0.0,
+          "BackgroundMsAverage": 0.0007614359154236546,
+          "WallFrameMsAverage": 8.602411387474435,
+          "ContextAverageMs": 0.2714325460021158,
+          "ContextSwitchesPerFrame": 54.542915579377954,
+          "SyncAverageMs": 0.4434036562646167,
+          "creationMaxMs": 0.0,
+          "reliableQueueMax": 45,
+          "peakEntities": 336
+        },
+        "managedHeapBytes": {
+          "start": 1040732160,
+          "end": 1125662720,
+          "change": 84930560
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "client": {
+        "battleErrors": null,
+        "markers": [
+          "Patches applied in 6694ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "RESPONSETEST CLIENT PASS taps=100 feedbackP95Ms=6.9653",
+          "NETTEST client passed=True",
+          "NETTEST client cleanup completed; original save and native HUD restored"
+        ],
+        "performanceSha256": "838cba8072c7705022c7172d6b13a0c2c79bdeebfdaa46b2e8a0f79a5e49da25",
+        "dllSha256": "c8ec958aeb293ea021cd57cc8b3fca424e81ce9fb09709578acd9138dc138b8e",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 18197,
+        "retainedFrames": 18197,
+        "summary": {
+          "Frames": 17789,
+          "SyncAverageMs": 1.33862174,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 350
+        },
+        "details": {
+          "Frames": 18197,
+          "WallFrameMs": {
+            "Samples": 18197,
+            "Average": 7.087193,
+            "P95": 10.0299,
+            "P99": 11.1761,
+            "Max": 618.6205
+          },
+          "CreationMs": {
+            "Samples": 18197,
+            "Average": 0.012357207,
+            "P95": 0.0005,
+            "P99": 0.2614,
+            "Max": 69.0182
+          },
+          "QueueWaitMs": {
+            "Samples": 361,
+            "Average": 2.79524326,
+            "P95": 1.93786621,
+            "P99": 17.1699524,
+            "Max": 324.6193
+          },
+          "QueueLengthMax": 4,
+          "PoseMs": {
+            "Samples": 18197,
+            "Average": 0.23778069,
+            "P95": 0.452,
+            "P99": 0.5574,
+            "Max": 2.0031
+          },
+          "SkeletonMs": {
+            "Samples": 18197,
+            "Average": 0.436559677,
+            "P95": 0.5491,
+            "P99": 0.6614,
+            "Max": 1.3632
+          },
+          "BackgroundMs": {
+            "Samples": 18197,
+            "Average": 0.0510495044,
+            "P95": 0.0684,
+            "P99": 0.0808,
+            "Max": 0.4736
+          },
+          "Gc0": 6,
+          "Gc1": 6,
+          "Gc2": 6,
+          "Corrections": 651,
+          "CorrectionUnits": {
+            "Samples": 639,
+            "Average": 0.7679058,
+            "P95": 1.21848106,
+            "P99": 1.42910862,
+            "Max": 97.0
+          }
+        },
+        "combat": {
+          "frames": 17539,
+          "PoseMsAverage": 0.24238566675072695,
+          "SkeletonMsAverage": 0.4428533047426877,
+          "BackgroundMsAverage": 0.051363349426911446,
+          "WallFrameMsAverage": 6.955402999815269,
+          "ContextAverageMs": 0.0,
+          "ContextSwitchesPerFrame": 0.0,
+          "SyncAverageMs": 1.3367927110428188,
+          "creationMaxMs": 2.1602,
+          "reliableQueueMax": 1,
+          "peakEntities": 350
+        },
+        "managedHeapBytes": {
+          "start": 1059254272,
+          "end": 1116594176,
+          "change": 57339904
+        },
+        "mostExpensiveCreationFrames": [
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.1554165,
+            "Stage": 0,
+            "CreationMs": 69.0182,
+            "WallFrameMs": 83.5171,
+            "DecodeMs": 4.2811,
+            "ReliableQueue": 0
+          }
+        ]
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      }
+    },
+    "candidate-route": {
+      "testReportSha256": "24cfde6e1fdcdc4e3d4de94ce8654b85cacf984f57ef6ffaa21378d0b5e4ebda",
+      "scriptLogSha256": "336e79c177918ada8837437c19d6f9ff2de2c6ee64e4c43297746218b05a6b5e",
+      "formalSavesVerified": true,
+      "timeout": true,
+      "scriptPassed": false,
+      "host": {
+        "battleErrors": [],
+        "markers": [
+          "Patches applied in 6919ms",
+          "HERO CAMP checked listen",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked isolated audio muted",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+          "HERO battle ready level=5001 owners=30,22",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked base game award row",
+          "HERO CAMP checked both victory histories 1",
+          "HERO CAMP checked native reward rows 1",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked isolated audio muted",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked previous encounter cleared at camp 2",
+          "HERO CAMP checked isolated audio muted",
+          "Environment registered: renderers=32 lights=0 scene=魔法森林A",
+          "ENVIRONMENT INITIAL sprites=31 spritePackets=1 rendererPackets=2",
+          "HERO battle ready level=5002 owners=30,22",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked base game award row",
+          "HERO CAMP checked both victory histories 2",
+          "HERO CAMP checked native reward rows 2",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked previous encounter cleared at camp 3",
+          "Environment registered: renderers=43 lights=0 scene=鲵吞亭A",
+          "ENVIRONMENT INITIAL sprites=34 spritePackets=1 rendererPackets=3",
+          "HERO battle ready level=5003 owners=30,22",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked base game award row",
+          "HERO CAMP checked both victory histories 3",
+          "HERO CAMP checked native reward rows 3",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked previous encounter cleared at camp 4",
+          "Environment registered: renderers=35 lights=0 scene=博丽天守的外围A",
+          "ENVIRONMENT INITIAL sprites=31 spritePackets=1 rendererPackets=3",
+          "HERO battle ready level=5004 owners=30,22",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked base game award row",
+          "HERO CAMP checked both victory histories 4",
+          "HERO CAMP checked native reward rows 4",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked previous encounter cleared at camp 5",
+          "Environment registered: renderers=54 lights=0 scene=日式庭院A2",
+          "ENVIRONMENT INITIAL sprites=37 spritePackets=1 rendererPackets=4",
+          "HERO battle ready level=5006 owners=30,22",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked base game award row",
+          "HERO CAMP checked both victory histories 5",
+          "HERO CAMP checked native reward rows 5",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked previous encounter cleared at camp 6",
+          "Environment registered: renderers=104 lights=0 scene=河童工厂A",
+          "ENVIRONMENT INITIAL sprites=86 spritePackets=2 rendererPackets=7",
+          "HERO battle ready level=5005 owners=30,22",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked base game award row"
+        ]
+      },
+      "client": {
+        "battleErrors": [],
+        "markers": [
+          "Patches applied in 6607ms",
+          "HERO CAMP checked connect",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked spectator controls inert select-1",
+          "HERO CAMP checked guest confirm and back preserve host selection select-1",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked both victory histories 1",
+          "HERO CAMP checked native reward rows 1",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked isolated audio muted",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked spectator controls inert select-2",
+          "HERO CAMP checked guest confirm and back preserve host selection select-2",
+          "Environment registered: renderers=32 lights=0 scene=魔法森林A",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked both victory histories 2",
+          "HERO CAMP checked native reward rows 2",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "Environment registered: renderers=43 lights=0 scene=鲵吞亭A",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked both victory histories 3",
+          "HERO CAMP checked native reward rows 3",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "Environment registered: renderers=35 lights=0 scene=博丽天守的外围A",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked both victory histories 4",
+          "HERO CAMP checked native reward rows 4",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "Environment registered: renderers=54 lights=0 scene=日式庭院A2",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked both victory histories 5",
+          "HERO CAMP checked native reward rows 5",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "Environment registered: renderers=104 lights=0 scene=河童工厂A",
+          "HERO CAMP checked isolated audio muted"
+        ]
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      }
+    },
+    "baseline-hidden": {
+      "testReportSha256": "c9157461e7c0a3f61f711fdbc2a86d250344aa034525f368f9542761bfb0842e",
+      "scriptLogSha256": "2ad8806cc38706ebdcb30b69f88097099d97d250d8f918b0783da1672560fd65",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": [],
+        "markers": [
+          "Patches applied in 7220ms",
+          "HERO CAMP checked listen",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "Environment registered: renderers=649 lights=0 scene=铃仙关1K",
+          "HERO battle ready level=5202 owners=30,22",
+          "HERO CAMP checked actual hidden battle",
+          "HERO CAMP checked native SAN death scoped to P2",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked personal revival one HP",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked old personal revival pending at team retry",
+          "HERO CAMP checked isolated audio muted",
+          "HERO battle ready level=5202 owners=30,22",
+          "HERO CAMP checked one shared retry debit",
+          "HERO CAMP checked native retry growth and fragment restoration P1",
+          "HERO CAMP checked playable personal snapshot P1",
+          "HERO CAMP checked native retry growth and fragment restoration P2",
+          "HERO CAMP checked playable personal snapshot P2",
+          "HERO CAMP checked durable personal payment survived retry",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked terminal native clock frozen",
+          "HERO CAMP checked native final eligibility and outcome match the durable record",
+          "HERO CAMP checked ten native final page refreshes without a second credit",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+          "HERO CAMP checked reconcile connect",
+          "HERO CAMP checked swapped host adopted same terminal without second payout",
+          "HERO CAMP PASS EndHidden 682d58bf07a39fbc9a068b7e7b7245f0ffde26b9dab102706ae6f80307048958"
+        ],
+        "performanceSha256": "64b91a5b5943ae46d61e4cedb59a41376ceaf2f109dc0df43c01f0d86cd57ff1",
+        "dllSha256": "558c38c58e73c01706d075816387cadf7974ca9fca31a269dc3fe0c4307a2d14",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 20694,
+        "retainedFrames": 20694,
+        "summary": {
+          "Frames": 311,
+          "SyncAverageMs": 0.3173521,
+          "ContextSwitchesPerFrame": 261.9903536977492,
+          "ContextAverageMs": 1.00923443,
+          "ReliableQueueMax": 159,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 52
+        },
+        "details": {
+          "Frames": 20694,
+          "WallFrameMs": {
+            "Samples": 20694,
+            "Average": 7.28710365,
+            "P95": 10.7694,
+            "P99": 12.7695,
+            "Max": 1882.0553
+          },
+          "CreationMs": {
+            "Samples": 20694,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 20694,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 20694,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 20694,
+            "Average": 0.0008066058,
+            "P95": 0.0011,
+            "P99": 0.0013,
+            "Max": 0.0436
+          },
+          "Gc0": 26,
+          "Gc1": 26,
+          "Gc2": 26,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": {
+          "frames": 5135,
+          "PoseMsAverage": 0.0,
+          "SkeletonMsAverage": 0.0,
+          "BackgroundMsAverage": 0.0008406426563816942,
+          "WallFrameMsAverage": 7.651391633495618,
+          "ContextAverageMs": 0.7019201344849075,
+          "ContextSwitchesPerFrame": 197.88938656280428,
+          "SyncAverageMs": 0.27920444686465434,
+          "creationMaxMs": 0.0,
+          "reliableQueueMax": 120,
+          "peakEntities": 156
+        },
+        "managedHeapBytes": {
+          "start": 843141120,
+          "end": 1529749504,
+          "change": 686608384
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "client": {
+        "battleErrors": [],
+        "markers": [
+          "Patches applied in 7233ms",
+          "HERO CAMP checked connect",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "Environment registered: renderers=649 lights=0 scene=铃仙关1K",
+          "HERO CAMP checked actual hidden battle",
+          "HERO CAMP checked native guest has zero visible health cells",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked native guest health cells after revive",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked one shared retry debit",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked terminal native clock frozen",
+          "HERO CAMP checked native final eligibility and outcome match the durable record",
+          "HERO CAMP checked ten native final page refreshes without a second credit",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+          "HERO CAMP checked reconcile listen",
+          "HERO CAMP checked swapped host adopted same terminal without second payout",
+          "HERO CAMP PASS EndHidden 682d58bf07a39fbc9a068b7e7b7245f0ffde26b9dab102706ae6f80307048958"
+        ],
+        "performanceSha256": "a75b2bc124919c0d8883072a10aff1c66750adfe14bcc1ae8162def8f63bf31c",
+        "dllSha256": "558c38c58e73c01706d075816387cadf7974ca9fca31a269dc3fe0c4307a2d14",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 27621,
+        "retainedFrames": 27621,
+        "summary": {
+          "Frames": 2270,
+          "SyncAverageMs": 0.334915072,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 52
+        },
+        "details": {
+          "Frames": 27621,
+          "WallFrameMs": {
+            "Samples": 27621,
+            "Average": 5.45537329,
+            "P95": 6.2107,
+            "P99": 8.0738,
+            "Max": 1889.30383
+          },
+          "CreationMs": {
+            "Samples": 27621,
+            "Average": 0.0245198179,
+            "P95": 0.0005,
+            "P99": 0.0006,
+            "Max": 209.4508
+          },
+          "QueueWaitMs": {
+            "Samples": 85,
+            "Average": 15.1004114,
+            "P95": 77.02637,
+            "P99": 109.848022,
+            "Max": 117.30957
+          },
+          "QueueLengthMax": 83,
+          "PoseMs": {
+            "Samples": 27621,
+            "Average": 0.0850540251,
+            "P95": 0.2092,
+            "P99": 0.2898,
+            "Max": 8.3968
+          },
+          "SkeletonMs": {
+            "Samples": 27621,
+            "Average": 0.6093912,
+            "P95": 1.5141,
+            "P99": 1.7881,
+            "Max": 5.8089
+          },
+          "BackgroundMs": {
+            "Samples": 27621,
+            "Average": 0.513941,
+            "P95": 0.8536,
+            "P99": 1.0262,
+            "Max": 5.4497
+          },
+          "Gc0": 22,
+          "Gc1": 22,
+          "Gc2": 22,
+          "Corrections": 1,
+          "CorrectionUnits": {
+            "Samples": 1,
+            "Average": 77.0,
+            "P95": 77.0,
+            "P99": 77.0,
+            "Max": 77.0
+          }
+        },
+        "combat": {
+          "frames": 6099,
+          "PoseMsAverage": 0.15503347929808167,
+          "SkeletonMsAverage": 0.5219815027537301,
+          "BackgroundMsAverage": 0.7290199120183638,
+          "WallFrameMsAverage": 5.45216441228726,
+          "ContextAverageMs": 0.0,
+          "ContextSwitchesPerFrame": 0.0,
+          "SyncAverageMs": 1.0896139777520903,
+          "creationMaxMs": 50.8821,
+          "reliableQueueMax": 1,
+          "peakEntities": 160
+        },
+        "managedHeapBytes": {
+          "start": 843444224,
+          "end": 1507885056,
+          "change": 664440832
+        },
+        "mostExpensiveCreationFrames": [
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 29.2540665,
+            "Stage": 0,
+            "CreationMs": 209.4508,
+            "WallFrameMs": 215.9163,
+            "DecodeMs": 0.665,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 29.36594,
+            "Stage": 0,
+            "CreationMs": 101.9424,
+            "WallFrameMs": 111.8734,
+            "DecodeMs": 2.712,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.22646,
+            "Stage": 0,
+            "CreationMs": 65.8646,
+            "WallFrameMs": 78.6333,
+            "DecodeMs": 7.2193,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 2,
+            "Phase": "combat",
+            "Time": 157.917648,
+            "Stage": 1,
+            "CreationMs": 50.8821,
+            "WallFrameMs": 57.764,
+            "DecodeMs": 0.7319,
+            "ReliableQueue": 0
+          }
+        ],
+        "retryFrame": {
+          "file": "retry-guest.png",
+          "sha256": "45f751a385de490e9c1d2118ebf225fc46e3d966a67fe413643d7e7c4f498d80",
+          "visualCheck": "同场重试画面核对楼板、窗景、灯饰、双人位置、符卡、Boss 血条和个人钱包。"
+        }
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      }
+    },
+    "final-hidden": {
+      "testReportSha256": "271d831bfa6e8203926479175bd14eaedb45fd48e83cf6fb16051ba80c2c64f6",
+      "scriptLogSha256": "5f50032a6dec50e2bfb80341f4ed4c0482b4683e9c5b1b01e9ed27297baf53c3",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": [],
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=2708.350",
+          "Patches applied in 7041ms",
+          "HERO CAMP checked listen",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "Environment registered: renderers=649 lights=0 scene=铃仙关1K",
+          "ENVIRONMENT INITIAL sprites=98 spritePackets=2 rendererPackets=41",
+          "HERO battle ready level=5202 owners=30,22",
+          "HERO CAMP checked actual hidden battle",
+          "HERO CAMP checked native SAN death scoped to P2",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked personal revival one HP",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked old personal revival pending at team retry",
+          "HERO CAMP checked isolated audio muted",
+          "ENVIRONMENT INITIAL sprites=98 spritePackets=2 rendererPackets=41",
+          "HERO battle ready level=5202 owners=30,22",
+          "HERO CAMP checked one shared retry debit",
+          "HERO CAMP checked native retry growth and fragment restoration P1",
+          "HERO CAMP checked playable personal snapshot P1",
+          "HERO CAMP checked native retry growth and fragment restoration P2",
+          "HERO CAMP checked playable personal snapshot P2",
+          "HERO CAMP checked durable personal payment survived retry",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked terminal native clock frozen",
+          "HERO CAMP checked native final eligibility and outcome match the durable record",
+          "HERO CAMP checked ten native final page refreshes without a second credit",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+          "HERO CAMP checked reconcile connect",
+          "HERO CAMP checked swapped host adopted same terminal without second payout",
+          "HERO CAMP PASS EndHidden 8a439b6aa8c55a1c37adec6610143d26bab658d5d2be133fb4aa50c80c262fc8"
+        ],
+        "performanceSha256": "f2f6c694393c0dcd816e78659ddf98f068c496bf1475e5a3d796058b4ce6d627",
+        "dllSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 22162,
+        "retainedFrames": 22162,
+        "summary": {
+          "Frames": 355,
+          "SyncAverageMs": 0.212707892,
+          "ContextSwitchesPerFrame": 51.95774647887324,
+          "ContextAverageMs": 0.2638003,
+          "ReliableQueueMax": 42,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 10
+        },
+        "details": {
+          "Frames": 22162,
+          "WallFrameMs": {
+            "Samples": 22162,
+            "Average": 6.82593632,
+            "P95": 10.7532,
+            "P99": 13.131,
+            "Max": 1938.63562
+          },
+          "CreationMs": {
+            "Samples": 22162,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 22162,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 22162,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 22162,
+            "Average": 0.000894810946,
+            "P95": 0.0012,
+            "P99": 0.0015,
+            "Max": 0.0371
+          },
+          "Gc0": 26,
+          "Gc1": 26,
+          "Gc2": 26,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": {
+          "frames": 5664,
+          "PoseMsAverage": 0.0,
+          "SkeletonMsAverage": 0.0,
+          "BackgroundMsAverage": 0.0009163841991525423,
+          "WallFrameMsAverage": 6.903957240042373,
+          "ContextAverageMs": 0.2218674030625,
+          "ContextSwitchesPerFrame": 45.506179378531066,
+          "SyncAverageMs": 0.22925865176588983,
+          "creationMaxMs": 0.0,
+          "reliableQueueMax": 42,
+          "peakEntities": 81
+        },
+        "managedHeapBytes": {
+          "start": 840716288,
+          "end": 1597427712,
+          "change": 756711424
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "client": {
+        "battleErrors": [],
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=2744.922",
+          "Patches applied in 7094ms",
+          "HERO CAMP checked connect",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "Environment registered: renderers=649 lights=0 scene=铃仙关1K",
+          "HERO CAMP checked actual hidden battle",
+          "HERO CAMP checked native guest has zero visible health cells",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked native guest health cells after revive",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked one shared retry debit",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked terminal native clock frozen",
+          "HERO CAMP checked native final eligibility and outcome match the durable record",
+          "HERO CAMP checked ten native final page refreshes without a second credit",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+          "HERO CAMP checked reconcile listen",
+          "HERO CAMP checked swapped host adopted same terminal without second payout",
+          "HERO CAMP PASS EndHidden 8a439b6aa8c55a1c37adec6610143d26bab658d5d2be133fb4aa50c80c262fc8"
+        ],
+        "performanceSha256": "5238f7ff6982755b8a5a7d88abf7126f3fccc6139015f8411dde08763a0fcb0a",
+        "dllSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 27860,
+        "retainedFrames": 27860,
+        "summary": {
+          "Frames": 2258,
+          "SyncAverageMs": 0.2973383,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 10
+        },
+        "details": {
+          "Frames": 27860,
+          "WallFrameMs": {
+            "Samples": 27860,
+            "Average": 5.42515659,
+            "P95": 6.154,
+            "P99": 7.8906,
+            "Max": 1958.84473
+          },
+          "CreationMs": {
+            "Samples": 27860,
+            "Average": 0.00544039859,
+            "P95": 0.0006,
+            "P99": 0.0007,
+            "Max": 26.4041
+          },
+          "QueueWaitMs": {
+            "Samples": 53,
+            "Average": 10.4063139,
+            "P95": 50.8575439,
+            "P99": 102.636337,
+            "Max": 128.177643
+          },
+          "QueueLengthMax": 7,
+          "PoseMs": {
+            "Samples": 27860,
+            "Average": 0.06494162,
+            "P95": 0.1425,
+            "P99": 0.1807,
+            "Max": 0.9644
+          },
+          "SkeletonMs": {
+            "Samples": 27860,
+            "Average": 0.650080264,
+            "P95": 1.7743,
+            "P99": 2.0364,
+            "Max": 4.4209
+          },
+          "BackgroundMs": {
+            "Samples": 27860,
+            "Average": 0.421480715,
+            "P95": 0.7209,
+            "P99": 0.8504,
+            "Max": 1.99
+          },
+          "Gc0": 23,
+          "Gc1": 23,
+          "Gc2": 23,
+          "Corrections": 2,
+          "CorrectionUnits": {
+            "Samples": 2,
+            "Average": 42.0833321,
+            "P95": 7.16666651,
+            "P99": 7.16666651,
+            "Max": 77.0
+          }
+        },
+        "combat": {
+          "frames": 6237,
+          "PoseMsAverage": 0.11722320421677088,
+          "SkeletonMsAverage": 0.5225776364438031,
+          "BackgroundMsAverage": 0.5822842812570146,
+          "WallFrameMsAverage": 5.299946145422478,
+          "ContextAverageMs": 0.0,
+          "ContextSwitchesPerFrame": 0.0,
+          "SyncAverageMs": 1.0171157116968095,
+          "creationMaxMs": 5.9615,
+          "reliableQueueMax": 1,
+          "peakEntities": 84
+        },
+        "managedHeapBytes": {
+          "start": 839671808,
+          "end": 1285926912,
+          "change": 446255104
+        },
+        "mostExpensiveCreationFrames": [
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.8403683,
+            "Stage": 0,
+            "CreationMs": 26.4041,
+            "WallFrameMs": 105.8907,
+            "DecodeMs": 12.2348,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 28.862751,
+            "Stage": 0,
+            "CreationMs": 9.9153,
+            "WallFrameMs": 22.3817,
+            "DecodeMs": 0.1983,
+            "ReliableQueue": 0
+          }
+        ],
+        "retryFrame": {
+          "file": "retry-guest.png",
+          "sha256": "f836f123bd6db15a5b91cc7cae8d1f91b0721b8461037ebdf4c14832b18b3444",
+          "visualCheck": "同场重试画面核对楼板、窗景、灯饰、双人位置、符卡、Boss 血条和个人钱包。"
+        }
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      }
+    },
+    "final-revive": {
+      "testReportSha256": "a403f7168e35bbe8b827a68b28da78dd6f518d52010cac6e480ab108677dcd87",
+      "scriptLogSha256": "fd0fa59b01c95af453a886571bbbd3736a70a484c46c4af55fae7bfc1f518253",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": null,
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=2337.853",
+          "Patches applied in 6208ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+          "REVIVEAUDIT PAUSE OWNER PASS P1",
+          "REVIVEAUDIT PAUSE OWNER PASS P2",
+          "REVIVEAUDIT HOST COMPLETE",
+          "NETTEST host cleanup completed"
+        ],
+        "performanceSha256": "db61503b737e71d0f0292b75f5d69268480e6b410fd5f4e459b18152416c0a45",
+        "dllSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 5378,
+        "retainedFrames": 5378,
+        "summary": {
+          "Frames": 4368,
+          "SyncAverageMs": 0.238701582,
+          "ContextSwitchesPerFrame": 41.154075091575095,
+          "ContextAverageMs": 0.177249268,
+          "ReliableQueueMax": 11,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 115
+        },
+        "details": {
+          "Frames": 5378,
+          "WallFrameMs": {
+            "Samples": 5378,
+            "Average": 7.7240243,
+            "P95": 10.7773,
+            "P99": 19.7265,
+            "Max": 605.1395
+          },
+          "CreationMs": {
+            "Samples": 5378,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 5378,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 5378,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 5378,
+            "Average": 0.000761007832,
+            "P95": 0.001,
+            "P99": 0.0012,
+            "Max": 0.0261
+          },
+          "Gc0": 6,
+          "Gc1": 6,
+          "Gc2": 6,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": {
+          "frames": 4248,
+          "PoseMsAverage": 0.0,
+          "SkeletonMsAverage": 0.0,
+          "BackgroundMsAverage": 0.0007649011,
+          "WallFrameMsAverage": 7.30799437,
+          "ContextAverageMs": 0.176251575,
+          "ContextSwitchesPerFrame": 40.749529190207156,
+          "SyncAverageMs": 0.231659323,
+          "creationMaxMs": 0.0,
+          "reliableQueueMax": 11,
+          "peakEntities": 115
+        },
+        "managedHeapBytes": {
+          "start": 1051537408,
+          "end": 1099988992,
+          "change": 48451584
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "client": {
+        "battleErrors": null,
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=2354.850",
+          "Patches applied in 6182ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "NETTEST client passed=True",
+          "NETTEST client cleanup completed; original save and native HUD restored"
+        ],
+        "performanceSha256": "1f84886aa02457fa8aebeb941fec6b3e69c3b154ec5a6c8478492e481c023656",
+        "dllSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 6468,
+        "retainedFrames": 6468,
+        "summary": {
+          "Frames": 5361,
+          "SyncAverageMs": 0.862365246,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 124
+        },
+        "details": {
+          "Frames": 6468,
+          "WallFrameMs": {
+            "Samples": 6468,
+            "Average": 6.3926096,
+            "P95": 10.5183,
+            "P99": 19.7353,
+            "Max": 604.2574
+          },
+          "CreationMs": {
+            "Samples": 6468,
+            "Average": 0.0117501086,
+            "P95": 0.0006,
+            "P99": 0.2709,
+            "Max": 18.7006
+          },
+          "QueueWaitMs": {
+            "Samples": 128,
+            "Average": 1.62926316,
+            "P95": 2.36129761,
+            "P99": 16.6816711,
+            "Max": 27.671814
+          },
+          "QueueLengthMax": 4,
+          "PoseMs": {
+            "Samples": 6468,
+            "Average": 0.111831985,
+            "P95": 0.1888,
+            "P99": 0.2432,
+            "Max": 1.0001
+          },
+          "SkeletonMs": {
+            "Samples": 6468,
+            "Average": 0.3167356,
+            "P95": 0.4486,
+            "P99": 0.5882,
+            "Max": 1.829
+          },
+          "BackgroundMs": {
+            "Samples": 6468,
+            "Average": 0.0440780446,
+            "P95": 0.0613,
+            "P99": 0.0758,
+            "Max": 0.537
+          },
+          "Gc0": 5,
+          "Gc1": 5,
+          "Gc2": 5,
+          "Corrections": 14,
+          "CorrectionUnits": {
+            "Samples": 14,
+            "Average": 0.3960246,
+            "P95": 0.999999762,
+            "P99": 0.999999762,
+            "Max": 1.46230221
+          }
+        },
+        "combat": {
+          "frames": 5161,
+          "PoseMsAverage": 0.119969912,
+          "SkeletonMsAverage": 0.344159454,
+          "BackgroundMsAverage": 0.0452647544,
+          "WallFrameMsAverage": 5.981045,
+          "ContextAverageMs": 0.0,
+          "ContextSwitchesPerFrame": 0.0,
+          "SyncAverageMs": 0.853960037,
+          "creationMaxMs": 2.2795,
+          "reliableQueueMax": 1,
+          "peakEntities": 124
+        },
+        "managedHeapBytes": {
+          "start": 1047425024,
+          "end": 1085476864,
+          "change": 38051840
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      }
+    },
+    "final-laser": {
+      "scriptLogSha256": "a41ce3f7082ebf28cc438242a0edc2d9b451fb934b93b768a8323f93e34afab4",
+      "generatedReport": false,
+      "scriptPassed": false,
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      }
+    },
+    "baseline-laser-repeat": {
+      "scriptLogSha256": "295b997e79f83f723320a030c750403c59dc6bb175c7e23b027deb9231652ac4",
+      "generatedReport": false,
+      "scriptPassed": false,
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      "rawHostSha256": "aea7685328be3a32f45338c64ae76760745a4d3692d816470b3832a5d8106e5e",
+      "isolatedAbort": [
+        "Isolated verification aborted: InvalidOperationException: Ordinary laser lost actor ownership/attachment for P2"
+      ]
+    },
+    "final-laser-repeat": {
+      "testReportSha256": "761b52a0cfd1d8442f6d04e0c3ec4ff869c9452f2921a3957f6397590bb7f732",
+      "scriptLogSha256": "b817fb41be54313d6c1017a096eeed92ea9ccab76c0a9fe8b3203af52b65648c",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": null,
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=2355.486",
+          "Patches applied in 6312ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+          "LASERTEST COMPLETE native input, P1/P2 aim, release, dash and big laser",
+          "NETTEST host cleanup completed"
+        ],
+        "performanceSha256": "d416431f1f29fd6b1a74394da16d4c13494e28b1e7a4916d759556a98f84950b",
+        "dllSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 7022,
+        "retainedFrames": 7022,
+        "summary": {
+          "Frames": 6519,
+          "SyncAverageMs": 0.337082833,
+          "ContextSwitchesPerFrame": 53.307715907347756,
+          "ContextAverageMs": 0.263026565,
+          "ReliableQueueMax": 56,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 300
+        },
+        "details": {
+          "Frames": 7022,
+          "WallFrameMs": {
+            "Samples": 7022,
+            "Average": 8.77629,
+            "P95": 11.668,
+            "P99": 22.0442,
+            "Max": 604.7147
+          },
+          "CreationMs": {
+            "Samples": 7022,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 7022,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 7022,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 7022,
+            "Average": 0.0008609086,
+            "P95": 0.0012,
+            "P99": 0.0016,
+            "Max": 0.0496
+          },
+          "Gc0": 10,
+          "Gc1": 10,
+          "Gc2": 10,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": {
+          "frames": 6361,
+          "PoseMsAverage": 0.0,
+          "SkeletonMsAverage": 0.0,
+          "BackgroundMsAverage": 0.000863339119132212,
+          "WallFrameMsAverage": 8.504295704763402,
+          "ContextAverageMs": 0.26387871559503223,
+          "ContextSwitchesPerFrame": 53.25860713724257,
+          "SyncAverageMs": 0.33445188607325893,
+          "creationMaxMs": 0.0,
+          "reliableQueueMax": 56,
+          "peakEntities": 300
+        },
+        "managedHeapBytes": {
+          "start": 1048285184,
+          "end": 1116774400,
+          "change": 68489216
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "client": {
+        "battleErrors": null,
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=2376.870",
+          "Patches applied in 6327ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "NETTEST client passed=True",
+          "NETTEST client cleanup completed; original save and native HUD restored"
+        ],
+        "performanceSha256": "927ff5394db63e1f6259eb8dfe091aa8857f0f048dec9452973f06106e2f448f",
+        "dllSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 8994,
+        "retainedFrames": 8994,
+        "summary": {
+          "Frames": 8482,
+          "SyncAverageMs": 1.11076665,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 316
+        },
+        "details": {
+          "Frames": 8994,
+          "WallFrameMs": {
+            "Samples": 8994,
+            "Average": 6.82661963,
+            "P95": 10.5062,
+            "P99": 19.09,
+            "Max": 558.0338
+          },
+          "CreationMs": {
+            "Samples": 8994,
+            "Average": 0.0157818887,
+            "P95": 0.0005,
+            "P99": 0.4277,
+            "Max": 19.9287
+          },
+          "QueueWaitMs": {
+            "Samples": 256,
+            "Average": 5.0267725,
+            "P95": 2.07519531,
+            "P99": 174.20578,
+            "Max": 372.238159
+          },
+          "QueueLengthMax": 29,
+          "PoseMs": {
+            "Samples": 8994,
+            "Average": 0.158803239,
+            "P95": 0.327,
+            "P99": 0.4161,
+            "Max": 2.4347
+          },
+          "SkeletonMs": {
+            "Samples": 8994,
+            "Average": 0.4280834,
+            "P95": 0.5764,
+            "P99": 0.8227,
+            "Max": 2.763
+          },
+          "BackgroundMs": {
+            "Samples": 8994,
+            "Average": 0.0482863225,
+            "P95": 0.0686,
+            "P99": 0.0963,
+            "Max": 0.2654
+          },
+          "Gc0": 7,
+          "Gc1": 7,
+          "Gc2": 7,
+          "Corrections": 9,
+          "CorrectionUnits": {
+            "Samples": 9,
+            "Average": 0.6264575,
+            "P95": 1.0,
+            "P99": 1.0,
+            "Max": 1.43280029
+          }
+        },
+        "combat": {
+          "frames": 8227,
+          "PoseMsAverage": 0.15860411795150117,
+          "SkeletonMsAverage": 0.44308966642494224,
+          "BackgroundMsAverage": 0.04930436348637413,
+          "WallFrameMsAverage": 6.554904785819862,
+          "ContextAverageMs": 0.0,
+          "ContextSwitchesPerFrame": 0.0,
+          "SyncAverageMs": 1.1124185635103927,
+          "creationMaxMs": 2.9288,
+          "reliableQueueMax": 1,
+          "peakEntities": 316
+        },
+        "managedHeapBytes": {
+          "start": 1113554944,
+          "end": 1087954944,
+          "change": -25600000
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      }
+    },
+    "final-flow": {
+      "testReportSha256": "a05363638fac4adb9fb3ac06a07c083b350a7501af24960a8ca17c293f5825ef",
+      "scriptLogSha256": "b511d1b21ce9639e16b8dcd7aa20cf1e028f484212850f8d2f623dbd5c5f6ead",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": null,
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=3010.994",
+          "Patches applied in 7648ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+          "FLOWTEST PASS one death leaves teammate alive",
+          "FLOWTEST PASS AI targets living teammate after P1 dies",
+          "FLOWTEST PASS remote P2 still damages boss after P1 dies",
+          "FLOWTEST PASS boss continues after P1 death",
+          "FLOWTEST PASS all dead pauses with defeat",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+          "FLOWTEST PASS retry creates two healthy actors",
+          "FLOWTEST PASS async spell cost stays on P2",
+          "FLOWTEST PASS P2 spell consumes only P2 charge",
+          "FLOWTEST PASS retry replaces old actor contexts",
+          "FLOWTEST PASS host pause",
+          "FLOWTEST PASS native time-scale changes cannot cancel room pause",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS native invincibility declaration actually visible",
+          "FLOWTEST PASS five native phases reach cooperative victory",
+          "FLOWTEST PASS one initial entity scan per battle round",
+          "FLOWTEST COMPLETE",
+          "NETTEST host cleanup completed"
+        ],
+        "performanceSha256": "70fe3c0d1f693af72b15b263e85eb171f4f6fda805e71fd735f358444b05db6f",
+        "dllSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 9608,
+        "retainedFrames": 9608,
+        "summary": {
+          "Frames": 7052,
+          "SyncAverageMs": 0.557113469,
+          "ContextSwitchesPerFrame": 53.55402722631877,
+          "ContextAverageMs": 0.2746131,
+          "ReliableQueueMax": 97,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 546
+        },
+        "details": {
+          "Frames": 9608,
+          "WallFrameMs": {
+            "Samples": 9608,
+            "Average": 8.895327,
+            "P95": 12.7711,
+            "P99": 20.6094,
+            "Max": 642.6304
+          },
+          "CreationMs": {
+            "Samples": 9608,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 9608,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 9608,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 9608,
+            "Average": 0.0009216382,
+            "P95": 0.0013,
+            "P99": 0.0015,
+            "Max": 0.0404
+          },
+          "Gc0": 9,
+          "Gc1": 9,
+          "Gc2": 9,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": {
+          "frames": 8451,
+          "PoseMsAverage": 0.0,
+          "SkeletonMsAverage": 0.0,
+          "BackgroundMsAverage": 0.0009199621220092296,
+          "WallFrameMsAverage": 8.50622762130162,
+          "ContextAverageMs": 0.27018966329783456,
+          "ContextSwitchesPerFrame": 53.805585137853505,
+          "SyncAverageMs": 0.5101815616231214,
+          "creationMaxMs": 0.0,
+          "reliableQueueMax": 67,
+          "peakEntities": 546
+        },
+        "managedHeapBytes": {
+          "start": 1040326656,
+          "end": 1086070784,
+          "change": 45744128
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "client": {
+        "battleErrors": null,
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=3108.485",
+          "Patches applied in 7677ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS dead player HUD shows spectator status",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS music source is paused",
+          "FLOWTEST PASS paused music samples remain stationary",
+          "FLOWTEST PASS music resumes with advancing source samples",
+          "FLOWTEST PASS isolated listener stays silent while music plays",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "NETTEST client passed=True",
+          "NETTEST client cleanup completed; original save and native HUD restored"
+        ],
+        "performanceSha256": "d780814e29927c26e21541ba90bc0ffd135b3c2b1ea54ba67bba4c3c76be471a",
+        "dllSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 11874,
+        "retainedFrames": 11874,
+        "summary": {
+          "Frames": 8850,
+          "SyncAverageMs": 1.416083,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 590
+        },
+        "details": {
+          "Frames": 11874,
+          "WallFrameMs": {
+            "Samples": 11874,
+            "Average": 7.174805,
+            "P95": 10.4628,
+            "P99": 20.0088,
+            "Max": 646.0843
+          },
+          "CreationMs": {
+            "Samples": 11874,
+            "Average": 0.0205878131,
+            "P95": 0.0007,
+            "P99": 0.4728,
+            "Max": 18.9533
+          },
+          "QueueWaitMs": {
+            "Samples": 502,
+            "Average": 2.08546162,
+            "P95": 2.89154053,
+            "P99": 22.2091675,
+            "Max": 108.3374
+          },
+          "QueueLengthMax": 79,
+          "PoseMs": {
+            "Samples": 11874,
+            "Average": 0.1903142,
+            "P95": 0.4553,
+            "P99": 0.5573,
+            "Max": 1.1874
+          },
+          "SkeletonMs": {
+            "Samples": 11874,
+            "Average": 0.428682566,
+            "P95": 0.5748,
+            "P99": 0.7069,
+            "Max": 2.9304
+          },
+          "BackgroundMs": {
+            "Samples": 11874,
+            "Average": 0.0475793257,
+            "P95": 0.0666,
+            "P99": 0.0831,
+            "Max": 0.5657
+          },
+          "Gc0": 6,
+          "Gc1": 6,
+          "Gc2": 6,
+          "Corrections": 5,
+          "CorrectionUnits": {
+            "Samples": 5,
+            "Average": 19.6637573,
+            "P95": 0.9902854,
+            "P99": 0.9902854,
+            "Max": 97.0
+          }
+        },
+        "combat": {
+          "frames": 10557,
+          "PoseMsAverage": 0.1957432449539642,
+          "SkeletonMsAverage": 0.45258757795841625,
+          "BackgroundMsAverage": 0.04898193644126172,
+          "WallFrameMsAverage": 6.792045220947239,
+          "ContextAverageMs": 0.0,
+          "ContextSwitchesPerFrame": 0.0,
+          "SyncAverageMs": 1.339790730990812,
+          "creationMaxMs": 4.5679,
+          "reliableQueueMax": 1,
+          "peakEntities": 569
+        },
+        "managedHeapBytes": {
+          "start": 1038815232,
+          "end": 1079316480,
+          "change": 40501248
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      }
+    },
+    "final-response": {
+      "testReportSha256": "f28ecb1bf8dc069e1734ef991a3ef4074987c0b8f6877e21f1535829b5830d5c",
+      "scriptLogSha256": "325a12ad01300d360085058a6fddf3901cf343554bae83f868663bc413b3979b",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": null,
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=3174.320",
+          "Patches applied in 7768ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+          "RESPONSETEST HOST PASS accepted=101 flights=1 rejected=0 edges=208",
+          "NETTEST host cleanup completed"
+        ],
+        "performanceSha256": "dfb515deae346c133bb95a6bc30576f838adc60295f6bbb4c90c38b3df36a1cb",
+        "dllSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 14208,
+        "retainedFrames": 14208,
+        "summary": {
+          "Frames": 13765,
+          "SyncAverageMs": 0.475916982,
+          "ContextSwitchesPerFrame": 54.787213948419904,
+          "ContextAverageMs": 0.2880073,
+          "ReliableQueueMax": 48,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 335
+        },
+        "details": {
+          "Frames": 14208,
+          "WallFrameMs": {
+            "Samples": 14208,
+            "Average": 9.121829,
+            "P95": 13.0058,
+            "P99": 19.9076,
+            "Max": 628.9025
+          },
+          "CreationMs": {
+            "Samples": 14208,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 14208,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 14208,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 14208,
+            "Average": 0.000885979738,
+            "P95": 0.0012,
+            "P99": 0.0015,
+            "Max": 0.0378
+          },
+          "Gc0": 12,
+          "Gc1": 12,
+          "Gc2": 12,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": {
+          "frames": 13577,
+          "PoseMsAverage": 0.0,
+          "SkeletonMsAverage": 0.0,
+          "BackgroundMsAverage": 0.0008815055131557782,
+          "WallFrameMsAverage": 8.995505901082712,
+          "ContextAverageMs": 0.2883925397846358,
+          "ContextSwitchesPerFrame": 54.72622818001031,
+          "SyncAverageMs": 0.47580892070413194,
+          "creationMaxMs": 0.0,
+          "reliableQueueMax": 48,
+          "peakEntities": 335
+        },
+        "managedHeapBytes": {
+          "start": 1037783040,
+          "end": 1102241792,
+          "change": 64458752
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "client": {
+        "battleErrors": null,
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=3140.060",
+          "Patches applied in 7651ms",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+          "FLOWTEST PASS native HUD binds own health",
+          "FLOWTEST PASS native HUD binds own energy",
+          "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+          "FLOWTEST PASS unrelated HUD elements stay hidden",
+          "FLOWTEST PASS native boss health matches host",
+          "RESPONSETEST CLIENT PASS taps=100 feedbackP95Ms=8.9292",
+          "NETTEST client passed=True",
+          "NETTEST client cleanup completed; original save and native HUD restored"
+        ],
+        "performanceSha256": "a96992831ae77ec52363f0528cfdb6e742c86ec35fdc85b8aa6908fa4b888177",
+        "dllSha256": "6e58026870268c38f622ea6badb6ef8945e567df405065bf03586da72068cd07",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 1,
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 17925,
+        "retainedFrames": 17925,
+        "summary": {
+          "Frames": 17503,
+          "SyncAverageMs": 1.27335215,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 345
+        },
+        "details": {
+          "Frames": 17925,
+          "WallFrameMs": {
+            "Samples": 17925,
+            "Average": 7.20741,
+            "P95": 10.1765,
+            "P99": 14.3775,
+            "Max": 622.6339
+          },
+          "CreationMs": {
+            "Samples": 17925,
+            "Average": 0.008965724,
+            "P95": 0.0006,
+            "P99": 0.28,
+            "Max": 18.4013
+          },
+          "QueueWaitMs": {
+            "Samples": 351,
+            "Average": 3.17596364,
+            "P95": 2.39563,
+            "P99": 21.0914612,
+            "Max": 397.159576
+          },
+          "QueueLengthMax": 4,
+          "PoseMs": {
+            "Samples": 17925,
+            "Average": 0.187197521,
+            "P95": 0.3444,
+            "P99": 0.4377,
+            "Max": 7.9329
+          },
+          "SkeletonMs": {
+            "Samples": 17925,
+            "Average": 0.4571451,
+            "P95": 0.6033,
+            "P99": 0.8018,
+            "Max": 3.9824
+          },
+          "BackgroundMs": {
+            "Samples": 17925,
+            "Average": 0.05019271,
+            "P95": 0.0695,
+            "P99": 0.0941,
+            "Max": 1.194
+          },
+          "Gc0": 6,
+          "Gc1": 6,
+          "Gc2": 6,
+          "Corrections": 640,
+          "CorrectionUnits": {
+            "Samples": 626,
+            "Average": 0.7771521,
+            "P95": 1.19468784,
+            "P99": 1.43572617,
+            "Max": 97.0
+          }
+        },
+        "combat": {
+          "frames": 17236,
+          "PoseMsAverage": 0.1914590927644465,
+          "SkeletonMsAverage": 0.46438966446188207,
+          "BackgroundMsAverage": 0.05054282973773498,
+          "WallFrameMsAverage": 7.087656902073567,
+          "ContextAverageMs": 0.0,
+          "ContextSwitchesPerFrame": 0.0,
+          "SyncAverageMs": 1.275289047112439,
+          "creationMaxMs": 3.3086,
+          "reliableQueueMax": 1,
+          "peakEntities": 345
+        },
+        "managedHeapBytes": {
+          "start": 1038385152,
+          "end": 1110581248,
+          "change": 72196096
+        },
+        "mostExpensiveCreationFrames": []
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      }
+    },
+    "final-route": {
+      "testReportSha256": "63f083cda36efd8f180698c2c1acc9f896615e25b87ff992552c48582119614e",
+      "scriptLogSha256": "2de6dd2ecd08a030f05e37f6ed0e10b39f2c6bb190b1462014dbeffaed5c39a3",
+      "formalSavesVerified": true,
+      "timeout": true,
+      "scriptPassed": false,
+      "host": {
+        "battleErrors": [],
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=2383.660",
+          "Patches applied in 6092ms",
+          "HERO CAMP checked listen",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked isolated audio muted",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+          "HERO battle ready level=5001 owners=30,22",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked base game award row",
+          "HERO CAMP checked both victory histories 1",
+          "HERO CAMP checked native reward rows 1",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked isolated audio muted",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked previous encounter cleared at camp 2",
+          "HERO CAMP checked isolated audio muted",
+          "Environment registered: renderers=32 lights=0 scene=魔法森林A",
+          "ENVIRONMENT INITIAL sprites=31 spritePackets=1 rendererPackets=2",
+          "HERO battle ready level=5002 owners=30,22",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked base game award row",
+          "HERO CAMP checked both victory histories 2",
+          "HERO CAMP checked native reward rows 2",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked previous encounter cleared at camp 3",
+          "Environment registered: renderers=43 lights=0 scene=鲵吞亭A",
+          "ENVIRONMENT INITIAL sprites=34 spritePackets=1 rendererPackets=3",
+          "HERO battle ready level=5003 owners=30,22",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked base game award row",
+          "HERO CAMP checked both victory histories 3",
+          "HERO CAMP checked native reward rows 3",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked previous encounter cleared at camp 4",
+          "Environment registered: renderers=35 lights=0 scene=博丽天守的外围A",
+          "ENVIRONMENT INITIAL sprites=31 spritePackets=1 rendererPackets=3",
+          "HERO battle ready level=5004 owners=30,22",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked base game award row",
+          "HERO CAMP checked both victory histories 4",
+          "HERO CAMP checked native reward rows 4",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked previous encounter cleared at camp 5",
+          "Environment registered: renderers=54 lights=0 scene=日式庭院A2",
+          "ENVIRONMENT INITIAL sprites=37 spritePackets=1 rendererPackets=4",
+          "HERO battle ready level=5006 owners=30,22",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked base game award row",
+          "HERO CAMP checked both victory histories 5",
+          "HERO CAMP checked native reward rows 5",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked previous encounter cleared at camp 6",
+          "Environment registered: renderers=104 lights=0 scene=河童工厂A",
+          "ENVIRONMENT INITIAL sprites=86 spritePackets=2 rendererPackets=7",
+          "HERO battle ready level=5005 owners=30,22",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked base game award row"
+        ]
+      },
+      "client": {
+        "battleErrors": [],
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=2391.547",
+          "Patches applied in 6139ms",
+          "HERO CAMP checked connect",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked spectator controls inert select-1",
+          "HERO CAMP checked guest confirm and back preserve host selection select-1",
+          "Environment registered: renderers=29 lights=0 scene=冰屋前的空地A",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked both victory histories 1",
+          "HERO CAMP checked native reward rows 1",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked isolated audio muted",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked spectator controls inert select-2",
+          "HERO CAMP checked guest confirm and back preserve host selection select-2",
+          "Environment registered: renderers=32 lights=0 scene=魔法森林A",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked both victory histories 2",
+          "HERO CAMP checked native reward rows 2",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "Environment registered: renderers=43 lights=0 scene=鲵吞亭A",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked both victory histories 3",
+          "HERO CAMP checked native reward rows 3",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "Environment registered: renderers=35 lights=0 scene=博丽天守的外围A",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked both victory histories 4",
+          "HERO CAMP checked native reward rows 4",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "Environment registered: renderers=54 lights=0 scene=日式庭院A2",
+          "HERO CAMP checked isolated audio muted",
+          "HERO CAMP checked both victory histories 5",
+          "HERO CAMP checked native reward rows 5",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "Environment registered: renderers=104 lights=0 scene=河童工厂A",
+          "HERO CAMP checked isolated audio muted"
+        ]
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      }
+    },
+    "pre-actor-action-split-camp": {
+      "testReportSha256": "7f9b20d33388e1cae724d16d90c73f670eba6af502f29f104ba1bf7873d4d7a9",
+      "scriptLogSha256": "0a2a083101e3bafab462e98355445f53befcc851d3fe18c69643d83b5415d44d",
+      "formalSavesVerified": true,
+      "timeout": false,
+      "scriptPassed": true,
+      "host": {
+        "battleErrors": null,
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=3071.352",
+          "Patches applied in 7571ms",
+          "HERO CAMP checked listen",
+          "HERO CAMP checked N01 prompt consumed before cancel",
+          "HERO CAMP checked N01 cancel",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+          "HERO CAMP checked opening the bag replaces own elevator readiness",
+          "HERO CAMP checked both use elevator (waiting=3, bags=0, phase=Selecting)",
+          "HERO CAMP checked first tutorial closed into level selection",
+          "HERO CAMP checked main menu has no level, room, dialogue or tutorial overlays",
+          "HERO CAMP PASS stability disconnect cleanup"
+        ],
+        "performanceSha256": "fabfd057dc9eab50d161a3edf45307cd4b57630eefb32f6a70c9686f5e05d78c",
+        "dllSha256": "14b931f8b2d7502e7a141f09ad59744751c029e9ff0e10f902ebbfff81726056",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 0,
+          "TargetFrameRate": 120,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 10373,
+        "retainedFrames": 10373,
+        "summary": {
+          "Frames": 10138,
+          "SyncAverageMs": 0.15543595,
+          "ContextSwitchesPerFrame": 52.089465377786546,
+          "ContextAverageMs": 0.226658419,
+          "ReliableQueueMax": 8,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 5
+        },
+        "details": {
+          "Frames": 10373,
+          "WallFrameMs": {
+            "Samples": 10373,
+            "Average": 9.976257,
+            "P95": 11.3241,
+            "P99": 13.3299,
+            "Max": 1829.89343
+          },
+          "CreationMs": {
+            "Samples": 10373,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "QueueWaitMs": {
+            "Samples": 0
+          },
+          "QueueLengthMax": 0,
+          "PoseMs": {
+            "Samples": 10373,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "SkeletonMs": {
+            "Samples": 10373,
+            "Average": 0.0,
+            "P95": 0.0,
+            "P99": 0.0,
+            "Max": 0.0
+          },
+          "BackgroundMs": {
+            "Samples": 10373,
+            "Average": 0.000926809967,
+            "P95": 0.0012,
+            "P99": 0.0014,
+            "Max": 0.0215
+          },
+          "Gc0": 15,
+          "Gc1": 15,
+          "Gc2": 15,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          }
+        },
+        "combat": null,
+        "managedHeapBytes": {
+          "start": 829263872,
+          "end": 1174876160,
+          "change": 345612288
+        },
+        "mostExpensiveCreationFrames": [],
+        "campMovement": {
+          "sha256": "1883c72e55ed69863e70b3b4a173a54b13ffbee897f93e612d6e8e05013a5b3c",
+          "frames": 7462,
+          "seconds": 69.984,
+          "skeletonAverageMs": 0.0,
+          "corrections": 0,
+          "correctionUnitsMax": 0.0,
+          "cameraErrorMax": 0.0,
+          "followErrorMax": 0.0,
+          "visibleMaskFrames": 0
+        }
+      },
+      "client": {
+        "battleErrors": null,
+        "markers": [
+          "PATCH PROFILE ActorMethodPatch methods=1338 ms=3061.327",
+          "Patches applied in 7465ms",
+          "HERO CAMP checked connect",
+          "HERO CAMP checked N01 own first prompt",
+          "Environment registered: renderers=80 lights=0 scene=营地",
+          "HERO CAMP checked merchant mesh matches native clipping (7068 vertices, 1 submeshes)",
+          "HERO CAMP checked first elevator tutorial rendered on guest over native level selection",
+          "HERO CAMP checked main menu has no level, room, dialogue or tutorial overlays",
+          "HERO CAMP PASS stability disconnect cleanup"
+        ],
+        "performanceSha256": "ba063dcebc41945b38c1fdd441e848a2982540610e7ab127add2ce0cd6d952fb",
+        "dllSha256": "14b931f8b2d7502e7a141f09ad59744751c029e9ff0e10f902ebbfff81726056",
+        "settings": {
+          "Resolution": "2560x1440",
+          "Quality": "Very Low",
+          "VSync": 0,
+          "TargetFrameRate": 120,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        },
+        "caughtFrames": 11988,
+        "retainedFrames": 11988,
+        "summary": {
+          "Frames": 11853,
+          "SyncAverageMs": 1.0066483,
+          "ContextSwitchesPerFrame": 0.0,
+          "ContextAverageMs": 0.0,
+          "ReliableQueueMax": 1,
+          "AllocatedAverageBytes": -1.0,
+          "GcCounterAvailable": false,
+          "AllocationCounterAvailable": false,
+          "MaxEntities": 5
+        },
+        "details": {
+          "Frames": 11988,
+          "WallFrameMs": {
+            "Samples": 11988,
+            "Average": 8.620307,
+            "P95": 8.9312,
+            "P99": 9.4343,
+            "Max": 1811.11
+          },
+          "CreationMs": {
+            "Samples": 11988,
+            "Average": 0.003542918,
+            "P95": 0.0005,
+            "P99": 0.0006,
+            "Max": 27.118
+          },
+          "QueueWaitMs": {
+            "Samples": 5,
+            "Average": 64.88228,
+            "P95": 109.472275,
+            "P99": 109.472275,
+            "Max": 129.520416
+          },
+          "QueueLengthMax": 2,
+          "PoseMs": {
+            "Samples": 11988,
+            "Average": 0.0454090275,
+            "P95": 0.0598,
+            "P99": 0.0755,
+            "Max": 0.7975
+          },
+          "SkeletonMs": {
+            "Samples": 11988,
+            "Average": 0.7189607,
+            "P95": 1.737,
+            "P99": 1.8499,
+            "Max": 2.7676
+          },
+          "BackgroundMs": {
+            "Samples": 11988,
+            "Average": 0.111828543,
+            "P95": 0.1555,
+            "P99": 0.176,
+            "Max": 0.5654
+          },
+          "Gc0": 10,
+          "Gc1": 10,
+          "Gc2": 10,
+          "Corrections": 155,
+          "CorrectionUnits": {
+            "Samples": 155,
+            "Average": 0.1193842,
+            "P95": 0.2948494,
+            "P99": 0.343858719,
+            "Max": 0.3634796
+          }
+        },
+        "combat": null,
+        "managedHeapBytes": {
+          "start": 833110016,
+          "end": 1136377856,
+          "change": 303267840
+        },
+        "mostExpensiveCreationFrames": [
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 29.0136,
+            "Stage": 0,
+            "CreationMs": 27.118,
+            "WallFrameMs": 114.5707,
+            "DecodeMs": 13.8742,
+            "ReliableQueue": 0
+          },
+          {
+            "Round": 1,
+            "Phase": "entry",
+            "Time": 29.0315857,
+            "Stage": 0,
+            "CreationMs": 6.8477,
+            "WallFrameMs": 17.9867,
+            "DecodeMs": 0.1691,
+            "ReliableQueue": 0
+          }
+        ],
+        "campMovement": {
+          "sha256": "c47e64ecea54848655695fbd9be724089d61e83a8fda27b8a0f5cf9b033bafe5",
+          "frames": 8394,
+          "seconds": 69.981,
+          "skeletonAverageMs": 0.46216593995711225,
+          "corrections": 155,
+          "correctionUnitsMax": 0.3634796,
+          "cameraErrorMax": 0.0,
+          "followErrorMax": 0.412260532,
+          "visibleMaskFrames": 0
+        }
+      },
+      "formalSaveCheck": {
+        "count": 4,
+        "unchanged": true,
+        "before": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "41F7CB55BACB639877DE2D91BEDFD9491F07E87F8F3E31695C117C3B938AE63C",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "16AAE9989BA799E5FDFEF2641C045BBADDAD343A2A9396BDA505B8B2F1872CF9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "918D1DDE1CC043623B984DCAE9C144CFD2B4CB92A93F586EB8D6BA4076ACF6FD",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      }
+    }
+  },
+  "userLocal": "待验证",
+  "userRemote": "待验证（含真实双机和 Sakura Frp）",
+  "package": "本轮未打包或安装。"
+}

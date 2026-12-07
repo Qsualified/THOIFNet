@@ -1,0 +1,3548 @@
+{
+  "version": "1.0.1",
+  "protocol": 21,
+  "batch": 1,
+  "developerVerification": "passed",
+  "userLocalPlaytest": "pending",
+  "userRemotePlaytest": "pending",
+  "repositoryBaseline": "c420843",
+  "builds": [
+    {
+      "Build": "batch1-production",
+      "Version": "1.0.1.0",
+      "Protocol": 21,
+      "TestTypeCount": 0,
+      "THOIFNetSha256": "b1b040049808ddb76beab1a920fe77d115f48fa9f1c433035bda7955ca872aa3",
+      "LiteNetLibSha256": "1eed947f84d42154812f8cef6a8cfc450e1662faa074275f12a2b4fe3d7c65a4",
+      "configuration": "Release",
+      "warnings": 0,
+      "errors": 0,
+      "path": "src/THOIFNet/bin/Release/netstandard2.1/THOIFNet.dll"
+    },
+    {
+      "Build": "batch1-final-test",
+      "Version": "1.0.1.0",
+      "Protocol": 21,
+      "TestTypeCount": 30,
+      "THOIFNetSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+      "LiteNetLibSha256": "1eed947f84d42154812f8cef6a8cfc450e1662faa074275f12a2b4fe3d7c65a4",
+      "configuration": "Release",
+      "warnings": 0,
+      "errors": 0,
+      "path": "src/THOIFNet/bin-test/THOIFNet.dll"
+    },
+    {
+      "Build": "batch1-baseline",
+      "Version": "1.0.0.0",
+      "Protocol": 20,
+      "TestTypeCount": 27,
+      "THOIFNetSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+      "LiteNetLibSha256": "1eed947f84d42154812f8cef6a8cfc450e1662faa074275f12a2b4fe3d7c65a4"
+    },
+    {
+      "Build": "batch1-baseline-history",
+      "Version": "1.0.0.0",
+      "Protocol": 20,
+      "TestTypeCount": 30,
+      "THOIFNetSha256": "eba54157a3b0d22b2a51e9a4a9bf836cd494fa87307e0b4e8cb44787689e86c6",
+      "LiteNetLibSha256": "4926760de74c6cd08162e955b01e4fa617b876d17dc80431ea3d1efb2eca1a12"
+    },
+    {
+      "Build": "batch1-battle-benchmark",
+      "Version": "1.0.1.0",
+      "Protocol": 21,
+      "TestTypeCount": 30,
+      "THOIFNetSha256": "243d51552dfe5587968c6f056876fb6bb4c993f3b80f0d705cc27c6d32df27a4",
+      "LiteNetLibSha256": "1eed947f84d42154812f8cef6a8cfc450e1662faa074275f12a2b4fe3d7c65a4"
+    },
+    {
+      "Build": "batch1-camp-benchmark",
+      "Version": "1.0.1.0",
+      "Protocol": 21,
+      "TestTypeCount": 30,
+      "THOIFNetSha256": "052b04c2ed1cbbb3ff3e2e840c09d62819f0e079dda9817966e43721b6351004",
+      "LiteNetLibSha256": "1eed947f84d42154812f8cef6a8cfc450e1662faa074275f12a2b4fe3d7c65a4"
+    },
+    {
+      "Build": "batch1-redundant-benchmark",
+      "Version": "1.0.1.0",
+      "Protocol": 21,
+      "TestTypeCount": 30,
+      "THOIFNetSha256": "bf28288dc74170d0c7aae79e6e698a1a9edc71ae104e19adb74e7e7ef8e8846b",
+      "LiteNetLibSha256": "1eed947f84d42154812f8cef6a8cfc450e1662faa074275f12a2b4fe3d7c65a4"
+    },
+    {
+      "Build": "batch1-traffic-baseline",
+      "Version": "1.0.0.0",
+      "Protocol": 20,
+      "TestTypeCount": 30,
+      "THOIFNetSha256": "d4051956213832eaf302487638fb15402411c1696ff98299e1616a1cf5000779",
+      "LiteNetLibSha256": "4926760de74c6cd08162e955b01e4fa617b876d17dc80431ea3d1efb2eca1a12"
+    },
+    {
+      "Build": "batch1-traffic-candidate",
+      "Version": "1.0.1.0",
+      "Protocol": 21,
+      "TestTypeCount": 30,
+      "THOIFNetSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+      "LiteNetLibSha256": "1eed947f84d42154812f8cef6a8cfc450e1662faa074275f12a2b4fe3d7c65a4"
+    }
+  ],
+  "formalSaveProtection": {
+    "openMode": "FileMode.Open / FileAccess.Read / FileShare.Read",
+    "description": "每次游戏进程启动前锁定四份正式存档，隔离两端使用独立 THOIFNet-TestSave，进程退出后在释放写锁前复查 SHA256。",
+    "runs": [
+      {
+        "id": "20261124-042017-245-15744",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-042313-129-4876",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-042555-215-4876",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-042944-121-15328",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-043042-974-15328",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-043243-514-15328",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-043519-629-15328",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-043729-726-28412",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-043829-914-28412",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-043930-216-28412",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-044031-953-28412",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-044133-611-28412",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-044218-729-20032",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-044416-237-20032",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-044653-451-20032",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-044908-920-20032",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-045006-202-20032",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-045040-476-20032",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-045116-833-20032",
+        "verified": true,
+        "before": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "after": [
+          {
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ]
+      },
+      {
+        "id": "20261124-045154-088-12484",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-045232-122-12484",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-045332-131-12484",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-045433-155-22612",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-045545-142-22612",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-045657-458-18672",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-045855-350-18672",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-050132-895-18672",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      },
+      {
+        "id": "20261124-050350-456-9692",
+        "verified": true,
+        "before": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "after": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "255C25C6F6D4194D67BEB4D2CEE547E1700FF46A8F52B299482B98A237D2E2E3"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "9548A485FAB6DEED6356AB6C84C0308C3D67EBEC199355AA28C0E9E3FA001DB9"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "2EE8891E14E2622CD513AA30382C10C4D285EB8B90E42814521EEC6AE8953FD5"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ]
+      }
+    ]
+  },
+  "protocolTests": {
+    "command": "dotnet test tests/ProtocolTests",
+    "results": [
+      "PAIR BENCH history=5 enqueueMs=0.851 durableMs=10.135 catchUpEnqueueMaxMs=0.488 catchUpTotalMs=10.167",
+      "PAIR BENCH history=300 enqueueMs=0.514 durableMs=10.989 catchUpEnqueueMaxMs=2.502 catchUpTotalMs=119.747",
+      "HERO PAIR STORE PASS identity, atomic trade, write/replace faults, stale copy, fork, corruption, format, pending battle, terminal replay",
+      "UDP loopback: last input=120, measured input echo RTT=63.1ms, samples=120",
+      "UDP simulated 1% loss: last input=120, measured input echo RTT=168.3ms, samples=116",
+      "UDP relay: handshake and reliable request/reply passed through different ports",
+      "PASS: 3238 assertions"
+    ],
+    "releaseResults": [
+      "PAIR BENCH history=5 enqueueMs=0.316 durableMs=7.213 catchUpEnqueueMaxMs=0.337 catchUpTotalMs=6.995",
+      "PAIR BENCH history=300 enqueueMs=0.374 durableMs=5.790 catchUpEnqueueMaxMs=1.515 catchUpTotalMs=82.909",
+      "HERO PAIR STORE PASS identity, atomic trade, write/replace faults, stale copy, fork, corruption, format, pending battle, terminal replay",
+      "UDP loopback: last input=120, measured input echo RTT=64.8ms, samples=120",
+      "UDP simulated 1% loss: last input=120, measured input echo RTT=172.9ms, samples=118",
+      "UDP relay: handshake and reliable request/reply passed through different ports",
+      "PASS: 3238 assertions"
+    ]
+  },
+  "issue12": {
+    "scope": "受控启动窗口注入旧 Epoch 的请求及当前 Epoch 的拒绝。双端确认恢复，并由房主实测客机位移超过 0.3 单位，再完成同 Epoch 可操作暂停和恢复。",
+    "status": "passed",
+    "testReportPath": ".cache/batch1-final-test/network-test-report.json",
+    "roles": [
+      {
+        "role": "host",
+        "status": "passed",
+        "timeout": false,
+        "battleErrors": [],
+        "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+        "markers": [
+          "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+          "CONSOLIDATION rejected preview, restored input and same-epoch retry PASS role=host utc=639310927478154717 ticks=331498758 frame=20652 paused=False scale=1",
+          "CONSOLIDATION COMPLETE host pause-rejection",
+          "CONSOLIDATION LEAVE PASS"
+        ],
+        "performancePath": ".cache/test-host/THOIFNet-TestSave/run-3b25fd8b74bb4bd18444520bbd1685bf/performance.json",
+        "metrics": {
+          "AverageFps": 97.98862,
+          "WallAverageFps": 103.562874,
+          "WallFrameMs": {
+            "Samples": 293,
+            "Average": 9.65597,
+            "P95": 24.6069,
+            "P99": 67.1615,
+            "Max": 121.6718
+          },
+          "WallOver50Ms": 4,
+          "SyncAverageMs": 0.3661051,
+          "SyncMsMaxAmongRecordedHitches": 36.5683,
+          "DecodeMs": {
+            "Samples": 446,
+            "Average": 0.019374663,
+            "P95": 0.0059,
+            "P99": 0.0594,
+            "Max": 4.9702
+          },
+          "AverageRttMs": 0.39590443686006827,
+          "BufferAverageMs": 45.0,
+          "JitterAverageMs": 0.0,
+          "StarvedFrames": 0,
+          "PeakSendMbps": 0.7124850752306912,
+          "PeakRecvMbps": 0.04199864991449545,
+          "ReliableQueueMax": 1,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          },
+          "FramesInSummary": 293,
+          "RetainedFrames": 446,
+          "RoundInSummary": 1,
+          "Resolution": "2560x1440",
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        }
+      },
+      {
+        "role": "client",
+        "status": "passed",
+        "timeout": false,
+        "battleErrors": [],
+        "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+        "markers": [
+          "CONSOLIDATION rejected preview, restored input and same-epoch retry PASS role=guest utc=639310927478104418 ticks=328878251 frame=22240 paused=False scale=1",
+          "CONSOLIDATION COMPLETE guest pause-rejection",
+          "CONSOLIDATION LEAVE PASS"
+        ],
+        "performancePath": ".cache/test-client/THOIFNet-TestSave/run-37c6bce94ffc4411b9784b8bf3f12c26/performance.json",
+        "metrics": {
+          "AverageFps": 106.901566,
+          "WallAverageFps": 106.139771,
+          "WallFrameMs": {
+            "Samples": 387,
+            "Average": 9.421539,
+            "P95": 24.8059,
+            "P99": 35.048,
+            "Max": 75.3739
+          },
+          "WallOver50Ms": 2,
+          "SyncAverageMs": 0.796993256,
+          "SyncMsMaxAmongRecordedHitches": 60.0989,
+          "DecodeMs": {
+            "Samples": 501,
+            "Average": 0.209230945,
+            "P95": 0.093,
+            "P99": 1.9159,
+            "Max": 59.5868
+          },
+          "AverageRttMs": 2.253229974160207,
+          "BufferAverageMs": 54.8311424,
+          "JitterAverageMs": 3.57913423,
+          "StarvedFrames": 9,
+          "PeakSendMbps": 0.04211937038103319,
+          "PeakRecvMbps": 0.7314232186312548,
+          "ReliableQueueMax": 0,
+          "Corrections": 3,
+          "CorrectionUnits": {
+            "Samples": 3,
+            "Average": 32.4748,
+            "P95": 0.3370576,
+            "P99": 0.3370576,
+            "Max": 97.0
+          },
+          "FramesInSummary": 387,
+          "RetainedFrames": 501,
+          "RoundInSummary": 1,
+          "Resolution": "2560x1440",
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        }
+      }
+    ]
+  },
+  "issue14": {
+    "scope": "两端运行真实 Unity。房主配对档为 5 / 300 条 v1.0.0 格式有效提交，客机从空档补齐。随后双方进营地执行一笔幂等配对档交易并结算离开。旧版使用相同测试夹具构建。",
+    "cases": {
+      "baseline": {
+        "5": {
+          "status": "passed",
+          "testReportPath": ".cache/batch1-history/baseline-5/report.json",
+          "roles": [
+            {
+              "role": "host",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "eba54157a3b0d22b2a51e9a4a9bf836cd494fa87307e0b4e8cb44787689e86c6",
+              "markers": [
+                "PAIR HISTORY synchronized=5 elapsedMs=338.210",
+                "HERO CAMP checked pair history fixture length",
+                "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+                "HERO CAMP wait pair history trade acknowledgment",
+                "PAIR HISTORY commit history=5 mainMs=20.444 acknowledgedMs=69.385",
+                "HERO CAMP wait pair history trade applied",
+                "HERO CAMP wait pair history exit flush",
+                "HERO CAMP PASS pair history 5 head=d852f16bad89ef33904ea71f37df6b75152a29de8abeeaed177dacb75fe1ed04"
+              ],
+              "performancePath": null,
+              "historyDecodeMs": [],
+              "handshakeAndCatchUpMs": 338.21,
+              "liveTradeMainMs": 20.444,
+              "liveTradeAckMs": 69.385
+            },
+            {
+              "role": "client",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "eba54157a3b0d22b2a51e9a4a9bf836cd494fa87307e0b4e8cb44787689e86c6",
+              "markers": [
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=5 mainMs=43.428",
+                "PAIR HISTORY synchronized=5 elapsedMs=165.703",
+                "HERO CAMP checked pair history fixture length",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=6 mainMs=15.391",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=7 mainMs=9.984",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=8 mainMs=18.368",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=9 mainMs=22.187",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=10 mainMs=19.352",
+                "HERO CAMP wait pair history trade applied",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=11 mainMs=17.972",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=11 mainMs=0.552",
+                "HERO CAMP wait pair history exit flush",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=12 mainMs=18.457",
+                "HERO CAMP PASS pair history 5 head=d852f16bad89ef33904ea71f37df6b75152a29de8abeeaed177dacb75fe1ed04"
+              ],
+              "performancePath": null,
+              "historyDecodeMs": [
+                {
+                  "revision": 5,
+                  "mainMs": 43.428
+                },
+                {
+                  "revision": 6,
+                  "mainMs": 15.391
+                },
+                {
+                  "revision": 7,
+                  "mainMs": 9.984
+                },
+                {
+                  "revision": 8,
+                  "mainMs": 18.368
+                },
+                {
+                  "revision": 9,
+                  "mainMs": 22.187
+                },
+                {
+                  "revision": 10,
+                  "mainMs": 19.352
+                },
+                {
+                  "revision": 11,
+                  "mainMs": 17.972
+                },
+                {
+                  "revision": 11,
+                  "mainMs": 0.552
+                },
+                {
+                  "revision": 12,
+                  "mainMs": 18.457
+                }
+              ],
+              "handshakeAndCatchUpMs": 165.703
+            }
+          ]
+        },
+        "300": {
+          "status": "passed",
+          "testReportPath": ".cache/batch1-history/baseline-300/report.json",
+          "roles": [
+            {
+              "role": "host",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "eba54157a3b0d22b2a51e9a4a9bf836cd494fa87307e0b4e8cb44787689e86c6",
+              "markers": [
+                "PAIR HISTORY synchronized=300 elapsedMs=494.934",
+                "HERO CAMP checked pair history fixture length",
+                "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+                "HERO CAMP wait pair history trade acknowledgment",
+                "PAIR HISTORY commit history=300 mainMs=20.628 acknowledgedMs=57.825",
+                "HERO CAMP wait pair history trade applied",
+                "HERO CAMP wait pair history exit flush",
+                "HERO CAMP PASS pair history 300 head=e26e620d2787d0400077551c68faa4a8150b9ee5f796dfd360619319c7e1ba76"
+              ],
+              "performancePath": null,
+              "historyDecodeMs": [],
+              "handshakeAndCatchUpMs": 494.934,
+              "liveTradeMainMs": 20.628,
+              "liveTradeAckMs": 57.825
+            },
+            {
+              "role": "client",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "eba54157a3b0d22b2a51e9a4a9bf836cd494fa87307e0b4e8cb44787689e86c6",
+              "markers": [
+                "PAIR HISTORY decode revision=32 mainMs=50.234",
+                "PAIR HISTORY decode revision=64 mainMs=21.844",
+                "PAIR HISTORY decode revision=96 mainMs=19.848",
+                "PAIR HISTORY decode revision=128 mainMs=20.060",
+                "PAIR HISTORY decode revision=160 mainMs=19.739",
+                "PAIR HISTORY decode revision=192 mainMs=19.126",
+                "PAIR HISTORY decode revision=224 mainMs=18.509",
+                "PAIR HISTORY decode revision=256 mainMs=28.842",
+                "PAIR HISTORY decode revision=288 mainMs=32.953",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=300 mainMs=26.213",
+                "PAIR HISTORY synchronized=300 elapsedMs=391.779",
+                "HERO CAMP checked pair history fixture length",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=301 mainMs=28.779",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=302 mainMs=20.626",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=303 mainMs=18.620",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=304 mainMs=18.586",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=305 mainMs=18.791",
+                "HERO CAMP wait pair history trade applied",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=306 mainMs=23.610",
+                "HERO CAMP wait pair history exit flush",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=306 mainMs=0.348",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=307 mainMs=22.837",
+                "HERO CAMP PASS pair history 300 head=e26e620d2787d0400077551c68faa4a8150b9ee5f796dfd360619319c7e1ba76"
+              ],
+              "performancePath": null,
+              "historyDecodeMs": [
+                {
+                  "revision": 32,
+                  "mainMs": 50.234
+                },
+                {
+                  "revision": 64,
+                  "mainMs": 21.844
+                },
+                {
+                  "revision": 96,
+                  "mainMs": 19.848
+                },
+                {
+                  "revision": 128,
+                  "mainMs": 20.06
+                },
+                {
+                  "revision": 160,
+                  "mainMs": 19.739
+                },
+                {
+                  "revision": 192,
+                  "mainMs": 19.126
+                },
+                {
+                  "revision": 224,
+                  "mainMs": 18.509
+                },
+                {
+                  "revision": 256,
+                  "mainMs": 28.842
+                },
+                {
+                  "revision": 288,
+                  "mainMs": 32.953
+                },
+                {
+                  "revision": 300,
+                  "mainMs": 26.213
+                },
+                {
+                  "revision": 301,
+                  "mainMs": 28.779
+                },
+                {
+                  "revision": 302,
+                  "mainMs": 20.626
+                },
+                {
+                  "revision": 303,
+                  "mainMs": 18.62
+                },
+                {
+                  "revision": 304,
+                  "mainMs": 18.586
+                },
+                {
+                  "revision": 305,
+                  "mainMs": 18.791
+                },
+                {
+                  "revision": 306,
+                  "mainMs": 23.61
+                },
+                {
+                  "revision": 306,
+                  "mainMs": 0.348
+                },
+                {
+                  "revision": 307,
+                  "mainMs": 22.837
+                }
+              ],
+              "handshakeAndCatchUpMs": 391.779
+            }
+          ]
+        }
+      },
+      "candidate": {
+        "5": {
+          "status": "passed",
+          "testReportPath": ".cache/batch1-history-final/candidate-5/report.json",
+          "roles": [
+            {
+              "role": "host",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+              "markers": [
+                "PAIR HISTORY synchronized=5 elapsedMs=235.122",
+                "HERO CAMP checked pair history fixture length",
+                "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+                "HERO CAMP wait pair history trade acknowledgment",
+                "PAIR HISTORY commit history=5 mainMs=0.863 acknowledgedMs=74.179",
+                "HERO CAMP wait pair history trade applied",
+                "HERO CAMP wait pair history exit flush",
+                "HERO CAMP PASS pair history 5 head=52c8a4d7eda7cc85f7f056f83f948be911c297a08373fc3b5dc6e0fce1831d31"
+              ],
+              "performancePath": null,
+              "historyDecodeMs": [],
+              "handshakeAndCatchUpMs": 235.122,
+              "liveTradeMainMs": 0.863,
+              "liveTradeAckMs": 74.179
+            },
+            {
+              "role": "client",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+              "markers": [
+                "PAIR HISTORY decode revision=5 mainMs=27.539",
+                "PAIR HISTORY synchronized=5 elapsedMs=169.913",
+                "HERO CAMP checked pair history fixture length",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=6 mainMs=7.337",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=7 mainMs=0.980",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=8 mainMs=0.402",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=9 mainMs=0.396",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=10 mainMs=1.049",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "HERO CAMP wait pair history trade applied",
+                "PAIR HISTORY decode revision=11 mainMs=0.559",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=11 mainMs=0.020",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "HERO CAMP wait pair history exit flush",
+                "PAIR HISTORY decode revision=12 mainMs=0.582",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "HERO CAMP PASS pair history 5 head=52c8a4d7eda7cc85f7f056f83f948be911c297a08373fc3b5dc6e0fce1831d31"
+              ],
+              "performancePath": null,
+              "historyDecodeMs": [
+                {
+                  "revision": 5,
+                  "mainMs": 27.539
+                },
+                {
+                  "revision": 6,
+                  "mainMs": 7.337
+                },
+                {
+                  "revision": 7,
+                  "mainMs": 0.98
+                },
+                {
+                  "revision": 8,
+                  "mainMs": 0.402
+                },
+                {
+                  "revision": 9,
+                  "mainMs": 0.396
+                },
+                {
+                  "revision": 10,
+                  "mainMs": 1.049
+                },
+                {
+                  "revision": 11,
+                  "mainMs": 0.559
+                },
+                {
+                  "revision": 11,
+                  "mainMs": 0.02
+                },
+                {
+                  "revision": 12,
+                  "mainMs": 0.582
+                }
+              ],
+              "handshakeAndCatchUpMs": 169.913
+            }
+          ]
+        },
+        "300": {
+          "status": "passed",
+          "testReportPath": ".cache/batch1-history-final/candidate-300/report.json",
+          "roles": [
+            {
+              "role": "host",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+              "markers": [
+                "PAIR HISTORY synchronized=300 elapsedMs=965.882",
+                "HERO CAMP checked pair history fixture length",
+                "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+                "HERO CAMP wait pair history trade acknowledgment",
+                "PAIR HISTORY commit history=300 mainMs=0.873 acknowledgedMs=96.974",
+                "HERO CAMP wait pair history trade applied",
+                "HERO CAMP wait pair history exit flush",
+                "HERO CAMP PASS pair history 300 head=9b0a9e3e82930b2383676eae657cc6918c4d2c2f6d1600e250774adc91a9a15f"
+              ],
+              "performancePath": null,
+              "historyDecodeMs": [],
+              "handshakeAndCatchUpMs": 965.882,
+              "liveTradeMainMs": 0.873,
+              "liveTradeAckMs": 96.974
+            },
+            {
+              "role": "client",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+              "markers": [
+                "PAIR HISTORY decode revision=32 mainMs=24.753",
+                "PAIR HISTORY decode revision=64 mainMs=1.638",
+                "PAIR HISTORY decode revision=96 mainMs=1.826",
+                "PAIR HISTORY decode revision=128 mainMs=1.551",
+                "PAIR HISTORY decode revision=160 mainMs=1.522",
+                "PAIR HISTORY decode revision=192 mainMs=1.799",
+                "PAIR HISTORY decode revision=224 mainMs=1.982",
+                "PAIR HISTORY decode revision=256 mainMs=2.188",
+                "PAIR HISTORY decode revision=288 mainMs=1.524",
+                "PAIR HISTORY decode revision=300 mainMs=0.969",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY synchronized=300 elapsedMs=617.929",
+                "HERO CAMP checked pair history fixture length",
+                "PAIR HISTORY decode revision=301 mainMs=8.877",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=302 mainMs=1.254",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=303 mainMs=0.402",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=304 mainMs=0.330",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=305 mainMs=1.878",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "HERO CAMP wait pair history trade applied",
+                "PAIR HISTORY decode revision=306 mainMs=1.343",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "PAIR HISTORY decode revision=306 mainMs=0.015",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "HERO CAMP wait pair history exit flush",
+                "PAIR HISTORY decode revision=307 mainMs=0.542",
+                "HERO CAMP checked PairAck follows durable disk index",
+                "HERO CAMP PASS pair history 300 head=9b0a9e3e82930b2383676eae657cc6918c4d2c2f6d1600e250774adc91a9a15f"
+              ],
+              "performancePath": null,
+              "historyDecodeMs": [
+                {
+                  "revision": 32,
+                  "mainMs": 24.753
+                },
+                {
+                  "revision": 64,
+                  "mainMs": 1.638
+                },
+                {
+                  "revision": 96,
+                  "mainMs": 1.826
+                },
+                {
+                  "revision": 128,
+                  "mainMs": 1.551
+                },
+                {
+                  "revision": 160,
+                  "mainMs": 1.522
+                },
+                {
+                  "revision": 192,
+                  "mainMs": 1.799
+                },
+                {
+                  "revision": 224,
+                  "mainMs": 1.982
+                },
+                {
+                  "revision": 256,
+                  "mainMs": 2.188
+                },
+                {
+                  "revision": 288,
+                  "mainMs": 1.524
+                },
+                {
+                  "revision": 300,
+                  "mainMs": 0.969
+                },
+                {
+                  "revision": 301,
+                  "mainMs": 8.877
+                },
+                {
+                  "revision": 302,
+                  "mainMs": 1.254
+                },
+                {
+                  "revision": 303,
+                  "mainMs": 0.402
+                },
+                {
+                  "revision": 304,
+                  "mainMs": 0.33
+                },
+                {
+                  "revision": 305,
+                  "mainMs": 1.878
+                },
+                {
+                  "revision": 306,
+                  "mainMs": 1.343
+                },
+                {
+                  "revision": 306,
+                  "mainMs": 0.015
+                },
+                {
+                  "revision": 307,
+                  "mainMs": 0.542
+                }
+              ],
+              "handshakeAndCatchUpMs": 617.929
+            }
+          ]
+        }
+      }
+    },
+    "backupAndCrashRecovery": {
+      "status": "passed",
+      "cases": [
+        {
+          "round": "AB",
+          "status": "passed",
+          "reportPath": ".cache/hero-pair/bc15ed5036bf4d448f902881daa20880/AB.json",
+          "markers": [
+            [
+              "HERO PAIR handshake address=127.0.0.1 local=5c055b58ee804a6188ca9c07b6764ca3 pair=5c055b58ee804a6188ca9c07b6764ca3-6b6f8785d96a432ea3d0dcf7e45e2995",
+              "HERO PAIR AB CRASH ARMED local=5c055b58ee804a6188ca9c07b6764ca3 head=b96cffd2c4021d523f30510ab9f3265779c4a36b21c8ede79f42046462af0a38 wallets=17,27 pending=2,1"
+            ],
+            [
+              "HERO PAIR handshake address=127.0.0.1 local=6b6f8785d96a432ea3d0dcf7e45e2995 pair=5c055b58ee804a6188ca9c07b6764ca3-6b6f8785d96a432ea3d0dcf7e45e2995",
+              "HERO PAIR dropped durable trade ACK 4b6c3e13395e395a8d68b891d96d281755a53fb678a43f8e74002b816d1e5e8c",
+              "HERO PAIR AB CRASH ARMED local=6b6f8785d96a432ea3d0dcf7e45e2995 head=b96cffd2c4021d523f30510ab9f3265779c4a36b21c8ede79f42046462af0a38 wallets=17,27 pending=2,1"
+            ]
+          ]
+        },
+        {
+          "round": "BA",
+          "status": "passed",
+          "reportPath": ".cache/hero-pair/bc15ed5036bf4d448f902881daa20880/BA.json",
+          "markers": [
+            [
+              "HERO PAIR handshake address=127.0.0.2 local=6b6f8785d96a432ea3d0dcf7e45e2995 pair=5c055b58ee804a6188ca9c07b6764ca3-6b6f8785d96a432ea3d0dcf7e45e2995",
+              "HERO PAIR BA recovered P1=28 P2=19",
+              "HERO PAIR BA PASS local=6b6f8785d96a432ea3d0dcf7e45e2995 head=d5e9f7ef0271548a2e31d28e82e0473af0d059f2998b488457004ba758ba20cf"
+            ],
+            [
+              "HERO PAIR handshake address=127.0.0.2 local=5c055b58ee804a6188ca9c07b6764ca3 pair=5c055b58ee804a6188ca9c07b6764ca3-6b6f8785d96a432ea3d0dcf7e45e2995",
+              "HERO PAIR BA recovered P1=28 P2=19",
+              "HERO PAIR BA PASS local=5c055b58ee804a6188ca9c07b6764ca3 head=d5e9f7ef0271548a2e31d28e82e0473af0d059f2998b488457004ba758ba20cf"
+            ]
+          ]
+        },
+        {
+          "round": "AC",
+          "status": "passed",
+          "reportPath": ".cache/hero-pair/bc15ed5036bf4d448f902881daa20880/AC.json",
+          "markers": [
+            [
+              "HERO PAIR handshake address=127.0.0.1 local=5c055b58ee804a6188ca9c07b6764ca3 pair=1d021287e9994fcf86f181a49bec5973-5c055b58ee804a6188ca9c07b6764ca3",
+              "HERO PAIR AC PASS local=5c055b58ee804a6188ca9c07b6764ca3 head=15713ff68223487202cf78f1892a4ae13d94f844ceb036f9e6f80c70e9b9946f"
+            ],
+            [
+              "HERO PAIR handshake address=127.0.0.1 local=1d021287e9994fcf86f181a49bec5973 pair=1d021287e9994fcf86f181a49bec5973-5c055b58ee804a6188ca9c07b6764ca3",
+              "HERO PAIR AC PASS local=1d021287e9994fcf86f181a49bec5973 head=15713ff68223487202cf78f1892a4ae13d94f844ceb036f9e6f80c70e9b9946f"
+            ]
+          ]
+        }
+      ]
+    },
+    "protection": "parts 为主分段，bak 为物理独立的备份分段。移动配对档时保留整个档案目录。夹具在主线程调用实际 PairAck 发送入口时，夹具核对磁盘索引头。较旧格式的 .pair 和 .pair.bak、故障、分叉、幂等和写屏障还由协议测试覆盖。"
+  },
+  "performance": {
+    "scope": "单台 Windows 机器、Steam 1.0.91、隔离存档和回环 UDP。营地 Stability 使用 70 秒移动脚本，Boss Flow 使用整场五阶段，Response 使用 100 次短冲刺。",
+    "metricScope": "AverageFps、WallFrameMs、SyncAverageMs、Buf、Jit 和 RelQMax 来自 Performance.Summary 当前回合活跃帧。DecodeMs、Starved、Corrections 来自 Performance.Details 保留帧，PeakSend/RecvMbps 为会话采样峰值。SyncMsMaxAmongRecordedHitches 只覆盖原报告的慢帧集合。",
+    "baseline": {
+      "flow": {
+        "status": "passed",
+        "testReportPath": ".cache/batch1-baseline/flow-test-report.json",
+        "roles": [
+          {
+            "role": "host",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+            "markers": [
+              "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+              "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+              "FLOWTEST COMPLETE",
+              "NETTEST host cleanup completed"
+            ],
+            "performancePath": ".cache/test-host/THOIFNet-TestSave/run-47289fbbae334bf5beedc5a5334342c5/performance.json",
+            "metrics": {
+              "AverageFps": 126.761307,
+              "WallAverageFps": 126.77861,
+              "WallFrameMs": {
+                "Samples": 8082,
+                "Average": 7.887766,
+                "P95": 10.8603,
+                "P99": 14.1873,
+                "Max": 58.1843
+              },
+              "WallOver50Ms": 3,
+              "SyncAverageMs": 0.433923453,
+              "SyncMsMaxAmongRecordedHitches": 35.958,
+              "DecodeMs": {
+                "Samples": 10821,
+                "Average": 0.00282561686,
+                "P95": 0.0052,
+                "P99": 0.0062,
+                "Max": 3.5468
+              },
+              "AverageRttMs": 0.0,
+              "BufferAverageMs": 75.0,
+              "JitterAverageMs": 0.0,
+              "StarvedFrames": 0,
+              "PeakSendMbps": 4.6305980017528485,
+              "PeakRecvMbps": 0.04972044103696372,
+              "ReliableQueueMax": 91,
+              "Corrections": 0,
+              "CorrectionUnits": {
+                "Samples": 0
+              },
+              "FramesInSummary": 8082,
+              "RetainedFrames": 10821,
+              "RoundInSummary": 2,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            }
+          },
+          {
+            "role": "client",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+            "markers": [
+              "NETTEST client passed=True",
+              "NETTEST client cleanup completed; original save and native HUD restored"
+            ],
+            "performancePath": ".cache/test-client/THOIFNet-TestSave/run-0489aab4701e4008bafc49db6e692e0f/performance.json",
+            "metrics": {
+              "AverageFps": 155.868835,
+              "WallAverageFps": 155.885513,
+              "WallFrameMs": {
+                "Samples": 10022,
+                "Average": 6.414964,
+                "P95": 10.3948,
+                "P99": 11.4563,
+                "Max": 30.4347
+              },
+              "WallOver50Ms": 0,
+              "SyncAverageMs": 1.24316657,
+              "SyncMsMaxAmongRecordedHitches": 70.1611,
+              "DecodeMs": {
+                "Samples": 13346,
+                "Average": 0.07254791,
+                "P95": 0.4157,
+                "P99": 0.9537,
+                "Max": 69.5972
+              },
+              "AverageRttMs": 0.0,
+              "BufferAverageMs": 81.94215,
+              "JitterAverageMs": 7.119396,
+              "StarvedFrames": 26,
+              "PeakSendMbps": 0.04970497685905058,
+              "PeakRecvMbps": 4.639968098847138,
+              "ReliableQueueMax": 1,
+              "Corrections": 9,
+              "CorrectionUnits": {
+                "Samples": 9,
+                "Average": 21.76846,
+                "P95": 97.0,
+                "P99": 97.0,
+                "Max": 97.0
+              },
+              "FramesInSummary": 10022,
+              "RetainedFrames": 13346,
+              "RoundInSummary": 2,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            }
+          }
+        ]
+      },
+      "response": {
+        "status": "passed",
+        "testReportPath": ".cache/batch1-baseline/response-test-report.json",
+        "roles": [
+          {
+            "role": "host",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+            "markers": [
+              "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+              "RESPONSETEST HOST PASS accepted=101 flights=1 rejected=0 edges=208",
+              "NETTEST host cleanup completed"
+            ],
+            "performancePath": ".cache/test-host/THOIFNet-TestSave/run-34c84a44668f4585aa36aecdab8a74da/performance.json",
+            "metrics": {
+              "AverageFps": 124.389793,
+              "WallAverageFps": 124.6087,
+              "WallFrameMs": {
+                "Samples": 15443,
+                "Average": 8.025122,
+                "P95": 10.9195,
+                "P99": 12.9922,
+                "Max": 146.9798
+              },
+              "WallOver50Ms": 10,
+              "SyncAverageMs": 0.36765185,
+              "SyncMsMaxAmongRecordedHitches": 35.444,
+              "DecodeMs": {
+                "Samples": 15904,
+                "Average": 0.00412989827,
+                "P95": 0.0052,
+                "P99": 0.0069,
+                "Max": 5.1009
+              },
+              "AverageRttMs": 0.019491031535323448,
+              "BufferAverageMs": 75.0,
+              "JitterAverageMs": 0.0,
+              "StarvedFrames": 0,
+              "PeakSendMbps": 2.950368470363492,
+              "PeakRecvMbps": 0.05068998333775537,
+              "ReliableQueueMax": 30,
+              "Corrections": 0,
+              "CorrectionUnits": {
+                "Samples": 0
+              },
+              "FramesInSummary": 15443,
+              "RetainedFrames": 15904,
+              "RoundInSummary": 1,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            }
+          },
+          {
+            "role": "client",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+            "markers": [
+              "RESPONSETEST CLIENT PASS taps=100 feedbackP95Ms=6.3063",
+              "NETTEST client passed=True",
+              "NETTEST client cleanup completed; original save and native HUD restored"
+            ],
+            "performancePath": ".cache/test-client/THOIFNet-TestSave/run-12c1880a019b4234b41396c4bd67b3a1/performance.json",
+            "metrics": {
+              "AverageFps": 151.0542,
+              "WallAverageFps": 151.057541,
+              "WallFrameMs": {
+                "Samples": 18841,
+                "Average": 6.619994,
+                "P95": 10.2503,
+                "P99": 11.2045,
+                "Max": 186.7542
+              },
+              "WallOver50Ms": 25,
+              "SyncAverageMs": 1.157836,
+              "SyncMsMaxAmongRecordedHitches": 60.5337,
+              "DecodeMs": {
+                "Samples": 19297,
+                "Average": 0.06454744,
+                "P95": 0.3726,
+                "P99": 0.6804,
+                "Max": 59.9316
+              },
+              "AverageRttMs": 0.11363515736956638,
+              "BufferAverageMs": 84.99398,
+              "JitterAverageMs": 7.356835,
+              "StarvedFrames": 26,
+              "PeakSendMbps": 0.05124337835084465,
+              "PeakRecvMbps": 2.9433415056738883,
+              "ReliableQueueMax": 1,
+              "Corrections": 663,
+              "CorrectionUnits": {
+                "Samples": 651,
+                "Average": 0.7551439,
+                "P95": 1.21382427,
+                "P99": 1.36413956,
+                "Max": 97.0
+              },
+              "FramesInSummary": 18841,
+              "RetainedFrames": 19297,
+              "RoundInSummary": 1,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            }
+          }
+        ]
+      },
+      "camp": {
+        "status": "passed",
+        "testReportPath": ".cache/batch1-baseline/herocamp-stability-test-report.json",
+        "roles": [
+          {
+            "role": "host",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+            "markers": [
+              "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "performancePath": null,
+            "metrics": {
+              "AverageFps": 108.277565,
+              "WallAverageFps": 108.54763,
+              "WallFrameMs": {
+                "Samples": 10852,
+                "Average": 9.212545,
+                "P95": 10.3348,
+                "P99": 11.5454,
+                "Max": 375.2206
+              },
+              "WallOver50Ms": 11,
+              "SyncAverageMs": 0.138967186,
+              "SyncMsMaxAmongRecordedHitches": 101.4559,
+              "DecodeMs": {
+                "Samples": 11080,
+                "Average": 0.0118374275,
+                "P95": 0.0046,
+                "P99": 0.0054,
+                "Max": 102.3539
+              },
+              "AverageRttMs": 0.0,
+              "BufferAverageMs": 75.0,
+              "JitterAverageMs": 0.0,
+              "StarvedFrames": 0,
+              "PeakSendMbps": 0.788864280360185,
+              "PeakRecvMbps": 0.0439304098976798,
+              "ReliableQueueMax": 9,
+              "Corrections": 0,
+              "CorrectionUnits": {
+                "Samples": 0
+              },
+              "FramesInSummary": 10852,
+              "RetainedFrames": 11080,
+              "RoundInSummary": 1,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            },
+            "campMovement": {
+              "path": ".cache/evidence/hero-games/de48752425bd41829f3e2a2a047062db/host/camp-movement.tsv",
+              "sampledFrames": 7825,
+              "corrections": 0,
+              "starvedFrames": 0
+            }
+          },
+          {
+            "role": "client",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+            "markers": [
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "performancePath": null,
+            "metrics": {
+              "AverageFps": 118.5722,
+              "WallAverageFps": 118.860748,
+              "WallFrameMs": {
+                "Samples": 12010,
+                "Average": 8.413206,
+                "P95": 9.0103,
+                "P99": 9.6433,
+                "Max": 302.7929
+              },
+              "WallOver50Ms": 7,
+              "SyncAverageMs": 1.04531765,
+              "SyncMsMaxAmongRecordedHitches": 294.2481,
+              "DecodeMs": {
+                "Samples": 12141,
+                "Average": 0.0520390235,
+                "P95": 0.1015,
+                "P99": 0.1886,
+                "Max": 79.2633
+              },
+              "AverageRttMs": 0.0,
+              "BufferAverageMs": 83.70489,
+              "JitterAverageMs": 6.618127,
+              "StarvedFrames": 75,
+              "PeakSendMbps": 0.044181974240612654,
+              "PeakRecvMbps": 0.7806468343727024,
+              "ReliableQueueMax": 1,
+              "Corrections": 185,
+              "CorrectionUnits": {
+                "Samples": 181,
+                "Average": 0.117063291,
+                "P95": 0.3033638,
+                "P99": 0.362443924,
+                "Max": 0.5760803
+              },
+              "FramesInSummary": 12010,
+              "RetainedFrames": 12141,
+              "RoundInSummary": 1,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            },
+            "campMovement": {
+              "path": ".cache/evidence/hero-games/de48752425bd41829f3e2a2a047062db/client/camp-movement.tsv",
+              "sampledFrames": 8331,
+              "corrections": 185,
+              "starvedFrames": 5
+            }
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "flow": {
+        "status": "passed",
+        "testReportPath": ".cache/batch1-current-performance/flow-test-report.json",
+        "roles": [
+          {
+            "role": "host",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+            "markers": [
+              "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+              "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+              "FLOWTEST COMPLETE",
+              "NETTEST host cleanup completed"
+            ],
+            "performancePath": ".cache/test-host/THOIFNet-TestSave/run-5e12d8db4b97466791ff08bf16e5849f/performance.json",
+            "metrics": {
+              "AverageFps": 125.84861,
+              "WallAverageFps": 125.875671,
+              "WallFrameMs": {
+                "Samples": 7611,
+                "Average": 7.944347,
+                "P95": 11.2,
+                "P99": 13.8812,
+                "Max": 50.5225
+              },
+              "WallOver50Ms": 1,
+              "SyncAverageMs": 0.5865921,
+              "SyncMsMaxAmongRecordedHitches": 39.7873,
+              "DecodeMs": {
+                "Samples": 10348,
+                "Average": 0.00267456518,
+                "P95": 0.0053,
+                "P99": 0.0062,
+                "Max": 2.2266
+              },
+              "AverageRttMs": 0.0024963868085665485,
+              "BufferAverageMs": 45.0,
+              "JitterAverageMs": 0.0,
+              "StarvedFrames": 0,
+              "PeakSendMbps": 2.2953383038140296,
+              "PeakRecvMbps": 0.05218697931286439,
+              "ReliableQueueMax": 67,
+              "Corrections": 0,
+              "CorrectionUnits": {
+                "Samples": 0
+              },
+              "FramesInSummary": 7611,
+              "RetainedFrames": 10348,
+              "RoundInSummary": 2,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            }
+          },
+          {
+            "role": "client",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+            "markers": [
+              "NETTEST client passed=True",
+              "NETTEST client cleanup completed; original save and native HUD restored"
+            ],
+            "performancePath": ".cache/test-client/THOIFNet-TestSave/run-f88a54bc48144fa89b2c3d1cb569ed71/performance.json",
+            "metrics": {
+              "AverageFps": 156.484818,
+              "WallAverageFps": 156.5014,
+              "WallFrameMs": {
+                "Samples": 9553,
+                "Average": 6.389719,
+                "P95": 10.1897,
+                "P99": 11.2665,
+                "Max": 30.1193
+              },
+              "WallOver50Ms": 0,
+              "SyncAverageMs": 1.25386918,
+              "SyncMsMaxAmongRecordedHitches": 59.3197,
+              "DecodeMs": {
+                "Samples": 12878,
+                "Average": 0.0582349971,
+                "P95": 0.2232,
+                "P99": 0.3943,
+                "Max": 58.789
+              },
+              "AverageRttMs": 0.0017795456924526328,
+              "BufferAverageMs": 41.4732552,
+              "JitterAverageMs": 3.05625486,
+              "StarvedFrames": 23,
+              "PeakSendMbps": 0.05209234873131445,
+              "PeakRecvMbps": 2.296543860121541,
+              "ReliableQueueMax": 1,
+              "Corrections": 6,
+              "CorrectionUnits": {
+                "Samples": 6,
+                "Average": 32.7965775,
+                "P95": 97.0,
+                "P99": 97.0,
+                "Max": 97.0
+              },
+              "FramesInSummary": 9553,
+              "RetainedFrames": 12878,
+              "RoundInSummary": 2,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            }
+          }
+        ]
+      },
+      "response": {
+        "status": "passed",
+        "testReportPath": ".cache/batch1-current-performance/response-test-report.json",
+        "roles": [
+          {
+            "role": "host",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+            "markers": [
+              "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+              "RESPONSETEST HOST PASS accepted=101 flights=1 rejected=0 edges=208 redundantOnly=False",
+              "NETTEST host cleanup completed"
+            ],
+            "performancePath": ".cache/test-host/THOIFNet-TestSave/run-223550532d4f4bf1867bc384bfbf70fc/performance.json",
+            "metrics": {
+              "AverageFps": 124.86599,
+              "WallAverageFps": 125.10347,
+              "WallFrameMs": {
+                "Samples": 14879,
+                "Average": 7.99338341,
+                "P95": 10.8668,
+                "P99": 12.7548,
+                "Max": 157.6062
+              },
+              "WallOver50Ms": 10,
+              "SyncAverageMs": 0.4910142,
+              "SyncMsMaxAmongRecordedHitches": 39.7934,
+              "DecodeMs": {
+                "Samples": 15356,
+                "Average": 0.00458248239,
+                "P95": 0.006,
+                "P99": 0.0081,
+                "Max": 5.7884
+              },
+              "AverageRttMs": 0.027757241750117616,
+              "BufferAverageMs": 45.0,
+              "JitterAverageMs": 0.0,
+              "StarvedFrames": 0,
+              "PeakSendMbps": 1.9146941626466285,
+              "PeakRecvMbps": 0.055068109704961295,
+              "ReliableQueueMax": 35,
+              "Corrections": 0,
+              "CorrectionUnits": {
+                "Samples": 0
+              },
+              "FramesInSummary": 14879,
+              "RetainedFrames": 15356,
+              "RoundInSummary": 1,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            }
+          },
+          {
+            "role": "client",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+            "markers": [
+              "RESPONSETEST CLIENT PASS taps=100 feedbackP95Ms=6.0332",
+              "NETTEST client passed=True",
+              "NETTEST client cleanup completed; original save and native HUD restored"
+            ],
+            "performancePath": ".cache/test-client/THOIFNet-TestSave/run-b0e5b6d8b4ef48ffa0f7ac2b7c81ba66/performance.json",
+            "metrics": {
+              "AverageFps": 157.678329,
+              "WallAverageFps": 157.68956,
+              "WallFrameMs": {
+                "Samples": 18878,
+                "Average": 6.341574,
+                "P95": 10.1345,
+                "P99": 10.9502,
+                "Max": 187.6228
+              },
+              "WallOver50Ms": 25,
+              "SyncAverageMs": 1.11287689,
+              "SyncMsMaxAmongRecordedHitches": 60.7353,
+              "DecodeMs": {
+                "Samples": 19350,
+                "Average": 0.0532388836,
+                "P95": 0.2067,
+                "P99": 0.3451,
+                "Max": 60.2203
+              },
+              "AverageRttMs": 0.08528445809937493,
+              "BufferAverageMs": 46.29902,
+              "JitterAverageMs": 3.26127625,
+              "StarvedFrames": 23,
+              "PeakSendMbps": 0.05556381144014749,
+              "PeakRecvMbps": 1.9605323752772505,
+              "ReliableQueueMax": 1,
+              "Corrections": 1005,
+              "CorrectionUnits": {
+                "Samples": 987,
+                "Average": 0.514668167,
+                "P95": 0.8325777,
+                "P99": 0.912780762,
+                "Max": 97.0
+              },
+              "FramesInSummary": 18878,
+              "RetainedFrames": 19350,
+              "RoundInSummary": 1,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            }
+          }
+        ]
+      },
+      "camp": {
+        "status": "passed",
+        "testReportPath": ".cache/batch1-current-performance/herocamp-test-report.json",
+        "roles": [
+          {
+            "role": "host",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+            "markers": [
+              "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+              "CAMP MOVEMENT TRAFFIC windowMs=70002 sentMbps=0.6973 recvMbps=0.0417 peakSendMbps=0.7616 peakRecvMbps=0.0427 snapshotsHz=0.00",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "performancePath": null,
+            "metrics": {
+              "AverageFps": 107.690353,
+              "WallAverageFps": 107.881294,
+              "WallFrameMs": {
+                "Samples": 10729,
+                "Average": 9.269447,
+                "P95": 10.1327,
+                "P99": 11.4003,
+                "Max": 295.7918
+              },
+              "WallOver50Ms": 9,
+              "SyncAverageMs": 0.244352326,
+              "SyncMsMaxAmongRecordedHitches": 38.094,
+              "DecodeMs": {
+                "Samples": 10962,
+                "Average": 0.0130147152,
+                "P95": 0.0048,
+                "P99": 0.0058,
+                "Max": 114.425
+              },
+              "AverageRttMs": 0.02581787678255196,
+              "BufferAverageMs": 45.0,
+              "JitterAverageMs": 0.0,
+              "StarvedFrames": 0,
+              "PeakSendMbps": 0.7882345228849241,
+              "PeakRecvMbps": 0.0443463791287406,
+              "ReliableQueueMax": 5,
+              "Corrections": 0,
+              "CorrectionUnits": {
+                "Samples": 0
+              },
+              "FramesInSummary": 10729,
+              "RetainedFrames": 10962,
+              "RoundInSummary": 1,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            },
+            "campMovement": {
+              "path": ".cache/evidence/hero-games/de783a2f7eb744ce88cf2175abc7b13a/host/camp-movement.tsv",
+              "sampledFrames": 7671,
+              "corrections": 0,
+              "starvedFrames": 0
+            }
+          },
+          {
+            "role": "client",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+            "markers": [
+              "CAMP MOVEMENT TRAFFIC windowMs=70007 sentMbps=0.0417 recvMbps=0.6973 peakSendMbps=0.0427 peakRecvMbps=0.7512 snapshotsHz=59.97",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "performancePath": null,
+            "metrics": {
+              "AverageFps": 119.091866,
+              "WallAverageFps": 119.289368,
+              "WallFrameMs": {
+                "Samples": 11967,
+                "Average": 8.382977,
+                "P95": 8.8797,
+                "P99": 9.3329,
+                "Max": 297.3188
+              },
+              "WallOver50Ms": 5,
+              "SyncAverageMs": 1.0180223,
+              "SyncMsMaxAmongRecordedHitches": 288.3411,
+              "DecodeMs": {
+                "Samples": 12097,
+                "Average": 0.05614241,
+                "P95": 0.0887,
+                "P99": 0.153,
+                "Max": 53.6606
+              },
+              "AverageRttMs": 0.004512409125094008,
+              "BufferAverageMs": 43.8592033,
+              "JitterAverageMs": 3.378152,
+              "StarvedFrames": 69,
+              "PeakSendMbps": 0.04439621658152284,
+              "PeakRecvMbps": 0.7851167610506867,
+              "ReliableQueueMax": 1,
+              "Corrections": 255,
+              "CorrectionUnits": {
+                "Samples": 255,
+                "Average": 0.104888037,
+                "P95": 0.275177,
+                "P99": 0.367376328,
+                "Max": 0.399623871
+              },
+              "FramesInSummary": 11967,
+              "RetainedFrames": 12097,
+              "RoundInSummary": 1,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            },
+            "campMovement": {
+              "path": ".cache/evidence/hero-games/de783a2f7eb744ce88cf2175abc7b13a/client/camp-movement.tsv",
+              "sampledFrames": 8359,
+              "corrections": 255,
+              "starvedFrames": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "campMovementTraffic": {
+    "scope": "额外匹配对照。双方同步开始 7 秒移动，带宽按 LiteNetLib 计数器字节增量和实际时间计算，峰值取约 1 秒窗口，含 UDP 传输库的包开销。",
+    "runs": {
+      "baseline": {
+        "status": "passed",
+        "testReportPath": ".cache/batch1-traffic-baseline/report.json",
+        "roles": [
+          {
+            "role": "host",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "d4051956213832eaf302487638fb15402411c1696ff98299e1616a1cf5000779",
+            "markers": [
+              "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+              "CAMP MOVEMENT TRAFFIC windowMs=6999 sentMbps=0.6776 recvMbps=0.0400 peakSendMbps=0.7137 peakRecvMbps=0.0422 snapshotsHz=0.00",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "performancePath": null,
+            "metrics": {
+              "AverageFps": 103.809578,
+              "WallAverageFps": 104.402924,
+              "WallFrameMs": {
+                "Samples": 3787,
+                "Average": 9.578276,
+                "P95": 10.5683,
+                "P99": 14.8331,
+                "Max": 283.7212
+              },
+              "WallOver50Ms": 11,
+              "SyncAverageMs": 0.149369076,
+              "SyncMsMaxAmongRecordedHitches": 35.8733,
+              "DecodeMs": {
+                "Samples": 4027,
+                "Average": 0.0366492942,
+                "P95": 0.0045,
+                "P99": 0.0057,
+                "Max": 136.6573
+              },
+              "AverageRttMs": 0.609981515711645,
+              "BufferAverageMs": 75.0,
+              "JitterAverageMs": 0.0,
+              "StarvedFrames": 0,
+              "PeakSendMbps": 0.7950427622754651,
+              "PeakRecvMbps": 0.044018016676737166,
+              "ReliableQueueMax": 15,
+              "Corrections": 0,
+              "CorrectionUnits": {
+                "Samples": 0
+              },
+              "FramesInSummary": 3787,
+              "RetainedFrames": 4027,
+              "RoundInSummary": 1,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            },
+            "campMovement": {
+              "path": ".cache/evidence/hero-games/373f54908867403da86f38c056f8eb0c/host/camp-movement.tsv",
+              "sampledFrames": 776,
+              "corrections": 0,
+              "starvedFrames": 0
+            }
+          },
+          {
+            "role": "client",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "d4051956213832eaf302487638fb15402411c1696ff98299e1616a1cf5000779",
+            "markers": [
+              "CAMP MOVEMENT TRAFFIC windowMs=7001 sentMbps=0.0400 recvMbps=0.6774 peakSendMbps=0.0421 peakRecvMbps=0.7119 snapshotsHz=27.85",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "performancePath": null,
+            "metrics": {
+              "AverageFps": 117.031067,
+              "WallAverageFps": 117.529037,
+              "WallFrameMs": {
+                "Samples": 4383,
+                "Average": 8.508535,
+                "P95": 9.0515,
+                "P99": 11.2046,
+                "Max": 283.0166
+              },
+              "WallOver50Ms": 7,
+              "SyncAverageMs": 1.68941391,
+              "SyncMsMaxAmongRecordedHitches": 273.9684,
+              "DecodeMs": {
+                "Samples": 4513,
+                "Average": 0.100587256,
+                "P95": 0.1157,
+                "P99": 0.3516,
+                "Max": 78.1405
+              },
+              "AverageRttMs": 0.7214236824093087,
+              "BufferAverageMs": 90.02794,
+              "JitterAverageMs": 7.19651365,
+              "StarvedFrames": 49,
+              "PeakSendMbps": 0.04398534824366419,
+              "PeakRecvMbps": 0.7904572932638095,
+              "ReliableQueueMax": 1,
+              "Corrections": 17,
+              "CorrectionUnits": {
+                "Samples": 13,
+                "Average": 0.09838667,
+                "P95": 0.251052856,
+                "P99": 0.251052856,
+                "Max": 0.288040161
+              },
+              "FramesInSummary": 4383,
+              "RetainedFrames": 4513,
+              "RoundInSummary": 1,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            },
+            "campMovement": {
+              "path": ".cache/evidence/hero-games/373f54908867403da86f38c056f8eb0c/client/camp-movement.tsv",
+              "sampledFrames": 807,
+              "corrections": 17,
+              "starvedFrames": 0
+            }
+          }
+        ]
+      },
+      "candidate": {
+        "status": "passed",
+        "testReportPath": ".cache/batch1-traffic-candidate/report.json",
+        "roles": [
+          {
+            "role": "host",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+            "markers": [
+              "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+              "CAMP MOVEMENT TRAFFIC windowMs=7002 sentMbps=0.7000 recvMbps=0.0406 peakSendMbps=0.7472 peakRecvMbps=0.0425 snapshotsHz=0.00",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "performancePath": null,
+            "metrics": {
+              "AverageFps": 104.303009,
+              "WallAverageFps": 104.928375,
+              "WallFrameMs": {
+                "Samples": 3823,
+                "Average": 9.530311,
+                "P95": 10.377,
+                "P99": 12.2682,
+                "Max": 258.158
+              },
+              "WallOver50Ms": 9,
+              "SyncAverageMs": 0.248172432,
+              "SyncMsMaxAmongRecordedHitches": 36.9472,
+              "DecodeMs": {
+                "Samples": 4055,
+                "Average": 0.0218184218,
+                "P95": 0.0049,
+                "P99": 0.0061,
+                "Max": 76.4621
+              },
+              "AverageRttMs": 0.07794925451216322,
+              "BufferAverageMs": 45.0,
+              "JitterAverageMs": 0.0,
+              "StarvedFrames": 0,
+              "PeakSendMbps": 0.797075914095225,
+              "PeakRecvMbps": 0.04389992269914397,
+              "ReliableQueueMax": 5,
+              "Corrections": 0,
+              "CorrectionUnits": {
+                "Samples": 0
+              },
+              "FramesInSummary": 3823,
+              "RetainedFrames": 4055,
+              "RoundInSummary": 1,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            },
+            "campMovement": {
+              "path": ".cache/evidence/hero-games/0d7ed9c520a542f3abbd17fd4a404a0b/host/camp-movement.tsv",
+              "sampledFrames": 766,
+              "corrections": 0,
+              "starvedFrames": 0
+            }
+          },
+          {
+            "role": "client",
+            "status": "passed",
+            "timeout": false,
+            "battleErrors": [],
+            "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+            "markers": [
+              "CAMP MOVEMENT TRAFFIC windowMs=6998 sentMbps=0.0406 recvMbps=0.7004 peakSendMbps=0.0423 peakRecvMbps=0.7465 snapshotsHz=60.02",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "performancePath": null,
+            "metrics": {
+              "AverageFps": 117.676895,
+              "WallAverageFps": 118.200294,
+              "WallFrameMs": {
+                "Samples": 4415,
+                "Average": 8.460216,
+                "P95": 9.0334,
+                "P99": 10.1252,
+                "Max": 272.3509
+              },
+              "WallOver50Ms": 5,
+              "SyncAverageMs": 1.66948581,
+              "SyncMsMaxAmongRecordedHitches": 264.073,
+              "DecodeMs": {
+                "Samples": 4544,
+                "Average": 0.0893382058,
+                "P95": 0.0976,
+                "P99": 0.3395,
+                "Max": 55.1618
+              },
+              "AverageRttMs": 0.052095130237825596,
+              "BufferAverageMs": 47.9103928,
+              "JitterAverageMs": 3.86552024,
+              "StarvedFrames": 68,
+              "PeakSendMbps": 0.044046254658621976,
+              "PeakRecvMbps": 0.799304411372818,
+              "ReliableQueueMax": 1,
+              "Corrections": 15,
+              "CorrectionUnits": {
+                "Samples": 15,
+                "Average": 0.24027881,
+                "P95": 0.367053032,
+                "P99": 0.367053032,
+                "Max": 0.9000001
+              },
+              "FramesInSummary": 4415,
+              "RetainedFrames": 4544,
+              "RoundInSummary": 1,
+              "Resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+            },
+            "campMovement": {
+              "path": ".cache/evidence/hero-games/0d7ed9c520a542f3abbd17fd4a404a0b/client/camp-movement.tsv",
+              "sampledFrames": 808,
+              "corrections": 14,
+              "starvedFrames": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "redundantInputEdges": {
+    "status": "passed",
+    "testReportPath": ".cache/batch1-final-test/redundant-test-report.json",
+    "roles": [
+      {
+        "role": "host",
+        "status": "passed",
+        "timeout": false,
+        "battleErrors": [],
+        "modSha256": "bf28288dc74170d0c7aae79e6e698a1a9edc71ae104e19adb74e7e7ef8e8846b",
+        "markers": [
+          "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+          "RESPONSETEST HOST PASS accepted=11 flights=1 rejected=0 edges=28 redundantOnly=True",
+          "NETTEST host cleanup completed"
+        ],
+        "performancePath": ".cache/test-host/THOIFNet-TestSave/run-64ee4fc99964428dbf33c91a105f94b8/performance.json",
+        "metrics": {
+          "AverageFps": 119.984993,
+          "WallAverageFps": 121.252838,
+          "WallFrameMs": {
+            "Samples": 2389,
+            "Average": 8.24723,
+            "P95": 10.9827,
+            "P99": 20.4339,
+            "Max": 159.9134
+          },
+          "WallOver50Ms": 10,
+          "SyncAverageMs": 0.399004817,
+          "SyncMsMaxAmongRecordedHitches": 37.8918,
+          "DecodeMs": {
+            "Samples": 2844,
+            "Average": 0.00730924774,
+            "P95": 0.0057,
+            "P99": 0.0081,
+            "Max": 5.3452
+          },
+          "AverageRttMs": 0.10171619924654668,
+          "BufferAverageMs": 45.0,
+          "JitterAverageMs": 0.0,
+          "StarvedFrames": 0,
+          "PeakSendMbps": 1.702927038488827,
+          "PeakRecvMbps": 0.052804263289674955,
+          "ReliableQueueMax": 7,
+          "Corrections": 0,
+          "CorrectionUnits": {
+            "Samples": 0
+          },
+          "FramesInSummary": 2389,
+          "RetainedFrames": 2844,
+          "RoundInSummary": 1,
+          "Resolution": "2560x1440",
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        }
+      },
+      {
+        "role": "client",
+        "status": "passed",
+        "timeout": false,
+        "battleErrors": [],
+        "modSha256": "bf28288dc74170d0c7aae79e6e698a1a9edc71ae104e19adb74e7e7ef8e8846b",
+        "markers": [
+          "RESPONSETEST CLIENT PASS taps=10 feedbackP95Ms=6.4086",
+          "NETTEST client passed=True",
+          "NETTEST client cleanup completed; original save and native HUD restored"
+        ],
+        "performancePath": ".cache/test-client/THOIFNet-TestSave/run-27f6552ef1d74c88a418be9ddf02f523/performance.json",
+        "metrics": {
+          "AverageFps": 143.7365,
+          "WallAverageFps": 143.80011,
+          "WallFrameMs": {
+            "Samples": 2946,
+            "Average": 6.95409775,
+            "P95": 10.6025,
+            "P99": 24.7792,
+            "Max": 172.6196
+          },
+          "WallOver50Ms": 13,
+          "SyncAverageMs": 0.9708139,
+          "SyncMsMaxAmongRecordedHitches": 60.4935,
+          "DecodeMs": {
+            "Samples": 3420,
+            "Average": 0.06830079,
+            "P95": 0.1982,
+            "P99": 0.3109,
+            "Max": 59.9282
+          },
+          "AverageRttMs": 0.4263408010862186,
+          "BufferAverageMs": 63.8069763,
+          "JitterAverageMs": 4.414134,
+          "StarvedFrames": 27,
+          "PeakSendMbps": 0.05242360003967255,
+          "PeakRecvMbps": 1.7981046598164467,
+          "ReliableQueueMax": 0,
+          "Corrections": 115,
+          "CorrectionUnits": {
+            "Samples": 105,
+            "Average": 1.33367348,
+            "P95": 0.8467226,
+            "P99": 0.919706345,
+            "Max": 97.0
+          },
+          "FramesInSummary": 2946,
+          "RetainedFrames": 3420,
+          "RoundInSummary": 1,
+          "Resolution": "2560x1440",
+          "TargetFrameRate": -1,
+          "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+        }
+      }
+    ]
+  },
+  "simulatedWeakNetwork": {
+    "GamePassed": true,
+    "Mode": "Response",
+    "ClosedEndpointIcmp": 9,
+    "OneWayDelayMs": 50,
+    "JitterMs": 20,
+    "LossPercent": 1,
+    "BandwidthMbitPerDirection": 10,
+    "BurstEverySeconds": 17,
+    "BurstDurationMs": 120,
+    "Seed": 20261110,
+    "Directions": {
+      "host_to_client": {
+        "received": 4335,
+        "dropped": 88,
+        "burst_dropped": 39,
+        "forwarded": 4247,
+        "bytes": 2489833,
+        "reordered": 1625,
+        "max_queue_ms": 8.933600000545994,
+        "mean_injected_delay_ms": 50.842849244700204
+      },
+      "client_to_host": {
+        "received": 2137,
+        "dropped": 32,
+        "burst_dropped": 17,
+        "forwarded": 2105,
+        "bytes": 128117,
+        "reordered": 583,
+        "max_queue_ms": 0.21999999989930075,
+        "mean_injected_delay_ms": 49.91925786669039
+      }
+    },
+    "reports": {
+      "status": "passed",
+      "testReportPath": ".cache/impaired-response-20261124-130349/game-report.json",
+      "roles": [
+        {
+          "role": "host",
+          "status": "passed",
+          "timeout": false,
+          "battleErrors": [],
+          "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+          "markers": [
+            "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+            "RESPONSETEST HOST PASS accepted=11 flights=1 rejected=0 edges=28 redundantOnly=False",
+            "NETTEST host cleanup completed"
+          ],
+          "performancePath": ".cache/test-host/THOIFNet-TestSave/run-d9acbaf892ae48d39c3284fee00b6342/performance.json",
+          "metrics": {
+            "AverageFps": 122.43898,
+            "WallAverageFps": 123.748108,
+            "WallFrameMs": {
+              "Samples": 2515,
+              "Average": 8.080932,
+              "P95": 10.8878,
+              "P99": 19.9406,
+              "Max": 162.9001
+            },
+            "WallOver50Ms": 10,
+            "SyncAverageMs": 0.412490129,
+            "SyncMsMaxAmongRecordedHitches": 66.9655,
+            "DecodeMs": {
+              "Samples": 2976,
+              "Average": 0.008055242,
+              "P95": 0.0059,
+              "P99": 0.0082,
+              "Max": 6.5022
+            },
+            "AverageRttMs": 114.10695825049702,
+            "BufferAverageMs": 45.0,
+            "JitterAverageMs": 0.0,
+            "StarvedFrames": 0,
+            "PeakSendMbps": 1.4051026296690103,
+            "PeakRecvMbps": 0.05683295610852172,
+            "ReliableQueueMax": 9,
+            "Corrections": 0,
+            "CorrectionUnits": {
+              "Samples": 0
+            },
+            "FramesInSummary": 2515,
+            "RetainedFrames": 2976,
+            "RoundInSummary": 1,
+            "Resolution": "2560x1440",
+            "TargetFrameRate": -1,
+            "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+          }
+        },
+        {
+          "role": "client",
+          "status": "passed",
+          "timeout": false,
+          "battleErrors": [],
+          "modSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+          "markers": [
+            "RESPONSETEST CLIENT PASS taps=10 feedbackP95Ms=5.7173",
+            "NETTEST client passed=True",
+            "NETTEST client cleanup completed; original save and native HUD restored"
+          ],
+          "performancePath": ".cache/test-client/THOIFNet-TestSave/run-1bf407742e544c4bbc02c48ee8893835/performance.json",
+          "metrics": {
+            "AverageFps": 149.25972,
+            "WallAverageFps": 149.251083,
+            "WallFrameMs": {
+              "Samples": 3151,
+              "Average": 6.70011854,
+              "P95": 10.5293,
+              "P99": 20.7559,
+              "Max": 170.1271
+            },
+            "WallOver50Ms": 14,
+            "SyncAverageMs": 0.9424845,
+            "SyncMsMaxAmongRecordedHitches": 59.6905,
+            "DecodeMs": {
+              "Samples": 3630,
+              "Average": 0.0580241866,
+              "P95": 0.1282,
+              "P99": 0.2318,
+              "Max": 59.1672
+            },
+            "AverageRttMs": 109.5420501428118,
+            "BufferAverageMs": 90.44732,
+            "JitterAverageMs": 14.5172291,
+            "StarvedFrames": 400,
+            "PeakSendMbps": 0.058349237645193744,
+            "PeakRecvMbps": 1.3820751958811426,
+            "ReliableQueueMax": 1,
+            "Corrections": 125,
+            "CorrectionUnits": {
+              "Samples": 103,
+              "Average": 1.58936346,
+              "P95": 1.640192,
+              "P99": 1.92998123,
+              "Max": 97.0
+            },
+            "FramesInSummary": 3151,
+            "RetainedFrames": 3630,
+            "RoundInSummary": 1,
+            "Resolution": "2560x1440",
+            "TargetFrameRate": -1,
+            "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+          }
+        }
+      ]
+    },
+    "reportPath": ".cache/impaired-response-20261124-130349/report.json"
+  },
+  "intermediateRuns": {
+    "pauseRejectionFixtureFirstAttempt": {
+      "result": "客机验证通过，夹具要求两端见到可操作暂停页之前，客机提前恢复。复测使用双端确认屏障。"
+    },
+    "pairHistoryBeforeIndependentBackup": {
+      "result": "5 与 300 条隔离实测均通过。最终候选追加独立备份分段并重跑。"
+    },
+    "beforeShorteningSegmentPath": {
+      "report": ".cache/batch1-candidate/herocamp-stability-test-report.json",
+      "result": "Unity Mono 分段路径过长导致配对档写入失败，已将分段改存到配对档目录下的 parts 子目录。"
+    },
+    "beforeInactiveNodeSkipRestored": {
+      "result": "轻量增量同步首轮遗漏了持续 inactive 节点的跳过条件。宿主营地峰值增长到 2.45 Mbit/s 后复审，并恢复了该条件。激活或粒子状态改变仍立即发送。",
+      "performance": {
+        "flow": {
+          "status": "passed",
+          "testReportPath": ".cache/batch1-final-test/flow-test-report.json",
+          "roles": [
+            {
+              "role": "host",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "243d51552dfe5587968c6f056876fb6bb4c993f3b80f0d705cc27c6d32df27a4",
+              "markers": [
+                "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+                "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+                "FLOWTEST COMPLETE",
+                "NETTEST host cleanup completed"
+              ],
+              "performancePath": ".cache/test-host/THOIFNet-TestSave/run-af387fc0324d47b78af47203b29c7730/performance.json",
+              "metrics": {
+                "AverageFps": 123.968582,
+                "WallAverageFps": 124.004974,
+                "WallFrameMs": {
+                  "Samples": 7413,
+                  "Average": 8.064193,
+                  "P95": 11.2597,
+                  "P99": 14.5861,
+                  "Max": 97.6874
+                },
+                "WallOver50Ms": 3,
+                "SyncAverageMs": 0.6070966,
+                "SyncMsMaxAmongRecordedHitches": 49.1774,
+                "DecodeMs": {
+                  "Samples": 10097,
+                  "Average": 0.003650223,
+                  "P95": 0.0055,
+                  "P99": 0.0064,
+                  "Max": 6.0204
+                },
+                "AverageRttMs": 0.0,
+                "BufferAverageMs": 45.0,
+                "JitterAverageMs": 0.0,
+                "StarvedFrames": 0,
+                "PeakSendMbps": 2.7454134167855497,
+                "PeakRecvMbps": 0.052495907841404316,
+                "ReliableQueueMax": 50,
+                "Corrections": 0,
+                "CorrectionUnits": {
+                  "Samples": 0
+                },
+                "FramesInSummary": 7413,
+                "RetainedFrames": 10097,
+                "RoundInSummary": 2,
+                "Resolution": "2560x1440",
+                "TargetFrameRate": -1,
+                "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+              }
+            },
+            {
+              "role": "client",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "243d51552dfe5587968c6f056876fb6bb4c993f3b80f0d705cc27c6d32df27a4",
+              "markers": [
+                "NETTEST client passed=True",
+                "NETTEST client cleanup completed; original save and native HUD restored"
+              ],
+              "performancePath": ".cache/test-client/THOIFNet-TestSave/run-e5d98be6b52f4ddcbdf5da538446a3f3/performance.json",
+              "metrics": {
+                "AverageFps": 155.9967,
+                "WallAverageFps": 156.014572,
+                "WallFrameMs": {
+                  "Samples": 9414,
+                  "Average": 6.40965748,
+                  "P95": 10.1906,
+                  "P99": 11.3709,
+                  "Max": 88.0711
+                },
+                "WallOver50Ms": 2,
+                "SyncAverageMs": 1.26550508,
+                "SyncMsMaxAmongRecordedHitches": 58.8944,
+                "DecodeMs": {
+                  "Samples": 12731,
+                  "Average": 0.06507059,
+                  "P95": 0.2453,
+                  "P99": 0.4128,
+                  "Max": 58.3095
+                },
+                "AverageRttMs": 0.004036541321436159,
+                "BufferAverageMs": 41.8452721,
+                "JitterAverageMs": 3.00234127,
+                "StarvedFrames": 29,
+                "PeakSendMbps": 0.05209534522381943,
+                "PeakRecvMbps": 2.7468289125754155,
+                "ReliableQueueMax": 1,
+                "Corrections": 5,
+                "CorrectionUnits": {
+                  "Samples": 5,
+                  "Average": 20.0117168,
+                  "P95": 2.52581882,
+                  "P99": 2.52581882,
+                  "Max": 97.0
+                },
+                "FramesInSummary": 9414,
+                "RetainedFrames": 12731,
+                "RoundInSummary": 2,
+                "Resolution": "2560x1440",
+                "TargetFrameRate": -1,
+                "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+              }
+            }
+          ]
+        },
+        "response": {
+          "status": "passed",
+          "testReportPath": ".cache/batch1-final-test/response-test-report.json",
+          "roles": [
+            {
+              "role": "host",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "243d51552dfe5587968c6f056876fb6bb4c993f3b80f0d705cc27c6d32df27a4",
+              "markers": [
+                "ENVIRONMENT INITIAL sprites=26 spritePackets=1 rendererPackets=2",
+                "RESPONSETEST HOST PASS accepted=101 flights=1 rejected=0 edges=208 redundantOnly=False",
+                "NETTEST host cleanup completed"
+              ],
+              "performancePath": ".cache/test-host/THOIFNet-TestSave/run-b7d2e50d8d024aa0b64eac795454498e/performance.json",
+              "metrics": {
+                "AverageFps": 120.911194,
+                "WallAverageFps": 121.152977,
+                "WallFrameMs": {
+                  "Samples": 14415,
+                  "Average": 8.254027,
+                  "P95": 11.1289,
+                  "P99": 13.2326,
+                  "Max": 154.0768
+                },
+                "WallOver50Ms": 15,
+                "SyncAverageMs": 0.5273497,
+                "SyncMsMaxAmongRecordedHitches": 42.8846,
+                "DecodeMs": {
+                  "Samples": 14875,
+                  "Average": 0.00464184862,
+                  "P95": 0.0056,
+                  "P99": 0.0094,
+                  "Max": 5.414
+                },
+                "AverageRttMs": 0.06763787721123829,
+                "BufferAverageMs": 45.0,
+                "JitterAverageMs": 0.0,
+                "StarvedFrames": 0,
+                "PeakSendMbps": 2.2013936375953618,
+                "PeakRecvMbps": 0.05567653123123351,
+                "ReliableQueueMax": 27,
+                "Corrections": 0,
+                "CorrectionUnits": {
+                  "Samples": 0
+                },
+                "FramesInSummary": 14415,
+                "RetainedFrames": 14875,
+                "RoundInSummary": 1,
+                "Resolution": "2560x1440",
+                "TargetFrameRate": -1,
+                "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+              }
+            },
+            {
+              "role": "client",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "243d51552dfe5587968c6f056876fb6bb4c993f3b80f0d705cc27c6d32df27a4",
+              "markers": [
+                "RESPONSETEST CLIENT PASS taps=100 feedbackP95Ms=6.4257",
+                "NETTEST client passed=True",
+                "NETTEST client cleanup completed; original save and native HUD restored"
+              ],
+              "performancePath": ".cache/test-client/THOIFNet-TestSave/run-13e2447bff634d16a240a49a074a2fe7/performance.json",
+              "metrics": {
+                "AverageFps": 150.802429,
+                "WallAverageFps": 151.703964,
+                "WallFrameMs": {
+                  "Samples": 18189,
+                  "Average": 6.59178543,
+                  "P95": 10.1003,
+                  "P99": 11.0801,
+                  "Max": 172.9246
+                },
+                "WallOver50Ms": 31,
+                "SyncAverageMs": 1.17278743,
+                "SyncMsMaxAmongRecordedHitches": 77.719,
+                "DecodeMs": {
+                  "Samples": 18650,
+                  "Average": 0.06787696,
+                  "P95": 0.2312,
+                  "P99": 0.37,
+                  "Max": 76.1949
+                },
+                "AverageRttMs": 0.34647314310847216,
+                "BufferAverageMs": 47.5690041,
+                "JitterAverageMs": 3.380954,
+                "StarvedFrames": 28,
+                "PeakSendMbps": 0.05650241490539987,
+                "PeakRecvMbps": 2.184896173316483,
+                "ReliableQueueMax": 1,
+                "Corrections": 994,
+                "CorrectionUnits": {
+                  "Samples": 977,
+                  "Average": 0.5208588,
+                  "P95": 0.84869194,
+                  "P99": 0.9290266,
+                  "Max": 97.0
+                },
+                "FramesInSummary": 18189,
+                "RetainedFrames": 18650,
+                "RoundInSummary": 1,
+                "Resolution": "2560x1440",
+                "TargetFrameRate": -1,
+                "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+              }
+            }
+          ]
+        },
+        "camp": {
+          "status": "passed",
+          "testReportPath": ".cache/batch1-final-test/herocamp-test-report.json",
+          "roles": [
+            {
+              "role": "host",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "052b04c2ed1cbbb3ff3e2e840c09d62819f0e079dda9817966e43721b6351004",
+              "markers": [
+                "ENVIRONMENT INITIAL sprites=75 spritePackets=2 rendererPackets=5",
+                "HERO CAMP PASS stability disconnect cleanup"
+              ],
+              "performancePath": null,
+              "metrics": {
+                "AverageFps": 105.8571,
+                "WallAverageFps": 106.0944,
+                "WallFrameMs": {
+                  "Samples": 10571,
+                  "Average": 9.425569,
+                  "P95": 10.3282,
+                  "P99": 11.9867,
+                  "Max": 294.043
+                },
+                "WallOver50Ms": 12,
+                "SyncAverageMs": 0.267058223,
+                "SyncMsMaxAmongRecordedHitches": 37.478,
+                "DecodeMs": {
+                  "Samples": 10808,
+                  "Average": 0.0136908768,
+                  "P95": 0.0052,
+                  "P99": 0.0059,
+                  "Max": 114.0784
+                },
+                "AverageRttMs": 0.02696055245482925,
+                "BufferAverageMs": 45.0,
+                "JitterAverageMs": 0.0,
+                "StarvedFrames": 0,
+                "PeakSendMbps": 2.4507770106291775,
+                "PeakRecvMbps": 0.04402728042239293,
+                "ReliableQueueMax": 3,
+                "Corrections": 0,
+                "CorrectionUnits": {
+                  "Samples": 0
+                },
+                "FramesInSummary": 10571,
+                "RetainedFrames": 10808,
+                "RoundInSummary": 1,
+                "Resolution": "2560x1440",
+                "TargetFrameRate": 120,
+                "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+              },
+              "campMovement": {
+                "path": ".cache/evidence/hero-games/7bbb984b8ca14100aa572af80e50923c/host/camp-movement.tsv",
+                "sampledFrames": 7611,
+                "corrections": 0,
+                "starvedFrames": 0
+              }
+            },
+            {
+              "role": "client",
+              "status": "passed",
+              "timeout": false,
+              "battleErrors": [],
+              "modSha256": "052b04c2ed1cbbb3ff3e2e840c09d62819f0e079dda9817966e43721b6351004",
+              "markers": [
+                "HERO CAMP PASS stability disconnect cleanup"
+              ],
+              "performancePath": null,
+              "metrics": {
+                "AverageFps": 118.734787,
+                "WallAverageFps": 118.944725,
+                "WallFrameMs": {
+                  "Samples": 11954,
+                  "Average": 8.407267,
+                  "P95": 8.9046,
+                  "P99": 9.3979,
+                  "Max": 304.751
+                },
+                "WallOver50Ms": 6,
+                "SyncAverageMs": 1.11212075,
+                "SyncMsMaxAmongRecordedHitches": 293.6092,
+                "DecodeMs": {
+                  "Samples": 12084,
+                  "Average": 0.08333943,
+                  "P95": 0.1517,
+                  "P99": 0.2327,
+                  "Max": 60.1136
+                },
+                "AverageRttMs": 0.01840388154592605,
+                "BufferAverageMs": 45.06551,
+                "JitterAverageMs": 3.59035659,
+                "StarvedFrames": 71,
+                "PeakSendMbps": 0.04414661530665508,
+                "PeakRecvMbps": 2.4478272181508793,
+                "ReliableQueueMax": 1,
+                "Corrections": 256,
+                "CorrectionUnits": {
+                  "Samples": 255,
+                  "Average": 0.102650009,
+                  "P95": 0.272226334,
+                  "P99": 0.353399277,
+                  "Max": 0.9000001
+                },
+                "FramesInSummary": 11954,
+                "RetainedFrames": 12084,
+                "RoundInSummary": 1,
+                "Resolution": "2560x1440",
+                "TargetFrameRate": 120,
+                "Graphics": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                "Processor": "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+              },
+              "campMovement": {
+                "path": ".cache/evidence/hero-games/7bbb984b8ca14100aa572af80e50923c/client/camp-movement.tsv",
+                "sampledFrames": 8359,
+                "corrections": 255,
+                "starvedFrames": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "response155SecondLimit": {
+      "report": ".cache/batch1-candidate/response-test-report.json",
+      "result": "两端 Response 断言通过，外层 155 秒限时触发。最终复测限时为 225 秒。"
+    }
+  },
+  "remainingScope": [
+    "用户本机试玩",
+    "真实双机与 Sakura Frp UDP",
+    "第二批 CPU、GC、启动与 Issue #13",
+    "发布记录和 Release"
+  ],
+  "changedFiles": [
+    "Directory.Build.props",
+    "docs/test-results/1.0.1/batch1-verification.json",
+    "scripts/Test-Game.ps1",
+    "scripts/Test-HeroPair.ps1",
+    "src/THOIFNet/BattleHud.cs",
+    "src/THOIFNet/ClientPrediction.cs",
+    "src/THOIFNet/ConsolidationTest.cs",
+    "src/THOIFNet/FrontendTest.cs",
+    "src/THOIFNet/HeroCampStabilityTest.cs",
+    "src/THOIFNet/HeroCampTest.cs",
+    "src/THOIFNet/HeroEndgame.cs",
+    "src/THOIFNet/HeroEndgameTest.cs",
+    "src/THOIFNet/HeroPairSession.cs",
+    "src/THOIFNet/HeroPairStore.cs",
+    "src/THOIFNet/HeroRun.cs",
+    "src/THOIFNet/InputChannel.cs",
+    "src/THOIFNet/IntegrationTest.cs",
+    "src/THOIFNet/LaserTest.cs",
+    "src/THOIFNet/NetworkSession.cs",
+    "src/THOIFNet/NetworkTiming.cs",
+    "src/THOIFNet/PairHistoryTest.cs",
+    "src/THOIFNet/Plugin.cs",
+    "src/THOIFNet/Protocol.cs",
+    "src/THOIFNet/RenderBuffer.cs",
+    "src/THOIFNet/ResponseTest.cs",
+    "src/THOIFNet/SceneEnvironment.cs",
+    "src/THOIFNet/WorldReplication.cs",
+    "tests/PairStoreChecks.cs",
+    "tests/Program.cs",
+    "tests/ProtocolTests/ProtocolTests.slnx",
+    "tests/THOIFNet.Tests.csproj"
+  ]
+}

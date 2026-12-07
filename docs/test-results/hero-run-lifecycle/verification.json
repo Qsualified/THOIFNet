@@ -1,0 +1,93 @@
+{
+  "gameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "defaultPluginSha256": "0ba15f77d1f25a69dfac4db516a2f0457ee6c9f0d4029e8414bd8689a18002c9",
+  "testPluginSha256": "d44fc9388e3617fea95b0d0c7d893a48230ce728333879d9c953783c99532cc5",
+  "protocol": 9,
+  "hostAndGuest": {
+    "host": {
+      "logSha256": "db352d389a27b8f86750f67cfc83b7e0f9e9f5adbc8c2f8a306786fe27f56b5e",
+      "markers": [
+        "HERO partial initialization restored",
+        "HERO old AI inactive frame=29517 target=-32108 scene=1",
+        "HERO rebuilt frame=29909 target=-35924 retained HP 1/2, equipment 20/21, counts 2/3",
+        "HERO camp actors=2 owner-coins=404,405 epoch=1",
+        "HERO restore epoch=1 connected=True scene=MainPanel",
+        "HERO camp actors=2 owner-coins=404,405 epoch=2",
+        "HERO restore epoch=2 connected=True scene=MainPanel",
+        "HERO restore epoch=3 connected=True scene=MainPanel",
+        "HERO single-player ContinueGame slot=1 scene=兔子列车",
+        "HERO LIFECYCLE PASS single-player saved=74 reloaded=74"
+      ]
+    },
+    "client": {
+      "logSha256": "4cd5a5b58e1ae44ba897cdee9b5a601679a15bc4bfb980a65d32353649a6c970",
+      "markers": [
+        "HERO partial initialization restored",
+        "HERO guest camp replicas=2 snapshots=3",
+        "HERO restore epoch=1 connected=True scene=MainPanel",
+        "HERO guest camp replicas=2 snapshots=12",
+        "HERO restore epoch=2 connected=True scene=MainPanel",
+        "HERO restore epoch=3 connected=True scene=MainPanel",
+        "HERO single-player ContinueGame slot=1 scene=兔子列车",
+        "HERO LIFECYCLE PASS single-player saved=74 reloaded=74"
+      ]
+    }
+  },
+  "nativeRetry": {
+    "run": "run-53b2084dee594acfb72ce6827f0c8203",
+    "logSha256": "24a14a1835c5fcc68f76c8f8c1eb16349667c4da3d0ac117ce41aa96a917e477",
+    "markers": [
+      "HERO aim stop device=15 reason=command stick=(0.00, 0.00) removed=true",
+      "HERO aim stop device=16 reason=timeout stick=(0.00, 0.00) removed=true",
+      "HERO retry AI frame=41393 id=-148168 name=战斗特殊事件_追杀恶灵(Clone) target=Player top=-142506 oldPlayer=-142358",
+      "HERO SaveManager.SavePlayerData frame=41393 rt=34.582 scale=1 hero=True gate=True slot=4 run=True battle=True task=10001 history=1",
+      "HERO aim stop device=17 reason=target-lost stick=(0.00, 0.00) removed=true",
+      "HERO after=Player.Init frame=41463",
+      "HERO RETRY ORDER PASS retired=41393 newFrame=41620 newPlayer=-149016"
+    ],
+    "patrolFixedUpdateErrors": 0,
+    "banLingStartErrors": 1
+  },
+  "bossFlow": {
+    "host": {
+      "logSha256": "a391f62fe824defe977048d812d771dd752a7a7234416c06beedee1306b55dfb",
+      "markers": [
+        "FLOWTEST COMPLETE",
+        "NETTEST host cleanup completed"
+      ]
+    },
+    "client": {
+      "logSha256": "c19a6f27a4b8ad144486944106c455fb0c76bf0ad0df3375666a4ef28fe2a494",
+      "markers": [
+        "NETTEST client passed=True",
+        "NETTEST client cleanup completed; original save and native HUD restored"
+      ]
+    }
+  },
+  "officialSaveGuards": {
+    "heroLifecycle": {
+      "filesWithIdenticalSha256": [
+        "Save1.xml",
+        "Save2.xml",
+        "Save3.xml",
+        "Save4.xml"
+      ]
+    },
+    "nativeRetry": {
+      "filesWithIdenticalSha256": [
+        "Save1.xml",
+        "Save2.xml",
+        "Save3.xml",
+        "Save4.xml"
+      ]
+    },
+    "bossFlow": {
+      "filesWithIdenticalSha256": [
+        "Save1.xml",
+        "Save2.xml",
+        "Save3.xml",
+        "Save4.xml"
+      ]
+    }
+  }
+}

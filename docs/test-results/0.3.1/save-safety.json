@@ -1,0 +1,43 @@
+{
+  "Occurred": true,
+  "Cause": "Harmony startup failed before save redirection; native startup appended padding entries",
+  "RestoredExactPreTestBytes": true,
+  "RestoredHashes": [
+    {
+      "File": "Save1.xml",
+      "Sha256": "ec205366486eec3f85c0e60ac5264802ae416d0ef444662e7bd7c6d9e77be9dc",
+      "MatchesBefore": true
+    },
+    {
+      "File": "Save2.xml",
+      "Sha256": "f565114ee443f8974349d4aad99522650d732de01c221dea0a09086533a5fd34",
+      "MatchesBefore": true
+    },
+    {
+      "File": "Save3.xml",
+      "Sha256": "e6dd7cee4534f06e52bc13935e27a8341c014e7d1d9edc2c81b81487808bba7b",
+      "MatchesBefore": true
+    },
+    {
+      "File": "Save4.xml",
+      "Sha256": "ef0eb3cdb56d71fb20b9e385d7c1bccd7fc1599da50b6a35158928ed072ed4e4",
+      "MatchesBefore": true
+    }
+  ],
+  "CloudDownloadedReadOnly": true,
+  "CloudUsedToOverwriteLocal": false,
+  "Protection": "Early save/backup patches; formal file byte backups and OS read-only file sharing during tests",
+  "FaultInjectionPassed": true,
+  "FinalRegression": {
+    "ModSha256": "1ec48cd45c527bdd45f97da08cf9ccac150b47b7f4524c3e5bd08a0c65710849",
+    "Completed": [
+      "Response",
+      "Input",
+      "Equipment",
+      "Flow",
+      "Benchmark",
+      "Loadout"
+    ],
+    "StartupFailureStopsTest": true
+  }
+}

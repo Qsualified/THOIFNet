@@ -1,0 +1,1942 @@
+{
+  "Version": "1.0.2",
+  "Protocol": 22,
+  "ProductionModSha256": "fe6c5e5752e974ea08b3c054e3ad8bdeff1fb24d63552d219e58aa699f643019",
+  "VerifiedAtHongKong": "2026-11-25T11:20:02+08:00",
+  "FormalSaveGuard": {
+    "Hero": {
+      "FileAccess": "Read",
+      "FileShare": "Read",
+      "BeforeMatchesAfter": true,
+      "Files": [
+        {
+          "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC",
+          "Name": "Save1.xml"
+        },
+        {
+          "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1",
+          "Name": "Save2.xml"
+        },
+        {
+          "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D",
+          "Name": "Save3.xml"
+        },
+        {
+          "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+          "Name": "Save4.xml"
+        }
+      ],
+      "Before": {
+        "Path": ".cache/formal-save-guards/20261124-134707-391-35216/before.json",
+        "Sha256": "30e5f78942ab70a6a88022a1b0f8931c4ad744b7cf2fd0111f5ef8b2d4b32ce5"
+      },
+      "After": {
+        "Path": ".cache/formal-save-guards/20261124-134707-391-35216/after.json",
+        "Sha256": "30e5f78942ab70a6a88022a1b0f8931c4ad744b7cf2fd0111f5ef8b2d4b32ce5"
+      }
+    },
+    "LegacyBoss": {
+      "FileAccess": "Read",
+      "FileShare": "Read",
+      "BeforeMatchesAfter": true,
+      "Files": [
+        {
+          "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC",
+          "Name": "Save1.xml"
+        },
+        {
+          "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1",
+          "Name": "Save2.xml"
+        },
+        {
+          "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D",
+          "Name": "Save3.xml"
+        },
+        {
+          "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+          "Name": "Save4.xml"
+        }
+      ],
+      "Before": {
+        "Path": ".cache/formal-save-guards/20261124-135147-961-35216/before.json",
+        "Sha256": "30e5f78942ab70a6a88022a1b0f8931c4ad744b7cf2fd0111f5ef8b2d4b32ce5"
+      },
+      "After": {
+        "Path": ".cache/formal-save-guards/20261124-135147-961-35216/after.json",
+        "Sha256": "30e5f78942ab70a6a88022a1b0f8931c4ad744b7cf2fd0111f5ef8b2d4b32ce5"
+      }
+    },
+    "PairBeforeReconciliation": {
+      "FileAccess": "Read",
+      "FileShare": "Read",
+      "BeforeMatchesAfter": true,
+      "Files": [
+        {
+          "Name": "Save1.xml",
+          "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+        },
+        {
+          "Name": "Save2.xml",
+          "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+        },
+        {
+          "Name": "Save3.xml",
+          "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+        },
+        {
+          "Name": "Save4.xml",
+          "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+        }
+      ],
+      "Before": {
+        "Path": ".cache/formal-save-guards/20261124-134135-593-19336/before.json",
+        "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+      },
+      "After": {
+        "Path": ".cache/formal-save-guards/20261124-134135-593-19336/after.json",
+        "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+      }
+    },
+    "PairAfterReconciliation": {
+      "FileAccess": "Read",
+      "FileShare": "Read",
+      "BeforeMatchesAfter": true,
+      "Files": [
+        {
+          "Name": "Save1.xml",
+          "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+        },
+        {
+          "Name": "Save2.xml",
+          "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+        },
+        {
+          "Name": "Save3.xml",
+          "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+        },
+        {
+          "Name": "Save4.xml",
+          "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+        }
+      ],
+      "Before": {
+        "Path": ".cache/formal-save-guards/20261124-134211-100-19336/before.json",
+        "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+      },
+      "After": {
+        "Path": ".cache/formal-save-guards/20261124-134211-100-19336/after.json",
+        "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+      }
+    },
+    "RewardWait": {
+      "FileAccess": "Read",
+      "FileShare": "Read",
+      "BeforeMatchesAfter": true,
+      "Files": [
+        {
+          "Sha256": "64B3B6CF598A48F8F805512C9BF0A05D026867A5D60FF1B57248D861F30C02AB",
+          "Name": "Save1.xml"
+        },
+        {
+          "Sha256": "4AFF5AE0C8D8B1EDF76312ED08843F6E42325F0FC229F8F46959FF1775F8288E",
+          "Name": "Save2.xml"
+        },
+        {
+          "Sha256": "AD53C93935217DF2C88C253096D8AD24E97211F2BDBD745A8C9EE9F7B435F241",
+          "Name": "Save3.xml"
+        },
+        {
+          "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+          "Name": "Save4.xml"
+        }
+      ],
+      "Before": {
+        "Path": ".cache/formal-save-guards/20261125-031542-084-16544/before.json",
+        "Sha256": "406f353859a369a7179a58ea760607ea9afdae55a36b0587a0158404cf814a20"
+      },
+      "After": {
+        "Path": ".cache/formal-save-guards/20261125-031542-084-16544/after.json",
+        "Sha256": "406f353859a369a7179a58ea760607ea9afdae55a36b0587a0158404cf814a20"
+      }
+    }
+  },
+  "Elevator": {
+    "Scope": "同机隔离回环。房主和客机各用 Unity Input System 的键盘 Esc 与虚拟手柄 East 取消，确认持续正常时钟与位移恢复。双方取消后再次按 Esc 打开并关闭原版暂停，各自重新准备并共同进入原版楼层板。",
+    "NativeInput": "InputMgr.Event performed 先写 Startt/East 再触发 StartD/EastD。PausePanel.Back 订阅 StartD 与 EastD，Player.Update 读取 Startt 打开暂停。客机经 CoopGuestPause 消费原版 Startt。",
+    "NativeHint": "原版 NPCTip 使用沐瑶随心手写体及 KeyTip。复用底部布局和划线，KeyTip 按 InputMgr.IsKeyboard 切换。OpenBagTip 的 InputTipTool 另使用两组键鼠/手柄对象。",
+    "Screenshots": [
+      {
+        "Path": ".cache/evidence/v102-elevator-hint/host-elevator-keyboard.png",
+        "Sha256": "2ca6d2694e66c07dc2b5ef2d7f65cccb43089644970cb5bf61ca9744abc1344e",
+        "Width": 2560,
+        "Height": 1440
+      },
+      {
+        "Path": ".cache/evidence/v102-elevator-hint/guest-elevator-gamepad.png",
+        "Sha256": "24413dfbd70277313d68ccd14d3023547e8558a22a3b85c8154f27fb09cd3e38",
+        "Width": 2560,
+        "Height": 1440
+      }
+    ],
+    "Logs": [
+      {
+        "Path": ".cache/evidence/hero-games/1a0c6444ba0a4a859468ffff7b8ac07e/host/unity.log",
+        "Sha256": "8695df1a2d942705df4e8f9b897d0931b368386ddc99aa7aae7ada7e2c7e3b97"
+      },
+      {
+        "Path": ".cache/evidence/hero-games/1a0c6444ba0a4a859468ffff7b8ac07e/client/unity.log",
+        "Sha256": "2ca2b12c6f18c32eaf973e73ace2948ff170a25927ceb058076bd6642fa92753"
+      }
+    ]
+  },
+  "Issue15": {
+    "Scope": "隔离 Unity 进程重新启动。同步基线在 Awake 中执行同一完整扫描，后台版测入队耗时。未清理 Windows 文件缓存。计时只覆盖 Awake 的扫描/入队代码段，通知等待时间另记。部分样本与其他隔离游戏同时运行。基准期间仅调整电梯代码和电梯用例，#15 扫描路径相同。",
+    "Summary": [
+      {
+        "Profile": "short",
+        "Pairs": 1,
+        "RevisionsPerPair": 5,
+        "SyncMs": 81.786,
+        "AsyncMs": 3.466
+      },
+      {
+        "Profile": "long",
+        "Pairs": 1,
+        "RevisionsPerPair": 300,
+        "SyncMs": 608.333,
+        "AsyncMs": 4.175
+      },
+      {
+        "Profile": "multiple",
+        "Pairs": 5,
+        "RevisionsPerPair": 300,
+        "SyncMs": 854.101,
+        "AsyncMs": 2.627
+      }
+    ],
+    "Samples": [
+      {
+        "Profile": "broken",
+        "Mode": "async",
+        "MainThreadMs": 3.426,
+        "NoticeElapsedMs": 1209.201,
+        "UnityThread": 1,
+        "ReportedError": true,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/broken-async-1-unity.log",
+          "Sha256": "a9679e67ed82760dea17a8a0efa261691a7570fb8fd4224c5736ebc320961beb"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/broken-async-1-run.log",
+          "Sha256": "b266554456956566834ffa4fe901674872ad6ce602d3fb3be74fdbef90991621"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-133946-409-20708/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-133946-409-20708/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      },
+      {
+        "Profile": "long",
+        "Mode": "async",
+        "MainThreadMs": 2.869,
+        "NoticeElapsedMs": 1032.769,
+        "UnityThread": 1,
+        "ReportedError": false,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/long-async-2-unity.log",
+          "Sha256": "e1056a58c0dcc2f30ec2a55abb156443dc33cc3e1671e2f4e42db75319ba32f7"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/long-async-2-run.log",
+          "Sha256": "7d8165f02f295be8757ded06c05416aa52102f79e068687e0f8e62b965130a91"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-133100-232-14404/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-133100-232-14404/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      },
+      {
+        "Profile": "long",
+        "Mode": "async",
+        "MainThreadMs": 5.481,
+        "NoticeElapsedMs": 1327.081,
+        "UnityThread": 1,
+        "ReportedError": false,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/long-async-3-unity.log",
+          "Sha256": "15b4d7b150459e793c2713762d9e4c48834077bbb8084aba275ff0a05e512a9d"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/long-async-3-run.log",
+          "Sha256": "4a0bce12bb334c1a0eb42ebd4ff5762b3a2b93cc5e38ef820a1eb48fed4ccee7"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-133131-563-14404/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-133131-563-14404/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      },
+      {
+        "Profile": "long",
+        "Mode": "sync",
+        "MainThreadMs": 1065.067,
+        "NoticeElapsedMs": 1063.706,
+        "UnityThread": 1,
+        "ReportedError": false,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/long-sync-1-unity.log",
+          "Sha256": "2158775a5d70d60c85ed640a0d029945beb814e4b5ad221742d062ce5149959c"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/long-sync-1-run.log",
+          "Sha256": "807adddd2724fd5cdfa1978e557c064542e915e49746881c397c015fc99fc9d4"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-133025-320-14404/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-133025-320-14404/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      },
+      {
+        "Profile": "long",
+        "Mode": "sync",
+        "MainThreadMs": 151.599,
+        "NoticeElapsedMs": 150.468,
+        "UnityThread": 1,
+        "ReportedError": false,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/long-sync-4-unity.log",
+          "Sha256": "2e77b3a7b178c9ae1f6d4f32d790c05e09b2a6cd4543a7829619f429af7a6fd1"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/long-sync-4-run.log",
+          "Sha256": "421db055df0690d9dc71879b39ec18b36493734700f491a2f531ef79f1d9cf78"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-133205-955-14404/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-133205-955-14404/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      },
+      {
+        "Profile": "multiple",
+        "Mode": "async",
+        "MainThreadMs": 2.781,
+        "NoticeElapsedMs": 1168.687,
+        "UnityThread": 1,
+        "ReportedError": false,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/multiple-async-2-unity.log",
+          "Sha256": "fa8043472e13ceca8e6d9593a9fa94308692c47307a5e33b0b9d4d40980b2594"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/multiple-async-2-run.log",
+          "Sha256": "7f5a6f3a2f7e81378e4e34550a2862ddef0e2b9c94b86b5a98388d3e0150cbaf"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-133325-422-14404/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-133325-422-14404/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      },
+      {
+        "Profile": "multiple",
+        "Mode": "async",
+        "MainThreadMs": 2.473,
+        "NoticeElapsedMs": 1084.942,
+        "UnityThread": 1,
+        "ReportedError": false,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/multiple-async-3-unity.log",
+          "Sha256": "4f3011f4a2978d0b84dad876b21abb47d8dae33ae9aacc351a93d6f5501a7607"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/multiple-async-3-run.log",
+          "Sha256": "42079e534cee25ec5cfce4fa33cf73af27d0c83017d16e01a1057224c83d3025"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-133356-649-14404/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-133356-649-14404/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      },
+      {
+        "Profile": "multiple",
+        "Mode": "sync",
+        "MainThreadMs": 1221.887,
+        "NoticeElapsedMs": 1220.567,
+        "UnityThread": 1,
+        "ReportedError": false,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/multiple-sync-1-unity.log",
+          "Sha256": "0da4858a5fd323eea1cb2108ccc3a44b92beba2ac017db1c3d347889f808d571"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/multiple-sync-1-run.log",
+          "Sha256": "ab6d62c8684fd479a259e37495a58e0dfb0ea543b0d4e4e3daf50a1113f2ea70"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-133241-767-14404/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-133241-767-14404/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      },
+      {
+        "Profile": "multiple",
+        "Mode": "sync",
+        "MainThreadMs": 486.316,
+        "NoticeElapsedMs": 484.981,
+        "UnityThread": 1,
+        "ReportedError": false,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/multiple-sync-4-unity.log",
+          "Sha256": "958a978acc4a8e055f32b99617968a5661b8e6681c2d1305d0d1e908c751c253"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/multiple-sync-4-run.log",
+          "Sha256": "da339660f73b5d34567faf85abb2b4c8a6ff73069f75ded3c9b29b202d9d9b16"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-133912-172-20708/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-133912-172-20708/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      },
+      {
+        "Profile": "short",
+        "Mode": "async",
+        "MainThreadMs": 2.791,
+        "NoticeElapsedMs": 1085.418,
+        "UnityThread": 1,
+        "ReportedError": false,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/short-async-2-unity.log",
+          "Sha256": "7f2a9d581b517caac7bfde50f684435f25b5cc3c70d67b6810298618826ba31b"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/short-async-2-run.log",
+          "Sha256": "9b9a784f7fdba018ed57fa378a8b335c96e7a9b0b036d2313b9c9d9d1eddcfd1"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-132842-804-14404/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-132842-804-14404/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      },
+      {
+        "Profile": "short",
+        "Mode": "async",
+        "MainThreadMs": 4.142,
+        "NoticeElapsedMs": 1183.492,
+        "UnityThread": 1,
+        "ReportedError": false,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/short-async-3-unity.log",
+          "Sha256": "c07d99e10c3d44da96d3a69780eed86324489140a3a67af5d43f345a633412b6"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/short-async-3-run.log",
+          "Sha256": "aea416526ccdaac4543cb1be1f3fd591270cefd28ce319bce39883a8a1500a75"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-132913-488-14404/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-132913-488-14404/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      },
+      {
+        "Profile": "short",
+        "Mode": "sync",
+        "MainThreadMs": 68.527,
+        "NoticeElapsedMs": 67.607,
+        "UnityThread": 1,
+        "ReportedError": false,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/short-sync-1-unity.log",
+          "Sha256": "f18a088e5a95db56abefcb6ee2c8da6c55a506f348079f9f3c8fc6e2b253aed1"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/short-sync-1-run.log",
+          "Sha256": "a09b61205e4b9553f174adc8866049eecc744000edc86b24d69cf985914c8683"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-132809-638-14404/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-132809-638-14404/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      },
+      {
+        "Profile": "short",
+        "Mode": "sync",
+        "MainThreadMs": 95.045,
+        "NoticeElapsedMs": 93.905,
+        "UnityThread": 1,
+        "ReportedError": false,
+        "Log": {
+          "Path": ".cache/evidence/v102-startup/short-sync-4-unity.log",
+          "Sha256": "f40befd10f24bad6aa87cb9d4dcf3890e22135cdf2d1d97780fd07f1dc0f8c95"
+        },
+        "Run": {
+          "Path": ".cache/evidence/v102-startup/short-sync-4-run.log",
+          "Sha256": "2a0c1918aab49dbf04d87bc26506975675186f8c2478b4c45d0442737c33e391"
+        },
+        "FormalSaveGuard": {
+          "FileAccess": "Read",
+          "FileShare": "Read",
+          "BeforeMatchesAfter": true,
+          "Files": [
+            {
+              "Name": "Save1.xml",
+              "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+            },
+            {
+              "Name": "Save2.xml",
+              "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+            },
+            {
+              "Name": "Save3.xml",
+              "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+            },
+            {
+              "Name": "Save4.xml",
+              "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+            }
+          ],
+          "Before": {
+            "Path": ".cache/formal-save-guards/20261124-132948-294-14404/before.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          },
+          "After": {
+            "Path": ".cache/formal-save-guards/20261124-132948-294-14404/after.json",
+            "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+          }
+        }
+      }
+    ],
+    "RunScript": {
+      "Path": ".cache/run-v102-startup.ps1",
+      "Sha256": "2d2654c54996c2599da210f38b7f8f11689d4d9fd31e13de9fb6512168a93f89"
+    },
+    "MenuScreenshots": [
+      {
+        "Path": ".cache/evidence/v102-startup/short-async-2-menu.png",
+        "Sha256": "d71d19cffad9ea7f0530b7584b4a0d6fed5018aa87b1a50b865e7e110c94c828",
+        "Width": 1920,
+        "Height": 1080
+      },
+      {
+        "Path": ".cache/evidence/v102-startup/broken-async-1-menu.png",
+        "Sha256": "ab3af173f19de5cfad1762f479141e657133ccea3feb88f86cf735889fba496b",
+        "Width": 1920,
+        "Height": 1080
+      }
+    ],
+    "Reconciliation": {
+      "Scope": "AB 写入待结算后退出。BA 互换房主，等真实握手结算完成后再允许启动扫描发布，双方旧提示均被丢弃。",
+      "Logs": [
+        {
+          "Path": ".cache/v102-append-pair-ab.log",
+          "Sha256": "3f555cefc8c94fac6f458ad423750a5199ef41b73c16ad2b497d29166c90c775"
+        },
+        {
+          "Path": ".cache/v102-append-pair-ba.log",
+          "Sha256": "8150f340a44c6535b57ecefaf48c44583ee19b8e8dd14528e57b3e3a192fd10b"
+        }
+      ]
+    }
+  },
+  "BattleOpening": {
+    "Scope": "勇者首战及旧 Boss 合作普通皮丝首战。以原版恢复操作为零点，记录三类位移。",
+    "Hero": {
+      "QpcFrequency": 10000000,
+      "FirstMovement": {
+        "P1": {
+          "Ms": 53.667,
+          "DeltaX": 0.032
+        },
+        "P2权威": {
+          "Ms": 68.461,
+          "DeltaX": 0.1921
+        },
+        "P2画面": {
+          "Ms": 75.415,
+          "DeltaX": 0.0377
+        }
+      },
+      "Logs": [
+        {
+          "Path": ".cache/evidence/hero-games/1a0c6444ba0a4a859468ffff7b8ac07e/host/unity.log",
+          "Sha256": "8695df1a2d942705df4e8f9b897d0931b368386ddc99aa7aae7ada7e2c7e3b97"
+        },
+        {
+          "Path": ".cache/evidence/hero-games/1a0c6444ba0a4a859468ffff7b8ac07e/client/unity.log",
+          "Sha256": "2ca2b12c6f18c32eaf973e73ace2948ff170a25927ceb058076bd6642fa92753"
+        }
+      ]
+    },
+    "LegacyBoss": {
+      "QpcFrequency": 10000000,
+      "FirstMovement": {
+        "P1": {
+          "Ms": 114.03,
+          "DeltaX": 0.032
+        },
+        "P2权威": {
+          "Ms": 131.782,
+          "DeltaX": 0.4801
+        },
+        "P2画面": {
+          "Ms": 56.81,
+          "DeltaX": 0.194
+        }
+      },
+      "Logs": [
+        {
+          "Path": ".cache/evidence/v102-append-legacy/host/unity.log",
+          "Sha256": "2c9034d0763ad600cfbb40bfebc6b850ce0db45352665441e87249919cab28e8"
+        },
+        {
+          "Path": ".cache/evidence/v102-append-legacy/client/unity.log",
+          "Sha256": "4f4a9aa3c63bf9a228af21ed3fc48f7aebf30635d55b8a0dbf0ba322c5fcb008"
+        }
+      ]
+    }
+  },
+  "PlayerTint": {
+    "Scope": "以最终测试 DLL 在双端勇者营地、战斗各检查 P2 图集及四档视觉设定。",
+    "Screenshots": [
+      {
+        "Path": ".cache/evidence/v102-append-visuals7/guest-battle-closeup.png",
+        "Sha256": "647e6e28316877d473bbd7faf9549685d7fc8299a7ffac8ef3f9b6c125d865a9",
+        "Width": 2560,
+        "Height": 1440
+      },
+      {
+        "Path": ".cache/evidence/v102-append-visuals7/guest-camp-closeup.png",
+        "Sha256": "8e94bdc00ba156d7eabee3961c1a2bbae7e10bfdcc1a7d3ccb34febb7d837465",
+        "Width": 2560,
+        "Height": 1440
+      },
+      {
+        "Path": ".cache/evidence/v102-append-visuals7/host-battle-closeup.png",
+        "Sha256": "d4f419248b3b1c228a48f94ed584f631fb45507395e8442f62c03cd2628d5a65",
+        "Width": 2560,
+        "Height": 1440
+      },
+      {
+        "Path": ".cache/evidence/v102-append-visuals7/host-camp-closeup.png",
+        "Sha256": "09d92a088ff8495c707d48d55260458095a7e0df29eec94304eb4f036902fb58",
+        "Width": 2560,
+        "Height": 1440
+      },
+      {
+        "Path": ".cache/evidence/v102-visuals/1a0c6444ba0a4a859468ffff7b8ac07e/host-camp.png",
+        "Sha256": "9206c4a1ad3f45b39a37e2acee47029574aa875bbfc727da6a71e21ab2813820",
+        "Width": 2560,
+        "Height": 1440
+      },
+      {
+        "Path": ".cache/evidence/v102-visuals/1a0c6444ba0a4a859468ffff7b8ac07e/host-battle.png",
+        "Sha256": "14647291bb873397114500ab0448360c81847e43467a6b0f8cdadb82eeef995a",
+        "Width": 2560,
+        "Height": 1440
+      },
+      {
+        "Path": ".cache/evidence/v102-visuals/1a0c6444ba0a4a859468ffff7b8ac07e/guest-camp.png",
+        "Sha256": "2b33aef5ce94fcd7739ab4929707d224a1ee4ab31d98689fb90e66b3e39c7e7b",
+        "Width": 2560,
+        "Height": 1440
+      },
+      {
+        "Path": ".cache/evidence/v102-visuals/1a0c6444ba0a4a859468ffff7b8ac07e/guest-battle.png",
+        "Sha256": "7cc686c006b2efbbe870baf79c754769a269acb42fddebf00b2888e3222ab340",
+        "Width": 2560,
+        "Height": 1440
+      }
+    ],
+    "Logs": [
+      {
+        "Path": ".cache/evidence/hero-games/1a0c6444ba0a4a859468ffff7b8ac07e/host/unity.log",
+        "Sha256": "8695df1a2d942705df4e8f9b897d0931b368386ddc99aa7aae7ada7e2c7e3b97"
+      },
+      {
+        "Path": ".cache/evidence/hero-games/1a0c6444ba0a4a859468ffff7b8ac07e/client/unity.log",
+        "Sha256": "2ca2b12c6f18c32eaf973e73ace2948ff170a25927ceb058076bd6642fa92753"
+      }
+    ]
+  },
+  "CoreInteractions": {
+    "Result": "pass",
+    "Scope": "隔离双端营地及商店背包、独立符卡融合、替换选否、领奖回营及结算清理。",
+    "Logs": [
+      {
+        "Path": ".cache/evidence/hero-games/1a0c6444ba0a4a859468ffff7b8ac07e/host/unity.log",
+        "Sha256": "8695df1a2d942705df4e8f9b897d0931b368386ddc99aa7aae7ada7e2c7e3b97"
+      },
+      {
+        "Path": ".cache/evidence/hero-games/1a0c6444ba0a4a859468ffff7b8ac07e/client/unity.log",
+        "Sha256": "2ca2b12c6f18c32eaf973e73ace2948ff170a25927ceb058076bd6642fa92753"
+      }
+    ]
+  },
+  "Limitations": [
+    "隔离测试用虚拟键盘状态与手柄输入。实体手柄和用户本机试玩待验证。",
+    "两种模式仅量化首战。完整自然解锁与七战、交互式安装卸载、真实双机和 Sakura Frp 待验证。"
+  ],
+  "BeforeAppend": {
+    "Version": "1.0.2",
+    "Protocol": 22,
+    "ProductionModSha256": "b7b61c63232cbdb417b0333a5d147cb33fb8b5aa78f733a838393a6b1a594b1b",
+    "InteractionTestModSha256": "0f4461b0500682100baca3b26c18661a21e5a6ef1bf1ebb6d516346def1bdfc6",
+    "VerifiedAtHongKong": "2026-11-24T19:00:55+08:00",
+    "FormalSaveGuard": {
+      "Hero": {
+        "FileAccess": "Read",
+        "FileShare": "Read",
+        "BeforeMatchesAfter": true,
+        "Files": [
+          {
+            "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC",
+            "Name": "Save1.xml"
+          },
+          {
+            "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1",
+            "Name": "Save2.xml"
+          },
+          {
+            "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D",
+            "Name": "Save3.xml"
+          },
+          {
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+            "Name": "Save4.xml"
+          }
+        ],
+        "Before": {
+          "Path": ".cache/formal-save-guards/20261124-105331-618-15532/before.json",
+          "Sha256": "30e5f78942ab70a6a88022a1b0f8931c4ad744b7cf2fd0111f5ef8b2d4b32ce5"
+        },
+        "After": {
+          "Path": ".cache/formal-save-guards/20261124-105331-618-15532/after.json",
+          "Sha256": "30e5f78942ab70a6a88022a1b0f8931c4ad744b7cf2fd0111f5ef8b2d4b32ce5"
+        }
+      },
+      "LegacyBoss": {
+        "FileAccess": "Read",
+        "FileShare": "Read",
+        "BeforeMatchesAfter": true,
+        "Files": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "7A77183B1A6E1E5A898B5542B937ED6A8F95DD2D0262256F0D2970C341E6CCDC"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "FF253E99A62BFB6CB02500A1763156F240EF47F8C60C3FBA6185BFD9479F74C1"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "EED6FCB0F441F5A62A7F79AC05F28996BEBFD5337BDB6CAE60EFF6F9A2243D9D"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+          }
+        ],
+        "Before": {
+          "Path": ".cache/formal-save-guards/20261124-105759-759-36564/before.json",
+          "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+        },
+        "After": {
+          "Path": ".cache/formal-save-guards/20261124-105759-759-36564/after.json",
+          "Sha256": "a38ab830be7c184efe033adeb54cf0cf534eada57eba1d512312c5dad0b902e6"
+        }
+      }
+    },
+    "BattleOpening": {
+      "Scope": "同机双进程回环 UDP。勇者本轮首战与旧 Boss 普通皮丝首战。",
+      "NativeGate": "主机逐帧采样 BattleBefore=false、CanOparte=true、IsPerformancing=false、State.Normal，且两个原版禁操作计时均未生效。两个实例使用同一 Windows QPC。",
+      "Displacement": "持续向右输入，主机原版角色需要方向匹配、速度大于 0.05 与横向位移大于 0.005 世界单位。客机收到可移动 PlayerState 并发出向右输入后，逐帧读取已渲染 P2 骨架的横坐标，取向右移动大于 0.005 的首帧。超过 2 单位的入场定位跳变单独更新基准。另记房主权威 P2 原版物理位移。",
+      "NativeAudit": "Boss.BattleStartEvent 先清 BattleBefore。BossPerformanceBase.StageBefore_0 调 Player.Free，恢复 CanOparte、清 IsPerformancing、进入 Normal，再启动 Boss 阶段与计时。皮丝原版协程在创建 StartSpine 后约 2.5 秒进入该阶段，标题另有 3 个缩放时间秒的销毁计时。旧 Boss 合作沿用 Skip 路径，标题与原版阶段并行。",
+      "Hero": {
+        "Level": 5002,
+        "NativeReadyTick": 246210072785,
+        "QpcFrequency": 10000000,
+        "FirstMovement": {
+          "HostMove": {
+            "Tick": 246210571581,
+            "MillisecondsAfterNativeReady": 49.88,
+            "DeltaX": 0.096
+          },
+          "GuestAuthorized": {
+            "Tick": 246210367938,
+            "MillisecondsAfterNativeReady": 29.515
+          },
+          "GuestInputSent": {
+            "Tick": 246210175896,
+            "MillisecondsAfterNativeReady": 10.311
+          },
+          "GuestVisibleMove": {
+            "Tick": 246210476831,
+            "MillisecondsAfterNativeReady": 40.405,
+            "DeltaX": 0.0381
+          },
+          "GuestAuthorityMove": {
+            "Tick": 246210675883,
+            "MillisecondsAfterNativeReady": 60.31,
+            "DeltaX": 0.032
+          }
+        },
+        "Logs": [
+          {
+            "Path": ".cache/evidence/hero-games/589472e4c0914b0dabe94510e4de8a26/host/unity.log",
+            "Sha256": "ea562e5df2e50a15974aaebb89bff097ebf1f51db9fecb1c83812cea1bbc8777"
+          },
+          {
+            "Path": ".cache/evidence/hero-games/589472e4c0914b0dabe94510e4de8a26/client/unity.log",
+            "Sha256": "0177754d621034c025f46267c482e6b7d59ae81e4ce6ae3f16b745b6cd028ca1"
+          }
+        ]
+      },
+      "LegacyBoss": {
+        "Level": 1,
+        "NativeReadyTick": 248458475197,
+        "QpcFrequency": 10000000,
+        "FirstMovement": {
+          "HostMove": {
+            "Tick": 248459885271,
+            "MillisecondsAfterNativeReady": 141.007,
+            "DeltaX": 0.4801
+          },
+          "GuestAuthorized": {
+            "Tick": 248459705020,
+            "MillisecondsAfterNativeReady": 122.982
+          },
+          "GuestInputSent": {
+            "Tick": 248458564686,
+            "MillisecondsAfterNativeReady": 8.949
+          },
+          "GuestVisibleMove": {
+            "Tick": 248460835812,
+            "MillisecondsAfterNativeReady": 236.061,
+            "DeltaX": 1.9306
+          },
+          "GuestAuthorityMove": {
+            "Tick": 248459887543,
+            "MillisecondsAfterNativeReady": 141.235,
+            "DeltaX": 0.4801
+          }
+        },
+        "Logs": [
+          {
+            "Path": ".cache/evidence/v102-final-legacy-rendered/host/unity.log",
+            "Sha256": "8f40869450b9b5251da42bfd1f2b1fe398736e5e46046ac5271952b4ed73fa26"
+          },
+          {
+            "Path": ".cache/evidence/v102-final-legacy-rendered/client/unity.log",
+            "Sha256": "fc3a62b82ed0c3c8689d6422e2299ee4acf67a930eb6f3c0cbfb8b81ca49a7a5"
+          }
+        ]
+      },
+      "LegacyFrontendReports": [
+        {
+          "Path": ".cache/evidence/v102-final-legacy-rendered/host/frontend-result.json",
+          "Sha256": "08bb45f2418cf2f0291338a00078f16be4fc8d5318c5ceaf1c7ff11817eeb5a7"
+        },
+        {
+          "Path": ".cache/evidence/v102-final-legacy-rendered/client/frontend-result.json",
+          "Sha256": "48ac678c700d993e322720d655ab9481aa15088bb335c5c10051fdb80ed871b0"
+        }
+      ]
+    },
+    "PlayerTint": {
+      "Atlas": "营地和战斗双端均为 baka_Atlas 的两页。Spine/Skeleton Tint，baka 2048×2000、baka_2 1332×604，均为线性纹理。",
+      "Scope": "双端营地与勇者首战对照截图，检查头发、发带、眼睛、六片冰翼、服饰和冰晶箭头。四档配置逐一切换，验证只切换 P2 材质覆盖且复用原克隆。旧 Boss 战斗截图同时可见原版水面倒影。",
+      "Screenshots": [
+        {
+          "Path": ".cache/evidence/v102-final-visuals/guest-battle-closeup.png",
+          "Sha256": "e581069b3a966d41f04c04a6ca965afdaabb0e3fa67284e752fdb72a02098665",
+          "Width": 2560,
+          "Height": 1440
+        },
+        {
+          "Path": ".cache/evidence/v102-final-visuals/guest-battle.png",
+          "Sha256": "b8ccda717e0d2c91d8d40d35eb11f60d577b453ca08656bec646d902f32b2755",
+          "Width": 2560,
+          "Height": 1440
+        },
+        {
+          "Path": ".cache/evidence/v102-final-visuals/guest-camp-closeup.png",
+          "Sha256": "e3199aaa23e4e18df6fbaf234772e2c8dcefc1545b346586db9485649f4d35a5",
+          "Width": 2560,
+          "Height": 1440
+        },
+        {
+          "Path": ".cache/evidence/v102-final-visuals/guest-camp.png",
+          "Sha256": "e87695879f675b099481ab33a8379fdd1ea38fda56d9575906089d96314efced",
+          "Width": 2560,
+          "Height": 1440
+        },
+        {
+          "Path": ".cache/evidence/v102-final-visuals/host-battle-closeup.png",
+          "Sha256": "a74e7f093efdaf79d1959f157121e8751d4f64b13cc62714dfa609ffab3f4971",
+          "Width": 2560,
+          "Height": 1440
+        },
+        {
+          "Path": ".cache/evidence/v102-final-visuals/host-battle.png",
+          "Sha256": "701d14d94e1ac1a7e26bff632745822abe2ce43b60f1db40af460e64ec9ce78d",
+          "Width": 2560,
+          "Height": 1440
+        },
+        {
+          "Path": ".cache/evidence/v102-final-visuals/host-camp-closeup.png",
+          "Sha256": "d56ee26da3c93cdb1fafb63d705cdfb75437fbe5f2f5e3e75833699e8e96b61e",
+          "Width": 2560,
+          "Height": 1440
+        },
+        {
+          "Path": ".cache/evidence/v102-final-visuals/host-camp.png",
+          "Sha256": "9f16cde17a7f01a903377d80cbee2e59981258aa1af2b7c66b5511e3ecfabf93",
+          "Width": 2560,
+          "Height": 1440
+        }
+      ],
+      "LegacyWater": [
+        {
+          "Path": ".cache/evidence/v102-final-legacy-rendered/host/combat-r1.png",
+          "Sha256": "0d377e1931a0925d0262da824cd604d8c694ff9bca20a69ee0221bffbd6d650a",
+          "Width": 1920,
+          "Height": 1080
+        },
+        {
+          "Path": ".cache/evidence/v102-final-legacy-rendered/client/combat-r1.png",
+          "Sha256": "5ed1c30cfe52810c62d3dc697a8542941fdacfc8e861c718c6485e3449dc9bee",
+          "Width": 1920,
+          "Height": 1080
+        }
+      ]
+    },
+    "CoreInteractions": {
+      "Result": "pass",
+      "Scope": "营地和商店背包开关、融合次数及钱包、替换选否、三战奖励流程回归。",
+      "Logs": [
+        {
+          "Path": ".cache/evidence/hero-games/589472e4c0914b0dabe94510e4de8a26/host/unity.log",
+          "Sha256": "ea562e5df2e50a15974aaebb89bff097ebf1f51db9fecb1c83812cea1bbc8777"
+        },
+        {
+          "Path": ".cache/evidence/hero-games/589472e4c0914b0dabe94510e4de8a26/client/unity.log",
+          "Sha256": "0177754d621034c025f46267c482e6b7d59ae81e4ce6ae3f16b745b6cd028ca1"
+        }
+      ]
+    },
+    "Limitations": [
+      "以测试 DLL 双进程驱动方向输入和虚拟控制器。两个模式各量化第一场开战，未扩大到全部 Boss 与练习阶段。",
+      "图集替换沿用 Spine shader 和顶点色。水面倒影有截图，受击闪白与无敌闪烁未逐帧专项实测。",
+      "未重跑交互式安装与卸载、完整自然七战。用户本机、真实双机与 Sakura Frp 待验证。"
+    ],
+    "PreviousCandidate": {
+      "Version": "1.0.2",
+      "Protocol": 22,
+      "ProductionModSha256": "b51f7ecf75b53b9e926339ebef277b1c30e6ca57ba33dc65b9333e47ff72b7e6",
+      "InteractionTestModSha256": "c336cc4fcea2aeac16f55158e02625ad1bcf209835cecb6094bf6961685ee628",
+      "VerifiedAtHongKong": "2026-11-24T18:19:36+08:00",
+      "FormalSaveGuard": {
+        "FileAccess": "Read",
+        "FileShare": "Read",
+        "BeforeMatchesAfter": true,
+        "Files": [
+          {
+            "Name": "Save1.xml",
+            "Sha256": "7a77183b1a6e1e5a898b5542b937ed6a8f95dd2d0262256f0d2970c341e6ccdc"
+          },
+          {
+            "Name": "Save2.xml",
+            "Sha256": "ff253e99a62bfb6cb02500a1763156f240ef47f8c60c3fba6185bfd9479f74c1"
+          },
+          {
+            "Name": "Save3.xml",
+            "Sha256": "eed6fcb0f441f5a62a7f79ac05f28996bebfd5337bdb6cae60eff6f9a2243d9d"
+          },
+          {
+            "Name": "Save4.xml",
+            "Sha256": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+          }
+        ],
+        "Before": {
+          "Path": ".cache/evidence/v102-formal/before.json",
+          "Sha256": "468449360fbe93f470745dceb86f63baca90c7714e40fca9579ed84abd930fe9"
+        },
+        "After": {
+          "Path": ".cache/evidence/v102-formal/after.json",
+          "Sha256": "468449360fbe93f470745dceb86f63baca90c7714e40fca9579ed84abd930fe9"
+        }
+      },
+      "NativeAudit": {
+        "Inventory": "InputMgr 原版 KeyCfg 解析与 Select 动作。Player.OpenBag 先进入 State.Static，随后通过 ShopInner 打开面板。EquipPanel.ShowInterval 初始化装备与选中控件。核查了 PlayerNormal 和 Rabi.IntermissionManager 的输入／营地交互职责。",
+        "Merge": "ShopInner.OpenMerge 打开 SpellCardMerge。原版肩键进入，X／Y 选卡，A 确认。消耗至少两张同名符卡，合计 Times，不扣币，并按空闲槽位装备。联机使用选中实例，保留未选的同名卡。",
+        "Confirmation": "DynamicPanel.ShowComfirm 的鼠标否和手柄 B 都可调用 no。对照测试让原版鼠标否在 Time.timeScale=0 时执行 no，淡出停住且 ExistFrame 残留。联机模式以真实时间执行关闭，在 A／B 和模态释放后提交一次。AwardPanel1 奖励中，战斗符卡空槽询问装备，满槽入包，武器另有替换。",
+        "Spine": "运行时核对琪露诺贴图槽。h／h0–h6、huku、ribbon、hat 和 iceW1–iceW6 使用淡紫冰晶色。保留皮肤槽。标记读取已呈现的 Spine 位置，包含客机 P2 预测横向偏移。"
+      },
+      "Pass": true,
+      "InteractionLogs": [
+        {
+          "Path": ".cache/evidence/hero-games/9d7f9b047bee4e4695290a499e55b808/host/unity.log",
+          "Sha256": "c0818aa1cfedcef056919b260e79c65dcf0f6b91b408e6a43c0daa81de98f799"
+        },
+        {
+          "Path": ".cache/evidence/hero-games/9d7f9b047bee4e4695290a499e55b808/client/unity.log",
+          "Sha256": "d61266a766994f98a3d1e3ed14f993fa12f5bdace373ab6defa2da13136e8387"
+        }
+      ],
+      "Matrix": {
+        "CampBag": {
+          "Passed": true,
+          "HostCycles": 16,
+          "GuestCycles": 14,
+          "Coverage": "默认键和改键，电梯旁、等待中、商人旁，五次连发。背包原版焦点、释放后状态与原版移动。"
+        },
+        "ShopBag": {
+          "Passed": true,
+          "Coverage": "Tab／Esc、手柄 Select／B 返回商店。"
+        },
+        "FusionAndShop": {
+          "Merged": true,
+          "FullPass": true,
+          "TerminalCleared": true,
+          "Coverage": "双方独立库存，选择／取消，合计剩余次数并保留第三张同名卡，钱包核对，锁、刷新、购买与接受／拒绝武器确认，返回商店和直接退出。"
+        },
+        "Rewards": {
+          "TakeAll": true,
+          "DirectChoicesAndExchange": true,
+          "Coverage": "原版奖励界面。全都要三次混合确认与重复点击，额外两战的单选符卡、武器和兑换。房主和客机分别先选，测试带零时钟与按原版界面签收通知。"
+        },
+        "Npc": {
+          "BankWheelAndQuiz": true,
+          "AromaContractRecycleSacrificeAndSnacks": true,
+          "Regressions": [
+            {
+              "Path": ".cache/evidence/hero-games/154a6b06e3c4468dbbe7358688f4ef13/host/unity.log",
+              "Sha256": "6ccae4cc6e0657531a75ab77d302ee9c4771f57105614c6544cc8839229991ad"
+            },
+            {
+              "Path": ".cache/evidence/hero-games/154a6b06e3c4468dbbe7358688f4ef13/client/unity.log",
+              "Sha256": "65a7384ef2a70fb564922e985630e31d8ed1a55e0ea0d21aecb67e531a8046a8"
+            }
+          ],
+          "RegressionDllSha256": "8ebf3c2faefd046e2a2535958d740621bb82857d62e92337f89a89a2918f93ac"
+        },
+        "Pause": {
+          "pause-rejection": {
+            "Passed": true,
+            "Log": {
+              "Path": ".cache/v102-pause-final.log",
+              "Sha256": "9a2dbcb03566cf34eb00f90d1b24dd429efd9d9f26e3809602f9aae451034e51"
+            }
+          },
+          "esc-visible": {
+            "Passed": true,
+            "Log": {
+              "Path": ".cache/v102-esc.log",
+              "Sha256": "1b19940f1309f73cd7d49d50f36d6db001a76601a8fab5bb2fc6d04bd8711fce"
+            }
+          },
+          "hero-pause-disconnect": {
+            "Passed": true,
+            "Log": {
+              "Path": ".cache/v102-hero-pause-cut.log",
+              "Sha256": "e0a01edee5e6abd077a1030a394b9d78d165f393608c7eb9d10e2851a39e43a8"
+            }
+          }
+        },
+        "Visuals": {
+          "Passed": true,
+          "Screenshots": [
+            {
+              "Path": ".cache/evidence/v102-visuals/9d7f9b047bee4e4695290a499e55b808/guest-battle.png",
+              "Sha256": "d58c1674cbebfa33bba5b118ecb2e6ec301d05d8836f51483f8f9983b4633e76",
+              "Width": 2560,
+              "Height": 1440
+            },
+            {
+              "Path": ".cache/evidence/v102-visuals/9d7f9b047bee4e4695290a499e55b808/guest-camp.png",
+              "Sha256": "894329251f9fd18605743c7f342889b1d98d314f4aae682118c5ec595476d55b",
+              "Width": 2560,
+              "Height": 1440
+            },
+            {
+              "Path": ".cache/evidence/v102-visuals/9d7f9b047bee4e4695290a499e55b808/guest-merge.png",
+              "Sha256": "a4ddd5f01ee797e74fcc8b13e1412c18b7bd48e9ebfe75b822b547d4e4cc70ac",
+              "Width": 2560,
+              "Height": 1440
+            },
+            {
+              "Path": ".cache/evidence/v102-visuals/9d7f9b047bee4e4695290a499e55b808/host-battle.png",
+              "Sha256": "9314e61b84382abe193abaef6a4d377f313e9d59acda21b9fa88b33037d0d432",
+              "Width": 2560,
+              "Height": 1440
+            },
+            {
+              "Path": ".cache/evidence/v102-visuals/9d7f9b047bee4e4695290a499e55b808/host-camp.png",
+              "Sha256": "365271517e04e152290aa0a450a8593f1a622e4b6f6803b17292b5208c31fbc3",
+              "Width": 2560,
+              "Height": 1440
+            },
+            {
+              "Path": ".cache/evidence/v102-visuals/9d7f9b047bee4e4695290a499e55b808/host-merge.png",
+              "Sha256": "4d90942483eadf981b342b46cd5573d3186a4b9bc8b023ddae778b1348b290e3",
+              "Width": 2560,
+              "Height": 1440
+            }
+          ],
+          "DefaultConfig": "ArrowAndTint"
+        }
+      },
+      "Limitations": [
+        "开发环境为同机两进程、回环 UDP、隔离存档与虚拟键鼠／手柄事件。用原版角色输入驱动验证背包关闭后移动。鼠标路径调用原版按钮回调。",
+        "受控胜利使用确定的候选奖励和 Boss 伤害。完整自然七战、真实手柄、用户本机、真实双机与 Sakura Frp 待验证。",
+        "截图为默认配置。其他三种 F8 组合和各种受击闪烁未逐帧截图。安装器交互式升级与卸载超出本轮自动验证。"
+      ],
+      "UserLocalPlaytest": "待验证",
+      "UserRemotePlaytest": "待验证（真实双机与 Sakura Frp）"
+    },
+    "UserLocalPlaytest": "待验证",
+    "UserRemotePlaytest": "待验证（真实双机与 Sakura Frp）"
+  },
+  "BeforeAppendArtifactManifest": {
+    "Path": ".cache/evidence/v102-before-append-artifacts/manifest.json",
+    "Sha256": "4b28b53af31e8d465f7699e858f5db71235ddff2a7f74d8bf90a8db6980f1ceb"
+  },
+  "UserLocalPlaytest": "待验证",
+  "UserRemotePlaytest": "待验证（真实双机与 Sakura Frp）",
+  "BeforeMarkerV2": {
+    "ProductionModSha256": "3afeac1749251494604420f7834f5a8291421f14faf79d2f476606204a53f659",
+    "InteractionTestModSha256": "15c4b3b7f2f0541bbbbdddbb039ba2ad27078e4dbac6392853709d76116738f4",
+    "VerifiedAtHongKong": "2026-11-24T21:53:35+08:00",
+    "EvidenceFields": [
+      "FormalSaveGuard",
+      "Elevator",
+      "Issue15",
+      "BattleOpening",
+      "PlayerTint",
+      "CoreInteractions",
+      "Limitations",
+      "BeforeAppend",
+      "BeforeAppendArtifactManifest"
+    ],
+    "ArtifactManifest": {
+      "Path": ".cache/evidence/v102-marker-v2-preflight/previous-artifacts/manifest.json",
+      "Sha256": "b4bca4f15a7211df088287a12a24fde1c0ee83e434fcf559768ba90a62b44a97"
+    }
+  },
+  "PlayerMarkersV2": {
+    "Result": "pass",
+    "Scope": "同机隔离双进程，回环 UDP，勇者营地与首战。运行编译期隔离测试 DLL。",
+    "Rendering": "负排序 Overlay Canvas，复用 DynamicPanel.NpcTip 的沐瑶随心手写体。冰晶箭头与 P1／P2 字样按屏幕高度缩放。从战斗截图可见像素估算，标识总高 1080p 约 48 px，1440p 约 64 px。原尺寸弹幕画面核对两枚标识清晰，未盖住角色、Boss 或战斗 HUD。",
+    "Configuration": "按 F8 面板共用的设置项依次切换四档。两端营地与战斗中下一帧响应，重复切换复用两枚标识，P2 樱粉紫冰图集覆盖随档位切换。",
+    "Hidden": "实走暂停、营地背包、确认弹窗、商店、对话、选房、结算。以临时设置 P2 死亡状态验证只隐藏该角色标识。",
+    "Anchor": "双端逐一核对标识的锚点和已渲染骨架的屏幕横坐标。客机路径读取叠加预测后的骨架。",
+    "Screenshots": [
+      {
+        "Path": ".cache/evidence/v102-marker-v2/host-camp.png",
+        "Sha256": "663d8254d950d7fa3e57ca3d604d97d8e28b8754a47282c9be7faada9db680b1",
+        "Width": 2560,
+        "Height": 1440,
+        "Mode": "FullScreenWindow"
+      },
+      {
+        "Path": ".cache/evidence/v102-marker-v2/host-battle.png",
+        "Sha256": "42b3aab871b4ea3ae75ef5279d1eec3250591ffc687f3f2a2c3bb668a4bc6624",
+        "Width": 2560,
+        "Height": 1440,
+        "Mode": "FullScreenWindow"
+      },
+      {
+        "Path": ".cache/evidence/v102-marker-v2/guest-camp.png",
+        "Sha256": "c8078be4485b95da136eea44eb90760321403bf134081d12249f2e71f6369cf9",
+        "Width": 2560,
+        "Height": 1440,
+        "Mode": "FullScreenWindow"
+      },
+      {
+        "Path": ".cache/evidence/v102-marker-v2/guest-battle.png",
+        "Sha256": "27f8f126da650f33cfa506f3219abc3725c698467b4561a0b156f7f7345b0e2a",
+        "Width": 2560,
+        "Height": 1440,
+        "Mode": "FullScreenWindow"
+      }
+    ],
+    "SupplementalScreenshots": [
+      {
+        "Path": ".cache/evidence/v102-marker-v2/host-battle-1080p.png",
+        "Sha256": "7f8b04a3664c8fc64f50dba71bdf6a70677d20c57aaa1414ce60c28a8eda1ca6",
+        "Width": 1920,
+        "Height": 1080,
+        "Mode": "FullScreenWindow"
+      },
+      {
+        "Path": ".cache/evidence/v102-marker-v2/guest-battle-1080p.png",
+        "Sha256": "fd6c700fb46036dd0b6278ce7fdfe5f9309010cb6b47dd183d508cd3bd1cfed3",
+        "Width": 1920,
+        "Height": 1080,
+        "Mode": "FullScreenWindow"
+      }
+    ],
+    "4K": [
+      "host 请求 4K 时 Unity 返回 2560x1440，4K 待实拍",
+      "guest 请求 4K 时 Unity 返回 2560x1440，4K 待实拍"
+    ],
+    "FormalSaveGuard": {
+      "FileAccess": "Read",
+      "FileShare": "Read",
+      "BeforeMatchesAfter": true,
+      "Files": [
+        {
+          "Sha256": "64B3B6CF598A48F8F805512C9BF0A05D026867A5D60FF1B57248D861F30C02AB",
+          "Name": "Save1.xml"
+        },
+        {
+          "Sha256": "4AFF5AE0C8D8B1EDF76312ED08843F6E42325F0FC229F8F46959FF1775F8288E",
+          "Name": "Save2.xml"
+        },
+        {
+          "Sha256": "AD53C93935217DF2C88C253096D8AD24E97211F2BDBD745A8C9EE9F7B435F241",
+          "Name": "Save3.xml"
+        },
+        {
+          "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+          "Name": "Save4.xml"
+        }
+      ],
+      "Before": {
+        "Path": ".cache/formal-save-guards/20261124-152207-493-20828/before.json",
+        "Sha256": "a532550c2bb05d6dde828449da29b28946b9e3e8392dd4960fee56c76cbe824b"
+      },
+      "After": {
+        "Path": ".cache/formal-save-guards/20261124-152207-493-20828/after.json",
+        "Sha256": "a532550c2bb05d6dde828449da29b28946b9e3e8392dd4960fee56c76cbe824b"
+      }
+    },
+    "Launcher": {
+      "Path": ".cache/evidence/v102-marker-v2/isolated-run.log",
+      "Sha256": "539665d419de03593286c87dea2fc615f9facc36fad462901a2bd85e3fe23ecf"
+    },
+    "Logs": [
+      {
+        "Path": ".cache/evidence/hero-games/5f1f0448c29d46ea9639c40e165a774c/host/unity.log",
+        "Sha256": "f5a5b0555bc075639fd4a88e4f9eb94f05b6f4f44ec3b2cfb613e0046331d513"
+      },
+      {
+        "Path": ".cache/evidence/hero-games/5f1f0448c29d46ea9639c40e165a774c/client/unity.log",
+        "Sha256": "04e73d1dd1c00ee120e989fa8e1e7065e8a02d98408a613466e9cfddb6bff302"
+      }
+    ],
+    "Limitations": [
+      "本轮未重跑旧 Boss 合作的完整流程、全部演出与实体输入。四档由 F8 共用设置项自动驱动。",
+      "用户本机试玩与真实双机／Sakura Frp 远程试玩待验证。"
+    ]
+  },
+  "BeforeRewardWait": {
+    "ProductionModSha256": "fbfea9a7d9bd1a48dd62a28ccd8f41ebc18545388bfa1b824486ffbf893cda78",
+    "InteractionTestModSha256": "40ae9baca85d54e24ecf9aca9b831b84ed74d7a5717bd588e7531e06d02923c7",
+    "VerifiedAtHongKong": "2026-11-24T23:26:50+08:00",
+    "SourceWorktreeSha256": "b1d21f3505299ba0ead097ffb35b2e3219576022a7739641dd8d6dc3591cb905",
+    "Scope": "PlayerMarkersV2 与同一候选的既有记录保留原指纹和原验证范围。",
+    "Build": [
+      {
+        "Mode": "default",
+        "AssemblyVersion": "1.0.2.0",
+        "Protocol": 22,
+        "Warnings": 0,
+        "Errors": 0,
+        "TestTypeCount": 0,
+        "TestTypes": [],
+        "ModSha256": "fbfea9a7d9bd1a48dd62a28ccd8f41ebc18545388bfa1b824486ffbf893cda78",
+        "LiteNetLibSha256": "1eed947f84d42154812f8cef6a8cfc450e1662faa074275f12a2b4fe3d7c65a4",
+        "Log": {
+          "Path": ".cache/evidence/v102-marker-v2/production-build.log",
+          "Sha256": "c9f52e2bb892743df1ba92924f7440713324380ef30e7bf8ed774f2332bc5fb6"
+        },
+        "TypeInventory": {
+          "Path": ".cache/evidence/v102-marker-v2/production-types.txt",
+          "Sha256": "11b1c4110399d431629f76a8a5d1b2bec8e5941bf924e56ec75399e89789fa2d"
+        }
+      },
+      {
+        "Mode": "test",
+        "AssemblyVersion": "1.0.2.0",
+        "Protocol": 22,
+        "Warnings": 0,
+        "Errors": 0,
+        "TestTypeCount": 33,
+        "TestTypes": [
+          "THOIFNet.BattleExitTraceTest",
+          "THOIFNet.BattleOpeningTest",
+          "THOIFNet.ConcurrentSprintTest",
+          "THOIFNet.ConsolidationPauseInputTest",
+          "THOIFNet.ConsolidationTest",
+          "THOIFNet.ContentTest",
+          "THOIFNet.EquipmentTest",
+          "THOIFNet.FrontendTest",
+          "THOIFNet.HeroBattleSaveTest",
+          "THOIFNet.HeroCampStabilityTest",
+          "THOIFNet.HeroCampTest",
+          "THOIFNet.HeroEndgameTest",
+          "THOIFNet.HeroExperienceTest",
+          "THOIFNet.HeroInteractionTest",
+          "THOIFNet.HeroLifecycleTest",
+          "THOIFNet.HeroModeFlowTest",
+          "THOIFNet.HeroPairTest",
+          "THOIFNet.HeroPlaytestTest",
+          "THOIFNet.HeroPostBattleTest",
+          "THOIFNet.HeroRetryOrderTest",
+          "THOIFNet.HeroRouteTest",
+          "THOIFNet.HeroTradeTest",
+          "THOIFNet.HeroTwoBattlesTest",
+          "THOIFNet.InputTest",
+          "THOIFNet.IntegrationTest",
+          "THOIFNet.LaserTest",
+          "THOIFNet.PairHistoryTest",
+          "THOIFNet.PairHistoryTest.DecodeTest",
+          "THOIFNet.PairHistoryTest.VerifyAckTest",
+          "THOIFNet.PairStartupTest",
+          "THOIFNet.ResponseTest",
+          "THOIFNet.ReviveAuditTest",
+          "THOIFNet.VisualTest"
+        ],
+        "ModSha256": "40ae9baca85d54e24ecf9aca9b831b84ed74d7a5717bd588e7531e06d02923c7",
+        "LiteNetLibSha256": "1eed947f84d42154812f8cef6a8cfc450e1662faa074275f12a2b4fe3d7c65a4",
+        "Log": {
+          "Path": ".cache/evidence/v102-marker-v2/test-build.log",
+          "Sha256": "8f877bf759e7b4be8766b84ed64b22ca389bab0cfb377d4abbe416b5aa18060d"
+        },
+        "TypeInventory": {
+          "Path": ".cache/evidence/v102-marker-v2/test-types.txt",
+          "Sha256": "3e823c2019ddb5cec721883af2f356c67dbd20d7749196b2ce069b8d025a2ae6"
+        }
+      }
+    ],
+    "ArtifactManifest": {
+      "Path": ".cache/evidence/v102-reward-wait/previous-candidate-package/manifest.json",
+      "Sha256": "c40f24ac3968307eb02a61d82a8031f4a817148bdf2d67879bec400e000bf0b0"
+    }
+  },
+  "RewardWait": {
+    "Issue": 16,
+    "Result": "pass",
+    "TestModSha256": "ce7fd429286a966bf00c03d8a13cbf0a1090994c14ec62e2b61f238256799155",
+    "Scope": "同机两份隔离存档与两个 Unity 进程，回环 UDP，三场受控普通战斗，调用原版领奖按钮回调。",
+    "HostFirst": "第一场房主兑换并关完原版等级换币通知后显示提示，客机停留在原版道具选择页。",
+    "GuestFirst": "第二场客机先兑换后显示提示，房主停留在原版道具选择页。",
+    "Transition": "两次交换顺序均检查最后选择者的渲染帧无提示闪现。两端回营后原提示已销毁，原版黑幕淡出后截图。",
+    "Disconnect": "第三场房主正在等待时，客机调用 LeaveRoom(notify:false) 关闭本地房间。房主收到 LiteNetLib PeerDisconnectedEvent 后退出，两端提示均已清理。",
+    "Font": {
+      "Source": "DynamicPanel.Instance.NpcTip.font",
+      "Name": "沐瑶随心手写体",
+      "Text": "等待另一名玩家选择道具…",
+      "GlyphCheckMethod": "UnityEngine.Font.HasCharacter",
+      "Glyphs": [
+        {
+          "Character": "等",
+          "CodePoint": "U+7B49",
+          "HasCharacter": true
+        },
+        {
+          "Character": "待",
+          "CodePoint": "U+5F85",
+          "HasCharacter": true
+        },
+        {
+          "Character": "另",
+          "CodePoint": "U+53E6",
+          "HasCharacter": true
+        },
+        {
+          "Character": "一",
+          "CodePoint": "U+4E00",
+          "HasCharacter": true
+        },
+        {
+          "Character": "名",
+          "CodePoint": "U+540D",
+          "HasCharacter": true
+        },
+        {
+          "Character": "玩",
+          "CodePoint": "U+73A9",
+          "HasCharacter": true
+        },
+        {
+          "Character": "家",
+          "CodePoint": "U+5BB6",
+          "HasCharacter": true
+        },
+        {
+          "Character": "选",
+          "CodePoint": "U+9009",
+          "HasCharacter": true
+        },
+        {
+          "Character": "择",
+          "CodePoint": "U+62E9",
+          "HasCharacter": true
+        },
+        {
+          "Character": "道",
+          "CodePoint": "U+9053",
+          "HasCharacter": true
+        },
+        {
+          "Character": "具",
+          "CodePoint": "U+5177",
+          "HasCharacter": true
+        },
+        {
+          "Character": "…",
+          "CodePoint": "U+2026",
+          "HasCharacter": true
+        },
+        {
+          "Character": ".",
+          "CodePoint": "U+002E",
+          "HasCharacter": true
+        }
+      ],
+      "FallbackUsed": false
+    },
+    "Canvas": {
+      "Root": "UIMgr",
+      "RenderMode": "ScreenSpaceOverlay",
+      "CanvasScaler": "ScaleWithScreenSize",
+      "ReferenceResolution": [
+        1920,
+        1080
+      ],
+      "Scales": {
+        "1920x1080": 1,
+        "2560x1440": 1.333333,
+        "3840x2160": 2
+      },
+      "DrawOrder": "提示是 UIMgr 的子对象，索引 7。在 SceneMask（4）与 DefeatMask（6）上方，在 Loading（29）、JieSuan_Temp（31）、AwardPanel1（39）和 DynamicPanel（78）下方。",
+      "Checks": "双端核对活动状态、居中、屏幕边界、资源字体、原生比例、遮罩绘制深度与 raycastTarget=false。原版通知关闭动画结束后才显示。测试在等待时打开一次 HeroConfirmation，验证提示隐藏并在弹窗收起后复用原对象。F8 实拍把 IMGUI 窗口移到提示上方以复核层级。",
+      "Resize": "Unity 窗口模式实拍三个分辨率。请求 3840×2160 时 Unity 初次将高度限制在 1600 像素，通过 Win32 调整这两个隔离窗口的客户区后，两端都记录实际渲染 3840×2160。",
+      "ResizeLog": {
+        "Path": ".cache/evidence/v102-reward-wait/windowed-4k-resize.log",
+        "Sha256": "9308da445db257d107bb45439919ce96246677f1bed85be650f131d09d8c71a3"
+      }
+    },
+    "Screenshots": [
+      {
+        "Path": ".cache/evidence/v102-reward-wait/camp-cleared-1-guest.png",
+        "Sha256": "d09b685b95b16a083ecce16a0536503212dfd2491336313c0119ef578d958c36",
+        "Width": 3840,
+        "Height": 2160,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/camp-cleared-1-host.png",
+        "Sha256": "589809e4b66603f28d52a5843cc0fc253822d73f84dd2235ab841c7f360a98ec",
+        "Width": 3840,
+        "Height": 2160,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/camp-cleared-2-guest.png",
+        "Sha256": "03632e82bde5ab95fb137b8efcd151680fbcac94f38a056c99c82056987e9f4b",
+        "Width": 3840,
+        "Height": 2160,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/camp-cleared-2-host.png",
+        "Sha256": "376b1f3670304ac3507be1a82025c1dc1050e94ab399494b6b10a173448ac9a6",
+        "Width": 3840,
+        "Height": 2160,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/guest-picking-1440p.png",
+        "Sha256": "4de18a61f92f623416d5d05bfaf60234253c66bdfb2520d1530fad73a4972b45",
+        "Width": 2560,
+        "Height": 1440,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/guest-picking-2160p.png",
+        "Sha256": "2db106be423b26604f00254cbef8002179273a2e0d48ba94c76e4e0fbf19bfd1",
+        "Width": 3840,
+        "Height": 2160,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/guest-picking-before-leave.png",
+        "Sha256": "1ed8f34a1f423213ae4057bfce2366dcb41211ed5609f299a74b542402b6e547",
+        "Width": 1920,
+        "Height": 1080,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/guest-picking.png",
+        "Sha256": "2fb585e3084f9b0db06a7c9219727271384bf321e91fe006b64b2d017ab5f031",
+        "Width": 1920,
+        "Height": 1080,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/guest-waiting-1440p.png",
+        "Sha256": "270f159fb61e4a03a33d120f57bb901ac1f5cbed6fb4f2100a3f10ecefdcb3af",
+        "Width": 2560,
+        "Height": 1440,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/guest-waiting-2160p.png",
+        "Sha256": "7b6abe0ace1dd67082d0eb1be64a9a1bfbcc60c7e69b3391043c18cbf67a07b3",
+        "Width": 3840,
+        "Height": 2160,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/guest-waiting.png",
+        "Sha256": "24174c0f2a05e9027330c3a3bd5740f6db779cf41b4ecb56324fb691709be9c0",
+        "Width": 1920,
+        "Height": 1080,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/host-picking-1440p.png",
+        "Sha256": "e18fb189bdb87e6faf5ec82e67a1adf11d851858229b65c997dbf82460375dc3",
+        "Width": 2560,
+        "Height": 1440,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/host-picking-2160p.png",
+        "Sha256": "69457df02e28e4a2972009927e20d8d61de580483c9e678c7549cc2af33333e1",
+        "Width": 3840,
+        "Height": 2160,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/host-picking.png",
+        "Sha256": "5fbda8e127be7d4988859dbae52e1378e23f306330aa74237ebf9519a45b97b2",
+        "Width": 1920,
+        "Height": 1080,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/host-waiting-1440p.png",
+        "Sha256": "9b867db1bb6c2a0363633e07efd14180edb4907662bf224b8e7a8ebe7c9758ed",
+        "Width": 2560,
+        "Height": 1440,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/host-waiting-2160p.png",
+        "Sha256": "7b6abe0ace1dd67082d0eb1be64a9a1bfbcc60c7e69b3391043c18cbf67a07b3",
+        "Width": 3840,
+        "Height": 2160,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/host-waiting-before-leave.png",
+        "Sha256": "e62caf2f21854ee852bb59964c69adcf5cc6f6631cc6d2cfe1421ec1460d6d37",
+        "Width": 1920,
+        "Height": 1080,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/host-waiting-f8.png",
+        "Sha256": "cd798518a8e4b4c2a8d4e189825bd7bdcb4ab763aa46294024c4d0014516de53",
+        "Width": 1920,
+        "Height": 1080,
+        "Mode": "Windowed"
+      },
+      {
+        "Path": ".cache/evidence/v102-reward-wait/host-waiting.png",
+        "Sha256": "caa275a37c08418b176832b94304d3bb43a1c2cf9c46160997f0efeee20a429d",
+        "Width": 1920,
+        "Height": 1080,
+        "Mode": "Windowed"
+      }
+    ],
+    "FormalSaveGuard": {
+      "FileAccess": "Read",
+      "FileShare": "Read",
+      "BeforeMatchesAfter": true,
+      "Files": [
+        {
+          "Sha256": "64B3B6CF598A48F8F805512C9BF0A05D026867A5D60FF1B57248D861F30C02AB",
+          "Name": "Save1.xml"
+        },
+        {
+          "Sha256": "4AFF5AE0C8D8B1EDF76312ED08843F6E42325F0FC229F8F46959FF1775F8288E",
+          "Name": "Save2.xml"
+        },
+        {
+          "Sha256": "AD53C93935217DF2C88C253096D8AD24E97211F2BDBD745A8C9EE9F7B435F241",
+          "Name": "Save3.xml"
+        },
+        {
+          "Sha256": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412",
+          "Name": "Save4.xml"
+        }
+      ],
+      "Before": {
+        "Path": ".cache/formal-save-guards/20261125-031542-084-16544/before.json",
+        "Sha256": "406f353859a369a7179a58ea760607ea9afdae55a36b0587a0158404cf814a20"
+      },
+      "After": {
+        "Path": ".cache/formal-save-guards/20261125-031542-084-16544/after.json",
+        "Sha256": "406f353859a369a7179a58ea760607ea9afdae55a36b0587a0158404cf814a20"
+      }
+    },
+    "Launcher": {
+      "Path": ".cache/evidence/v102-reward-wait/loopback.log",
+      "Sha256": "883d6692fabd4918be11166dbb29654c65c4c0b365c1209cac585f3aeddb6b59"
+    },
+    "Report": {
+      "Path": ".cache/evidence/v102-reward-wait/loopback-report.json",
+      "Sha256": "83111b2cf845e8191eea0afba60ec5c95e36e0a591af8cdf9a7d55cc4c3b25b5"
+    },
+    "Logs": [
+      {
+        "Path": ".cache/evidence/hero-games/b9dca315f82748d1a65f60652a244a17/host/unity.log",
+        "Sha256": "37d67cbc06dbaa2b14ba4c82f85cc2c313766a885f6aa89fe8cb2eda920ac532"
+      },
+      {
+        "Path": ".cache/evidence/hero-games/b9dca315f82748d1a65f60652a244a17/client/unity.log",
+        "Sha256": "a9991b185ed31cabd1761ea4cb64388d3badba4df5860f2251b4071ff474c46e"
+      }
+    ],
+    "BeforeFix": {
+      "LastChooserFlash": {
+        "Path": ".cache/evidence/hero-games/18c4e7032ee940f5b04af4ecd68ab902/client/unity.log",
+        "Sha256": "a42a79f74e8ea703eef5b0e48d15dd4a060e5cecb10683fe8b9fd128dad797b0"
+      },
+      "NoticeClosingOverlap": {
+        "Path": ".cache/evidence/v102-reward-wait/before-no-flash-fix/host-waiting.png",
+        "Sha256": "6a49a79e58898afa61df35cdcebedbf5be5c57feefccf2e20128acd32312318a"
+      }
+    },
+    "Limitations": [
+      "本轮验证 #16 的领奖、回营和离房边界，其他 v1.0.2 功能见各自旧 DLL 的记录。",
+      "实体输入、用户本机、真实双机与 Sakura Frp 远程试玩待验证。"
+    ]
+  }
+}

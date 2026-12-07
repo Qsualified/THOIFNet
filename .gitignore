@@ -1,0 +1,18 @@
+# The validation driver is part of the test chain (Test-Game.ps1 -Validation), so only its
+# build output is ignored. The rest of tools/ is local decompiled reference material.
+tools/local-analysis/
+tools/ilspy/
+.cache/
+**/bin/
+**/obj/
+artifacts/
+GamePath.props
+vendor/*/.git/
+**/bin-test/
+**/obj-test/
+# A Windows shortcut to the local game install: it only encodes this machine's path.
+*.lnk
+
+
+__pycache__/
+*.pyc

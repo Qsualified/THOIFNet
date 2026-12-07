@@ -1,0 +1,26 @@
+{
+  "ModSha256": "a5d137d434e6933183db3503c28b9517141da9a4acaacf0c4258eb8f9ff58a6e",
+  "Rounds": 13,
+  "PassMarkers": 147,
+  "WeaponsByRole": {
+    "P1": [
+      102,
+      103,
+      104,
+      118,
+      119,
+      142,
+      171
+    ],
+    "P2": [
+      102,
+      103,
+      104,
+      118,
+      119,
+      142,
+      171
+    ]
+  },
+  "Scope": "ReallyShoot and native skill entry plus collision fixtures; laser has separate real network-input check. Conditional passive triggers not exhaustive."
+}

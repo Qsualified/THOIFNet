@@ -1,0 +1,613 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HarmonyLib;
+using DG.Tweening;
+using LiteNetLib.Utils;
+using Newtonsoft.Json;
+using Rabi;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace THOIFNet;
+
+internal enum TradePage : byte { None, Inner, Outer, Bag, Service, Contract, Recycle, Sacrifice, Exchange, Aroma, Merge }
+internal enum TradeOp : byte { Open, Close, Buy, Refresh, Lock, Equip, Upgrade, Bag, Back, TakePrize, SellPrize, Use, OpenMerge, MergeCards }
+
+internal sealed partial class HeroTrade
+{
+    private readonly TradePage[] pages=new TradePage[2], parents=new TradePage[2];
+    private readonly uint[] revisions=new uint[2];
+    private readonly InteractableObject?[] services=new InteractableObject?[2];
+    private readonly int[] prompts=new int[2];
+    private readonly Prop?[] replacement=new Prop?[2];
+    private TradePage displayed;
+    private readonly Queue<int[]>[] prizes={new(),new()};
+    internal static bool Delivering {get;private set;}
+    internal void AddPrize(IEnumerable<RowCfgShopItem> rows)=>prizes[ActorContexts.Current!.Id-1].Enqueue(rows.Select(r=>r.id).ToArray());
+    private bool prizeVisible;
+    private NewPanelBase? guestClosing;
+    private GameObject? serviceWallet;
+    private bool pending;
+    private bool guestInventorySent, guestInventoryReady, previewingBag;
+    internal bool Awaiting=>pending;
+    internal uint LocalRevision=>revisions[Local];
+    internal bool Rendering { get; private set; }
+    internal TradePage LocalPage=>displayed;
+    internal int BusyMask=>(pages[0]==TradePage.None?0:1)|(pages[1]==TradePage.None?0:2);
+    private static HeroRun Run=>CoopSession.Hero!;
+    private static NetworkSession Room=>NetworkSession.Instance!;
+    private static int Local=>Room.Host?0:1;
+    // IntermissionManager names each instance with its configured row. Several camp rows
+    // reuse a prefab, whose serialized enum can still identify the base variant.
+    internal static int NpcId(InteractableObject npc)=>int.TryParse(npc.name,out var row)?row:(int)npc.enumInteractableObject;
+    internal static bool Merchant(int id)=>id is 3000 or 3001;
+    internal static bool Supported(int id)=>Merchant(id) || id is 3010 or >=3020 and <=3022 or >=3030 and <=3032 or >=3040 and <=3042 or >=3050 and <=3052 or >=3060 and <=3062 or >=3070 and <=3072 or >=3080 and <=3082 or >=3090 and <=3092 or >=3110 and <=3112 or 4000 or 4005 or 4010 or 4020 or 4030;
+    internal static bool InteractPressed=>UnityEngine.Input.GetKeyDown(KeyCode.W) || UnityEngine.InputSystem.Gamepad.current?.buttonSouth.wasPressedThisFrame==true;
+
+    internal bool Input(NetworkSession room)
+    {
+        if (pending || displayed!=TradePage.None) return true;
+        if (!room.Host && InteractPressed && Run.Camp.GuestOutline>=0 && !Run.Camp.GuestNearLift)
+        { Request(TradeOp.Open); return true; }
+        return false;
+    }
+    internal void ToggleBag()
+    {
+        var modal=DynamicPanel.Instance;
+        if (Plugin.Instance.Paused || CoopSession.Starting || (Room.Host?HeroModePerformance.Performance:Run.FixedView.CampCameraLocked) ||
+            modal.ExistFrame || modal.ExistTeaching || modal.ExistTC || prizeVisible) return;
+        if (displayed==TradePage.Bag) Request(TradeOp.Close);
+        else if (displayed is TradePage.None or TradePage.Inner or TradePage.Outer &&
+            (displayed!=TradePage.None || Run.Camp.FreeToInteract(Run,Local+1) ||
+                (Run.Camp.Waiting&(1<<Local))!=0))
+            Request(TradeOp.Bag);
+    }
+    internal void Request(TradeOp op,int arg=0,int[]? cards=null)
+    {
+        if (Rendering || pending || Run.Leaving || Plugin.Instance.LeavingRoom) return;
+        if (Room.Host) Act(1,revisions[0],op,arg,cards);
+        else
+        {
+            pending=true;
+            if(op==TradeOp.Bag && guestInventoryReady && displayed==TradePage.None &&
+                Run.Camp.Phase==CampPhase.Free && (Run.Camp.Waiting&2)==0 && !Run.FixedView.CampCameraLocked)
+            {
+                // Opening the read-only page does not spend or reroll anything.
+                previewingBag=true;
+                pages[1]=TradePage.Bag;
+                Run.Bind(2);
+                Present(TradePage.Bag,View.From(Run.Personal(2),false,null));
+            }
+            Room.Send(Message.TradeAction,w=>{
+                w.Put(Room.Epoch);w.Put(Run.Camp.Visit);w.Put(Run.Camp.Cycle);w.Put(revisions[1]);w.Put((byte)op);w.Put(arg);
+                if(cards!=null) w.PutArray(cards);
+            });
+        }
+    }
+    internal static int Price(PlayerData d,int i)
+    {
+        if (d.FreeTimes>0 || d.免费商品ID==i) return 0;
+        var row=Effective(d,i);
+        int price=(int)(row.priceInside*d.局内商店价格倍率);
+        return i==d.m_CurDisCountIndex?(int)(price*d.m_CurDiscount*d.局内商店价格倍率):price;
+    }
+    internal static RowCfgShopItem Effective(PlayerData d,int i)=>d.Lock1[i]!=0 ?
+        BaseSingleTon<ConfigManager>.Instance.cfgShopItem[d.Lock1[i]]:d.Items[i];
+    private static int RefreshCost(PlayerData d)
+    {
+        var costs=HoreModeSettings.Instance.刷新消耗;
+        return d.RefreshTime>0?0:costs[Math.Min(costs.Count-1,d.当前刷新次数)];
+    }
+
+    private static void Roll(PlayerData d,bool first)
+    {
+        if (first)
+        {
+            if (d.Lock1.Count!=3) d.Lock1=new List<int>{0,0,0};
+            d.OldItems=new List<int>();
+            d.当前刷新次数=0;
+        }
+        d.AlreadyBuy=new List<int>{0,0,0};
+        var types=HoreModeSettings.Instance.GetType(Mathf.Clamp(3+d.ExtraItemCount,1,3),isShop:true);
+        d.Items=AwardPanel1.Instance.GetItems(types,shop:true,null,null,d.Lock1.Where(id=>id!=0).ToList());
+        // Use the native discount, free-slot and old-item draw. Stop at the first render loop.
+        NativeShopRoll.Roll(ShopInner.Instance,d.Items,false,false);
+        d.AreadyRefresh=true;
+    }
+
+    internal void Act(int actor,uint revision,TradeOp op,int arg,int[]? cards=null)
+    {
+        var camp=Run.Camp;
+        if (!Room.Connected || Run.Leaving || Plugin.Instance.LeavingRoom) return;
+        int i=actor-1;
+        if (camp.Phase!=CampPhase.Free || !Run.CampEntered || CoopSession.Starting ||
+            ActorContexts.Actors.Count!=2 || !ActorContexts.Actors[1].Ready || ActorContexts.Actors[i].Dead)
+        {
+            // A guest can finish loading before the host's second actor. Release that request
+            // without rendering an uninitialized wallet or replaying the input later.
+            if (actor==2) Room.Send(Message.TradeState,w=>{
+                w.Put(Room.Epoch);w.Put(camp.Visit);w.Put(camp.Cycle);w.Put(revision);
+            });
+            return;
+        }
+        if (revision!=revisions[i]) { Publish(actor); return; }
+        var owner=ActorContexts.Actors[i];
+        using(owner.Enter())
+        {
+            var d=owner.Data; var page=pages[i];
+            int permanentCoins=d.CoinOut, unlocked=d.Unlock.Count;
+            bool obtainedGem=d.得到过宝石;
+            HeroMeta? purchase=null;
+            bool accepted=true;
+            if (op==TradeOp.Equip && replacement[i]!=null && arg is 0 or 1)
+            {
+                var item=replacement[i]!;
+                if (arg==1)
+                {
+                    int slot=item.ID>=30?2:d.CurEquipSpellCards[0].ID<0?0:1;
+                    d.CurEquipSpellCards[slot]=item;
+                }
+                replacement[i]=null;
+            }
+            else if (prizes[i].Count>0 && replacement[i]==null)
+            {
+                var rows=prizes[i].Peek();
+                if (op==TradeOp.TakePrize && arg>=0 && arg<rows.Length)
+                {
+                    prizes[i].Dequeue();
+                    int item=rows[arg];
+                    Deliver(i,d,item);
+                    if(item is 452 or 453 && DataMgr.GetItemCount(452)>0 && DataMgr.GetItemCount(453)>0)
+                        mergePending[i]=true;
+                }
+                else if (op==TradeOp.SellPrize)
+                {
+                    prizes[i].Dequeue();
+                    var settings=HoreModeSettings.Instance;
+                    settings.CoinInner+=(int)((settings.SellBase+rows.Length*settings.SellPerItem)*d.局内代币获取倍率*d.放弃物品奖励倍率);
+                }
+            }
+            else if (op==TradeOp.Open && page==TradePage.None && (camp.Bags&(1<<i))==0 && HeroCamp.Target(owner,arg,tradeOnly:true) is InteractableObject npc)
+            {
+                camp.Act(actor,CampAction.Cancel);
+                if (Merchant(NpcId(npc)))
+                {
+                    pages[i]=d.Out.Count==0?TradePage.Outer:TradePage.Inner;
+                    if (pages[i]==TradePage.Inner && !d.AreadyRefresh) Roll(d,true);
+                }
+                else OpenService(i,d,npc);
+                if (pages[i]!=TradePage.None) Player.StateDic[State.Static].OnEnter();
+            }
+            else if (page==TradePage.Aroma && (op==TradeOp.Refresh || op==TradeOp.Use))
+                AromaPurchase(d,op,arg);
+            else if (op==TradeOp.Use && services[i] && page>=TradePage.Service) accepted=UseService(i,d,arg);
+            else if (op==TradeOp.Bag && page<TradePage.Bag && replacement[i]==null)
+            {
+                parents[i]=page; pages[i]=TradePage.Bag;
+                Player.StateDic[State.Static].OnEnter();
+            }
+            else if (op==TradeOp.OpenMerge && page==TradePage.Inner && replacement[i]==null)
+            {
+                pages[i]=TradePage.Merge;
+            }
+            else if (op==TradeOp.MergeCards && page==TradePage.Merge)
+            {
+                if (MergeSpellCards(d,cards!) && actor==1)
+                    AudioMgr.PlaySound(HoreModeSettings.Instance.GetAudioClip(SpellCardMerge.Instance.合并音效));
+            }
+            else if ((op==TradeOp.Close || op==TradeOp.Back) && page!=TradePage.None && replacement[i]==null)
+            {
+                pages[i]=page==TradePage.Bag?parents[i]:page==TradePage.Merge && op==TradeOp.Back?TradePage.Inner:TradePage.None;
+            }
+            else if (page==TradePage.Inner && replacement[i]==null)
+            {
+                if (op==TradeOp.Refresh && d.CoinInner>=RefreshCost(d))
+                {
+                    if (d.RefreshTime>0) d.RefreshTime--;
+                    else {HoreModeSettings.Instance.CoinInner-=RefreshCost(d); d.当前刷新次数++;}
+                    Roll(d,false);
+                }
+                else if (arg>=0 && arg<d.Items.Count && d.AlreadyBuy[arg]==0)
+                {
+                    int item=Effective(d,arg).itemID;
+                    if (op==TradeOp.Lock)
+                    {
+                        d.Lock[arg]=1-d.Lock[arg];
+                        d.Lock1[arg]=d.Lock[arg]==1?Effective(d,arg).id:0;
+                    }
+                    else if (op==TradeOp.Buy && d.CoinInner>=Price(d,arg))
+                    {
+                        int amount=Price(d,arg);
+                        bool ticket=d.FreeTimes>0 && arg!=d.免费商品ID;
+                        d.Items[arg]=Effective(d,arg);
+                        d.AlreadyBuy[arg]=1; d.Lock[arg]=d.Lock1[arg]=0;
+                        if (ticket)
+                        {
+                            var coupon=d.CurKnapsack.FirstOrDefault(p=>p.ID==417);
+                            if (coupon!=null) HoreModeSettings.Instance.RemoveProp(coupon);
+                            else d.FreeTimes--;
+                        }
+                        else HoreModeSettings.Instance.CoinInner-=amount;
+                        Deliver(i,d,item);
+                        d.OldItems.Remove(item);
+                    }
+                }
+            }
+            else if (page==TradePage.Outer && (op==TradeOp.Upgrade || op==TradeOp.Buy))
+                purchase=Purchase(op,arg,d);
+            if(ReadyToMerge(i,d)) MergeGems(i);
+            if (purchase!=null || d.CoinOut!=permanentCoins || unlocked!=d.Unlock.Count || obtainedGem!=d.得到过宝石)
+            {
+                if (!Room.SaveHeroPurchase(actor,revisions[i],purchase??HeroPairSession.Native(d))) return;
+            }
+            if (accepted && (op==TradeOp.Use || op==TradeOp.TakePrize || op==TradeOp.SellPrize || op==TradeOp.Equip) && page is >=TradePage.Service and <TradePage.Aroma && prizes[i].Count==0 && replacement[i]==null && prompts[i]==0)
+                pages[i]=TradePage.None;
+            if (pages[i]==TradePage.None && page!=TradePage.None)
+            { services[i]=null;prompts[i]=0;Player.StateDic[State.Normal].OnEnter(); }
+            revisions[i]++;
+        }
+        camp.SetBag(actor,pages[i]==TradePage.Bag);
+        Publish(actor);
+    }
+    private static bool MergeSpellCards(PlayerData data,int[] indices)
+    {
+        if (indices.Length<2 || indices.Distinct().Count()!=indices.Length ||
+            indices.Any(index=>index<0 || index>=data.CurKnapsack.Count)) return false;
+        var cards=indices.Select(index=>data.CurKnapsack[index]).ToArray();
+        var id=cards[0].ID;
+        if (id<0 || id>=30 || cards.Any(card=>card.ID!=id)) return false;
+
+        int times=cards.Sum(card=>card.Times);
+        // Sell(Prop) removes the last copy of the ID from the bag. Remove the
+        // selected instances from both lists so unselected duplicates survive.
+        foreach(var card in cards)
+        {
+            data.CurSpellCard.Remove(card);
+            HoreModeSettings.Instance.RemoveProp(card);
+            for(int slot=0;slot<2;slot++)
+                if(data.CurEquipSpellCards[slot]==card) data.CurEquipSpellCards[slot]=new Prop(-1,0);
+        }
+        var merged=Player.AddItem(id,autoEquip:false);
+        merged.Times=times;
+        if(data.CurEquipSpellCards[0].ID==-1) data.CurEquipSpellCards[0]=merged;
+        else if(data.CurEquipSpellCards[1].ID==-1) data.CurEquipSpellCards[1]=merged;
+        return true;
+    }
+    private void Deliver(int i,PlayerData d,int item)
+    {
+        Delivering=true;
+        try
+        {
+            var received=Player.AddItem(item,autoEquip:false);
+            if (item<30 ? d.CurEquipSpellCards.Take(2).Any(p=>p.ID<0) : DataMgr.PropsDic[item].type==1)
+                replacement[i]=received;
+        }
+        finally {Delivering=false;}
+    }
+    private static HeroMeta? Purchase(TradeOp op,int arg,PlayerData d)
+    {
+        var settings=HoreModeSettings.Instance;
+        int cost;
+        if (op==TradeOp.Upgrade)
+        {
+            if (arg==0 && d.StrengthValue<10) cost=settings.StrengthCost[d.StrengthValue];
+            else if (arg==1 && d.PropSlotCount<4) cost=settings.PropCost[d.PropSlotCount];
+            else if (arg==2 && d.SpellCardSlotCount<2) cost=settings.SpellCardCost[d.SpellCardSlotCount];
+            else return null;
+        }
+        else
+        {
+            var row=BaseSingleTon<ConfigManager>.Instance.cfgShopItem.AllConfigs.FirstOrDefault(r=>r.id==arg && r.id!=0 && r.type is 1 or 2 or 3);
+            if (row==null || d.Knapsack.Contains(arg) || (row.hide!=0 && !ToolFun.ExecuteJudgeEvents(row.hideCondition))) return null;
+            bool known=d.Unlock.Contains(arg);
+            if (!known && !(d.解锁局外购买未知 || d.通关过勇者模式铃仙>0 || d.CoinOut>150)) return null;
+            cost=(int)(known?row.priceOutsidUnlock:row.priceUnknown);
+        }
+        if (d.CoinOut<cost) return null;
+        // Publish the complete new wallet only after its local pair revision is durable.
+        var meta=HeroPairSession.Native(d);
+        meta.Coins-=cost;
+        if (op==TradeOp.Buy) meta.Owned=meta.Owned.Append(arg).ToArray();
+        else if (arg==0) meta.Strength++;
+        else if (arg==1) meta.PropSlots++;
+        else meta.CardSlots++;
+        return meta;
+    }
+
+    private sealed class View
+    {
+        public int[] Items={}, Locks={}, Sold={}, Prices={};
+        // An empty native draw still offers its exchange price before the next prize.
+        public int[]? Prizes;
+        public int Coins,Free,Refresh,RefreshCount,FreeSlot,DiscountSlot,Offer,OtherTimes;
+        public float Discount,Multiplier;
+        public int Prompt,Cost;
+        public int[] Contracts={},Aromas={},AromaLocks={};
+        public int AromaRefresh,Spins,Bank,BankScore,Level,Fragments;
+        public float Hp;
+        public bool PermanentGem;
+        public int TipCount;
+        public bool TipHp,TipSnow,TipCat;
+        public float IncomeRate,RecycleRate,ExchangeRate;
+        public bool Unknown;
+        public List<Prop> Bag=new(),Cards=new(),Equipped=new(),Props=new(),Curses=new();
+        public List<int> Unlock=new();
+        public static View From(PlayerData d,bool inner,Prop? offer)=>new View {
+            Items=inner?d.Items.Select(r=>r.id).ToArray():Array.Empty<int>(),Locks=inner?d.Lock1.ToArray():Array.Empty<int>(),
+            Sold=inner?d.AlreadyBuy.ToArray():Array.Empty<int>(), Prices=inner?Enumerable.Range(0,d.Items.Count).Select(i=>Price(d,i)).ToArray():Array.Empty<int>(),
+            Hp=d.HeroHp,Level=d.HeroLevel,Fragments=d.HeroSnowflakeFragment,Coins=d.CoinInner,Free=d.FreeTimes,Refresh=d.RefreshTime,RefreshCount=d.当前刷新次数,FreeSlot=d.免费商品ID,
+            DiscountSlot=d.m_CurDisCountIndex,Discount=d.m_CurDiscount,Multiplier=d.局内商店价格倍率,Offer=offer?.ID??-1,
+            IncomeRate=d.局内代币获取倍率,RecycleRate=d.通道回收倍率,ExchangeRate=d.放弃物品奖励倍率,Unknown=d.解锁局外购买未知 || d.CoinOut>150 || d.通关过勇者模式铃仙>0,OtherTimes=d.OtherTimes,
+            Bag=d.CurKnapsack,Cards=d.CurSpellCard,Equipped=d.CurEquipSpellCards,Props=d.CurEquipProps,Curses=d.Zuzhou,Unlock=d.Unlock };
+        public void Apply(PlayerData d)
+        {
+            d.HeroHp=Hp;d.HeroLevel=Level;d.HeroSnowflakeFragment=Fragments;
+            d.CoinInner=d.CoinInner1=Coins; d.FreeTimes=Free; d.RefreshTime=Refresh; d.当前刷新次数=RefreshCount;
+            d.免费商品ID=FreeSlot; d.m_CurDisCountIndex=DiscountSlot; d.m_CurDiscount=Discount; d.局内商店价格倍率=Multiplier;
+            d.局内代币获取倍率=IncomeRate; d.通道回收倍率=RecycleRate;d.放弃物品奖励倍率=ExchangeRate;d.解锁局外购买未知=Unknown; d.OtherTimes=OtherTimes;
+            d.CurKnapsack=Bag; d.CurSpellCard=Cards; d.CurEquipSpellCards=Equipped; d.CurEquipProps=Props; d.Zuzhou=Curses; d.Unlock=Unlock;
+            if (Items.Length==0) return;
+            d.Items=Items.Select(id=>BaseSingleTon<ConfigManager>.Instance.cfgShopItem[id]).ToList();
+            d.Lock1=Locks.ToList(); d.Lock=Locks.Select(id=>id==0?0:1).ToList(); d.AlreadyBuy=Sold.ToList();
+        }
+    }
+
+    internal void Changed(int actor,bool permanentGem=false)
+    {
+        revisions[actor-1]++;
+        Publish(actor,permanentGem);
+    }
+
+    internal void SyncGuestInventory()
+    {
+        if(!guestInventorySent) Changed(2);
+    }
+
+    private void Publish(int actor,bool permanentGem=false)
+    {
+        int i=actor-1;
+        var page=pages[i];
+        var v=View.From(Run.Personal(actor),page==TradePage.Inner,replacement[i]);
+        v.PermanentGem=permanentGem;
+        var d=Run.Personal(actor);
+        if (actor==2 && GuestTip.count!=0)
+        {
+            (v.TipHp,v.TipCount,v.TipSnow,v.TipCat)=GuestTip;
+            GuestTip=default;
+        }
+        v.Spins=d.SpinTimes;v.Bank=d.BankCoin;v.BankScore=d.BankScore;
+        if(page==TradePage.Aroma)
+        {
+            v.Aromas=d.当前刷到的香薰.Select(r=>r.id).ToArray();
+            v.AromaLocks=d.当前已锁香薰槽位.ToArray();v.AromaRefresh=d.当前香薰刷新次数;
+        }
+        v.Prompt=prompts[i]; v.Cost=ServiceCost(actor-1,Run.Personal(actor));
+        if (page==TradePage.Contract) v.Contracts=Run.Personal(actor).当前契约.Select(c=>c.对应道具).ToArray();
+        if (prizes[i].Count>0 && replacement[i]==null) v.Prizes=prizes[i].Peek();
+        if (actor==1) Present(page,v);
+        else
+        {
+            guestInventorySent=true;
+            Room.Send(Message.TradeState,w=>{w.Put(Room.Epoch);w.Put(Run.Camp.Visit);w.Put(Run.Camp.Cycle);w.Put(revisions[i]);w.Put((byte)page);w.Put(System.Text.Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(v)));});
+        }
+    }
+    internal static void Receive(NetworkSession room,Message type,NetDataReader r)
+    {
+        uint epoch=r.GetUInt(), visit=r.GetUInt(),cycle=r.GetUInt(),rev=r.GetUInt();
+        if (epoch!=room.Epoch || CoopSession.Hero is not HeroRun run || visit!=run.Camp.Visit || cycle!=run.Camp.Cycle || run.Leaving)
+        { r.SkipBytes(r.AvailableBytes);return; }
+        var t=run.Trade;
+        if (room.Host && type==Message.TradeAction)
+        {
+            var op=(TradeOp)r.GetByte(); int arg=r.GetInt();
+            int[]? cards=null;
+            if(op==TradeOp.MergeCards)
+            {
+                int count=r.GetUShort();
+                if(count<2 || r.AvailableBytes!=count*sizeof(int)) throw new InvalidDataException("符卡融合选择无效");
+                cards=new int[count];
+                for(int i=0;i<count;i++) cards[i]=r.GetInt();
+            }
+            if (op>TradeOp.MergeCards || r.AvailableBytes!=0) throw new InvalidDataException("未知交易操作");
+            t.Act(2,rev,op,arg,cards); return;
+        }
+        if (room.Host || type!=Message.TradeState) throw new InvalidDataException("交易方向错误");
+        if (r.AvailableBytes==0)
+        {
+            if (rev==t.revisions[1])
+            {
+                t.pending=false;
+                if(t.previewingBag)
+                {
+                    t.previewingBag=false;t.pages[1]=TradePage.None;
+                    t.Present(TradePage.None,View.From(run.Personal(2),false,null));
+                }
+            }
+            return;
+        }
+        var page=(TradePage)r.GetByte();
+        if(r.AvailableBytes<2 || r.AvailableBytes>1024*1024) throw new InvalidDataException("交易回执长度错误");
+        var v=JsonConvert.DeserializeObject<View>(System.Text.Encoding.UTF8.GetString(r.GetRemainingBytes()));
+        if (v==null || page>TradePage.Merge || v.Items.Length>3 || (page==TradePage.Inner &&
+            (v.Locks.Length!=3 || v.Sold.Length!=3 || v.Prices.Length!=v.Items.Length))) throw new InvalidDataException("交易页面无效");
+        if (rev<t.revisions[1] || rev==t.revisions[1] && !t.pending) return;
+        t.pending=false;t.previewingBag=false;t.guestInventoryReady=true;t.revisions[1]=rev;t.pages[1]=page;
+        run.Bind(2);v.Apply(run.Personal(2));
+        if (v.TipCount!=0) HoreModeSettings.Instance.ShopTip(v.TipHp,v.TipCount,v.TipSnow,v.TipCat);
+        t.Present(page,v);
+        if (page==TradePage.None && run.Camp.Phase!=CampPhase.Rewards && !t.WaitingForFade()) run.Bind(1);
+    }
+    private bool WaitingForFade()=>guestClosing && guestClosing!.gameObject.activeInHierarchy;
+    internal void FinishGuestFade()
+    {
+        if (!guestClosing || WaitingForFade()) return;
+        guestClosing=null;
+        if (displayed==TradePage.None) Run.Bind(1);
+    }
+
+    private static NewPanelBase? Panel(TradePage page)=>page switch {
+        TradePage.Inner=>ShopInner.Instance, TradePage.Outer=>ShopOut.Instance, TradePage.Bag=>EquipPanel.Instance, TradePage.Merge=>SpellCardMerge.Instance,
+        TradePage.Contract=>契约界面.Instance, TradePage.Aroma=>香薰界面.Instance, TradePage.Exchange or TradePage.Recycle or TradePage.Sacrifice=>SellAndExchangePanel.Instance, _=>null };
+    private void Present(TradePage page,View v)
+    {
+        if(shownQuestion!=0 && shownQuestion!=v.Prompt) CloseQuiz();
+        if(v.PermanentGem) DynamicPanel.Instance.ShowAwardFrame(454);
+        var old=displayed;
+        Rendering=true;
+        try
+        {
+            equipPrompt=0;
+            if (old!=page && Panel(old) is NewPanelBase closing)
+            {
+                if (old is TradePage.Bag or TradePage.Merge || page is TradePage.Bag or TradePage.Merge)
+                {
+                    ClosePage(closing);
+                }
+                else if (closing is SellAndExchangePanel && closing.NeedReturn())
+                {
+                    // The acknowledged personal prize closes its parent while the native award card is still fading.
+                    closing.HideInterval();
+                    ClosePage(closing);
+                }
+                else closing.Hide();
+                // Native buttons keep reading the personal slot throughout their fade.
+                if (!Room.Host && closing.gameObject.activeInHierarchy) guestClosing=closing;
+            }
+            displayed=page;
+            if(serviceWallet && (page!=TradePage.Service || v.Prompt==0))
+            {
+                serviceWallet!.SetActive(false);serviceWallet=null;
+            }
+            if(page==TradePage.Service && v.Prompt!=0)
+            {
+                serviceWallet=v.Prompt==8880201?UIMgr.Instance.TempPlayerUI5:UIMgr.Instance.TempPlayerUI2;
+                serviceWallet.SetActive(true);
+                serviceWallet.GetComponent<CanvasGroup>().alpha=1f;
+            }
+            if (page==TradePage.None)
+            {
+                if (prizeVisible) {AwardPanel1.Instance.Hide();prizeVisible=false;}
+                return;
+            }
+            var panel=Panel(page);
+            if(page==TradePage.Aroma)
+            {
+                var data=Run.Personal(Local+1);
+                if(!Room.Host)
+                {
+                    data.已刷新过香薰=true;
+                    data.当前刷到的香薰=v.Aromas.Select(id=>BaseSingleTon<ConfigManager>.Instance.cfgAromaTherapy[id]).ToList();
+                    data.当前已锁香薰槽位=v.AromaLocks.ToList();
+                    data.当前已锁香薰=v.AromaLocks.Select(slot=>data.当前刷到的香薰[slot]).ToList();
+                    data.当前香薰刷新次数=v.AromaRefresh;
+                }
+                if(old==page) 香薰界面.Instance.刷新显示(data.当前刷到的香薰.Where((_,slot)=>!data.当前已锁香薰槽位.Contains(slot)).ToList(),true);
+            }
+            if (page==TradePage.Contract && !Room.Host)
+                Run.Personal(2).当前契约=v.Contracts.Select(id=>契约界面.Instance.契约配置.First(c=>c.对应道具==id)).ToList();
+            if (old!=page && page is (TradePage.Exchange or TradePage.Recycle or TradePage.Sacrifice))
+            {
+                var sale=SellAndExchangePanel.Instance;
+                sale.Tools.Clear();
+                sale.XJ=page==TradePage.Sacrifice;
+                sale.SellPage=page!=TradePage.Exchange;
+                sale.InitItem();
+            }
+            if (old!=page)
+            {
+                panel?.RealShow();
+                if (panel is EquipPanel bag)
+                {
+                    foreach(var tool in bag.Tools) tool.UnSelected();
+                    bag.CurTool=bag.StartTool;
+                    bag.CurTool.Selected();
+                }
+                if (Room.Host) ActorContexts.Actors[0].Capture();
+            }
+            else if (panel is SpellCardMerge merge) merge.InitItem();
+            if (page==TradePage.Outer && old==page)
+            { ShopOut.Instance.RenewTop();ShopOut.Instance.RenewBottom(false); }
+            if (page==TradePage.Inner)
+            {
+                var d=Run.Personal(Local+1); var shop=ShopInner.Instance;
+                // The native redraw clears an unlocked free slot even in display-only mode.
+                var free=d.免费商品ID;
+                try {shop.RenewUI(d.Items,true,true);}
+                finally {d.免费商品ID=free;}
+                for(int i=0;i<d.Items.Count;i++)
+                {
+                    var slot=shop.ItemParent.GetChild(i);
+                    slot.Find("购买未打折/Text").GetComponent<TextMeshProUGUI>().text=v.Prices[i].ToString();
+                    slot.Find("购买打折/新价格/Text").GetComponent<TextMeshProUGUI>().text=v.Prices[i].ToString();
+                }
+                shop.Coin.text=d.CoinInner.ToString();
+            }
+            if (v.Prizes!=null)
+            {
+                var award=AwardPanel1.Instance;
+                award.InitItem(1,v.Prizes.Length,v.Prizes.Select(id=>BaseSingleTon<ConfigManager>.Instance.cfgShopItem[id]).ToList());
+                if (!prizeVisible) award.RealShow();
+                prizeVisible=true;
+            }
+            else if (prizeVisible) {AwardPanel1.Instance.Hide();prizeVisible=false;}
+            if (v.Offer>=0 && !prizeVisible)
+            {
+                equipPrompt=v.Offer<30?110401:Run.Personal(Local+1).CurEquipSpellCards[2].ID==0?110402:110403;
+                equipRevision=revisions[Local];
+            }
+            if (page==TradePage.Service && v.Prompt!=0 && v.Prizes==null && v.Offer<0)
+                QueuePrompt(v.Prompt,v.Cost,v.Spins,v.Bank,v.BankScore);
+        }
+        finally {Rendering=false;}
+        TickPrompt();
+    }
+    internal void NewVisit()
+    {
+        if(previewingBag)
+        {
+            ClosePage(EquipPanel.Instance);
+            displayed=TradePage.None;
+            Run.Bind(1);
+        }
+        guestInventorySent=guestInventoryReady=previewingBag=false;
+        pending=false; equipPrompt=nextPrompt=0;
+        for (int i=0;i<2;i++)
+        {
+            pages[i]=parents[i]=TradePage.None;
+            services[i]=null; replacement[i]=null; prompts[i]=0; prizes[i].Clear();
+        }
+    }
+    internal void Exit()
+    {
+        HeroConfirmation.Close();
+        CloseQuiz();
+        var ui=UIMgr.Instance;
+        // An open child can veto Hide(), and a fading parent still polls its owner's wallet.
+        // Stop these live views before ReturnToMenu destroys either actor or switches slots.
+        foreach(var page in ui.GetComponentsInChildren<NewPanelBase>())
+        {
+            if(page is not (ShopInner or ShopOut or EquipPanel or SpellCardMerge or AwardPanel1 or 契约界面 or SellAndExchangePanel or 香薰界面)) continue;
+            ClosePage(page);
+        }
+        foreach(var hud in ui.GetComponentsInChildren<TempPlayerUI>(true))
+            if(hud.gameObject.activeSelf) hud.gameObject.SetActive(false);
+        guestClosing=null;displayed=TradePage.None; prizeVisible=false; NewVisit();
+    }
+    internal static void ClosePage(NewPanelBase page)
+    {
+        var events=EventSystem.current;
+        var selected=events?.currentSelectedGameObject;
+        if(selected && selected.transform.IsChildOf(page.transform)) events!.SetSelectedGameObject(null);
+        page.CloseAction=null;
+        panelTween(page).Kill();
+        panelShowing(page)=false;
+        page.CantOprate=page.HideDuration=false;
+        page.gameObject.SetActive(false);
+    }
+    private static readonly AccessTools.FieldRef<NewPanelBase,Tween> panelTween=AccessTools.FieldRefAccess<NewPanelBase,Tween>("m_Tween");
+    private static readonly AccessTools.FieldRef<NewPanelBase,bool> panelShowing=AccessTools.FieldRefAccess<NewPanelBase,bool>("m_Show");
+}

@@ -1,0 +1,2706 @@
+{
+  "dateHK": "2026-11-22",
+  "game": "Steam 1.0.91",
+  "protocol": 14,
+  "connection": "127.0.0.1 UDP",
+  "audio": "both isolated players muted",
+  "defaultDllSha256": "1b58392bc97d59603c5d6aa9fe1dc2cd442cf7fb9e4dbd39b51970b9da7bfdf0",
+  "testDllSha256AtDelivery": "8c2a571c592a9e96b18367d7fd47ba2407f6589ed6ad2f0ffb27e93ec28a351c",
+  "cases": {
+    "EndRetryBeforeSceneFix": {
+      "runId": "a44249ae12eb486095012b5dcb800e6a",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-085711-891-18132",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "013c0d39ee9475db82fc530584109693f2d52a08437877dea45fc2abc2e78431",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5002 owners=30,22",
+            "S6 scene 5002 native instant-death colliders count=0 names=",
+            "S6 before retry encounter=1 ai=战斗特殊事件_追杀恶灵(Clone) frame=3486",
+            "HERO CAMP checked native SAN death scoped to P2",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD down role=host epoch=2 phase=Fighting hp=6/0 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked personal revival one HP",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD revived role=host epoch=2 phase=Fighting hp=6/1 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked old personal revival pending at team retry",
+            "HERO CAMP checked old encounter AI inactive before native Again clears targets",
+            "S6 old AI stopped id=-166056 frame=5179",
+            "HERO battle ready level=5002 owners=30,22",
+            "HERO CAMP checked one shared retry debit",
+            "S6 playable P1 hp=6 dead=False wallet=11/11 total=51/51 Q=30/30:6/6 E=31/31:5/5 props=22,23,24,25",
+            "S6 growth P1 level=2/2 exp=3.5/5 rate=0.7 fragment=1/1",
+            "HERO CAMP checked native retry growth and fragment restoration P1",
+            "HERO CAMP checked playable personal snapshot P1",
+            "S6 playable P2 hp=6 dead=False wallet=22/22 total=102/102 Q=22/22:2/2 E=23/23:5/5 props=14,15,16,17",
+            "S6 growth P2 level=5/5 exp=0/19 rate=0.7 fragment=2/2",
+            "HERO CAMP checked native retry growth and fragment restoration P2",
+            "HERO CAMP checked playable personal snapshot P2",
+            "HERO CAMP checked same native encounter rebuilt after the old tracker was destroyed",
+            "S6 rebuilt AI id=-178942 frame=5272",
+            "HERO CAMP checked durable personal payment survived retry",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD retry role=host epoch=3 phase=Fighting hp=6/6 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "HERO terminal failure run=a5a915c535f4439d824307d766fa665e credit=1 head=0969baed85dfc8e8a94d2fa6dfc236ec2792c50017ac55fe6adec8f9d7e25938",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked native final eligibility and outcome match the durable record",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=host epoch=3 phase=Terminal hp=0/0 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndRetry 0969baed85dfc8e8a94d2fa6dfc236ec2792c50017ac55fe6adec8f9d7e25938"
+          ],
+          "performance": {
+            "pluginSha256": "626862a904460e41d0843b52242a120a7595f552e526a9a76439ea7ca5bfb749",
+            "resolution": "2560x1440",
+            "frames": 119,
+            "wallFrameMs": {
+              "Samples": 119,
+              "Average": 21.62721,
+              "P95": 52.4553,
+              "P99": 60.5553,
+              "Max": 71.9313
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 8,
+          "ledger": {
+            "head": "0969baed85dfc8e8a94d2fa6dfc236ec2792c50017ac55fe6adec8f9d7e25938",
+            "operation": "end",
+            "credits": [
+              1,
+              2
+            ],
+            "coins": [
+              21,
+              31
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "824bdf853d3f3daf2045a65c51f25c7e8b0283356724d7ee4af965fbf55dd6c8",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD down role=guest epoch=2 phase=Fighting hp=6/0 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=263",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD revived role=guest epoch=2 phase=Fighting hp=6/1 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=594",
+            "HERO CAMP checked one shared retry debit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD retry role=guest epoch=3 phase=Fighting hp=6/6 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=49",
+            "HERO terminal failure run=a5a915c535f4439d824307d766fa665e credit=2 head=0969baed85dfc8e8a94d2fa6dfc236ec2792c50017ac55fe6adec8f9d7e25938",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked native final eligibility and outcome match the durable record",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=guest epoch=3 phase=Terminal hp=0/0 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=66",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndRetry 0969baed85dfc8e8a94d2fa6dfc236ec2792c50017ac55fe6adec8f9d7e25938"
+          ],
+          "performance": {
+            "pluginSha256": "626862a904460e41d0843b52242a120a7595f552e526a9a76439ea7ca5bfb749",
+            "resolution": "2560x1440",
+            "frames": 457,
+            "wallFrameMs": {
+              "Samples": 457,
+              "Average": 16.6349964,
+              "P95": 35.2558,
+              "P99": 40.6948,
+              "Max": 62.9984
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "0969baed85dfc8e8a94d2fa6dfc236ec2792c50017ac55fe6adec8f9d7e25938",
+            "operation": "end",
+            "credits": [
+              1,
+              2
+            ],
+            "coins": [
+              21,
+              31
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndRetrySpirit": {
+      "runId": "b26f7fdaac9f46fc9dd67ead2bc08316",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-082832-756-24748",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "bd7842d40ec16a31864ff0fe8c4ca7260b13e799029f6b171e35ef978feaf9e2",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5002 owners=30,22",
+            "S6 scene 5002 native instant-death colliders count=0 names=",
+            "S6 before retry encounter=1 ai=战斗特殊事件_追杀恶灵(Clone) frame=32865",
+            "HERO CAMP checked native SAN death scoped to P2",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD down role=host epoch=2 phase=Fighting hp=6/0 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked personal revival one HP",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD revived role=host epoch=2 phase=Fighting hp=6/1 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked old personal revival pending at team retry",
+            "HERO CAMP checked old encounter AI inactive before native Again clears targets",
+            "S6 old AI stopped id=-166576 frame=37384",
+            "HERO battle ready level=5002 owners=30,22",
+            "HERO CAMP checked one shared retry debit",
+            "S6 playable P1 hp=6 dead=False wallet=11/11 total=51/51 Q=30/30:6/6 E=31/31:5/5 props=22,23,24,25",
+            "S6 growth P1 level=2/2 exp=3.5/5 rate=0.7 fragment=1/1",
+            "HERO CAMP checked native retry growth and fragment restoration P1",
+            "HERO CAMP checked playable personal snapshot P1",
+            "S6 playable P2 hp=6 dead=False wallet=22/22 total=102/102 Q=22/22:2/2 E=23/23:5/5 props=14,15,16,17",
+            "S6 growth P2 level=5/5 exp=0/19 rate=0.7 fragment=2/2",
+            "HERO CAMP checked native retry growth and fragment restoration P2",
+            "HERO CAMP checked playable personal snapshot P2",
+            "HERO CAMP checked same native encounter rebuilt after the old tracker was destroyed",
+            "S6 rebuilt AI id=-180170 frame=37651",
+            "HERO CAMP checked durable personal payment survived retry",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD retry role=host epoch=3 phase=Fighting hp=6/6 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "HERO terminal failure run=9e4594cb360940a28c6fcaf2ccf5cfdf credit=1 head=472d6bc8ab321899b11018d3d845c5d5ea6aa7d1371a16792f7c64beab88b249",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=host epoch=3 phase=Terminal hp=0/0 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndRetry 472d6bc8ab321899b11018d3d845c5d5ea6aa7d1371a16792f7c64beab88b249"
+          ],
+          "performance": {
+            "pluginSha256": "d678cecafefb08a44f5231ca945b8290f524261f8757863b1446f49d85609fb7",
+            "resolution": "2560x1440",
+            "frames": 299,
+            "wallFrameMs": {
+              "Samples": 299,
+              "Average": 7.240494,
+              "P95": 9.6266,
+              "P99": 15.9461,
+              "Max": 50.5702
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 9,
+          "ledger": {
+            "head": "472d6bc8ab321899b11018d3d845c5d5ea6aa7d1371a16792f7c64beab88b249",
+            "operation": "end",
+            "credits": [
+              1,
+              2
+            ],
+            "coins": [
+              21,
+              31
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "96d0c95c89643afa918b8ae7dfc2f8278e0361b6905cd20d83a77c569eeb789f",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD down role=guest epoch=2 phase=Fighting hp=6/0 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=308",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD revived role=guest epoch=2 phase=Fighting hp=6/1 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=710",
+            "HERO CAMP checked one shared retry debit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD retry role=guest epoch=3 phase=Fighting hp=6/6 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=56",
+            "HERO terminal failure run=9e4594cb360940a28c6fcaf2ccf5cfdf credit=2 head=472d6bc8ab321899b11018d3d845c5d5ea6aa7d1371a16792f7c64beab88b249",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=guest epoch=3 phase=Terminal hp=0/0 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=76",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndRetry 472d6bc8ab321899b11018d3d845c5d5ea6aa7d1371a16792f7c64beab88b249"
+          ],
+          "performance": {
+            "pluginSha256": "d678cecafefb08a44f5231ca945b8290f524261f8757863b1446f49d85609fb7",
+            "resolution": "2560x1440",
+            "frames": 1385,
+            "wallFrameMs": {
+              "Samples": 1385,
+              "Average": 5.05833864,
+              "P95": 5.495,
+              "P99": 6.4595,
+              "Max": 23.1898
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "472d6bc8ab321899b11018d3d845c5d5ea6aa7d1371a16792f7c64beab88b249",
+            "operation": "end",
+            "credits": [
+              1,
+              2
+            ],
+            "coins": [
+              21,
+              31
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndWinImpaired": {
+      "runId": "b0a7cd1bbeb44e29a854ee0be8886a27",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-083031-548-5068",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "5c71a1d77c44a463d1bafb8eccac0c6c65084549e5dd258782a121fb161a35fe",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5001 owners=30,22",
+            "S6 scene 5001 native instant-death colliders count=0 names=",
+            "HERO CAMP checked native final condition",
+            "HERO CAMP checked same-frame team defeat waits for victory",
+            "HERO terminal victory run=c54178b8590c43c4b6da1c7f91bdeacd credit=8 head=8b61e1b4563f763035f7711dedc049c244b7160877048ba759a4af0763b9ba5a",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=host epoch=2 phase=Terminal hp=0/0 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=108 snapshots=0",
+            "HERO CAMP checked both native confirmations returned to the same room",
+            "HERO CAMP PASS EndWin 8b61e1b4563f763035f7711dedc049c244b7160877048ba759a4af0763b9ba5a"
+          ],
+          "performance": {
+            "pluginSha256": "d678cecafefb08a44f5231ca945b8290f524261f8757863b1446f49d85609fb7",
+            "resolution": "2560x1440",
+            "frames": 1997,
+            "wallFrameMs": {
+              "Samples": 1997,
+              "Average": 6.69209433,
+              "P95": 10.4054,
+              "P99": 18.0841,
+              "Max": 94.4448
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=29 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "8b61e1b4563f763035f7711dedc049c244b7160877048ba759a4af0763b9ba5a",
+            "operation": "end",
+            "credits": [
+              8,
+              7
+            ],
+            "coins": [
+              28,
+              27
+            ],
+            "completions": [
+              1,
+              1
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "e564fb290ec88c22956eb1af57d45780e21190fe25cfa1a36cfc27f9013a62ec",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "S6 deliberately dropped the guest final acknowledgement",
+            "HERO terminal victory run=c54178b8590c43c4b6da1c7f91bdeacd credit=7 head=8b61e1b4563f763035f7711dedc049c244b7160877048ba759a4af0763b9ba5a",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=guest epoch=2 phase=Terminal hp=0/0 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=109 snapshots=389",
+            "HERO CAMP checked both native confirmations returned to the same room",
+            "HERO CAMP PASS EndWin 8b61e1b4563f763035f7711dedc049c244b7160877048ba759a4af0763b9ba5a"
+          ],
+          "performance": {
+            "pluginSha256": "d678cecafefb08a44f5231ca945b8290f524261f8757863b1446f49d85609fb7",
+            "resolution": "2560x1440",
+            "frames": 2531,
+            "wallFrameMs": {
+              "Samples": 2531,
+              "Average": 5.597071,
+              "P95": 9.5478,
+              "P99": 19.9861,
+              "Max": 83.4401
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=29 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "8b61e1b4563f763035f7711dedc049c244b7160877048ba759a4af0763b9ba5a",
+            "operation": "end",
+            "credits": [
+              8,
+              7
+            ],
+            "coins": [
+              28,
+              27
+            ],
+            "completions": [
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "EndDeath": {
+      "runId": "acfc689c22c64e118ca7c264599f114f",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-082447-445-24748",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "28c9d931fa3595e93863999db93bf6b7836be7ba160e90c7e6b41bb3a61a50c2",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5002 owners=30,22",
+            "S6 scene 5002 native instant-death colliders count=0 names=",
+            "HERO CAMP checked contact downed only P2",
+            "HERO CAMP checked contact downed only P2",
+            "HERO CAMP checked two physics contacts with test-only trigger after revival",
+            "S6 native lifeline inventory=20,22,114 equipped=114,-1,-1,-1 buff40=True",
+            "HERO CAMP checked native 114 buff applied at player initialization",
+            "HERO CAMP checked native lifeline belonged only to P2",
+            "S6 before cooperative revival hp=0 fragment=0",
+            "HERO CAMP checked deadline held during pause",
+            "HERO CAMP checked resume revived only P2",
+            "S6 after cooperative revival hp=1 fragments=1 individualLifeline=1",
+            "HERO CAMP checked cooperative one-HP event only for revived owner",
+            "HERO CAMP checked direct HP cost scoped to P1",
+            "HERO terminal failure run=d1dc0c269e6e4ce4a54c1c6b366002c0 credit=0 head=66376ef4f92203871873206e3fc3caefa963303e87fe281cfc10b1260809f0e5",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=host epoch=2 phase=Terminal hp=0/0 Q=15/20 coins=0/0 boss=2/5 max=89.76 props=114 ping=0 snapshots=0",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndDeath 66376ef4f92203871873206e3fc3caefa963303e87fe281cfc10b1260809f0e5"
+          ],
+          "performance": {
+            "pluginSha256": "8f7a1f1744ca03e895c33022b9d2b3f87d391cefb8134b7db557a4db2cfb7549",
+            "resolution": "2560x1440",
+            "frames": 6994,
+            "wallFrameMs": {
+              "Samples": 6994,
+              "Average": 7.684161,
+              "P95": 11.5644,
+              "P99": 15.1642,
+              "Max": 49.8234
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 11,
+          "ledger": {
+            "head": "66376ef4f92203871873206e3fc3caefa963303e87fe281cfc10b1260809f0e5",
+            "operation": "end",
+            "credits": [
+              0,
+              0
+            ],
+            "coins": [
+              20,
+              20
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "1aad0d6873e3cef8cfcb94d00414909e4f1188c6d8c871ffea8cefb4a55c24cb",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO terminal failure run=d1dc0c269e6e4ce4a54c1c6b366002c0 credit=0 head=66376ef4f92203871873206e3fc3caefa963303e87fe281cfc10b1260809f0e5",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=guest epoch=2 phase=Terminal hp=0/0 Q=15/20 coins=0/0 boss=2/5 max=89.76 props=114 ping=0 snapshots=1566",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndDeath 66376ef4f92203871873206e3fc3caefa963303e87fe281cfc10b1260809f0e5"
+          ],
+          "performance": {
+            "pluginSha256": "8f7a1f1744ca03e895c33022b9d2b3f87d391cefb8134b7db557a4db2cfb7549",
+            "resolution": "2560x1440",
+            "frames": 10069,
+            "wallFrameMs": {
+              "Samples": 10069,
+              "Average": 5.41046953,
+              "P95": 7.5857,
+              "P99": 9.31,
+              "Max": 54.2237
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "66376ef4f92203871873206e3fc3caefa963303e87fe281cfc10b1260809f0e5",
+            "operation": "end",
+            "credits": [
+              0,
+              0
+            ],
+            "coins": [
+              20,
+              20
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndBattleCut": {
+      "runId": "67561c36e285428aa524f5cbbe861218",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-073846-895-8156",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "8b11f9935def828293fe8fcba065d3d693d98040ea919c20370ddb217b3e5746",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5001 owners=30,22",
+            "HERO CAMP checked retry available at battle disconnect",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP checked battle cut credited personal totals once",
+            "HERO CAMP PASS EndBattleCut"
+          ],
+          "performance": {
+            "pluginSha256": "67b57e286562d7f681582bd13c2c5176691fa917a82dd3bdf03db4783e1ceafb",
+            "resolution": "2560x1440",
+            "frames": 728,
+            "wallFrameMs": {
+              "Samples": 728,
+              "Average": 27.6463566,
+              "P95": 70.1055,
+              "P99": 106.9802,
+              "Max": 141.2528
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=29 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "e0b7dc6645905ad93554317a8e2f82951e8e070a201d710e404c63aa6167da5e",
+            "operation": "end",
+            "credits": [
+              1,
+              2
+            ],
+            "coins": [
+              21,
+              22
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "53e20eb7ed359f8ae2bee59819aa3f2c5ee455cc8060a84ea93bbe88da6b9120",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked retry available at battle disconnect",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndBattleCut"
+          ],
+          "performance": {
+            "pluginSha256": "67b57e286562d7f681582bd13c2c5176691fa917a82dd3bdf03db4783e1ceafb",
+            "resolution": "2560x1440",
+            "frames": 816,
+            "wallFrameMs": {
+              "Samples": 816,
+              "Average": 25.372448,
+              "P95": 65.0295,
+              "P99": 119.8232,
+              "Max": 164.3028
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=29 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "e0b7dc6645905ad93554317a8e2f82951e8e070a201d710e404c63aa6167da5e",
+            "operation": "end",
+            "credits": [
+              1,
+              2
+            ],
+            "coins": [
+              21,
+              22
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndEmpty": {
+      "runId": "7544965b63684191ab3058bd0e153038",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-085536-933-29364",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "b2fe0eb9dd850aeaaab0c8f7b2ce9759cbdef4657ca81547620e0ad17eee5abe",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO terminal abandon run=ee64548a5db54d3793254b95867093b7 credit=0 head=9f8ea376848d380954e35f7ae86a72abe6af6d12ea4f5e0d76f7cc70162e388c",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked native final eligibility and outcome match the durable record",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=host epoch=1 phase=Terminal camp UI only",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndEmpty 9f8ea376848d380954e35f7ae86a72abe6af6d12ea4f5e0d76f7cc70162e388c"
+          ],
+          "performance": {
+            "pluginSha256": "626862a904460e41d0843b52242a120a7595f552e526a9a76439ea7ca5bfb749",
+            "resolution": "2560x1440",
+            "frames": 2074,
+            "wallFrameMs": {
+              "Samples": 2074,
+              "Average": 20.2578373,
+              "P95": 35.0691,
+              "P99": 47.6954,
+              "Max": 606.1826
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 2,
+          "ledger": {
+            "head": "9f8ea376848d380954e35f7ae86a72abe6af6d12ea4f5e0d76f7cc70162e388c",
+            "operation": "end",
+            "credits": [
+              0,
+              0
+            ],
+            "coins": [
+              20,
+              20
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "b9d18c39b5bbe799f5c566dc40d32a454dc543396c5c3927a13428ef99d4c0ff",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO terminal abandon run=ee64548a5db54d3793254b95867093b7 credit=0 head=9f8ea376848d380954e35f7ae86a72abe6af6d12ea4f5e0d76f7cc70162e388c",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked native final eligibility and outcome match the durable record",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=guest epoch=1 phase=Terminal camp UI only",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndEmpty 9f8ea376848d380954e35f7ae86a72abe6af6d12ea4f5e0d76f7cc70162e388c"
+          ],
+          "performance": {
+            "pluginSha256": "626862a904460e41d0843b52242a120a7595f552e526a9a76439ea7ca5bfb749",
+            "resolution": "2560x1440",
+            "frames": 2421,
+            "wallFrameMs": {
+              "Samples": 2421,
+              "Average": 17.5833931,
+              "P95": 32.3251,
+              "P99": 42.1164,
+              "Max": 413.7978
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 2,
+          "ledger": {
+            "head": "9f8ea376848d380954e35f7ae86a72abe6af6d12ea4f5e0d76f7cc70162e388c",
+            "operation": "end",
+            "credits": [
+              0,
+              0
+            ],
+            "coins": [
+              20,
+              20
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndWinDirect": {
+      "runId": "604cd617a39a4775858097dd80d3af77",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-075856-993-23416",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "bee99a5b15cd73a31bfb9ef7cb61116b611d5f7cfce8d91b5f76b86842271de6",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5001 owners=30,22",
+            "S6 scene 5001 native instant-death colliders count=0 names=",
+            "HERO CAMP checked native final condition",
+            "HERO CAMP checked same-frame team defeat waits for victory",
+            "HERO terminal victory run=b4e79c59600e464bb707e887c68f36ed credit=8 head=71c90595449b47a40a7862eca27b4b76d5285d9bd6c33d560d1bac807981fd92",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=host epoch=2 phase=Terminal hp=0/0 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked both native confirmations returned to the same room",
+            "HERO CAMP PASS EndWin 71c90595449b47a40a7862eca27b4b76d5285d9bd6c33d560d1bac807981fd92"
+          ],
+          "performance": {
+            "pluginSha256": "9e12bf266e0c27a8f711c49afc42d59a7799c5b24e1210dfd59325555b270c2e",
+            "resolution": "2560x1440",
+            "frames": 2113,
+            "wallFrameMs": {
+              "Samples": 2113,
+              "Average": 6.28525925,
+              "P95": 10.2023,
+              "P99": 14.6033,
+              "Max": 132.9827
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=29 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "71c90595449b47a40a7862eca27b4b76d5285d9bd6c33d560d1bac807981fd92",
+            "operation": "end",
+            "credits": [
+              7,
+              8
+            ],
+            "coins": [
+              27,
+              28
+            ],
+            "completions": [
+              1,
+              1
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "c9f34cb54161d5ff8dfe36ffea9ae4c35b4622916d955923b24560ea01b4ae3b",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "S6 deliberately dropped the guest final acknowledgement",
+            "HERO terminal victory run=b4e79c59600e464bb707e887c68f36ed credit=7 head=71c90595449b47a40a7862eca27b4b76d5285d9bd6c33d560d1bac807981fd92",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=guest epoch=2 phase=Terminal hp=0/0 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=0 snapshots=386",
+            "HERO CAMP checked both native confirmations returned to the same room",
+            "HERO CAMP PASS EndWin 71c90595449b47a40a7862eca27b4b76d5285d9bd6c33d560d1bac807981fd92"
+          ],
+          "performance": {
+            "pluginSha256": "9e12bf266e0c27a8f711c49afc42d59a7799c5b24e1210dfd59325555b270c2e",
+            "resolution": "2560x1440",
+            "frames": 2600,
+            "wallFrameMs": {
+              "Samples": 2600,
+              "Average": 5.41241,
+              "P95": 6.0027,
+              "P99": 20.0299,
+              "Max": 88.5346
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=29 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "71c90595449b47a40a7862eca27b4b76d5285d9bd6c33d560d1bac807981fd92",
+            "operation": "end",
+            "credits": [
+              7,
+              8
+            ],
+            "coins": [
+              27,
+              28
+            ],
+            "completions": [
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "EndWinFirstHeat": {
+      "runId": "41da824733dc462d84525ba9e05518e7",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-072357-098-1128",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "f26a6ed0bf5fa7a7eac3b357e0f21b58a21ef260c6ae1bedcd404a08e6a7493f",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5001 owners=30,22",
+            "HERO CAMP checked native final condition",
+            "HERO terminal victory run=3b387f9dca0242f99bcc01d3b1d4fb44 credit=8 head=148d0ba3e994bcad8f4caa7af8af41b5cddf69136d94423e1310284eecc7eabb",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=host epoch=2 phase=Terminal hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked both native confirmations returned to the same room",
+            "HERO CAMP PASS EndWin 148d0ba3e994bcad8f4caa7af8af41b5cddf69136d94423e1310284eecc7eabb"
+          ],
+          "performance": {
+            "pluginSha256": "8778816c863b697be67b17fd90525e9836bc81e6085691e1ccd36888fb322a57",
+            "resolution": "2560x1440",
+            "frames": 732,
+            "wallFrameMs": {
+              "Samples": 732,
+              "Average": 24.1574764,
+              "P95": 55.93,
+              "P99": 90.1805,
+              "Max": 131.9254
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=29 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "148d0ba3e994bcad8f4caa7af8af41b5cddf69136d94423e1310284eecc7eabb",
+            "operation": "end",
+            "credits": [
+              10,
+              8
+            ],
+            "coins": [
+              30,
+              28
+            ],
+            "completions": [
+              1,
+              1
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "cfe232078934dbab40ef8e761f1f17524d57201e51ca66849758ac6175294ab7",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO terminal victory run=3b387f9dca0242f99bcc01d3b1d4fb44 credit=10 head=148d0ba3e994bcad8f4caa7af8af41b5cddf69136d94423e1310284eecc7eabb",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=guest epoch=2 phase=Terminal hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=0 snapshots=382",
+            "HERO CAMP checked both native confirmations returned to the same room",
+            "HERO CAMP PASS EndWin 148d0ba3e994bcad8f4caa7af8af41b5cddf69136d94423e1310284eecc7eabb"
+          ],
+          "performance": {
+            "pluginSha256": "8778816c863b697be67b17fd90525e9836bc81e6085691e1ccd36888fb322a57",
+            "resolution": "2560x1440",
+            "frames": 800,
+            "wallFrameMs": {
+              "Samples": 800,
+              "Average": 22.89562,
+              "P95": 55.7383,
+              "P99": 90.3022,
+              "Max": 160.9349
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=29 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "148d0ba3e994bcad8f4caa7af8af41b5cddf69136d94423e1310284eecc7eabb",
+            "operation": "end",
+            "credits": [
+              10,
+              8
+            ],
+            "coins": [
+              30,
+              28
+            ],
+            "completions": [
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "EndCrash": {
+      "runId": "7f1cc1e5437045a3958d8e7bf7227509",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-071931-374-1128",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "9edebadb0ffb396451c0add95ec3eb3c8560018785be3df825261478d3061519",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5002 owners=30,22",
+            "HERO CAMP checked native final condition",
+            "HERO CAMP checked won before payout",
+            "S6 DECISION CRASH ARMED 05ad9b30f14af21d19005849a083e031a7b72d4a5bf548485ac2057906a0c7b0"
+          ],
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4
+        },
+        "client": {
+          "unityLogSha256": "280f63e14679dbe5caa660a7603a44c6ab11bf8c6b22c2f35ef64672fc9f3948",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked won before payout",
+            "S6 DECISION CRASH ARMED 05ad9b30f14af21d19005849a083e031a7b72d4a5bf548485ac2057906a0c7b0"
+          ],
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4
+        }
+      }
+    },
+    "EndRecoverBoth": {
+      "runId": "83f853efe26947728571cc7d7a9cdf01",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-072113-226-1128",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "958ecae8bb56833e0548887d7107e6345c562440c95fa36a262d3de7bb1ea76d",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO CAMP checked swapped host recovered decided victory exactly once",
+            "HERO CAMP PASS EndRecover c98b9cbeb064ec14853b661216f88cd3c65a4b58e68581aa9a5bb7a4a7d9c311"
+          ],
+          "registeredScenes": [],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 0
+        },
+        "client": {
+          "unityLogSha256": "f47fd74c76f04f69f4b910cf9075b5bf1e57844124229b3a681ad384978c848b",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked swapped host recovered decided victory exactly once",
+            "HERO CAMP PASS EndRecover c98b9cbeb064ec14853b661216f88cd3c65a4b58e68581aa9a5bb7a4a7d9c311"
+          ],
+          "registeredScenes": [],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 0
+        }
+      },
+      "ledgerComparison": {
+        "byteIdentical": true,
+        "decisionHead": "05ad9b30f14af21d19005849a083e031a7b72d4a5bf548485ac2057906a0c7b0",
+        "finalHead": "c98b9cbeb064ec14853b661216f88cd3c65a4b58e68581aa9a5bb7a4a7d9c311",
+        "operations": [
+          "begin",
+          "basis",
+          "decide",
+          "end"
+        ],
+        "heat": [
+          {
+            "Id": 1,
+            "FirstAward": 4,
+            "RepeatAward": 1,
+            "Items": [],
+            "First": [
+              true,
+              true
+            ]
+          }
+        ],
+        "credits": [
+          10,
+          8
+        ],
+        "coinsBefore": [
+          20,
+          20
+        ],
+        "coinsAfter": [
+          30,
+          28
+        ],
+        "completionsAfter": [
+          1,
+          1
+        ]
+      }
+    },
+    "EndHostCrash": {
+      "runId": "37a55bd8d0664f07ae2795e9e1a27ca1",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-085933-791-18132",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "49ffe1749876e701f1b5324e785fef9e4c41b9253e6b77d520e4dbc4bd7256d9",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5001 owners=30,22",
+            "S6 scene 5001 native instant-death colliders count=0 names=",
+            "HERO CAMP checked native final condition",
+            "HERO terminal victory run=18d9621572da46cd842cde9174db6740 credit=8 head=573b8073b231922aad8ee4de5dd0018cf27414442130dff8dfe3fd7aca68a99b",
+            "S6 HOST CRASH ARMED 573b8073b231922aad8ee4de5dd0018cf27414442130dff8dfe3fd7aca68a99b"
+          ],
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=29 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4
+        },
+        "client": {
+          "unityLogSha256": "df72ed3b68179cdbdf4883716397562ea8538acdfe6ccf0576903133030f6425",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "S6 HOST CRASH ARMED fd2e963de848509957bdd6b0dcfd9344914f2c870f917fb5f2d5537ae9769513",
+            "HERO CAMP checked disconnected guest kept decided amount pending",
+            "HERO CAMP PASS pending after host crash"
+          ],
+          "performance": {
+            "pluginSha256": "626862a904460e41d0843b52242a120a7595f552e526a9a76439ea7ca5bfb749",
+            "resolution": "2560x1440",
+            "frames": 1214,
+            "wallFrameMs": {
+              "Samples": 1214,
+              "Average": 19.6426353,
+              "P95": 49.7916,
+              "P99": 85.4634,
+              "Max": 211.948
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=29 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4
+        }
+      }
+    },
+    "EndRecoverHost": {
+      "runId": "0d8059370b8d44eea31a26279d6e42cd",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-090130-239-18132",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "dbd9c2a9e90951f09a2f13282c1fb5b75c0ee20ded61575201381b5b7a662ca7",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO CAMP checked durable personal final coins and first heat grants 0",
+            "HERO CAMP checked durable personal final coins and first heat grants 1",
+            "HERO CAMP checked swapped host recovered decided victory exactly once",
+            "HERO CAMP PASS EndRecover 573b8073b231922aad8ee4de5dd0018cf27414442130dff8dfe3fd7aca68a99b"
+          ],
+          "registeredScenes": [],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 0
+        },
+        "client": {
+          "unityLogSha256": "f3f98cb265dc8feb897a23e95df4ab8754a86eaa824645e6f6013619eb7905ba",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked durable personal final coins and first heat grants 0",
+            "HERO CAMP checked durable personal final coins and first heat grants 1",
+            "HERO CAMP checked swapped host recovered decided victory exactly once",
+            "HERO CAMP PASS EndRecover 573b8073b231922aad8ee4de5dd0018cf27414442130dff8dfe3fd7aca68a99b"
+          ],
+          "registeredScenes": [],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 0
+        }
+      },
+      "ledgerComparison": {
+        "byteIdentical": true,
+        "decisionHead": "fd2e963de848509957bdd6b0dcfd9344914f2c870f917fb5f2d5537ae9769513",
+        "finalHead": "573b8073b231922aad8ee4de5dd0018cf27414442130dff8dfe3fd7aca68a99b",
+        "operations": [
+          "begin",
+          "basis",
+          "trade",
+          "decide",
+          "end"
+        ],
+        "heat": [
+          {
+            "Id": 1,
+            "FirstAward": 4,
+            "RepeatAward": 1,
+            "Items": [],
+            "First": [
+              false,
+              true
+            ]
+          }
+        ],
+        "credits": [
+          7,
+          8
+        ],
+        "coinsBefore": [
+          20,
+          20
+        ],
+        "coinsAfter": [
+          27,
+          28
+        ],
+        "completionsAfter": [
+          1,
+          1
+        ]
+      }
+    },
+    "EndHazards": {
+      "runId": "72b50d65fc4e4a0d8356edf722f31777",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-084545-926-25584",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "a75ba2124e685744db75a1b2d6b70e1a56af32973dd27b6a6b2bbf320ef5be90",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO CAMP checked loaded native prefab catalog",
+            "S6 prefab scan 250 / 2667",
+            "S6 prefab scan 500 / 2667",
+            "S6 native instant-death prefab Assets/AddressableAssets/Mix/Emitter/辉夜相关/辉夜黑结界_右边单边_滚滚月球.prefab object=秒杀主角",
+            "S6 native instant-death prefab Assets/AddressableAssets/Mix/Emitter/辉夜相关/辉夜黑结界_左边单边_滚滚月球.prefab object=秒杀主角",
+            "S6 prefab scan 750 / 2667",
+            "S6 prefab scan 1000 / 2667",
+            "S6 prefab scan 1250 / 2667",
+            "S6 native prefab catalog total=2667 inspected=1334 taggedColliders=2",
+            "HERO CAMP PASS EndHazards"
+          ],
+          "registeredScenes": [],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 0
+        },
+        "client": {
+          "unityLogSha256": "4ef009d3a6df6d240c6399c3f33ba02ef68b0d7ddcbdbfb33b4bff8f2a11e7c5",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked loaded native prefab catalog",
+            "S6 prefab scan 250 / 2667",
+            "S6 prefab scan 500 / 2667",
+            "S6 native instant-death prefab Assets/AddressableAssets/Mix/Emitter/辉夜相关/辉夜黑结界_右边单边.prefab object=秒杀主角",
+            "S6 native instant-death prefab Assets/AddressableAssets/Mix/Emitter/辉夜相关/辉夜黑结界_左边单边.prefab object=秒杀主角",
+            "S6 prefab scan 750 / 2667",
+            "S6 prefab scan 1000 / 2667",
+            "S6 prefab scan 1250 / 2667",
+            "S6 native instant-death prefab Assets/AddressableAssets/Prefabs/障碍物/黑雾.prefab object=秒杀主角",
+            "S6 native prefab catalog total=2667 inspected=1333 taggedColliders=3",
+            "HERO CAMP PASS EndHazards"
+          ],
+          "registeredScenes": [],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 0
+        }
+      }
+    },
+    "EndIntroCut": {
+      "runId": "1b00b3f13ec34ecb8088af7965cd84f5",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-092535-166-19308",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "557d692c826c01869dcde99ba7cb96c256a87ea0d3c22d6ae8c69d07216c0db3",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndIntroCut"
+          ],
+          "performance": {
+            "pluginSha256": "8c2a571c592a9e96b18367d7fd47ba2407f6589ed6ad2f0ffb27e93ec28a351c",
+            "resolution": "2560x1440",
+            "frames": 5,
+            "wallFrameMs": {
+              "Samples": 5,
+              "Average": 32.20084,
+              "P95": 32.393,
+              "P99": 32.393,
+              "Max": 68.4146
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0 scene=营地",
+            "renderers=649 lights=0 scene=铃仙关1K"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 2,
+          "ledger": {
+            "head": "6d2f65a87402fd56973c268c1c43e9cee4a4a6b63a39b6951079357c6aea7c7f",
+            "operation": "end",
+            "credits": [
+              0,
+              0
+            ],
+            "coins": [
+              20,
+              20
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "1fa22625474f534ea8af3e0375336b23e92599587f8d19b3576148234cc0f101",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndIntroCut"
+          ],
+          "performance": {
+            "pluginSha256": "8c2a571c592a9e96b18367d7fd47ba2407f6589ed6ad2f0ffb27e93ec28a351c",
+            "resolution": "2560x1440",
+            "frames": 28,
+            "wallFrameMs": {
+              "Samples": 28,
+              "Average": 15.3193827,
+              "P95": 29.9466,
+              "P99": 30.2154,
+              "Max": 31.2294
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0 scene=营地",
+            "renderers=649 lights=0 scene=铃仙关1K"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 2,
+          "ledger": {
+            "head": "6d2f65a87402fd56973c268c1c43e9cee4a4a6b63a39b6951079357c6aea7c7f",
+            "operation": "end",
+            "credits": [
+              0,
+              0
+            ],
+            "coins": [
+              20,
+              20
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndEncounter": {
+      "runId": "cf04538135014e288a4628ea74b754ce",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-084341-526-25584",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "6b396a8398bfcc7ca13b0cc90f693ee6c81b3d76fb51c0e3c983facd71f9f5be",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5002 owners=30,22",
+            "S6 scene 5002 native instant-death colliders count=0 names=",
+            "S6 encounter leaving battle id=-166054 frame=28791",
+            "HERO CAMP checked normal scene transition destroyed the old chasing spirit",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndEncounter"
+          ],
+          "performance": {
+            "pluginSha256": "07611931fa21b08516911eecab8f2b809359c229ed5f8d75a52604ec14c02d26",
+            "resolution": "2560x1440",
+            "frames": 94,
+            "wallFrameMs": {
+              "Samples": 94,
+              "Average": 5.69308949,
+              "P95": 7.0874,
+              "P99": 10.6247,
+              "Max": 38.4341
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0",
+            "renderers=80 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 5,
+          "ledger": {
+            "head": "7a9f675fb28c2f7ef0602bcfecfe275b8c8ba7c7f14495da04e6332ef5a3f818",
+            "operation": "end",
+            "credits": [
+              6,
+              6
+            ],
+            "coins": [
+              26,
+              26
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "91a2acbf09b4397a3e4a4ee737b063e9334ac513cb98d7789bf0c07236080a7d",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndEncounter"
+          ],
+          "performance": {
+            "pluginSha256": "07611931fa21b08516911eecab8f2b809359c229ed5f8d75a52604ec14c02d26",
+            "resolution": "2560x1440",
+            "frames": 81,
+            "wallFrameMs": {
+              "Samples": 81,
+              "Average": 5.7559557,
+              "P95": 6.053,
+              "P99": 14.5936,
+              "Max": 53.0442
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0",
+            "renderers=80 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "7a9f675fb28c2f7ef0602bcfecfe275b8c8ba7c7f14495da04e6332ef5a3f818",
+            "operation": "end",
+            "credits": [
+              6,
+              6
+            ],
+            "coins": [
+              26,
+              26
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndRetry": {
+      "runId": "860dabeb479446a990f06d45a6f43bad",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-092312-388-19308",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "240ba9168035b3a3b1ec7dc6906508508f1b2d3fc809d5218463fb13905eb467",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5002 owners=30,22",
+            "S6 scene 5002 native instant-death colliders count=0 names=",
+            "S6 before retry encounter=1 ai=战斗特殊事件_追杀恶灵(Clone) frame=12447",
+            "HERO CAMP checked native SAN death scoped to P2",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD down role=host epoch=2 phase=Fighting hp=6/0 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked personal revival one HP",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD revived role=host epoch=2 phase=Fighting hp=6/1 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked old personal revival pending at team retry",
+            "HERO CAMP checked old encounter AI inactive before native Again clears targets",
+            "S6 old AI stopped id=-166054 frame=14860",
+            "HERO battle ready level=5002 owners=30,22",
+            "HERO CAMP checked one shared retry debit",
+            "S6 playable P1 hp=6 dead=False wallet=11/11 total=51/51 Q=30/30:6/6 E=31/31:5/5 props=22,23,24,25",
+            "S6 growth P1 level=2/2 exp=3.5/5 rate=0.7 fragment=1/1",
+            "HERO CAMP checked native retry growth and fragment restoration P1",
+            "HERO CAMP checked playable personal snapshot P1",
+            "S6 playable P2 hp=6 dead=False wallet=22/22 total=102/102 Q=22/22:2/2 E=23/23:5/5 props=14,15,16,17",
+            "S6 growth P2 level=5/5 exp=0/19 rate=0.7 fragment=2/2",
+            "HERO CAMP checked native retry growth and fragment restoration P2",
+            "HERO CAMP checked playable personal snapshot P2",
+            "HERO CAMP checked same native encounter rebuilt after the old tracker was destroyed",
+            "S6 rebuilt AI id=-179642 frame=14958",
+            "HERO CAMP checked durable personal payment survived retry",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD retry role=host epoch=3 phase=Fighting hp=6/6 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "HERO terminal failure run=21a185590b894d8d863818d2e4d15242 credit=1 head=7c69e218437f11c58e0c13ffb68c8c8bab1b1eb56806277b6ca867a2e45c251d",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked native final eligibility and outcome match the durable record",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=host epoch=3 phase=Terminal hp=6/6 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndRetry 7c69e218437f11c58e0c13ffb68c8c8bab1b1eb56806277b6ca867a2e45c251d"
+          ],
+          "performance": {
+            "pluginSha256": "8c2a571c592a9e96b18367d7fd47ba2407f6589ed6ad2f0ffb27e93ec28a351c",
+            "resolution": "2560x1440",
+            "frames": 128,
+            "wallFrameMs": {
+              "Samples": 128,
+              "Average": 20.9876976,
+              "P95": 43.6726,
+              "P99": 61.0631,
+              "Max": 88.5437
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0 scene=营地",
+            "renderers=32 lights=0 scene=魔法森林A"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 9,
+          "ledger": {
+            "head": "7c69e218437f11c58e0c13ffb68c8c8bab1b1eb56806277b6ca867a2e45c251d",
+            "operation": "end",
+            "credits": [
+              1,
+              2
+            ],
+            "coins": [
+              21,
+              31
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "d2143385a1357aa165e1063575a7602ebb782e597648177f55f8b96ff4d428c2",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD down role=guest epoch=2 phase=Fighting hp=6/0 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=289",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD revived role=guest epoch=2 phase=Fighting hp=6/1 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=666",
+            "HERO CAMP checked one shared retry debit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD retry role=guest epoch=3 phase=Fighting hp=6/6 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=57",
+            "HERO terminal failure run=21a185590b894d8d863818d2e4d15242 credit=2 head=7c69e218437f11c58e0c13ffb68c8c8bab1b1eb56806277b6ca867a2e45c251d",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked native final eligibility and outcome match the durable record",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=guest epoch=3 phase=Terminal hp=6/6 Q=15/20 coins=11/22 boss=1/5 max=71.06001 props=102 ping=0 snapshots=74",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndRetry 7c69e218437f11c58e0c13ffb68c8c8bab1b1eb56806277b6ca867a2e45c251d"
+          ],
+          "performance": {
+            "pluginSha256": "8c2a571c592a9e96b18367d7fd47ba2407f6589ed6ad2f0ffb27e93ec28a351c",
+            "resolution": "2560x1440",
+            "frames": 448,
+            "wallFrameMs": {
+              "Samples": 448,
+              "Average": 17.5153885,
+              "P95": 40.6692,
+              "P99": 55.1067,
+              "Max": 72.4784
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0 scene=营地",
+            "renderers=32 lights=0 scene=魔法森林A"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "7c69e218437f11c58e0c13ffb68c8c8bab1b1eb56806277b6ca867a2e45c251d",
+            "operation": "end",
+            "credits": [
+              1,
+              2
+            ],
+            "coins": [
+              21,
+              31
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndSettings": {
+      "runId": "97d27441b61f44409d544e621f223bb1",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-075753-155-23416",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "24f5b747649d47083ffc429391c47968228998dd9cf36f98270f60c7e4490eeb",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "S6 camp settings keyboard=True tips=2 active=False,False",
+            "HERO CAMP checked camp keyboard unbound hint",
+            "HERO terminal abandon run=6cf178d2e5804ade9c26470ad2e3cd3f credit=0 head=4ad6def3ef551873a7b1a7cc6343bc1db6318c51d4f247c4c4ad50df3cbf85b7",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=host epoch=1 phase=Terminal camp UI only",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndSettings 4ad6def3ef551873a7b1a7cc6343bc1db6318c51d4f247c4c4ad50df3cbf85b7"
+          ],
+          "performance": {
+            "pluginSha256": "9e12bf266e0c27a8f711c49afc42d59a7799c5b24e1210dfd59325555b270c2e",
+            "resolution": "2560x1440",
+            "frames": 2764,
+            "wallFrameMs": {
+              "Samples": 2764,
+              "Average": 10.0729589,
+              "P95": 11.4505,
+              "P99": 14.8483,
+              "Max": 267.93
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 2,
+          "ledger": {
+            "head": "4ad6def3ef551873a7b1a7cc6343bc1db6318c51d4f247c4c4ad50df3cbf85b7",
+            "operation": "end",
+            "credits": [
+              0,
+              0
+            ],
+            "coins": [
+              20,
+              20
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "3dca80a19025510bebd2f5e10094063a11fff5ca81786effdebd24d083eb5861",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO terminal abandon run=6cf178d2e5804ade9c26470ad2e3cd3f credit=0 head=4ad6def3ef551873a7b1a7cc6343bc1db6318c51d4f247c4c4ad50df3cbf85b7",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=guest epoch=1 phase=Terminal camp UI only",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndSettings 4ad6def3ef551873a7b1a7cc6343bc1db6318c51d4f247c4c4ad50df3cbf85b7"
+          ],
+          "performance": {
+            "pluginSha256": "9e12bf266e0c27a8f711c49afc42d59a7799c5b24e1210dfd59325555b270c2e",
+            "resolution": "2560x1440",
+            "frames": 3551,
+            "wallFrameMs": {
+              "Samples": 3551,
+              "Average": 8.025596,
+              "P95": 8.9918,
+              "P99": 9.8735,
+              "Max": 231.6561
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 2,
+          "ledger": {
+            "head": "4ad6def3ef551873a7b1a7cc6343bc1db6318c51d4f247c4c4ad50df3cbf85b7",
+            "operation": "end",
+            "credits": [
+              0,
+              0
+            ],
+            "coins": [
+              20,
+              20
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndRetryCut": {
+      "runId": "344a73d17327485885f8df9aa5d6b3b7",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-080021-462-23416",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "8d69e353e6c087b2eea5028f9a5d9498b19c589f4f8ed070f57059f1ea7a1bec",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5002 owners=30,22",
+            "S6 scene 5002 native instant-death colliders count=0 names=",
+            "HERO CAMP checked no residual owner after interruption of native retry",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndRetryCut"
+          ],
+          "performance": {
+            "pluginSha256": "dd50056f9db3bc835ee5e47e7b29f1be0c06efacb64623159308b71f8deddf53",
+            "resolution": "2560x1440",
+            "frames": 0,
+            "wallFrameMs": null
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 5,
+          "ledger": {
+            "head": "2fd4fffd0dcb3f3d3ccbe5dc65421ced7ab4a3411af457511b7214f14a7e9f29",
+            "operation": "end",
+            "credits": [
+              0,
+              0
+            ],
+            "coins": [
+              20,
+              20
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "d48899999684e34420dbca73a8a974b1d325a4c76a0ad5736c2ea4391daf0ccc",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked no residual owner after interruption of native retry",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndRetryCut"
+          ],
+          "performance": {
+            "pluginSha256": "dd50056f9db3bc835ee5e47e7b29f1be0c06efacb64623159308b71f8deddf53",
+            "resolution": "2560x1440",
+            "frames": 1,
+            "wallFrameMs": {
+              "Samples": 1,
+              "Average": 14.3655,
+              "P95": 14.3655,
+              "P99": 14.3655,
+              "Max": 14.3655
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "2fd4fffd0dcb3f3d3ccbe5dc65421ced7ab4a3411af457511b7214f14a7e9f29",
+            "operation": "end",
+            "credits": [
+              0,
+              0
+            ],
+            "coins": [
+              20,
+              20
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndPauseCut": {
+      "runId": "7fd523db4b704451a34acb2f37260d72",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-082655-784-24748",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "69ab68242305c206c7873db4e6ce16f55fe6f41ce6ee5ea9ef9ed0ecf7e1dc75",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5002 owners=30,22",
+            "S6 scene 5002 native instant-death colliders count=0 names=",
+            "HERO CAMP checked paused outstanding revival at disconnect",
+            "HERO CAMP checked pause, owner and elapsed revival released",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndPauseCut"
+          ],
+          "performance": {
+            "pluginSha256": "d678cecafefb08a44f5231ca945b8290f524261f8757863b1446f49d85609fb7",
+            "resolution": "2560x1440",
+            "frames": 3348,
+            "wallFrameMs": {
+              "Samples": 3348,
+              "Average": 6.661059,
+              "P95": 10.6436,
+              "P99": 13.8569,
+              "Max": 50.9811
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 6,
+          "ledger": {
+            "head": "1ec0b260c4eb2e0708644bbc82232013d7dd06be2207d26dff488a98a7a4c078",
+            "operation": "end",
+            "credits": [
+              0,
+              0
+            ],
+            "coins": [
+              20,
+              20
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "ccbfc3ded5c8887e94eb4d3dc720f0fcceb6992b86b6b8a7a97d2fb6a545899e",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked pause, owner and elapsed revival released",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndPauseCut"
+          ],
+          "performance": {
+            "pluginSha256": "d678cecafefb08a44f5231ca945b8290f524261f8757863b1446f49d85609fb7",
+            "resolution": "2560x1440",
+            "frames": 4411,
+            "wallFrameMs": {
+              "Samples": 4411,
+              "Average": 5.21475744,
+              "P95": 6.553,
+              "P99": 8.3035,
+              "Max": 52.7709
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=32 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "1ec0b260c4eb2e0708644bbc82232013d7dd06be2207d26dff488a98a7a4c078",
+            "operation": "end",
+            "credits": [
+              0,
+              0
+            ],
+            "coins": [
+              20,
+              20
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndHidden": {
+      "runId": "0d1bd74a58a94567b202feb2438b5845",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-091926-381-19308",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "25cdbade73114d1a82e80f9b18f5b5a5d0dd2ee4aea16df8dbfee5115c02c819",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "S6 hidden approach x=-23 state=Normal boss=",
+            "S6 hidden approach x=-5.558949 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "S6 hidden approach x=-4 state=Static boss=铃仙(Clone) (Boss)",
+            "HERO battle ready level=5202 owners=30,22",
+            "S6 scene 5202 native instant-death colliders count=0 names=",
+            "HERO CAMP checked actual hidden battle",
+            "HERO CAMP checked native SAN death scoped to P2",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD down role=host epoch=2 phase=Fighting hp=6/0 Q=15/20 coins=11/22 boss=1/1 max=1600 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked personal revival one HP",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD revived role=host epoch=2 phase=Fighting hp=6/1 Q=15/20 coins=11/22 boss=1/1 max=1600 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked old personal revival pending at team retry",
+            "S6 hidden retry phase=Retrying clock=1 count=0 actors=2 dialogue=False/True/False alert=False/False",
+            "S6 hidden retry phase=Retrying clock=1 count=-1 actors=2 dialogue=True/True/False alert=False/False",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD hotel role=host epoch=3 phase=Retrying camp UI only",
+            "S6 hidden retry phase=Retrying clock=1 count=-1 actors=2 dialogue=False/True/False alert=False/False",
+            "HERO battle ready level=5202 owners=30,22",
+            "HERO CAMP checked one shared retry debit",
+            "S6 playable P1 hp=6 dead=False wallet=11/11 total=51/51 Q=30/30:6/6 E=31/31:5/5 props=22,23,24,25",
+            "S6 growth P1 level=2/2 exp=3.5/5 rate=0.7 fragment=1/1",
+            "HERO CAMP checked native retry growth and fragment restoration P1",
+            "HERO CAMP checked playable personal snapshot P1",
+            "S6 playable P2 hp=6 dead=False wallet=22/22 total=102/102 Q=22/22:2/2 E=23/23:5/5 props=14,15,16,17",
+            "S6 growth P2 level=5/5 exp=0/19 rate=0.7 fragment=2/2",
+            "HERO CAMP checked native retry growth and fragment restoration P2",
+            "HERO CAMP checked playable personal snapshot P2",
+            "HERO CAMP checked durable personal payment survived retry",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD retry role=host epoch=3 phase=Fighting hp=6/6 Q=15/20 coins=11/22 boss=1/1 max=1600 props=102 ping=0 snapshots=0",
+            "HERO terminal failure run=72dba4b50f5540a0adbffc56b101e4ac credit=1 head=ef7e92d4f4cd27b54b6850531c03d91ab18b045714e4cf83fd93e69b48b6f2fa",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked native final eligibility and outcome match the durable record",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=host epoch=3 phase=Terminal hp=6/6 Q=15/20 coins=11/22 boss=1/1 max=1600 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndHidden ef7e92d4f4cd27b54b6850531c03d91ab18b045714e4cf83fd93e69b48b6f2fa"
+          ],
+          "performance": {
+            "pluginSha256": "8c2a571c592a9e96b18367d7fd47ba2407f6589ed6ad2f0ffb27e93ec28a351c",
+            "resolution": "2560x1440",
+            "frames": 191,
+            "wallFrameMs": {
+              "Samples": 191,
+              "Average": 13.2265644,
+              "P95": 20.0253,
+              "P99": 38.9848,
+              "Max": 80.3681
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0 scene=营地",
+            "renderers=649 lights=0 scene=铃仙关1K"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "ef7e92d4f4cd27b54b6850531c03d91ab18b045714e4cf83fd93e69b48b6f2fa",
+            "operation": "end",
+            "credits": [
+              1,
+              2
+            ],
+            "coins": [
+              21,
+              31
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "b434f06f64f164b70b7c60daf875e8ae0610bec9a04b6181d6b4963cd992900c",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked actual hidden battle",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD down role=guest epoch=2 phase=Fighting hp=6/0 Q=15/20 coins=11/22 boss=1/1 max=1600 props=102 ping=0 snapshots=1917",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD revived role=guest epoch=2 phase=Fighting hp=6/1 Q=15/20 coins=11/22 boss=1/1 max=1600 props=102 ping=0 snapshots=2281",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD hotel role=guest epoch=3 phase=Retrying camp UI only",
+            "HERO CAMP checked one shared retry debit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD retry role=guest epoch=3 phase=Fighting hp=6/6 Q=15/20 coins=11/22 boss=1/1 max=1600 props=102 ping=0 snapshots=57",
+            "HERO terminal failure run=72dba4b50f5540a0adbffc56b101e4ac credit=2 head=ef7e92d4f4cd27b54b6850531c03d91ab18b045714e4cf83fd93e69b48b6f2fa",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked native final eligibility and outcome match the durable record",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=guest epoch=3 phase=Terminal hp=6/6 Q=15/20 coins=11/22 boss=1/1 max=1600 props=102 ping=0 snapshots=77",
+            "HERO CAMP checked terminal released actors, wallet, original slot, page and clock",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndHidden ef7e92d4f4cd27b54b6850531c03d91ab18b045714e4cf83fd93e69b48b6f2fa"
+          ],
+          "performance": {
+            "pluginSha256": "8c2a571c592a9e96b18367d7fd47ba2407f6589ed6ad2f0ffb27e93ec28a351c",
+            "resolution": "2560x1440",
+            "frames": 1664,
+            "wallFrameMs": {
+              "Samples": 1664,
+              "Average": 7.393238,
+              "P95": 13.6857,
+              "P99": 17.9162,
+              "Max": 142.1757
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0 scene=营地",
+            "renderers=649 lights=0 scene=铃仙关1K"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "ef7e92d4f4cd27b54b6850531c03d91ab18b045714e4cf83fd93e69b48b6f2fa",
+            "operation": "end",
+            "credits": [
+              1,
+              2
+            ],
+            "coins": [
+              21,
+              31
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndHiddenCut": {
+      "runId": "47356c1ac7634b208490c74bd0d20155",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-081056-496-18472",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "2439273ee3de82e2020b83f67b8608c5d33d01138597474dcc79bffdc76bf267",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "S6 hidden approach x=-22.67807 walking=True state=Normal boss= canOperate=True",
+            "S6 hidden approach x=-21.76065 walking=True state=Normal boss= canOperate=True",
+            "S6 hidden approach x=-20.81196 walking=True state=Normal boss= canOperate=True",
+            "S6 hidden approach x=-19.73115 walking=True state=Normal boss= canOperate=True",
+            "S6 hidden approach x=-18.80123 walking=True state=Normal boss= canOperate=True",
+            "S6 hidden approach x=-17.8879 walking=True state=Normal boss= canOperate=True",
+            "S6 hidden approach x=-16.4318 walking=True state=Normal boss= canOperate=True",
+            "S6 hidden approach x=-14.78168 walking=True state=Normal boss= canOperate=True",
+            "S6 hidden approach x=-13.64954 walking=True state=Normal boss= canOperate=True",
+            "S6 hidden approach x=-12.49539 walking=True state=Normal boss= canOperate=True",
+            "S6 hidden approach x=-11.57277 walking=True state=Normal boss= canOperate=True",
+            "S6 hidden approach x=-10.6879 walking=True state=Normal boss= canOperate=True",
+            "S6 hidden approach x=-9.79821 walking=False state=Static boss= canOperate=True",
+            "S6 hidden approach x=-9.79821 walking=False state=Static boss= canOperate=True",
+            "S6 hidden approach x=-9.786736 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-9.324657 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-8.061193 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-5.701581 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4.48997 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4.015132 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4 walking=False state=Static boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4.589174 walking=False state=Normal boss=铃仙(Clone) (Boss) canOperate=True",
+            "S6 hidden approach x=-4.589174 walking=False state=Normal boss=铃仙(Clone) (Boss) canOperate=True",
+            "HERO battle ready level=5202 owners=30,22",
+            "S6 scene 5202 native instant-death colliders count=0 names=",
+            "HERO CAMP checked actual hidden battle",
+            "HERO CAMP checked retry available at battle disconnect",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP checked battle cut credited personal totals once",
+            "HERO CAMP PASS EndHiddenCut"
+          ],
+          "performance": {
+            "pluginSha256": "d292d65e432c523d59f83788975afa688cc7b371e325739e11533838e504b92b",
+            "resolution": "2560x1440",
+            "frames": 11518,
+            "wallFrameMs": {
+              "Samples": 11518,
+              "Average": 5.671491,
+              "P95": 8.0579,
+              "P99": 9.765,
+              "Max": 282.8939
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "8a79b4a5e0155852e79f5b9af5747fe46baa53edd41e0db789b5c4b5d45051f8",
+            "operation": "end",
+            "credits": [
+              1,
+              2
+            ],
+            "coins": [
+              21,
+              22
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "991180ffff748cf63c9323c760ab03f33e8cb8d8a1855e3944ffb27b296f9564",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked actual hidden battle",
+            "HERO CAMP checked retry available at battle disconnect",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS EndHiddenCut"
+          ],
+          "performance": {
+            "pluginSha256": "d292d65e432c523d59f83788975afa688cc7b371e325739e11533838e504b92b",
+            "resolution": "2560x1440",
+            "frames": 13097,
+            "wallFrameMs": {
+              "Samples": 13097,
+              "Average": 5.040853,
+              "P95": 5.7836,
+              "P99": 6.3785,
+              "Max": 149.2389
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0"
+          ],
+          "unresolvedReplicas": [
+            "Replica 8 gave up after 5 attempts: 危险物预制体未加载：铃仙关黑瞳"
+          ],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "8a79b4a5e0155852e79f5b9af5747fe46baa53edd41e0db789b5c4b5d45051f8",
+            "operation": "end",
+            "credits": [
+              1,
+              2
+            ],
+            "coins": [
+              21,
+              22
+            ],
+            "completions": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "EndWin": {
+      "runId": "f0a1714ac2954750b35bdbbce492c350",
+      "unchangedFormalSaves": 4,
+      "guard": "20261122-085011-702-29364",
+      "formalSaveSha256BeforeAndAfter": {
+        "Save1.xml": "58AE27A1AD72C7B8ABC020B50A9FCF6154F3A95663B096A1265480E35B0F99F3",
+        "Save2.xml": "E2D69215BF6B8EAB2C417B7B97D1FBFD8E53C0D76B2D547C6CFA10749144B6CD",
+        "Save3.xml": "79A2ED3684465985793A68C8DD5627F7BC46A353468D74F4B7FD8796D912C309",
+        "Save4.xml": "8ECD4B79517FBE787FFE00D3D474339DC21CF3337316E11A117DB5F82D64E412"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "1ef756dfcdfefe3c45b98c5d46628ceff4a7ba0314bc28b003dcf0f8845ae96a",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO battle ready level=5001 owners=30,22",
+            "S6 scene 5001 native instant-death colliders count=0 names=",
+            "HERO CAMP checked native final condition",
+            "HERO CAMP checked same-frame team defeat waits for victory",
+            "HERO terminal victory run=d073579b8d004097b74af0be17e600e3 credit=8 head=55ebcf8491455f263ea9ef4ed4ef68c9f6f6830f524e6e21dd9cf88e61d687dd",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked native final eligibility and outcome match the durable record",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=host epoch=2 phase=Terminal hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked both native confirmations returned to the same room",
+            "HERO CAMP PASS EndWin 55ebcf8491455f263ea9ef4ed4ef68c9f6f6830f524e6e21dd9cf88e61d687dd"
+          ],
+          "performance": {
+            "pluginSha256": "626862a904460e41d0843b52242a120a7595f552e526a9a76439ea7ca5bfb749",
+            "resolution": "2560x1440",
+            "frames": 1206,
+            "wallFrameMs": {
+              "Samples": 1206,
+              "Average": 11.7077284,
+              "P95": 20.6258,
+              "P99": 30.2762,
+              "Max": 98.6528
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=29 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "55ebcf8491455f263ea9ef4ed4ef68c9f6f6830f524e6e21dd9cf88e61d687dd",
+            "operation": "end",
+            "credits": [
+              8,
+              7
+            ],
+            "coins": [
+              28,
+              27
+            ],
+            "completions": [
+              1,
+              1
+            ]
+          }
+        },
+        "client": {
+          "unityLogSha256": "271609a107a7fa9f1ff0b5f41e3ad103c185a6a27ee093a24db45db48d401f3e",
+          "isolatedAudioVolume": 0,
+          "observations": [
+            "HERO CAMP checked connect",
+            "S6 deliberately dropped the guest final acknowledgement",
+            "HERO terminal victory run=d073579b8d004097b74af0be17e600e3 credit=7 head=55ebcf8491455f263ea9ef4ed4ef68c9f6f6830f524e6e21dd9cf88e61d687dd",
+            "HERO CAMP checked terminal native clock frozen",
+            "HERO CAMP checked native final eligibility and outcome match the durable record",
+            "HERO CAMP checked ten native final page refreshes without a second credit",
+            "HERO CAMP checked isolated audio muted",
+            "S4 HUD terminal role=guest epoch=2 phase=Terminal hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=0 snapshots=372",
+            "HERO CAMP checked both native confirmations returned to the same room",
+            "HERO CAMP PASS EndWin 55ebcf8491455f263ea9ef4ed4ef68c9f6f6830f524e6e21dd9cf88e61d687dd"
+          ],
+          "performance": {
+            "pluginSha256": "626862a904460e41d0843b52242a120a7595f552e526a9a76439ea7ca5bfb749",
+            "resolution": "2560x1440",
+            "frames": 1532,
+            "wallFrameMs": {
+              "Samples": 1532,
+              "Average": 9.65576649,
+              "P95": 20.0758,
+              "P99": 30.4109,
+              "Max": 107.2366
+            }
+          },
+          "registeredScenes": [
+            "renderers=80 lights=0",
+            "renderers=29 lights=0"
+          ],
+          "unresolvedReplicas": [],
+          "nativeTweenWarnings": 4,
+          "ledger": {
+            "head": "55ebcf8491455f263ea9ef4ed4ef68c9f6f6830f524e6e21dd9cf88e61d687dd",
+            "operation": "end",
+            "credits": [
+              8,
+              7
+            ],
+            "coins": [
+              28,
+              27
+            ],
+            "completions": [
+              1,
+              1
+            ]
+          }
+        }
+      }
+    }
+  },
+  "pictureRows": [
+    {
+      "stage": "down",
+      "runId": "860dabeb479446a990f06d45a6f43bad",
+      "screens": {
+        "host": {
+          "sourceSha256": "05ef984b3311f93ca2489122536f73012fa25b9b713e79274383a485461c935c"
+        },
+        "client": {
+          "sourceSha256": "4bdc75b2c6d06706869837d0cd80aa32c6396701dccb05b2bea8fe9fcf2a7159"
+        }
+      }
+    },
+    {
+      "stage": "revived",
+      "runId": "860dabeb479446a990f06d45a6f43bad",
+      "screens": {
+        "host": {
+          "sourceSha256": "3fa7e9cde4b494b9cbf7e9befd65d7ecfe416bc3cf04e31f0fecc104913b4e7a"
+        },
+        "client": {
+          "sourceSha256": "f800cc79225796b0b32902fa2349bf7b8a27ca957c89bdf620ff277247172668"
+        }
+      }
+    },
+    {
+      "stage": "retry",
+      "runId": "860dabeb479446a990f06d45a6f43bad",
+      "screens": {
+        "host": {
+          "sourceSha256": "2350a649be23adbe53ae3a114c3846d119a81253a26abbe4bf017adaa6d2f306"
+        },
+        "client": {
+          "sourceSha256": "fd5ef97aea59f8f37fe457164f77e093e44462762c6026c28d5a87b1c852b0d5"
+        }
+      }
+    },
+    {
+      "stage": "hotel",
+      "runId": "0d1bd74a58a94567b202feb2438b5845",
+      "screens": {
+        "host": {
+          "sourceSha256": "43cd100aa3642e8199c3ac52cc77c9a58786f85802c5f977c6f66d23c70ad731"
+        },
+        "client": {
+          "sourceSha256": "30fc5fcf7c152c235bc11d72aeb3aa00cc1a09743834961fd14be08b32b442c6"
+        }
+      }
+    },
+    {
+      "stage": "terminal",
+      "runId": "0d1bd74a58a94567b202feb2438b5845",
+      "screens": {
+        "host": {
+          "sourceSha256": "56a92329d6505aa05f1140e5f6e3311ff41854bcc7cacae98d89b7f8f7b070bd"
+        },
+        "client": {
+          "sourceSha256": "daf2a715e4e9273a95f19aaf9f12a61f3bc12a51e73a2cf0c196f6506e9d0d3a"
+        }
+      }
+    },
+    {
+      "stage": "terminal",
+      "runId": "f0a1714ac2954750b35bdbbce492c350",
+      "screens": {
+        "host": {
+          "sourceSha256": "163bc32147f04793f425622c475a97f5c853de1c20f910f03dc2bb1f74469391"
+        },
+        "client": {
+          "sourceSha256": "68297d51646e85af673a71cd64f99b74d55fa23d8fbf645424a56f63735817dd"
+        }
+      }
+    }
+  ],
+  "observedUdpBindings": {
+    "runId": "f0a1714ac2954750b35bdbbce492c350",
+    "source": "Windows netstat -ano -p udp during the EndWin test",
+    "endpoints": [
+      {
+        "pid": 28552,
+        "local": "127.0.0.1:51469"
+      },
+      {
+        "pid": 35016,
+        "local": "127.0.0.1:51468"
+      }
+    ]
+  },
+  "resolvedRegressions": [
+    {
+      "case": "EndHidden",
+      "priorRunId": "f9e5653d2c194875aba972b0a95c77b9",
+      "observation": "Rejected network packet: Invalid environment range",
+      "priorLogSha256": "1b4ef1a043bce8e6cb1c97a62c77f3ab8d9f0fbd222f1a3a5f027c43670ff79d",
+      "passingRunId": "0d1bd74a58a94567b202feb2438b5845"
+    },
+    {
+      "case": "EndHidden",
+      "priorRunId": "24d917b3d7b94be6ab4dd54e1307651e",
+      "observation": "native scene background synchronized after same-scene retry",
+      "priorLogSha256": "9989385a40c023838450f53fd0ca99331962c2eb3ca2361268a0b342ed2d34a2",
+      "passingRunId": "0d1bd74a58a94567b202feb2438b5845"
+    },
+    {
+      "case": "EndEncounter",
+      "priorRunId": "eb5181f7f47240b8bb78f3bf0c18f500",
+      "observation": "Rabi.InteractStateView.get_Content1",
+      "priorLogSha256": "d7369692e67db8ffad466754b30311e3a30435e3cef3c7a24f5836aa1ce24a75",
+      "passingRunId": "cf04538135014e288a4628ea74b754ce"
+    },
+    {
+      "case": "EndWin",
+      "priorRunId": "21729b84e5d24d9a84c4aca5288c582e",
+      "observation": "both native confirmations returned to the same room",
+      "priorLogSha256": "c1de77613594ee4f876e046ed9d16d3b012c75ab11911afb05f3f6ca48259e04",
+      "passingRunId": "f0a1714ac2954750b35bdbbce492c350"
+    }
+  ],
+  "hiddenFailureBackground": {
+    "before": {
+      "runId": "fe1310f5181243aa99e00759864ceeb6",
+      "region": "x=0..width/5, y=32..height/2",
+      "meanAbsoluteDifferenceRGB": [
+        42.38,
+        17.1,
+        21.64
+      ]
+    },
+    "after": {
+      "runId": "0d1bd74a58a94567b202feb2438b5845",
+      "region": "x=0..width/5, y=32..height/2",
+      "meanAbsoluteDifferenceRGB": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "impairedEndWin": {
+    "OneWayDelayMs": 50,
+    "JitterMs": 20,
+    "LossPercent": 1,
+    "BandwidthMbitPerDirection": 10,
+    "BurstEverySeconds": 17,
+    "BurstDurationMs": 120,
+    "Seed": 20261110,
+    "Directions": {
+      "host_to_client": {
+        "received": 5440,
+        "dropped": 77,
+        "burst_dropped": 21,
+        "forwarded": 5363,
+        "bytes": 3323986,
+        "reordered": 1793,
+        "max_queue_ms": 9.06229998145136,
+        "mean_injected_delay_ms": 51.38857015148538
+      },
+      "client_to_host": {
+        "received": 2685,
+        "dropped": 36,
+        "burst_dropped": 14,
+        "forwarded": 2649,
+        "bytes": 205179,
+        "reordered": 428,
+        "max_queue_ms": 0.16959999993559904,
+        "mean_injected_delay_ms": 49.66256074608658
+      }
+    },
+    "gameRunId": "b0a7cd1bbeb44e29a854ee0be8886a27",
+    "reportSha256": "6b61eeb75e3b27ff5c80ff0950c397314ba39f19123a2197d0adf753b8619208"
+  },
+  "hotelBackdrop": {
+    "before": {
+      "runId": "05c59254d80b4603a6ee83249a65ee9c",
+      "region": "left quarter, full height",
+      "roles": {
+        "host": {
+          "screenshotSha256": "cffb0022002d48edc8748149cf46a569620175cedbce0765dba867029b2b7c29",
+          "maxRGB": [
+            0,
+            0,
+            0
+          ]
+        },
+        "client": {
+          "screenshotSha256": "75d5c5d93ab29d4c1cddda7ecbb8e92463b91e7c3c0281c757f645dadb70e83f",
+          "maxRGB": [
+            23,
+            12,
+            10
+          ]
+        }
+      }
+    },
+    "after": {
+      "runId": "0d1bd74a58a94567b202feb2438b5845",
+      "region": "left quarter, full height",
+      "roles": {
+        "host": {
+          "screenshotSha256": "43cd100aa3642e8199c3ac52cc77c9a58786f85802c5f977c6f66d23c70ad731",
+          "maxRGB": [
+            0,
+            0,
+            0
+          ]
+        },
+        "client": {
+          "screenshotSha256": "30fc5fcf7c152c235bc11d72aeb3aa00cc1a09743834961fd14be08b32b442c6",
+          "maxRGB": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+dotnet run --project tests/THOIFNet.Tests.csproj -c Release --nologo
+UDP loopback: last input=120, measured input echo RTT=63.4ms, samples=120
+UDP simulated 1% loss: last input=120, measured input echo RTT=176.5ms, samples=117
+UDP relay: handshake and reliable request/reply passed through different ports
+PASS: 2140 assertions

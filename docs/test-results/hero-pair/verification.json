@@ -1,0 +1,159 @@
+{
+  "baseline": "c89e1e3c38965005cc0fc00a0f66accb07738ba7",
+  "protocol": 10,
+  "format": 1,
+  "rules": "1.0.91/camp-1",
+  "gameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "builds": {
+    "defaultSha256": "946f1259d485185a9eb401bd61cbfad2cdbea403d2b1aaf2e7db411a0b23ffb7",
+    "testSha256": "4ddcbbd60d19ca5a047df83f8b4c738a59be2a9b53b85eb1b0dc174f57511560",
+    "assertionsPerBuild": 3128,
+    "warnings": 0,
+    "errors": 0
+  },
+  "pairTrial": "17e2d05feeaa4040bac1dd92ff71226b",
+  "runs": {
+    "AB": {
+      "formalSaveGuard": "20261122-023536-484-8564",
+      "fourFormalFileHashesIdentical": true,
+      "peers": {
+        "host": {
+          "logSha256": "f36a001269ff8ce13a4bb64e630ff2051ae698846c530fdb1f38bd76d1ca7915",
+          "markers": [
+            "HERO PAIR handshake address=127.0.0.1 local=bd7eba65f72d44a7b9829a47f1879ebb pair=6414955358dc468cb9033cf7eca8d261-bd7eba65f72d44a7b9829a47f1879ebb",
+            "HERO pair resend revisions 1..2",
+            "HERO PAIR AB CRASH ARMED local=bd7eba65f72d44a7b9829a47f1879ebb head=afede85f42b96b420af540b6d518237a0e086a5920d9a42f8bb026bf4dfc1141 wallets=17,27 pending=2,1"
+          ]
+        },
+        "client": {
+          "logSha256": "a7ba029a3a23f5ab86658c8690a491e73426025b7e2a660a428837db8d51388f",
+          "markers": [
+            "HERO PAIR handshake address=127.0.0.1 local=6414955358dc468cb9033cf7eca8d261 pair=6414955358dc468cb9033cf7eca8d261-bd7eba65f72d44a7b9829a47f1879ebb",
+            "HERO PAIR dropped durable trade ACK 525901013a7ee5193df1961a143ec59208792be26cf51374d4025d21472ef5b3",
+            "HERO PAIR AB CRASH ARMED local=6414955358dc468cb9033cf7eca8d261 head=afede85f42b96b420af540b6d518237a0e086a5920d9a42f8bb026bf4dfc1141 wallets=17,27 pending=2,1"
+          ]
+        }
+      }
+    },
+    "BA": {
+      "formalSaveGuard": "20261122-023614-728-8564",
+      "fourFormalFileHashesIdentical": true,
+      "peers": {
+        "host": {
+          "logSha256": "539928145ce9f33457d91377d72bb815e9e9ed581967b6dbeba55f8ed8fb0951",
+          "markers": [
+            "HERO PAIR handshake address=127.0.0.2 local=6414955358dc468cb9033cf7eca8d261 pair=6414955358dc468cb9033cf7eca8d261-bd7eba65f72d44a7b9829a47f1879ebb",
+            "HERO PAIR BA recovered P1=28 P2=19",
+            "HERO PAIR BA PASS local=6414955358dc468cb9033cf7eca8d261 head=322e54be82d01e4636ee09774b746703e8723bc6f1b19b34624baa84925e595e"
+          ]
+        },
+        "client": {
+          "logSha256": "dc0d1911284490bb58b29d5ef058cbca3ff5383d28b9080a7833729c65dfcb97",
+          "markers": [
+            "HERO pending pair=6414955358dc468cb9033cf7eca8d261-bd7eba65f72d44a7b9829a47f1879ebb run=334657fb81684b5cafd88bfd36ac5e00 head=afede85f42b96b420af540b6d518237a0e086a5920d9a42f8bb026bf4dfc1141 上局结算待同组核对，预计个人收益 2，尚未计入钱包",
+            "HERO PAIR handshake address=127.0.0.2 local=bd7eba65f72d44a7b9829a47f1879ebb pair=6414955358dc468cb9033cf7eca8d261-bd7eba65f72d44a7b9829a47f1879ebb",
+            "HERO PAIR BA recovered P1=28 P2=19",
+            "HERO PAIR BA PASS local=bd7eba65f72d44a7b9829a47f1879ebb head=322e54be82d01e4636ee09774b746703e8723bc6f1b19b34624baa84925e595e"
+          ]
+        }
+      }
+    },
+    "AC": {
+      "formalSaveGuard": "20261122-023650-149-8564",
+      "fourFormalFileHashesIdentical": true,
+      "peers": {
+        "host": {
+          "logSha256": "f81098593b8c7c0393c24960bd75bc1bc9ae80237ef4b5c65043cb8c9a09293e",
+          "markers": [
+            "HERO PAIR handshake address=127.0.0.1 local=bd7eba65f72d44a7b9829a47f1879ebb pair=bd7eba65f72d44a7b9829a47f1879ebb-d99dfc98e227473b9bee3069cc39e317",
+            "HERO PAIR AC PASS local=bd7eba65f72d44a7b9829a47f1879ebb head=a317f8c10e43ab887475da3d7e05f0c6295e91e40179e7c504fd6d1cde9e1180"
+          ]
+        },
+        "client": {
+          "logSha256": "4a618aadf6da2ad438033a08b452e9672c6d352e195a5f1f2480f0bc9a537734",
+          "markers": [
+            "HERO PAIR handshake address=127.0.0.1 local=d99dfc98e227473b9bee3069cc39e317 pair=bd7eba65f72d44a7b9829a47f1879ebb-d99dfc98e227473b9bee3069cc39e317",
+            "HERO PAIR AC PASS local=d99dfc98e227473b9bee3069cc39e317 head=a317f8c10e43ab887475da3d7e05f0c6295e91e40179e7c504fd6d1cde9e1180"
+          ]
+        }
+      }
+    },
+    "HeroLifecycle": {
+      "formalSaveGuard": "20261122-023724-602-8564",
+      "fourFormalFileHashesIdentical": true,
+      "peers": {
+        "host": {
+          "logSha256": "a85d484732c618b4ebcda0eadbeb322c63288057d62c4a08baa3c92b4b4b1392",
+          "markers": [
+            "HERO restore epoch=1 connected=True scene=MainPanel",
+            "HERO restore epoch=2 connected=True scene=MainPanel",
+            "HERO restore epoch=3 connected=True scene=MainPanel",
+            "HERO LIFECYCLE PASS single-player saved=74 reloaded=74"
+          ]
+        },
+        "client": {
+          "logSha256": "4b9fa4cf51ef70680de223389eae4a79e5ffc93bb7aaa53926d2b699114a53b8",
+          "markers": [
+            "HERO restore epoch=1 connected=True scene=MainPanel",
+            "HERO restore epoch=2 connected=True scene=MainPanel",
+            "HERO restore epoch=3 connected=True scene=MainPanel",
+            "HERO LIFECYCLE PASS single-player saved=74 reloaded=74"
+          ]
+        }
+      }
+    },
+    "Flow": {
+      "formalSaveGuard": "20261122-023820-166-8564",
+      "fourFormalFileHashesIdentical": true,
+      "peers": {
+        "host": {
+          "logSha256": "88dfde365269b926c7bc1429e2f8cf32f925def9abec2b72cabbc8a22d0c3340",
+          "markers": [
+            "FLOWTEST COMPLETE",
+            "NETTEST host cleanup completed"
+          ]
+        },
+        "client": {
+          "logSha256": "335b449efef855926d6779011bbe22d71f352267c44c35c348bd2a64b0fd26b4",
+          "markers": [
+            "NETTEST client passed=True",
+            "NETTEST client cleanup completed; original save and native HUD restored"
+          ]
+        }
+      }
+    }
+  },
+  "walletProof": {
+    "ABBeforeCrashInPlayerOrderA_B": [
+      17,
+      27
+    ],
+    "pendingCredits": [
+      2,
+      1
+    ],
+    "ABRecoveredInPlayerOrderA_B": [
+      19,
+      28
+    ],
+    "ACNewWallets": [
+      20,
+      20
+    ],
+    "ABReplicaSha256": "d63195aa0bca2e0f306e7f1cdacc11489953d28dcfe514f76042bb3640f2c2e6",
+    "ACReplicaSha256": "9e2ef4dfeb5165df3d2e6484bdb8166d754cabf5100e2c87c9d73a50c67f5e29",
+    "uniqueABOperations": 7,
+    "originalRunClosingOperations": 1
+  },
+  "faultChecks": [
+    "temporary file creation refused",
+    "atomic replace refused",
+    "same trade and terminal replayed",
+    "prior revision catch-up",
+    "divergent pair copies preserved",
+    "corrupt primary and incompatible format rejected",
+    "unknown wire protocol rejected",
+    "lost durable ACK retransmitted",
+    "unclosed battle synthetic grades and unique failure credit"
+  ]
+}

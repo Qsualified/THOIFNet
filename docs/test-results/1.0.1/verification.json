@@ -1,0 +1,3251 @@
+{
+  "version": "1.0.1",
+  "protocol": 21,
+  "productionDllSha256": "1d02ae228875918a0585abf15b7e6e7a20ad25e063d4c5e495d82b7e25ed324b",
+  "testDllSha256": "359c6eae9d174c281d492ba3ca2f8c153404a62a036f3bafab7c38567b1545da",
+  "developerScope": "Steam 1.0.91。本机 UDP 回环、隔离存档、测试 DLL。原版 Boss 实际出招，测试在采样后推进阶段。飞行以原版按键回调执行，P2 输入经网络传送。",
+  "nativeAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "prefabAudit": {
+    "AuditTestDllSha256": "1db0d94de73f9f883474902bc6b53a5908ffa58f7a1bbd3bb9bfaecad41d0373",
+    "TotalBulletEntries": 323,
+    "Levels": [
+      {
+        "Id": 1,
+        "Boss": "皮丝A",
+        "Scene": "冰屋前的空地A",
+        "PreheatedBullets": 64,
+        "Registered": 209,
+        "AuditMilliseconds": 2772
+      },
+      {
+        "Id": 2,
+        "Boss": "魔理沙A",
+        "Scene": "魔法森林A",
+        "PreheatedBullets": 73,
+        "Registered": 301,
+        "AuditMilliseconds": 3026
+      },
+      {
+        "Id": 3,
+        "Boss": "妖梦A",
+        "Scene": "鲵吞亭A",
+        "PreheatedBullets": 99,
+        "Registered": 351,
+        "AuditMilliseconds": 3166
+      },
+      {
+        "Id": 4,
+        "Boss": "萃香A",
+        "Scene": "博丽天守的外围A",
+        "PreheatedBullets": 96,
+        "Registered": 379,
+        "AuditMilliseconds": 3337
+      },
+      {
+        "Id": 5,
+        "Boss": "河童A",
+        "Scene": "河童工厂A",
+        "PreheatedBullets": 71,
+        "Registered": 337,
+        "AuditMilliseconds": 3307
+      },
+      {
+        "Id": 6,
+        "Boss": "射命丸文A",
+        "Scene": "日式庭院A2",
+        "PreheatedBullets": 62,
+        "Registered": 346,
+        "AuditMilliseconds": 3797
+      },
+      {
+        "Id": 7,
+        "Boss": "灵梦A",
+        "Scene": "博丽大祭坛A",
+        "PreheatedBullets": 71,
+        "Registered": 257,
+        "AuditMilliseconds": 2566
+      },
+      {
+        "Id": 101,
+        "Boss": "皮丝B",
+        "Scene": "冰屋前的空地B",
+        "PreheatedBullets": 64,
+        "Registered": 220,
+        "AuditMilliseconds": 2646
+      },
+      {
+        "Id": 102,
+        "Boss": "魔理沙B",
+        "Scene": "魔法森林B",
+        "PreheatedBullets": 73,
+        "Registered": 301,
+        "AuditMilliseconds": 2835
+      },
+      {
+        "Id": 103,
+        "Boss": "妖梦B",
+        "Scene": "鲵吞亭B",
+        "PreheatedBullets": 78,
+        "Registered": 245,
+        "AuditMilliseconds": 3428
+      },
+      {
+        "Id": 104,
+        "Boss": "萃香B",
+        "Scene": "博丽天守的外围B",
+        "PreheatedBullets": 96,
+        "Registered": 379,
+        "AuditMilliseconds": 3429
+      },
+      {
+        "Id": 105,
+        "Boss": "河童B",
+        "Scene": "河童工厂B",
+        "PreheatedBullets": 71,
+        "Registered": 337,
+        "AuditMilliseconds": 3271
+      },
+      {
+        "Id": 106,
+        "Boss": "射命丸文B",
+        "Scene": "日式庭院B",
+        "PreheatedBullets": 62,
+        "Registered": 346,
+        "AuditMilliseconds": 3742
+      },
+      {
+        "Id": 107,
+        "Boss": "灵梦B",
+        "Scene": "博丽大祭坛A",
+        "PreheatedBullets": 66,
+        "Registered": 254,
+        "AuditMilliseconds": 2513
+      },
+      {
+        "Id": 201,
+        "Boss": "哆来咪",
+        "Scene": "决战月球",
+        "PreheatedBullets": 143,
+        "Registered": 1335,
+        "AuditMilliseconds": 8475
+      },
+      {
+        "Id": 5001,
+        "Boss": "皮丝A",
+        "Scene": "冰屋前的空地A",
+        "PreheatedBullets": 64,
+        "Registered": 209,
+        "AuditMilliseconds": 2773
+      },
+      {
+        "Id": 5002,
+        "Boss": "魔理沙A",
+        "Scene": "魔法森林A",
+        "PreheatedBullets": 73,
+        "Registered": 301,
+        "AuditMilliseconds": 2860
+      },
+      {
+        "Id": 5003,
+        "Boss": "妖梦A",
+        "Scene": "鲵吞亭A",
+        "PreheatedBullets": 99,
+        "Registered": 351,
+        "AuditMilliseconds": 3464
+      },
+      {
+        "Id": 5004,
+        "Boss": "萃香A",
+        "Scene": "博丽天守的外围A",
+        "PreheatedBullets": 96,
+        "Registered": 379,
+        "AuditMilliseconds": 3810
+      },
+      {
+        "Id": 5005,
+        "Boss": "河童A",
+        "Scene": "河童工厂A",
+        "PreheatedBullets": 71,
+        "Registered": 337,
+        "AuditMilliseconds": 2605
+      },
+      {
+        "Id": 5006,
+        "Boss": "射命丸文A",
+        "Scene": "日式庭院A2",
+        "PreheatedBullets": 62,
+        "Registered": 346,
+        "AuditMilliseconds": 3053
+      },
+      {
+        "Id": 5007,
+        "Boss": "灵梦A",
+        "Scene": "博丽大祭坛A",
+        "PreheatedBullets": 71,
+        "Registered": 257,
+        "AuditMilliseconds": 2014
+      },
+      {
+        "Id": 5101,
+        "Boss": "皮丝B",
+        "Scene": "冰屋前的空地B",
+        "PreheatedBullets": 64,
+        "Registered": 220,
+        "AuditMilliseconds": 2102
+      },
+      {
+        "Id": 5102,
+        "Boss": "魔理沙B",
+        "Scene": "魔法森林B",
+        "PreheatedBullets": 73,
+        "Registered": 301,
+        "AuditMilliseconds": 2275
+      },
+      {
+        "Id": 5103,
+        "Boss": "妖梦B",
+        "Scene": "鲵吞亭B",
+        "PreheatedBullets": 78,
+        "Registered": 245,
+        "AuditMilliseconds": 2669
+      },
+      {
+        "Id": 5104,
+        "Boss": "萃香B",
+        "Scene": "博丽天守的外围B",
+        "PreheatedBullets": 96,
+        "Registered": 379,
+        "AuditMilliseconds": 2740
+      },
+      {
+        "Id": 5105,
+        "Boss": "河童B",
+        "Scene": "河童工厂B",
+        "PreheatedBullets": 71,
+        "Registered": 337,
+        "AuditMilliseconds": 2493
+      },
+      {
+        "Id": 5106,
+        "Boss": "射命丸文B",
+        "Scene": "日式庭院B",
+        "PreheatedBullets": 62,
+        "Registered": 346,
+        "AuditMilliseconds": 3004
+      },
+      {
+        "Id": 5107,
+        "Boss": "灵梦B",
+        "Scene": "博丽大祭坛A",
+        "PreheatedBullets": 66,
+        "Registered": 254,
+        "AuditMilliseconds": 2006
+      },
+      {
+        "Id": 5201,
+        "Boss": "哆来咪",
+        "Scene": "决战月球",
+        "PreheatedBullets": 143,
+        "Registered": 1335,
+        "AuditMilliseconds": 5465
+      },
+      {
+        "Id": 5202,
+        "Boss": "铃仙BOSS",
+        "Scene": "铃仙关",
+        "PreheatedBullets": 85,
+        "Registered": 394,
+        "AuditMilliseconds": 2265
+      }
+    ],
+    "MatchedLegacyHeroPairs": 15,
+    "CommonMarisaPathsMissedByLegacyNameFilter": [
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Bottle/BottleLaser/BottleLaserBlue.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Bottle/BottleLaser/BottleLaserRed.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Bottle/BottleMonster/BottMon.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Bottle/BottleStar.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Bottle/FakeBottle.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/MonsterBullet.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/GravityStar/StarGravityBlue.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/GravityStar/StarGravityGreen.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/GravityStar/StarGravityOrange.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/GravityStar/StarGravityPurple.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/GravityStar/StarGravityRed.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/GravityStar/StarGravityYellow.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/SpeedStar/StarSpeedBlue.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/SpeedStar/StarSpeedGreen.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/SpeedStar/StarSpeedOrange.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/SpeedStar/StarSpeedPurple.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/SpeedStar/StarSpeedRed.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/SpeedStar/StarSpeedYellow.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/StarBlue.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/StarGreen.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/StarOrange.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/StarPurple.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/StarRed.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/StarYellow.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Stars/条件减速弹.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Tapers/TaperBlue.prefab",
+      "Assets/AddressableAssets/Mix/Bullet/BOSS/Marisa/Tapers/TaperYellow.prefab"
+    ],
+    "FlightPrefabs": [
+      {
+        "name": "冰雪拖尾",
+        "Particles": [
+          {
+            "name": "冰雪拖尾",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          },
+          {
+            "name": "1",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          },
+          {
+            "name": "Trail_1",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          },
+          {
+            "name": "Trail_2",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          },
+          {
+            "name": "Trail_3",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          },
+          {
+            "name": "Trail_4",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          },
+          {
+            "name": "Trail_5",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          }
+        ],
+        "Trails": [
+          {
+            "name": "Trail_6",
+            "time": 0.4,
+            "emitting": true,
+            "autodestruct": false
+          }
+        ]
+      },
+      {
+        "name": "扫把拖尾",
+        "Particles": [
+          {
+            "name": "扫把拖尾",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          },
+          {
+            "name": "1",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          },
+          {
+            "name": "Trail_1",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          },
+          {
+            "name": "Trail_2",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          },
+          {
+            "name": "Trail_3",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          },
+          {
+            "name": "Trail_4",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          },
+          {
+            "name": "Trail_5",
+            "Space": "World",
+            "loop": true,
+            "constant": 0.0
+          }
+        ],
+        "Trails": [
+          {
+            "name": "Trail_6",
+            "time": 0.4,
+            "emitting": true,
+            "autodestruct": false
+          }
+        ]
+      }
+    ],
+    "RegisteredCreateToolWithPoolPath": 0,
+    "LaserPrefabsWithLineRenderer": 0,
+    "NativeCallSites": [
+      "BulletPropertySubComp、BulletPropertySubComp_1、BulletPropertySubComp_2 和反射组件实例化子物体。",
+      "LaserEmitter 生成预警、起始、持续、结束，LaserHitAndChild 接续命中和子物体。",
+      "SurroundsMgr 和 Track 实例化轨道子物体。",
+      "PlayerFly 经 UnityExtensions.Instantiate 建立拖尾，退出时将拖尾脱离玩家。"
+    ],
+    "Raw": ".cache/evidence/visual-fix/final/prefabs/native-prefabs.json"
+  },
+  "visualRepair": {
+    "hero": {
+      "RegisteredKeysMatch": true,
+      "RegisteredKeys": 209,
+      "HostProjectileChildren": [
+        "A20002 [皮丝_激光弹_常规_蓝色] -> 皮丝分身_蓝激光",
+        "A20001 [皮丝_激光弹_常规_红色] -> 皮丝分身_红激光"
+      ],
+      "HostActiveUntilAuditEnd": true,
+      "GuestActiveUntilAuditEnd": true,
+      "Level": 5001,
+      "Laser": [
+        {
+          "Source": "Assets/AddressableAssets/Mix/Bullet/BOSS/Piece/皮丝_激光弹_常规_红色.prefab//Bullet/0/bulletPropertySubData/subObjAsset/0//LaserEmitter/2/laserEmitterData/durationEffect [激光持续]",
+          "GuestEntities": 50,
+          "GuestRenderedEntities": 50,
+          "NodeNames": [
+            "激光持续 (ParticleSystemRenderer)",
+            "1 (ParticleSystemRenderer)",
+            "2 (ParticleSystemRenderer)",
+            "3 (ParticleSystemRenderer)"
+          ],
+          "PeakRenderedNodesPerEntity": 3,
+          "PeakLiveParticlesPerEntity": 3,
+          "MatchingHostEntityIds": [
+            26,
+            27,
+            39,
+            38,
+            52,
+            51,
+            287,
+            286,
+            299,
+            300,
+            313,
+            314,
+            501,
+            502,
+            513,
+            514,
+            527,
+            526,
+            681,
+            680,
+            692,
+            693,
+            706,
+            705,
+            875,
+            876,
+            918,
+            917,
+            930,
+            929,
+            944,
+            943,
+            958,
+            957,
+            960,
+            959,
+            968,
+            967,
+            1497,
+            1496,
+            1510,
+            1511,
+            1522,
+            1523,
+            1533,
+            1532,
+            1539,
+            1538,
+            1547,
+            1546
+          ]
+        }
+      ],
+      "FlyEffectNodes": [
+        "冰雪拖尾(Clone) (ParticleSystemRenderer)",
+        "1 (ParticleSystemRenderer)",
+        "Trail_1 (ParticleSystemRenderer)",
+        "Trail_2 (ParticleSystemRenderer)",
+        "Trail_3 (ParticleSystemRenderer)",
+        "Trail_4 (ParticleSystemRenderer)",
+        "Trail_5 (ParticleSystemRenderer)",
+        "Trail_6 (TrailRenderer)"
+      ],
+      "Flights": [
+        {
+          "Id": 23,
+          "Epoch": 2,
+          "Actor": 1,
+          "Stage": 1,
+          "VisibleNodes": 6,
+          "Particles": 56,
+          "TrailPoints": 8,
+          "LinePoints": 0,
+          "LiveScreenshot": "repair-2-23-live.png",
+          "TailScreenshot": "repair-2-23-tail.png",
+          "Attached": true,
+          "Draining": true,
+          "AttachedVisible": true,
+          "DrainingVisible": true,
+          "Removed": true
+        },
+        {
+          "Id": 89,
+          "Epoch": 2,
+          "Actor": 1,
+          "Stage": 1,
+          "VisibleNodes": 6,
+          "Particles": 91,
+          "TrailPoints": 41,
+          "LinePoints": 0,
+          "LiveScreenshot": "",
+          "TailScreenshot": "",
+          "Attached": true,
+          "Draining": true,
+          "AttachedVisible": true,
+          "DrainingVisible": true,
+          "Removed": true
+        },
+        {
+          "Id": 256,
+          "Epoch": 2,
+          "Actor": 2,
+          "Stage": 1,
+          "VisibleNodes": 6,
+          "Particles": 72,
+          "TrailPoints": 13,
+          "LinePoints": 0,
+          "LiveScreenshot": "repair-2-256-live.png",
+          "TailScreenshot": "repair-2-256-tail.png",
+          "Attached": true,
+          "Draining": true,
+          "AttachedVisible": true,
+          "DrainingVisible": true,
+          "Removed": true
+        },
+        {
+          "Id": 285,
+          "Epoch": 2,
+          "Actor": 2,
+          "Stage": 1,
+          "VisibleNodes": 6,
+          "Particles": 92,
+          "TrailPoints": 42,
+          "LinePoints": 0,
+          "LiveScreenshot": "",
+          "TailScreenshot": "",
+          "Attached": true,
+          "Draining": true,
+          "AttachedVisible": true,
+          "DrainingVisible": true,
+          "Removed": true
+        }
+      ],
+      "GuestScreenshots": [
+        {
+          "Purpose": "p1-moving",
+          "Path": ".cache/evidence/visual-fix/final/hero/guest/p1-moving.png",
+          "Sha256": "f1a348aefb011499a8531e10002e3e7128a5ced649eebe514abdf96f400150c9",
+          "OriginalName": "repair-2-23-live.png"
+        },
+        {
+          "Purpose": "p1-draining",
+          "Path": ".cache/evidence/visual-fix/final/hero/guest/p1-draining.png",
+          "Sha256": "4b429b99cca10d69150a23538f6f37a716d3a384ecb21b1f55a334335fdc3c72",
+          "OriginalName": "repair-2-23-tail.png"
+        },
+        {
+          "Purpose": "p2-moving",
+          "Path": ".cache/evidence/visual-fix/final/hero/guest/p2-moving.png",
+          "Sha256": "78790bbf52c38cc454714908a4833f91cd6c59a15b4081c110c1fa4c94ad9774",
+          "OriginalName": "repair-2-256-live.png"
+        },
+        {
+          "Purpose": "p2-draining",
+          "Path": ".cache/evidence/visual-fix/final/hero/guest/p2-draining.png",
+          "Sha256": "a78af0e255a019d9204af4a83857289216ac903b815e839695f97a507015e705",
+          "OriginalName": "repair-2-256-tail.png"
+        },
+        {
+          "Purpose": "boss-laser",
+          "Path": ".cache/evidence/visual-fix/final/hero/guest/boss-laser.png",
+          "Sha256": "4b429b99cca10d69150a23538f6f37a716d3a384ecb21b1f55a334335fdc3c72",
+          "OriginalName": "repair-2-26-live.png"
+        }
+      ]
+    },
+    "marisa": {
+      "RegisteredKeysMatch": true,
+      "RegisteredKeys": 301,
+      "HostProjectileChildren": [
+        "A76 [BottleStar] -> 环形重力星星"
+      ],
+      "HostActiveUntilAuditEnd": true,
+      "GuestActiveUntilAuditEnd": true,
+      "Level": 2,
+      "Laser": [
+        {
+          "Source": "魔理沙A//Boss/0/Stages/4/LoopSkills/0/AI/0/Emitters/0/laserEmitterData/durationEffect [魔理沙魔炮]",
+          "GuestEntities": 6,
+          "GuestRenderedEntities": 6,
+          "NodeNames": [
+            "5 (ParticleSystemRenderer)",
+            "2 (ParticleSystemRenderer)",
+            "4 (ParticleSystemRenderer)",
+            "5 (ParticleSystemRenderer)",
+            "6 (ParticleSystemRenderer)",
+            "7 (ParticleSystemRenderer)",
+            "8 (ParticleSystemRenderer)",
+            "9 (ParticleSystemRenderer)",
+            "10 (ParticleSystemRenderer)",
+            "11 (ParticleSystemRenderer)",
+            "0_1 (ParticleSystemRenderer)",
+            "0_1_1 (ParticleSystemRenderer)",
+            "0_2 (ParticleSystemRenderer)",
+            "0_2_1 (ParticleSystemRenderer)",
+            "0_3 (ParticleSystemRenderer)",
+            "0_3_1 (ParticleSystemRenderer)",
+            "0_5 (ParticleSystemRenderer)",
+            "0_6 (ParticleSystemRenderer)",
+            "0_7 (ParticleSystemRenderer)",
+            "0_8 (ParticleSystemRenderer)",
+            "0_9 (ParticleSystemRenderer)",
+            "1_1 (ParticleSystemRenderer)",
+            "2_1 (ParticleSystemRenderer)",
+            "2_2 (ParticleSystemRenderer)",
+            "3_3 (ParticleSystemRenderer)",
+            "3_4 (ParticleSystemRenderer)",
+            "2_1 (ParticleSystemRenderer)",
+            "2_2 (ParticleSystemRenderer)",
+            "3_3 (ParticleSystemRenderer)",
+            "1_1 (ParticleSystemRenderer)",
+            "New Sprite (SpriteRenderer)"
+          ],
+          "PeakRenderedNodesPerEntity": 23,
+          "PeakLiveParticlesPerEntity": 356,
+          "MatchingHostEntityIds": [
+            6460,
+            6560,
+            6562,
+            6564,
+            6566,
+            6565
+          ]
+        }
+      ],
+      "FlyEffectNodes": [
+        "冰雪拖尾(Clone) (ParticleSystemRenderer)",
+        "1 (ParticleSystemRenderer)",
+        "Trail_1 (ParticleSystemRenderer)",
+        "Trail_2 (ParticleSystemRenderer)",
+        "Trail_3 (ParticleSystemRenderer)",
+        "Trail_4 (ParticleSystemRenderer)",
+        "Trail_5 (ParticleSystemRenderer)",
+        "Trail_6 (TrailRenderer)"
+      ],
+      "Flights": [
+        {
+          "Id": 4,
+          "Epoch": 1,
+          "Actor": 1,
+          "Stage": 1,
+          "VisibleNodes": 6,
+          "Particles": 69,
+          "TrailPoints": 22,
+          "LinePoints": 0,
+          "LiveScreenshot": "repair-1-4-live.png",
+          "TailScreenshot": "repair-1-4-tail.png",
+          "Attached": true,
+          "Draining": true,
+          "AttachedVisible": true,
+          "DrainingVisible": true,
+          "Removed": true
+        },
+        {
+          "Id": 100,
+          "Epoch": 1,
+          "Actor": 1,
+          "Stage": 1,
+          "VisibleNodes": 6,
+          "Particles": 92,
+          "TrailPoints": 41,
+          "LinePoints": 0,
+          "LiveScreenshot": "",
+          "TailScreenshot": "",
+          "Attached": true,
+          "Draining": true,
+          "AttachedVisible": true,
+          "DrainingVisible": true,
+          "Removed": true
+        },
+        {
+          "Id": 255,
+          "Epoch": 1,
+          "Actor": 2,
+          "Stage": 1,
+          "VisibleNodes": 6,
+          "Particles": 70,
+          "TrailPoints": 16,
+          "LinePoints": 0,
+          "LiveScreenshot": "repair-1-255-live.png",
+          "TailScreenshot": "repair-1-255-tail.png",
+          "Attached": true,
+          "Draining": true,
+          "AttachedVisible": true,
+          "DrainingVisible": true,
+          "Removed": true
+        },
+        {
+          "Id": 410,
+          "Epoch": 1,
+          "Actor": 2,
+          "Stage": 1,
+          "VisibleNodes": 6,
+          "Particles": 93,
+          "TrailPoints": 41,
+          "LinePoints": 0,
+          "LiveScreenshot": "",
+          "TailScreenshot": "",
+          "Attached": true,
+          "Draining": true,
+          "AttachedVisible": true,
+          "DrainingVisible": true,
+          "Removed": true
+        }
+      ],
+      "GuestScreenshots": [
+        {
+          "Purpose": "p1-moving",
+          "Path": ".cache/evidence/visual-fix/final/marisa/guest/p1-moving.png",
+          "Sha256": "d71a15cd35370f2c36dfd218b2616a988fa60147c8e55a44c34bf58e50f7ff6f",
+          "OriginalName": "repair-1-4-live.png"
+        },
+        {
+          "Purpose": "p1-draining",
+          "Path": ".cache/evidence/visual-fix/final/marisa/guest/p1-draining.png",
+          "Sha256": "3e908f303917aebd58b10d609360ba1b4a1da8e241658fccaa07b6141c5777f4",
+          "OriginalName": "repair-1-4-tail.png"
+        },
+        {
+          "Purpose": "p2-moving",
+          "Path": ".cache/evidence/visual-fix/final/marisa/guest/p2-moving.png",
+          "Sha256": "0198dc7f15e6c9ebdb96310b30492c018af572fd8467174234aea07fb36afee7",
+          "OriginalName": "repair-1-255-live.png"
+        },
+        {
+          "Purpose": "p2-draining",
+          "Path": ".cache/evidence/visual-fix/final/marisa/guest/p2-draining.png",
+          "Sha256": "e6c6e812990ba3461044afbad4cd190bcce2e48cea8f871de0e076495f9c9516",
+          "OriginalName": "repair-1-255-tail.png"
+        },
+        {
+          "Purpose": "boss-laser",
+          "Path": ".cache/evidence/visual-fix/final/marisa/guest/boss-laser.png",
+          "Sha256": "d275c0fe11c094414d48ea3187de997df1991c8f7ff1a3c99eba0629fa5f0a92",
+          "OriginalName": "marisa-beam.png"
+        }
+      ]
+    }
+  },
+  "basicRegression": {
+    "Mode": "Flow",
+    "Passed": true,
+    "Coverage": "两轮旧 Boss 战开战、原生 HUD、场景、暂停、重启、伤害与战后退场。勇者实测同时覆盖首次提示、营地双方移动与背包、组队离场和结算回菜单。"
+  },
+  "formalSaveGuard": {
+    "WriteLockHeld": true,
+    "BeforeSha256": {
+      "Save1.xml": "536eff8a2598e6a8e58b86f72923fa8f2322f338949a34247ca31fb8b5fb2497",
+      "Save2.xml": "7556cf0e08c9e66b5deeb10894a2c6df6cf9ecfd08332ff1d18586924f6023e9",
+      "Save3.xml": "558cab7571212924be2cd26564967e1c19d090b7b06ad138d4ff34c1c9214676",
+      "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+    },
+    "AfterSha256": {
+      "Save1.xml": "536eff8a2598e6a8e58b86f72923fa8f2322f338949a34247ca31fb8b5fb2497",
+      "Save2.xml": "7556cf0e08c9e66b5deeb10894a2c6df6cf9ecfd08332ff1d18586924f6023e9",
+      "Save3.xml": "558cab7571212924be2cd26564967e1c19d090b7b06ad138d4ff34c1c9214676",
+      "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+    },
+    "Unchanged": true
+  },
+  "isolatedRunGuards": {
+    "hero": {
+      "WriteLockHeld": true,
+      "BeforeSha256": {
+        "Save1.xml": "536eff8a2598e6a8e58b86f72923fa8f2322f338949a34247ca31fb8b5fb2497",
+        "Save2.xml": "7556cf0e08c9e66b5deeb10894a2c6df6cf9ecfd08332ff1d18586924f6023e9",
+        "Save3.xml": "558cab7571212924be2cd26564967e1c19d090b7b06ad138d4ff34c1c9214676",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "AfterSha256": {
+        "Save1.xml": "536eff8a2598e6a8e58b86f72923fa8f2322f338949a34247ca31fb8b5fb2497",
+        "Save2.xml": "7556cf0e08c9e66b5deeb10894a2c6df6cf9ecfd08332ff1d18586924f6023e9",
+        "Save3.xml": "558cab7571212924be2cd26564967e1c19d090b7b06ad138d4ff34c1c9214676",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "Unchanged": true,
+      "LogDirectory": ".cache/formal-save-guards/20261124-062513-342-21768"
+    },
+    "marisa": {
+      "WriteLockHeld": true,
+      "BeforeSha256": {
+        "Save1.xml": "536eff8a2598e6a8e58b86f72923fa8f2322f338949a34247ca31fb8b5fb2497",
+        "Save2.xml": "7556cf0e08c9e66b5deeb10894a2c6df6cf9ecfd08332ff1d18586924f6023e9",
+        "Save3.xml": "558cab7571212924be2cd26564967e1c19d090b7b06ad138d4ff34c1c9214676",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "AfterSha256": {
+        "Save1.xml": "536eff8a2598e6a8e58b86f72923fa8f2322f338949a34247ca31fb8b5fb2497",
+        "Save2.xml": "7556cf0e08c9e66b5deeb10894a2c6df6cf9ecfd08332ff1d18586924f6023e9",
+        "Save3.xml": "558cab7571212924be2cd26564967e1c19d090b7b06ad138d4ff34c1c9214676",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "Unchanged": true,
+      "LogDirectory": ".cache/formal-save-guards/20261124-062422-475-31004"
+    },
+    "prefabs": {
+      "WriteLockHeld": true,
+      "BeforeSha256": {
+        "Save1.xml": "536eff8a2598e6a8e58b86f72923fa8f2322f338949a34247ca31fb8b5fb2497",
+        "Save2.xml": "7556cf0e08c9e66b5deeb10894a2c6df6cf9ecfd08332ff1d18586924f6023e9",
+        "Save3.xml": "558cab7571212924be2cd26564967e1c19d090b7b06ad138d4ff34c1c9214676",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "AfterSha256": {
+        "Save1.xml": "536eff8a2598e6a8e58b86f72923fa8f2322f338949a34247ca31fb8b5fb2497",
+        "Save2.xml": "7556cf0e08c9e66b5deeb10894a2c6df6cf9ecfd08332ff1d18586924f6023e9",
+        "Save3.xml": "558cab7571212924be2cd26564967e1c19d090b7b06ad138d4ff34c1c9214676",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "Unchanged": true,
+      "LogDirectory": ".cache/formal-save-guards/20261124-061813-532-29004"
+    },
+    "flow": {
+      "WriteLockHeld": true,
+      "BeforeSha256": {
+        "Save1.xml": "536eff8a2598e6a8e58b86f72923fa8f2322f338949a34247ca31fb8b5fb2497",
+        "Save2.xml": "7556cf0e08c9e66b5deeb10894a2c6df6cf9ecfd08332ff1d18586924f6023e9",
+        "Save3.xml": "558cab7571212924be2cd26564967e1c19d090b7b06ad138d4ff34c1c9214676",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "AfterSha256": {
+        "Save1.xml": "536eff8a2598e6a8e58b86f72923fa8f2322f338949a34247ca31fb8b5fb2497",
+        "Save2.xml": "7556cf0e08c9e66b5deeb10894a2c6df6cf9ecfd08332ff1d18586924f6023e9",
+        "Save3.xml": "558cab7571212924be2cd26564967e1c19d090b7b06ad138d4ff34c1c9214676",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "Unchanged": true,
+      "LogDirectory": ".cache/formal-save-guards/20261124-062716-955-32456"
+    }
+  },
+  "previousCandidate": {
+    "version": "1.0.1",
+    "protocol": 21,
+    "productionDllSha256": "5c2e6dd9cd15620a3ab3f496850b298eaa2ac6a17ccfa491a3b347c6a0912c00",
+    "testDllSha256": "2f134f286a291eee2e637f0b08bc125ce9a8352650226611bef5e102f018502a",
+    "firstBatchEvidence": "batch1-verification.json",
+    "baselineVersionEvidence": "../1.0.0/build.json",
+    "developerScope": "Windows Steam 1.0.91，隔离存档、本机回环。Smoke 使用各阶段测试 DLL，960×540 同口径对照对前两阶段的测试 DLL 只补测试分辨率和帧率开关。",
+    "metricsScope": {
+      "standard": "2560×1440。营地 120 FPS 目标、70 秒移动。Boss Flow 为五阶段与重开/暂停/退战。Response 为 100 次短冲刺。",
+      "highFps": "960×540。营地目标 400 FPS、七秒移动，战斗帧率解锁。使用 Benchmark、THOIFNET_BENCHMARK_WIDTH=960 和营地 THOIFNET_BENCHMARK_FPS=400。报告保留实际 FPS，帧率和场景负载均有波动。",
+      "counters": "WallFrameMs、SyncMs 平均、Buf、Jit、RelQMax 为当前回合活跃帧。SkeletonMs、BackgroundMs、DecodeMs、Gc0/1/2、Starved 来自保留帧，含加载和过渡。campMovement.SkeletonMs 仅计移动窗口。PeakSendMbps/PeakRecvMbps 为会话峰值。托管堆为采样前后瞬时净差，不能直接判定泄漏。测试 DLL 保留帧末冲刺测量。"
+    },
+    "runs": {
+      "v1.0.0": {
+        "startupSmoke": {
+          "samples": [
+            {
+              "patchMs": 6305,
+              "actorMethodCount": 1338,
+              "actorPatchMs": 2450.091,
+              "mainMenuReady": true,
+              "nativeAddressableMissingLogCount": 8,
+              "logSha256": "1ce60fa6ce85af532f4855d6ddc3bca8e3d15ea1ba5f562db5902d053818934e",
+              "localLogPath": ".cache/batch2-batch1-baseline-unity-1.log",
+              "localSaveGuard": ".cache/formal-save-guards/20261124-051339-038-11216"
+            },
+            {
+              "patchMs": 5893,
+              "actorMethodCount": 1338,
+              "actorPatchMs": 2226.725,
+              "mainMenuReady": true,
+              "nativeAddressableMissingLogCount": 8,
+              "logSha256": "2c03c473533a12a9d9d1d602d5da589cca3e81d1bf56e3586f215118d17d35cc",
+              "localLogPath": ".cache/batch2-batch1-baseline-unity-2.log",
+              "localSaveGuard": ".cache/formal-save-guards/20261124-051410-198-11216"
+            },
+            {
+              "patchMs": 6003,
+              "actorMethodCount": 1338,
+              "actorPatchMs": 2244.301,
+              "mainMenuReady": true,
+              "nativeAddressableMissingLogCount": 8,
+              "logSha256": "8d1a247bd38c2b26fc144554eb9927d23ff4409aa31ca8f8bab6d51a7093bfc5",
+              "localLogPath": ".cache/batch2-batch1-baseline-unity-3.log",
+              "localSaveGuard": ".cache/formal-save-guards/20261124-051440-283-11216"
+            }
+          ],
+          "patchMedianMs": 6003,
+          "actorPatchMedianMs": 2244.301
+        },
+        "highFpsCamp": {
+          "host": {
+            "status": "passed",
+            "dllSha256": "031905475c48fdbf82178e0a3bfd44ebd7c836a2d5797518ebe5cd2cf5996e88",
+            "performanceSha256": "ae89b31aabcb453564d6e5a76c8ca20e7c33db11df2d9925a6829b079afc5f53",
+            "localPerformancePath": "%TEMP%/THOIFNet-HeroTest/host/THOIFNet-TestSave/run-108fc44458254aed81d7b69f1bb313b8/performance.json",
+            "resolution": "960x540",
+            "TargetFrameRate": 400,
+            "VSync": 0,
+            "WallAverageFps": 94.72195,
+            "WallFrameMs": {
+              "Samples": 3336,
+              "Average": 10.5572157,
+              "P95": 11.9602,
+              "P99": 16.1185,
+              "Max": 299.6387
+            },
+            "SyncMs": {
+              "Average": 0.173074,
+              "MaxAmongRecordedHitches": 37.6535
+            },
+            "DecodeMs": {
+              "Samples": 3563,
+              "Average": 0.0308560766,
+              "P95": 0.0052,
+              "P99": 0.0082,
+              "Max": 98.5506
+            },
+            "SkeletonMs": {
+              "Samples": 3563,
+              "Average": 0.0,
+              "P95": 0.0,
+              "P99": 0.0,
+              "Max": 0.0
+            },
+            "BackgroundMs": {
+              "Samples": 3563,
+              "Average": 0.00101630646,
+              "P95": 0.0013,
+              "P99": 0.0015,
+              "Max": 0.0476
+            },
+            "Gc0": 11,
+            "Gc1": 11,
+            "Gc2": 11,
+            "ManagedHeapStartBytes": 829669376,
+            "ManagedHeapEndBytes": 1138581504,
+            "ManagedHeapGrowthMiB": 294.601562,
+            "Buf": 75.0,
+            "Jit": 0.0,
+            "Starved": 0,
+            "PeakSendMbps": 0.763019,
+            "PeakRecvMbps": 0.043708,
+            "RelQMax": 9,
+            "AllocatedAverageBytes": null,
+            "round": 1,
+            "summaryFrames": 3336,
+            "retainedFrames": 3563,
+            "markers": [
+              "CAMP MOVEMENT TRAFFIC windowMs=7002 sentMbps=0.6253 recvMbps=0.0400 peakSendMbps=0.6693 peakRecvMbps=0.0417 snapshotsHz=0.00",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "campMovement": {
+              "localDataPath": ".cache/evidence/hero-games/19070c4fac274cfb88a3897e880f18f1/host/camp-movement.tsv",
+              "sha256": "74d8f3cd3da5d5daad112ef65e3b3efe776bb200c83e984ebb760497993c215b",
+              "windowMs": 6993,
+              "FPS": 97.812098,
+              "Starved": 0,
+              "SkeletonMs": {
+                "Samples": 685,
+                "Average": 0.0,
+                "P95": 0.0,
+                "Max": 0.0
+              }
+            }
+          },
+          "client": {
+            "status": "passed",
+            "dllSha256": "031905475c48fdbf82178e0a3bfd44ebd7c836a2d5797518ebe5cd2cf5996e88",
+            "performanceSha256": "9fcfdede1bd5b6dcb706a8ab2359a91cce84c69a339c2a24d9edacc375583afa",
+            "localPerformancePath": "%TEMP%/THOIFNet-HeroTest/client/THOIFNet-TestSave/run-b4a28317b484491fbf663a12b9600efd/performance.json",
+            "resolution": "960x540",
+            "TargetFrameRate": 400,
+            "VSync": 0,
+            "WallAverageFps": 268.944946,
+            "WallFrameMs": {
+              "Samples": 9753,
+              "Average": 3.718233,
+              "P95": 4.4558,
+              "P99": 5.6391,
+              "Max": 294.3976
+            },
+            "SyncMs": {
+              "Average": 1.580494,
+              "MaxAmongRecordedHitches": 290.1341
+            },
+            "DecodeMs": {
+              "Samples": 9885,
+              "Average": 0.0469701961,
+              "P95": 0.0588,
+              "P99": 0.1541,
+              "Max": 85.1441
+            },
+            "SkeletonMs": {
+              "Samples": 9885,
+              "Average": 1.27259922,
+              "P95": 1.6989,
+              "P99": 1.8539,
+              "Max": 4.0989
+            },
+            "BackgroundMs": {
+              "Samples": 9885,
+              "Average": 0.09757826,
+              "P95": 0.1327,
+              "P99": 0.1587,
+              "Max": 0.6
+            },
+            "Gc0": 10,
+            "Gc1": 10,
+            "Gc2": 10,
+            "ManagedHeapStartBytes": 827748352,
+            "ManagedHeapEndBytes": 1125576704,
+            "ManagedHeapGrowthMiB": 284.03125,
+            "Buf": 87.35507,
+            "Jit": 7.517667,
+            "Starved": 208,
+            "PeakSendMbps": 0.043917,
+            "PeakRecvMbps": 0.758745,
+            "RelQMax": 1,
+            "AllocatedAverageBytes": null,
+            "round": 1,
+            "summaryFrames": 9753,
+            "retainedFrames": 9885,
+            "markers": [
+              "CAMP MOVEMENT TRAFFIC windowMs=6998 sentMbps=0.0400 recvMbps=0.6257 peakSendMbps=0.0417 peakRecvMbps=0.6713 snapshotsHz=25.15",
+              "HERO CAMP checked merchant mesh matches native clipping (7068 vertices, 1 submeshes)",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "campMovement": {
+              "localDataPath": ".cache/evidence/hero-games/19070c4fac274cfb88a3897e880f18f1/client/camp-movement.tsv",
+              "sha256": "050f6b3cad9471ae6d4e745a9671e55ce779b3b3d79eff0412f9b8a4e53fb828",
+              "windowMs": 6992,
+              "FPS": 263.729977,
+              "Starved": 0,
+              "SkeletonMs": {
+                "Samples": 1845,
+                "Average": 1.363247,
+                "P95": 1.6967,
+                "Max": 4.0989
+              }
+            }
+          }
+        },
+        "highFpsBossFlow": {
+          "host": {
+            "status": "passed",
+            "dllSha256": "031905475c48fdbf82178e0a3bfd44ebd7c836a2d5797518ebe5cd2cf5996e88",
+            "performanceSha256": "b0dc5585e2009465da211c7552238ae66d164440e27557ff049dbe3b9d26dc35",
+            "localPerformancePath": ".cache/test-host/THOIFNet-TestSave/run-3f7d21694cbb4bd298249180e760fb46/performance.json",
+            "resolution": "960x540",
+            "TargetFrameRate": -1,
+            "VSync": 1,
+            "WallAverageFps": 122.839005,
+            "WallFrameMs": {
+              "Samples": 7798,
+              "Average": 8.140737,
+              "P95": 11.5982,
+              "P99": 14.5871,
+              "Max": 143.0843
+            },
+            "SyncMs": {
+              "Average": 0.486991,
+              "MaxAmongRecordedHitches": 73.3584
+            },
+            "DecodeMs": {
+              "Samples": 10661,
+              "Average": 0.00350890169,
+              "P95": 0.0061,
+              "P99": 0.0072,
+              "Max": 6.4694
+            },
+            "SkeletonMs": {
+              "Samples": 10661,
+              "Average": 0.0,
+              "P95": 0.0,
+              "P99": 0.0,
+              "Max": 0.0
+            },
+            "BackgroundMs": {
+              "Samples": 10661,
+              "Average": 0.0009066504,
+              "P95": 0.0012,
+              "P99": 0.0014,
+              "Max": 0.0645
+            },
+            "Gc0": 8,
+            "Gc1": 8,
+            "Gc2": 8,
+            "ManagedHeapStartBytes": 1014775808,
+            "ManagedHeapEndBytes": 1112264704,
+            "ManagedHeapGrowthMiB": 92.972656,
+            "Buf": 75.0,
+            "Jit": 0.0,
+            "Starved": 0,
+            "PeakSendMbps": 4.682685,
+            "PeakRecvMbps": 0.049838,
+            "RelQMax": 91,
+            "AllocatedAverageBytes": null,
+            "round": 2,
+            "summaryFrames": 7798,
+            "retainedFrames": 10661,
+            "markers": [
+              "FLOWTEST COMPLETE"
+            ]
+          },
+          "client": {
+            "status": "passed",
+            "dllSha256": "031905475c48fdbf82178e0a3bfd44ebd7c836a2d5797518ebe5cd2cf5996e88",
+            "performanceSha256": "6926487245386ef7840b4e27d542d4bc20b759e6514d761b1d7af12f1d5cfc5f",
+            "localPerformancePath": ".cache/test-client/THOIFNet-TestSave/run-ae08241d55804eff89d6e0a135f6208f/performance.json",
+            "resolution": "960x540",
+            "TargetFrameRate": -1,
+            "VSync": 1,
+            "WallAverageFps": 171.574844,
+            "WallFrameMs": {
+              "Samples": 10988,
+              "Average": 5.82836,
+              "P95": 7.7939,
+              "P99": 9.6033,
+              "Max": 113.2278
+            },
+            "SyncMs": {
+              "Average": 1.300652,
+              "MaxAmongRecordedHitches": 83.0201
+            },
+            "DecodeMs": {
+              "Samples": 14579,
+              "Average": 0.07224711,
+              "P95": 0.3995,
+              "P99": 0.9092,
+              "Max": 82.339
+            },
+            "SkeletonMs": {
+              "Samples": 14579,
+              "Average": 0.409599751,
+              "P95": 0.5746,
+              "P99": 0.7131,
+              "Max": 7.8995
+            },
+            "BackgroundMs": {
+              "Samples": 14579,
+              "Average": 0.0462996438,
+              "P95": 0.0654,
+              "P99": 0.0869,
+              "Max": 3.6791
+            },
+            "Gc0": 6,
+            "Gc1": 6,
+            "Gc2": 6,
+            "ManagedHeapStartBytes": 1049915392,
+            "ManagedHeapEndBytes": 1045598208,
+            "ManagedHeapGrowthMiB": -4.117188,
+            "Buf": 80.491715,
+            "Jit": 6.708402,
+            "Starved": 39,
+            "PeakSendMbps": 0.049752,
+            "PeakRecvMbps": 4.58394,
+            "RelQMax": 1,
+            "AllocatedAverageBytes": null,
+            "round": 2,
+            "summaryFrames": 10988,
+            "retainedFrames": 14579,
+            "markers": [
+              "NETTEST client passed=True"
+            ]
+          }
+        },
+        "standardRuns": {
+          "camp": {
+            "host": {
+              "status": "passed",
+              "dllSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+              "performanceSha256": "f52f8b91557c12bac61c0bf3859f17722f9d665ee19156b04cc9a077a1f566db",
+              "localPerformancePath": "%TEMP%/THOIFNet-HeroTest/host/THOIFNet-TestSave/run-2775c6606bd9450cab585d015064b62c/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "VSync": 0,
+              "WallAverageFps": 108.54763,
+              "WallFrameMs": {
+                "Samples": 10852,
+                "Average": 9.212545,
+                "P95": 10.3348,
+                "P99": 11.5454,
+                "Max": 375.2206
+              },
+              "SyncMs": {
+                "Average": 0.138967,
+                "MaxAmongRecordedHitches": 101.4559
+              },
+              "DecodeMs": {
+                "Samples": 11080,
+                "Average": 0.0118374275,
+                "P95": 0.0046,
+                "P99": 0.0054,
+                "Max": 102.3539
+              },
+              "SkeletonMs": {
+                "Samples": 11080,
+                "Average": 0.0,
+                "P95": 0.0,
+                "P99": 0.0,
+                "Max": 0.0
+              },
+              "BackgroundMs": {
+                "Samples": 11080,
+                "Average": 0.0009966696,
+                "P95": 0.0013,
+                "P99": 0.0015,
+                "Max": 0.0426
+              },
+              "Gc0": 11,
+              "Gc1": 11,
+              "Gc2": 11,
+              "ManagedHeapStartBytes": 830722048,
+              "ManagedHeapEndBytes": 1234837504,
+              "ManagedHeapGrowthMiB": 385.394531,
+              "Buf": 75.0,
+              "Jit": 0.0,
+              "Starved": 0,
+              "PeakSendMbps": 0.788864,
+              "PeakRecvMbps": 0.04393,
+              "RelQMax": 9,
+              "AllocatedAverageBytes": null,
+              "round": 1,
+              "summaryFrames": 10852,
+              "retainedFrames": 11080,
+              "markers": [
+                "HERO CAMP PASS stability disconnect cleanup"
+              ],
+              "campMovement": {
+                "localDataPath": ".cache/evidence/hero-games/de48752425bd41829f3e2a2a047062db/host/camp-movement.tsv",
+                "sha256": "56adf5d08f348ed90b8dd14f4f1774d52780c244c5dc71509a628a76ed3cee86",
+                "windowMs": 69993,
+                "FPS": 111.782607,
+                "Starved": 0,
+                "SkeletonMs": {
+                  "Samples": 7825,
+                  "Average": 0.0,
+                  "P95": 0.0,
+                  "Max": 0.0
+                }
+              }
+            },
+            "client": {
+              "status": "passed",
+              "dllSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+              "performanceSha256": "1171ac75874d7d5c386ce4544d4d2a7b5d982329c0f44be9388df3534fbf2afa",
+              "localPerformancePath": "%TEMP%/THOIFNet-HeroTest/client/THOIFNet-TestSave/run-535a52f3d1444bcf957e3aab6520cabd/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "VSync": 0,
+              "WallAverageFps": 118.860748,
+              "WallFrameMs": {
+                "Samples": 12010,
+                "Average": 8.413206,
+                "P95": 9.0103,
+                "P99": 9.6433,
+                "Max": 302.7929
+              },
+              "SyncMs": {
+                "Average": 1.045318,
+                "MaxAmongRecordedHitches": 294.2481
+              },
+              "DecodeMs": {
+                "Samples": 12141,
+                "Average": 0.0520390235,
+                "P95": 0.1015,
+                "P99": 0.1886,
+                "Max": 79.2633
+              },
+              "SkeletonMs": {
+                "Samples": 12141,
+                "Average": 0.7107502,
+                "P95": 1.6749,
+                "P99": 1.8587,
+                "Max": 2.6918
+              },
+              "BackgroundMs": {
+                "Samples": 12141,
+                "Average": 0.102467388,
+                "P95": 0.1376,
+                "P99": 0.162,
+                "Max": 0.463
+              },
+              "Gc0": 10,
+              "Gc1": 10,
+              "Gc2": 10,
+              "ManagedHeapStartBytes": 829599744,
+              "ManagedHeapEndBytes": 1139757056,
+              "ManagedHeapGrowthMiB": 295.789062,
+              "Buf": 83.70489,
+              "Jit": 6.618127,
+              "Starved": 75,
+              "PeakSendMbps": 0.044182,
+              "PeakRecvMbps": 0.780647,
+              "RelQMax": 1,
+              "AllocatedAverageBytes": null,
+              "round": 1,
+              "summaryFrames": 12010,
+              "retainedFrames": 12141,
+              "markers": [
+                "HERO CAMP checked merchant mesh matches native clipping (7068 vertices, 1 submeshes)",
+                "HERO CAMP PASS stability disconnect cleanup"
+              ],
+              "campMovement": {
+                "localDataPath": ".cache/evidence/hero-games/de48752425bd41829f3e2a2a047062db/client/camp-movement.tsv",
+                "sha256": "a40060f53b13f9b3aa618dd9fa14891025033890712e483a04cc523913f4abc9",
+                "windowMs": 69983,
+                "FPS": 119.028907,
+                "Starved": 5,
+                "SkeletonMs": {
+                  "Samples": 8331,
+                  "Average": 0.464298,
+                  "P95": 1.3779,
+                  "Max": 2.5147
+                }
+              }
+            }
+          },
+          "flow": {
+            "host": {
+              "status": "passed",
+              "dllSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+              "performanceSha256": "cfb108e09634dacc94c3ce828586322dcc01af7ce99302a97fe68cb84899dff5",
+              "localPerformancePath": ".cache/test-host/THOIFNet-TestSave/run-47289fbbae334bf5beedc5a5334342c5/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "VSync": 1,
+              "WallAverageFps": 126.77861,
+              "WallFrameMs": {
+                "Samples": 8082,
+                "Average": 7.887766,
+                "P95": 10.8603,
+                "P99": 14.1873,
+                "Max": 58.1843
+              },
+              "SyncMs": {
+                "Average": 0.433923,
+                "MaxAmongRecordedHitches": 35.958
+              },
+              "DecodeMs": {
+                "Samples": 10821,
+                "Average": 0.00282561686,
+                "P95": 0.0052,
+                "P99": 0.0062,
+                "Max": 3.5468
+              },
+              "SkeletonMs": {
+                "Samples": 10821,
+                "Average": 0.0,
+                "P95": 0.0,
+                "P99": 0.0,
+                "Max": 0.0
+              },
+              "BackgroundMs": {
+                "Samples": 10821,
+                "Average": 0.0006759634,
+                "P95": 0.001,
+                "P99": 0.0012,
+                "Max": 0.0351
+              },
+              "Gc0": 9,
+              "Gc1": 9,
+              "Gc2": 9,
+              "ManagedHeapStartBytes": 1013493760,
+              "ManagedHeapEndBytes": 1114382336,
+              "ManagedHeapGrowthMiB": 96.214844,
+              "Buf": 75.0,
+              "Jit": 0.0,
+              "Starved": 0,
+              "PeakSendMbps": 4.630598,
+              "PeakRecvMbps": 0.04972,
+              "RelQMax": 91,
+              "AllocatedAverageBytes": null,
+              "round": 2,
+              "summaryFrames": 8082,
+              "retainedFrames": 10821,
+              "markers": [
+                "FLOWTEST COMPLETE"
+              ]
+            },
+            "client": {
+              "status": "passed",
+              "dllSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+              "performanceSha256": "d0b357eaef86255d47d25b99f10dcdca92d3ea61aef4994bcfb8e0d51edc8c2a",
+              "localPerformancePath": ".cache/test-client/THOIFNet-TestSave/run-0489aab4701e4008bafc49db6e692e0f/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "VSync": 1,
+              "WallAverageFps": 155.885513,
+              "WallFrameMs": {
+                "Samples": 10022,
+                "Average": 6.414964,
+                "P95": 10.3948,
+                "P99": 11.4563,
+                "Max": 30.4347
+              },
+              "SyncMs": {
+                "Average": 1.243167,
+                "MaxAmongRecordedHitches": 70.1611
+              },
+              "DecodeMs": {
+                "Samples": 13346,
+                "Average": 0.07254791,
+                "P95": 0.4157,
+                "P99": 0.9537,
+                "Max": 69.5972
+              },
+              "SkeletonMs": {
+                "Samples": 13346,
+                "Average": 0.38788715,
+                "P95": 0.5103,
+                "P99": 0.6228,
+                "Max": 1.2823
+              },
+              "BackgroundMs": {
+                "Samples": 13346,
+                "Average": 0.04172092,
+                "P95": 0.0575,
+                "P99": 0.0718,
+                "Max": 0.309
+              },
+              "Gc0": 5,
+              "Gc1": 5,
+              "Gc2": 5,
+              "ManagedHeapStartBytes": 1017839616,
+              "ManagedHeapEndBytes": 1096650752,
+              "ManagedHeapGrowthMiB": 75.160156,
+              "Buf": 81.94215,
+              "Jit": 7.119396,
+              "Starved": 26,
+              "PeakSendMbps": 0.049705,
+              "PeakRecvMbps": 4.639968,
+              "RelQMax": 1,
+              "AllocatedAverageBytes": null,
+              "round": 2,
+              "summaryFrames": 10022,
+              "retainedFrames": 13346,
+              "markers": [
+                "NETTEST client passed=True"
+              ]
+            }
+          },
+          "response": {
+            "host": {
+              "status": "passed",
+              "dllSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+              "performanceSha256": "c57e6d314388c4beb8cb7106f420de586ee0e3a69054f8ad235450d2272a1195",
+              "localPerformancePath": ".cache/test-host/THOIFNet-TestSave/run-34c84a44668f4585aa36aecdab8a74da/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "VSync": 1,
+              "WallAverageFps": 124.6087,
+              "WallFrameMs": {
+                "Samples": 15443,
+                "Average": 8.025122,
+                "P95": 10.9195,
+                "P99": 12.9922,
+                "Max": 146.9798
+              },
+              "SyncMs": {
+                "Average": 0.367652,
+                "MaxAmongRecordedHitches": 35.444
+              },
+              "DecodeMs": {
+                "Samples": 15904,
+                "Average": 0.00412989827,
+                "P95": 0.0052,
+                "P99": 0.0069,
+                "Max": 5.1009
+              },
+              "SkeletonMs": {
+                "Samples": 15904,
+                "Average": 0.0,
+                "P95": 0.0,
+                "P99": 0.0,
+                "Max": 0.0
+              },
+              "BackgroundMs": {
+                "Samples": 15904,
+                "Average": 0.0008051119,
+                "P95": 0.0011,
+                "P99": 0.0013,
+                "Max": 0.4079
+              },
+              "Gc0": 13,
+              "Gc1": 13,
+              "Gc2": 13,
+              "ManagedHeapStartBytes": 1043070976,
+              "ManagedHeapEndBytes": 1143472128,
+              "ManagedHeapGrowthMiB": 95.75,
+              "Buf": 75.0,
+              "Jit": 0.0,
+              "Starved": 0,
+              "PeakSendMbps": 2.950368,
+              "PeakRecvMbps": 0.05069,
+              "RelQMax": 30,
+              "AllocatedAverageBytes": null,
+              "round": 1,
+              "summaryFrames": 15443,
+              "retainedFrames": 15904,
+              "markers": [
+                "RESPONSETEST HOST PASS accepted=101 flights=1 rejected=0 edges=208"
+              ]
+            },
+            "client": {
+              "status": "passed",
+              "dllSha256": "70f6771a19abb652f0af5d4ba5b4ceedb22281f7f2d67eed14a54e4b4df55303",
+              "performanceSha256": "c026de63717629c0a115f6ad9cf443ae59c3048f948368d5005a492e36ae5b82",
+              "localPerformancePath": ".cache/test-client/THOIFNet-TestSave/run-12c1880a019b4234b41396c4bd67b3a1/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "VSync": 1,
+              "WallAverageFps": 151.057541,
+              "WallFrameMs": {
+                "Samples": 18841,
+                "Average": 6.619994,
+                "P95": 10.2503,
+                "P99": 11.2045,
+                "Max": 186.7542
+              },
+              "SyncMs": {
+                "Average": 1.157836,
+                "MaxAmongRecordedHitches": 60.5337
+              },
+              "DecodeMs": {
+                "Samples": 19297,
+                "Average": 0.06454744,
+                "P95": 0.3726,
+                "P99": 0.6804,
+                "Max": 59.9316
+              },
+              "SkeletonMs": {
+                "Samples": 19297,
+                "Average": 0.41655308,
+                "P95": 0.5209,
+                "P99": 0.636,
+                "Max": 1.3295
+              },
+              "BackgroundMs": {
+                "Samples": 19297,
+                "Average": 0.04508626,
+                "P95": 0.06,
+                "P99": 0.0792,
+                "Max": 0.4023
+              },
+              "Gc0": 7,
+              "Gc1": 7,
+              "Gc2": 7,
+              "ManagedHeapStartBytes": 1041301504,
+              "ManagedHeapEndBytes": 1116696576,
+              "ManagedHeapGrowthMiB": 71.902344,
+              "Buf": 84.99398,
+              "Jit": 7.356835,
+              "Starved": 26,
+              "PeakSendMbps": 0.051243,
+              "PeakRecvMbps": 2.943342,
+              "RelQMax": 1,
+              "AllocatedAverageBytes": null,
+              "round": 1,
+              "summaryFrames": 18841,
+              "retainedFrames": 19297,
+              "markers": [
+                "RESPONSETEST CLIENT PASS taps=100 feedbackP95Ms=6.3063",
+                "NETTEST client passed=True"
+              ]
+            }
+          }
+        }
+      },
+      "batch1": {
+        "startupSmoke": {
+          "samples": [
+            {
+              "patchMs": 6022,
+              "actorMethodCount": 1338,
+              "actorPatchMs": 2178.366,
+              "mainMenuReady": true,
+              "nativeAddressableMissingLogCount": 8,
+              "logSha256": "74e28fcd7b19c4d38de78fbc8262f9508ceea4e471ade47b3feaae8fc1e41555",
+              "localLogPath": ".cache/batch2-batch1-final-test-unity-1.log",
+              "localSaveGuard": ".cache/formal-save-guards/20261124-051510-787-11216"
+            },
+            {
+              "patchMs": 6556,
+              "actorMethodCount": 1338,
+              "actorPatchMs": 2501.035,
+              "mainMenuReady": true,
+              "nativeAddressableMissingLogCount": 8,
+              "logSha256": "1fadd3f3a096a6767ed335b42fdcb67edf630f92a70c6cb017763b0cd9e58501",
+              "localLogPath": ".cache/batch2-batch1-final-test-unity-2.log",
+              "localSaveGuard": ".cache/formal-save-guards/20261124-051541-364-11216"
+            },
+            {
+              "patchMs": 6419,
+              "actorMethodCount": 1338,
+              "actorPatchMs": 2213.301,
+              "mainMenuReady": true,
+              "nativeAddressableMissingLogCount": 8,
+              "logSha256": "c8f82ec7f90937d9af7bf4896a7113225a6a43c37011fe433cfbaee0e124f104",
+              "localLogPath": ".cache/batch2-batch1-final-test-unity-3.log",
+              "localSaveGuard": ".cache/formal-save-guards/20261124-051612-426-11216"
+            }
+          ],
+          "patchMedianMs": 6419,
+          "actorPatchMedianMs": 2213.301
+        },
+        "highFpsCamp": {
+          "host": {
+            "status": "passed",
+            "dllSha256": "7f00c341327e38b2b6adacdbcbe2a67b870118a2f9c8d293bb4debf6cbfd11a1",
+            "performanceSha256": "bc39325aa6aa8f034534eada5c11a8093371b6b77507b7ce5992205c10f1be43",
+            "localPerformancePath": "%TEMP%/THOIFNet-HeroTest/host/THOIFNet-TestSave/run-5d9ffa40d7bd471aab23963695a1a713/performance.json",
+            "resolution": "960x540",
+            "TargetFrameRate": 400,
+            "VSync": 0,
+            "WallAverageFps": 92.32818,
+            "WallFrameMs": {
+              "Samples": 3226,
+              "Average": 10.83093,
+              "P95": 12.2263,
+              "P99": 16.1625,
+              "Max": 289.8035
+            },
+            "SyncMs": {
+              "Average": 0.331315,
+              "MaxAmongRecordedHitches": 47.4023
+            },
+            "DecodeMs": {
+              "Samples": 3442,
+              "Average": 0.0255416613,
+              "P95": 0.0058,
+              "P99": 0.0128,
+              "Max": 74.6206
+            },
+            "SkeletonMs": {
+              "Samples": 3442,
+              "Average": 0.0,
+              "P95": 0.0,
+              "P99": 0.0,
+              "Max": 0.0
+            },
+            "BackgroundMs": {
+              "Samples": 3442,
+              "Average": 0.0009772516,
+              "P95": 0.0013,
+              "P99": 0.0016,
+              "Max": 0.0255
+            },
+            "Gc0": 11,
+            "Gc1": 11,
+            "Gc2": 11,
+            "ManagedHeapStartBytes": 828059648,
+            "ManagedHeapEndBytes": 1131270144,
+            "ManagedHeapGrowthMiB": 289.164062,
+            "Buf": 45.0,
+            "Jit": 0.0,
+            "Starved": 0,
+            "PeakSendMbps": 0.79573,
+            "PeakRecvMbps": 0.04397,
+            "RelQMax": 5,
+            "AllocatedAverageBytes": null,
+            "round": 1,
+            "summaryFrames": 3226,
+            "retainedFrames": 3442,
+            "markers": [
+              "CAMP MOVEMENT TRAFFIC windowMs=7001 sentMbps=0.7058 recvMbps=0.0406 peakSendMbps=0.7559 peakRecvMbps=0.0425 snapshotsHz=0.00",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "campMovement": {
+              "localDataPath": ".cache/evidence/hero-games/ea380dc9decf401aaf7a27f5a0f5675f/host/camp-movement.tsv",
+              "sha256": "14e90232e0ce519fd6d2747179b6c0a152b05b57338c6d45e29e636accf944e6",
+              "windowMs": 6990,
+              "FPS": 93.991416,
+              "Starved": 0,
+              "SkeletonMs": {
+                "Samples": 658,
+                "Average": 0.0,
+                "P95": 0.0,
+                "Max": 0.0
+              }
+            }
+          },
+          "client": {
+            "status": "passed",
+            "dllSha256": "7f00c341327e38b2b6adacdbcbe2a67b870118a2f9c8d293bb4debf6cbfd11a1",
+            "performanceSha256": "69c1965305bc55eb46600132a809bc7eeb64055e74520d9fe38811341182c11a",
+            "localPerformancePath": "%TEMP%/THOIFNet-HeroTest/client/THOIFNet-TestSave/run-013e6b37ed8d45e5af78d4d243103282/performance.json",
+            "resolution": "960x540",
+            "TargetFrameRate": 400,
+            "VSync": 0,
+            "WallAverageFps": 265.7581,
+            "WallFrameMs": {
+              "Samples": 9536,
+              "Average": 3.76282072,
+              "P95": 4.5831,
+              "P99": 5.6293,
+              "Max": 286.0863
+            },
+            "SyncMs": {
+              "Average": 1.59548,
+              "MaxAmongRecordedHitches": 280.3881
+            },
+            "DecodeMs": {
+              "Samples": 9668,
+              "Average": 0.0427748747,
+              "P95": 0.071,
+              "P99": 0.1332,
+              "Max": 57.4969
+            },
+            "SkeletonMs": {
+              "Samples": 9668,
+              "Average": 1.28895462,
+              "P95": 1.7245,
+              "P99": 1.8953,
+              "Max": 5.1062
+            },
+            "BackgroundMs": {
+              "Samples": 9668,
+              "Average": 0.09225154,
+              "P95": 0.1269,
+              "P99": 0.1511,
+              "Max": 0.6182
+            },
+            "Gc0": 10,
+            "Gc1": 10,
+            "Gc2": 10,
+            "ManagedHeapStartBytes": 827670528,
+            "ManagedHeapEndBytes": 1111851008,
+            "ManagedHeapGrowthMiB": 271.015625,
+            "Buf": 45.29882,
+            "Jit": 2.334944,
+            "Starved": 227,
+            "PeakSendMbps": 0.044082,
+            "PeakRecvMbps": 0.795016,
+            "RelQMax": 1,
+            "AllocatedAverageBytes": null,
+            "round": 1,
+            "summaryFrames": 9536,
+            "retainedFrames": 9668,
+            "markers": [
+              "CAMP MOVEMENT TRAFFIC windowMs=7002 sentMbps=0.0406 recvMbps=0.7057 peakSendMbps=0.0428 peakRecvMbps=0.7559 snapshotsHz=59.98",
+              "HERO CAMP checked merchant mesh matches native clipping (7068 vertices, 1 submeshes)",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "campMovement": {
+              "localDataPath": ".cache/evidence/hero-games/ea380dc9decf401aaf7a27f5a0f5675f/client/camp-movement.tsv",
+              "sha256": "6ae55eb0ce5c8a67a1c4bf3c239aaa33daefc5e86a8f796cf27457377864737f",
+              "windowMs": 6996,
+              "FPS": 252.42996,
+              "Starved": 0,
+              "SkeletonMs": {
+                "Samples": 1767,
+                "Average": 1.408768,
+                "P95": 1.7509,
+                "Max": 3.2493
+              }
+            }
+          }
+        },
+        "highFpsBossFlow": {
+          "host": {
+            "status": "passed",
+            "dllSha256": "7f00c341327e38b2b6adacdbcbe2a67b870118a2f9c8d293bb4debf6cbfd11a1",
+            "performanceSha256": "359daf1776d24e5d9e80cdc576cbd0ac735b769450a5337b8d67530992ad69f4",
+            "localPerformancePath": ".cache/test-host/THOIFNet-TestSave/run-ae0929f4cc9842329dc6e2e0192f44b0/performance.json",
+            "resolution": "960x540",
+            "TargetFrameRate": -1,
+            "VSync": 1,
+            "WallAverageFps": 109.98362,
+            "WallFrameMs": {
+              "Samples": 6620,
+              "Average": 9.092263,
+              "P95": 14.4779,
+              "P99": 22.9572,
+              "Max": 46.0947
+            },
+            "SyncMs": {
+              "Average": 0.779829,
+              "MaxAmongRecordedHitches": 57.5284
+            },
+            "DecodeMs": {
+              "Samples": 9864,
+              "Average": 0.00331370649,
+              "P95": 0.0059,
+              "P99": 0.0076,
+              "Max": 3.1541
+            },
+            "SkeletonMs": {
+              "Samples": 9864,
+              "Average": 0.0,
+              "P95": 0.0,
+              "P99": 0.0,
+              "Max": 0.0
+            },
+            "BackgroundMs": {
+              "Samples": 9864,
+              "Average": 0.0008080596,
+              "P95": 0.0011,
+              "P99": 0.0013,
+              "Max": 0.0694
+            },
+            "Gc0": 9,
+            "Gc1": 9,
+            "Gc2": 9,
+            "ManagedHeapStartBytes": 1046949888,
+            "ManagedHeapEndBytes": 1132707840,
+            "ManagedHeapGrowthMiB": 81.785156,
+            "Buf": 45.0,
+            "Jit": 0.0,
+            "Starved": 0,
+            "PeakSendMbps": 2.235098,
+            "PeakRecvMbps": 0.053552,
+            "RelQMax": 43,
+            "AllocatedAverageBytes": null,
+            "round": 2,
+            "summaryFrames": 6620,
+            "retainedFrames": 9864,
+            "markers": [
+              "FLOWTEST COMPLETE"
+            ]
+          },
+          "client": {
+            "status": "passed",
+            "dllSha256": "7f00c341327e38b2b6adacdbcbe2a67b870118a2f9c8d293bb4debf6cbfd11a1",
+            "performanceSha256": "474b372482ed1cb07029e164f15f2de6db7c6d8accd52de733b45ee09b9ef5f3",
+            "localPerformancePath": ".cache/test-client/THOIFNet-TestSave/run-d25cb616a7c2448ba4ecc95c33ad8b7a/performance.json",
+            "resolution": "960x540",
+            "TargetFrameRate": -1,
+            "VSync": 1,
+            "WallAverageFps": 158.566086,
+            "WallFrameMs": {
+              "Samples": 9631,
+              "Average": 6.306519,
+              "P95": 8.9897,
+              "P99": 12.5838,
+              "Max": 46.0009
+            },
+            "SyncMs": {
+              "Average": 1.385191,
+              "MaxAmongRecordedHitches": 61.8832
+            },
+            "DecodeMs": {
+              "Samples": 13589,
+              "Average": 0.0607286841,
+              "P95": 0.2427,
+              "P99": 0.4424,
+              "Max": 61.3403
+            },
+            "SkeletonMs": {
+              "Samples": 13589,
+              "Average": 0.41974175,
+              "P95": 0.5931,
+              "P99": 0.7645,
+              "Max": 4.5762
+            },
+            "BackgroundMs": {
+              "Samples": 13589,
+              "Average": 0.04631844,
+              "P95": 0.067,
+              "P99": 0.0961,
+              "Max": 0.638
+            },
+            "Gc0": 6,
+            "Gc1": 6,
+            "Gc2": 6,
+            "ManagedHeapStartBytes": 1048477696,
+            "ManagedHeapEndBytes": 1093386240,
+            "ManagedHeapGrowthMiB": 42.828125,
+            "Buf": 42.779022,
+            "Jit": 3.097535,
+            "Starved": 23,
+            "PeakSendMbps": 0.053714,
+            "PeakRecvMbps": 2.32035,
+            "RelQMax": 0,
+            "AllocatedAverageBytes": null,
+            "round": 2,
+            "summaryFrames": 9631,
+            "retainedFrames": 13589,
+            "markers": [
+              "NETTEST client passed=True"
+            ]
+          }
+        },
+        "standardRuns": {
+          "camp": {
+            "host": {
+              "status": "passed",
+              "dllSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+              "performanceSha256": "257febf5a9f3c06ddd153a29e8fff6a61ab9b67d3f5cfe4c1afffa95647b25e2",
+              "localPerformancePath": "%TEMP%/THOIFNet-HeroTest/host/THOIFNet-TestSave/run-030434fe0e8747bda48d980dcc52a1c4/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "VSync": 0,
+              "WallAverageFps": 107.881294,
+              "WallFrameMs": {
+                "Samples": 10729,
+                "Average": 9.269447,
+                "P95": 10.1327,
+                "P99": 11.4003,
+                "Max": 295.7918
+              },
+              "SyncMs": {
+                "Average": 0.244352,
+                "MaxAmongRecordedHitches": 38.094
+              },
+              "DecodeMs": {
+                "Samples": 10962,
+                "Average": 0.0130147152,
+                "P95": 0.0048,
+                "P99": 0.0058,
+                "Max": 114.425
+              },
+              "SkeletonMs": {
+                "Samples": 10962,
+                "Average": 0.0,
+                "P95": 0.0,
+                "P99": 0.0,
+                "Max": 0.0
+              },
+              "BackgroundMs": {
+                "Samples": 10962,
+                "Average": 0.0008879128,
+                "P95": 0.0012,
+                "P99": 0.0014,
+                "Max": 0.0437
+              },
+              "Gc0": 12,
+              "Gc1": 12,
+              "Gc2": 12,
+              "ManagedHeapStartBytes": 818802688,
+              "ManagedHeapEndBytes": 1150783488,
+              "ManagedHeapGrowthMiB": 316.601562,
+              "Buf": 45.0,
+              "Jit": 0.0,
+              "Starved": 0,
+              "PeakSendMbps": 0.788235,
+              "PeakRecvMbps": 0.044346,
+              "RelQMax": 5,
+              "AllocatedAverageBytes": null,
+              "round": 1,
+              "summaryFrames": 10729,
+              "retainedFrames": 10962,
+              "markers": [
+                "CAMP MOVEMENT TRAFFIC windowMs=70002 sentMbps=0.6973 recvMbps=0.0417 peakSendMbps=0.7616 peakRecvMbps=0.0427 snapshotsHz=0.00",
+                "HERO CAMP PASS stability disconnect cleanup"
+              ],
+              "campMovement": {
+                "localDataPath": ".cache/evidence/hero-games/de783a2f7eb744ce88cf2175abc7b13a/host/camp-movement.tsv",
+                "sha256": "41b11080072afa677d04569dc17a5e725b629950e26a4dc87a60f1adf17b7133",
+                "windowMs": 69990,
+                "FPS": 109.587084,
+                "Starved": 0,
+                "SkeletonMs": {
+                  "Samples": 7671,
+                  "Average": 0.0,
+                  "P95": 0.0,
+                  "Max": 0.0
+                }
+              }
+            },
+            "client": {
+              "status": "passed",
+              "dllSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+              "performanceSha256": "0317d77894626fc6322cd9d1a9dd19cb821adb73d6b5c0275387ecc781b040b1",
+              "localPerformancePath": "%TEMP%/THOIFNet-HeroTest/client/THOIFNet-TestSave/run-495ad3479cc34a80bea5ac45aaa2be24/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "VSync": 0,
+              "WallAverageFps": 119.289368,
+              "WallFrameMs": {
+                "Samples": 11967,
+                "Average": 8.382977,
+                "P95": 8.8797,
+                "P99": 9.3329,
+                "Max": 297.3188
+              },
+              "SyncMs": {
+                "Average": 1.018022,
+                "MaxAmongRecordedHitches": 288.3411
+              },
+              "DecodeMs": {
+                "Samples": 12097,
+                "Average": 0.05614241,
+                "P95": 0.0887,
+                "P99": 0.153,
+                "Max": 53.6606
+              },
+              "SkeletonMs": {
+                "Samples": 12097,
+                "Average": 0.6877182,
+                "P95": 1.557,
+                "P99": 1.7727,
+                "Max": 3.038
+              },
+              "BackgroundMs": {
+                "Samples": 12097,
+                "Average": 0.09411348,
+                "P95": 0.1214,
+                "P99": 0.1401,
+                "Max": 0.8957
+              },
+              "Gc0": 10,
+              "Gc1": 10,
+              "Gc2": 10,
+              "ManagedHeapStartBytes": 826085376,
+              "ManagedHeapEndBytes": 1128820736,
+              "ManagedHeapGrowthMiB": 288.710938,
+              "Buf": 43.859203,
+              "Jit": 3.378152,
+              "Starved": 69,
+              "PeakSendMbps": 0.044396,
+              "PeakRecvMbps": 0.785117,
+              "RelQMax": 1,
+              "AllocatedAverageBytes": null,
+              "round": 1,
+              "summaryFrames": 11967,
+              "retainedFrames": 12097,
+              "markers": [
+                "CAMP MOVEMENT TRAFFIC windowMs=70007 sentMbps=0.0417 recvMbps=0.6973 peakSendMbps=0.0427 peakRecvMbps=0.7512 snapshotsHz=59.97",
+                "HERO CAMP checked merchant mesh matches native clipping (7068 vertices, 1 submeshes)",
+                "HERO CAMP PASS stability disconnect cleanup"
+              ],
+              "campMovement": {
+                "localDataPath": ".cache/evidence/hero-games/de783a2f7eb744ce88cf2175abc7b13a/client/camp-movement.tsv",
+                "sha256": "7dcd439afa742f9d59ffd4f442f4dd19bcb478e9c76aa1c7471c4032cf3ba1ae",
+                "windowMs": 69991,
+                "FPS": 119.415353,
+                "Starved": 0,
+                "SkeletonMs": {
+                  "Samples": 8359,
+                  "Average": 0.446746,
+                  "P95": 1.3501,
+                  "Max": 2.1861
+                }
+              }
+            }
+          },
+          "flow": {
+            "host": {
+              "status": "passed",
+              "dllSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+              "performanceSha256": "1d3f87299ca11f8280a4edc4f00371350ed8440e02d97700f8f74240536771a5",
+              "localPerformancePath": ".cache/test-host/THOIFNet-TestSave/run-5e12d8db4b97466791ff08bf16e5849f/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "VSync": 1,
+              "WallAverageFps": 125.875671,
+              "WallFrameMs": {
+                "Samples": 7611,
+                "Average": 7.944347,
+                "P95": 11.2,
+                "P99": 13.8812,
+                "Max": 50.5225
+              },
+              "SyncMs": {
+                "Average": 0.586592,
+                "MaxAmongRecordedHitches": 39.7873
+              },
+              "DecodeMs": {
+                "Samples": 10348,
+                "Average": 0.00267456518,
+                "P95": 0.0053,
+                "P99": 0.0062,
+                "Max": 2.2266
+              },
+              "SkeletonMs": {
+                "Samples": 10348,
+                "Average": 0.0,
+                "P95": 0.0,
+                "P99": 0.0,
+                "Max": 0.0
+              },
+              "BackgroundMs": {
+                "Samples": 10348,
+                "Average": 0.000803633535,
+                "P95": 0.0011,
+                "P99": 0.0013,
+                "Max": 0.0389
+              },
+              "Gc0": 10,
+              "Gc1": 10,
+              "Gc2": 10,
+              "ManagedHeapStartBytes": 1040736256,
+              "ManagedHeapEndBytes": 1103941632,
+              "ManagedHeapGrowthMiB": 60.277344,
+              "Buf": 45.0,
+              "Jit": 0.0,
+              "Starved": 0,
+              "PeakSendMbps": 2.295338,
+              "PeakRecvMbps": 0.052187,
+              "RelQMax": 67,
+              "AllocatedAverageBytes": null,
+              "round": 2,
+              "summaryFrames": 7611,
+              "retainedFrames": 10348,
+              "markers": [
+                "FLOWTEST COMPLETE"
+              ]
+            },
+            "client": {
+              "status": "passed",
+              "dllSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+              "performanceSha256": "026787c127b6709fb59af5797a2220e9a00b3d379d19b21a936e47db494e0b4f",
+              "localPerformancePath": ".cache/test-client/THOIFNet-TestSave/run-f88a54bc48144fa89b2c3d1cb569ed71/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "VSync": 1,
+              "WallAverageFps": 156.5014,
+              "WallFrameMs": {
+                "Samples": 9553,
+                "Average": 6.389719,
+                "P95": 10.1897,
+                "P99": 11.2665,
+                "Max": 30.1193
+              },
+              "SyncMs": {
+                "Average": 1.253869,
+                "MaxAmongRecordedHitches": 59.3197
+              },
+              "DecodeMs": {
+                "Samples": 12878,
+                "Average": 0.0582349971,
+                "P95": 0.2232,
+                "P99": 0.3943,
+                "Max": 58.789
+              },
+              "SkeletonMs": {
+                "Samples": 12878,
+                "Average": 0.38870728,
+                "P95": 0.4988,
+                "P99": 0.5562,
+                "Max": 1.3598
+              },
+              "BackgroundMs": {
+                "Samples": 12878,
+                "Average": 0.0417484455,
+                "P95": 0.0572,
+                "P99": 0.0676,
+                "Max": 0.317
+              },
+              "Gc0": 6,
+              "Gc1": 6,
+              "Gc2": 6,
+              "ManagedHeapStartBytes": 1039958016,
+              "ManagedHeapEndBytes": 1082986496,
+              "ManagedHeapGrowthMiB": 41.035156,
+              "Buf": 41.473255,
+              "Jit": 3.056255,
+              "Starved": 23,
+              "PeakSendMbps": 0.052092,
+              "PeakRecvMbps": 2.296544,
+              "RelQMax": 1,
+              "AllocatedAverageBytes": null,
+              "round": 2,
+              "summaryFrames": 9553,
+              "retainedFrames": 12878,
+              "markers": [
+                "NETTEST client passed=True"
+              ]
+            }
+          },
+          "response": {
+            "host": {
+              "status": "passed",
+              "dllSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+              "performanceSha256": "0698409e1a042d315273e9c227af62dffc3c5455253d26b1a259ff1f2405abe8",
+              "localPerformancePath": ".cache/test-host/THOIFNet-TestSave/run-223550532d4f4bf1867bc384bfbf70fc/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "VSync": 1,
+              "WallAverageFps": 125.10347,
+              "WallFrameMs": {
+                "Samples": 14879,
+                "Average": 7.99338341,
+                "P95": 10.8668,
+                "P99": 12.7548,
+                "Max": 157.6062
+              },
+              "SyncMs": {
+                "Average": 0.491014,
+                "MaxAmongRecordedHitches": 39.7934
+              },
+              "DecodeMs": {
+                "Samples": 15356,
+                "Average": 0.00458248239,
+                "P95": 0.006,
+                "P99": 0.0081,
+                "Max": 5.7884
+              },
+              "SkeletonMs": {
+                "Samples": 15356,
+                "Average": 0.0,
+                "P95": 0.0,
+                "P99": 0.0,
+                "Max": 0.0
+              },
+              "BackgroundMs": {
+                "Samples": 15356,
+                "Average": 0.000783836935,
+                "P95": 0.0011,
+                "P99": 0.0013,
+                "Max": 0.0412
+              },
+              "Gc0": 12,
+              "Gc1": 12,
+              "Gc2": 12,
+              "ManagedHeapStartBytes": 1038499840,
+              "ManagedHeapEndBytes": 1135763456,
+              "ManagedHeapGrowthMiB": 92.757812,
+              "Buf": 45.0,
+              "Jit": 0.0,
+              "Starved": 0,
+              "PeakSendMbps": 1.914694,
+              "PeakRecvMbps": 0.055068,
+              "RelQMax": 35,
+              "AllocatedAverageBytes": null,
+              "round": 1,
+              "summaryFrames": 14879,
+              "retainedFrames": 15356,
+              "markers": [
+                "RESPONSETEST HOST PASS accepted=101 flights=1 rejected=0 edges=208 redundantOnly=False"
+              ]
+            },
+            "client": {
+              "status": "passed",
+              "dllSha256": "c2011d02607ac9475c1e7e0585354a3b2bc9572057b4b0db8e6eb99a0bb727cb",
+              "performanceSha256": "c6f9fb2c16742c65a9580fb8a44d5a579fdfd4cb082b8d436345c02331d1a75c",
+              "localPerformancePath": ".cache/test-client/THOIFNet-TestSave/run-b0e5b6d8b4ef48ffa0f7ac2b7c81ba66/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "VSync": 1,
+              "WallAverageFps": 157.68956,
+              "WallFrameMs": {
+                "Samples": 18878,
+                "Average": 6.341574,
+                "P95": 10.1345,
+                "P99": 10.9502,
+                "Max": 187.6228
+              },
+              "SyncMs": {
+                "Average": 1.112877,
+                "MaxAmongRecordedHitches": 60.7353
+              },
+              "DecodeMs": {
+                "Samples": 19350,
+                "Average": 0.0532388836,
+                "P95": 0.2067,
+                "P99": 0.3451,
+                "Max": 60.2203
+              },
+              "SkeletonMs": {
+                "Samples": 19350,
+                "Average": 0.398782134,
+                "P95": 0.493,
+                "P99": 0.5602,
+                "Max": 3.1957
+              },
+              "BackgroundMs": {
+                "Samples": 19350,
+                "Average": 0.04357535,
+                "P95": 0.058,
+                "P99": 0.0684,
+                "Max": 0.3952
+              },
+              "Gc0": 7,
+              "Gc1": 7,
+              "Gc2": 7,
+              "ManagedHeapStartBytes": 1041072128,
+              "ManagedHeapEndBytes": 1113931776,
+              "ManagedHeapGrowthMiB": 69.484375,
+              "Buf": 46.29902,
+              "Jit": 3.261276,
+              "Starved": 23,
+              "PeakSendMbps": 0.055564,
+              "PeakRecvMbps": 1.960532,
+              "RelQMax": 1,
+              "AllocatedAverageBytes": null,
+              "round": 1,
+              "summaryFrames": 18878,
+              "retainedFrames": 19350,
+              "markers": [
+                "RESPONSETEST CLIENT PASS taps=100 feedbackP95Ms=6.0332",
+                "NETTEST client passed=True"
+              ]
+            }
+          }
+        }
+      },
+      "batch2": {
+        "startupSmoke": {
+          "samples": [
+            {
+              "patchMs": 5938,
+              "actorMethodCount": 1107,
+              "actorPatchMs": 2126.945,
+              "mainMenuReady": true,
+              "nativeAddressableMissingLogCount": 8,
+              "logSha256": "609e21f9be4e536d294e33435bd7c8b5fb5dc1d3987765bbeeb72e97f8c36969",
+              "localLogPath": ".cache/batch2-verification/smoke-1-test-smoke-unity.log",
+              "localSaveGuard": ".cache/formal-save-guards/20261124-052833-502-3516"
+            },
+            {
+              "patchMs": 5653,
+              "actorMethodCount": 1107,
+              "actorPatchMs": 2086.793,
+              "mainMenuReady": true,
+              "nativeAddressableMissingLogCount": 8,
+              "logSha256": "81860021ae083743514aae255a11a98e21705b08923472b3fc5d453775342b33",
+              "localLogPath": ".cache/batch2-verification/smoke-2-test-smoke-unity.log",
+              "localSaveGuard": ".cache/formal-save-guards/20261124-052904-308-3516"
+            },
+            {
+              "patchMs": 6001,
+              "actorMethodCount": 1107,
+              "actorPatchMs": 1947.201,
+              "mainMenuReady": true,
+              "nativeAddressableMissingLogCount": 8,
+              "logSha256": "dd69d7d1d6f06d22e849ce5576cd739a55a9a9763ea2e78df5dc0e24d12731d5",
+              "localLogPath": ".cache/batch2-verification/smoke-3-test-smoke-unity.log",
+              "localSaveGuard": ".cache/formal-save-guards/20261124-052934-291-3516"
+            }
+          ],
+          "patchMedianMs": 5938,
+          "actorPatchMedianMs": 2086.793
+        },
+        "highFpsCamp": {
+          "host": {
+            "status": "passed",
+            "dllSha256": "2f134f286a291eee2e637f0b08bc125ce9a8352650226611bef5e102f018502a",
+            "performanceSha256": "03fe2c6101bbf608d25a3a9ba1d2ec4f235e8dafc23f4241d4b549cf2447f35f",
+            "localPerformancePath": "%TEMP%/THOIFNet-HeroTest/host/THOIFNet-TestSave/run-c051785e3489498ca81b2fa239c5a36d/performance.json",
+            "resolution": "960x540",
+            "TargetFrameRate": 400,
+            "VSync": 0,
+            "WallAverageFps": 94.49779,
+            "WallFrameMs": {
+              "Samples": 3285,
+              "Average": 10.5822582,
+              "P95": 11.6386,
+              "P99": 15.315,
+              "Max": 297.9601
+            },
+            "SyncMs": {
+              "Average": 0.316836,
+              "MaxAmongRecordedHitches": 41.7121
+            },
+            "DecodeMs": {
+              "Samples": 3509,
+              "Average": 0.0270687658,
+              "P95": 0.0058,
+              "P99": 0.0089,
+              "Max": 81.2638
+            },
+            "SkeletonMs": {
+              "Samples": 3509,
+              "Average": 0.0,
+              "P95": 0.0,
+              "P99": 0.0,
+              "Max": 0.0
+            },
+            "BackgroundMs": {
+              "Samples": 3509,
+              "Average": 0.000961556,
+              "P95": 0.0012,
+              "P99": 0.0014,
+              "Max": 0.0308
+            },
+            "Gc0": 11,
+            "Gc1": 11,
+            "Gc2": 11,
+            "ManagedHeapStartBytes": 822132736,
+            "ManagedHeapEndBytes": 1131319296,
+            "ManagedHeapGrowthMiB": 294.863281,
+            "Buf": 45.0,
+            "Jit": 0.0,
+            "Starved": 0,
+            "PeakSendMbps": 0.791431,
+            "PeakRecvMbps": 0.043902,
+            "RelQMax": 5,
+            "AllocatedAverageBytes": null,
+            "round": 1,
+            "summaryFrames": 3285,
+            "retainedFrames": 3509,
+            "markers": [
+              "CAMP MOVEMENT TRAFFIC windowMs=7000 sentMbps=0.6973 recvMbps=0.0405 peakSendMbps=0.7563 peakRecvMbps=0.0421 snapshotsHz=0.00",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "campMovement": {
+              "localDataPath": ".cache/evidence/hero-games/c2d3e6cdc9f547ee8ff757910df97d55/host/camp-movement.tsv",
+              "sha256": "7146903129429b8ad8463e4defea5e8004e106dac704bd151a65ff8bdd176b2a",
+              "windowMs": 6990,
+              "FPS": 98.283262,
+              "Starved": 0,
+              "SkeletonMs": {
+                "Samples": 688,
+                "Average": 0.0,
+                "P95": 0.0,
+                "Max": 0.0
+              }
+            }
+          },
+          "client": {
+            "status": "passed",
+            "dllSha256": "2f134f286a291eee2e637f0b08bc125ce9a8352650226611bef5e102f018502a",
+            "performanceSha256": "a7d45d6760b99548034aef0c032291d736557c3edc64c82295165ccbe6af5b94",
+            "localPerformancePath": "%TEMP%/THOIFNet-HeroTest/client/THOIFNet-TestSave/run-43853c469c86465cae110067582657fe/performance.json",
+            "resolution": "960x540",
+            "TargetFrameRate": 400,
+            "VSync": 0,
+            "WallAverageFps": 340.8811,
+            "WallFrameMs": {
+              "Samples": 12138,
+              "Average": 2.9335742,
+              "P95": 4.0273,
+              "P99": 5.0142,
+              "Max": 263.4375
+            },
+            "SyncMs": {
+              "Average": 0.849382,
+              "MaxAmongRecordedHitches": 257.9592
+            },
+            "DecodeMs": {
+              "Samples": 12267,
+              "Average": 0.03730948,
+              "P95": 0.062,
+              "P99": 0.1091,
+              "Max": 65.5703
+            },
+            "SkeletonMs": {
+              "Samples": 12267,
+              "Average": 0.572331548,
+              "P95": 1.5325,
+              "P99": 1.7324,
+              "Max": 3.7838
+            },
+            "BackgroundMs": {
+              "Samples": 12267,
+              "Average": 0.08644044,
+              "P95": 0.1173,
+              "P99": 0.1418,
+              "Max": 7.4123
+            },
+            "Gc0": 10,
+            "Gc1": 10,
+            "Gc2": 10,
+            "ManagedHeapStartBytes": 824512512,
+            "ManagedHeapEndBytes": 1171628032,
+            "ManagedHeapGrowthMiB": 331.035156,
+            "Buf": 46.14048,
+            "Jit": 2.142846,
+            "Starved": 202,
+            "PeakSendMbps": 0.044012,
+            "PeakRecvMbps": 0.783821,
+            "RelQMax": 1,
+            "AllocatedAverageBytes": null,
+            "round": 1,
+            "summaryFrames": 12138,
+            "retainedFrames": 12267,
+            "markers": [
+              "CAMP MOVEMENT TRAFFIC windowMs=7001 sentMbps=0.0405 recvMbps=0.6972 peakSendMbps=0.0421 peakRecvMbps=0.7372 snapshotsHz=59.71",
+              "HERO CAMP checked merchant mesh matches native clipping (7068 vertices, 1 submeshes)",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "campMovement": {
+              "localDataPath": ".cache/evidence/hero-games/c2d3e6cdc9f547ee8ff757910df97d55/client/camp-movement.tsv",
+              "sha256": "70fbe063fbcfc1dde19350d5e24e831613f0be96785ae97b082b0d66e67c8861",
+              "windowMs": 6992,
+              "FPS": 341.24714,
+              "Starved": 1,
+              "SkeletonMs": {
+                "Samples": 2387,
+                "Average": 0.59038,
+                "P95": 1.4866,
+                "Max": 3.7838
+              }
+            }
+          }
+        },
+        "highFpsBossFlow": {
+          "host": {
+            "status": "passed",
+            "dllSha256": "2f134f286a291eee2e637f0b08bc125ce9a8352650226611bef5e102f018502a",
+            "performanceSha256": "1e7e365ef1e5ed206ac7bf92af7cb74fc52242f3fbf03b68fa80944023d7e27a",
+            "localPerformancePath": ".cache/test-host/THOIFNet-TestSave/run-a365bf64e17d4b908bc6c456e7cefcd2/performance.json",
+            "resolution": "960x540",
+            "TargetFrameRate": -1,
+            "VSync": 1,
+            "WallAverageFps": 134.980759,
+            "WallFrameMs": {
+              "Samples": 8141,
+              "Average": 7.40846348,
+              "P95": 10.4204,
+              "P99": 14.389,
+              "Max": 41.8818
+            },
+            "SyncMs": {
+              "Average": 0.54401,
+              "MaxAmongRecordedHitches": 40.2265
+            },
+            "DecodeMs": {
+              "Samples": 11732,
+              "Average": 0.00257597165,
+              "P95": 0.0054,
+              "P99": 0.0063,
+              "Max": 3.1884
+            },
+            "SkeletonMs": {
+              "Samples": 11732,
+              "Average": 0.0,
+              "P95": 0.0,
+              "P99": 0.0,
+              "Max": 0.0
+            },
+            "BackgroundMs": {
+              "Samples": 11732,
+              "Average": 0.0008425588,
+              "P95": 0.0011,
+              "P99": 0.0013,
+              "Max": 0.0245
+            },
+            "Gc0": 9,
+            "Gc1": 9,
+            "Gc2": 9,
+            "ManagedHeapStartBytes": 1042714624,
+            "ManagedHeapEndBytes": 1110474752,
+            "ManagedHeapGrowthMiB": 64.621094,
+            "Buf": 45.0,
+            "Jit": 0.0,
+            "Starved": 0,
+            "PeakSendMbps": 2.175404,
+            "PeakRecvMbps": 0.052487,
+            "RelQMax": 50,
+            "AllocatedAverageBytes": null,
+            "round": 2,
+            "summaryFrames": 8141,
+            "retainedFrames": 11732,
+            "markers": [
+              "FLOWTEST COMPLETE"
+            ]
+          },
+          "client": {
+            "status": "passed",
+            "dllSha256": "2f134f286a291eee2e637f0b08bc125ce9a8352650226611bef5e102f018502a",
+            "performanceSha256": "c8ff68aee4cb012352712197a78c3076d4ccf01e61c88f3c43f52d7c451509ed",
+            "localPerformancePath": ".cache/test-client/THOIFNet-TestSave/run-fe8f5b272f2448f39c2b4fe606f2216d/performance.json",
+            "resolution": "960x540",
+            "TargetFrameRate": -1,
+            "VSync": 1,
+            "WallAverageFps": 184.50885,
+            "WallFrameMs": {
+              "Samples": 11228,
+              "Average": 5.419794,
+              "P95": 6.9741,
+              "P99": 8.9399,
+              "Max": 32.7766
+            },
+            "SyncMs": {
+              "Average": 1.179444,
+              "MaxAmongRecordedHitches": 69.0721
+            },
+            "DecodeMs": {
+              "Samples": 15418,
+              "Average": 0.0510282964,
+              "P95": 0.2071,
+              "P99": 0.3785,
+              "Max": 68.5631
+            },
+            "SkeletonMs": {
+              "Samples": 15418,
+              "Average": 0.3298459,
+              "P95": 0.5009,
+              "P99": 0.5789,
+              "Max": 2.0077
+            },
+            "BackgroundMs": {
+              "Samples": 15418,
+              "Average": 0.04155162,
+              "P95": 0.0584,
+              "P99": 0.0721,
+              "Max": 6.5739
+            },
+            "Gc0": 6,
+            "Gc1": 6,
+            "Gc2": 6,
+            "ManagedHeapStartBytes": 1051299840,
+            "ManagedHeapEndBytes": 1039683584,
+            "ManagedHeapGrowthMiB": -11.078125,
+            "Buf": 40.32043,
+            "Jit": 2.476876,
+            "Starved": 31,
+            "PeakSendMbps": 0.052357,
+            "PeakRecvMbps": 2.168094,
+            "RelQMax": 0,
+            "AllocatedAverageBytes": null,
+            "round": 2,
+            "summaryFrames": 11228,
+            "retainedFrames": 15418,
+            "markers": [
+              "NETTEST client passed=True"
+            ]
+          }
+        },
+        "standardRuns": {
+          "camp": {
+            "host": {
+              "status": "passed",
+              "dllSha256": "2f134f286a291eee2e637f0b08bc125ce9a8352650226611bef5e102f018502a",
+              "performanceSha256": "b9ecfebc51ca9700e415d970cc2f0f199cfce284a920396cfa369f29d7080089",
+              "localPerformancePath": "%TEMP%/THOIFNet-HeroTest/host/THOIFNet-TestSave/run-ec78aa71570d465d8b2d66af9b01ae22/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "VSync": 0,
+              "WallAverageFps": 98.66545,
+              "WallFrameMs": {
+                "Samples": 9715,
+                "Average": 10.13526,
+                "P95": 11.6076,
+                "P99": 14.2929,
+                "Max": 293.1086
+              },
+              "SyncMs": {
+                "Average": 0.288057,
+                "MaxAmongRecordedHitches": 38.2435
+              },
+              "DecodeMs": {
+                "Samples": 9933,
+                "Average": 0.0153897,
+                "P95": 0.0053,
+                "P99": 0.0066,
+                "Max": 122.5861
+              },
+              "SkeletonMs": {
+                "Samples": 9933,
+                "Average": 0.0,
+                "P95": 0.0,
+                "P99": 0.0,
+                "Max": 0.0
+              },
+              "BackgroundMs": {
+                "Samples": 9933,
+                "Average": 0.000858814048,
+                "P95": 0.0012,
+                "P99": 0.0014,
+                "Max": 0.0204
+              },
+              "Gc0": 11,
+              "Gc1": 11,
+              "Gc2": 11,
+              "ManagedHeapStartBytes": 815349760,
+              "ManagedHeapEndBytes": 1145757696,
+              "ManagedHeapGrowthMiB": 315.101562,
+              "Buf": 45.0,
+              "Jit": 0.0,
+              "Starved": 0,
+              "PeakSendMbps": 0.790697,
+              "PeakRecvMbps": 0.044146,
+              "RelQMax": 5,
+              "AllocatedAverageBytes": null,
+              "round": 1,
+              "summaryFrames": 9715,
+              "retainedFrames": 9933,
+              "markers": [
+                "CAMP MOVEMENT TRAFFIC windowMs=70001 sentMbps=0.6985 recvMbps=0.0417 peakSendMbps=0.7589 peakRecvMbps=0.0426 snapshotsHz=0.00",
+                "HERO CAMP PASS stability disconnect cleanup"
+              ],
+              "campMovement": {
+                "localDataPath": ".cache/evidence/hero-games/f11bb12229854f2e88b934114cf0fbe2/host/camp-movement.tsv",
+                "sha256": "0b7b6569cd223226cc3ed3d9bf74fe28e7db85d94ef3a4ebd26f613c1c860b86",
+                "windowMs": 69989,
+                "FPS": 100.015717,
+                "Starved": 0,
+                "SkeletonMs": {
+                  "Samples": 7001,
+                  "Average": 0.0,
+                  "P95": 0.0,
+                  "Max": 0.0
+                }
+              }
+            },
+            "client": {
+              "status": "passed",
+              "dllSha256": "2f134f286a291eee2e637f0b08bc125ce9a8352650226611bef5e102f018502a",
+              "performanceSha256": "d6c4e503f02d5d36bcfcf90350334339257b9521f0f9c7c59efb259f83728da5",
+              "localPerformancePath": "%TEMP%/THOIFNet-HeroTest/client/THOIFNet-TestSave/run-fb26c10fa8ba4956a8e433af9b8db5ac/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": 120,
+              "VSync": 0,
+              "WallAverageFps": 118.937805,
+              "WallFrameMs": {
+                "Samples": 11823,
+                "Average": 8.407756,
+                "P95": 9.6341,
+                "P99": 10.337,
+                "Max": 307.9227
+              },
+              "SyncMs": {
+                "Average": 1.00494,
+                "MaxAmongRecordedHitches": 299.8104
+              },
+              "DecodeMs": {
+                "Samples": 11950,
+                "Average": 0.06093534,
+                "P95": 0.0899,
+                "P99": 0.1819,
+                "Max": 67.0204
+              },
+              "SkeletonMs": {
+                "Samples": 11950,
+                "Average": 0.642959356,
+                "P95": 1.6928,
+                "P99": 1.8965,
+                "Max": 4.7915
+              },
+              "BackgroundMs": {
+                "Samples": 11950,
+                "Average": 0.09759823,
+                "P95": 0.1327,
+                "P99": 0.1619,
+                "Max": 2.3852
+              },
+              "Gc0": 10,
+              "Gc1": 10,
+              "Gc2": 10,
+              "ManagedHeapStartBytes": 812662784,
+              "ManagedHeapEndBytes": 1160237056,
+              "ManagedHeapGrowthMiB": 331.472656,
+              "Buf": 45.96611,
+              "Jit": 4.169053,
+              "Starved": 81,
+              "PeakSendMbps": 0.044002,
+              "PeakRecvMbps": 0.787828,
+              "RelQMax": 1,
+              "AllocatedAverageBytes": null,
+              "round": 1,
+              "summaryFrames": 11823,
+              "retainedFrames": 11950,
+              "markers": [
+                "CAMP MOVEMENT TRAFFIC windowMs=69996 sentMbps=0.0417 recvMbps=0.6986 peakSendMbps=0.0425 peakRecvMbps=0.7451 snapshotsHz=59.92",
+                "HERO CAMP checked merchant mesh matches native clipping (7068 vertices, 1 submeshes)",
+                "HERO CAMP PASS stability disconnect cleanup"
+              ],
+              "campMovement": {
+                "localDataPath": ".cache/evidence/hero-games/f11bb12229854f2e88b934114cf0fbe2/client/camp-movement.tsv",
+                "sha256": "c600baa9c80b544eefd72b8d5f853f4aae7205f1acd5c5ba046e7fcf6ed60600",
+                "windowMs": 69984,
+                "FPS": 119.25583,
+                "Starved": 1,
+                "SkeletonMs": {
+                  "Samples": 8347,
+                  "Average": 0.451287,
+                  "P95": 1.4267,
+                  "Max": 4.7915
+                }
+              }
+            }
+          },
+          "flow": {
+            "host": {
+              "status": "passed",
+              "dllSha256": "2f134f286a291eee2e637f0b08bc125ce9a8352650226611bef5e102f018502a",
+              "performanceSha256": "e433af7b189d89e9b8b929c492c1d587e4c2148ed4643f5d135f1430759e0a43",
+              "localPerformancePath": ".cache/test-host/THOIFNet-TestSave/run-1239610701d14b4e80a32b5a2ff50aea/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "VSync": 1,
+              "WallAverageFps": 114.394127,
+              "WallFrameMs": {
+                "Samples": 7038,
+                "Average": 8.741708,
+                "P95": 12.251,
+                "P99": 15.8103,
+                "Max": 44.9509
+              },
+              "SyncMs": {
+                "Average": 0.673688,
+                "MaxAmongRecordedHitches": 36.6559
+              },
+              "DecodeMs": {
+                "Samples": 9577,
+                "Average": 0.003348679,
+                "P95": 0.006,
+                "P99": 0.0071,
+                "Max": 2.5291
+              },
+              "SkeletonMs": {
+                "Samples": 9577,
+                "Average": 0.0,
+                "P95": 0.0,
+                "P99": 0.0,
+                "Max": 0.0
+              },
+              "BackgroundMs": {
+                "Samples": 9577,
+                "Average": 0.00112680381,
+                "P95": 0.0016,
+                "P99": 0.0019,
+                "Max": 0.0526
+              },
+              "Gc0": 8,
+              "Gc1": 8,
+              "Gc2": 8,
+              "ManagedHeapStartBytes": 1042063360,
+              "ManagedHeapEndBytes": 1083957248,
+              "ManagedHeapGrowthMiB": 39.953125,
+              "Buf": 45.0,
+              "Jit": 0.0,
+              "Starved": 0,
+              "PeakSendMbps": 2.278132,
+              "PeakRecvMbps": 0.052629,
+              "RelQMax": 50,
+              "AllocatedAverageBytes": null,
+              "round": 2,
+              "summaryFrames": 7038,
+              "retainedFrames": 9577,
+              "markers": [
+                "FLOWTEST COMPLETE"
+              ]
+            },
+            "client": {
+              "status": "passed",
+              "dllSha256": "2f134f286a291eee2e637f0b08bc125ce9a8352650226611bef5e102f018502a",
+              "performanceSha256": "6e70f745bef3e864655efb4f9b4b36debd9c3edcf9921c82a154299a15ddd259",
+              "localPerformancePath": ".cache/test-client/THOIFNet-TestSave/run-8bbe0d7a45414b879834909dadbf3ad1/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "VSync": 1,
+              "WallAverageFps": 145.559525,
+              "WallFrameMs": {
+                "Samples": 9037,
+                "Average": 6.870042,
+                "P95": 10.029,
+                "P99": 11.9058,
+                "Max": 30.393
+              },
+              "SyncMs": {
+                "Average": 1.355053,
+                "MaxAmongRecordedHitches": 63.4492
+              },
+              "DecodeMs": {
+                "Samples": 12170,
+                "Average": 0.06868691,
+                "P95": 0.2552,
+                "P99": 0.4447,
+                "Max": 62.9168
+              },
+              "SkeletonMs": {
+                "Samples": 12170,
+                "Average": 0.385225862,
+                "P95": 0.5714,
+                "P99": 0.6967,
+                "Max": 4.1675
+              },
+              "BackgroundMs": {
+                "Samples": 12170,
+                "Average": 0.0474354066,
+                "P95": 0.0657,
+                "P99": 0.0829,
+                "Max": 0.7556
+              },
+              "Gc0": 6,
+              "Gc1": 6,
+              "Gc2": 6,
+              "ManagedHeapStartBytes": 1033785344,
+              "ManagedHeapEndBytes": 1075597312,
+              "ManagedHeapGrowthMiB": 39.875,
+              "Buf": 41.507584,
+              "Jit": 3.052381,
+              "Starved": 24,
+              "PeakSendMbps": 0.052263,
+              "PeakRecvMbps": 2.284371,
+              "RelQMax": 0,
+              "AllocatedAverageBytes": null,
+              "round": 2,
+              "summaryFrames": 9037,
+              "retainedFrames": 12170,
+              "markers": [
+                "NETTEST client passed=True"
+              ]
+            }
+          },
+          "response": {
+            "host": {
+              "status": "passed",
+              "dllSha256": "2f134f286a291eee2e637f0b08bc125ce9a8352650226611bef5e102f018502a",
+              "performanceSha256": "8aa1be15d0c7ab0e129c5fd350809708f30447e375257914779090430eb2be2c",
+              "localPerformancePath": ".cache/test-host/THOIFNet-TestSave/run-d195973d81074bca820081b041597a3f/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "VSync": 1,
+              "WallAverageFps": 111.616943,
+              "WallFrameMs": {
+                "Samples": 13276,
+                "Average": 8.959213,
+                "P95": 12.3454,
+                "P99": 16.6903,
+                "Max": 174.0902
+              },
+              "SyncMs": {
+                "Average": 0.573188,
+                "MaxAmongRecordedHitches": 40.1194
+              },
+              "DecodeMs": {
+                "Samples": 13710,
+                "Average": 0.005189825,
+                "P95": 0.006,
+                "P99": 0.0139,
+                "Max": 6.2165
+              },
+              "SkeletonMs": {
+                "Samples": 13710,
+                "Average": 0.0,
+                "P95": 0.0,
+                "P99": 0.0,
+                "Max": 0.0
+              },
+              "BackgroundMs": {
+                "Samples": 13710,
+                "Average": 0.0008595915,
+                "P95": 0.0012,
+                "P99": 0.0014,
+                "Max": 0.0451
+              },
+              "Gc0": 11,
+              "Gc1": 11,
+              "Gc2": 11,
+              "ManagedHeapStartBytes": 1038999552,
+              "ManagedHeapEndBytes": 1131388928,
+              "ManagedHeapGrowthMiB": 88.109375,
+              "Buf": 45.0,
+              "Jit": 0.0,
+              "Starved": 0,
+              "PeakSendMbps": 1.938657,
+              "PeakRecvMbps": 0.055493,
+              "RelQMax": 11,
+              "AllocatedAverageBytes": null,
+              "round": 1,
+              "summaryFrames": 13276,
+              "retainedFrames": 13710,
+              "markers": [
+                "RESPONSETEST HOST PASS accepted=101 flights=1 rejected=0 edges=208 redundantOnly=False"
+              ]
+            },
+            "client": {
+              "status": "passed",
+              "dllSha256": "2f134f286a291eee2e637f0b08bc125ce9a8352650226611bef5e102f018502a",
+              "performanceSha256": "5525bcdfc2d6ff5f4689433afdc05891064bbb60b6c16b3d611a0c1ed85b211c",
+              "localPerformancePath": ".cache/test-client/THOIFNet-TestSave/run-af41b7699d0f4bed97411217f6a42721/performance.json",
+              "resolution": "2560x1440",
+              "TargetFrameRate": -1,
+              "VSync": 1,
+              "WallAverageFps": 143.365387,
+              "WallFrameMs": {
+                "Samples": 17161,
+                "Average": 6.975184,
+                "P95": 9.9835,
+                "P99": 11.83,
+                "Max": 192.9342
+              },
+              "SyncMs": {
+                "Average": 1.203472,
+                "MaxAmongRecordedHitches": 61.347
+              },
+              "DecodeMs": {
+                "Samples": 17594,
+                "Average": 0.06352347,
+                "P95": 0.2352,
+                "P99": 0.3867,
+                "Max": 60.7842
+              },
+              "SkeletonMs": {
+                "Samples": 17594,
+                "Average": 0.402027935,
+                "P95": 0.5766,
+                "P99": 0.7688,
+                "Max": 4.7842
+              },
+              "BackgroundMs": {
+                "Samples": 17594,
+                "Average": 0.05017935,
+                "P95": 0.0678,
+                "P99": 0.0879,
+                "Max": 0.9274
+              },
+              "Gc0": 6,
+              "Gc1": 6,
+              "Gc2": 6,
+              "ManagedHeapStartBytes": 1032691712,
+              "ManagedHeapEndBytes": 1101524992,
+              "ManagedHeapGrowthMiB": 65.644531,
+              "Buf": 47.66339,
+              "Jit": 3.57397,
+              "Starved": 22,
+              "PeakSendMbps": 0.055804,
+              "PeakRecvMbps": 1.950657,
+              "RelQMax": 1,
+              "AllocatedAverageBytes": null,
+              "round": 1,
+              "summaryFrames": 17161,
+              "retainedFrames": 17594,
+              "markers": [
+                "RESPONSETEST CLIENT PASS taps=100 feedbackP95Ms=7.3503",
+                "NETTEST client passed=True"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "pairHistoryMs": {
+      "v1.0.0": {
+        "5": {
+          "host": {
+            "handshakeAndCatchUpMs": 338.21,
+            "liveTradeMainMs": 20.444,
+            "liveTradeAckMs": 69.385
+          },
+          "client": {
+            "handshakeAndCatchUpMs": 165.703
+          }
+        },
+        "300": {
+          "host": {
+            "handshakeAndCatchUpMs": 494.934,
+            "liveTradeMainMs": 20.628,
+            "liveTradeAckMs": 57.825
+          },
+          "client": {
+            "handshakeAndCatchUpMs": 391.779
+          }
+        }
+      },
+      "batch1": {
+        "5": {
+          "host": {
+            "handshakeAndCatchUpMs": 235.122,
+            "liveTradeMainMs": 0.863,
+            "liveTradeAckMs": 74.179
+          },
+          "client": {
+            "handshakeAndCatchUpMs": 169.913
+          }
+        },
+        "300": {
+          "host": {
+            "handshakeAndCatchUpMs": 965.882,
+            "liveTradeMainMs": 0.873,
+            "liveTradeAckMs": 96.974
+          },
+          "client": {
+            "handshakeAndCatchUpMs": 617.929
+          }
+        }
+      },
+      "batch2": {
+        "5": {
+          "roles": {
+            "host": {
+              "handshakeAndCatchUpMs": 260.687,
+              "pairHead": "a96601c0d97403c15fe9c69ee9ebf9a5df5ec70b045367bb66588a3aa88282e5",
+              "liveTradeMainMs": 1.147,
+              "liveTradeAckMs": 63.759
+            },
+            "client": {
+              "handshakeAndCatchUpMs": 199.889,
+              "pairHead": "a96601c0d97403c15fe9c69ee9ebf9a5df5ec70b045367bb66588a3aa88282e5",
+              "pairAckFollowsDurableDiskIndex": true,
+              "decodeMs": {
+                "5": 25.766,
+                "6": 8.751,
+                "7": 1.638,
+                "8": 0.332,
+                "9": 0.399,
+                "10": 0.915,
+                "11": 0.017,
+                "12": 0.474
+              }
+            }
+          },
+          "reportSha256": "0a550e87cd4b820d1f698eafe36e84005199bbe9d214badbfb82c6ef5540b55b",
+          "localSaveGuard": ".cache/formal-save-guards/20261124-053802-941-3516"
+        },
+        "300": {
+          "roles": {
+            "host": {
+              "handshakeAndCatchUpMs": 657.67,
+              "pairHead": "dccedf0493b4efb1ee7eaef6cbe8f9dc73ca878f6b29a4e8b0605998b6ec7ba5",
+              "liveTradeMainMs": 0.965,
+              "liveTradeAckMs": 98.741
+            },
+            "client": {
+              "handshakeAndCatchUpMs": 767.441,
+              "pairHead": "dccedf0493b4efb1ee7eaef6cbe8f9dc73ca878f6b29a4e8b0605998b6ec7ba5",
+              "pairAckFollowsDurableDiskIndex": true,
+              "decodeMs": {
+                "32": 28.175,
+                "64": 1.927,
+                "96": 1.568,
+                "128": 1.696,
+                "160": 1.569,
+                "192": 1.936,
+                "224": 1.744,
+                "256": 2.771,
+                "288": 1.544,
+                "300": 4.076,
+                "301": 8.405,
+                "302": 1.269,
+                "303": 1.123,
+                "304": 0.36,
+                "305": 4.83,
+                "306": 0.023,
+                "307": 0.544
+              }
+            }
+          },
+          "reportSha256": "53d4037d803c837b47d84371a8999854dc5f562fc8fbb68535d11fbf40bcc09c",
+          "localSaveGuard": ".cache/formal-save-guards/20261124-053904-881-3516"
+        }
+      }
+    },
+    "issues": {
+      "#12": {
+        "status": "passed",
+        "scope": "启动窗口拒绝暂停时恢复客机操作，兼验旧 Epoch 请求、同 Epoch 正常暂停/恢复、双端退战。",
+        "markers": {
+          "test-host": [
+            "CONSOLIDATION rejected preview, restored input and same-epoch retry PASS role=host utc=639310954788684210 ticks=337030789 frame=20346 paused=False scale=1",
+            "CONSOLIDATION COMPLETE host pause-rejection",
+            "CONSOLIDATION LEAVE PASS"
+          ],
+          "test-client": [
+            "CONSOLIDATION rejected preview, restored input and same-epoch retry PASS role=guest utc=639310954788674159 ticks=334743935 frame=19500 paused=False scale=1",
+            "CONSOLIDATION COMPLETE guest pause-rejection",
+            "CONSOLIDATION LEAVE PASS"
+          ]
+        },
+        "reportSha256": "314229a63a0bd49e8741877791cbb1bdbd841e41f16a7538e9d31aa3d9a0a866"
+      },
+      "#13": {
+        "status": "passed",
+        "scope": "四个离线测试覆盖一致和双树各三种拒绝分支。两个临时解包试验覆盖正确 ZIP 指纹验收与错误指纹落盘前拦截。",
+        "bepInExZipSha256": "6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755",
+        "bepInExFiles": 22,
+        "doorstopCommit": "1c3ece1f1e6c20f4aa74d5402baabf8a0098d282",
+        "doorstopFiles": 56
+      },
+      "#14": {
+        "status": "passed",
+        "scope": "两端从 5/300 条旧格式历史补同步，校验落盘确认、交易幂等与一致的终局提交头。第一批的中断和换主记录保留在第一批证据。"
+      }
+    },
+    "formalSaveGuard": {
+      "WriteLockHeld": true,
+      "BeforeSha256": {
+        "Save1.xml": "255c25c6f6d4194d67beb4d2cee547e1700ff46a8f52b299482b98a237d2e2e3",
+        "Save2.xml": "9548a485fab6deed6356ab6c84c0308c3d67ebec199355aa28c0e9e3fa001db9",
+        "Save3.xml": "2ee8891e14e2622cd513aa30382c10c4d285eb8b90e42814521eec6ae8953fd5",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "AfterSha256": {
+        "Save1.xml": "255c25c6f6d4194d67beb4d2cee547e1700ff46a8f52b299482b98a237d2e2e3",
+        "Save2.xml": "9548a485fab6deed6356ab6c84c0308c3d67ebec199355aa28c0e9e3fa001db9",
+        "Save3.xml": "2ee8891e14e2622cd513aa30382c10c4d285eb8b90e42814521eec6ae8953fd5",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "Unchanged": true
+    },
+    "isolatedRunGuards": {
+      "smoke-1": [
+        ".cache/formal-save-guards/20261124-052833-502-3516"
+      ],
+      "smoke-2": [
+        ".cache/formal-save-guards/20261124-052904-308-3516"
+      ],
+      "smoke-3": [
+        ".cache/formal-save-guards/20261124-052934-291-3516"
+      ],
+      "camp-high": [
+        ".cache/formal-save-guards/20261124-053004-285-3516"
+      ],
+      "flow-high": [
+        ".cache/formal-save-guards/20261124-053114-358-3516"
+      ],
+      "camp-120": [
+        ".cache/formal-save-guards/20261124-053311-241-3516"
+      ],
+      "flow": [
+        ".cache/formal-save-guards/20261124-053525-578-3516"
+      ],
+      "issue12": [
+        ".cache/formal-save-guards/20261124-053724-832-3516"
+      ],
+      "pair-5": [
+        ".cache/formal-save-guards/20261124-053802-941-3516"
+      ],
+      "pair-300": [
+        ".cache/formal-save-guards/20261124-053904-881-3516"
+      ],
+      "response": [
+        ".cache/formal-save-guards/20261124-054008-314-3516"
+      ]
+    },
+    "knownNativeStartupLog": "三阶段 Smoke 均记录原版 Addressables 解锁强度点.png 缺失日志，并到达主菜单。",
+    "userLocalPlaytest": "待验证",
+    "userRemotePlaytest": "待验证（含真实双机、Sakura Frp）",
+    "outsideCoverage": [
+      "正式存档的游戏内使用",
+      "真实双机/Sakura Frp",
+      "v1.0.1 安装器手动安装和卸载矩阵",
+      "无辅助完整七战和全部场景逐帧画面复核"
+    ]
+  },
+  "knownNativeLogs": "原版启动仍记录解锁强度点.png 缺失。部分原版 DOTween 安全模式警告仍出现，两个专项在连接状态下完成。",
+  "userLocalPlaytest": "待验证",
+  "userRemotePlaytest": "待验证（含真实双机、Sakura Frp）",
+  "outsideCoverage": [
+    "未实战穷举所有 Boss、随机招式及挑战分支。",
+    "扫把拖尾已核对原版预制体；实测为默认冰雪拖尾。",
+    "未复跑上一候选的完整性能、暂停拒绝与配对档故障注入矩阵。",
+    "未执行安装器人工升级或卸载。"
+  ],
+  "localRawDirectory": ".cache/evidence/visual-fix/final"
+}

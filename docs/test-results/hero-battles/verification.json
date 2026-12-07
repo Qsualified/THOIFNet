@@ -1,0 +1,2263 @@
+{
+  "baseline": "c5c9e0024606b0a4bdb8393217a89999d688525d",
+  "branch": "migration",
+  "game": "Steam 1.0.91",
+  "mod": "0.5.5 development",
+  "protocol": 12,
+  "dateHK": "2026-11-22",
+  "gameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "productionSha256": "23ebe7519d9c100259409920aae332200a7fa79641e112db73d9451344af3618",
+  "testSha256": "cf0b390dcb03421c86a48a3457024b4d859069a620e9dee687845ef094388326",
+  "assertionsPerBuild": 3130,
+  "environment": "Windows; two isolated Unity processes on one PC. Starter uses --thoifnet-loopback, AudioListener.volume=0, stable role paths and per-run saves. Test drives native lift, vulnerable Boss.Hit with temporary protection, real reward signal and room selection. The direct final build additionally measures the time remaining when the second real completion enters reward handling. The earlier impaired run covers camp disconnect and replication.",
+  "observedSockets": {
+    "method": "netstat -ano -p udp, processes matched to the isolated launcher",
+    "host": "127.0.0.1:58665",
+    "guest": "127.0.0.1:58666",
+    "run": "4c57ea098c0941d0a862199d4cad6ab6",
+    "impaired": {
+      "run": "83cfd36ba46d48a7b2c1295a9340d7f0",
+      "host": "127.0.0.1:17777",
+      "guest": "127.0.0.1:63119",
+      "relay": "127.0.0.1:17778"
+    },
+    "legacy": {
+      "host": "127.0.0.1:17777",
+      "guest": "127.0.0.1:63178",
+      "hostPid": 5960,
+      "guestPid": 18164
+    },
+    "finalRewardCut": {
+      "run": "2feef43539ad4c1c87753d7fe0f3e612",
+      "host": "127.0.0.1:60009",
+      "guest": "127.0.0.1:60010"
+    }
+  },
+  "cases": {
+    "rewardCut": {
+      "guard": "20261122-043342-746-31224",
+      "formalSaveCountUnchanged": 4,
+      "peers": {
+        "host": {
+          "logDirectory": "evidence/hero-games/542744830ff744d5b126137507ad6dcb/host",
+          "unityLogSha256": "8b8766f4ce1f0036b404bb556fa0223df02013a8bee8b19d2c880a722d882892",
+          "saveRun": "run-02a52d00a122468f9d94daf4de784424",
+          "nativeTweenWarnings": 6,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "S4 HUD select1 role=host epoch=1 phase=Selecting hp=0/0 Q=0/0 coins=0/0 boss=0/0 max=0 props= ping=0 snapshots=0",
+            "HERO departure committed visit=1 cycle=1 task=10000 levelAward=1",
+            "HERO CAMP checked new battle attempt 1",
+            "HERO CAMP checked actual HUD charges for distinct cards",
+            "S4 HUD fight1 role=host epoch=2 phase=Fighting hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=0 snapshots=0",
+            "S4 growth start1 P1 level=1 HeroExp=0 CurExp=0 rate=0.7 hp=6 coins=0/0 Q=15/30/6 E=-1/28/0",
+            "S4 growth start1 P2 level=1 HeroExp=0 CurExp=0 rate=0.7 hp=6 coins=0/0 Q=20/22/2 E=-1/20/0",
+            "S4 victory boundary dead=2 remaining=15.00 survivor=5",
+            "HERO CAMP checked immediate revive only downed owner",
+            "S4 growth win1 P1 level=1 HeroExp=20.3 CurExp=20.3 rate=0.7 hp=5 coins=45/45 Q=15/30/6 E=-1/28/0",
+            "S4 growth win1 P2 level=1 HeroExp=20.3 CurExp=20.3 rate=0.7 hp=1 coins=38/38 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked D07 host durable victory before send",
+            "S4 HUD stale-reward role=host epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=45/38 boss=5/5 max=112.2 props=102 ping=0 snapshots=0",
+            "S4 disconnect RewardCut credits=3/4 totals=38/45",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS S4 RewardCut"
+          ],
+          "testDllSha256": "ee13861d45c25eecb232f362dddc6dc4c6034cbccf71cb6ea87bf13eb58d2f8b",
+          "roundMetrics": [
+            {
+              "Frames": 2234,
+              "P95Ms": 71.83936,
+              "AverageRttMs": 0.3124440465532677,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 1
+            },
+            {
+              "Frames": 1991,
+              "P95Ms": 91.83926,
+              "AverageRttMs": 0.011551983927674536,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 2
+            }
+          ],
+          "pairHead": "fa844bca8db53670633e170fbd08a351060706ef709230629f05afa61a4efc70"
+        },
+        "guest": {
+          "logDirectory": "evidence/hero-games/542744830ff744d5b126137507ad6dcb/client",
+          "unityLogSha256": "c822b3689f60bcce3f4e88ce2c0ee9599a681e11ee5ceac1594fc2bb05b8305d",
+          "saveRun": "run-e9abc4e804614a5eabdb843936631be5",
+          "nativeTweenWarnings": 4,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "S4 HUD select1 role=guest epoch=1 phase=Selecting hp=0/0 Q=0/0 coins=0/0 boss=0/0 max=0 props= ping=0 snapshots=849",
+            "HERO CAMP checked new battle attempt 1",
+            "HERO CAMP checked actual HUD charges for distinct cards",
+            "S4 HUD fight1 role=guest epoch=2 phase=Fighting hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=0 snapshots=340",
+            "HERO CAMP checked D07 guest still sees battle",
+            "S4 HUD stale-reward role=guest epoch=2 phase=Fighting hp=5/1 Q=15/20 coins=45/38 boss=5/5 max=112.2 props=102 ping=0 snapshots=942",
+            "HERO CAMP checked peer retains last received basis",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS S4 RewardCut"
+          ],
+          "testDllSha256": "ee13861d45c25eecb232f362dddc6dc4c6034cbccf71cb6ea87bf13eb58d2f8b",
+          "roundMetrics": [
+            {
+              "Frames": 2746,
+              "P95Ms": 60.7839241,
+              "AverageRttMs": 0.3587035688273853,
+              "SnapshotAgeAverageMs": 18.5719662,
+              "epoch": 1
+            },
+            {
+              "Frames": 2276,
+              "P95Ms": 74.729866,
+              "AverageRttMs": 0.013620386643233744,
+              "SnapshotAgeAverageMs": 13.0828161,
+              "epoch": 2
+            }
+          ],
+          "pairHead": "fa844bca8db53670633e170fbd08a351060706ef709230629f05afa61a4efc70"
+        }
+      },
+      "authorityChain": [
+        {
+          "revision": 1,
+          "op": "begin",
+          "phase": "camp",
+          "awardRow": -1,
+          "historyP1P2": [
+            [],
+            []
+          ],
+          "coinTotalP1P2": [
+            0,
+            0
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 2,
+          "op": "basis",
+          "phase": "battle",
+          "awardRow": 1,
+          "historyP1P2": [
+            [],
+            []
+          ],
+          "coinTotalP1P2": [
+            0,
+            0
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 3,
+          "op": "win",
+          "phase": "reward",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            45,
+            38
+          ],
+          "baseGainP1P2": [
+            45,
+            38
+          ],
+          "choicesP1P2": [
+            -2,
+            -2
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 4,
+          "op": "end",
+          "phase": "reward",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            45,
+            38
+          ],
+          "baseGainP1P2": [
+            45,
+            38
+          ],
+          "choicesP1P2": [
+            -2,
+            -2
+          ],
+          "terminal": "abandon",
+          "terminalCreditsP1P2": [
+            4,
+            3
+          ]
+        }
+      ]
+    },
+    "impaired": {
+      "guard": "20261122-044155-944-24908",
+      "formalSaveCountUnchanged": 4,
+      "peers": {
+        "host": {
+          "logDirectory": "evidence/hero-games/83cfd36ba46d48a7b2c1295a9340d7f0/host",
+          "unityLogSha256": "c77cd87189b4ba7c03061f8092bdcc1601f324b06b3b721207a5a3ad4bbb1d82",
+          "saveRun": "run-f7b9039efda44aa78feea6a9ad6c7cc2",
+          "nativeTweenWarnings": 7,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "S4 HUD select1 role=host epoch=1 phase=Selecting camp UI only",
+            "HERO departure committed visit=1 cycle=1 task=10000 levelAward=1",
+            "HERO CAMP checked new battle attempt 1",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight1 role=host epoch=2 phase=Fighting hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=105 snapshots=0",
+            "S4 growth start1 P1 level=1 HeroExp=0 CurExp=0 rate=0.7 hp=6 coins=0/0 Q=15/30/6 E=-1/28/0",
+            "S4 growth start1 P2 level=1 HeroExp=0 CurExp=0 rate=0.7 hp=6 coins=0/0 Q=20/22/2 E=-1/20/0",
+            "S4 victory boundary dead=2 remaining=15.00 survivor=5",
+            "HERO CAMP checked immediate revive only downed owner",
+            "S4 growth win1 P1 level=1 HeroExp=20.3 CurExp=20.3 rate=0.7 hp=5 coins=45/45 Q=15/30/6 E=-1/28/0",
+            "S4 growth win1 P2 level=1 HeroExp=20.3 CurExp=20.3 rate=0.7 hp=1 coins=38/38 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "HERO CAMP checked personal grade and native payout differ",
+            "S4 HUD reward1 role=host epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=45/38 boss=5/5 max=112.2 props=102 ping=113 snapshots=0",
+            "HERO CAMP checked other choice stays open",
+            "S4 HUD choice1 role=host epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=45/38 boss=5/5 max=112.2 props=102 ping=113 snapshots=0",
+            "HERO CAMP checked old timer preserved HP and clock",
+            "S4 growth before-return P1 level=1 HeroExp=15 CurExp=15 rate=0.7 hp=5 coins=45/45 Q=15/30/6 E=-1/28/0",
+            "S4 growth before-return P2 level=5 HeroExp=19 CurExp=20.3 rate=0.7 hp=2 coins=38/38 Q=20/22/2 E=-1/20/0",
+            "S4 growth return-camp P1 level=1 HeroExp=10.5 CurExp=10.5 rate=0.7 hp=5 coins=65/65 Q=15/30/6 E=-1/28/0",
+            "S4 growth return-camp P2 level=5 HeroExp=19 CurExp=0 rate=0.7 hp=2 coins=38/38 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked replicated return camp",
+            "S4 HUD return-camp role=host epoch=3 phase=Free camp UI only",
+            "S4 HUD return-bags role=host epoch=3 phase=Free camp UI only",
+            "S4 HUD select2 role=host epoch=3 phase=Selecting camp UI only",
+            "HERO departure committed visit=2 cycle=1 task=10001 levelAward=2",
+            "HERO CAMP checked new battle attempt 2",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight2 role=host epoch=4 phase=Fighting hp=5/2 Q=15/20 coins=65/38 boss=1/5 max=75.24 props=102 ping=156 snapshots=0",
+            "S4 growth start2 P1 level=1 HeroExp=7.35 CurExp=7.35 rate=0.7 hp=5 coins=65/65 Q=15/30/6 E=-1/28/0",
+            "S4 growth start2 P2 level=5 HeroExp=19 CurExp=0 rate=0.7 hp=2 coins=38/38 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked immediate revive only downed owner",
+            "S4 growth win2 P1 level=2 HeroExp=7.549999 CurExp=7.549999 rate=0.7 hp=4 coins=115/115 Q=15/30/6 E=-1/28/0",
+            "S4 growth win2 P2 level=5 HeroExp=19 CurExp=0 rate=0.7 hp=1 coins=88/88 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "S4 HUD reward2 role=host epoch=4 phase=Rewards hp=4/1 Q=15/20 coins=115/88 boss=5/5 max=114.84 props=102 ping=117 snapshots=0",
+            "S4 HUD second-return role=host epoch=5 phase=Free camp UI only",
+            "S4 disconnect CampCut credits=9/10 totals=108/135",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS S4 CampCut"
+          ],
+          "testDllSha256": "b7c32677a44e853b0dbfc82034b960c7258b83d718dbdd4aefaa5a4ae546b385",
+          "roundMetrics": [
+            {
+              "Frames": 2339,
+              "P95Ms": 71.83766,
+              "AverageRttMs": 117.40487387772552,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 1
+            },
+            {
+              "Frames": 2569,
+              "P95Ms": 109.727074,
+              "AverageRttMs": 122.96808096535617,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 2
+            },
+            {
+              "Frames": 774,
+              "P95Ms": 64.7306747,
+              "AverageRttMs": 121.78036175710594,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 3
+            },
+            {
+              "Frames": 5640,
+              "P95Ms": 20.50949,
+              "AverageRttMs": 119.70159574468084,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 4
+            },
+            {
+              "Frames": 134,
+              "P95Ms": 34.730175,
+              "AverageRttMs": 126.08208955223881,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 5
+            }
+          ],
+          "pairHead": "c087d171f5786f2f29dd91303bc3997db2e80fbb148ca5eeb3fb89d5b94287f9"
+        },
+        "guest": {
+          "logDirectory": "evidence/hero-games/83cfd36ba46d48a7b2c1295a9340d7f0/client",
+          "unityLogSha256": "45eb756a81bd4bdac01c39970feb7de676213041d90fb64dd28510be5e3451d3",
+          "saveRun": "run-1af70ac4fa844ea79d7135808cfde6fd",
+          "nativeTweenWarnings": 4,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "S4 HUD select1 role=guest epoch=1 phase=Selecting camp UI only",
+            "HERO CAMP checked new battle attempt 1",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight1 role=guest epoch=2 phase=Fighting hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=108 snapshots=340",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "HERO CAMP checked personal grade and native payout differ",
+            "S4 HUD reward1 role=guest epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=45/38 boss=5/5 max=112.2 props=102 ping=126 snapshots=926",
+            "HERO CAMP checked other choice stays open",
+            "S4 HUD choice1 role=guest epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=45/38 boss=5/5 max=112.2 props=102 ping=126 snapshots=934",
+            "HERO CAMP checked replicated return camp",
+            "S4 HUD return-camp role=guest epoch=3 phase=Free camp UI only",
+            "S4 HUD return-bags role=guest epoch=3 phase=Free camp UI only",
+            "S4 HUD select2 role=guest epoch=3 phase=Selecting camp UI only",
+            "HERO CAMP checked new battle attempt 2",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight2 role=guest epoch=4 phase=Fighting hp=5/2 Q=15/20 coins=65/38 boss=1/5 max=75.24 props=102 ping=104 snapshots=245",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "S4 HUD reward2 role=guest epoch=4 phase=Rewards hp=4/1 Q=15/20 coins=115/88 boss=5/5 max=114.84 props=102 ping=115 snapshots=1245",
+            "S4 HUD second-return role=guest epoch=5 phase=Free camp UI only",
+            "HERO CAMP checked peer retains last received basis",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS S4 CampCut"
+          ],
+          "testDllSha256": "b7c32677a44e853b0dbfc82034b960c7258b83d718dbdd4aefaa5a4ae546b385",
+          "roundMetrics": [
+            {
+              "Frames": 2768,
+              "P95Ms": 61.83766,
+              "AverageRttMs": 116.73807803468208,
+              "SnapshotAgeAverageMs": 69.57874,
+              "epoch": 1
+            },
+            {
+              "Frames": 2830,
+              "P95Ms": 95.78712,
+              "AverageRttMs": 128.61625441696114,
+              "SnapshotAgeAverageMs": 73.4207,
+              "epoch": 2
+            },
+            {
+              "Frames": 901,
+              "P95Ms": 57.89191,
+              "AverageRttMs": 135.7635960044395,
+              "SnapshotAgeAverageMs": 78.48412,
+              "epoch": 3
+            },
+            {
+              "Frames": 7639,
+              "P95Ms": 9.967504,
+              "AverageRttMs": 125.67574289828512,
+              "SnapshotAgeAverageMs": 76.8276,
+              "epoch": 4
+            },
+            {
+              "Frames": 159,
+              "P95Ms": 10.3442039,
+              "AverageRttMs": 117.27672955974843,
+              "SnapshotAgeAverageMs": 74.10708,
+              "epoch": 5
+            }
+          ],
+          "pairHead": "c087d171f5786f2f29dd91303bc3997db2e80fbb148ca5eeb3fb89d5b94287f9"
+        }
+      },
+      "authorityChain": [
+        {
+          "revision": 1,
+          "op": "begin",
+          "phase": "camp",
+          "awardRow": -1,
+          "historyP1P2": [
+            [],
+            []
+          ],
+          "coinTotalP1P2": [
+            0,
+            0
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 2,
+          "op": "basis",
+          "phase": "battle",
+          "awardRow": 1,
+          "historyP1P2": [
+            [],
+            []
+          ],
+          "coinTotalP1P2": [
+            0,
+            0
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 3,
+          "op": "win",
+          "phase": "reward",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            45,
+            38
+          ],
+          "baseGainP1P2": [
+            45,
+            38
+          ],
+          "choicesP1P2": [
+            -2,
+            -2
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 4,
+          "op": "choice",
+          "phase": "reward",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            45,
+            38
+          ],
+          "baseGainP1P2": [
+            45,
+            38
+          ],
+          "choicesP1P2": [
+            -2,
+            104
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 5,
+          "op": "choice",
+          "phase": "reward",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            65,
+            38
+          ],
+          "baseGainP1P2": [
+            45,
+            38
+          ],
+          "choicesP1P2": [
+            -1,
+            104
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 6,
+          "op": "basis",
+          "phase": "camp",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            65,
+            38
+          ],
+          "baseGainP1P2": [
+            45,
+            38
+          ],
+          "choicesP1P2": [
+            -1,
+            104
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 7,
+          "op": "basis",
+          "phase": "battle",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            65,
+            38
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 8,
+          "op": "win",
+          "phase": "reward",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ],
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ],
+              [
+                2,
+                true,
+                true
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            115,
+            88
+          ],
+          "baseGainP1P2": [
+            50,
+            50
+          ],
+          "choicesP1P2": [
+            -2,
+            -2
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 9,
+          "op": "choice",
+          "phase": "reward",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ],
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ],
+              [
+                2,
+                true,
+                true
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            135,
+            88
+          ],
+          "baseGainP1P2": [
+            50,
+            50
+          ],
+          "choicesP1P2": [
+            -1,
+            -2
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 10,
+          "op": "choice",
+          "phase": "reward",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ],
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ],
+              [
+                2,
+                true,
+                true
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            135,
+            108
+          ],
+          "baseGainP1P2": [
+            50,
+            50
+          ],
+          "choicesP1P2": [
+            -1,
+            -1
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 11,
+          "op": "basis",
+          "phase": "camp",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ],
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ],
+              [
+                2,
+                true,
+                true
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            135,
+            108
+          ],
+          "baseGainP1P2": [
+            50,
+            50
+          ],
+          "choicesP1P2": [
+            -1,
+            -1
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 12,
+          "op": "end",
+          "phase": "camp",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ],
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ],
+              [
+                2,
+                true,
+                true
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            135,
+            108
+          ],
+          "baseGainP1P2": [
+            50,
+            50
+          ],
+          "choicesP1P2": [
+            -1,
+            -1
+          ],
+          "terminal": "abandon",
+          "terminalCreditsP1P2": [
+            10,
+            9
+          ]
+        }
+      ],
+      "coverage": "Two victories, independent choices, second return to camp and disconnect with reversed-host reconciliation. Near-deadline timing is evidenced by the direct case.",
+      "relay": {
+        "GamePassed": true,
+        "Mode": "HeroCamp",
+        "ClosedEndpointIcmp": 1,
+        "OneWayDelayMs": 50,
+        "JitterMs": 20,
+        "LossPercent": 1,
+        "BandwidthMbitPerDirection": 10,
+        "BurstEverySeconds": 17,
+        "BurstDurationMs": 120,
+        "Seed": 20261110,
+        "Directions": {
+          "host_to_client": {
+            "received": 20889,
+            "dropped": 314,
+            "burst_dropped": 131,
+            "forwarded": 20575,
+            "bytes": 15394227,
+            "reordered": 7547,
+            "max_queue_ms": 18.214700012322282,
+            "mean_injected_delay_ms": 52.151758448064584
+          },
+          "client_to_host": {
+            "received": 7342,
+            "dropped": 100,
+            "burst_dropped": 38,
+            "forwarded": 7242,
+            "bytes": 536260,
+            "reordered": 968,
+            "max_queue_ms": 0.16959999993559904,
+            "mean_injected_delay_ms": 50.19003206594782
+          }
+        }
+      }
+    },
+    "directNear": {
+      "guard": "20261122-045806-259-18440",
+      "formalSaveCountUnchanged": 4,
+      "peers": {
+        "host": {
+          "logDirectory": "evidence/hero-games/979badb325d44dbf9c5c956ebb6404b3/host",
+          "unityLogSha256": "3c6d2f0a833d94fdfb44d43f8bc2376fb07199c8aea5a584618bf5c9be9bdc9f",
+          "saveRun": "run-1b9e35df530a41cda94b228dbcd41d87",
+          "nativeTweenWarnings": 7,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "S4 HUD select1 role=host epoch=1 phase=Selecting camp UI only",
+            "HERO departure committed visit=1 cycle=1 task=10000 levelAward=1",
+            "HERO CAMP checked new battle attempt 1",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight1 role=host epoch=2 phase=Fighting hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=0 snapshots=0",
+            "S4 growth start1 P1 level=1 HeroExp=0 CurExp=0 rate=0.7 hp=6 coins=0/0 Q=15/30/6 E=-1/28/0",
+            "S4 growth start1 P2 level=1 HeroExp=0 CurExp=0 rate=0.7 hp=6 coins=0/0 Q=20/22/2 E=-1/20/0",
+            "S4 victory boundary dead=2 remaining=15.00 survivor=5",
+            "HERO CAMP checked immediate revive only downed owner",
+            "S4 growth win1 P1 level=1 HeroExp=20.3 CurExp=20.3 rate=0.7 hp=5 coins=45/45 Q=15/30/6 E=-1/28/0",
+            "S4 growth win1 P2 level=1 HeroExp=20.3 CurExp=20.3 rate=0.7 hp=1 coins=38/38 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "HERO CAMP checked personal grade and native payout differ",
+            "S4 HUD reward1 role=host epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=45/38 boss=5/5 max=112.2 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked other choice stays open",
+            "S4 HUD choice1 role=host epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=45/38 boss=5/5 max=112.2 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked old timer preserved HP and clock",
+            "S4 growth before-return P1 level=1 HeroExp=15 CurExp=15 rate=0.7 hp=5 coins=45/45 Q=15/30/6 E=-1/28/0",
+            "S4 growth before-return P2 level=5 HeroExp=19 CurExp=20.3 rate=0.7 hp=2 coins=38/38 Q=20/22/2 E=-1/20/0",
+            "S4 growth return-camp P1 level=1 HeroExp=10.5 CurExp=10.5 rate=0.7 hp=5 coins=45/45 Q=15/30/6 E=-1/28/0",
+            "S4 growth return-camp P2 level=5 HeroExp=19 CurExp=0 rate=0.7 hp=2 coins=58/58 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked replicated return camp",
+            "S4 HUD return-camp role=host epoch=3 phase=Free camp UI only",
+            "S4 HUD return-bags role=host epoch=3 phase=Free camp UI only",
+            "S4 HUD select2 role=host epoch=3 phase=Selecting camp UI only",
+            "HERO departure committed visit=2 cycle=1 task=10001 levelAward=2",
+            "HERO CAMP checked new battle attempt 2",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight2 role=host epoch=4 phase=Fighting hp=5/2 Q=15/20 coins=45/58 boss=1/5 max=75.24 props=102 ping=0 snapshots=0",
+            "S4 growth start2 P1 level=1 HeroExp=7.35 CurExp=7.35 rate=0.7 hp=5 coins=45/45 Q=15/30/6 E=-1/28/0",
+            "S4 growth start2 P2 level=5 HeroExp=19 CurExp=0 rate=0.7 hp=2 coins=58/58 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked victory delivered before original revive deadline",
+            "S4 victory boundary dead=2 remaining=0.47 survivor=4",
+            "HERO CAMP checked immediate revive only downed owner",
+            "S4 growth win2 P1 level=2 HeroExp=7.549999 CurExp=7.549999 rate=0.7 hp=4 coins=95/95 Q=15/30/6 E=-1/28/0",
+            "S4 growth win2 P2 level=5 HeroExp=19 CurExp=0 rate=0.7 hp=1 coins=108/108 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "S4 HUD reward2 role=host epoch=4 phase=Rewards hp=4/1 Q=15/20 coins=95/108 boss=5/5 max=114.84 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked ordinary win then abandon after two battles",
+            "HERO CAMP checked both menus usable after immediate disconnect",
+            "HERO CAMP PASS S4 TwoBattles"
+          ],
+          "testDllSha256": "67af66a6b15898292e3f3c3a767851e78b86dacb179ffac732acb31ae81647d4",
+          "roundMetrics": [
+            {
+              "Frames": 2754,
+              "P95Ms": 61.83796,
+              "AverageRttMs": 0.45461147421931736,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 1
+            },
+            {
+              "Frames": 2799,
+              "P95Ms": 119.731667,
+              "AverageRttMs": 0.027152554483744193,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 2
+            },
+            {
+              "Frames": 736,
+              "P95Ms": 103.678131,
+              "AverageRttMs": 6.395380434782608,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 3
+            },
+            {
+              "Frames": 3769,
+              "P95Ms": 86.84077,
+              "AverageRttMs": 0.21597240647386576,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 4
+            }
+          ],
+          "pairHead": "a9dbcfa853507b3ac1e4cf5b6f747130a99328bfd77a1ce81d3dc088b091bf40"
+        },
+        "guest": {
+          "logDirectory": "evidence/hero-games/979badb325d44dbf9c5c956ebb6404b3/client",
+          "unityLogSha256": "2990754913112b7a024e7da11f515f9fa37767f34f1093fda565e0daa7a5fb6a",
+          "saveRun": "run-b0826d2c8b284841b9f1ae93ced48803",
+          "nativeTweenWarnings": 4,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "S4 HUD select1 role=guest epoch=1 phase=Selecting camp UI only",
+            "HERO CAMP checked new battle attempt 1",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight1 role=guest epoch=2 phase=Fighting hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=67.32 props=102 ping=0 snapshots=354",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "HERO CAMP checked personal grade and native payout differ",
+            "S4 HUD reward1 role=guest epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=45/38 boss=5/5 max=112.2 props=102 ping=0 snapshots=1087",
+            "HERO CAMP checked other choice stays open",
+            "S4 HUD choice1 role=guest epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=45/38 boss=5/5 max=112.2 props=102 ping=0 snapshots=1092",
+            "HERO CAMP checked replicated return camp",
+            "S4 HUD return-camp role=guest epoch=3 phase=Free camp UI only",
+            "S4 HUD return-bags role=guest epoch=3 phase=Free camp UI only",
+            "S4 HUD select2 role=guest epoch=3 phase=Selecting camp UI only",
+            "HERO CAMP checked new battle attempt 2",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight2 role=guest epoch=4 phase=Fighting hp=5/2 Q=15/20 coins=45/58 boss=1/5 max=75.24 props=102 ping=0 snapshots=247",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "S4 HUD reward2 role=guest epoch=4 phase=Rewards hp=4/1 Q=15/20 coins=95/108 boss=5/5 max=114.84 props=102 ping=0 snapshots=1600",
+            "HERO CAMP checked ordinary win then abandon after two battles",
+            "HERO CAMP checked both menus usable after immediate disconnect",
+            "HERO CAMP PASS S4 TwoBattles"
+          ],
+          "testDllSha256": "67af66a6b15898292e3f3c3a767851e78b86dacb179ffac732acb31ae81647d4",
+          "roundMetrics": [
+            {
+              "Frames": 3526,
+              "P95Ms": 25.0402985,
+              "AverageRttMs": 1.0314804310833805,
+              "SnapshotAgeAverageMs": 20.8226471,
+              "epoch": 1
+            },
+            {
+              "Frames": 3125,
+              "P95Ms": 49.907,
+              "AverageRttMs": 0.00128,
+              "SnapshotAgeAverageMs": 12.9631691,
+              "epoch": 2
+            },
+            {
+              "Frames": 836,
+              "P95Ms": 38.2481,
+              "AverageRttMs": 3.099282296650718,
+              "SnapshotAgeAverageMs": 19.5177422,
+              "epoch": 3
+            },
+            {
+              "Frames": 4084,
+              "P95Ms": 40.0170975,
+              "AverageRttMs": 0.4299706170421156,
+              "SnapshotAgeAverageMs": 13.9961214,
+              "epoch": 4
+            }
+          ],
+          "pairHead": "a9dbcfa853507b3ac1e4cf5b6f747130a99328bfd77a1ce81d3dc088b091bf40"
+        }
+      },
+      "authorityChain": [
+        {
+          "revision": 1,
+          "op": "begin",
+          "phase": "camp",
+          "awardRow": -1,
+          "historyP1P2": [
+            [],
+            []
+          ],
+          "coinTotalP1P2": [
+            0,
+            0
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 2,
+          "op": "basis",
+          "phase": "battle",
+          "awardRow": 1,
+          "historyP1P2": [
+            [],
+            []
+          ],
+          "coinTotalP1P2": [
+            0,
+            0
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 3,
+          "op": "win",
+          "phase": "reward",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            45,
+            38
+          ],
+          "baseGainP1P2": [
+            45,
+            38
+          ],
+          "choicesP1P2": [
+            -2,
+            -2
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 4,
+          "op": "choice",
+          "phase": "reward",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            45,
+            38
+          ],
+          "baseGainP1P2": [
+            45,
+            38
+          ],
+          "choicesP1P2": [
+            104,
+            -2
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 5,
+          "op": "choice",
+          "phase": "reward",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            45,
+            58
+          ],
+          "baseGainP1P2": [
+            45,
+            38
+          ],
+          "choicesP1P2": [
+            104,
+            -1
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 6,
+          "op": "basis",
+          "phase": "camp",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            45,
+            58
+          ],
+          "baseGainP1P2": [
+            45,
+            38
+          ],
+          "choicesP1P2": [
+            104,
+            -1
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 7,
+          "op": "basis",
+          "phase": "battle",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            45,
+            58
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 8,
+          "op": "win",
+          "phase": "reward",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ],
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ],
+              [
+                2,
+                true,
+                true
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            95,
+            108
+          ],
+          "baseGainP1P2": [
+            50,
+            50
+          ],
+          "choicesP1P2": [
+            -2,
+            -2
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 9,
+          "op": "end",
+          "phase": "reward",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                1,
+                true,
+                false
+              ],
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                1,
+                false,
+                false
+              ],
+              [
+                2,
+                true,
+                true
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            95,
+            108
+          ],
+          "baseGainP1P2": [
+            50,
+            50
+          ],
+          "choicesP1P2": [
+            -2,
+            -2
+          ],
+          "terminal": "abandon",
+          "terminalCreditsP1P2": [
+            9,
+            9
+          ]
+        }
+      ]
+    },
+    "lifecycle": {
+      "guard": "20261122-050237-064-17104",
+      "formalSaveCountUnchanged": 4,
+      "peers": {
+        "host": {
+          "logDirectory": "evidence/hero-games/12ce89976d9048dd9be498242b8ddd81/host",
+          "unityLogSha256": "0d2b506593f5af293a506ff0a351b1acfd45e7681045e8c262cb6f80b1dceb1b",
+          "saveRun": "run-9acd9210c2a64bc38b10d668be2707cf",
+          "nativeTweenWarnings": 2,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "HERO restore epoch=1 connected=True scene=MainPanel",
+            "HERO restore epoch=2 connected=True scene=MainPanel",
+            "HERO restore epoch=3 connected=True scene=MainPanel",
+            "HERO single-player ContinueGame slot=1 scene=兔子列车",
+            "HERO LIFECYCLE PASS single-player saved=74 reloaded=74"
+          ],
+          "testDllSha256": "40fc98b264a41d975f82c0cf72ab99c27b0250576f4339bf317da04776eabc2b",
+          "roundMetrics": [
+            {
+              "Frames": 130,
+              "P95Ms": 65.78902,
+              "AverageRttMs": 0.0,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 1
+            },
+            {
+              "Frames": 93,
+              "P95Ms": 69.73337,
+              "AverageRttMs": 54.333333333333336,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 2
+            },
+            {
+              "Frames": 70,
+              "P95Ms": 85.51239,
+              "AverageRttMs": 2.557142857142857,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 3
+            }
+          ]
+        },
+        "guest": {
+          "logDirectory": "evidence/hero-games/12ce89976d9048dd9be498242b8ddd81/client",
+          "unityLogSha256": "83c74b5f4209f548df69c545dbab2e21da5d11353130e336f8e0f5c518c78d8f",
+          "saveRun": "run-a6b607e3225e49d2a3ab545a751cd612",
+          "nativeTweenWarnings": 2,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "HERO restore epoch=1 connected=True scene=MainPanel",
+            "HERO restore epoch=2 connected=True scene=MainPanel",
+            "HERO restore epoch=3 connected=True scene=MainPanel",
+            "HERO single-player ContinueGame slot=1 scene=兔子列车",
+            "HERO LIFECYCLE PASS single-player saved=74 reloaded=74"
+          ],
+          "testDllSha256": "40fc98b264a41d975f82c0cf72ab99c27b0250576f4339bf317da04776eabc2b",
+          "roundMetrics": [
+            {
+              "Frames": 306,
+              "P95Ms": 62.8949,
+              "AverageRttMs": 0.13725490196078433,
+              "SnapshotAgeAverageMs": 327.4969,
+              "epoch": 1
+            },
+            {
+              "Frames": 21,
+              "P95Ms": 339.73468,
+              "AverageRttMs": 40.19047619047619,
+              "SnapshotAgeAverageMs": 549.341,
+              "epoch": 2
+            },
+            {
+              "Frames": 19,
+              "P95Ms": 285.790527,
+              "AverageRttMs": 31.0,
+              "SnapshotAgeAverageMs": 668.366333,
+              "epoch": 3
+            }
+          ]
+        }
+      }
+    },
+    "direct": {
+      "guard": "20261122-050352-761-15584",
+      "formalSaveCountUnchanged": 4,
+      "peers": {
+        "host": {
+          "logDirectory": "evidence/hero-games/481ff32dc4664341a688e748b1bc98ff/host",
+          "unityLogSha256": "411b75f299e251b6607a62d4a34447c61f2c51a46056297f84a2a3660953ef1b",
+          "saveRun": "run-e80bf4334a9d40de9106cb03ac45619e",
+          "nativeTweenWarnings": 7,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "S4 native experience setter P1 input=0 rate=0.7",
+            "S4 HUD select1 role=host epoch=1 phase=Selecting camp UI only",
+            "HERO departure committed visit=1 cycle=1 task=10001 levelAward=2",
+            "S4 native experience setter P1 input=0 rate=0.7",
+            "HERO CAMP checked new battle attempt 1",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight1 role=host epoch=2 phase=Fighting hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "S4 growth start1 P1 level=1 HeroExp=0 CurExp=0 rate=0.7 hp=6 coins=0/0 Q=15/30/6 E=-1/28/0",
+            "S4 growth start1 P2 level=1 HeroExp=0 CurExp=0 rate=0.7 hp=6 coins=0/0 Q=20/22/2 E=-1/20/0",
+            "S4 victory boundary dead=2 remaining=15.00 survivor=5",
+            "HERO CAMP checked immediate revive only downed owner",
+            "S4 growth win1 P1 level=2 HeroExp=0.1999989 CurExp=0.1999989 rate=0.7 hp=5 coins=50/50 Q=15/30/6 E=-1/28/0",
+            "S4 growth win1 P2 level=2 HeroExp=0.1999989 CurExp=0.1999989 rate=0.7 hp=1 coins=43/43 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "HERO CAMP checked personal grade and native payout differ",
+            "S4 HUD reward1 role=host epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=50/43 boss=5/5 max=108.46 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked other choice stays open",
+            "S4 HUD choice1 role=host epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=50/43 boss=5/5 max=108.46 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked old timer preserved HP and clock",
+            "S4 growth before-return P1 level=1 HeroExp=10.54688 CurExp=10.54688 rate=0.7 hp=5 coins=50/50 Q=15/30/6 E=-1/28/0",
+            "S4 growth before-return P2 level=5 HeroExp=19 CurExp=0.1999989 rate=0.7 hp=2 coins=43/43 Q=20/22/2 E=-1/20/0",
+            "S4 native experience setter P1 input=10.54688 rate=0.7",
+            "S4 growth return-camp P1 level=1 HeroExp=7.382813 CurExp=7.382813 rate=0.7 hp=5 coins=50/50 Q=15/30/6 E=-1/28/0",
+            "S4 growth return-camp P2 level=5 HeroExp=19 CurExp=0 rate=0.7 hp=2 coins=63/63 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked replicated return camp",
+            "S4 HUD return-camp role=host epoch=3 phase=Free camp UI only",
+            "S4 HUD return-bags role=host epoch=3 phase=Free camp UI only",
+            "S4 HUD select2 role=host epoch=3 phase=Selecting camp UI only",
+            "HERO departure committed visit=2 cycle=1 task=10000 levelAward=1",
+            "S4 native experience setter P1 input=7.382813 rate=0.7",
+            "HERO CAMP checked new battle attempt 2",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight2 role=host epoch=4 phase=Fighting hp=5/2 Q=15/20 coins=50/63 boss=1/5 max=71.28 props=102 ping=0 snapshots=0",
+            "S4 growth start2 P1 level=1 HeroExp=5.167969 CurExp=5.167969 rate=0.7 hp=5 coins=50/50 Q=15/30/6 E=-1/28/0",
+            "S4 growth start2 P2 level=5 HeroExp=19 CurExp=0 rate=0.7 hp=2 coins=63/63 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked victory delivered before original revive deadline",
+            "S4 victory boundary dead=2 remaining=0.50 survivor=4",
+            "HERO CAMP checked immediate revive only downed owner",
+            "S4 growth win2 P1 level=2 HeroExp=0.467968 CurExp=0.467968 rate=0.7 hp=4 coins=95/95 Q=15/30/6 E=-1/28/0",
+            "S4 growth win2 P2 level=5 HeroExp=19 CurExp=0 rate=0.7 hp=1 coins=108/108 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "S4 HUD reward2 role=host epoch=4 phase=Rewards hp=4/1 Q=15/20 coins=95/108 boss=5/5 max=118.8 props=102 ping=0 snapshots=0",
+            "HERO CAMP checked ordinary win then abandon after two battles",
+            "HERO CAMP checked both menus usable after immediate disconnect",
+            "HERO CAMP PASS S4 TwoBattles"
+          ],
+          "testDllSha256": "40fc98b264a41d975f82c0cf72ab99c27b0250576f4339bf317da04776eabc2b",
+          "roundMetrics": [
+            {
+              "Frames": 2535,
+              "P95Ms": 14.158,
+              "AverageRttMs": 0.24023668639053256,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 1
+            },
+            {
+              "Frames": 7615,
+              "P95Ms": 12.9815969,
+              "AverageRttMs": 0.5051871306631648,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 2
+            },
+            {
+              "Frames": 1036,
+              "P95Ms": 13.2746954,
+              "AverageRttMs": 0.0,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 3
+            },
+            {
+              "Frames": 6475,
+              "P95Ms": 13.3474073,
+              "AverageRttMs": 0.024555984555984556,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 4
+            }
+          ],
+          "pairHead": "7eed7f3e1af0dcd02e21d60740ce7a3428119d27815c62e9e85bd3f682f5594a"
+        },
+        "guest": {
+          "logDirectory": "evidence/hero-games/481ff32dc4664341a688e748b1bc98ff/client",
+          "unityLogSha256": "9d70d56c0848d1a98084413198ab61607744de91c0f54e459c258a3a0e273c3e",
+          "saveRun": "run-a497881123f94003861a76b7d4b0dcbc",
+          "nativeTweenWarnings": 4,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "S4 HUD select1 role=guest epoch=1 phase=Selecting camp UI only",
+            "HERO CAMP checked new battle attempt 1",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight1 role=guest epoch=2 phase=Fighting hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=71.06001 props=102 ping=0 snapshots=294",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "HERO CAMP checked personal grade and native payout differ",
+            "S4 HUD reward1 role=guest epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=50/43 boss=5/5 max=108.46 props=102 ping=0 snapshots=1356",
+            "HERO CAMP checked other choice stays open",
+            "S4 HUD choice1 role=guest epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=50/43 boss=5/5 max=108.46 props=102 ping=0 snapshots=1360",
+            "HERO CAMP checked replicated return camp",
+            "S4 HUD return-camp role=guest epoch=3 phase=Free camp UI only",
+            "S4 HUD return-bags role=guest epoch=3 phase=Free camp UI only",
+            "S4 HUD select2 role=guest epoch=3 phase=Selecting camp UI only",
+            "HERO CAMP checked new battle attempt 2",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight2 role=guest epoch=4 phase=Fighting hp=5/2 Q=15/20 coins=50/63 boss=1/5 max=71.28 props=102 ping=0 snapshots=349",
+            "HERO CAMP checked winner row and both unchosen offers",
+            "S4 HUD reward2 role=guest epoch=4 phase=Rewards hp=4/1 Q=15/20 coins=95/108 boss=5/5 max=118.8 props=102 ping=0 snapshots=1529",
+            "HERO CAMP checked ordinary win then abandon after two battles",
+            "HERO CAMP checked both menus usable after immediate disconnect",
+            "HERO CAMP PASS S4 TwoBattles"
+          ],
+          "testDllSha256": "40fc98b264a41d975f82c0cf72ab99c27b0250576f4339bf317da04776eabc2b",
+          "roundMetrics": [
+            {
+              "Frames": 3546,
+              "P95Ms": 10.487607,
+              "AverageRttMs": 0.9811054709531867,
+              "SnapshotAgeAverageMs": 16.722702,
+              "epoch": 1
+            },
+            {
+              "Frames": 11544,
+              "P95Ms": 8.830804,
+              "AverageRttMs": 0.23466735966735966,
+              "SnapshotAgeAverageMs": 16.2724361,
+              "epoch": 2
+            },
+            {
+              "Frames": 1387,
+              "P95Ms": 10.1385984,
+              "AverageRttMs": 5.311463590483057,
+              "SnapshotAgeAverageMs": 23.1654625,
+              "epoch": 3
+            },
+            {
+              "Frames": 8453,
+              "P95Ms": 10.0487957,
+              "AverageRttMs": 0.299656926534958,
+              "SnapshotAgeAverageMs": 16.15377,
+              "epoch": 4
+            }
+          ],
+          "pairHead": "7eed7f3e1af0dcd02e21d60740ce7a3428119d27815c62e9e85bd3f682f5594a"
+        }
+      },
+      "authorityChain": [
+        {
+          "revision": 1,
+          "op": "begin",
+          "phase": "camp",
+          "awardRow": -1,
+          "historyP1P2": [
+            [],
+            []
+          ],
+          "coinTotalP1P2": [
+            0,
+            0
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 2,
+          "op": "basis",
+          "phase": "battle",
+          "awardRow": 2,
+          "historyP1P2": [
+            [],
+            []
+          ],
+          "coinTotalP1P2": [
+            0,
+            0
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 3,
+          "op": "win",
+          "phase": "reward",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                2,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            50,
+            43
+          ],
+          "baseGainP1P2": [
+            50,
+            43
+          ],
+          "choicesP1P2": [
+            -2,
+            -2
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 4,
+          "op": "choice",
+          "phase": "reward",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                2,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            50,
+            43
+          ],
+          "baseGainP1P2": [
+            50,
+            43
+          ],
+          "choicesP1P2": [
+            430,
+            -2
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 5,
+          "op": "choice",
+          "phase": "reward",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                2,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            50,
+            63
+          ],
+          "baseGainP1P2": [
+            50,
+            43
+          ],
+          "choicesP1P2": [
+            430,
+            -1
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 6,
+          "op": "basis",
+          "phase": "camp",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                2,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            50,
+            63
+          ],
+          "baseGainP1P2": [
+            50,
+            43
+          ],
+          "choicesP1P2": [
+            430,
+            -1
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 7,
+          "op": "basis",
+          "phase": "battle",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                2,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            50,
+            63
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 8,
+          "op": "win",
+          "phase": "reward",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                2,
+                true,
+                false
+              ],
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                2,
+                false,
+                false
+              ],
+              [
+                1,
+                true,
+                true
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            95,
+            108
+          ],
+          "baseGainP1P2": [
+            45,
+            45
+          ],
+          "choicesP1P2": [
+            -2,
+            -2
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 9,
+          "op": "end",
+          "phase": "reward",
+          "awardRow": 1,
+          "historyP1P2": [
+            [
+              [
+                2,
+                true,
+                false
+              ],
+              [
+                1,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                2,
+                false,
+                false
+              ],
+              [
+                1,
+                true,
+                true
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            95,
+            108
+          ],
+          "baseGainP1P2": [
+            45,
+            45
+          ],
+          "choicesP1P2": [
+            -2,
+            -2
+          ],
+          "terminal": "abandon",
+          "terminalCreditsP1P2": [
+            9,
+            9
+          ]
+        }
+      ]
+    },
+    "legacy": {
+      "guard": "20261122-051253-282-32188",
+      "formalSaveCountUnchanged": 4,
+      "peers": {
+        "host": {
+          "logDirectory": "test-host",
+          "unityLogSha256": "737718da681697f4ee8080377099a9556265303f9835e2a5f5b03b506f53ec81",
+          "saveRun": "run-0366935463b64ccaa49e02920169c6d8",
+          "nativeTweenWarnings": 6,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "FLOWTEST COMPLETE"
+          ],
+          "testDllSha256": "cf0b390dcb03421c86a48a3457024b4d859069a620e9dee687845ef094388326",
+          "roundMetrics": [
+            {
+              "Frames": 580,
+              "P95Ms": 138.68013,
+              "AverageRttMs": 0.22758620689655173,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 1
+            },
+            {
+              "Frames": 2803,
+              "P95Ms": 130.78862,
+              "AverageRttMs": 0.035319300749197285,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 2
+            }
+          ]
+        },
+        "guest": {
+          "logDirectory": "test-client",
+          "unityLogSha256": "e985a78ef5df3b514ea658280c38577e726f867de35b28914b5c534bb14c4684",
+          "saveRun": "run-97a4333731b241868f157e7bd241cca3",
+          "nativeTweenWarnings": 4,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "FLOWTEST PASS music resumes with advancing source samples",
+            "FLOWTEST PASS isolated listener stays silent while music plays",
+            "NETTEST client passed=True"
+          ],
+          "testDllSha256": "cf0b390dcb03421c86a48a3457024b4d859069a620e9dee687845ef094388326",
+          "roundMetrics": [
+            {
+              "Frames": 687,
+              "P95Ms": 114.733879,
+              "AverageRttMs": 0.44250363901018924,
+              "SnapshotAgeAverageMs": 10.83991,
+              "epoch": 1
+            },
+            {
+              "Frames": 3209,
+              "P95Ms": 105.789017,
+              "AverageRttMs": 0.03272047366780929,
+              "SnapshotAgeAverageMs": 13.5503054,
+              "epoch": 2
+            }
+          ]
+        }
+      }
+    },
+    "firstCamp": {
+      "guard": "20261122-051521-483-27048",
+      "formalSaveCountUnchanged": 4,
+      "peers": {
+        "host": {
+          "logDirectory": "evidence/hero-games/a6a57400e24143fd8e6730eb8c7b4910/host",
+          "unityLogSha256": "7af63846da4225a9f2c7fcc6442a34ce1f03f5f778f235cbf49afaaf2d92183d",
+          "saveRun": "run-caf3bbd94128456a959b7f2377d4ea75",
+          "nativeTweenWarnings": 4,
+          "visibleRetainedRoomOptions": [
+            "0 房间 A　酒店餐车、酒店餐车\n房间 B　酒店餐车、兔子银行",
+            "1 房间 A　酒店餐车、酒店餐车\n房间 B　酒店餐车、兔子银行"
+          ],
+          "observations": [
+            "Isolated audio listener volume=0",
+            "S4 native experience setter P1 input=0 rate=0.7",
+            "HERO CAMP checked F03 retained native candidates 0 房间 A　酒店餐车、酒店餐车",
+            "HERO CAMP checked F03 retained native candidates 1 房间 A　酒店餐车、酒店餐车",
+            "HERO departure committed visit=1 cycle=4 task=10001 levelAward=2",
+            "S4 native experience setter P1 input=0 rate=0.7",
+            "HERO CAMP PASS"
+          ],
+          "testDllSha256": "cf0b390dcb03421c86a48a3457024b4d859069a620e9dee687845ef094388326",
+          "roundMetrics": [
+            {
+              "Frames": 2590,
+              "P95Ms": 75.5155945,
+              "AverageRttMs": 0.009266409266409266,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 1
+            },
+            {
+              "Frames": 600,
+              "P95Ms": 84.73087,
+              "AverageRttMs": 0.81,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 2
+            }
+          ]
+        },
+        "guest": {
+          "logDirectory": "evidence/hero-games/a6a57400e24143fd8e6730eb8c7b4910/client",
+          "unityLogSha256": "2fb23adb8a11e3616d08182f084c9c1d7e6b7d37e8345fd50b50ea66ede1ed2b",
+          "saveRun": "run-59979f5db9ca482d9f74319f18798452",
+          "nativeTweenWarnings": 4,
+          "visibleRetainedRoomOptions": [],
+          "observations": [
+            "Isolated audio listener volume=0",
+            "HERO CAMP PASS"
+          ],
+          "testDllSha256": "cf0b390dcb03421c86a48a3457024b4d859069a620e9dee687845ef094388326",
+          "roundMetrics": [
+            {
+              "Frames": 3065,
+              "P95Ms": 60.78601,
+              "AverageRttMs": 0.2590538336052202,
+              "SnapshotAgeAverageMs": 17.753912,
+              "epoch": 1
+            },
+            {
+              "Frames": 740,
+              "P95Ms": 71.56624,
+              "AverageRttMs": 0.7756756756756756,
+              "SnapshotAgeAverageMs": 15.8108053,
+              "epoch": 2
+            }
+          ]
+        }
+      }
+    },
+    "finalRewardCut": {
+      "guard": "20261122-051710-052-13080",
+      "formalSaveCountUnchanged": 4,
+      "peers": {
+        "host": {
+          "logDirectory": "evidence/hero-games/2feef43539ad4c1c87753d7fe0f3e612/host",
+          "unityLogSha256": "b50d8193d25202708dc7fedb06c53e9e3ea04e9a5e99d9dc2a93b34090a8bd1d",
+          "saveRun": "run-d5020b5ae73d4c009486accc49f0a8b1",
+          "nativeTweenWarnings": 5,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "S4 native experience setter P1 input=0 rate=0.7",
+            "S4 HUD select1 role=host epoch=1 phase=Selecting camp UI only",
+            "HERO departure committed visit=1 cycle=1 task=10001 levelAward=2",
+            "S4 native experience setter P1 input=0 rate=0.7",
+            "HERO CAMP checked new battle attempt 1",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight1 role=host epoch=2 phase=Fighting hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=71.06001 props=102 ping=0 snapshots=0",
+            "S4 growth start1 P1 level=1 HeroExp=0 CurExp=0 rate=0.7 hp=6 coins=0/0 Q=15/30/6 E=-1/28/0",
+            "S4 growth start1 P2 level=1 HeroExp=0 CurExp=0 rate=0.7 hp=6 coins=0/0 Q=20/22/2 E=-1/20/0",
+            "S4 victory boundary dead=2 remaining=15.00 survivor=5",
+            "HERO CAMP checked immediate revive only downed owner",
+            "S4 growth win1 P1 level=2 HeroExp=0.1999989 CurExp=0.1999989 rate=0.7 hp=5 coins=50/50 Q=15/30/6 E=-1/28/0",
+            "S4 growth win1 P2 level=2 HeroExp=0.1999989 CurExp=0.1999989 rate=0.7 hp=1 coins=43/43 Q=20/22/2 E=-1/20/0",
+            "HERO CAMP checked D07 host durable victory before send",
+            "S4 HUD stale-reward role=host epoch=2 phase=Rewards hp=5/1 Q=15/20 coins=50/43 boss=5/5 max=108.46 props=102 ping=0 snapshots=0",
+            "S4 disconnect RewardCut credits=5/3 totals=50/43",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS S4 RewardCut"
+          ],
+          "testDllSha256": "cf0b390dcb03421c86a48a3457024b4d859069a620e9dee687845ef094388326",
+          "roundMetrics": [
+            {
+              "Frames": 2250,
+              "P95Ms": 79.73178,
+              "AverageRttMs": 0.5182222222222223,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 1
+            },
+            {
+              "Frames": 2936,
+              "P95Ms": 90.7891159,
+              "AverageRttMs": 0.12091280653950953,
+              "SnapshotAgeAverageMs": 0.0,
+              "epoch": 2
+            }
+          ],
+          "pairHead": "1fcb5249262880dd93f26fecc99989cfdd370f08b4a85ce3cad988ed817b9b51"
+        },
+        "guest": {
+          "logDirectory": "evidence/hero-games/2feef43539ad4c1c87753d7fe0f3e612/client",
+          "unityLogSha256": "65c5c665e45a6088bd5c9e11e415f6f5f92e9a089df6ca6643da073505ebcada",
+          "saveRun": "run-1a955c4c7728480d8241dd0e2a12391f",
+          "nativeTweenWarnings": 4,
+          "observations": [
+            "Isolated audio listener volume=0",
+            "S4 HUD select1 role=guest epoch=1 phase=Selecting camp UI only",
+            "HERO CAMP checked new battle attempt 1",
+            "HERO CAMP checked both openings shown and world advances once per departure",
+            "HERO CAMP checked actual HUD charges 15:6/20:2 native=15:6/20:2",
+            "S4 HUD fight1 role=guest epoch=2 phase=Fighting hp=6/6 Q=15/20 coins=0/0 boss=1/5 max=71.06001 props=102 ping=0 snapshots=267",
+            "HERO CAMP checked D07 guest still sees battle",
+            "S4 HUD stale-reward role=guest epoch=2 phase=Fighting hp=5/1 Q=15/20 coins=50/43 boss=5/5 max=108.46 props=102 ping=0 snapshots=1292",
+            "HERO CAMP checked peer retains last received basis",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS S4 RewardCut"
+          ],
+          "testDllSha256": "cf0b390dcb03421c86a48a3457024b4d859069a620e9dee687845ef094388326",
+          "roundMetrics": [
+            {
+              "Frames": 2590,
+              "P95Ms": 71.8371658,
+              "AverageRttMs": 0.2594594594594595,
+              "SnapshotAgeAverageMs": 16.5248661,
+              "epoch": 1
+            },
+            {
+              "Frames": 3310,
+              "P95Ms": 80.78672,
+              "AverageRttMs": 0.46012084592145014,
+              "SnapshotAgeAverageMs": 14.0425386,
+              "epoch": 2
+            }
+          ],
+          "pairHead": "1fcb5249262880dd93f26fecc99989cfdd370f08b4a85ce3cad988ed817b9b51"
+        }
+      },
+      "authorityChain": [
+        {
+          "revision": 1,
+          "op": "begin",
+          "phase": "camp",
+          "awardRow": -1,
+          "historyP1P2": [
+            [],
+            []
+          ],
+          "coinTotalP1P2": [
+            0,
+            0
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 2,
+          "op": "basis",
+          "phase": "battle",
+          "awardRow": 2,
+          "historyP1P2": [
+            [],
+            []
+          ],
+          "coinTotalP1P2": [
+            0,
+            0
+          ],
+          "baseGainP1P2": null,
+          "choicesP1P2": null,
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 3,
+          "op": "win",
+          "phase": "reward",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                2,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            50,
+            43
+          ],
+          "baseGainP1P2": [
+            50,
+            43
+          ],
+          "choicesP1P2": [
+            -2,
+            -2
+          ],
+          "terminal": null,
+          "terminalCreditsP1P2": null
+        },
+        {
+          "revision": 4,
+          "op": "end",
+          "phase": "reward",
+          "awardRow": 2,
+          "historyP1P2": [
+            [
+              [
+                2,
+                true,
+                false
+              ]
+            ],
+            [
+              [
+                2,
+                false,
+                false
+              ]
+            ]
+          ],
+          "coinTotalP1P2": [
+            50,
+            43
+          ],
+          "baseGainP1P2": [
+            50,
+            43
+          ],
+          "choicesP1P2": [
+            -2,
+            -2
+          ],
+          "terminal": "abandon",
+          "terminalCreditsP1P2": [
+            5,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  "formalSaveSha256": {
+    "Save1.xml": "58ae27a1ad72c7b8abc020b50a9fcf6154f3a95663b096a1265480e35b0f99f3",
+    "Save2.xml": "e2d69215bf6b8eab2c417b7b97d1fbfd8e53c0d76b2d547c6cfa10749144b6cd",
+    "Save3.xml": "79a2ed3684465985793a68c8dd5627f7bc46a353468d74f4b7fd8796d912c309",
+    "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+  },
+  "pairedScreenshots": {
+    "dual-hud.jpg": {
+      "case": "directNear",
+      "sha256": "d5964e1e870a2646edbc1a66d2599f5094cf84d6cbf21ef99c614860580ad55f",
+      "order": [
+        "fight1",
+        "reward1",
+        "choice1",
+        "return-bags",
+        "select2",
+        "fight2",
+        "reward2"
+      ]
+    },
+    "camp-disconnect.jpg": {
+      "case": "impaired",
+      "sha256": "7597379063553a8470d6fde1df9a17af7b9c553775bde6201317ba42c9b8f526",
+      "order": [
+        "choice1",
+        "return-bags",
+        "fight2"
+      ]
+    },
+    "victory-disconnect.jpg": {
+      "case": "rewardCut",
+      "sha256": "3d0e353ece4ffd354d94b69b21c40d9c6211ad788f5f01c2fbd5712ec1247280",
+      "order": [
+        "stale-reward"
+      ]
+    }
+  }
+}

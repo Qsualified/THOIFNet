@@ -1,0 +1,805 @@
+{
+  "baseline": "cf2562f2c3914ba6e63f881595bfd97065f941f5",
+  "branch": "migration",
+  "game": "Steam 1.0.91",
+  "protocol": 11,
+  "dateHK": "2026-11-22",
+  "environment": "Windows, two isolated Unity processes on one PC, local UDP. Native setup, selection and opening driven by the test.",
+  "productionSha256": "e41b14ddcddc84e5656f6e0ad718b8f4b27dcd4cd731583be81cca3134241c05",
+  "testSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+  "assertionsPerBuild": 3128,
+  "commands": [
+    "scripts/Build.ps1 -GamePath <game> [-Test]",
+    "scripts/Test-Game.ps1 -GamePath <game> -PublishedPlugin src/THOIFNet/bin-test -Mode HeroCamp [-CampStop Before|After|AfterStale] -TimeoutSeconds 300",
+    "py -3 scripts/Test-ImpairedNetwork.py --game-path <game> --mode HeroCamp --published-plugin src/THOIFNet/bin-test",
+    "scripts/Test-Game.ps1 -GamePath <game> -PublishedPlugin src/THOIFNet/bin-test -Mode HeroLifecycle|Flow -TimeoutSeconds 300",
+    "scripts/Test-HeroPair.ps1 -GamePath <game> -PublishedPlugin src/THOIFNet/bin-test"
+  ],
+  "cases": {
+    "normal": {
+      "guard": "20261122-032929-750-31932",
+      "formalSaveHashes": {
+        "Save1.xml": "58ae27a1ad72c7b8abc020b50a9fcf6154f3a95663b096a1265480e35b0f99f3",
+        "Save2.xml": "e2d69215bf6b8eab2c417b7b97d1fbfd8e53c0d76b2d547c6cfa10749144b6cd",
+        "Save3.xml": "79a2ed3684465985793a68c8dd5627f7bc46a353468d74f4b7fd8796d912c309",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "peers": {
+        "host": {
+          "processDirectory": "hero-60dfea5c-host",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "47ec1ece87f40252b45db01c45df730286a3f8092e65568a4550c2425409d8f4",
+          "archive": "evidence/hero-camp/normal/host",
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO CAMP checked N01 prompt consumed before cancel",
+            "HERO CAMP checked N01 cancel",
+            "Environment registered: renderers=80 lights=0",
+            "HERO CAMP checked F01 host waits guest free",
+            "HERO CAMP checked F01 guest bag and clock",
+            "HERO CAMP checked F01 held movement stops at native wall",
+            "HERO CAMP wall=8.00 P2right=7.91 P2pivot=7.71 P1camera=-9.78",
+            "HERO CAMP checked F02 guest waits host free",
+            "HERO CAMP checked F02 host bag and clock",
+            "HERO CAMP checked both select native difficulty",
+            "HERO CAMP checked F03 cancel selection",
+            "HERO CAMP checked F03 retained native candidates 0",
+            "HERO CAMP checked F03 retained native candidates 1",
+            "HERO CAMP checked F03 stale visit and cycle ignored",
+            "HERO departure committed visit=1 cycle=4 task=10001 levelAward=2",
+            "HERO CAMP checked D06 durable departure",
+            "HERO first grants task=10001 snapshot Q=30/22",
+            "Environment registered: renderers=32 lights=0",
+            "HERO native opening 开战Spien动画_魔理沙(Clone)",
+            "HERO battle ready level=5002 owners=30,22",
+            "HERO CAMP checked native opening finished and both inputs open",
+            "HERO CAMP checked same native first battle",
+            "HERO CAMP checked independent first grants and HUD",
+            "HERO CAMP checked world advances and logic Boss count 1/1",
+            "HERO CAMP P1 snapshot/live Q=30/30 E=28/28 charges=6,0/6,0",
+            "HERO CAMP checked post-AAA personal snapshot P1",
+            "HERO CAMP P2 snapshot/live Q=22/22 E=20/20 charges=2,0/2,0",
+            "HERO CAMP checked post-AAA personal snapshot P2",
+            "HERO CAMP battle task=10001 scene=5002 attempt=fb67e69bc9fd48aca8af047adf0afb24 Q=15/20 boss=71.06001 ping=0 snapshots=0",
+            "HERO CAMP checked N01 normal return and formal settings",
+            "HERO CAMP checked D06 terminal",
+            "HERO CAMP PASS"
+          ],
+          "performanceSha256": "e095185d794df0e896a7f39f1d95a34fe693d707dec5e064c389edeb60b83161",
+          "hardware": [
+            "2560x1440",
+            "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+          ],
+          "rounds": [
+            {
+              "epoch": 1,
+              "Frames": 3385,
+              "WallFrameMs": {
+                "Samples": 3385,
+                "Average": 10.4034138,
+                "P95": 11.7329,
+                "P99": 14.9485,
+                "Max": 286.8274
+              },
+              "AverageRttMs": 0.564549483013294,
+              "SnapshotAgeAverageMs": 0.0,
+              "SnapshotAgeMaxMs": 0.0,
+              "JitterAverageMs": 0.0,
+              "MaxEntities": 5,
+              "ReliableQueueMax": 89
+            },
+            {
+              "epoch": 2,
+              "Frames": 1935,
+              "WallFrameMs": {
+                "Samples": 1935,
+                "Average": 5.32791662,
+                "P95": 6.8055,
+                "P99": 9.1699,
+                "Max": 56.8134
+              },
+              "AverageRttMs": 0.1669250645994832,
+              "SnapshotAgeAverageMs": 0.0,
+              "SnapshotAgeMaxMs": 0.0,
+              "JitterAverageMs": 0.0,
+              "MaxEntities": 3,
+              "ReliableQueueMax": 34
+            }
+          ],
+          "input": {
+            "ClientSentEdges": 0,
+            "ClientAcknowledgedEdges": 0,
+            "InputAckAverageMs": -1.0,
+            "Prediction": {
+              "PredictedSprints": 0,
+              "RenderedSprints": 0,
+              "RejectedSprints": 0,
+              "Corrections": 0,
+              "MaxCorrection": 0.0,
+              "FeedbackP95Ms": -1.0
+            }
+          },
+          "screenshots": {
+            "camp-host.png": "3023bbb5d19f39903a936f18ebe52c4771b871b16bfdfb56b7b927a1d8b103a6",
+            "battle-host.png": "3db8fa88f3e1342a9defd67e93d342a45450b3f758227903604804a539e9aed7"
+          }
+        },
+        "client": {
+          "processDirectory": "hero-60dfea5c-client",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "4bbceae7a43510958711ceed9a8b36129e0264ba4d6c1aacc186feafe8bac44b",
+          "archive": "evidence/hero-camp/normal/client",
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked N01 own first prompt",
+            "Environment registered: renderers=80 lights=0",
+            "HERO CAMP wall arrival P2=7.87 view=(0.99, 0.14, 10.00) camera=0.89 initial=-8.95 size=4.00 aspect=1.78",
+            "HERO CAMP P2camera=0.89 initial=-8.95 nativeWall=8.00",
+            "HERO CAMP checked guest sees host selection",
+            "Environment registered: renderers=32 lights=0",
+            "HERO guest opening 开战Spien动画_魔理沙(Clone)",
+            "HERO CAMP checked native opening finished and both inputs open",
+            "HERO CAMP checked same native first battle",
+            "HERO CAMP checked independent first grants and HUD",
+            "HERO CAMP checked world advances and logic Boss count 0/0",
+            "HERO CAMP battle task=10001 scene=5002 attempt=fb67e69bc9fd48aca8af047adf0afb24 Q=15/20 boss=71.06001 ping=0 snapshots=299",
+            "HERO CAMP checked N01 normal return and formal settings",
+            "HERO CAMP checked D06 terminal",
+            "HERO CAMP PASS"
+          ],
+          "performanceSha256": "3513bfbb030cdfc706c6c4069572d696aecf217bdbfbe09933e066e7a373c2f9",
+          "hardware": [
+            "2560x1440",
+            "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+          ],
+          "rounds": [
+            {
+              "epoch": 1,
+              "Frames": 4609,
+              "WallFrameMs": {
+                "Samples": 4609,
+                "Average": 7.922343,
+                "P95": 8.8266,
+                "P99": 10.1634,
+                "Max": 226.8676
+              },
+              "AverageRttMs": 0.855717075287481,
+              "SnapshotAgeAverageMs": 16.6382523,
+              "SnapshotAgeMaxMs": 282.179169,
+              "JitterAverageMs": 7.61026049,
+              "MaxEntities": 5,
+              "ReliableQueueMax": 1
+            },
+            {
+              "epoch": 2,
+              "Frames": 2177,
+              "WallFrameMs": {
+                "Samples": 2177,
+                "Average": 5.080394,
+                "P95": 5.6129,
+                "P99": 6.0614,
+                "Max": 59.6002
+              },
+              "AverageRttMs": 1.1736334405144695,
+              "SnapshotAgeAverageMs": 15.9850092,
+              "SnapshotAgeMaxMs": 75.64418,
+              "JitterAverageMs": 5.787379,
+              "MaxEntities": 3,
+              "ReliableQueueMax": 1
+            }
+          ],
+          "input": {
+            "ClientSentEdges": 0,
+            "ClientAcknowledgedEdges": 0,
+            "InputAckAverageMs": -1.0,
+            "Prediction": {
+              "PredictedSprints": 0,
+              "RenderedSprints": 0,
+              "RejectedSprints": 0,
+              "Corrections": 70,
+              "MaxCorrection": 0.2694378,
+              "FeedbackP95Ms": -1.0
+            }
+          },
+          "screenshots": {
+            "camp-client.png": "206fd0b655e8a13ee094f9e89d0d4699eb7c03038157d6419c98aa8a15ddb34f",
+            "battle-client.png": "ae3ad79d7dfd8631d72df3b2c1ea437d705109f4b69ef250afde395438187787"
+          }
+        }
+      }
+    },
+    "impaired": {
+      "guard": "20261122-033054-893-27196",
+      "formalSaveHashes": {
+        "Save1.xml": "58ae27a1ad72c7b8abc020b50a9fcf6154f3a95663b096a1265480e35b0f99f3",
+        "Save2.xml": "e2d69215bf6b8eab2c417b7b97d1fbfd8e53c0d76b2d547c6cfa10749144b6cd",
+        "Save3.xml": "79a2ed3684465985793a68c8dd5627f7bc46a353468d74f4b7fd8796d912c309",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "peers": {
+        "host": {
+          "processDirectory": "hero-6e0b8486-host",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "8415eeade994cd8e57d2945146131e7ab3a052024fb8bc840026f458554f122a",
+          "archive": "evidence/hero-camp/impaired/host",
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO CAMP checked N01 prompt consumed before cancel",
+            "HERO CAMP checked N01 cancel",
+            "Environment registered: renderers=80 lights=0",
+            "HERO CAMP checked F01 host waits guest free",
+            "HERO CAMP checked F01 guest bag and clock",
+            "HERO CAMP checked F01 held movement stops at native wall",
+            "HERO CAMP wall=8.00 P2right=7.91 P2pivot=7.71 P1camera=-9.78",
+            "HERO CAMP checked F02 guest waits host free",
+            "HERO CAMP checked F02 host bag and clock",
+            "HERO CAMP checked both select native difficulty",
+            "HERO CAMP checked F03 cancel selection",
+            "HERO CAMP checked F03 retained native candidates 0",
+            "HERO CAMP checked F03 retained native candidates 1",
+            "HERO CAMP checked F03 stale visit and cycle ignored",
+            "HERO departure committed visit=1 cycle=4 task=10000 levelAward=1",
+            "HERO CAMP checked D06 durable departure",
+            "HERO first grants task=10000 snapshot Q=30/22",
+            "Environment registered: renderers=29 lights=0",
+            "HERO native opening 开战Spien动画_皮丝(Clone)",
+            "HERO battle ready level=5001 owners=30,22",
+            "HERO CAMP checked native opening finished and both inputs open",
+            "HERO CAMP checked same native first battle",
+            "HERO CAMP checked independent first grants and HUD",
+            "HERO CAMP checked world advances and logic Boss count 1/1",
+            "HERO CAMP P1 snapshot/live Q=30/30 E=28/28 charges=6,0/6,0",
+            "HERO CAMP checked post-AAA personal snapshot P1",
+            "HERO CAMP P2 snapshot/live Q=22/22 E=20/20 charges=2,0/2,0",
+            "HERO CAMP checked post-AAA personal snapshot P2",
+            "HERO CAMP battle task=10000 scene=5001 attempt=dfac0ad011ab4d97b038739ef395c65d Q=15/20 boss=67.32 ping=99 snapshots=0",
+            "HERO CAMP checked N01 normal return and formal settings",
+            "HERO CAMP checked D06 terminal",
+            "HERO CAMP PASS"
+          ],
+          "performanceSha256": "309b49d20cb024ae3594fab76c4e7998edfb5cd78d0b5128de48cfaf865eded0",
+          "hardware": [
+            "2560x1440",
+            "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+          ],
+          "rounds": [
+            {
+              "epoch": 1,
+              "Frames": 3341,
+              "WallFrameMs": {
+                "Samples": 3341,
+                "Average": 10.5525532,
+                "P95": 12.242,
+                "P99": 15.1833,
+                "Max": 275.6863
+              },
+              "AverageRttMs": 119.5085303801257,
+              "SnapshotAgeAverageMs": 0.0,
+              "SnapshotAgeMaxMs": 0.0,
+              "JitterAverageMs": 0.0,
+              "MaxEntities": 5,
+              "ReliableQueueMax": 83
+            },
+            {
+              "epoch": 2,
+              "Frames": 2000,
+              "WallFrameMs": {
+                "Samples": 2000,
+                "Average": 6.669515,
+                "P95": 10.8895,
+                "P99": 15.2381,
+                "Max": 81.249
+              },
+              "AverageRttMs": 106.792,
+              "SnapshotAgeAverageMs": 0.0,
+              "SnapshotAgeMaxMs": 0.0,
+              "JitterAverageMs": 0.0,
+              "MaxEntities": 9,
+              "ReliableQueueMax": 29
+            }
+          ],
+          "input": {
+            "ClientSentEdges": 0,
+            "ClientAcknowledgedEdges": 0,
+            "InputAckAverageMs": -1.0,
+            "Prediction": {
+              "PredictedSprints": 0,
+              "RenderedSprints": 0,
+              "RejectedSprints": 0,
+              "Corrections": 0,
+              "MaxCorrection": 0.0,
+              "FeedbackP95Ms": -1.0
+            }
+          },
+          "screenshots": {
+            "camp-host.png": "263a21b2e3dd9400a8cb930876bf46bd5722d15ea966e1bec3a0227aae5714ba",
+            "battle-host.png": "29bad2d0a037b08aa07f391dc8847800a5baa5b56b81900fcd20fad1868f193e"
+          }
+        },
+        "client": {
+          "processDirectory": "hero-6e0b8486-client",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "c0ef7bf3551a9c2df083bb251cd44da667c780a77750aa7425bd1a40e7508143",
+          "archive": "evidence/hero-camp/impaired/client",
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked N01 own first prompt",
+            "Environment registered: renderers=80 lights=0",
+            "HERO CAMP wall arrival P2=7.27 view=(0.95, 0.14, 10.00) camera=0.89 initial=-8.59 size=4.00 aspect=1.78",
+            "HERO CAMP P2camera=0.89 initial=-8.59 nativeWall=8.00",
+            "HERO CAMP checked guest sees host selection",
+            "Environment registered: renderers=29 lights=0",
+            "HERO guest opening 开战Spien动画_皮丝(Clone)",
+            "HERO CAMP checked native opening finished and both inputs open",
+            "HERO CAMP checked same native first battle",
+            "HERO CAMP checked independent first grants and HUD",
+            "HERO CAMP checked world advances and logic Boss count 0/0",
+            "HERO CAMP battle task=10000 scene=5001 attempt=dfac0ad011ab4d97b038739ef395c65d Q=15/20 boss=67.32 ping=114 snapshots=368",
+            "HERO CAMP checked N01 normal return and formal settings",
+            "HERO CAMP checked D06 terminal",
+            "HERO CAMP PASS"
+          ],
+          "performanceSha256": "39ae1047c9d68a909fab39bdf157959158ff06edd7ffc32465b9b1f73d72e18f",
+          "hardware": [
+            "2560x1440",
+            "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "AMD Ryzen AI 7 H 350 w/ Radeon 860M "
+          ],
+          "rounds": [
+            {
+              "epoch": 1,
+              "Frames": 4482,
+              "WallFrameMs": {
+                "Samples": 4482,
+                "Average": 8.15720749,
+                "P95": 9.2806,
+                "P99": 10.4332,
+                "Max": 244.2423
+              },
+              "AverageRttMs": 130.06135653726014,
+              "SnapshotAgeAverageMs": 84.6199951,
+              "SnapshotAgeMaxMs": 336.316284,
+              "JitterAverageMs": 14.83341,
+              "MaxEntities": 5,
+              "ReliableQueueMax": 2
+            },
+            {
+              "epoch": 2,
+              "Frames": 2461,
+              "WallFrameMs": {
+                "Samples": 2461,
+                "Average": 5.739791,
+                "P95": 10.3708,
+                "P99": 19.9625,
+                "Max": 77.6602
+              },
+              "AverageRttMs": 131.5981308411215,
+              "SnapshotAgeAverageMs": 83.62133,
+              "SnapshotAgeMaxMs": 167.094437,
+              "JitterAverageMs": 13.2174807,
+              "MaxEntities": 11,
+              "ReliableQueueMax": 1
+            }
+          ],
+          "input": {
+            "ClientSentEdges": 0,
+            "ClientAcknowledgedEdges": 0,
+            "InputAckAverageMs": -1.0,
+            "Prediction": {
+              "PredictedSprints": 0,
+              "RenderedSprints": 0,
+              "RejectedSprints": 0,
+              "Corrections": 70,
+              "MaxCorrection": 0.7811508,
+              "FeedbackP95Ms": -1.0
+            }
+          },
+          "screenshots": {
+            "camp-client.png": "503cc3da8ed391bcbd823756985afa9b07b8821e0ac6e6fdb6442c6ac7075042",
+            "battle-client.png": "c904970097450e142dfedfea4617c05680c5524d35799ebd3294da82b04e26fa"
+          }
+        }
+      },
+      "impairment": {
+        "GamePassed": true,
+        "Mode": "HeroCamp",
+        "OneWayDelayMs": 50,
+        "JitterMs": 20,
+        "LossPercent": 1,
+        "BandwidthMbitPerDirection": 10,
+        "BurstEverySeconds": 17,
+        "BurstDurationMs": 120,
+        "Seed": 20261110,
+        "Directions": {
+          "host_to_client": {
+            "received": 5861,
+            "dropped": 81,
+            "burst_dropped": 28,
+            "forwarded": 5780,
+            "bytes": 3607267,
+            "reordered": 1948,
+            "max_queue_ms": 9.712300000501273,
+            "mean_injected_delay_ms": 51.16723063797272
+          },
+          "client_to_host": {
+            "received": 2637,
+            "dropped": 39,
+            "burst_dropped": 11,
+            "forwarded": 2598,
+            "bytes": 200329,
+            "reordered": 390,
+            "max_queue_ms": 0.16959999993559904,
+            "mean_injected_delay_ms": 50.18654130569277
+          }
+        }
+      }
+    },
+    "before": {
+      "guard": "20261122-033223-221-31932",
+      "formalSaveHashes": {
+        "Save1.xml": "58ae27a1ad72c7b8abc020b50a9fcf6154f3a95663b096a1265480e35b0f99f3",
+        "Save2.xml": "e2d69215bf6b8eab2c417b7b97d1fbfd8e53c0d76b2d547c6cfa10749144b6cd",
+        "Save3.xml": "79a2ed3684465985793a68c8dd5627f7bc46a353468d74f4b7fd8796d912c309",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "peers": {
+        "host": {
+          "processDirectory": "hero-1c2c3293-host",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "7c97d16bfe6e0507f5f1ec9d4751ed2eea971313e35691390963da44efc233d4",
+          "archive": "evidence/hero-camp/before/host",
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO CAMP checked N01 prompt consumed before cancel",
+            "HERO CAMP checked N01 cancel",
+            "Environment registered: renderers=80 lights=0",
+            "HERO CAMP checked F01 host waits guest free",
+            "HERO CAMP checked F01 guest bag and clock",
+            "HERO CAMP checked F01 held movement stops at native wall",
+            "HERO CAMP wall=8.00 P2right=7.91 P2pivot=7.71 P1camera=-9.78",
+            "HERO CAMP checked F02 guest waits host free",
+            "HERO CAMP checked F02 host bag and clock",
+            "HERO CAMP checked both select native difficulty",
+            "HERO CAMP checked F03 cancel selection",
+            "HERO CAMP checked F03 retained native candidates 0",
+            "HERO CAMP checked F03 retained native candidates 1",
+            "HERO CAMP checked F03 stale visit and cycle ignored",
+            "HERO CAMP checked interruption Before still in camp",
+            "HERO CAMP checked authoritative abandon once",
+            "HERO CAMP PASS disconnect Before abandon"
+          ]
+        },
+        "client": {
+          "processDirectory": "hero-1c2c3293-client",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "cdd00d898f54b8f6c3dc5ffc751fdd4ea1ebc2e621b175708257a7af76d6a870",
+          "archive": "evidence/hero-camp/before/client",
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked N01 own first prompt",
+            "Environment registered: renderers=80 lights=0",
+            "HERO CAMP wall arrival P2=7.88 view=(0.99, 0.14, 10.00) camera=0.89 initial=-9.02 size=4.00 aspect=1.78",
+            "HERO CAMP P2camera=0.89 initial=-9.02 nativeWall=8.00",
+            "HERO CAMP checked guest sees host selection",
+            "HERO CAMP checked interruption Before still in camp",
+            "HERO CAMP checked offline peer pending abandon",
+            "HERO CAMP PASS disconnect Before abandon"
+          ]
+        }
+      }
+    },
+    "after": {
+      "guard": "20261122-033330-216-31932",
+      "formalSaveHashes": {
+        "Save1.xml": "58ae27a1ad72c7b8abc020b50a9fcf6154f3a95663b096a1265480e35b0f99f3",
+        "Save2.xml": "e2d69215bf6b8eab2c417b7b97d1fbfd8e53c0d76b2d547c6cfa10749144b6cd",
+        "Save3.xml": "79a2ed3684465985793a68c8dd5627f7bc46a353468d74f4b7fd8796d912c309",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "peers": {
+        "host": {
+          "processDirectory": "hero-98e97577-host",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "a977f78c4469f58c2dc29e3d95a626d1c341782b423a18af025de9203e777324",
+          "archive": "evidence/hero-camp/after/host",
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO CAMP checked N01 prompt consumed before cancel",
+            "HERO CAMP checked N01 cancel",
+            "Environment registered: renderers=80 lights=0",
+            "HERO CAMP checked F01 host waits guest free",
+            "HERO CAMP checked F01 guest bag and clock",
+            "HERO CAMP checked F01 held movement stops at native wall",
+            "HERO CAMP wall=8.00 P2right=7.91 P2pivot=7.71 P1camera=-9.78",
+            "HERO CAMP checked F02 guest waits host free",
+            "HERO CAMP checked F02 host bag and clock",
+            "HERO CAMP checked both select native difficulty",
+            "HERO CAMP checked F03 cancel selection",
+            "HERO CAMP checked F03 retained native candidates 0",
+            "HERO CAMP checked F03 retained native candidates 1",
+            "HERO CAMP checked F03 stale visit and cycle ignored",
+            "HERO departure committed visit=1 cycle=4 task=10000 levelAward=1",
+            "HERO CAMP checked D06 durable departure",
+            "HERO CAMP checked interruption After still in camp",
+            "HERO CAMP checked authoritative failure once",
+            "HERO CAMP PASS disconnect After failure"
+          ]
+        },
+        "client": {
+          "processDirectory": "hero-98e97577-client",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "ad0eda462cf45d97d63f2afb1cd70a85fa52b1af9cdaedb43b8b685f8dc633e3",
+          "archive": "evidence/hero-camp/after/client",
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked N01 own first prompt",
+            "Environment registered: renderers=80 lights=0",
+            "HERO CAMP wall arrival P2=7.94 view=(1.00, 0.14, 10.00) camera=0.89 initial=-8.94 size=4.00 aspect=1.78",
+            "HERO CAMP P2camera=0.89 initial=-8.94 nativeWall=8.00",
+            "HERO CAMP checked guest sees host selection",
+            "HERO CAMP checked interruption After still in camp",
+            "HERO CAMP checked offline peer pending failure",
+            "HERO CAMP PASS disconnect After failure"
+          ]
+        }
+      }
+    },
+    "afterStale": {
+      "guard": "20261122-032820-459-31932",
+      "formalSaveHashes": {
+        "Save1.xml": "58ae27a1ad72c7b8abc020b50a9fcf6154f3a95663b096a1265480e35b0f99f3",
+        "Save2.xml": "e2d69215bf6b8eab2c417b7b97d1fbfd8e53c0d76b2d547c6cfa10749144b6cd",
+        "Save3.xml": "79a2ed3684465985793a68c8dd5627f7bc46a353468d74f4b7fd8796d912c309",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "peers": {
+        "host": {
+          "processDirectory": "hero-517f4a5c-host",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "8ecddbecc99484f54a97c50208334e33da3aa39924e2c4780bdf5e62b1b491ec",
+          "archive": "evidence/hero-camp/afterStale/host",
+          "observations": [
+            "HERO CAMP checked listen",
+            "HERO CAMP checked N01 prompt consumed before cancel",
+            "HERO CAMP checked N01 cancel",
+            "Environment registered: renderers=80 lights=0",
+            "HERO CAMP checked F01 host waits guest free",
+            "HERO CAMP checked F01 guest bag and clock",
+            "HERO CAMP checked F01 held movement stops at native wall",
+            "HERO CAMP wall=8.00 P2right=7.91 P2pivot=7.71 P1camera=-9.78",
+            "HERO CAMP checked F02 guest waits host free",
+            "HERO CAMP checked F02 host bag and clock",
+            "HERO CAMP checked both select native difficulty",
+            "HERO CAMP checked F03 cancel selection",
+            "HERO CAMP checked F03 retained native candidates 0",
+            "HERO CAMP checked F03 retained native candidates 1",
+            "HERO CAMP checked F03 stale visit and cycle ignored",
+            "HERO departure committed visit=1 cycle=4 task=10000 levelAward=1",
+            "HERO CAMP checked D06 durable departure",
+            "HERO CAMP checked interruption AfterStale still in camp",
+            "HERO CAMP checked authoritative failure once",
+            "HERO CAMP checked reconcile connect",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS disconnect AfterStale failure"
+          ]
+        },
+        "client": {
+          "processDirectory": "hero-517f4a5c-client",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "4d7d6742c70e83563d4105e08a4f17285afa3937655e388944e26a1982ae9e5b",
+          "archive": "evidence/hero-camp/afterStale/client",
+          "observations": [
+            "HERO CAMP checked connect",
+            "HERO CAMP checked N01 own first prompt",
+            "Environment registered: renderers=80 lights=0",
+            "HERO CAMP wall arrival P2=7.95 view=(1.00, 0.14, 10.00) camera=0.89 initial=-9.00 size=4.00 aspect=1.78",
+            "HERO CAMP P2camera=0.89 initial=-9.00 nativeWall=8.00",
+            "HERO CAMP checked guest sees host selection",
+            "HERO CAMP checked interruption AfterStale still in camp",
+            "HERO CAMP checked offline peer pending abandon",
+            "HERO CAMP checked reconcile listen",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS disconnect AfterStale failure"
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "guard": "20261122-033436-749-31932",
+      "formalSaveHashes": {
+        "Save1.xml": "58ae27a1ad72c7b8abc020b50a9fcf6154f3a95663b096a1265480e35b0f99f3",
+        "Save2.xml": "e2d69215bf6b8eab2c417b7b97d1fbfd8e53c0d76b2d547c6cfa10749144b6cd",
+        "Save3.xml": "79a2ed3684465985793a68c8dd5627f7bc46a353468d74f4b7fd8796d912c309",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "peers": {
+        "host": {
+          "processDirectory": "hero-6b5809d8-host",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "18a9731847b018ecb6256ac378076a5ff8f6053f0726f147dccabb8c2ccdb8ac",
+          "archive": "evidence/hero-camp/lifecycle/host",
+          "observations": [
+            "Environment registered: renderers=80 lights=0",
+            "Environment registered: renderers=80 lights=0",
+            "Environment registered: renderers=80 lights=0",
+            "Environment registered: renderers=80 lights=0",
+            "HERO single-player ContinueGame slot=1 scene=兔子列车",
+            "HERO LIFECYCLE PASS single-player saved=74 reloaded=74"
+          ]
+        },
+        "client": {
+          "processDirectory": "hero-6b5809d8-client",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "d62dff3614f575754a89fc1d631c5dffe9808e36a7f8048cdf6093ed72053ac1",
+          "archive": "evidence/hero-camp/lifecycle/client",
+          "observations": [
+            "Environment registered: renderers=80 lights=0",
+            "Environment registered: renderers=80 lights=0",
+            "Environment registered: renderers=80 lights=0",
+            "HERO single-player ContinueGame slot=1 scene=兔子列车",
+            "HERO LIFECYCLE PASS single-player saved=74 reloaded=74"
+          ]
+        }
+      }
+    },
+    "legacyBoss": {
+      "guard": "20261122-033533-322-31932",
+      "formalSaveHashes": {
+        "Save1.xml": "58ae27a1ad72c7b8abc020b50a9fcf6154f3a95663b096a1265480e35b0f99f3",
+        "Save2.xml": "e2d69215bf6b8eab2c417b7b97d1fbfd8e53c0d76b2d547c6cfa10749144b6cd",
+        "Save3.xml": "79a2ed3684465985793a68c8dd5627f7bc46a353468d74f4b7fd8796d912c309",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "peers": {
+        "host": {
+          "processDirectory": "test-host",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "dc312fe5519d76b876cd005d4831117852641f97bc125a493b10d131a016a406",
+          "archive": "evidence/hero-camp/legacyBoss/host",
+          "observations": [
+            "Environment registered: renderers=29 lights=0",
+            "Environment registered: renderers=29 lights=0",
+            "FLOWTEST COMPLETE"
+          ]
+        },
+        "client": {
+          "processDirectory": "test-client",
+          "testDllSha256": "f8f00d789040e620df0e75aa23c2d23e8619e46ebf25b7a247a677954b4746ba",
+          "unityLogSha256": "4e5b5e3e3015d48df88fc6fc7d964915d44b0f0fc4d660a44446edb5532d26a3",
+          "archive": "evidence/hero-camp/legacyBoss/client",
+          "observations": [
+            "Environment registered: renderers=29 lights=0",
+            "Environment registered: renderers=29 lights=0",
+            "FLOWTEST client stage=1",
+            "FLOWTEST client stage=2",
+            "FLOWTEST client stage=3",
+            "FLOWTEST client stage=4",
+            "FLOWTEST client stage=5"
+          ]
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Controlled lift positioning, duplicate/stale requests, pre-existing return-camp candidates and different starting cards. Story unlock, two natural wins, real shops, remote machines and extended play remain for later stages.",
+    "Native UI fade/close diagnostics and startup asset warning recorded separately from runtime exceptions. No edge acknowledgement or dash-feedback samples are inferred from this movement-only trace."
+  ],
+  "gameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "priorFailures": [
+    {
+      "run": "4749e142",
+      "observed": "Host NPC Update and elevator LateUpdate dereferenced the departing Player during an After disconnect.",
+      "correction": "Disable native camp NPC and elevator objects before releasing players.",
+      "logSha256": {
+        "host": "657281d2bc8b42973395a1c16fe05fcc6ef0f8a9fb4b8805aba831d51412b8c3",
+        "client": "6ad5cb48adc504d79edebc2f6195cc23dced5863a1a163f20f70476834bbb2b4"
+      }
+    },
+    {
+      "run": "b9c6a56a",
+      "observed": "Holding right at the native wall put the predicted character past the right edge of the guest viewport.",
+      "correction": "Constrain guest movement prediction to the same native wall and body width; verify the viewport while input is held.",
+      "logSha256": {
+        "host": "7a7770bf53a8cfee7e3f3c32b4fa193f7d5283f7cb0cad3adf4af452b9c111d8",
+        "client": "8b11853a1a6a9d8ef9b2f40e9ad858fcfbb6486c402746354183a5db6a8a3b52"
+      }
+    }
+  ],
+  "caseMap": {
+    "F01/F02": [
+      "normal",
+      "impaired"
+    ],
+    "F03": [
+      "normal",
+      "impaired"
+    ],
+    "D06": [
+      "before",
+      "after",
+      "afterStale"
+    ],
+    "N01": [
+      "normal",
+      "impaired",
+      "lifecycle"
+    ],
+    "M11": [
+      "lifecycle"
+    ],
+    "8.4": [
+      "normal",
+      "impaired"
+    ],
+    "9.2": "phase 1 hero-run-lifecycle/verification.json",
+    "M02/M06/D10/D12/D14": "pairRegression AB -> BA -> AC"
+  },
+  "pairRegression": {
+    "AB": {
+      "guard": "20261122-033753-063-30036",
+      "formalSaveHashesMatchNormal": true,
+      "peers": {
+        "host": {
+          "processDirectory": "hero-2e443f1a-host",
+          "unityLogSha256": "4a9bab96e109153fbf367ffe643d7e68e46bffd7f85f8fafa8d4995325aeeb6d",
+          "observations": [
+            "HERO PAIR AB CRASH ARMED local=daa8d7f3b6d64587b19af916c8d06ebd head=118bd2895906b345e9a764011334acac07a0665f2e0e4663521fdcc768afc3e5 wallets=17,27 pending=2,1"
+          ]
+        },
+        "client": {
+          "processDirectory": "hero-2e443f1a-client",
+          "unityLogSha256": "b811ba739215d4db6bd16e358d4730426611d1699dbccb0956dd54af036c2378",
+          "observations": [
+            "HERO PAIR dropped durable trade ACK a07db50f293cddd6e7931e139eccd85735026cf960d4627f1097c74e71db86e6",
+            "HERO PAIR AB CRASH ARMED local=4e618a5b3d3d455b9da71d28395f8440 head=118bd2895906b345e9a764011334acac07a0665f2e0e4663521fdcc768afc3e5 wallets=17,27 pending=2,1"
+          ]
+        }
+      }
+    },
+    "BA": {
+      "guard": "20261122-033833-611-30036",
+      "formalSaveHashesMatchNormal": true,
+      "peers": {
+        "host": {
+          "processDirectory": "hero-2c97c0c0-host",
+          "unityLogSha256": "fec38eb73392609ae45e54ef3b703fb9b49ff966001cbd331ab107ec8ecaf043",
+          "observations": [
+            "HERO PAIR BA recovered P1=28 P2=19",
+            "HERO PAIR BA PASS local=4e618a5b3d3d455b9da71d28395f8440 head=65cb8f88e551b0947b0f5f65982862dddf998cc194dc7728da8565e713807534"
+          ]
+        },
+        "client": {
+          "processDirectory": "hero-2c97c0c0-client",
+          "unityLogSha256": "064ace3005cac85b6a7e19e603fdbcd5970f045b9415c987bcac4697257b250c",
+          "observations": [
+            "HERO PAIR BA recovered P1=28 P2=19",
+            "HERO PAIR BA PASS local=daa8d7f3b6d64587b19af916c8d06ebd head=65cb8f88e551b0947b0f5f65982862dddf998cc194dc7728da8565e713807534"
+          ]
+        }
+      }
+    },
+    "AC": {
+      "guard": "20261122-033910-703-30036",
+      "formalSaveHashesMatchNormal": true,
+      "peers": {
+        "host": {
+          "processDirectory": "hero-ab93bece-host",
+          "unityLogSha256": "e6ae373eb12e03b45a2b2498e7b0e6c4ebd9a308206051776e57e90f783f9c1a",
+          "observations": [
+            "HERO PAIR AC PASS local=daa8d7f3b6d64587b19af916c8d06ebd head=c67d09952eeac6ed7154bd9ca26568984be99360d9ac09747041c32e1037cd87"
+          ]
+        },
+        "client": {
+          "processDirectory": "hero-ab93bece-client",
+          "unityLogSha256": "986095d29eed2abdd6ef6fc58fc5b4ad186f2dcda81d8757fa884c78274595f1",
+          "observations": [
+            "HERO PAIR AC PASS local=1912dc355ceb474bb0214072d8c158d5 head=c67d09952eeac6ed7154bd9ca26568984be99360d9ac09747041c32e1037cd87"
+          ]
+        }
+      }
+    }
+  }
+}

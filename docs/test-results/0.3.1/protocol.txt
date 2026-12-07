@@ -1,0 +1,5 @@
+Final protocol 4 pose flags: object active and renderer visibility independent.
+UDP loopback last input=120 RTT=61.9 ms samples=120
+UDP simulated 1% loss last input=120 RTT=182.5 ms samples=118
+UDP relay handshake/reliable request/reply passed through different ports
+PASS: 2132 assertions

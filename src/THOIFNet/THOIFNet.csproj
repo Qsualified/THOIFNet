@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><AssemblyName>THOIFNet</AssemblyName><AllowUnsafeBlocks>true</AllowUnsafeBlocks><BepInExCore>$(MSBuildThisFileDirectory)../../.cache/bepinex/BepInEx/core</BepInExCore></PropertyGroup>
+<!-- Test code is compiled only when THOIFNET_TEST is defined (see scripts/Build.ps1 -Test). -->
+<PropertyGroup Condition="'$(THOIFNET_TEST)'=='true'"><DefineConstants>$(DefineConstants);THOIFNET_TEST</DefineConstants></PropertyGroup>
+<ItemGroup Condition="'$(THOIFNET_TEST)'!='true'"><Compile Remove="*Test.cs" /></ItemGroup>
+<ItemGroup><ProjectReference Include="../LiteNetLib.Unity/LiteNetLib.Unity.csproj" />
+<Reference Include="$(GameManaged)/*.dll" Exclude="$(GameManaged)/mscorlib.dll;$(GameManaged)/netstandard.dll;$(GameManaged)/System*.dll;$(GameManaged)/I18N*.dll"><Private>false</Private></Reference>
+<Reference Include="$(BepInExCore)/BepInEx.dll;$(BepInExCore)/0Harmony.dll"><Private>false</Private></Reference>
+</ItemGroup>
+<!-- ModVersion.Value mirrors $(Version) from Directory.Build.props. %3B is MSBuild percent-escaping
+     for a literal ';' inside the Lines value, so it stays part of the generated C# statement. -->
+<Target Name="GenerateModVersion" BeforeTargets="CoreCompile">
+    <PropertyGroup><_ModVersionFile>$(IntermediateOutputPath)ModVersion.g.cs</_ModVersionFile></PropertyGroup>
+    <WriteLinesToFile File="$(_ModVersionFile)" Lines="namespace THOIFNet { internal static class ModVersion { internal const string Value = &quot;$(Version)&quot;%3B } }" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup><Compile Include="$(_ModVersionFile)" /><FileWrites Include="$(_ModVersionFile)" /></ItemGroup>
+</Target>
+</Project>

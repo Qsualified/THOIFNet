@@ -1,0 +1,517 @@
+{
+  "ModSha256": "e6e3b90a1627e0f7ffac7c2037519c4b6720e22169c6a20e6252a0946ccee5bd",
+  "Pairs": [
+    {
+      "Name": "p1-beam-6",
+      "PairDeltaMs": 2.2448999999973296,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-6.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-6.png"
+    },
+    {
+      "Name": "p1-beam-7",
+      "PairDeltaMs": 0.836200000001952,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-7.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-7.png"
+    },
+    {
+      "Name": "p1-beam-8-frame-0",
+      "PairDeltaMs": 4.531900000003475,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-8-frame-0.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-8-frame-0.png"
+    },
+    {
+      "Name": "p1-beam-8-frame-1",
+      "PairDeltaMs": 8.834799999995369,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-8-frame-1.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-8-frame-1.png"
+    },
+    {
+      "Name": "p1-beam-8-frame-2",
+      "PairDeltaMs": 9.96200000000158,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-8-frame-2.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-8-frame-2.png"
+    },
+    {
+      "Name": "p1-beam-8",
+      "PairDeltaMs": 6.6052999999968165,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-8.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-8.png"
+    },
+    {
+      "Name": "p1-beam-8-frame-3",
+      "PairDeltaMs": 26.299999999999102,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-8-frame-3.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-8-frame-3.png"
+    },
+    {
+      "Name": "p1-beam-8-frame-4",
+      "PairDeltaMs": 8.76999999999839,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-8-frame-4.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-8-frame-4.png"
+    },
+    {
+      "Name": "p1-beam-8-frame-5",
+      "PairDeltaMs": 2.4399999999999977,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-8-frame-5.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-8-frame-5.png"
+    },
+    {
+      "Name": "p1-beam-8-frame-6",
+      "PairDeltaMs": 3.8326000000026283,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-8-frame-6.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-8-frame-6.png"
+    },
+    {
+      "Name": "p1-beam-8-frame-7",
+      "PairDeltaMs": 8.251200000003678,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-8-frame-7.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-8-frame-7.png"
+    },
+    {
+      "Name": "p1-beam-9",
+      "PairDeltaMs": 5.25999999999982,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-9.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-9.png"
+    },
+    {
+      "Name": "p1-beam-14",
+      "PairDeltaMs": 1.4500000000055024,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-14.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-14.png"
+    },
+    {
+      "Name": "p1-beam-10-6",
+      "PairDeltaMs": 0.7896000000044978,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-10-6.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-10-6.png"
+    },
+    {
+      "Name": "p1-beam-11",
+      "PairDeltaMs": 4.26999999999822,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-11.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-11.png"
+    },
+    {
+      "Name": "p1-beam-12",
+      "PairDeltaMs": 6.7650999999955275,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-12.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-12.png"
+    },
+    {
+      "Name": "p1-beam-10-9",
+      "PairDeltaMs": 12.229900000001237,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p1-beam-10-9.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p1-beam-10-9.png"
+    },
+    {
+      "Name": "p2-beam-6",
+      "PairDeltaMs": 7.533999999999708,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-6.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-6.png"
+    },
+    {
+      "Name": "p2-beam-7",
+      "PairDeltaMs": 1.1977999999999156,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-7.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-7.png"
+    },
+    {
+      "Name": "p2-beam-8-frame-0",
+      "PairDeltaMs": 0.29750000000206,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-8-frame-0.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-8-frame-0.png"
+    },
+    {
+      "Name": "p2-beam-8-frame-1",
+      "PairDeltaMs": 7.205999999996493,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-8-frame-1.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-8-frame-1.png"
+    },
+    {
+      "Name": "p2-beam-8-frame-2",
+      "PairDeltaMs": 4.089399999998022,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-8-frame-2.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-8-frame-2.png"
+    },
+    {
+      "Name": "p2-beam-8",
+      "PairDeltaMs": 11.06259999999537,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-8.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-8.png"
+    },
+    {
+      "Name": "p2-beam-8-frame-3",
+      "PairDeltaMs": 47.58069999999748,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-8-frame-3.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-8-frame-3.png"
+    },
+    {
+      "Name": "p2-beam-8-frame-4",
+      "PairDeltaMs": 2.7757000000008247,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-8-frame-4.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-8-frame-4.png"
+    },
+    {
+      "Name": "p2-beam-8-frame-5",
+      "PairDeltaMs": 12.859999999996319,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-8-frame-5.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-8-frame-5.png"
+    },
+    {
+      "Name": "p2-beam-8-frame-6",
+      "PairDeltaMs": 11.962899999993226,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-8-frame-6.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-8-frame-6.png"
+    },
+    {
+      "Name": "p2-beam-8-frame-7",
+      "PairDeltaMs": 0.1831000000009908,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-8-frame-7.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-8-frame-7.png"
+    },
+    {
+      "Name": "p2-beam-9",
+      "PairDeltaMs": 3.7161999999995032,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-9.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-9.png"
+    },
+    {
+      "Name": "p2-beam-14",
+      "PairDeltaMs": 9.940000000000282,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-14.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-14.png"
+    },
+    {
+      "Name": "p2-beam-10-6",
+      "PairDeltaMs": 2.540000000010423,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-10-6.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-10-6.png"
+    },
+    {
+      "Name": "p2-beam-11",
+      "PairDeltaMs": 6.03000000000975,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-11.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-11.png"
+    },
+    {
+      "Name": "p2-beam-12",
+      "PairDeltaMs": 4.540000000005762,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-12.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-12.png"
+    },
+    {
+      "Name": "p2-beam-10-9",
+      "PairDeltaMs": 5.669999999994957,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/p2-beam-10-9.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/p2-beam-10-9.png"
+    },
+    {
+      "Name": "camera-follow-movement",
+      "PairDeltaMs": 7.000000000005002,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/camera-follow-movement.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/camera-follow-movement.png"
+    },
+    {
+      "Name": "laser-paused",
+      "PairDeltaMs": 4.980000000003315,
+      "StageSame": true,
+      "Host": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/host/laser-paused.png",
+      "Client": "artifacts/validation-0.4.0/delivery/laser-owner-fixed/client/laser-paused.png"
+    }
+  ],
+  "OrdinaryBeamSamples": [
+    {
+      "Name": "p1-beam-6",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(-3.00000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-7",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(-3.00000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-8-frame-0",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(-3.00000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-8-frame-1",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(-3.00000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-8-frame-2",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(-3.00000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-8",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(-3.00000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-8-frame-3",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(-3.00000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-8-frame-4",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(-3.00000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-8-frame-5",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(-3.00000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-8-frame-6",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(-3.00000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-8-frame-7",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(-3.00000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-9",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(-3.00000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-14",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(0.53775, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p1-beam-11",
+      "Key": "laser/4",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 0.0,
+      "Reference": "(2.71320, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-6",
+      "Key": "laser/4",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 0.0,
+      "Reference": "(-4.50000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-7",
+      "Key": "laser/4",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 0.0,
+      "Reference": "(-4.50000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-8-frame-0",
+      "Key": "laser/4",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 0.0,
+      "Reference": "(-4.50000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-8-frame-1",
+      "Key": "laser/4",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 0.0,
+      "Reference": "(-4.50000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-8-frame-2",
+      "Key": "laser/4",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 0.0,
+      "Reference": "(-4.50000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-8",
+      "Key": "laser/4",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 0.0,
+      "Reference": "(-4.50000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-8-frame-3",
+      "Key": "laser/4",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 0.0,
+      "Reference": "(-4.50000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-8-frame-4",
+      "Key": "laser/4",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 0.0,
+      "Reference": "(-4.50000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-8-frame-6",
+      "Key": "laser/4",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 0.0,
+      "Reference": "(-4.50000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-8-frame-7",
+      "Key": "laser/4",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 0.0,
+      "Reference": "(-4.50000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-9",
+      "Key": "laser/4",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 0.0,
+      "Reference": "(-4.50000, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-14",
+      "Key": "laser/4",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 0.0,
+      "Reference": "(-1.58756, 0.17000, 0.00000)",
+      "Prediction": "(0.86183, 0.00000, 0.00000)"
+    }
+  ],
+  "LargeBeamSamples": [
+    {
+      "Name": "p1-beam-12",
+      "Key": "",
+      "Owner": 1,
+      "Bound": false,
+      "PositionError": 2.14576721e-06,
+      "Reference": "(2.71320, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    },
+    {
+      "Name": "p2-beam-12",
+      "Key": "",
+      "Owner": 2,
+      "Bound": true,
+      "PositionError": 3.21865082e-06,
+      "Reference": "(1.18100, 0.17000, 0.00000)",
+      "Prediction": "(0.00000, 0.00000, 0.00000)"
+    }
+  ],
+  "P2OrdinaryActiveSamples": 12,
+  "MaxP2OrdinaryPositionError": 0.0,
+  "HostOwnerChecks": 8,
+  "Scope": "ordinary roots must have correct owner and attachment; P2 roots bind the same playback reference and prediction offset; legal native damage tested separately"
+}

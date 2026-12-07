@@ -1,0 +1,293 @@
+{
+  "Version": "0.3.2",
+  "ModSha256": "20b3b29a485bacde74299107ae7cc275015ed723cca0ec8554b5c49dea5aaac1",
+  "ShortDashesBeforeRetry": 5,
+  "ShortDashesAfterRetry": 5,
+  "LongDashes": 1,
+  "ShortDistance": 4,
+  "LongDistance": 7.499997,
+  "SingleStartAndShortCostAssertionsPassed": true,
+  "ReplayedDownEdgeDeduplicated": true,
+  "RoundIsolationChecked": true,
+  "FlightMovingChecks": [
+    {
+      "Checkpoint": "p1-flight-1-moving",
+      "Role": "host",
+      "Meshes": [
+        1134,
+        1134
+      ],
+      "ActiveAttachments": [
+        38,
+        38
+      ],
+      "Animations": [
+        "普通呼吸",
+        "普通移动"
+      ],
+      "TrackTimes": [
+        6.875224,
+        0.200009882
+      ],
+      "ResidualFlightParticles": 0
+    },
+    {
+      "Checkpoint": "p1-flight-2-moving",
+      "Role": "host",
+      "Meshes": [
+        1134,
+        1134
+      ],
+      "ActiveAttachments": [
+        38,
+        38
+      ],
+      "Animations": [
+        "普通呼吸",
+        "普通移动"
+      ],
+      "TrackTimes": [
+        9.700344,
+        0.205004483
+      ],
+      "ResidualFlightParticles": 0
+    },
+    {
+      "Checkpoint": "p2-flight-1-moving",
+      "Role": "host",
+      "Meshes": [
+        1134,
+        1134
+      ],
+      "ActiveAttachments": [
+        38,
+        38
+      ],
+      "Animations": [
+        "普通移动",
+        "普通呼吸"
+      ],
+      "TrackTimes": [
+        0.15500471,
+        2.66010523
+      ],
+      "ResidualFlightParticles": 0
+    },
+    {
+      "Checkpoint": "p2-flight-2-moving",
+      "Role": "host",
+      "Meshes": [
+        1134,
+        1134
+      ],
+      "ActiveAttachments": [
+        38,
+        38
+      ],
+      "Animations": [
+        "普通移动",
+        "普通呼吸"
+      ],
+      "TrackTimes": [
+        0.150004789,
+        5.495224
+      ],
+      "ResidualFlightParticles": 0
+    },
+    {
+      "Checkpoint": "p1-flight-1-moving",
+      "Role": "client",
+      "Meshes": [
+        1134,
+        1134
+      ],
+      "ActiveAttachments": [
+        38,
+        38
+      ],
+      "Animations": [
+        "普通呼吸",
+        "普通移动"
+      ],
+      "TrackTimes": [
+        6.86595535,
+        0.190740913
+      ],
+      "ResidualFlightParticles": 0
+    },
+    {
+      "Checkpoint": "p1-flight-2-moving",
+      "Role": "client",
+      "Meshes": [
+        1134,
+        1134
+      ],
+      "ActiveAttachments": [
+        38,
+        38
+      ],
+      "Animations": [
+        "普通呼吸",
+        "普通移动"
+      ],
+      "TrackTimes": [
+        9.699042,
+        0.203702331
+      ],
+      "ResidualFlightParticles": 0
+    },
+    {
+      "Checkpoint": "p2-flight-1-moving",
+      "Role": "client",
+      "Meshes": [
+        1134,
+        1134
+      ],
+      "ActiveAttachments": [
+        38,
+        38
+      ],
+      "Animations": [
+        "普通移动",
+        "普通呼吸"
+      ],
+      "TrackTimes": [
+        0.15684393,
+        2.66194439
+      ],
+      "ResidualFlightParticles": 0
+    },
+    {
+      "Checkpoint": "p2-flight-2-moving",
+      "Role": "client",
+      "Meshes": [
+        1134,
+        1134
+      ],
+      "ActiveAttachments": [
+        38,
+        38
+      ],
+      "Animations": [
+        "普通移动",
+        "普通呼吸"
+      ],
+      "TrackTimes": [
+        0.14349094,
+        5.48871
+      ],
+      "ResidualFlightParticles": 0
+    }
+  ],
+  "DirectionStatesMatchAtCapturedCheckpoints": true,
+  "StageMusic": [
+    {
+      "Stage": 1,
+      "Label": "狂乱「地狱鞭挞」",
+      "Music": {
+        "Registered": 0,
+        "Remote": 1,
+        "Playing": 1,
+        "OutputRms": 0.136302322,
+        "paused": false,
+        "Tracks": [
+          {
+            "Key": "皮丝循环A",
+            "Playing": true,
+            "Mute": false,
+            "Loaded": true,
+            "TimeSamples": 682407
+          }
+        ]
+      }
+    },
+    {
+      "Stage": 2,
+      "Label": "狂乱「死亡指针」",
+      "Music": {
+        "Registered": 0,
+        "Remote": 1,
+        "Playing": 1,
+        "OutputRms": 0.114558689,
+        "paused": false,
+        "Tracks": [
+          {
+            "Key": "皮丝循环A",
+            "Playing": true,
+            "Mute": false,
+            "Loaded": true,
+            "TimeSamples": 1436071
+          }
+        ]
+      }
+    },
+    {
+      "Stage": 3,
+      "Label": "狂乱「深红条纹」",
+      "Music": {
+        "Registered": 0,
+        "Remote": 1,
+        "Playing": 1,
+        "OutputRms": 0.165119678,
+        "paused": false,
+        "Tracks": [
+          {
+            "Key": "皮丝循环A",
+            "Playing": true,
+            "Mute": false,
+            "Loaded": true,
+            "TimeSamples": 2622887
+          }
+        ]
+      }
+    },
+    {
+      "Stage": 4,
+      "Label": "狂乱「月蚀」",
+      "Music": {
+        "Registered": 0,
+        "Remote": 1,
+        "Playing": 1,
+        "OutputRms": 0.107181035,
+        "paused": false,
+        "Tracks": [
+          {
+            "Key": "皮丝循环A",
+            "Playing": true,
+            "Mute": false,
+            "Loaded": true,
+            "TimeSamples": 3809703
+          }
+        ]
+      }
+    },
+    {
+      "Stage": 5,
+      "Label": "狂乱「月球陨落」",
+      "Music": {
+        "Registered": 0,
+        "Remote": 2,
+        "Playing": 1,
+        "OutputRms": 0.137310848,
+        "paused": false,
+        "Tracks": [
+          {
+            "Key": "皮丝循环A",
+            "Playing": false,
+            "Mute": false,
+            "Loaded": true,
+            "TimeSamples": 0
+          },
+          {
+            "Key": "皮丝循环B",
+            "Playing": true,
+            "Mute": false,
+            "Loaded": true,
+            "TimeSamples": 49650
+          }
+        ]
+      }
+    }
+  ],
+  "HardwareInputAndUserAcceptance": "Pending"
+}

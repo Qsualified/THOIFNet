@@ -1,0 +1,839 @@
+{
+  "base": "6427e3183403e028c7af13b680a64ab0fac6554f",
+  "phase1Review": "2d2d8cb4420ffc5bed69495035e4c01bc1e258ef",
+  "referenceCandidate": "d6ffc26bc6974a88e9fb181e475440de48ff8ed1",
+  "sourceHead": "2de2238c2b3eb0016000c87ab835455edd683360",
+  "protocol": 8,
+  "defaultBuildTestTypesExcluded": true,
+  "protocolAssertions": 3108,
+  "testsFrozen": {
+    "THOIFNet.dll": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+    "LiteNetLib.dll": "b215bdba34a489072a523f5effbdb82850261a047ddfe5e4ff7a4e9d2daf4d66"
+  },
+  "defaultModSha256": "0a445affb9686d2346cc384fdd3d29b7ee0e61020a403a616c96118ee34ec8e9",
+  "cases": [
+    {
+      "elapsedSeconds": 61.34,
+      "formalSavesUnchanged": true,
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": true,
+      "name": "disconnect-client",
+      "exitCode": 1,
+      "mode": "Network",
+      "timeoutSeconds": 180,
+      "switch": "THOIFNET_EXPECT_DISCONNECT",
+      "switchValue": "1",
+      "startedUtc": "2026-11-18T11:31:59.9664845Z",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "disconnect": {
+        "trigger": "Native client HUD initialized for P2",
+        "pid": 29852,
+        "survivor": "host",
+        "killed": "client"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "4777d4271c988ae237d22e53fe5e4fac6aa775f02ffa2ada3f903efbc6a75dcb",
+          "markers": [
+            "DISCONNECT CLEANUP PASS Active=False LeavingRoom=False visualsInactiveIncl=none save=True hud=True timeScale=1"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 0
+        },
+        "client": {
+          "unityLogSha256": "39539f498de993f361663425605e20c72415d02845cd88a9de4356d6fb5b1894",
+          "markers": [],
+          "nativeInvalidKeyLines": 8,
+          "flowPassMarkers": 0
+        }
+      },
+      "scriptFailure": "Client did not receive the required snapshots"
+    },
+    {
+      "elapsedSeconds": 63.31,
+      "formalSavesUnchanged": true,
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": true,
+      "name": "disconnect-host",
+      "exitCode": 1,
+      "mode": "Network",
+      "timeoutSeconds": 180,
+      "switch": "THOIFNET_EXPECT_DISCONNECT",
+      "switchValue": "1",
+      "startedUtc": "2026-11-18T11:30:56.619483Z",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "disconnect": {
+        "trigger": "Native client HUD initialized for P2",
+        "pid": 37588,
+        "survivor": "client",
+        "killed": "host"
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "8b753a51b3cb4f6c217e92bcf2e59f01e658dad762bdf4b147a3868b75a66e9e",
+          "markers": [],
+          "nativeInvalidKeyLines": 8,
+          "flowPassMarkers": 0
+        },
+        "client": {
+          "unityLogSha256": "a4945d8c61e7f59b8b8c87e3eb046b3a8a78466b8f75906de0b89ea114508e25",
+          "markers": [
+            "DISCONNECT CLEANUP PASS Active=False LeavingRoom=False visualsInactiveIncl=none save=True hud=True timeScale=1"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 0
+        }
+      },
+      "scriptFailure": "Client did not receive the required snapshots"
+    },
+    {
+      "elapsedSeconds": 122.99,
+      "formalSavesUnchanged": true,
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "name": "flow",
+      "exitCode": 0,
+      "mode": "Flow",
+      "timeoutSeconds": 420,
+      "switch": null,
+      "switchValue": null,
+      "startedUtc": "2026-11-18T11:39:00.2600606Z",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "54fe54578045faec4a2d93ca1930589c14564c52fe4f9422ce93673d95d82b9b",
+          "markers": [
+            "FLOWTEST PASS one death leaves teammate alive",
+            "FLOWTEST PASS AI targets living teammate after P1 dies",
+            "FLOWTEST PASS remote P2 still damages boss after P1 dies",
+            "FLOWTEST PASS boss continues after P1 death",
+            "FLOWTEST PASS all dead pauses with defeat",
+            "FLOWTEST PASS retry creates two healthy actors",
+            "FLOWTEST PASS async spell cost stays on P2",
+            "FLOWTEST PASS P2 spell consumes only P2 charge",
+            "FLOWTEST PASS retry replaces old actor contexts",
+            "FLOWTEST PASS host pause",
+            "FLOWTEST PASS native time-scale changes cannot cancel room pause",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS native invincibility declaration actually visible",
+            "FLOWTEST PASS five native phases reach cooperative victory",
+            "FLOWTEST PASS one initial entity scan per battle round",
+            "FLOWTEST COMPLETE",
+            "NETTEST host cleanup completed"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 17
+        },
+        "client": {
+          "unityLogSha256": "71ce0c5551b361853b6a49a9830aff9008a76277a549dc93090b3a495aa1c39d",
+          "markers": [
+            "FLOWTEST PASS dead player HUD shows spectator status",
+            "FLOWTEST PASS music source is paused",
+            "FLOWTEST PASS paused music samples remain stationary",
+            "FLOWTEST PASS music resumes with advancing samples and audible output",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "PRESENTATIONTEST PASS native P2 HUD and background; pooled=4063 created=1061",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "NETTEST snapshots=1620 HP=6,4 Boss=0.2797321/150 stage=5/5 hazards=2 P1=(-3.00, 0.17, 0.00) P2=(-7.44, 0.17, 0.00)",
+            "NETTEST client passed=True",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "NETTEST client cleanup completed; original save and native HUD restored"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 58
+        }
+      }
+    },
+    {
+      "formalSavesUnchanged": true,
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "exitCode": 1,
+      "name": "frontend-focus-retry",
+      "elapsedSeconds": 217.25,
+      "mode": "Frontend",
+      "timeoutSeconds": 450,
+      "switch": "THOIFNET_FRONTEND_STABILITY",
+      "switchValue": "1",
+      "startedUtc": "2026-11-18T11:44:19.3289415Z",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "host-focus": {
+        "hostFirst": false,
+        "guestPid": 37008,
+        "guestSecond": true,
+        "utc": "2026-11-18T11:46:04.5199083Z",
+        "hostPid": 6992,
+        "hostActivated": true,
+        "guestActivated": true
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "5230aa6abfe88fee93cf4086c29204ac062361913c1ec16f082b0ff62e911959",
+          "markers": [
+            "FRONTENDTEST check no visible return widget or added footer key tips",
+            "FRONTENDTEST check Escape closes only help without confirming or returning",
+            "FRONTENDTEST check guest return cancels both confirmations",
+            "FRONTENDTEST check return during preload cancels automatic battle",
+            "FRONTENDTEST check host pause still freezes combat",
+            "FRONTENDTEST check win automatically returns to equipment unconfirmed",
+            "FRONTENDTEST check defeat automatically returns to equipment unconfirmed",
+            "FRONTENDTEST PASS host",
+            "STABILITY opening role=host epoch=1 visuals=0 snapshots=0",
+            "FRONTENDTEST check guest pause request opens the host native pause menu",
+            "FRONTENDTEST check guest pause opened the native host menu while host window was unfocused",
+            "FRONTENDTEST check guest pause request freezes the host battle",
+            "FRONTENDTEST check host restart 1 native restart click runs from an open pause menu",
+            "FRONTENDTEST check host restart 1 native pause page exposes its restart row",
+            "FRONTENDTEST check host restart 1 native restart row is active on the paused page",
+            "FRONTENDTEST check host restart 1 native restart row is enabled",
+            "FRONTENDTEST check host restart 1 native restart button is interactable",
+            "FRONTENDTEST check restart 1 native restart click starts the host reload",
+            "STABILITY reload role=host tag=restart 1 epoch=2 player=-128580",
+            "STABILITY epoch role=host round=1 before=1 after=2 delta=1 peer=2",
+            "STABILITY reload role=host tag=restart 2 epoch=3 player=-138316",
+            "STABILITY epoch role=host round=2 before=2 after=3 delta=1 peer=3",
+            "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 0
+        },
+        "client": {
+          "unityLogSha256": "8fb3f6201559bee63fcdff7f149c98f1b5fe25ba098e7989451efe49d5e44521",
+          "markers": [
+            "FRONTENDTEST check no visible return widget or added footer key tips",
+            "FRONTENDTEST check Escape closes only help without confirming or returning",
+            "FRONTENDTEST check host return moves guest to Boss page",
+            "FRONTENDTEST check guest pause opens the native menu",
+            "FRONTENDTEST check guest pause menu shows no give-up button",
+            "FRONTENDTEST check guest pause exit button uses the battle label",
+            "FRONTENDTEST check guest pause menu keeps the depart ribbon disabled",
+            "FRONTENDTEST check guest can restart the battle from the pause menu",
+            "FRONTENDTEST check teammate health overlay stays active while paused",
+            "FRONTENDTEST check guest pause closes the menu and restores its clock",
+            "FRONTENDTEST PASS client",
+            "STABILITY opening role=guest epoch=1 visuals=3 snapshots=111",
+            "FRONTENDTEST check guest pause request 1 native pause menu is open",
+            "FRONTENDTEST check guest pause request 1 native pause menu freezes the battle",
+            "FRONTENDTEST check guest host pause response closes the guest native pause mirror",
+            "FRONTENDTEST check guest host pause response resumes the guest battle clock",
+            "STABILITY reload role=guest tag=restart 1 epoch=2 visuals=2 snapshots=3",
+            "STABILITY epoch role=guest round=1 before=1 after=2 delta=1 peer=2",
+            "FRONTENDTEST check guest restart 2 native pause menu is open",
+            "FRONTENDTEST check guest restart 2 native pause menu freezes the battle",
+            "FRONTENDTEST check guest restart 2 native restart click runs from an open pause menu",
+            "FRONTENDTEST check guest restart 2 native pause page exposes its restart row",
+            "FRONTENDTEST check guest restart 2 native restart row is active on the paused page",
+            "FRONTENDTEST check guest restart 2 native restart row is enabled",
+            "FRONTENDTEST check guest restart 2 native restart button is interactable",
+            "STABILITY reload role=guest tag=restart 2 epoch=3 visuals=2 snapshots=3",
+            "STABILITY epoch role=guest round=2 before=2 after=3 delta=1 peer=3",
+            "FRONTENDTEST check guest battle exit native pause menu is open",
+            "FRONTENDTEST check guest battle exit native pause menu freezes the battle",
+            "FRONTENDTEST check guest battle exit native exit click runs from an open pause menu",
+            "Cooperative leave timed out; original save references retained (battle scene active=False)",
+            "Isolated verification aborted: TimeoutException: STABILITY timed out at guest battle exit: selection selecting=True encounter=False built=False inBattle=False epoch=3"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 0
+        }
+      },
+      "scriptFailure": "Plugin startup failed"
+    },
+    {
+      "elapsedSeconds": 248.86,
+      "formalSavesUnchanged": true,
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "name": "frontend-focus-transfer",
+      "exitCode": 1,
+      "mode": "Frontend",
+      "timeoutSeconds": 650,
+      "switch": "THOIFNET_FRONTEND_STABILITY",
+      "switchValue": "1",
+      "startedUtc": "2026-11-18T11:25:40.6932578Z",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "host-focus": {
+        "guestPid": 35812,
+        "utc": "2026-11-18T11:27:55.3694941Z",
+        "hostFirst": false,
+        "guestSecond": false,
+        "hostActivated": true,
+        "guestActivated": true,
+        "hostPid": 34020
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "a56cb9a92782891daec6dd78255de21eb4a9e6627a979c09a6a8f3b98a2c7739",
+          "markers": [
+            "FRONTENDTEST check no visible return widget or added footer key tips",
+            "FRONTENDTEST check Escape closes only help without confirming or returning",
+            "FRONTENDTEST check guest return cancels both confirmations",
+            "FRONTENDTEST check return during preload cancels automatic battle",
+            "FRONTENDTEST check host pause still freezes combat",
+            "FRONTENDTEST check win automatically returns to equipment unconfirmed",
+            "FRONTENDTEST check defeat automatically returns to equipment unconfirmed",
+            "FRONTENDTEST PASS host",
+            "STABILITY opening role=host epoch=1 visuals=0 snapshots=0",
+            "FRONTENDTEST check guest pause request opens the host native pause menu",
+            "FRONTENDTEST check guest pause opened the native host menu while host window was unfocused",
+            "FRONTENDTEST check guest pause request freezes the host battle",
+            "FRONTENDTEST check host restart 1 native restart click runs from an open pause menu",
+            "FRONTENDTEST check host restart 1 native pause page exposes its restart row",
+            "FRONTENDTEST check host restart 1 native restart row is active on the paused page",
+            "FRONTENDTEST check host restart 1 native restart row is enabled",
+            "FRONTENDTEST check host restart 1 native restart button is interactable",
+            "FRONTENDTEST check restart 1 native restart click starts the host reload",
+            "STABILITY reload role=host tag=restart 1 epoch=2 player=-126910",
+            "STABILITY epoch role=host round=1 before=1 after=2 delta=1 peer=2",
+            "STABILITY reload role=host tag=restart 2 epoch=3 player=-136646",
+            "STABILITY epoch role=host round=2 before=2 after=3 delta=1 peer=3",
+            "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 0
+        },
+        "client": {
+          "unityLogSha256": "96322bb1e325bb5524f23fcfffad00b41d02824316906296515dc681d655f577",
+          "markers": [
+            "FRONTENDTEST check no visible return widget or added footer key tips",
+            "FRONTENDTEST check Escape closes only help without confirming or returning",
+            "FRONTENDTEST check host return moves guest to Boss page",
+            "FRONTENDTEST check guest pause opens the native menu",
+            "FRONTENDTEST check guest pause menu shows no give-up button",
+            "FRONTENDTEST check guest pause exit button uses the battle label",
+            "FRONTENDTEST check guest pause menu keeps the depart ribbon disabled",
+            "FRONTENDTEST check guest can restart the battle from the pause menu",
+            "FRONTENDTEST check teammate health overlay stays active while paused",
+            "FRONTENDTEST check guest pause closes the menu and restores its clock",
+            "FRONTENDTEST PASS client",
+            "STABILITY opening role=guest epoch=1 visuals=3 snapshots=102",
+            "FRONTENDTEST check guest pause request 1 native pause menu is open",
+            "FRONTENDTEST check guest pause request 1 native pause menu freezes the battle",
+            "FRONTENDTEST check guest host pause response closes the guest native pause mirror",
+            "FRONTENDTEST check guest host pause response resumes the guest battle clock",
+            "STABILITY reload role=guest tag=restart 1 epoch=2 visuals=2 snapshots=3",
+            "STABILITY epoch role=guest round=1 before=1 after=2 delta=1 peer=2",
+            "FRONTENDTEST check guest restart 2 native pause menu is open",
+            "FRONTENDTEST check guest restart 2 native pause menu freezes the battle",
+            "FRONTENDTEST check guest restart 2 native restart click runs from an open pause menu",
+            "FRONTENDTEST check guest restart 2 native pause page exposes its restart row",
+            "FRONTENDTEST check guest restart 2 native restart row is active on the paused page",
+            "FRONTENDTEST check guest restart 2 native restart row is enabled",
+            "FRONTENDTEST check guest restart 2 native restart button is interactable",
+            "STABILITY reload role=guest tag=restart 2 epoch=3 visuals=2 snapshots=3",
+            "STABILITY epoch role=guest round=2 before=2 after=3 delta=1 peer=3",
+            "FRONTENDTEST check guest battle exit native pause menu is open",
+            "FRONTENDTEST check guest battle exit native pause menu freezes the battle",
+            "FRONTENDTEST check guest battle exit native exit click runs from an open pause menu",
+            "Cooperative leave timed out; original save references retained (battle scene active=False)",
+            "Isolated verification aborted: TimeoutException: STABILITY timed out at guest battle exit: selection selecting=True encounter=False built=False inBattle=False epoch=3"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 0
+        }
+      },
+      "scriptFailure": "Plugin startup failed"
+    },
+    {
+      "elapsedSeconds": 145.17,
+      "formalSavesUnchanged": true,
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "name": "input",
+      "exitCode": 0,
+      "mode": "Input",
+      "timeoutSeconds": 460,
+      "switch": null,
+      "switchValue": null,
+      "startedUtc": "2026-11-18T11:36:35.0874038Z",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "e59055f87c72800564321e3774337da438186c8e5dfe8b0f998ed96032a3a605",
+          "markers": [
+            "INPUTTEST COMPLETE rounds=7",
+            "NETTEST host cleanup completed"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 0
+        },
+        "client": {
+          "unityLogSha256": "0cc2dfcc3c1561bf3743f0d42f7706caafe035bad402d7595e0bd29dec06189c",
+          "markers": [
+            "PRESENTATIONTEST PASS native P2 HUD and background; pooled=330 created=642",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "NETTEST snapshots=284 HP=7,7 Boss=91.58003/100 stage=2/5 hazards=0 P1=(-3.00, 0.17, 0.00) P2=(-4.50, 0.17, 0.00)",
+            "NETTEST client passed=True",
+            "NETTEST client cleanup completed; original save and native HUD restored"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 6
+        }
+      },
+      "input-validation": {
+        "records": 7
+      }
+    },
+    {
+      "elapsedSeconds": 67.03,
+      "formalSavesUnchanged": true,
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "name": "input-blackout",
+      "exitCode": 0,
+      "mode": "Input",
+      "timeoutSeconds": 180,
+      "switch": "THOIFNET_STABILITY_INPUT",
+      "switchValue": "1",
+      "startedUtc": "2026-11-18T11:29:49.5873572Z",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "6e2003e5d93c99eeae204df3481908951a2658248927407aed5e70d890e3f9d1",
+          "markers": [
+            "INPUTSTAB RESULT GREEN sustained shooting resumed after a 727 ms blackout without a new edge, shots lost=1 accepted=1",
+            "INPUTTEST COMPLETE one weapon blackout scenario",
+            "INPUTSTAB COMPLETE",
+            "NETTEST host cleanup completed"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 0
+        },
+        "client": {
+          "unityLogSha256": "992310a8399666a1251c5b434cc4b893b4e6736da4a045b31cde8c6e042b811e",
+          "markers": [
+            "INPUTSTAB guest blackout=True t=3.00 seq=1",
+            "INPUTSTAB guest blackout=False t=4.01 seq=1",
+            "PRESENTATIONTEST PASS native P2 HUD and background; pooled=62 created=181",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "NETTEST snapshots=288 HP=6,7 Boss=43.42491/90 stage=1/5 hazards=0 P1=(-3.00, 0.17, 0.00) P2=(-4.50, 0.17, 0.00)",
+            "NETTEST client passed=True",
+            "NETTEST client cleanup completed; original save and native HUD restored"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 6
+        }
+      },
+      "blackout": {
+        "GuestRounds": 1,
+        "Stability": true,
+        "EdgesAfterPress": 0,
+        "DroppedForMs": 726.7227,
+        "Resumed": true,
+        "ShotsBeforeDrop": 22,
+        "ShotsWhileDropped": 1,
+        "ShotsAfterResume": 1,
+        "HostHeld": 1.0
+      }
+    },
+    {
+      "frozenHashesUnchanged": true,
+      "elapsedSeconds": 145.76,
+      "formalSavesUnchanged": true,
+      "name": "input-impaired",
+      "exitCode": 0,
+      "mode": "Input",
+      "timeoutSeconds": 900,
+      "switch": "THOIFNET_TEST_REMOTE_PORT",
+      "switchValue": "17778",
+      "startedUtc": "2026-11-18T11:41:51.5225703Z",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "2e9d4c676b74418da55532354a834e10b409c5f0af43040cb9ba7510407f82b5",
+          "markers": [
+            "INPUTTEST COMPLETE rounds=7",
+            "NETTEST host cleanup completed"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 0
+        },
+        "client": {
+          "unityLogSha256": "08c94d3218962021b2e7e601a22d0e07c7e52912be654cfd072e7b2df7e85cc8",
+          "markers": [
+            "PRESENTATIONTEST PASS native P2 HUD and background; pooled=325 created=633",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "NETTEST snapshots=290 HP=7,7 Boss=91.07004/100 stage=2/5 hazards=0 P1=(-3.00, 0.17, 0.00) P2=(-4.50, 0.17, 0.00)",
+            "NETTEST client passed=True",
+            "NETTEST client cleanup completed; original save and native HUD restored"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 6
+        }
+      },
+      "input-validation": {
+        "records": 7
+      },
+      "relay": {
+        "GamePassed": true,
+        "Mode": "Input",
+        "ClosedEndpointIcmp": 19,
+        "OneWayDelayMs": 50,
+        "JitterMs": 20,
+        "LossPercent": 1,
+        "BandwidthMbitPerDirection": 10,
+        "BurstEverySeconds": 17,
+        "BurstDurationMs": 120,
+        "Seed": 20261110,
+        "Directions": {
+          "host_to_client": {
+            "received": 18316,
+            "dropped": 311,
+            "burst_dropped": 147,
+            "forwarded": 18005,
+            "bytes": 15217184,
+            "reordered": 7294,
+            "max_queue_ms": 32.443699947179994,
+            "mean_injected_delay_ms": 53.28343146851359
+          },
+          "client_to_host": {
+            "received": 5007,
+            "dropped": 83,
+            "burst_dropped": 40,
+            "forwarded": 4924,
+            "bytes": 380382,
+            "reordered": 838,
+            "max_queue_ms": 0.16880000111996196,
+            "mean_injected_delay_ms": 50.03776620903271
+          }
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 48.25,
+      "formalSavesUnchanged": true,
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "name": "network",
+      "exitCode": 0,
+      "mode": "Network",
+      "timeoutSeconds": 180,
+      "switch": null,
+      "switchValue": null,
+      "startedUtc": "2026-11-18T11:41:03.2589657Z",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "a6467c9d8c6cd18ba0c8bd86154c5d81ae270546049e0dbd212b93fa6ea07408",
+          "markers": [
+            "NETTEST host cleanup completed"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 0
+        },
+        "client": {
+          "unityLogSha256": "52450c2e8ae37b040b64abc058316371a07c3fd6b0fd69ba90495090664e2a3d",
+          "markers": [
+            "PRESENTATIONTEST PASS native P2 HUD and background; pooled=97 created=203",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "NETTEST snapshots=221 HP=6,6 Boss=61.03988/90 stage=1/5 hazards=0 P1=(-2.54, 0.17, 0.00) P2=(-3.14, 0.17, 0.00)",
+            "NETTEST client passed=True",
+            "NETTEST client cleanup completed; original save and native HUD restored"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 6
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 169.56,
+      "formalSavesUnchanged": true,
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "name": "response",
+      "exitCode": 0,
+      "mode": "Response",
+      "timeoutSeconds": 360,
+      "switch": null,
+      "switchValue": null,
+      "startedUtc": "2026-11-18T11:33:01.3097933Z",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "be9f226277fbe4704050f1c29ae06a3007b8a9c432500769ed601f2227a69874",
+          "markers": [
+            "RESPONSETEST HOST PASS accepted=101 flights=1 rejected=0 edges=208",
+            "NETTEST host cleanup completed"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 0
+        },
+        "client": {
+          "unityLogSha256": "7460db4f5e5f0afb7c77854ccf19fe95f7a4d9b161d1f4c6fcb287b8fe6827f1",
+          "markers": [
+            "PRESENTATIONTEST PASS native P2 HUD and background; pooled=6468 created=619",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "NETTEST snapshots=2691 HP=7,7 Boss=125/125 stage=3/5 hazards=0 P1=(-3.00, 0.17, 0.00) P2=(9.19, 0.17, 0.00)",
+            "RESPONSETEST CLIENT PASS taps=100 feedbackP95Ms=7.355",
+            "NETTEST client passed=True",
+            "NETTEST client cleanup completed; original save and native HUD restored"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 6
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 44.21,
+      "formalSavesUnchanged": true,
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "name": "visual",
+      "exitCode": 1,
+      "mode": "Visual",
+      "timeoutSeconds": 360,
+      "switch": null,
+      "switchValue": null,
+      "startedUtc": "2026-11-18T11:35:50.8733425Z",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "bbe7341d53e27788969f9a0c8a6a9db7b4a8900a819c14788944aab74df39b22",
+          "markers": [
+            "Isolated verification aborted: InvalidOperationException: Flight did not execute for actor 1"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "flowPassMarkers": 0
+        },
+        "client": {
+          "unityLogSha256": "78fb94fd7965ab72b660682f626319952b35a03ffeca3adefcac74c985cda57c",
+          "markers": [
+            "PRESENTATIONTEST PASS native P2 HUD and background; pooled=2 created=35",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "NETTEST snapshots=115 HP=7,7 Boss=90/90 stage=1/5 hazards=0 P1=(7.61, 0.17, 0.00) P2=(-4.50, 0.17, 0.00)"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 6
+        }
+      },
+      "scriptFailure": "Plugin startup failed"
+    },
+    {
+      "elapsedSeconds": 169.8,
+      "frozenHashesUnchanged": true,
+      "formalSavesUnchanged": true,
+      "name": "visual-retry",
+      "disconnectSurvivorPass": null,
+      "exitCode": 0,
+      "mode": "Visual",
+      "timeoutSeconds": 360,
+      "switch": null,
+      "switchValue": null,
+      "startedUtc": "2026-11-18T11:47:57.3544651Z",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "e590fab8fbef5a3916211a936c9e42d41949293cb8b7828779b7e2010b2f0bf4",
+          "markers": [
+            "VISUALTEST COMPLETE dashes=11 distinct-stage-effects=28",
+            "NETTEST host cleanup completed"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 0
+        },
+        "client": {
+          "unityLogSha256": "c6151aad31e5a6f636248b655bcad3803e01a6a3435f0337004377245b38b7d2",
+          "markers": [
+            "PRESENTATIONTEST PASS native P2 HUD and background; pooled=4152 created=878",
+            "FLOWTEST PASS native own HUD and health icons actually visible with F8 hidden",
+            "FLOWTEST PASS native HUD binds own health",
+            "FLOWTEST PASS native HUD binds own energy",
+            "FLOWTEST PASS camera and background interpolation camera=0 background=0",
+            "FLOWTEST PASS unrelated HUD elements stay hidden",
+            "FLOWTEST PASS native boss health matches host",
+            "NETTEST snapshots=2839 HP=7,7 Boss=0/150 stage=5/5 hazards=2 P1=(-5.50, 0.17, 0.00) P2=(-16.01, 0.17, 0.00)",
+            "NETTEST client passed=True",
+            "NETTEST client cleanup completed; original save and native HUD restored"
+          ],
+          "nativeInvalidKeyLines": 8,
+          "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "flowPassMarkers": 6
+        }
+      },
+      "visual-result": {
+        "Passed": true
+      }
+    }
+  ],
+  "priorRuns": {
+    "sprite-preview": "Visual and Frontend passed after preparing the ValidationDriver dependency",
+    "integration-smoke": "Frontend and Network passed",
+    "candidate-v1": "Frontend fixture waited for unpaused while the native menu was intentionally open. Input missed the equipment readiness window. Both fault-disconnect survivors and Response passed. Superseded Visual run stopped; partial log preserved.",
+    "candidate-v2": "Response, Visual, full Input, Flow, Network and both fault-disconnect survivor checks passed. Frontend reached a practice-only native Depart control that was re-enabled. Blackout recovered held fire, but the harness required more than 220 snapshots.",
+    "candidate-v3": "Focused Frontend demonstrated native controls and two restarts, then failed on both peers in CombatTips.Report because battle assets were released before teardown.",
+    "candidate-v4": "Focused Frontend passed guest battle return, same-room reentry, and host battle return; later failed in native EFollow2.Update after the host Player was destroyed.",
+    "candidate-v5": "Guest failed in NativeLobbyPage.Reveal from EquipmentUI.Create after opening Boss selection while the previous page load was still pending.",
+    "candidate-v6": "Initial Frontend cleaning path passed. Second-room host advanced from Boss selection before guest observed its native selection page, which stranded the test predicate. Blackout resumed after 736.8 ms, no new edges, 295 snapshots, script exit 0. The test-only selection synchronization superseded this build.",
+    "candidate-v7": "Real unfocused host menu, both native restart actions and both battle return paths passed. Full room leave then crashed on both peers in native CheckAchievement after temporary statistics survived restoration of an empty save slot."
+  },
+  "priorFailureEvidence": [
+    {
+      "run": "candidate-v3",
+      "file": "host-unity.log",
+      "sha256": "c2c10ed3bc983fb238cdd8f71d624ae5590c2e2cba9a110046a62307e7135061",
+      "markers": [
+        "[Error  :THOIFNet 双人合作] Isolated verification aborted: NullReferenceException: Object reference not set to an instance of an object."
+      ]
+    },
+    {
+      "run": "candidate-v4",
+      "file": "host-unity.log",
+      "sha256": "ac7906340f9ea99fe519c165dbfd9144a32e543c871e46481b98d455fe5a0245",
+      "markers": [
+        "[Error  :THOIFNet 双人合作] Isolated verification aborted: NullReferenceException: Object reference not set to an instance of an object"
+      ]
+    },
+    {
+      "run": "candidate-v5",
+      "file": "client-unity.log",
+      "sha256": "7583074dccccf8042ff049a8fb0f6573e058b0edfc8504257977605eec6614f8",
+      "markers": [
+        "[Error  :THOIFNet 双人合作] Isolated verification aborted: NullReferenceException: Object reference not set to an instance of an object.",
+        "at THOIFNet.NativeLobbyPage.Reveal (UnityEngine.GameObject root) [0x00000] in <a965ef04ff594f9fa2e48defe53729ec>:0"
+      ]
+    },
+    {
+      "run": "candidate-v6",
+      "file": "client-unity.log",
+      "sha256": "1a77a7cbc4977b75bf8e75412d334eb95df387054b5546e0080538ccf29a8d14",
+      "markers": [
+        "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: STABILITY timed out at stability room: native encounter page built=False selecting=False",
+        "TimeoutException: STABILITY timed out at stability room: native encounter page built=False selecting=False"
+      ]
+    },
+    {
+      "run": "candidate-v7",
+      "file": "host-unity.log",
+      "sha256": "b2315b93fd4c7398d37386eee87d569c9a20e27f56355dde42fdd48f0a3528a7",
+      "markers": [
+        "[Error  :THOIFNet 双人合作] Isolated verification aborted: NullReferenceException: Object reference not set to an instance of an object",
+        "at GameManager.CheckAchievement () [0x0012f] in <f96dfcff050f40d08160673eb3e1aaa3>:0"
+      ]
+    },
+    {
+      "run": "candidate-v7",
+      "file": "client-unity.log",
+      "sha256": "9f390808d1a52087b53d7446f21a33fd5437e13e34416a6a780bf59bb81ec273",
+      "markers": [
+        "[Error  :THOIFNet 双人合作] Isolated verification aborted: NullReferenceException: Object reference not set to an instance of an object",
+        "at GameManager.CheckAchievement () [0x0012f] in <f96dfcff050f40d08160673eb3e1aaa3>:0"
+      ]
+    }
+  ],
+  "rawArchiveDirectory": "<REPO_ROOT>\\.cache\\stability-round-validation"
+}

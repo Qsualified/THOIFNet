@@ -1,0 +1,2832 @@
+{
+  "branch": "fix/stability-round",
+  "pr": "https://github.com/Qsualified/THOIFNet/pull/4",
+  "priorReviewHead": "ae47201a5a8768074c55f5001099495dc7794e44",
+  "wireVersion": 8,
+  "defaultBuildExcludesDiagnosticAndShellTypes": true,
+  "finalBuild": {
+    "source": "705dd2712e16066f06d7c1e4dbf817fadc5ab542",
+    "testDll": {
+      "THOIFNet.dll": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2",
+      "LiteNetLib.dll": "fe1bc58611754107d2fda645281dfc07ec8c7ae8c9faea4de2e46de7ea152bc2"
+    },
+    "defaultModSha256": "1df1f5552f08c70827e8b73d740fba3ab5780023f65abb13bd7d3e8a36140e98",
+    "protocolAssertions": 3108
+  },
+  "cases": [
+    {
+      "elapsedSeconds": 49.75,
+      "formalSavesUnchanged": true,
+      "name": "disconnect-client",
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": true,
+      "exitCode": 1,
+      "mode": "Network",
+      "timeoutSeconds": 180,
+      "switch": "THOIFNET_EXPECT_DISCONNECT",
+      "switchValue": "1",
+      "exitTrace": null,
+      "latePauseInjection": null,
+      "visualFlightTrace": null,
+      "rawCase": "pr4-stab007-fixed/disconnect-client",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "disconnect": {
+        "pid": 32352,
+        "killed": "client",
+        "survivor": "host",
+        "trigger": "Native client HUD initialized for P2"
+      },
+      "harnessMessages": [
+        "required snapshots"
+      ],
+      "roles": {
+        "host": {
+          "unityLogSha256": "1e89827630f56f6e2d2a5352c16ccf9f999a8cc44742bd847ff295c07e6046dd",
+          "markers": [
+            {
+              "line": 321,
+              "text": "DISCONNECT CLEANUP PASS Active=False LeavingRoom=False visualsInactiveIncl=none save=True hud=True timeScale=1"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 0,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        },
+        "client": {
+          "unityLogSha256": "e8bdeb16642b4ffff7b8a47e364d781f9cefd89153a38d8535aff1391dfd69ed",
+          "markers": [],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 2,
+          "flowPassMarkers": 0
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 43.24,
+      "formalSavesUnchanged": true,
+      "name": "disconnect-host",
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": true,
+      "exitCode": 1,
+      "mode": "Network",
+      "timeoutSeconds": 180,
+      "switch": "THOIFNET_EXPECT_DISCONNECT",
+      "switchValue": "1",
+      "exitTrace": null,
+      "latePauseInjection": null,
+      "visualFlightTrace": null,
+      "rawCase": "pr4-stab007-fixed/disconnect-host",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "disconnect": {
+        "pid": 32472,
+        "killed": "host",
+        "survivor": "client",
+        "trigger": "Native client HUD initialized for P2"
+      },
+      "harnessMessages": [
+        "required snapshots"
+      ],
+      "roles": {
+        "host": {
+          "unityLogSha256": "1c13cee928980ba291c950e752f46cbe7ad3a95a7ddd6963db55048e915f279f",
+          "markers": [],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 2,
+          "flowPassMarkers": 0
+        },
+        "client": {
+          "unityLogSha256": "f25872ee8b00a9aa116a46f6fb8e325d216fa00bb8b422d05bcd8c2332dc83c5",
+          "markers": [
+            {
+              "line": 301,
+              "text": "DISCONNECT CLEANUP PASS Active=False LeavingRoom=False visualsInactiveIncl=none save=True hud=True timeScale=1"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 0,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 124.55,
+      "formalSavesUnchanged": true,
+      "name": "flow",
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "exitCode": 0,
+      "mode": "Flow",
+      "timeoutSeconds": 420,
+      "switch": null,
+      "switchValue": null,
+      "exitTrace": null,
+      "latePauseInjection": null,
+      "visualFlightTrace": null,
+      "rawCase": "pr4-stab007-fixed/flow",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "24cb191a2887440f2c76e7572187b2fcb6cbe4d5acd73db5f3ac1e9aa2ac7a24",
+          "markers": [
+            {
+              "line": 451,
+              "text": "NETTEST host cleanup completed"
+            }
+          ],
+          "exceptions": [
+            {
+              "line": 416,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 418,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 424,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 426,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            }
+          ],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 6,
+          "flowPassMarkers": 17,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        },
+        "client": {
+          "unityLogSha256": "6c4aa5c50b4fc189d619be2af4b0c54b8db04154e3163366dc16abc35e3cb295",
+          "markers": [
+            {
+              "line": 338,
+              "text": "PRESENTATIONTEST PASS native P2 HUD and background; pooled=4058 created=1063"
+            },
+            {
+              "line": 345,
+              "text": "NETTEST snapshots=1618 HP=6,4 Boss=0/150 stage=5/5 hazards=2 P1=(-3.00, 0.17, 0.00) P2=(-6.29, 0.17, 0.00)"
+            },
+            {
+              "line": 346,
+              "text": "NETTEST client passed=True"
+            },
+            {
+              "line": 389,
+              "text": "NETTEST client cleanup completed; original save and native HUD restored"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 58,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 150.74,
+      "formalSavesUnchanged": true,
+      "name": "frontend-focus-repeat",
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "exitCode": 0,
+      "mode": "Frontend",
+      "timeoutSeconds": 650,
+      "switch": "THOIFNET_FRONTEND_STABILITY",
+      "switchValue": "1",
+      "exitTrace": "1",
+      "latePauseInjection": null,
+      "visualFlightTrace": null,
+      "rawCase": "pr4-stab007-fixed/frontend-focus-repeat",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "host-focus": {
+        "guestPid": 36760,
+        "hostPid": 26916,
+        "guestSecond": true,
+        "hostActivated": true,
+        "hostFirst": false,
+        "utc": "2026-11-18T13:01:41.7957032Z",
+        "guestActivated": true
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "5b01a9c02929bcee38d60d848a4f7702dca3e4bc74bd90b6123dd70aacb511ec",
+          "markers": [
+            {
+              "line": 579,
+              "text": "FRONTENDTEST PASS host"
+            },
+            {
+              "line": 636,
+              "text": "STABILITY opening role=host epoch=1 visuals=0 snapshots=0"
+            },
+            {
+              "line": 639,
+              "text": "FRONTENDTEST check guest pause opened the native host menu while host window was unfocused"
+            },
+            {
+              "line": 691,
+              "text": "STABILITY reload role=host tag=restart 1 epoch=2 player=-128374"
+            },
+            {
+              "line": 694,
+              "text": "STABILITY epoch role=host round=1 before=1 after=2 delta=1 peer=2"
+            },
+            {
+              "line": 749,
+              "text": "STABILITY reload role=host tag=restart 2 epoch=3 player=-138110"
+            },
+            {
+              "line": 752,
+              "text": "STABILITY epoch role=host round=2 before=2 after=3 delta=1 peer=3"
+            },
+            {
+              "line": 816,
+              "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+            },
+            {
+              "line": 867,
+              "text": "STABILITY reenter role=host before=3 after=4 visuals=0"
+            },
+            {
+              "line": 916,
+              "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+            },
+            {
+              "line": 940,
+              "text": "FRONTENDTEST check stability cleanup releases the second session"
+            },
+            {
+              "line": 941,
+              "text": "FRONTENDTEST check stability cleanup clears the replica root"
+            },
+            {
+              "line": 942,
+              "text": "FRONTENDTEST check stability cleanup clears the room pages"
+            },
+            {
+              "line": 943,
+              "text": "FRONTENDTEST check stability cleanup restores the main menu"
+            },
+            {
+              "line": 944,
+              "text": "STABILITY RESULT role=host PASS epoch=4"
+            },
+            {
+              "line": 945,
+              "text": "FRONTENDTEST EXIT READY"
+            }
+          ],
+          "exceptions": [
+            {
+              "line": 653,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 655,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 709,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 711,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 777,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 779,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            }
+          ],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 6,
+          "flowPassMarkers": 0,
+          "exitTimeline": [
+            {
+              "line": 810,
+              "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=17620 realtime=131.011 time=79.574 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 910,
+              "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=18730 realtime=141.757 time=86.194 timeScale=1.00 role=host epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=-1 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            }
+          ],
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2",
+          "frontendChecks": 78
+        },
+        "client": {
+          "unityLogSha256": "3ad9220e6c808c8f482adbb4ad88961eb70d80703170a6671501920ca93e8910",
+          "markers": [
+            {
+              "line": 531,
+              "text": "FRONTENDTEST PASS client"
+            },
+            {
+              "line": 580,
+              "text": "STABILITY opening role=guest epoch=1 visuals=3 snapshots=111"
+            },
+            {
+              "line": 608,
+              "text": "STABILITY reload role=guest tag=restart 1 epoch=2 visuals=2 snapshots=2"
+            },
+            {
+              "line": 609,
+              "text": "STABILITY epoch role=guest round=1 before=1 after=2 delta=1 peer=2"
+            },
+            {
+              "line": 646,
+              "text": "STABILITY reload role=guest tag=restart 2 epoch=3 visuals=2 snapshots=2"
+            },
+            {
+              "line": 647,
+              "text": "STABILITY epoch role=guest round=2 before=2 after=3 delta=1 peer=3"
+            },
+            {
+              "line": 699,
+              "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+            },
+            {
+              "line": 738,
+              "text": "STABILITY reenter role=guest before=3 after=4 visuals=3"
+            },
+            {
+              "line": 777,
+              "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+            },
+            {
+              "line": 802,
+              "text": "FRONTENDTEST check stability cleanup releases the second session"
+            },
+            {
+              "line": 803,
+              "text": "FRONTENDTEST check stability cleanup clears the replica root"
+            },
+            {
+              "line": 804,
+              "text": "FRONTENDTEST check stability cleanup clears the room pages"
+            },
+            {
+              "line": 805,
+              "text": "FRONTENDTEST check stability cleanup restores the main menu"
+            },
+            {
+              "line": 806,
+              "text": "STABILITY RESULT role=guest PASS epoch=4"
+            },
+            {
+              "line": 807,
+              "text": "FRONTENDTEST EXIT READY"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 0,
+          "exitTimeline": [
+            {
+              "line": 693,
+              "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=21536 realtime=130.761 time=85.929 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 771,
+              "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=22946 realtime=141.487 time=92.654 timeScale=1.00 role=guest epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=-1 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            }
+          ],
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2",
+          "frontendChecks": 59
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 144.57,
+      "formalSavesUnchanged": true,
+      "name": "frontend-focus-transfer",
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "exitCode": 0,
+      "mode": "Frontend",
+      "timeoutSeconds": 650,
+      "switch": "THOIFNET_FRONTEND_STABILITY",
+      "switchValue": "1",
+      "exitTrace": "1",
+      "latePauseInjection": null,
+      "visualFlightTrace": null,
+      "rawCase": "pr4-stab007-fixed/frontend-focus-transfer",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "host-focus": {
+        "guestPid": 36816,
+        "hostPid": 1052,
+        "guestSecond": true,
+        "hostActivated": true,
+        "hostFirst": false,
+        "utc": "2026-11-18T12:59:11.532048Z",
+        "guestActivated": true
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "a549fd20cfc0c497c33f8ce74512c7436e1627f1123bb4015cd9d02412fc2309",
+          "markers": [
+            {
+              "line": 578,
+              "text": "FRONTENDTEST PASS host"
+            },
+            {
+              "line": 635,
+              "text": "STABILITY opening role=host epoch=1 visuals=0 snapshots=0"
+            },
+            {
+              "line": 638,
+              "text": "FRONTENDTEST check guest pause opened the native host menu while host window was unfocused"
+            },
+            {
+              "line": 689,
+              "text": "STABILITY reload role=host tag=restart 1 epoch=2 player=-128374"
+            },
+            {
+              "line": 692,
+              "text": "STABILITY epoch role=host round=1 before=1 after=2 delta=1 peer=2"
+            },
+            {
+              "line": 740,
+              "text": "STABILITY reload role=host tag=restart 2 epoch=3 player=-138110"
+            },
+            {
+              "line": 751,
+              "text": "STABILITY epoch role=host round=2 before=2 after=3 delta=1 peer=3"
+            },
+            {
+              "line": 816,
+              "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+            },
+            {
+              "line": 867,
+              "text": "STABILITY reenter role=host before=3 after=4 visuals=0"
+            },
+            {
+              "line": 923,
+              "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+            },
+            {
+              "line": 947,
+              "text": "FRONTENDTEST check stability cleanup releases the second session"
+            },
+            {
+              "line": 948,
+              "text": "FRONTENDTEST check stability cleanup clears the replica root"
+            },
+            {
+              "line": 949,
+              "text": "FRONTENDTEST check stability cleanup clears the room pages"
+            },
+            {
+              "line": 950,
+              "text": "FRONTENDTEST check stability cleanup restores the main menu"
+            },
+            {
+              "line": 951,
+              "text": "STABILITY RESULT role=host PASS epoch=4"
+            },
+            {
+              "line": 952,
+              "text": "FRONTENDTEST EXIT READY"
+            }
+          ],
+          "exceptions": [
+            {
+              "line": 648,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 650,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 741,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 743,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 776,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 778,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 880,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 882,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            }
+          ],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 5,
+          "flowPassMarkers": 0,
+          "exitTimeline": [
+            {
+              "line": 810,
+              "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=18710 realtime=124.462 time=80.008 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 917,
+              "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=19931 realtime=134.862 time=86.903 timeScale=1.00 role=host epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=-1 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            }
+          ],
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2",
+          "frontendChecks": 78
+        },
+        "client": {
+          "unityLogSha256": "4d25e69d8599a9853ac6be0bff48aa00a1f0960b5faca757ba404bb20ba48e42",
+          "markers": [
+            {
+              "line": 533,
+              "text": "FRONTENDTEST PASS client"
+            },
+            {
+              "line": 583,
+              "text": "STABILITY opening role=guest epoch=1 visuals=3 snapshots=113"
+            },
+            {
+              "line": 611,
+              "text": "STABILITY reload role=guest tag=restart 1 epoch=2 visuals=2 snapshots=2"
+            },
+            {
+              "line": 612,
+              "text": "STABILITY epoch role=guest round=1 before=1 after=2 delta=1 peer=2"
+            },
+            {
+              "line": 649,
+              "text": "STABILITY reload role=guest tag=restart 2 epoch=3 visuals=2 snapshots=3"
+            },
+            {
+              "line": 650,
+              "text": "STABILITY epoch role=guest round=2 before=2 after=3 delta=1 peer=3"
+            },
+            {
+              "line": 702,
+              "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+            },
+            {
+              "line": 741,
+              "text": "STABILITY reenter role=guest before=3 after=4 visuals=3"
+            },
+            {
+              "line": 780,
+              "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+            },
+            {
+              "line": 805,
+              "text": "FRONTENDTEST check stability cleanup releases the second session"
+            },
+            {
+              "line": 806,
+              "text": "FRONTENDTEST check stability cleanup clears the replica root"
+            },
+            {
+              "line": 807,
+              "text": "FRONTENDTEST check stability cleanup clears the room pages"
+            },
+            {
+              "line": 808,
+              "text": "FRONTENDTEST check stability cleanup restores the main menu"
+            },
+            {
+              "line": 809,
+              "text": "STABILITY RESULT role=guest PASS epoch=4"
+            },
+            {
+              "line": 810,
+              "text": "FRONTENDTEST EXIT READY"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 0,
+          "exitTimeline": [
+            {
+              "line": 696,
+              "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=21590 realtime=124.329 time=82.337 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 774,
+              "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=23080 realtime=134.734 time=89.212 timeScale=1.00 role=guest epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=-1 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            }
+          ],
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2",
+          "frontendChecks": 59
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 143.29,
+      "formalSavesUnchanged": true,
+      "name": "frontend-late-pause",
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "exitCode": 0,
+      "mode": "Frontend",
+      "timeoutSeconds": 650,
+      "switch": "THOIFNET_FRONTEND_STABILITY",
+      "switchValue": "1",
+      "exitTrace": "1",
+      "latePauseInjection": "1",
+      "visualFlightTrace": null,
+      "rawCase": "pr4-stab007-fixed/frontend-late-pause",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "host-focus": {
+        "guestPid": 35088,
+        "hostPid": 38016,
+        "guestSecond": true,
+        "hostActivated": true,
+        "hostFirst": false,
+        "utc": "2026-11-18T13:04:05.0741011Z",
+        "guestActivated": true
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "5e6c02bd1bbd407191c747e756a77fd24d6a20ecdc4c3ded1487414cdc6984ed",
+          "markers": [
+            {
+              "line": 578,
+              "text": "FRONTENDTEST PASS host"
+            },
+            {
+              "line": 635,
+              "text": "STABILITY opening role=host epoch=1 visuals=0 snapshots=0"
+            },
+            {
+              "line": 638,
+              "text": "FRONTENDTEST check guest pause opened the native host menu while host window was unfocused"
+            },
+            {
+              "line": 689,
+              "text": "STABILITY reload role=host tag=restart 1 epoch=2 player=-128336"
+            },
+            {
+              "line": 692,
+              "text": "STABILITY epoch role=host round=1 before=1 after=2 delta=1 peer=2"
+            },
+            {
+              "line": 748,
+              "text": "STABILITY reload role=host tag=restart 2 epoch=3 player=-138072"
+            },
+            {
+              "line": 751,
+              "text": "STABILITY epoch role=host round=2 before=2 after=3 delta=1 peer=3"
+            },
+            {
+              "line": 814,
+              "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+            },
+            {
+              "line": 864,
+              "text": "STABILITY reenter role=host before=3 after=4 visuals=0"
+            },
+            {
+              "line": 920,
+              "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+            },
+            {
+              "line": 944,
+              "text": "FRONTENDTEST check stability cleanup releases the second session"
+            },
+            {
+              "line": 945,
+              "text": "FRONTENDTEST check stability cleanup clears the replica root"
+            },
+            {
+              "line": 946,
+              "text": "FRONTENDTEST check stability cleanup clears the room pages"
+            },
+            {
+              "line": 947,
+              "text": "FRONTENDTEST check stability cleanup restores the main menu"
+            },
+            {
+              "line": 948,
+              "text": "STABILITY RESULT role=host PASS epoch=4"
+            },
+            {
+              "line": 949,
+              "text": "FRONTENDTEST EXIT READY"
+            }
+          ],
+          "exceptions": [
+            {
+              "line": 648,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 650,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 708,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 710,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 772,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 774,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 877,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 879,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            }
+          ],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 5,
+          "flowPassMarkers": 0,
+          "exitTimeline": [
+            {
+              "line": 766,
+              "text": "host published selection before Prepare | frame=19533 realtime=120.826 time=77.716 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 767,
+              "text": "host Prepare sent epoch=3 | frame=19533 realtime=120.826 time=77.716 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 768,
+              "text": "host injected late Pause(true) epoch=3 selecting=True | frame=19533 realtime=120.826 time=77.716 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 771,
+              "text": "CoopSession.Leave before scene switch role=host | frame=19533 realtime=120.860 time=77.716 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 782,
+              "text": "CoopSession.Leave menu wait menu=present/inactive battleScene=True | frame=19534 realtime=120.877 time=77.731 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 789,
+              "text": "CoopSession.Leave menu wait menu=present/inactive battleScene=False | frame=19614 realtime=121.592 time=78.236 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 800,
+              "text": "native MainPanelScenePrucedure.OnEnter after schedule | frame=19764 realtime=122.747 time=79.321 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 802,
+              "text": "native MainMenuPanel.Show entered | frame=19859 realtime=123.303 time=79.871 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 803,
+              "text": "native MainMenuPanel.Show returned | frame=19859 realtime=123.304 time=79.871 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 807,
+              "text": "native MainMenuPanel.DelayShow returned | frame=19895 realtime=123.638 time=80.176 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 808,
+              "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=19895 realtime=123.638 time=80.176 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 809,
+              "text": "CoopSession.Leave safe finish | frame=19895 realtime=123.638 time=80.176 timeScale=1.00 role=none epoch=3 scene=valid/loaded name=MainPanel nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=inactive/idle/safe inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 871,
+              "text": "pause exit button before side effects | frame=20618 realtime=131.536 time=84.726 timeScale=0.00 role=host epoch=4 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=false encounter=none equipment=none"
+            },
+            {
+              "line": 873,
+              "text": "host published selection before Prepare | frame=20618 realtime=131.536 time=84.726 timeScale=1.00 role=host epoch=4 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 874,
+              "text": "host Prepare sent epoch=4 | frame=20618 realtime=131.536 time=84.726 timeScale=1.00 role=host epoch=4 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 876,
+              "text": "CoopSession.Leave before scene switch role=host | frame=20618 realtime=131.578 time=84.726 timeScale=1.00 role=host epoch=4 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 887,
+              "text": "CoopSession.Leave menu wait menu=present/inactive battleScene=True | frame=20619 realtime=131.591 time=84.741 timeScale=1.00 role=host epoch=4 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 895,
+              "text": "CoopSession.Leave menu wait menu=present/inactive battleScene=False | frame=20699 realtime=132.356 time=85.271 timeScale=1.00 role=host epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 906,
+              "text": "native MainPanelScenePrucedure.OnEnter after schedule | frame=20839 realtime=133.463 time=86.281 timeScale=1.00 role=host epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 908,
+              "text": "native MainMenuPanel.Show entered | frame=20949 realtime=134.012 time=86.831 timeScale=1.00 role=host epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 909,
+              "text": "native MainMenuPanel.Show returned | frame=20949 realtime=134.013 time=86.831 timeScale=1.00 role=host epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 913,
+              "text": "native MainMenuPanel.DelayShow returned | frame=20998 realtime=134.313 time=87.131 timeScale=1.00 role=host epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=-1 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 914,
+              "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=20998 realtime=134.313 time=87.131 timeScale=1.00 role=host epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=-1 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 915,
+              "text": "CoopSession.Leave safe finish | frame=20998 realtime=134.313 time=87.131 timeScale=1.00 role=none epoch=4 scene=valid/loaded name=MainPanel nativeMenu=present self=on/hierarchy step=-1 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=inactive/idle/safe inBattle=false selecting=true encounter=none equipment=none"
+            }
+          ],
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2",
+          "frontendChecks": 78
+        },
+        "client": {
+          "unityLogSha256": "ff5c02ffe666811fe788650428fe8d8b16fd2cabeb6c42d5e4e6dbf591179f5a",
+          "markers": [
+            {
+              "line": 531,
+              "text": "FRONTENDTEST PASS client"
+            },
+            {
+              "line": 581,
+              "text": "STABILITY opening role=guest epoch=1 visuals=3 snapshots=111"
+            },
+            {
+              "line": 609,
+              "text": "STABILITY reload role=guest tag=restart 1 epoch=2 visuals=2 snapshots=3"
+            },
+            {
+              "line": 610,
+              "text": "STABILITY epoch role=guest round=1 before=1 after=2 delta=1 peer=2"
+            },
+            {
+              "line": 647,
+              "text": "STABILITY reload role=guest tag=restart 2 epoch=3 visuals=2 snapshots=3"
+            },
+            {
+              "line": 648,
+              "text": "STABILITY epoch role=guest round=2 before=2 after=3 delta=1 peer=3"
+            },
+            {
+              "line": 702,
+              "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+            },
+            {
+              "line": 741,
+              "text": "STABILITY reenter role=guest before=3 after=4 visuals=3"
+            },
+            {
+              "line": 780,
+              "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+            },
+            {
+              "line": 805,
+              "text": "FRONTENDTEST check stability cleanup releases the second session"
+            },
+            {
+              "line": 806,
+              "text": "FRONTENDTEST check stability cleanup clears the replica root"
+            },
+            {
+              "line": 807,
+              "text": "FRONTENDTEST check stability cleanup clears the room pages"
+            },
+            {
+              "line": 808,
+              "text": "FRONTENDTEST check stability cleanup restores the main menu"
+            },
+            {
+              "line": 809,
+              "text": "STABILITY RESULT role=guest PASS epoch=4"
+            },
+            {
+              "line": 810,
+              "text": "FRONTENDTEST EXIT READY"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 0,
+          "exitTimeline": [
+            {
+              "line": 659,
+              "text": "pause exit button before side effects | frame=21948 realtime=120.506 time=79.753 timeScale=0.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=false encounter=none equipment=none"
+            },
+            {
+              "line": 661,
+              "text": "guest Lobby after read | frame=21951 realtime=120.520 time=79.763 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 662,
+              "text": "guest Prepare received epoch=3 current=3 last=0 | frame=21951 realtime=120.520 time=79.763 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 664,
+              "text": "CoopSession.Leave before scene switch role=guest | frame=21951 realtime=120.549 time=79.763 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 665,
+              "text": "guest Pause outside battle paused=true timeScale=1.00 | frame=21951 realtime=120.550 time=79.763 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 668,
+              "text": "CoopSession.Leave menu wait menu=present/inactive battleScene=True | frame=21951 realtime=120.564 time=79.763 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 669,
+              "text": "guest Pause outside battle paused=true timeScale=1.00 | frame=21952 realtime=120.565 time=79.773 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 677,
+              "text": "CoopSession.Leave menu wait menu=present/inactive battleScene=False | frame=22031 realtime=121.345 time=80.268 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 688,
+              "text": "native MainPanelScenePrucedure.OnEnter after schedule | frame=22171 realtime=122.434 time=81.298 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 690,
+              "text": "native MainMenuPanel.Show entered | frame=22262 realtime=122.986 time=81.848 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 691,
+              "text": "native MainMenuPanel.Show returned | frame=22262 realtime=122.987 time=81.848 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 695,
+              "text": "native MainMenuPanel.DelayShow returned | frame=22299 realtime=123.314 time=82.153 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 696,
+              "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=22299 realtime=123.315 time=82.153 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 697,
+              "text": "CoopSession.Leave safe finish | frame=22299 realtime=123.315 time=82.153 timeScale=1.00 role=none epoch=3 scene=valid/loaded name=MainPanel nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=inactive/idle/safe inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 742,
+              "text": "guest Lobby after read | frame=23397 realtime=131.223 time=86.779 timeScale=1.00 role=guest epoch=4 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 743,
+              "text": "guest Prepare received epoch=4 current=4 last=0 | frame=23397 realtime=131.224 time=86.779 timeScale=1.00 role=guest epoch=4 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 745,
+              "text": "CoopSession.Leave before scene switch role=guest | frame=23397 realtime=131.259 time=86.779 timeScale=1.00 role=guest epoch=4 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 747,
+              "text": "CoopSession.Leave menu wait menu=present/inactive battleScene=True | frame=23397 realtime=131.273 time=86.779 timeScale=1.00 role=guest epoch=4 scene=valid/loaded name=冰屋前的空地A battleSceneLoaded=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 755,
+              "text": "CoopSession.Leave menu wait menu=present/inactive battleScene=False | frame=23476 realtime=132.097 time=87.299 timeScale=1.00 role=guest epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 766,
+              "text": "native MainPanelScenePrucedure.OnEnter after schedule | frame=23609 realtime=133.144 time=88.269 timeScale=1.00 role=guest epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 768,
+              "text": "native MainMenuPanel.Show entered | frame=23719 realtime=133.693 time=88.819 timeScale=1.00 role=guest epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 769,
+              "text": "native MainMenuPanel.Show returned | frame=23719 realtime=133.694 time=88.819 timeScale=1.00 role=guest epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 773,
+              "text": "native MainMenuPanel.DelayShow returned | frame=23769 realtime=133.994 time=89.119 timeScale=1.00 role=guest epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=-1 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 774,
+              "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=23769 realtime=133.995 time=89.119 timeScale=1.00 role=guest epoch=4 scene=valid/loaded name=MainPanel battleSceneLoaded=missing nativeMenu=present self=on/hierarchy step=-1 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+            },
+            {
+              "line": 775,
+              "text": "CoopSession.Leave safe finish | frame=23769 realtime=133.995 time=89.119 timeScale=1.00 role=none epoch=4 scene=valid/loaded name=MainPanel nativeMenu=present self=on/hierarchy step=-1 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=inactive/idle/safe inBattle=false selecting=true encounter=none equipment=none"
+            }
+          ],
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2",
+          "frontendChecks": 59
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 142.57,
+      "formalSavesUnchanged": true,
+      "name": "input",
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "exitCode": 0,
+      "mode": "Input",
+      "timeoutSeconds": 460,
+      "switch": null,
+      "switchValue": null,
+      "exitTrace": null,
+      "latePauseInjection": null,
+      "visualFlightTrace": null,
+      "rawCase": "pr4-stab007-fixed/input",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "78c6925bd02d5c58d42775e2a23cf2ca028c7dfb11dbba0f9a53b45b02ca732f",
+          "markers": [
+            {
+              "line": 594,
+              "text": "INPUTTEST COMPLETE rounds=7"
+            },
+            {
+              "line": 619,
+              "text": "NETTEST host cleanup completed"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 0,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        },
+        "client": {
+          "unityLogSha256": "e7904354fe9b6bb33618e781317b4f3223d5e378cd40c0014dc4233b44e0ccbc",
+          "markers": [
+            {
+              "line": 417,
+              "text": "PRESENTATIONTEST PASS native P2 HUD and background; pooled=327 created=645"
+            },
+            {
+              "line": 424,
+              "text": "NETTEST snapshots=294 HP=7,7 Boss=92.09003/100 stage=2/5 hazards=0 P1=(-3.00, 0.17, 0.00) P2=(-4.50, 0.17, 0.00)"
+            },
+            {
+              "line": 425,
+              "text": "NETTEST client passed=True"
+            },
+            {
+              "line": 449,
+              "text": "NETTEST client cleanup completed; original save and native HUD restored"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 6,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 52.48,
+      "formalSavesUnchanged": true,
+      "name": "input-blackout",
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "exitCode": 0,
+      "mode": "Input",
+      "timeoutSeconds": 180,
+      "switch": "THOIFNET_STABILITY_INPUT",
+      "switchValue": "1",
+      "exitTrace": null,
+      "latePauseInjection": null,
+      "visualFlightTrace": null,
+      "rawCase": "pr4-stab007-fixed/input-blackout",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "blackout": {
+        "GuestRounds": 1,
+        "Stability": true,
+        "EdgesAfterPress": 0,
+        "DroppedForMs": 703.2776,
+        "Resumed": true,
+        "ShotsBeforeDrop": 26,
+        "ShotsWhileDropped": 1,
+        "ShotsAfterResume": 1,
+        "HostHeld": 1.0
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "6759b75e5672e32034c969b3599f023bea0f088dc40e10e574c5f0e18b3d31d4",
+          "markers": [
+            {
+              "line": 295,
+              "text": "INPUTSTAB RESULT GREEN sustained shooting resumed after a 703 ms blackout without a new edge, shots lost=1 accepted=1"
+            },
+            {
+              "line": 299,
+              "text": "INPUTTEST COMPLETE one weapon blackout scenario"
+            },
+            {
+              "line": 326,
+              "text": "NETTEST host cleanup completed"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 0,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        },
+        "client": {
+          "unityLogSha256": "4e510f62c699df8de0fa3dff2198163b181dcc35a6f7f72884bdda9743c243b8",
+          "markers": [
+            {
+              "line": 276,
+              "text": "INPUTSTAB guest blackout=True t=3.01 seq=1"
+            },
+            {
+              "line": 277,
+              "text": "INPUTSTAB guest blackout=False t=4.00 seq=1"
+            },
+            {
+              "line": 279,
+              "text": "PRESENTATIONTEST PASS native P2 HUD and background; pooled=58 created=182"
+            },
+            {
+              "line": 286,
+              "text": "NETTEST snapshots=293 HP=6,7 Boss=25.66992/90 stage=1/5 hazards=0 P1=(-3.00, 0.17, 0.00) P2=(-4.50, 0.17, 0.00)"
+            },
+            {
+              "line": 287,
+              "text": "NETTEST client passed=True"
+            },
+            {
+              "line": 311,
+              "text": "NETTEST client cleanup completed; original save and native HUD restored"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 6,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        }
+      }
+    },
+    {
+      "frozenHashesUnchanged": true,
+      "formalSavesUnchanged": true,
+      "elapsedSeconds": 151.65,
+      "exitCode": 0,
+      "name": "input-impaired",
+      "mode": "Input",
+      "timeoutSeconds": 900,
+      "switch": "THOIFNET_TEST_REMOTE_PORT",
+      "switchValue": "17778",
+      "exitTrace": null,
+      "latePauseInjection": null,
+      "visualFlightTrace": null,
+      "rawCase": "pr4-stab007-fixed/input-impaired",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "relay": {
+        "GamePassed": true,
+        "Mode": "Input",
+        "ClosedEndpointIcmp": 32,
+        "OneWayDelayMs": 50,
+        "JitterMs": 20,
+        "LossPercent": 1,
+        "BandwidthMbitPerDirection": 10,
+        "BurstEverySeconds": 17,
+        "BurstDurationMs": 120,
+        "Seed": 20261110,
+        "Directions": {
+          "host_to_client": {
+            "received": 18194,
+            "dropped": 255,
+            "burst_dropped": 90,
+            "forwarded": 17939,
+            "bytes": 15197974,
+            "reordered": 7252,
+            "max_queue_ms": 30.23899996696855,
+            "mean_injected_delay_ms": 53.16308019308399
+          },
+          "client_to_host": {
+            "received": 5010,
+            "dropped": 71,
+            "burst_dropped": 29,
+            "forwarded": 4939,
+            "bytes": 379314,
+            "reordered": 836,
+            "max_queue_ms": 0.16880000111996196,
+            "mean_injected_delay_ms": 50.311678634625
+          }
+        }
+      },
+      "roles": {
+        "host": {
+          "unityLogSha256": "d10ca865a95e6ec05c8c4a8eef5a4685f34db78d3e2fa6760690e954afa50d10",
+          "markers": [
+            {
+              "line": 593,
+              "text": "INPUTTEST COMPLETE rounds=7"
+            },
+            {
+              "line": 617,
+              "text": "NETTEST host cleanup completed"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 0,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        },
+        "client": {
+          "unityLogSha256": "954745e707837a9e7fe339080c5b1a9d50f2de57964ff4f6b6d88cc1353a79ec",
+          "markers": [
+            {
+              "line": 422,
+              "text": "PRESENTATIONTEST PASS native P2 HUD and background; pooled=326 created=627"
+            },
+            {
+              "line": 429,
+              "text": "NETTEST snapshots=286 HP=7,7 Boss=91.58003/100 stage=2/5 hazards=0 P1=(-3.00, 0.17, 0.00) P2=(-4.50, 0.17, 0.00)"
+            },
+            {
+              "line": 430,
+              "text": "NETTEST client passed=True"
+            },
+            {
+              "line": 454,
+              "text": "NETTEST client cleanup completed; original save and native HUD restored"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 6,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 53.26,
+      "formalSavesUnchanged": true,
+      "name": "network",
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "exitCode": 0,
+      "mode": "Network",
+      "timeoutSeconds": 180,
+      "switch": null,
+      "switchValue": null,
+      "exitTrace": null,
+      "latePauseInjection": null,
+      "visualFlightTrace": null,
+      "rawCase": "pr4-stab007-fixed/network",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "360509185abca909f8f9abb820278e155c8dc8c70589e44dafc10002ec049e16",
+          "markers": [
+            {
+              "line": 323,
+              "text": "NETTEST host cleanup completed"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 0,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        },
+        "client": {
+          "unityLogSha256": "ddf3af90f8748738c5fbf307e99399e896687bf118abf9d8581ee1908694c272",
+          "markers": [
+            {
+              "line": 276,
+              "text": "PRESENTATIONTEST PASS native P2 HUD and background; pooled=104 created=215"
+            },
+            {
+              "line": 283,
+              "text": "NETTEST snapshots=221 HP=6,6 Boss=60.15988/90 stage=1/5 hazards=0 P1=(-2.93, 0.17, 0.00) P2=(-3.52, 0.17, 0.00)"
+            },
+            {
+              "line": 284,
+              "text": "NETTEST client passed=True"
+            },
+            {
+              "line": 308,
+              "text": "NETTEST client cleanup completed; original save and native HUD restored"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 6,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 169.86,
+      "formalSavesUnchanged": true,
+      "name": "response",
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "exitCode": 0,
+      "mode": "Response",
+      "timeoutSeconds": 360,
+      "switch": null,
+      "switchValue": null,
+      "exitTrace": null,
+      "latePauseInjection": null,
+      "visualFlightTrace": null,
+      "rawCase": "pr4-stab007-fixed/response",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "2ce9975fce7b57f1b96fdee1b1b3372b96e05fb7af2a6bb10e7147c108952f5f",
+          "markers": [
+            {
+              "line": 354,
+              "text": "RESPONSETEST HOST PASS accepted=101 flights=1 rejected=0 edges=208"
+            },
+            {
+              "line": 380,
+              "text": "NETTEST host cleanup completed"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 0,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        },
+        "client": {
+          "unityLogSha256": "bb817fb465602d31e48f4255716c4669db35d9e16a49c42f3f98f521327c2d01",
+          "markers": [
+            {
+              "line": 291,
+              "text": "PRESENTATIONTEST PASS native P2 HUD and background; pooled=7040 created=593"
+            },
+            {
+              "line": 298,
+              "text": "NETTEST snapshots=3263 HP=7,7 Boss=125/125 stage=3/5 hazards=0 P1=(-3.00, 0.17, 0.00) P2=(9.37, 0.17, 0.00)"
+            },
+            {
+              "line": 299,
+              "text": "RESPONSETEST CLIENT PASS taps=100 feedbackP95Ms=7.8277"
+            },
+            {
+              "line": 300,
+              "text": "NETTEST client passed=True"
+            },
+            {
+              "line": 324,
+              "text": "NETTEST client cleanup completed; original save and native HUD restored"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 6,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        }
+      }
+    },
+    {
+      "elapsedSeconds": 169.78,
+      "formalSavesUnchanged": true,
+      "name": "visual",
+      "frozenHashesUnchanged": true,
+      "disconnectSurvivorPass": null,
+      "exitCode": 0,
+      "mode": "Visual",
+      "timeoutSeconds": 360,
+      "switch": null,
+      "switchValue": null,
+      "exitTrace": null,
+      "latePauseInjection": null,
+      "visualFlightTrace": "1",
+      "rawCase": "pr4-stab007-fixed/visual",
+      "formalSaveCount": 4,
+      "saveHashesMatch": true,
+      "roles": {
+        "host": {
+          "unityLogSha256": "f03714d85c6b3aae4d7ee598de77294205b62e65bfe3e0798dda58dc859a46ed",
+          "markers": [
+            {
+              "line": 295,
+              "text": "VISUAL FLIGHT TRACE first-scheduled actor=1 flight=1 elapsed=-0.300 realtime=30.436 frame=7268 state=Normal ground=True jumpIn=0 sprintIn=0 jumpEmitted=False sprintEmitted=False sawFlight=False canFly=1 flyChance=1 flyCD=-3.280114 energy=50 ready=False jumpStartup=-1.019999 paused=False phase=2 timeScale=1 vy=0.000"
+            },
+            {
+              "line": 296,
+              "text": "VISUAL FLIGHT TRACE phase-zero actor=1 flight=1 elapsed=0.000 realtime=30.738 frame=7286 state=Normal ground=True jumpIn=1 sprintIn=0 jumpEmitted=False sprintEmitted=False sawFlight=False canFly=1 flyChance=1 flyCD=-3.590125 energy=50 ready=False jumpStartup=0.1 paused=False phase=2 timeScale=1 vy=11.000"
+            },
+            {
+              "line": 297,
+              "text": "VISUAL FLIGHT TRACE jump-edge actor=1 flight=1 elapsed=0.000 realtime=30.738 frame=7286 state=Normal ground=True jumpIn=1 sprintIn=0 jumpEmitted=True sprintEmitted=False sawFlight=False canFly=1 flyChance=1 flyCD=-3.590125 energy=50 ready=False jumpStartup=0.1 paused=False phase=2 timeScale=1 vy=11.000"
+            },
+            {
+              "line": 298,
+              "text": "VISUAL FLIGHT TRACE sprint-edge actor=1 flight=1 elapsed=0.200 realtime=30.943 frame=7322 state=Fly ground=False jumpIn=0 sprintIn=1 jumpEmitted=True sprintEmitted=True sawFlight=False canFly=1 flyChance=0 flyCD=-3.790138 energy=40 ready=False jumpStartup=-0.09999992 paused=False phase=2 timeScale=1 vy=0.000"
+            },
+            {
+              "line": 299,
+              "text": "VISUAL FLIGHT TRACE final actor=1 flight=1 elapsed=2.503 realtime=33.240 frame=7681 state=Normal ground=True jumpIn=0 sprintIn=0 jumpEmitted=True sprintEmitted=True sawFlight=True canFly=1 flyChance=1 flyCD=-2.070089 energy=50 ready=False jumpStartup=-2.259998 paused=False phase=2 timeScale=1 vy=0.000"
+            },
+            {
+              "line": 300,
+              "text": "VISUAL FLIGHT TRACE first-scheduled actor=1 flight=2 elapsed=-0.300 realtime=33.260 frame=7684 state=Normal ground=True jumpIn=0 sprintIn=0 jumpEmitted=False sprintEmitted=False sawFlight=False canFly=1 flyChance=1 flyCD=-2.09009 energy=50 ready=False jumpStartup=-2.279998 paused=False phase=2 timeScale=1 vy=0.000"
+            },
+            {
+              "line": 301,
+              "text": "VISUAL FLIGHT TRACE phase-zero actor=1 flight=2 elapsed=0.000 realtime=33.565 frame=7728 state=Normal ground=True jumpIn=1 sprintIn=0 jumpEmitted=False sprintEmitted=False sawFlight=False canFly=1 flyChance=1 flyCD=-2.395106 energy=50 ready=False jumpStartup=0.1 paused=False phase=2 timeScale=1 vy=11.000"
+            },
+            {
+              "line": 302,
+              "text": "VISUAL FLIGHT TRACE jump-edge actor=1 flight=2 elapsed=0.000 realtime=33.565 frame=7728 state=Normal ground=True jumpIn=1 sprintIn=0 jumpEmitted=True sprintEmitted=False sawFlight=False canFly=1 flyChance=1 flyCD=-2.395106 energy=50 ready=False jumpStartup=0.1 paused=False phase=2 timeScale=1 vy=11.000"
+            },
+            {
+              "line": 303,
+              "text": "VISUAL FLIGHT TRACE sprint-edge actor=1 flight=2 elapsed=0.202 realtime=33.767 frame=7759 state=Fly ground=False jumpIn=0 sprintIn=1 jumpEmitted=True sprintEmitted=True sawFlight=False canFly=1 flyChance=0 flyCD=-2.600114 energy=40 ready=False jumpStartup=-0.09999992 paused=False phase=2 timeScale=1 vy=0.000"
+            },
+            {
+              "line": 305,
+              "text": "VISUAL FLIGHT TRACE final actor=1 flight=2 elapsed=2.503 realtime=36.068 frame=8062 state=Normal ground=True jumpIn=0 sprintIn=0 jumpEmitted=True sprintEmitted=True sawFlight=True canFly=1 flyChance=1 flyCD=-1.600075 energy=50 ready=False jumpStartup=-1.779998 paused=False phase=2 timeScale=1 vy=0.000"
+            },
+            {
+              "line": 404,
+              "text": "VISUALTEST COMPLETE dashes=11 distinct-stage-effects=28"
+            },
+            {
+              "line": 445,
+              "text": "NETTEST host cleanup completed"
+            }
+          ],
+          "exceptions": [
+            {
+              "line": 409,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 411,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 417,
+              "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+              "kind": "native-dotween-warning"
+            },
+            {
+              "line": 419,
+              "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+              "kind": "native-dotween-warning"
+            }
+          ],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 6,
+          "flowPassMarkers": 0,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        },
+        "client": {
+          "unityLogSha256": "81945ee1dcf9feb22c75e18a17cd2d9103314540488eae55c712a0110567195c",
+          "markers": [
+            {
+              "line": 298,
+              "text": "PRESENTATIONTEST PASS native P2 HUD and background; pooled=4078 created=874"
+            },
+            {
+              "line": 305,
+              "text": "NETTEST snapshots=2838 HP=7,7 Boss=0/150 stage=5/5 hazards=2 P1=(-5.50, 0.17, 0.00) P2=(-16.01, 0.17, 0.00)"
+            },
+            {
+              "line": 306,
+              "text": "NETTEST client passed=True"
+            },
+            {
+              "line": 330,
+              "text": "NETTEST client cleanup completed; original save and native HUD restored"
+            }
+          ],
+          "exceptions": [],
+          "nativeInvalidKeyLines": 8,
+          "nativeDotweenWarningLines": 4,
+          "flowPassMarkers": 6,
+          "loadedModSha256": "d9c0b0e2b37ea0ca6f0be5dfdb8f9f876c80cd66698f5320b39f249373942db2"
+        }
+      }
+    }
+  ],
+  "observations": [
+    {
+      "purpose": "Original observed Visual fixture failure traced without altering its 60 ms pulse",
+      "build": {
+        "source": "843185b6172b4c90dbd88a5093ade1d55af8a244",
+        "testDll": {
+          "THOIFNet.dll": "adb4e811847899820633a7a18637b75f62fce15fded395f5d98291e0cef90fc5",
+          "LiteNetLib.dll": "f47c633c6339fa10aeadba41ca141821a0a699d97486bf8a336b7793d363fc93"
+        },
+        "defaultModSha256": "91a6534a795e24d830ac251fa0f87cb1ff558c278a764b3775363b6d5f9bfaed",
+        "protocolAssertions": 3108
+      },
+      "cases": [
+        {
+          "name": "visual-trace",
+          "disconnectSurvivorPass": null,
+          "exitCode": 1,
+          "frozenHashesUnchanged": true,
+          "elapsedSeconds": 43.43,
+          "formalSavesUnchanged": true,
+          "mode": "Visual",
+          "timeoutSeconds": 360,
+          "switch": null,
+          "switchValue": null,
+          "exitTrace": null,
+          "latePauseInjection": null,
+          "visualFlightTrace": "1",
+          "rawCase": "pr4-visual-observation/visual-trace",
+          "formalSaveCount": 4,
+          "saveHashesMatch": true,
+          "harnessMessages": [
+            "Plugin startup failed"
+          ],
+          "roles": {
+            "host": {
+              "unityLogSha256": "0b81df9e359f546ca5d23239229db98d1bf78e22ffc83aabf2ec830ac163e8de",
+              "markers": [
+                {
+                  "line": 294,
+                  "text": "VISUAL FLIGHT TRACE first-scheduled actor=1 flight=1 elapsed=-0.299 realtime=33.337 frame=5015 state=Normal ground=True jumpIn=0 sprintIn=0 jumpEmitted=False sprintEmitted=False sawFlight=False canFly=1 flyChance=1 flyCD=-2.920042 energy=50 ready=False jumpStartup=-0.9999992 paused=False phase=2 timeScale=1 vy=0.000"
+                },
+                {
+                  "line": 296,
+                  "text": "VISUAL FLIGHT TRACE phase-zero actor=1 flight=1 elapsed=0.066 realtime=33.701 frame=5023 state=Normal ground=True jumpIn=0 sprintIn=0 jumpEmitted=False sprintEmitted=False sawFlight=False canFly=1 flyChance=1 flyCD=-3.165048 energy=50 ready=False jumpStartup=-1.239999 paused=False phase=2 timeScale=1 vy=0.000"
+                },
+                {
+                  "line": 297,
+                  "text": "VISUAL FLIGHT TRACE first-edge actor=1 flight=1 elapsed=0.209 realtime=33.844 frame=5042 state=Normal ground=True jumpIn=0 sprintIn=1 jumpEmitted=False sprintEmitted=True sawFlight=False canFly=1 flyChance=1 flyCD=-3.395053 energy=50 ready=False jumpStartup=-1.479999 paused=False phase=2 timeScale=1 vy=0.000"
+                },
+                {
+                  "line": 298,
+                  "text": "VISUAL FLIGHT TRACE final actor=1 flight=1 elapsed=2.500 realtime=36.136 frame=5335 state=Normal ground=True jumpIn=0 sprintIn=0 jumpEmitted=False sprintEmitted=True sawFlight=False canFly=1 flyChance=1 flyCD=-5.685125 energy=50 ready=False jumpStartup=-3.579997 paused=False phase=2 timeScale=1 vy=0.000"
+                },
+                {
+                  "line": 299,
+                  "text": "Isolated verification aborted: InvalidOperationException: Flight did not execute for actor 1"
+                }
+              ],
+              "exceptions": [
+                {
+                  "line": 299,
+                  "text": "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Flight did not execute for actor 1",
+                  "kind": "exception"
+                }
+              ],
+              "nativeInvalidKeyLines": 8,
+              "nativeDotweenWarningLines": 4,
+              "flowPassMarkers": 0,
+              "loadedModSha256": "adb4e811847899820633a7a18637b75f62fce15fded395f5d98291e0cef90fc5"
+            },
+            "client": {
+              "unityLogSha256": "3821a9a1e348d810c6f8bd3de2edd9fd417dfedf60a0843dd371c137c43e3163",
+              "markers": [
+                {
+                  "line": 277,
+                  "text": "PRESENTATIONTEST PASS native P2 HUD and background; pooled=4 created=27"
+                },
+                {
+                  "line": 284,
+                  "text": "NETTEST snapshots=144 HP=7,7 Boss=90/90 stage=1/5 hazards=0 P1=(7.86, 0.17, 0.00) P2=(-4.50, 0.17, 0.00)"
+                }
+              ],
+              "exceptions": [],
+              "nativeInvalidKeyLines": 8,
+              "nativeDotweenWarningLines": 4,
+              "flowPassMarkers": 6,
+              "loadedModSha256": "adb4e811847899820633a7a18637b75f62fce15fded395f5d98291e0cef90fc5"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "purpose": "Two full traced Frontend observations preceding the final bundle",
+      "build": {
+        "source": "5c605df9b3ff726afe32bc486039b31548db6e3c",
+        "testDll": {
+          "THOIFNet.dll": "8c08f55e1e529d21befb023ea2d8d784ea71113e796b3fcb80d45ffda96146d2",
+          "LiteNetLib.dll": "2a95b8209609a23405c09d0a4b779582603eca1fd643d50a9e9672cee277a8d8"
+        },
+        "defaultModSha256": "e6ab81cd45b8a8b01f9085a49381f80a67086efcea705f17691319086e44809d",
+        "protocolAssertions": 3108
+      },
+      "cases": [
+        {
+          "disconnectSurvivorPass": null,
+          "name": "frontend-trace",
+          "exitCode": 0,
+          "elapsedSeconds": 150.89,
+          "formalSavesUnchanged": true,
+          "frozenHashesUnchanged": true,
+          "mode": "Frontend",
+          "timeoutSeconds": 500,
+          "switch": "THOIFNET_FRONTEND_STABILITY",
+          "switchValue": "1",
+          "exitTrace": "1",
+          "latePauseInjection": null,
+          "visualFlightTrace": null,
+          "rawCase": "pr4-exit-observation/frontend-trace",
+          "formalSaveCount": 4,
+          "saveHashesMatch": true,
+          "host-focus": {
+            "hostActivated": true,
+            "hostPid": 35692,
+            "guestSecond": false,
+            "hostFirst": false,
+            "guestActivated": true,
+            "utc": "2026-11-18T12:36:25.1388278Z",
+            "guestPid": 9328
+          },
+          "roles": {
+            "host": {
+              "unityLogSha256": "7cf8c00481f966f526eea0ec84eebc3cfe099358360d697957e5fd7b518376d8",
+              "markers": [
+                {
+                  "line": 575,
+                  "text": "FRONTENDTEST PASS host"
+                },
+                {
+                  "line": 632,
+                  "text": "STABILITY opening role=host epoch=1 visuals=0 snapshots=0"
+                },
+                {
+                  "line": 635,
+                  "text": "FRONTENDTEST check guest pause opened the native host menu while host window was unfocused"
+                },
+                {
+                  "line": 686,
+                  "text": "STABILITY reload role=host tag=restart 1 epoch=2 player=-128334"
+                },
+                {
+                  "line": 689,
+                  "text": "STABILITY epoch role=host round=1 before=1 after=2 delta=1 peer=2"
+                },
+                {
+                  "line": 744,
+                  "text": "STABILITY reload role=host tag=restart 2 epoch=3 player=-138070"
+                },
+                {
+                  "line": 747,
+                  "text": "STABILITY epoch role=host round=2 before=2 after=3 delta=1 peer=3"
+                },
+                {
+                  "line": 810,
+                  "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+                },
+                {
+                  "line": 861,
+                  "text": "STABILITY reenter role=host before=3 after=4 visuals=0"
+                },
+                {
+                  "line": 916,
+                  "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+                },
+                {
+                  "line": 940,
+                  "text": "FRONTENDTEST check stability cleanup releases the second session"
+                },
+                {
+                  "line": 941,
+                  "text": "FRONTENDTEST check stability cleanup clears the replica root"
+                },
+                {
+                  "line": 942,
+                  "text": "FRONTENDTEST check stability cleanup clears the room pages"
+                },
+                {
+                  "line": 943,
+                  "text": "FRONTENDTEST check stability cleanup restores the main menu"
+                },
+                {
+                  "line": 944,
+                  "text": "STABILITY RESULT role=host PASS epoch=4"
+                },
+                {
+                  "line": 945,
+                  "text": "FRONTENDTEST EXIT READY"
+                }
+              ],
+              "exceptions": [
+                {
+                  "line": 645,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 647,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 704,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 706,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 772,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 774,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 874,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 876,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                }
+              ],
+              "nativeInvalidKeyLines": 8,
+              "nativeDotweenWarningLines": 5,
+              "flowPassMarkers": 0,
+              "loadedModSha256": "8c08f55e1e529d21befb023ea2d8d784ea71113e796b3fcb80d45ffda96146d2",
+              "frontendChecks": 78
+            },
+            "client": {
+              "unityLogSha256": "56a4f486a06d18ed37f08513e51043ff5794f57cf928608b499e5ed856a6bf88",
+              "markers": [
+                {
+                  "line": 529,
+                  "text": "FRONTENDTEST PASS client"
+                },
+                {
+                  "line": 579,
+                  "text": "STABILITY opening role=guest epoch=1 visuals=3 snapshots=114"
+                },
+                {
+                  "line": 607,
+                  "text": "STABILITY reload role=guest tag=restart 1 epoch=2 visuals=2 snapshots=3"
+                },
+                {
+                  "line": 608,
+                  "text": "STABILITY epoch role=guest round=1 before=1 after=2 delta=1 peer=2"
+                },
+                {
+                  "line": 645,
+                  "text": "STABILITY reload role=guest tag=restart 2 epoch=3 visuals=2 snapshots=3"
+                },
+                {
+                  "line": 646,
+                  "text": "STABILITY epoch role=guest round=2 before=2 after=3 delta=1 peer=3"
+                },
+                {
+                  "line": 697,
+                  "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+                },
+                {
+                  "line": 736,
+                  "text": "STABILITY reenter role=guest before=3 after=4 visuals=3"
+                },
+                {
+                  "line": 774,
+                  "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+                },
+                {
+                  "line": 799,
+                  "text": "FRONTENDTEST check stability cleanup releases the second session"
+                },
+                {
+                  "line": 800,
+                  "text": "FRONTENDTEST check stability cleanup clears the replica root"
+                },
+                {
+                  "line": 801,
+                  "text": "FRONTENDTEST check stability cleanup clears the room pages"
+                },
+                {
+                  "line": 802,
+                  "text": "FRONTENDTEST check stability cleanup restores the main menu"
+                },
+                {
+                  "line": 803,
+                  "text": "STABILITY RESULT role=guest PASS epoch=4"
+                },
+                {
+                  "line": 804,
+                  "text": "FRONTENDTEST EXIT READY"
+                }
+              ],
+              "exceptions": [],
+              "nativeInvalidKeyLines": 8,
+              "nativeDotweenWarningLines": 4,
+              "flowPassMarkers": 0,
+              "loadedModSha256": "8c08f55e1e529d21befb023ea2d8d784ea71113e796b3fcb80d45ffda96146d2",
+              "frontendChecks": 59
+            }
+          }
+        },
+        {
+          "name": "frontend-trace-repeat",
+          "elapsedSeconds": 159.04,
+          "formalSavesUnchanged": true,
+          "exitCode": 0,
+          "disconnectSurvivorPass": null,
+          "frozenHashesUnchanged": true,
+          "mode": "Frontend",
+          "timeoutSeconds": 500,
+          "switch": "THOIFNET_FRONTEND_STABILITY",
+          "switchValue": "1",
+          "exitTrace": "1",
+          "latePauseInjection": null,
+          "visualFlightTrace": null,
+          "rawCase": "pr4-exit-observation/frontend-trace-repeat",
+          "formalSaveCount": 4,
+          "saveHashesMatch": true,
+          "host-focus": {
+            "hostFirst": false,
+            "guestSecond": false,
+            "hostPid": 33328,
+            "utc": "2026-11-18T12:40:03.9347228Z",
+            "hostActivated": true,
+            "guestActivated": true,
+            "guestPid": 6896
+          },
+          "roles": {
+            "host": {
+              "unityLogSha256": "9e57f04c99de33c73e3031d41b2f38fc5fcd7e4f37077fdfea7731b82b8ceaff",
+              "markers": [
+                {
+                  "line": 575,
+                  "text": "FRONTENDTEST PASS host"
+                },
+                {
+                  "line": 632,
+                  "text": "STABILITY opening role=host epoch=1 visuals=0 snapshots=0"
+                },
+                {
+                  "line": 635,
+                  "text": "FRONTENDTEST check guest pause opened the native host menu while host window was unfocused"
+                },
+                {
+                  "line": 687,
+                  "text": "STABILITY reload role=host tag=restart 1 epoch=2 player=-128344"
+                },
+                {
+                  "line": 690,
+                  "text": "STABILITY epoch role=host round=1 before=1 after=2 delta=1 peer=2"
+                },
+                {
+                  "line": 738,
+                  "text": "STABILITY reload role=host tag=restart 2 epoch=3 player=-138080"
+                },
+                {
+                  "line": 749,
+                  "text": "STABILITY epoch role=host round=2 before=2 after=3 delta=1 peer=3"
+                },
+                {
+                  "line": 812,
+                  "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+                },
+                {
+                  "line": 863,
+                  "text": "STABILITY reenter role=host before=3 after=4 visuals=0"
+                },
+                {
+                  "line": 918,
+                  "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+                },
+                {
+                  "line": 942,
+                  "text": "FRONTENDTEST check stability cleanup releases the second session"
+                },
+                {
+                  "line": 943,
+                  "text": "FRONTENDTEST check stability cleanup clears the replica root"
+                },
+                {
+                  "line": 944,
+                  "text": "FRONTENDTEST check stability cleanup clears the room pages"
+                },
+                {
+                  "line": 945,
+                  "text": "FRONTENDTEST check stability cleanup restores the main menu"
+                },
+                {
+                  "line": 946,
+                  "text": "STABILITY RESULT role=host PASS epoch=4"
+                },
+                {
+                  "line": 947,
+                  "text": "FRONTENDTEST EXIT READY"
+                }
+              ],
+              "exceptions": [
+                {
+                  "line": 649,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 651,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 739,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 741,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 770,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 772,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 876,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 878,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                }
+              ],
+              "nativeInvalidKeyLines": 8,
+              "nativeDotweenWarningLines": 5,
+              "flowPassMarkers": 0,
+              "loadedModSha256": "8c08f55e1e529d21befb023ea2d8d784ea71113e796b3fcb80d45ffda96146d2",
+              "frontendChecks": 78
+            },
+            "client": {
+              "unityLogSha256": "61b7f536854e2269bc4e9d39914d071ac31dd49b1ae948aa38d23733ac05664b",
+              "markers": [
+                {
+                  "line": 528,
+                  "text": "FRONTENDTEST PASS client"
+                },
+                {
+                  "line": 578,
+                  "text": "STABILITY opening role=guest epoch=1 visuals=3 snapshots=113"
+                },
+                {
+                  "line": 606,
+                  "text": "STABILITY reload role=guest tag=restart 1 epoch=2 visuals=2 snapshots=3"
+                },
+                {
+                  "line": 607,
+                  "text": "STABILITY epoch role=guest round=1 before=1 after=2 delta=1 peer=2"
+                },
+                {
+                  "line": 644,
+                  "text": "STABILITY reload role=guest tag=restart 2 epoch=3 visuals=2 snapshots=3"
+                },
+                {
+                  "line": 645,
+                  "text": "STABILITY epoch role=guest round=2 before=2 after=3 delta=1 peer=3"
+                },
+                {
+                  "line": 696,
+                  "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+                },
+                {
+                  "line": 735,
+                  "text": "STABILITY reenter role=guest before=3 after=4 visuals=3"
+                },
+                {
+                  "line": 773,
+                  "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+                },
+                {
+                  "line": 798,
+                  "text": "FRONTENDTEST check stability cleanup releases the second session"
+                },
+                {
+                  "line": 799,
+                  "text": "FRONTENDTEST check stability cleanup clears the replica root"
+                },
+                {
+                  "line": 800,
+                  "text": "FRONTENDTEST check stability cleanup clears the room pages"
+                },
+                {
+                  "line": 801,
+                  "text": "FRONTENDTEST check stability cleanup restores the main menu"
+                },
+                {
+                  "line": 802,
+                  "text": "STABILITY RESULT role=guest PASS epoch=4"
+                },
+                {
+                  "line": 803,
+                  "text": "FRONTENDTEST EXIT READY"
+                }
+              ],
+              "exceptions": [],
+              "nativeInvalidKeyLines": 8,
+              "nativeDotweenWarningLines": 4,
+              "flowPassMarkers": 0,
+              "loadedModSha256": "8c08f55e1e529d21befb023ea2d8d784ea71113e796b3fcb80d45ffda96146d2",
+              "frontendChecks": 59
+            }
+          }
+        }
+      ]
+    },
+    {
+      "purpose": "Observed original failure: Pause(true) arrived after Prepare and stopped the native scaled clock",
+      "build": {
+        "source": "70994a626c5022c2e774a7c7a8c34fc50aa363f0",
+        "testDll": {
+          "THOIFNet.dll": "78128595fc45e5f2b35a8dd53564fb57d658227d9e0a21ec84c9600c81d90f95",
+          "LiteNetLib.dll": "4f713c6fc1b2302a7a4036f9f4ac29b4a01ee8cf4a66cbc39c249430eb7ad45d"
+        },
+        "defaultModSha256": "8203f857029f9b92f1c3be311bdb6143bdd85b74837a3cb184970aa734c1d6a2",
+        "protocolAssertions": 3108
+      },
+      "cases": [
+        {
+          "disconnectSurvivorPass": null,
+          "elapsedSeconds": 181.58,
+          "name": "frontend-focus-transfer",
+          "exitCode": 0,
+          "formalSavesUnchanged": true,
+          "frozenHashesUnchanged": true,
+          "mode": "Frontend",
+          "timeoutSeconds": 650,
+          "switch": "THOIFNET_FRONTEND_STABILITY",
+          "switchValue": "1",
+          "exitTrace": "1",
+          "latePauseInjection": null,
+          "visualFlightTrace": null,
+          "rawCase": "pr4-followup-final/frontend-focus-transfer",
+          "formalSaveCount": 4,
+          "saveHashesMatch": true,
+          "host-focus": {
+            "guestSecond": false,
+            "guestActivated": true,
+            "hostFirst": false,
+            "hostPid": 37868,
+            "utc": "2026-11-18T12:48:33.0832316Z",
+            "hostActivated": true,
+            "guestPid": 10304
+          },
+          "roles": {
+            "host": {
+              "unityLogSha256": "0ab2eaac7eba966c58b74036084b73f3f680bf18cf8af4114b0453cfa4f9131b",
+              "markers": [
+                {
+                  "line": 578,
+                  "text": "FRONTENDTEST PASS host"
+                },
+                {
+                  "line": 635,
+                  "text": "STABILITY opening role=host epoch=1 visuals=0 snapshots=0"
+                },
+                {
+                  "line": 638,
+                  "text": "FRONTENDTEST check guest pause opened the native host menu while host window was unfocused"
+                },
+                {
+                  "line": 690,
+                  "text": "STABILITY reload role=host tag=restart 1 epoch=2 player=-127964"
+                },
+                {
+                  "line": 693,
+                  "text": "STABILITY epoch role=host round=1 before=1 after=2 delta=1 peer=2"
+                },
+                {
+                  "line": 741,
+                  "text": "STABILITY reload role=host tag=restart 2 epoch=3 player=-137700"
+                },
+                {
+                  "line": 752,
+                  "text": "STABILITY epoch role=host round=2 before=2 after=3 delta=1 peer=3"
+                },
+                {
+                  "line": 816,
+                  "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+                },
+                {
+                  "line": 867,
+                  "text": "STABILITY reenter role=host before=3 after=4 visuals=0"
+                },
+                {
+                  "line": 923,
+                  "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+                },
+                {
+                  "line": 947,
+                  "text": "FRONTENDTEST check stability cleanup releases the second session"
+                },
+                {
+                  "line": 948,
+                  "text": "FRONTENDTEST check stability cleanup clears the replica root"
+                },
+                {
+                  "line": 949,
+                  "text": "FRONTENDTEST check stability cleanup clears the room pages"
+                },
+                {
+                  "line": 950,
+                  "text": "FRONTENDTEST check stability cleanup restores the main menu"
+                },
+                {
+                  "line": 951,
+                  "text": "STABILITY RESULT role=host PASS epoch=4"
+                },
+                {
+                  "line": 952,
+                  "text": "FRONTENDTEST EXIT READY"
+                }
+              ],
+              "exceptions": [
+                {
+                  "line": 651,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 653,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 744,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 746,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 773,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 775,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 880,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 882,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                }
+              ],
+              "nativeInvalidKeyLines": 8,
+              "nativeDotweenWarningLines": 5,
+              "flowPassMarkers": 0,
+              "loadedModSha256": "78128595fc45e5f2b35a8dd53564fb57d658227d9e0a21ec84c9600c81d90f95",
+              "frontendChecks": 78
+            },
+            "client": {
+              "unityLogSha256": "61faa8d6f96c298841debac1df90f952c9e982346a7bf237436d63b4c3bf6334",
+              "markers": [
+                {
+                  "line": 533,
+                  "text": "FRONTENDTEST PASS client"
+                },
+                {
+                  "line": 583,
+                  "text": "STABILITY opening role=guest epoch=1 visuals=3 snapshots=111"
+                },
+                {
+                  "line": 611,
+                  "text": "STABILITY reload role=guest tag=restart 1 epoch=2 visuals=2 snapshots=3"
+                },
+                {
+                  "line": 612,
+                  "text": "STABILITY epoch role=guest round=1 before=1 after=2 delta=1 peer=2"
+                },
+                {
+                  "line": 649,
+                  "text": "STABILITY reload role=guest tag=restart 2 epoch=3 visuals=2 snapshots=3"
+                },
+                {
+                  "line": 650,
+                  "text": "STABILITY epoch role=guest round=2 before=2 after=3 delta=1 peer=3"
+                },
+                {
+                  "line": 702,
+                  "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+                },
+                {
+                  "line": 741,
+                  "text": "STABILITY reenter role=guest before=3 after=4 visuals=3"
+                },
+                {
+                  "line": 780,
+                  "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+                },
+                {
+                  "line": 805,
+                  "text": "FRONTENDTEST check stability cleanup releases the second session"
+                },
+                {
+                  "line": 806,
+                  "text": "FRONTENDTEST check stability cleanup clears the replica root"
+                },
+                {
+                  "line": 807,
+                  "text": "FRONTENDTEST check stability cleanup clears the room pages"
+                },
+                {
+                  "line": 808,
+                  "text": "FRONTENDTEST check stability cleanup restores the main menu"
+                },
+                {
+                  "line": 809,
+                  "text": "STABILITY RESULT role=guest PASS epoch=4"
+                },
+                {
+                  "line": 810,
+                  "text": "FRONTENDTEST EXIT READY"
+                }
+              ],
+              "exceptions": [],
+              "nativeInvalidKeyLines": 8,
+              "nativeDotweenWarningLines": 4,
+              "flowPassMarkers": 0,
+              "loadedModSha256": "78128595fc45e5f2b35a8dd53564fb57d658227d9e0a21ec84c9600c81d90f95",
+              "frontendChecks": 59
+            }
+          }
+        },
+        {
+          "disconnectSurvivorPass": null,
+          "elapsedSeconds": 230.0,
+          "name": "frontend-focus-repeat",
+          "exitCode": 1,
+          "formalSavesUnchanged": true,
+          "frozenHashesUnchanged": true,
+          "mode": "Frontend",
+          "timeoutSeconds": 650,
+          "switch": "THOIFNET_FRONTEND_STABILITY",
+          "switchValue": "1",
+          "exitTrace": "1",
+          "latePauseInjection": null,
+          "visualFlightTrace": null,
+          "rawCase": "pr4-followup-final/frontend-focus-repeat",
+          "formalSaveCount": 4,
+          "saveHashesMatch": true,
+          "host-focus": {
+            "guestSecond": false,
+            "guestActivated": true,
+            "hostFirst": false,
+            "hostPid": 12540,
+            "utc": "2026-11-18T12:51:30.6334306Z",
+            "hostActivated": true,
+            "guestPid": 11708
+          },
+          "harnessMessages": [
+            "Plugin startup failed"
+          ],
+          "roles": {
+            "host": {
+              "unityLogSha256": "8110b208026cf259d29ec85f4d0b2ad2f48af2a83bd776f67ceccd3231dbd2b5",
+              "markers": [
+                {
+                  "line": 578,
+                  "text": "FRONTENDTEST PASS host"
+                },
+                {
+                  "line": 635,
+                  "text": "STABILITY opening role=host epoch=1 visuals=0 snapshots=0"
+                },
+                {
+                  "line": 638,
+                  "text": "FRONTENDTEST check guest pause opened the native host menu while host window was unfocused"
+                },
+                {
+                  "line": 689,
+                  "text": "STABILITY reload role=host tag=restart 1 epoch=2 player=-128396"
+                },
+                {
+                  "line": 692,
+                  "text": "STABILITY epoch role=host round=1 before=1 after=2 delta=1 peer=2"
+                },
+                {
+                  "line": 748,
+                  "text": "STABILITY reload role=host tag=restart 2 epoch=3 player=-138132"
+                },
+                {
+                  "line": 751,
+                  "text": "STABILITY epoch role=host round=2 before=2 after=3 delta=1 peer=3"
+                },
+                {
+                  "line": 813,
+                  "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+                }
+              ],
+              "exceptions": [
+                {
+                  "line": 648,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 650,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 708,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 710,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 771,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 773,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                }
+              ],
+              "nativeInvalidKeyLines": 8,
+              "nativeDotweenWarningLines": 5,
+              "flowPassMarkers": 0,
+              "exitTimeline": [
+                {
+                  "line": 766,
+                  "text": "host published selection before Prepare | frame=17067 realtime=127.436 time=77.817 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=冰屋前的空地A battleScene=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 767,
+                  "text": "host Prepare sent epoch=3 | frame=17067 realtime=127.436 time=77.817 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=冰屋前的空地A battleScene=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 770,
+                  "text": "CoopSession.Leave before scene switch role=host | frame=17067 realtime=127.480 time=77.817 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=冰屋前的空地A battleScene=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 781,
+                  "text": "CoopSession.Leave menu wait menu=present/inactive battleScene=True | frame=17068 realtime=127.496 time=77.837 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=冰屋前的空地A battleScene=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 788,
+                  "text": "CoopSession.Leave menu wait menu=present/inactive battleScene=False | frame=17148 realtime=128.288 time=78.357 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleScene=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 799,
+                  "text": "native MainPanelScenePrucedure.OnEnter after schedule | frame=17269 realtime=129.366 time=79.307 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleScene=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 801,
+                  "text": "native MainMenuPanel.Show entered | frame=17378 realtime=129.915 time=79.857 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleScene=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 802,
+                  "text": "native MainMenuPanel.Show returned | frame=17378 realtime=129.916 time=79.857 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleScene=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 806,
+                  "text": "native MainMenuPanel.DelayShow returned | frame=17426 realtime=130.216 time=80.157 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleScene=missing nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 807,
+                  "text": "CoopSession.Leave gates passed before save restore lastState=menu=present/inactive battleScene=False | frame=17426 realtime=130.217 time=80.157 timeScale=1.00 role=host epoch=3 scene=valid/loaded name=MainPanel battleScene=missing nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 808,
+                  "text": "CoopSession.Leave safe finish | frame=17426 realtime=130.217 time=80.157 timeScale=1.00 role=none epoch=3 scene=valid/loaded name=MainPanel nativeMenu=present self=on/hierarchy step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=inactive/idle/safe inBattle=false selecting=true encounter=none equipment=none"
+                }
+              ],
+              "loadedModSha256": "78128595fc45e5f2b35a8dd53564fb57d658227d9e0a21ec84c9600c81d90f95"
+            },
+            "client": {
+              "unityLogSha256": "4c486f6e3718071949cc7f6c789296146e076f5c87a49de6e8c0f4407b7b3b9d",
+              "markers": [
+                {
+                  "line": 531,
+                  "text": "FRONTENDTEST PASS client"
+                },
+                {
+                  "line": 581,
+                  "text": "STABILITY opening role=guest epoch=1 visuals=3 snapshots=115"
+                },
+                {
+                  "line": 609,
+                  "text": "STABILITY reload role=guest tag=restart 1 epoch=2 visuals=2 snapshots=3"
+                },
+                {
+                  "line": 610,
+                  "text": "STABILITY epoch role=guest round=1 before=1 after=2 delta=1 peer=2"
+                },
+                {
+                  "line": 647,
+                  "text": "STABILITY reload role=guest tag=restart 2 epoch=3 visuals=2 snapshots=3"
+                },
+                {
+                  "line": 648,
+                  "text": "STABILITY epoch role=guest round=2 before=2 after=3 delta=1 peer=3"
+                },
+                {
+                  "line": 689,
+                  "text": "Cooperative leave timed out; original save references retained (battle scene active=False)"
+                },
+                {
+                  "line": 690,
+                  "text": "Isolated verification aborted: TimeoutException: STABILITY timed out at guest battle exit: selection selecting=True encounter=False built=False inBattle=False epoch=3"
+                }
+              ],
+              "exceptions": [
+                {
+                  "line": 689,
+                  "text": "[Error  :THOIFNet 双人合作] Cooperative leave timed out; original save references retained (battle scene active=False)",
+                  "kind": "exception"
+                },
+                {
+                  "line": 690,
+                  "text": "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: STABILITY timed out at guest battle exit: selection selecting=True encounter=False built=False inBattle=False epoch=3",
+                  "kind": "exception"
+                },
+                {
+                  "line": 701,
+                  "text": "NullReferenceException: Object reference not set to an instance of an object.",
+                  "kind": "exception"
+                },
+                {
+                  "line": 702,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "exception"
+                }
+              ],
+              "nativeInvalidKeyLines": 8,
+              "nativeDotweenWarningLines": 4,
+              "flowPassMarkers": 0,
+              "exitTimeline": [
+                {
+                  "line": 659,
+                  "text": "pause exit button before side effects | frame=18601 realtime=126.819 time=78.887 timeScale=0.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleScene=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=false encounter=none equipment=none"
+                },
+                {
+                  "line": 661,
+                  "text": "guest Lobby after read | frame=18604 realtime=126.836 time=78.897 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleScene=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 662,
+                  "text": "guest Prepare received epoch=3 current=3 last=0 | frame=18604 realtime=126.836 time=78.897 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleScene=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/idle/safe inBattle=true selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 664,
+                  "text": "CoopSession.Leave before scene switch role=guest | frame=18604 realtime=126.869 time=78.897 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleScene=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 667,
+                  "text": "CoopSession.Leave menu wait menu=present/inactive battleScene=True | frame=18604 realtime=126.886 time=78.897 timeScale=1.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleScene=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 668,
+                  "text": "guest Pause outside battle paused=true timeScale=0.00 | frame=18605 realtime=126.887 time=78.912 timeScale=0.00 role=guest epoch=3 scene=valid/loaded name=冰屋前的空地A battleScene=loaded nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 675,
+                  "text": "CoopSession.Leave menu wait menu=present/inactive battleScene=False | frame=18683 realtime=127.789 time=78.912 timeScale=0.00 role=guest epoch=3 scene=valid/loaded name=MainPanel battleScene=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 686,
+                  "text": "native MainPanelScenePrucedure.OnEnter after schedule | frame=18772 realtime=128.752 time=78.912 timeScale=0.00 role=guest epoch=3 scene=valid/loaded name=MainPanel battleScene=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                },
+                {
+                  "line": 688,
+                  "text": "CoopSession.Leave menu wait TIMEOUT lastState=menu=present/inactive battleScene=False | frame=24399 realtime=156.887 time=78.912 timeScale=0.00 role=guest epoch=3 scene=valid/loaded name=MainPanel battleScene=missing nativeMenu=present self=off/inactive step=0 showDuration=false path=MiniGameMgr/UI(Clone)/UIMgr/主界面/主界面(Clone) parent=主界面(on)/hierarchy coop=active/starting/UNSAFE inBattle=false selecting=true encounter=none equipment=none"
+                }
+              ],
+              "loadedModSha256": "78128595fc45e5f2b35a8dd53564fb57d658227d9e0a21ec84c9600c81d90f95"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "purpose": "Repeat without exit trace, using the exact pre-follow-up frozen DLL; two older failures remain linked in summary.json",
+      "build": {
+        "source": "2de2238c2b3eb0016000c87ab835455edd683360",
+        "testDll": {
+          "THOIFNet.dll": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+          "LiteNetLib.dll": "b215bdba34a489072a523f5effbdb82850261a047ddfe5e4ff7a4e9d2daf4d66"
+        },
+        "defaultModSha256": "0a445affb9686d2346cc384fdd3d29b7ee0e61020a403a616c96118ee34ec8e9",
+        "protocolAssertions": 3108
+      },
+      "cases": [
+        {
+          "formalSavesUnchanged": true,
+          "frozenHashesUnchanged": true,
+          "name": "pr4-original-uninstrumented",
+          "exitCode": 0,
+          "elapsedSeconds": 148.96,
+          "disconnectSurvivorPass": null,
+          "mode": "Frontend",
+          "timeoutSeconds": 500,
+          "switch": "THOIFNET_FRONTEND_STABILITY",
+          "switchValue": "1",
+          "exitTrace": null,
+          "latePauseInjection": null,
+          "visualFlightTrace": null,
+          "rawCase": "candidate-v8/pr4-original-uninstrumented",
+          "formalSaveCount": 4,
+          "saveHashesMatch": true,
+          "host-focus": {
+            "hostPid": 35540,
+            "hostFirst": false,
+            "guestSecond": false,
+            "hostActivated": true,
+            "guestActivated": true,
+            "guestPid": 19792,
+            "utc": "2026-11-18T12:44:20.2537906Z"
+          },
+          "roles": {
+            "host": {
+              "unityLogSha256": "59828f3ea20c24e8a9a9bb012deafc412161dc4e5410e1b4b97e5a046d22b105",
+              "markers": [
+                {
+                  "line": 537,
+                  "text": "FRONTENDTEST PASS host"
+                },
+                {
+                  "line": 594,
+                  "text": "STABILITY opening role=host epoch=1 visuals=0 snapshots=0"
+                },
+                {
+                  "line": 597,
+                  "text": "FRONTENDTEST check guest pause opened the native host menu while host window was unfocused"
+                },
+                {
+                  "line": 648,
+                  "text": "STABILITY reload role=host tag=restart 1 epoch=2 player=-128486"
+                },
+                {
+                  "line": 651,
+                  "text": "STABILITY epoch role=host round=1 before=1 after=2 delta=1 peer=2"
+                },
+                {
+                  "line": 707,
+                  "text": "STABILITY reload role=host tag=restart 2 epoch=3 player=-138222"
+                },
+                {
+                  "line": 710,
+                  "text": "STABILITY epoch role=host round=2 before=2 after=3 delta=1 peer=3"
+                },
+                {
+                  "line": 761,
+                  "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+                },
+                {
+                  "line": 812,
+                  "text": "STABILITY reenter role=host before=3 after=4 visuals=0"
+                },
+                {
+                  "line": 854,
+                  "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+                },
+                {
+                  "line": 872,
+                  "text": "FRONTENDTEST check stability cleanup releases the second session"
+                },
+                {
+                  "line": 873,
+                  "text": "FRONTENDTEST check stability cleanup clears the replica root"
+                },
+                {
+                  "line": 874,
+                  "text": "FRONTENDTEST check stability cleanup clears the room pages"
+                },
+                {
+                  "line": 875,
+                  "text": "FRONTENDTEST check stability cleanup restores the main menu"
+                },
+                {
+                  "line": 876,
+                  "text": "STABILITY RESULT role=host PASS epoch=4"
+                },
+                {
+                  "line": 877,
+                  "text": "FRONTENDTEST EXIT READY"
+                }
+              ],
+              "exceptions": [
+                {
+                  "line": 607,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 609,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 667,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 669,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 728,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 730,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 821,
+                  "text": "<color=#0099bc><b>DOTWEEN ► </b></color>Target or field is missing/null (Void ThrowNullReferenceException(System.Object)) ► Object reference not set to an instance of an object.",
+                  "kind": "native-dotween-warning"
+                },
+                {
+                  "line": 823,
+                  "text": "at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00018] in <1d7b1c1fb3ff4ec598bb5aa47bf8c3fa>:0",
+                  "kind": "native-dotween-warning"
+                }
+              ],
+              "nativeInvalidKeyLines": 8,
+              "nativeDotweenWarningLines": 5,
+              "flowPassMarkers": 0,
+              "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+              "frontendChecks": 78
+            },
+            "client": {
+              "unityLogSha256": "9ee4cc9b7ab0cf5d711b020ed096a21ce70246cda3b53e5fa4989eedb629b131",
+              "markers": [
+                {
+                  "line": 450,
+                  "text": "FRONTENDTEST PASS client"
+                },
+                {
+                  "line": 491,
+                  "text": "STABILITY opening role=guest epoch=1 visuals=3 snapshots=113"
+                },
+                {
+                  "line": 519,
+                  "text": "STABILITY reload role=guest tag=restart 1 epoch=2 visuals=2 snapshots=3"
+                },
+                {
+                  "line": 520,
+                  "text": "STABILITY epoch role=guest round=1 before=1 after=2 delta=1 peer=2"
+                },
+                {
+                  "line": 557,
+                  "text": "STABILITY reload role=guest tag=restart 2 epoch=3 visuals=2 snapshots=3"
+                },
+                {
+                  "line": 558,
+                  "text": "STABILITY epoch role=guest round=2 before=2 after=3 delta=1 peer=3"
+                },
+                {
+                  "line": 596,
+                  "text": "FRONTENDTEST check stability keeps the session connected through guest battle exit"
+                },
+                {
+                  "line": 629,
+                  "text": "STABILITY reenter role=guest before=3 after=4 visuals=3"
+                },
+                {
+                  "line": 655,
+                  "text": "FRONTENDTEST check stability keeps the session connected through host battle exit"
+                },
+                {
+                  "line": 674,
+                  "text": "FRONTENDTEST check stability cleanup releases the second session"
+                },
+                {
+                  "line": 675,
+                  "text": "FRONTENDTEST check stability cleanup clears the replica root"
+                },
+                {
+                  "line": 676,
+                  "text": "FRONTENDTEST check stability cleanup clears the room pages"
+                },
+                {
+                  "line": 677,
+                  "text": "FRONTENDTEST check stability cleanup restores the main menu"
+                },
+                {
+                  "line": 678,
+                  "text": "STABILITY RESULT role=guest PASS epoch=4"
+                },
+                {
+                  "line": 679,
+                  "text": "FRONTENDTEST EXIT READY"
+                }
+              ],
+              "exceptions": [],
+              "nativeInvalidKeyLines": 8,
+              "nativeDotweenWarningLines": 4,
+              "flowPassMarkers": 0,
+              "loadedModSha256": "a07cb378c50b6b369bfda0e6a6b9d405d6fe814a486a28d278e27cbb745d8fc7",
+              "frontendChecks": 59
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "archiveRoot": "<REPO_ROOT>\\.cache\\stability-round-validation"
+}

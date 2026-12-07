@@ -1,0 +1,18 @@
+{
+  "Passed": true,
+  "FormalSavesUnchanged": true,
+  "Stage": "<REPO_ROOT>\\.cache\\package-check-b76cc56f20a141c99c228a5430d4a514",
+  "InstalledHashesMatch": true,
+  "UpgradeFrom010": true,
+  "UpgradeFrom020": true,
+  "UpgradeFrom030": true,
+  "UpgradeFrom031": true,
+  "OfflineCmdReinstalled": true,
+  "OfflineCmdCancelled": true,
+  "SpecialPathAndDifferentWorkingDirectory": true,
+  "ModSha256": "20b3b29a485bacde74299107ae7cc275015ed723cca0ec8554b5c49dea5aaac1",
+  "UninstallPreservedOtherMod": true,
+  "UnsupportedBuildRejected": true,
+  "PackagedRuntimeStarted": true,
+  "Screenshot": "<REPO_ROOT>\\.cache\\package-check-b76cc56f20a141c99c228a5430d4a514\\game 中文 [升级] & !\\THOIFNet-TestSave\\run-d36d68ce1f5044ff8eb089d5edf20874\\smoke.png"
+}

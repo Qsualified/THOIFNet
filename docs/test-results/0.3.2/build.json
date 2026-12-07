@@ -1,0 +1,23 @@
+{
+  "Version": "0.3.2",
+  "Protocol": 5,
+  "GameVersion": "1.0.91",
+  "GameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "ModSha256": "20b3b29a485bacde74299107ae7cc275015ed723cca0ec8554b5c49dea5aaac1",
+  "LiteNetLibSha256": "654afbb1f05f57add5e124ed9492975085fc1e86077e608b665a7d93025d591a",
+  "RecordedAtHongKong": "2026-11-11T20:26:51.741956+08:00",
+  "PairedCaptureCount": 55,
+  "CheckpointCount": 57,
+  "MaxCaptureSkewMs": 41.01599999998484,
+  "MissingAdditionalPngs": [
+    "stage-2-effect-14",
+    "stage-5-effect-23"
+  ],
+  "ProtocolAssertionsPassed": 2140,
+  "FlowCandidateModSha256": "f181e88f1d02797ccd27d60c40ae7228a185d1c19f867def09db73f3ace482fb",
+  "FullUserPlaytest": "Pending",
+  "SakuraRemotePlaytest": "Pending",
+  "FormalSavesUnchanged": true,
+  "ShortDashesBeforeRetry": 5,
+  "ShortDashesAfterRetry": 5
+}

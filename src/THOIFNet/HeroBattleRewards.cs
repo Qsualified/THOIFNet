@@ -1,0 +1,697 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
+using HarmonyLib;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace THOIFNet;
+
+internal sealed class HeroBattleRewards
+{
+    private readonly bool[] curse=new bool[2];
+    private readonly HoreModeSettings.万宝槌奖池[] hammer=new HoreModeSettings.万宝槌奖池[2];
+    private readonly Queue<Prop>[] unequipped={new(),new()};
+    private readonly Queue<int>[] extra={new(),new()};
+    private readonly Prop?[] replacement=new Prop?[2];
+    private Queue<int>? bonusDraw;
+    internal bool DrawingBonus => bonusDraw!=null;
+    internal void AddBonus(List<RowCfgShopItem> items) => bonusDraw!.Enqueue(items[0].id);
+
+    internal void Complete(HeroRun run)
+    {
+        var room=NetworkSession.Instance!;
+        var pair=room.Pair!;
+        var basis=pair.Store.Current!.Open!;
+        if (basis.Phase!="battle" || run.Camp.Phase!=CampPhase.Fighting) return;
+        var offers=new BattleReward[2];
+        foreach (var actor in ActorContexts.Actors)
+        {
+            int owner=pair.Owner(actor.Id);
+            if (actor.Dead) CoopSession.RestoreActor(actor);
+            using (actor.Enter())
+            {
+                var d=actor.Data;
+                d.CurDataIndex=basis.Level;
+                d.CurData3=run.Shared.CurData3;
+                d.Out.Add((basis.Level,Player.AllStageNoHit==1,Player.AllStageNoHit==1 && Player.AllStageNoKill==1));
+                d.结束一局战斗=true;
+                d.AreadyRefresh=false;
+                BaseSingleTon<BattleManager>.Instance.战后重置数据();
+                foreach (var item in Player.DelItemID) HoreModeSettings.Instance.Sell(item,0);
+                foreach (var card in d.CurEquipSpellCards.Where(c=>c.ID>=0 && c.ID<30 && (c.Times1<=0 || c.ID==23 && actor.UsedDreamDiary)).ToList())
+                {
+                    d.CurKnapsack.Remove(card); d.CurSpellCard.Remove(card); card.ID=-1;
+                }
+                actor.UsedDreamDiary=false;
+                foreach (var card in d.CurEquipSpellCards) card.Times=card.Times1;
+                curse[owner]=d.战后诅咒剩余次数>0 && UnityEngine.Random.value<d.战后获得诅咒概率;
+                hammer[owner]=HoreModeSettings.Instance.GetWBCAward();
+                var summary=JieSuan_Temp.Instance;
+                summary.PropAward=actor.HeroPropAward;
+                var breakdown=summary.Calc().ToArray();
+                var amount=(int)(breakdown.Sum()*d.MultiplyingPower);
+                int before=d.CoinTotal;
+                if (d.局内代币获取倍率>0)
+                    HoreModeSettings.Instance.CoinInner+=(int)(amount/d.局内代币获取倍率);
+                var reward=new BattleReward { Breakdown=breakdown, Multiplier=d.MultiplyingPower, Wallet=d.CoinInner, Coins=d.CoinTotal-before };
+                if (d.战后奖励开关>0)
+                {
+                    var panel=AwardPanel1.Instance;
+                    panel.AwardCount=Mathf.Clamp(3+d.ExtraItemCount,1,99);
+                    var items=panel.GetItems();
+                    while (Player.ContainItem(443) && !panel.ContainSR_Or_SSR(items)) items=panel.GetItems();
+                    reward.Items=items.Select(item=>item.id).ToArray();
+                    if(d.NotAll) {d.全都要次数++;d.NotAll=false;}
+                    reward.HasAll=d.全都要次数>0;
+                    reward.Exchange=Exchange(d,items.Count);
+                }
+                offers[owner]=reward;
+            }
+        }
+        // No UI, yield or outgoing choice can intervene between computing both
+        // native payouts and writing the single authoritative victory revision.
+        if (room.CaptureHero(run,phase:"reward",rewards:offers,operation:"win/"+basis.Attempt))
+        {
+            run.Camp.ShowRewards();
+            run.Trade.Changed(2);
+        }
+    }
+
+    internal void Local(int choice,bool equip=false)
+    {
+        var room=NetworkSession.Instance!;
+        var pair=room.Pair!;
+        var offer=pair.Store.Current!.Open!.Rewards![pair.Store.Index(pair.Local)];
+        if (room.Host) Choose(1,offer.Step,choice,equip);
+        else room.Send(Message.RewardChoice,w=>{w.Put(room.Epoch);w.Put(offer.Step);w.Put(choice);w.Put(equip);});
+    }
+
+    internal void Choose(int actor,int step,int choice,bool equip)
+    {
+        var room=NetworkSession.Instance!;
+        var run=CoopSession.Hero!;
+        var pair=room.Pair!;
+        var basis=pair.Store.Current?.Open;
+        if (run.Leaving || Plugin.Instance.LeavingRoom || basis?.Phase!="reward") return;
+        int owner=pair.Owner(actor);
+        var offers=(BattleReward[])basis.Rewards!.Clone();
+        var offer=offers[owner].Copy();
+        if (step!=offer.Step) return;
+        if(choice==BattleReward.NoticeDone)
+        {
+            if(!offer.Finished || offer.Notices.Length==0) return;
+            // Publish that the notices are cleared so the guest can tell whether
+            // the host still has a reward step before showing the waiting prompt.
+            offer.Notices=Array.Empty<BattleNotice>();
+            offers[owner]=offer;
+            if(room.CaptureHero(run,phase:"reward",rewards:offers,operation:$"notice/{basis.Attempt}/{owner}/{step}"))
+                Advance(run,offers);
+            return;
+        }
+        var players=(HeroMeta[])pair.Store.Current!.Players.Clone();
+        using (ActorContexts.Actors[actor-1].Enter())
+        {
+            var d=Player.Data;
+            if (offer.Choice==-2)
+            {
+                bool all=choice==BattleReward.TakeAll && offer.HasAll && offer.Items.Length>0;
+                if(choice!=-1 && !all && !offer.Items.Contains(choice)) return;
+                offer.Choice=choice;
+                if(all)
+                {
+                    d.全都要次数--;
+                    d.NotAll=false;
+                    foreach (int item in offer.Items) Grant(owner,item);
+                }
+                else if(choice>=0) Grant(owner,choice);
+                else if(offer.Exchange>0) HoreModeSettings.Instance.CoinInner+=offer.Exchange;
+            }
+            else if (offer.EquipPrompt!=0)
+            {
+                if(choice!=BattleReward.Equip) return;
+                if(equip) d.CurEquipSpellCards[EquipSlot(d,replacement[owner]!.ID)]=replacement[owner]!;
+                replacement[owner]=null;
+                offer.EquipPrompt=0;
+            }
+            else if (offer.ExtraItem>=0)
+            {
+                if(choice==offer.ExtraItem) Grant(owner,choice);
+                else if(choice==-1) HoreModeSettings.Instance.CoinInner+=offer.ExtraExchange;
+                else return;
+                offer.ExtraItem=-1;
+                offer.ExtraExchange=0;
+            }
+            else return;
+            while (unequipped[owner].Count>0 && offer.EquipPrompt==0)
+            {
+                var item=unequipped[owner].Dequeue();
+                int slot=EquipSlot(d,item.ID);
+                if (slot>=0)
+                {
+                    replacement[owner]=item;
+                    offer.EquipPrompt=slot<2 ? 110401 : d.CurEquipSpellCards[2].ID==0 ? 110402 : 110403;
+                }
+            }
+            if(offer.EquipPrompt==0 && extra[owner].Count>0)
+            {
+                offer.ExtraItem=extra[owner].Dequeue();
+                offer.ExtraExchange=Exchange(d,1);
+            }
+            if(offer.Finished) FinishPersonal(run,owner,offer);
+            offer.Wallet=d.CoinInner;
+            offer.Step++;
+            players[owner]=HeroPairSession.Native(d);
+        }
+        offers[owner]=offer;
+        if (!room.CaptureHero(run,phase:"reward",rewards:offers,operation:$"choice/{basis.Attempt}/{owner}/{offer.Step}",players:players)) return;
+        if(offer.Finished && hammer[owner].Type==HoreModeSettings.万宝槌奖励类型.重生次数) run.Camp.Publish();
+        if(actor==2) run.Trade.Changed(2);
+        Advance(run,offers);
+    }
+
+    private void Grant(int owner,int id)
+    {
+        bonusDraw=extra[owner];
+        try {unequipped[owner].Enqueue(Player.AddItem(id,autoEquip:false));}
+        finally {bonusDraw=null;}
+    }
+
+    private static int EquipSlot(PlayerData d,int id) => id<30
+        ? d.CurEquipSpellCards[0].ID<0 ? 0 : d.CurEquipSpellCards[1].ID<0 ? 1 : -1
+        : DataMgr.PropsDic[id].type==1 ? 2 : -1;
+
+    private static int Exchange(PlayerData d,int count)
+    {
+        var settings=HoreModeSettings.Instance;
+        return (int)((settings.SellBase+count*settings.SellPerItem)*d.局内代币获取倍率*d.放弃物品奖励倍率);
+    }
+
+    private void FinishPersonal(HeroRun run,int owner,BattleReward offer)
+    {
+        var d=Player.Data;
+        var notices=new List<BattleNotice>();
+        if(offer.Choice==BattleReward.TakeAll) AddCurse(notices,56353025);
+        if(curse[owner])
+        {
+            d.战后诅咒剩余次数--;
+            AddCurse(notices,56353025);
+        }
+        foreach(var card in d.CurEquipSpellCards.Where(c=>c.ID>=0 && c.ID<=30 && c.Times1<=0))
+        {
+            d.CurKnapsack.Remove(card);d.CurSpellCard.Remove(card);card.ID=-1;
+        }
+        ApplyHammer(run,hammer[owner],notices);
+        if(d.随机三张符卡次数加1==1f)
+        {
+            d.CurKnapsack.Shuffle();
+            foreach(var card in d.CurKnapsack.Where(card=>card.ID<30).Take(3))
+            {
+                if(d.CurEquipSpellCards.Contains(card)) card.Times1++;
+                card.Times++;
+            }
+        }
+        if(d.战后等级换代币比例!=0 && d.HeroLevel!=0)
+        {
+            int level=d.HeroLevel, coins=level*d.战后等级换代币比例;
+            d.CoinInner+=coins;
+            d.HeroLevel=0;
+            notices.Add(new BattleNotice {Text=110510,Value=level,Extra=coins});
+        }
+        foreach(var card in d.CurEquipSpellCards) card.Times=card.Times1;
+        offer.Notices=notices.ToArray();
+    }
+
+    private void Advance(HeroRun run,BattleReward[] offers)
+    {
+        if (offers.Any(reward=>!reward.Finished || reward.Notices.Length>0)) return;
+        advancing=true;
+        if(waitingPrompt) waitingPrompt!.gameObject.SetActive(false);
+        using (ActorContexts.Actors[0].Enter())
+        {
+            run.Personal(2).重开次数=run.Shared.重开次数;
+            DataMgr.NextLevel();
+            BaseSingleTon<BattleManager>.Instance.GotoIntermission(battle:true);
+        }
+    }
+
+    private static void AddCurse(List<BattleNotice> notices,int text)
+    {
+        var curse=HoreModeSettings.Instance.RandomGetZuZhou();
+        var d=Player.Data;
+        d.Zuzhou.Add(Player.AddItem(curse.ID,null,true,d.永久诅咒,curse.MaxTimes));
+        notices.Add(new BattleNotice {Text=text,Value=curse.ID});
+    }
+
+    private static void ApplyHammer(HeroRun run,HoreModeSettings.万宝槌奖池 award,List<BattleNotice> notices)
+    {
+        var d=Player.Data;
+        switch(award.Type)
+        {
+            case HoreModeSettings.万宝槌奖励类型.None:
+                return;
+            case HoreModeSettings.万宝槌奖励类型.局内代币:
+                d.CoinInner+=award.Count;d.CoinInner1=d.CoinInner;
+                break;
+            case HoreModeSettings.万宝槌奖励类型.生命雪花:
+                if(d.勇者模式禁疗==0) d.HeroHp=Mathf.Clamp(d.HeroHp+award.Count,0,d.勇者模式血量上限);
+                break;
+            case HoreModeSettings.万宝槌奖励类型.勇气等级:
+                d.HeroLevel=Mathf.Clamp(d.HeroLevel+award.Count,0,Mathf.Min(d.勇者模式等级上限,d.勇者模式等级上限1));
+                break;
+            case HoreModeSettings.万宝槌奖励类型.商店免费刷新次数:
+                d.RefreshTime+=award.Count;
+                break;
+            case HoreModeSettings.万宝槌奖励类型.移除全部诅咒:
+                var items=BaseSingleTon<ConfigManager>.Instance.cfgShopItem;
+                foreach(var item in d.CurKnapsack.Where(item=>items[item.ID].type==4).ToArray())
+                    HoreModeSettings.Instance.RemoveProp(item);
+                d.Zuzhou.Clear();d.ZuZhouCopy.Clear();
+                break;
+            case HoreModeSettings.万宝槌奖励类型.重生次数:
+                run.Shared.重开次数+=award.Count;
+                run.Personal(2).重开次数=run.Shared.重开次数;
+                break;
+            case HoreModeSettings.万宝槌奖励类型.获得随机诅咒:
+                AddCurse(notices,30002);
+                return;
+            case HoreModeSettings.万宝槌奖励类型.包内符卡次数加一:
+                ToolFun.ExecuteEvents("【符卡次数，1】");
+                break;
+        }
+        int message=award.Type==HoreModeSettings.万宝槌奖励类型.包内符卡次数加一?30017:30010+(int)award.Type;
+        notices.Add(new BattleNotice {Text=message});
+    }
+
+    private string displayedAttempt="";
+    private bool summaryOpen, itemsOpen, guestBackdrop, previousMaskVisible;
+    private int noticeIndex;
+    private int presentedStep;
+    private bool noticeAcknowledged, advancing;
+    private Text? waitingPrompt;
+    private Color previousMaskColor;
+    internal BattleReward? DisplayCalculation;
+
+    internal void Present(NetworkSession room)
+    {
+        var pair=room.Pair!;
+        var basis=pair.Store.Current?.Open;
+        if(basis?.Phase!="reward") return;
+        var offer=basis.Rewards![pair.Store.Index(pair.Local)];
+        if(offer.Choice!=-2)
+        {
+            var modal=DynamicPanel.Instance;
+            if(modal.ExistFrame || modal.ExistTC || modal.ExistTeaching || modal.BtnClickCD>0) return;
+            if(presentedStep!=offer.Step)
+            {
+                HidePages();
+                presentedStep=offer.Step;
+                if(!room.Host)
+                {
+                    var d=CoopSession.Hero!.Personal(2);
+                    d.CoinInner=d.CoinInner1=offer.Wallet;
+                }
+                if(offer.EquipPrompt!=0)
+                {
+                    var run=CoopSession.Hero;
+                    void Reply(bool equip)
+                    {
+                        if(CoopSession.Hero==run && run!.Camp.Phase==CampPhase.Rewards) Local(BattleReward.Equip,equip);
+                    }
+                    HeroConfirmation.Show(offer.EquipPrompt,Reply);
+                    return;
+                }
+                if(offer.ExtraItem>=0)
+                {
+                    ShowItems(new[]{offer.ExtraItem},offer.ExtraExchange,false);
+                    return;
+                }
+            }
+            if(!offer.Finished || offer.Notices.Length==0 || noticeAcknowledged) return;
+            if(noticeIndex<offer.Notices.Length) ShowNotice(offer.Notices[noticeIndex++]);
+            else {noticeAcknowledged=true;Local(BattleReward.NoticeDone);}
+            return;
+        }
+        if(displayedAttempt==basis.Attempt) return;
+        displayedAttempt=basis.Attempt;
+        noticeIndex=0;
+        presentedStep=0;
+        noticeAcknowledged=advancing=false;
+        if(!room.Host)
+        {
+            var run=CoopSession.Hero!;
+            run.Bind(2);
+            ShowGuestBackdrop();
+            run.Personal(2).CoinInner=run.Personal(2).CoinInner1=offer.Wallet;
+            run.Personal(2).MultiplyingPower=offer.Multiplier;
+        }
+        var page=JieSuan_Temp.Instance;
+        DisplayCalculation=offer;
+        try {page.InitItem();} finally {DisplayCalculation=null;}
+        summaryOpen=true;
+        page.RealShow();
+    }
+
+    internal void PresentWaitingPrompt(HeroRun run,NetworkSession? room)
+    {
+        bool waiting=false;
+        if(run.Camp.Phase==CampPhase.Rewards && !advancing && !summaryOpen && !itemsOpen &&
+            room?.Pair is HeroPairSession pair && pair.Store.Current?.Open is {Phase:"reward"} basis)
+        {
+            var offer=basis.Rewards![pair.Store.Index(pair.Local)];
+            var modal=DynamicPanel.Instance;
+            bool finished=offer.Finished && presentedStep==offer.Step && (offer.Notices.Length==0 || noticeAcknowledged);
+            if(!room.Host && finished)
+            {
+                var hostOffer=basis.Rewards[pair.Owner(1)];
+                advancing=hostOffer.Finished && hostOffer.Notices.Length==0;
+            }
+            // The native tip releases ExistFrame before its closing animation ends.
+            bool tipFading=modal.TipFrameGo.activeInHierarchy && modal.TipFrameGo.transform.localScale.x>0f;
+            waiting=finished && !advancing && !modal.ExistFrame && !modal.ExistTC && !modal.ExistTeaching &&
+                !tipFading && !LoadingPanel.Instance.gameObject.activeInHierarchy;
+        }
+        if(waiting && !waitingPrompt)
+        {
+            var font=DynamicPanel.Instance.NpcTip.font;
+            const string message="等待另一名玩家选择道具…";
+            const string fallback="等待另一名玩家选择道具...";
+            var glyphs=message.Select(character=>(Character:character,Present:font.HasCharacter(character))).ToArray();
+            bool hasEllipsis=glyphs[glyphs.Length-1].Present;
+            bool hasPeriod=font.HasCharacter('.');
+            Plugin.Log.LogInfo($"Reward waiting font '{font.name}': " +
+                string.Join(", ",glyphs.Select(glyph=>$"U+{(int)glyph.Character:X4}={glyph.Present}")) + $", U+002E={hasPeriod}");
+            if(!glyphs.Take(glyphs.Length-1).All(glyph=>glyph.Present) || !hasEllipsis && !hasPeriod)
+                throw new InvalidOperationException("Native reward waiting font is missing required glyphs: "+font.name);
+
+            var ui=UIMgr.Instance;
+            var prompt=new GameObject("HeroRewardWaitingPrompt",typeof(RectTransform),typeof(Text));
+            var rect=(RectTransform)prompt.transform;
+            // Both backdrops are children of the native Canvas, before loading and popup UI.
+            rect.SetParent(ui.transform,false);
+            rect.SetSiblingIndex(Mathf.Max(ui.DefeatMask.transform.GetSiblingIndex(),ui.SceneMask.transform.GetSiblingIndex())+1);
+            rect.sizeDelta=new Vector2(800,90);
+            waitingPrompt=prompt.GetComponent<Text>();
+            waitingPrompt.font=font;
+            waitingPrompt.text=hasEllipsis?message:fallback;
+            waitingPrompt.fontSize=42;
+            waitingPrompt.alignment=TextAnchor.MiddleCenter;
+            waitingPrompt.color=Color.white;
+            waitingPrompt.raycastTarget=false;
+        }
+        if(waitingPrompt && waitingPrompt!.gameObject.activeSelf!=waiting)
+            waitingPrompt.gameObject.SetActive(waiting);
+    }
+
+    private static void ShowNotice(BattleNotice notice)
+    {
+        var cfg=BaseSingleTon<ConfigManager>.Instance;
+        var modal=DynamicPanel.Instance;
+        int language=(int)BaseMonoSingleTon<GameManager>.Instance.LanguageId;
+        if(notice.Text is 56353025 or 30002)
+            modal.ShowAlert(notice.Text,null,pause:false,new object[]{cfg.cfgText[cfg.cfgProps[notice.Value].effectIntroduce].contents[language]});
+        else if(notice.Text==110510)
+            modal.ShowTipFrame(notice.Text,()=>{},-1f,false,true,new object[]{notice.Value,notice.Extra});
+        else modal.ShowTipFrame(30001,()=>{},-1f,false,true,new object[]{cfg.cfgText[notice.Text].contents[language]});
+    }
+
+    internal void Next()
+    {
+        if(!summaryOpen || JieSuan_Temp.Instance.CantOprate) return;
+        HidePages();
+        var pair=NetworkSession.Instance!.Pair!;
+        var offer=pair.Store.Current!.Open!.Rewards![pair.Store.Index(pair.Local)];
+        if(offer.Items.Length==0) {Local(-1);return;}
+        ShowItems(offer.Items,offer.Exchange,offer.HasAll);
+    }
+
+    private void ShowItems(int[] ids,int exchange,bool all)
+    {
+        var page=AwardPanel1.Instance;
+        page.InitItem(1,all?3:ids.Length,ids.Select(id=>BaseSingleTon<ConfigManager>.Instance.cfgShopItem[id]).ToList());
+        page.Number.text="+"+exchange;
+        page.AllButtom.SetActive(all);
+        page.Bg.sizeDelta=new Vector2(page.Bg.sizeDelta.x,all?477f:300f);
+        itemsOpen=true;
+        page.RealShow();
+    }
+
+    internal void Pick(int slot)
+    {
+        var panel=AwardPanel1.Instance;
+        if(!itemsOpen || panel.CantOprate || DynamicPanel.Instance.ExistFrame || DynamicPanel.Instance.ExistTeaching || DynamicPanel.Instance.ExistTC) return;
+        var pair=NetworkSession.Instance!.Pair!;
+        var offer=pair.Store.Current!.Open!.Rewards![pair.Store.Index(pair.Local)];
+        if(offer.Choice!=-2 && (offer.ExtraItem<0 || presentedStep!=offer.Step)) return;
+        if(slot==BattleReward.TakeAll)
+        {
+            if(offer.Choice!=-2 || !offer.HasAll) return;
+            AudioMgr.PlaySoundGP(HoreModeSettings.Instance.GetAudioClip(HoreModeSettings.Instance.全都要));
+            HidePages();Local(BattleReward.TakeAll);return;
+        }
+        int id=slot<0 ? -1 : offer.ExtraItem>=0 ? offer.ExtraItem : offer.Items[slot];
+        HidePages();Local(id);
+    }
+
+    internal void ShowGuestBackdrop()
+    {
+        if(guestBackdrop) return;
+        var mask=UIMgr.Instance.DefeatMask;
+        previousMaskVisible=mask.gameObject.activeSelf;previousMaskColor=mask.color;
+        guestBackdrop=true;mask.color=Color.black;mask.gameObject.SetActive(true);
+    }
+
+    internal void Close()
+    {
+        advancing=true;
+        if(waitingPrompt)
+        {
+            waitingPrompt!.gameObject.SetActive(false);
+            UnityEngine.Object.Destroy(waitingPrompt.gameObject);
+            waitingPrompt=null;
+        }
+        HidePages();
+        if(!guestBackdrop) return;
+        guestBackdrop=false;
+        var mask=UIMgr.Instance.DefeatMask;
+        mask.color=previousMaskColor;mask.gameObject.SetActive(previousMaskVisible);
+    }
+    private void HidePages()
+    {
+        if(summaryOpen) HeroTrade.ClosePage(JieSuan_Temp.Instance);
+        if(itemsOpen) HeroTrade.ClosePage(AwardPanel1.Instance);
+        summaryOpen=itemsOpen=false;
+    }
+}
+
+[HarmonyPatch]
+internal static class HeroDreamDiary
+{
+    private static MethodBase TargetMethod() => AccessTools.Method(typeof(PlayerNormal),"ReleaseSkill")
+        .GetCustomAttribute<AsyncStateMachineAttribute>().StateMachineType.GetMethod("MoveNext",BindingFlags.Instance|BindingFlags.NonPublic);
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
+    {
+        var used=AccessTools.Field(typeof(BattleManager),nameof(BattleManager.用过梦日记));
+        foreach(var op in code)
+        {
+            if(op.StoresField(used))
+            {
+                op.opcode=OpCodes.Call;
+                op.operand=AccessTools.Method(typeof(HeroDreamDiary),nameof(MarkUsed));
+            }
+            yield return op;
+        }
+    }
+
+    private static void MarkUsed(BattleManager battle,bool used)
+    {
+        if(CoopSession.Hero!=null && ActorContexts.Current is CoopActor actor) actor.UsedDreamDiary=used;
+        else battle.用过梦日记=used;
+    }
+}
+
+[HarmonyPatch(typeof(JieSuan_Temp),nameof(JieSuan_Temp.Calc))]
+internal static class HeroRewardBreakdown
+{
+    private static bool Prefix(ref List<int> __result)
+    {
+        if(CoopSession.Hero?.Rewards.DisplayCalculation is not BattleReward offer) return true;
+        __result=offer.Breakdown.ToList();
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(JieSuan_Temp),nameof(JieSuan_Temp.Close))]
+internal static class HeroRewardContinue
+{
+    private static bool Prefix()
+    {
+        if(CoopSession.Hero is not HeroRun run || run.Camp.Phase!=CampPhase.Rewards) return true;
+        run.Rewards.Next();
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(BattleManager),nameof(BattleManager.HeroModeBattleAfter))]
+internal static class OrdinaryHeroVictory
+{
+    private static bool Prefix()
+    {
+        if (CoopSession.Hero is not HeroRun run) return true;
+        if (!CoopSession.Host || Plugin.Instance.LeavingRoom || run.Leaving) return false;
+        if (DataMgr.Finish()) {run.Endgame.Conclude(run,"victory");return false;}
+        run.Rewards.Complete(run);
+        return false;
+    }
+}
+
+// The native wallet tween resolves the ambient save on later frames, after the
+// owner scope has closed. The personal HUD and reward page display the balance.
+[HarmonyPatch(typeof(HoreModeSettings),nameof(HoreModeSettings.ShowCoin))]
+internal static class HeroWalletDisplay
+{
+    private static bool Prefix()
+    {
+        if (CoopSession.Hero==null) return true;
+        var d=BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data;
+        d.CoinInner1=d.CoinInner;
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(JieSuan_Temp),"A78")]
+internal static class PersonalPropAward
+{
+    private static void Prefix(JieSuan_Temp __instance)
+    {
+        if (CoopSession.Hero!=null && (ActorContexts.Current ?? ActorContexts.Primary) is CoopActor actor)
+            __instance.PropAward=actor.HeroPropAward;
+    }
+    private static void Postfix(JieSuan_Temp __instance)
+    {
+        if (CoopSession.Hero!=null && (ActorContexts.Current ?? ActorContexts.Primary) is CoopActor actor)
+            actor.HeroPropAward=__instance.PropAward;
+    }
+}
+
+// ClearAll destroys only the ambient native player's root. Stop both sets of
+// followers before that destruction; the second root belongs to the mod.
+[HarmonyPatch(typeof(BattleManager),nameof(BattleManager.OnExit))]
+internal static class HeroBattleActorExit
+{
+    private static void Prefix()
+    {
+        if (!CoopSession.Host || CoopSession.Hero is not HeroRun run || run.Level<0 || ActorContexts.Actors.Count!=2) return;
+        var second=ActorContexts.Actors[1].Root;
+        CoopSession.StopActors();
+        if (second) UnityEngine.Object.Destroy(second);
+    }
+}
+
+[HarmonyPatch(typeof(DataMgr),nameof(DataMgr.RealNextLevel))]
+internal static class HeroNextSnapshot
+{
+    private static void Prefix()
+    {
+        if (!CoopSession.Host || CoopSession.Hero is not HeroRun run || run.Shared.Out.Count==0) return;
+        var d=run.Personal(2);
+        d.CurTaskID=run.Shared.CurTaskID;
+        d.CurDataIndex=run.Shared.CurDataIndex;
+        d.CurData3=run.Shared.CurData3;
+        HeroEndgame.SavePersonalSnapshot(d);
+    }
+}
+
+// Boss.Start sets both grade flags together before the first stage. The native
+// assignment targets the ambient Player, while each actor owns its later hits.
+[HarmonyPatch(typeof(Boss),"Start")]
+internal static class HeroGradeStart
+{
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
+    {
+        foreach (var instruction in code)
+        {
+            yield return instruction;
+            if (instruction.StoresField(AccessTools.Field(typeof(Player),nameof(Player.AllStageNoKill))))
+                yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(HeroGradeStart),nameof(InitializeGuest)));
+        }
+    }
+    private static void InitializeGuest()
+    {
+        if (CoopSession.Hero==null || ActorContexts.Actors.Count!=2) return;
+        int hit=Player.AllStageNoHit, evade=Player.AllStageNoKill;
+        using(ActorContexts.Actors[1].Enter()) { Player.AllStageNoHit=hit; Player.AllStageNoKill=evade; }
+    }
+}
+
+// Boss.Next awards each completed stage through one Player.Instance setter.
+[HarmonyPatch]
+internal static class HeroStageExperience
+{
+    private static MethodBase TargetMethod()=>AccessTools.EnumeratorMoveNext(AccessTools.Method(typeof(Boss),"Next"));
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        foreach (var instruction in instructions)
+        {
+            if (instruction.Calls(AccessTools.PropertySetter(typeof(Player),nameof(Player.CurExp))))
+            {
+                instruction.opcode=OpCodes.Call;
+                instruction.operand=AccessTools.Method(typeof(HeroStageExperience),nameof(Grant));
+            }
+            yield return instruction;
+        }
+    }
+    private static void Grant(Player player,float next)
+    {
+        if (CoopSession.Hero==null) { player.CurExp=next; return; }
+        float gain=next-player.CurExp;
+        foreach (var actor in ActorContexts.Actors)
+            using(actor.Enter()) actor.Player.CurExp+=gain;
+    }
+}
+
+[HarmonyPatch(typeof(Player),nameof(Player.Init))]
+internal static class HeroGuestBattleGrowth
+{
+    // The camp level setter can write the fresh instance's zero back to the
+    // owner's save before the next native instruction reads its experience.
+    private static float SavedCampExp() => CoopSession.Hero==null ? 0 : Player.Data.HeroExp;
+    private static float CampInput(PlayerData data,float saved) => CoopSession.Hero==null ? data.HeroExp : saved;
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code,ILGenerator generator)
+    {
+        var saved=generator.DeclareLocal(typeof(float));
+        yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(HeroGuestBattleGrowth),nameof(SavedCampExp)));
+        yield return new CodeInstruction(OpCodes.Stloc,saved);
+        var exp=AccessTools.Field(typeof(PlayerData),nameof(PlayerData.HeroExp));
+        foreach (var instruction in code)
+        {
+            if (!instruction.LoadsField(exp)) {yield return instruction; continue;}
+            instruction.opcode=OpCodes.Ldloc; instruction.operand=saved;
+            yield return instruction;
+            yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(HeroGuestBattleGrowth),nameof(CampInput)));
+        }
+    }
+    private static void Prefix(Player __instance,out (bool,float,int,int,float) __state)
+    {
+        __state=default;
+        if (CoopSession.Hero is not HeroRun run || run.Level<0 || ActorContexts.Resolve(__instance)?.Id!=2) return;
+        var battle=BaseSingleTon<BattleManager>.Instance;
+        __state=(true,battle.CurHp,battle.CurHpClip,battle.CurLevel,battle.CurExp);
+        var d=run.Personal(2);
+        battle.CurHp=d.CurHp1; battle.CurHpClip=d.CurHpClip1;
+        battle.CurLevel=d.CurLevelSave1; battle.CurExp=d.CurExp1;
+    }
+    private static Exception? Finalizer(Exception? __exception,(bool,float,int,int,float) __state)
+    {
+        if (__state.Item1)
+        {
+            var battle=BaseSingleTon<BattleManager>.Instance;
+            (_,battle.CurHp,battle.CurHpClip,battle.CurLevel,battle.CurExp)=__state;
+        }
+        return __exception;
+    }
+}

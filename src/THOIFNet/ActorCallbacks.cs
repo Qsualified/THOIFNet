@@ -1,0 +1,251 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
+using UnityEngine;
+
+namespace THOIFNet;
+
+[HarmonyPatch]
+internal static class ActorEventPatch
+{
+    private static readonly Dictionary<(CoopActor, Delegate), Func<object[], object>> wrappers = new Dictionary<(CoopActor, Delegate), Func<object[], object>>();
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(EventMgr), nameof(EventMgr.RegisterEvent), new[] { typeof(string), typeof(Func<object[],object>) });
+        yield return AccessTools.Method(typeof(EventMgr), nameof(EventMgr.UnRegisterEvent), new[] { typeof(string), typeof(Func<object[],object>) });
+    }
+    internal static void Reset()=>wrappers.Clear();
+    private static void Prefix(ref Func<object[], object> __1, MethodBase __originalMethod)
+    {
+        if (!CoopSession.Active || !CoopSession.Host) return;
+        var owner = ActorContexts.Resolve(__1.Target) ?? ActorContexts.Current;
+        if (owner == null) return;
+        var key=(owner,(Delegate)__1);
+        if (!wrappers.TryGetValue(key,out var wrapper))
+        {
+            if(__originalMethod.Name==nameof(EventMgr.UnRegisterEvent)) return;
+            var original=__1;
+            wrapper=args => {
+                if (owner.Dead || owner.Player==null || (ActorContexts.Current != null && ActorContexts.Current != owner)) return null!;
+                using(owner.Enter()) return original(args);
+            };
+            wrappers.Add(key,wrapper);
+        }
+        __1=wrapper;
+    }
+}
+
+[HarmonyPatch]
+internal static class ActorTimerPatch
+{
+    private static IEnumerable<MethodBase> TargetMethods() => typeof(PETimer).GetMethods()
+        .Where(m => m.Name.StartsWith("Add",StringComparison.Ordinal) && m.GetParameters().Length > 0 && m.GetParameters()[0].ParameterType == typeof(Action<int>));
+    private static void Prefix(ref Action<int> __0)
+    {
+        if (!CoopSession.Active || !CoopSession.Host) return;
+        var owner=ActorContexts.Current;var phaseFlow=EncounterFlow.Depth>0;
+        var run = CoopSession.Hero;
+        var scene = run?.Scene;
+        if(owner==null && !phaseFlow && (run == null || run.Leaving)) return;
+        var original=__0;
+        __0=value => {
+            if(run != null && (CoopSession.Hero != run || run.Scene != scene || run.Leaving)) return;
+            if(owner!=null && owner.Player==null) return;
+            if(phaseFlow) EncounterFlow.Depth++;
+            try {if(owner!=null) {using(owner.Enter()) original(value);} else original(value);}
+            finally {if(phaseFlow) EncounterFlow.Depth--;}
+        };
+    }
+}
+
+internal static class ProjectileOwners
+{
+    internal static readonly Dictionary<int,CoopActor> Owners = new Dictionary<int,CoopActor>();
+}
+
+[HarmonyPatch(typeof(Bullet), nameof(Bullet.OnSpawn))]
+internal static class BulletReusePatch
+{
+    [HarmonyPriority(Priority.First)]
+    private static void Prefix(Bullet __instance) => ProjectileOwners.Owners.Remove(__instance.GetInstanceID());
+}
+
+[HarmonyPatch(typeof(Bullet), nameof(Bullet.InitFinish))]
+internal static class BulletOwnerPatch
+{
+    private static void Prefix(Bullet __instance, Transform source,out ActorScope __state)
+    {
+        __state=default;
+        if (!CoopSession.Active || !CoopSession.Host) return;
+        var sourceOwner=ActorContexts.Resolve(source);
+        if(__instance.isFromEnemy && sourceOwner==null) return;
+        var owner=sourceOwner ?? ActorContexts.Current;
+        if(owner!=null) {ProjectileOwners.Owners[__instance.GetInstanceID()]=owner;__state=owner.Enter();}
+    }
+#if THOIFNET_TEST
+    private static void Postfix(Bullet __instance)
+    {
+        EquipmentTest.Grenade(__instance);
+        FireStartupTest.NativeBullet(__instance);
+    }
+#endif
+    private static Exception? Finalizer(Exception? __exception,ActorScope __state) {__state.Dispose();return __exception;}
+}
+
+[HarmonyPatch(typeof(Bullet), "OnTriggerEnter2D")]
+internal static class ProjectileCollisionPatch
+{
+    private static void Prefix(Bullet __instance, Collider2D collision, out ActorScope __state)
+    {
+        __state=default;
+        if(!CoopSession.Active || !CoopSession.Host) return;
+        var owner=ActorContexts.Resolve(collision);
+        if(owner==null) ProjectileOwners.Owners.TryGetValue(__instance.GetInstanceID(),out owner);
+        if(owner!=null) __state=owner.Enter();
+    }
+    private static Exception? Finalizer(Exception? __exception, ActorScope __state) { __state.Dispose(); return __exception; }
+}
+
+[HarmonyPatch(typeof(Bullet), "OnHitPlayer")]
+internal static class ProjectileDamagePatch
+{
+    private static bool Prefix(Bullet __instance)
+    {
+        if(!CoopSession.Active || !CoopSession.Host) return true;
+        Player.Instance.Hit(null,(int)(__instance.Damage==0 ? 1 : __instance.Damage));
+        if(__instance.CanBeBlockByPlayer && Player.CurrentState.State==State.Normal && !__instance.isDestoryed)
+            AssetUtil.Recycle(__instance);
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(BattleManager), nameof(BattleManager.Invincible))]
+internal static class CoopInvinciblePatch
+{
+    private static bool Prefix(BattleManager __instance, ref bool __result)
+    {
+        if(!CoopSession.Active || !CoopSession.Host) return true;
+        __result=__instance.ReStarting || (Boss.Instance != null && Boss.Instance.Die) || ActorContexts.Actors.All(a=>a.Dead);
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(TargetBuffer), nameof(TargetBuffer.GetTarget))]
+internal static class CoopTargetPatch
+{
+    private static bool Prefix(EnumTargetId targetId, ref Transform __result)
+    {
+        if(!CoopSession.Active || !CoopSession.Host || targetId!=EnumTargetId.Player || ActorContexts.Primary==null || CoopSession.Starting) return true;
+        var origin=Boss.Instance!=null ? Boss.Instance.transform.position : ActorContexts.Primary.Player.transform.position;
+        CoopActor? actor=null;var distance=float.PositiveInfinity;
+        foreach(var candidate in ActorContexts.Actors)
+        {
+            if(candidate.Dead) continue;
+            var next=(candidate.Player.transform.position-origin).sqrMagnitude;
+            if(next<distance) {actor=candidate;distance=next;}
+        }
+        // Native boss tracking continues during the team defeat animation.
+        __result=(actor??ActorContexts.Primary).Player.transform;
+        return false;
+    }
+}
+
+// Timed expiry can create an explosion without a collision callback.
+[HarmonyPatch]
+internal static class ProjectileHitContext
+{
+    private static IEnumerable<MethodBase> TargetMethods()=>typeof(Bullet).GetMethods().Where(m=>m.Name==nameof(Bullet.OnHit));
+    private static void Prefix(Bullet __instance,out ActorScope __state)
+    {
+        __state=default;
+        if(CoopSession.Active && CoopSession.Host && ProjectileOwners.Owners.TryGetValue(__instance.GetInstanceID(),out var owner)) __state=owner.Enter();
+    }
+    private static Exception? Finalizer(Exception? __exception,ActorScope __state) {__state.Dispose();return __exception;}
+}
+
+[HarmonyPatch]
+internal static class EquipmentCollisionContext
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(BossHeart),"OnTriggerStay2D");
+        yield return AccessTools.Method(typeof(BossPart),"OnTriggerStay2D");
+        yield return AccessTools.Method(typeof(Patrol),"OnTriggerStay2D");
+        yield return AccessTools.Method(typeof(Reward),"OnTriggerEnter2D");
+    }
+    private static void Prefix(Collider2D collision,out ActorScope __state)
+    {
+        __state=default;
+        if(!CoopSession.Active || !CoopSession.Host) return;
+        var owner=ActorContexts.Resolve(collision);
+#if THOIFNET_TEST
+        if(EquipmentTest.Enabled && owner==null && collision.CompareTag("PlayerAttack"))
+            throw new InvalidOperationException("Unowned equipment collider: "+string.Join("/",collision.GetComponentsInParent<Transform>(true).Select(t=>t.name+"["+string.Join(",",t.GetComponents<Component>().Select(c=>c.GetType().Name))+"]")));
+#endif
+        if(owner!=null) __state=owner.Enter();
+    }
+    private static Exception? Finalizer(Exception? __exception,ActorScope __state) {__state.Dispose();return __exception;}
+}
+
+[HarmonyPatch(typeof(Reward),"Start")]
+internal static class EquipmentRewardStart
+{
+    private static void Prefix(Reward __instance,out ActorScope __state)
+    {
+        __state=default;
+        if(!CoopSession.Active || !CoopSession.Host) return;
+        var owner=ActorContexts.Resolve(__instance);
+        if(owner!=null) __state=owner.Enter();
+    }
+    private static Exception? Finalizer(Exception? __exception,ActorScope __state) {__state.Dispose();return __exception;}
+}
+
+
+// Native long-dash callbacks may be compiler singleton delegates with no owner field.
+// Their Rigidbody/Transform tween target still identifies the player.
+[HarmonyPatch(typeof(DG.Tweening.Tween),"DoGoto")]
+internal static class ActorTweenContext
+{
+    internal static readonly Dictionary<DG.Tweening.Tween,CoopActor> Owners=new Dictionary<DG.Tweening.Tween,CoopActor>();
+    internal static CoopActor? Owner(DG.Tweening.Tween tween)
+    {
+        if(Owners.TryGetValue(tween,out var owner)) return owner.Player!=null?owner:null;
+        return ActorContexts.Resolve(tween.target is GameObject go?go.transform:tween.target);
+    }
+    internal static void KillPlayers()
+    {
+        foreach(var tween in Owners.Keys.ToArray()) DG.Tweening.TweenExtensions.Kill(tween,false);
+        Owners.Clear();
+    }
+    private static void Prefix(DG.Tweening.Tween t,out ActorScope __state)
+    {
+        __state=default;if(!CoopSession.Active || !CoopSession.Host) return;
+        var actor=Owner(t);if(actor!=null) __state=actor.Enter();
+    }
+    private static Exception? Finalizer(Exception? __exception,ActorScope __state) {__state.Dispose();return __exception;}
+}
+
+[HarmonyPatch]
+internal static class ActorTweenCreation
+{
+    private static MethodBase TargetMethod()=>AccessTools.Method(typeof(DG.Tweening.Tween).Assembly.GetType("DG.Tweening.Core.TweenManager"),"AddActiveTween");
+    private static void Prefix(DG.Tweening.Tween t)
+    {
+        ActorTweenContext.Owners.Remove(t);
+        if(CoopSession.Active && CoopSession.Host && ActorContexts.Current!=null) ActorTweenContext.Owners.Add(t,ActorContexts.Current);
+    }
+}
+[HarmonyPatch]
+internal static class ActorTweenDespawn
+{
+    private static MethodBase TargetMethod()=>AccessTools.Method(typeof(DG.Tweening.Tween).Assembly.GetType("DG.Tweening.Core.TweenManager"),"Despawn",new[]{typeof(DG.Tweening.Tween),typeof(bool)});
+    private static void Prefix(DG.Tweening.Tween t,out ActorScope __state)
+    {
+        __state=default;if(!CoopSession.Active || !CoopSession.Host) return;
+        var actor=ActorTweenContext.Owner(t);if(actor!=null) __state=actor.Enter();
+    }
+    private static Exception? Finalizer(DG.Tweening.Tween t,Exception? __exception,ActorScope __state)
+    {ActorTweenContext.Owners.Remove(t);__state.Dispose();return __exception;}
+}

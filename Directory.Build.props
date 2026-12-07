@@ -1,0 +1,6 @@
+<Project>
+<PropertyGroup><LangVersion>latest</LangVersion><Nullable>enable</Nullable><Deterministic>true</Deterministic><TreatWarningsAsErrors>true</TreatWarningsAsErrors><Version>1.0.4</Version></PropertyGroup>
+<!-- Release hashes are recorded in Git; including Git metadata or SourceLink would change the DLL after each documentation update. -->
+<PropertyGroup Condition="'$(Configuration)'=='Release'"><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion><EnableSourceLink>false</EnableSourceLink></PropertyGroup>
+<Import Project="$(MSBuildThisFileDirectory)GamePath.props" Condition="Exists('$(MSBuildThisFileDirectory)GamePath.props')" />
+</Project>

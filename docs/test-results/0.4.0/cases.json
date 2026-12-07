@@ -1,0 +1,176 @@
+{
+  "FinalDll": "e6e3b90a1627e0f7ffac7c2037519c4b6720e22169c6a20e6252a0946ccee5bd",
+  "Policy": "Earlier cases retain actual DLL hashes; never relabeled as final-DLL complete coverage.",
+  "BossCases": [
+    {
+      "Case": "boss-1-normal-stage--1",
+      "Selection": "克劳恩皮丝 · 普通 · 整场战斗",
+      "ModSha256": "3cf2d378774b61e6cb502a78f1ae11d7e3267d43e1fe99d80efe6374d4992da3",
+      "StageRecords": 5,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/final/content-normal-first/boss-1-normal-stage--1"
+    },
+    {
+      "Case": "boss-1-hard-stage--1",
+      "Selection": "克劳恩皮丝 · 挑战 · 整场战斗",
+      "ModSha256": "6c8e0e396d6d1e7dfdf1784c16556e1dd0940dcb17e3a9397e8f75051d8250bd",
+      "StageRecords": 6,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/release/content-dynamic-fixed/boss-1-hard-stage--1"
+    },
+    {
+      "Case": "boss-2-normal-stage--1",
+      "Selection": "魔理沙 · 普通 · 整场战斗",
+      "ModSha256": "3400aa07870eabe395c35929550a5774eac562f2e1c82a73076f0bd5cd8a405f",
+      "StageRecords": 5,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/final2/content-bosses/boss-2-normal-stage--1"
+    },
+    {
+      "Case": "boss-2-hard-stage--1",
+      "Selection": "魔理沙 · 挑战 · 整场战斗",
+      "ModSha256": "3400aa07870eabe395c35929550a5774eac562f2e1c82a73076f0bd5cd8a405f",
+      "StageRecords": 6,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/final2/content-bosses/boss-2-hard-stage--1"
+    },
+    {
+      "Case": "boss-3-normal-stage--1",
+      "Selection": "魂魄妖梦 · 普通 · 整场战斗",
+      "ModSha256": "3400aa07870eabe395c35929550a5774eac562f2e1c82a73076f0bd5cd8a405f",
+      "StageRecords": 5,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/final2/content-bosses/boss-3-normal-stage--1"
+    },
+    {
+      "Case": "boss-3-hard-stage--1",
+      "Selection": "魂魄妖梦 · 挑战 · 整场战斗",
+      "ModSha256": "3400aa07870eabe395c35929550a5774eac562f2e1c82a73076f0bd5cd8a405f",
+      "StageRecords": 6,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/final2/content-bosses/boss-3-hard-stage--1"
+    },
+    {
+      "Case": "boss-4-normal-stage--1",
+      "Selection": "伊吹萃香 · 普通 · 整场战斗",
+      "ModSha256": "3400aa07870eabe395c35929550a5774eac562f2e1c82a73076f0bd5cd8a405f",
+      "StageRecords": 6,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/final2/content-bosses/boss-4-normal-stage--1"
+    },
+    {
+      "Case": "boss-4-hard-stage--1",
+      "Selection": "伊吹萃香 · 挑战 · 整场战斗",
+      "ModSha256": "3400aa07870eabe395c35929550a5774eac562f2e1c82a73076f0bd5cd8a405f",
+      "StageRecords": 7,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/final2/content-bosses/boss-4-hard-stage--1"
+    },
+    {
+      "Case": "boss-5-normal-stage--1",
+      "Selection": "河城荷取 · 普通 · 整场战斗",
+      "ModSha256": "3400aa07870eabe395c35929550a5774eac562f2e1c82a73076f0bd5cd8a405f",
+      "StageRecords": 6,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/final2/content-bosses/boss-5-normal-stage--1"
+    },
+    {
+      "Case": "boss-5-hard-stage--1",
+      "Selection": "河城荷取 · 挑战 · 整场战斗",
+      "ModSha256": "3400aa07870eabe395c35929550a5774eac562f2e1c82a73076f0bd5cd8a405f",
+      "StageRecords": 7,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/final2/content-bosses/boss-5-hard-stage--1"
+    },
+    {
+      "Case": "boss-6-normal-stage--1",
+      "Selection": "射命丸文 · 普通 · 整场战斗",
+      "ModSha256": "eb90a8b247b5e31237fd6285dc0db21a2406ba9a41a5b06eaece2924e3a57f9e",
+      "StageRecords": 6,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/release/content-bosses/boss-6-normal-stage--1"
+    },
+    {
+      "Case": "boss-6-hard-stage--1",
+      "Selection": "射命丸文 · 挑战 · 整场战斗",
+      "ModSha256": "eb90a8b247b5e31237fd6285dc0db21a2406ba9a41a5b06eaece2924e3a57f9e",
+      "StageRecords": 7,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/release/content-bosses/boss-6-hard-stage--1"
+    },
+    {
+      "Case": "boss-7-normal-stage--1",
+      "Selection": "博丽灵梦 · 普通 · 整场战斗",
+      "ModSha256": "eb90a8b247b5e31237fd6285dc0db21a2406ba9a41a5b06eaece2924e3a57f9e",
+      "StageRecords": 6,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/release/content-bosses/boss-7-normal-stage--1"
+    },
+    {
+      "Case": "background-final",
+      "Selection": "博丽灵梦 · 挑战 · 整场战斗",
+      "ModSha256": "ac5b6fa023939d5a1c8177bb983e3c41acebcb5774a48b135177b9b0bfee29ae",
+      "StageRecords": 7,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/delivery/background-final"
+    },
+    {
+      "Case": "boss-9-normal-stage--1",
+      "Selection": "哆来咪 · 普通 · 整场战斗",
+      "ModSha256": "93fd7ba5acb296763c5dcf4ae0219db0894c7a7312e68a85a48277f0ab1a386e",
+      "StageRecords": 11,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/release/content-doremy/boss-9-normal-stage--1"
+    },
+    {
+      "Case": "boss-3-hard-stage-2",
+      "Selection": "魂魄妖梦 · 挑战 · 极式「二天合一斩」",
+      "ModSha256": "6c8e0e396d6d1e7dfdf1784c16556e1dd0940dcb17e3a9397e8f75051d8250bd",
+      "StageRecords": 1,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/release/practice-middle/boss-3-hard-stage-2"
+    },
+    {
+      "Case": "boss-9-normal-stage-7",
+      "Selection": "哆来咪 · 普通 · 梦魇「群星之梦」",
+      "ModSha256": "6c8e0e396d6d1e7dfdf1784c16556e1dd0940dcb17e3a9397e8f75051d8250bd",
+      "StageRecords": 1,
+      "Won": true,
+      "ClientPassed": true,
+      "Scope": "accelerated native phase progression after short attack samples; not complete attack coverage",
+      "Evidence": "artifacts/validation-0.4.0/release/practice-late/boss-9-normal-stage-7"
+    }
+  ]
+}

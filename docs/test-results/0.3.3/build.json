@@ -1,0 +1,37 @@
+{
+  "Version": "0.3.3",
+  "Protocol": 6,
+  "UpdatedHongKong": "2026-11-12T01:56:49+08:00",
+  "ModSha256": "4654502adb42972a3b3bfd3ec7c72fd5a1b8e5ea9c89943a57daa9322ee8b909",
+  "GameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "BaselineModSha256": "20b3b29a485bacde74299107ae7cc275015ed723cca0ec8554b5c49dea5aaac1",
+  "Build": {
+    "Configuration": "Release",
+    "Warnings": 0,
+    "Errors": 0
+  },
+  "DeveloperChecks": {
+    "ProtocolAssertions": 2900,
+    "DefaultAndLaser1080FlowPassed": true,
+    "Short2KLaserNetworkPassed": true,
+    "PairedLaserEmitterCheckpoints": 34,
+    "ImpairedNetwork10TapsPassed": true,
+    "FormalSaveGuardsUnchanged": 21,
+    "Installer": "0.1/0.2/0.3.0/0.3.1/0.3.2 upgrade, reinstall, cancellation, uninstall preservation, unsupported build rejection, isolated packaged startup passed"
+  },
+  "Evidence": [
+    "performance-comparison.json",
+    "visual-comparison.json",
+    "protocol.txt",
+    "impaired-network.json",
+    "save-hashes.json",
+    "package-preflight.json"
+  ],
+  "UserLocalAcceptance": "pending",
+  "UserRealSakuraAcceptance": "pending",
+  "Limits": [
+    "Finite isolated tests, not full random-pattern or long-play validation.",
+    "Entry/loading long frames remain.",
+    "First-round P99 including entry did not improve in all cases."
+  ]
+}

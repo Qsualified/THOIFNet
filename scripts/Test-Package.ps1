@@ -1,0 +1,215 @@
+﻿[CmdletBinding()]
+param([Parameter(Mandatory=$true)][string]$GamePath)
+
+$ErrorActionPreference='Stop'
+$root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$source=(Resolve-Path -LiteralPath $GamePath).Path
+$version=([xml](Get-Content -LiteralPath (Join-Path $root 'Directory.Build.props') -Raw)).SelectSingleNode('//Version').InnerText.Trim()
+$release=Join-Path $root "artifacts/$version"
+$archive=Join-Path $release "THOIFNet-$version-win64.zip"
+$cmd=Join-Path $release 'Install-THOIFNet.cmd'
+$evidence=Get-Content -LiteralPath (Join-Path $root "docs/test-results/$version/build.json") -Raw | ConvertFrom-Json
+$production=$evidence.Build | Where-Object {$_.Mode -eq 'default'}
+$expected=@{'THOIFNet.dll'=$evidence.ModSha256; 'LiteNetLib.dll'=$production.LiteNetLibSha256}
+
+$data=Get-ChildItem -LiteralPath $source -Directory -Filter '*_Data' | Select-Object -First 1
+$gameAssembly=Join-Path $data.FullName 'Managed/Assembly-CSharp.dll'
+if((Get-FileHash -LiteralPath $gameAssembly -Algorithm SHA256).Hash -ne $evidence.VerifiedGameAssemblySha256) {
+    throw 'Source game fixture has the wrong Assembly-CSharp.dll'
+}
+$app=[IO.File]::ReadAllLines((Join-Path $data.FullName 'app.info'))
+$saveRoot=Join-Path $env:USERPROFILE ('AppData/LocalLow/'+$app[0]+'/'+$app[1])
+$stage=Join-Path $root ('.cache/package-check-'+[Guid]::NewGuid().ToString('N'))
+$package=Join-Path $stage 'package'
+$downloads=Join-Path $stage 'Downloads 中文 [离线] & !'
+$temp=Join-Path $stage 'temp'
+New-Item -ItemType Directory -Path $package,$downloads,$temp | Out-Null
+$pluginPath='BepInEx/plugins/THOIFNet'
+$newLine=[Environment]::NewLine
+
+function New-GameFixture([string]$Name) {
+    $game=Join-Path $stage $Name
+    $managed=Join-Path $game ($data.Name+'/Managed')
+    New-Item -ItemType Directory -Path $managed -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $source 'UnityPlayer.dll') -Destination $game
+    Copy-Item -LiteralPath $gameAssembly -Destination $managed
+    return $game
+}
+
+function Invoke-OfflineSetup([string]$Installer,[string]$InputText,[string]$Name) {
+    $start=[Diagnostics.ProcessStartInfo]::new()
+    $start.FileName=$env:ComSpec
+    $start.Arguments='/d /v:off /c ""'+$Installer+'""'
+    $start.WorkingDirectory=$stage
+    $start.UseShellExecute=$false
+    $start.CreateNoWindow=$true
+    $start.RedirectStandardInput=$true
+    $start.RedirectStandardOutput=$true
+    $start.RedirectStandardError=$true
+    $start.StandardOutputEncoding=[Text.Encoding]::UTF8
+    $start.StandardErrorEncoding=[Text.Encoding]::UTF8
+    $start.EnvironmentVariables['TMP']=$temp
+    $start.EnvironmentVariables['TEMP']=$temp
+    $process=[Diagnostics.Process]::Start($start)
+    try {
+        $output=$process.StandardOutput.ReadToEndAsync()
+        $errors=$process.StandardError.ReadToEndAsync()
+        $inputBytes=[Text.Encoding]::UTF8.GetBytes($InputText)
+        $process.StandardInput.BaseStream.Write($inputBytes,0,$inputBytes.Length)
+        $process.StandardInput.Close()
+        if(-not $process.WaitForExit(60000)) {
+            $process.Kill()
+            throw ('Offline setup timed out: '+$Name)
+        }
+        $log=$output.Result+$errors.Result
+        $logPath=Join-Path $stage ($Name+'.log')
+        $log | Set-Content -LiteralPath $logPath -Encoding utf8
+        if($process.ExitCode -ne 0) {throw ('Offline setup failed: '+$logPath+$newLine+$log)}
+        if(Get-ChildItem -LiteralPath $temp -Force) {throw 'Installer did not clean up the extracted payload'}
+        return $log
+    } finally {
+        $process.Dispose()
+    }
+}
+
+function Assert-Installed([string]$Game) {
+    foreach($name in $expected.Keys) {
+        $installed=Join-Path $Game ($pluginPath+'/'+$name)
+        if((Get-FileHash -LiteralPath $installed -Algorithm SHA256).Hash -ne $expected[$name]) {
+            throw ('Installed DLL differs from the final production build: '+$installed)
+        }
+    }
+}
+
+$locks=@()
+$before=[ordered]@{}
+try {
+    foreach($file in Get-ChildItem -LiteralPath $saveRoot -File -Filter 'Save*.xml' | Sort-Object Name) {
+        $locks+=[IO.File]::Open($file.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+        $before[$file.Name]=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+    }
+    $before | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'formal-saves-before.json') -Encoding utf8
+
+    Expand-Archive -LiteralPath $archive -DestinationPath $package
+    $installer=Join-Path $package 'scripts/Install.ps1'
+    $uninstaller=Join-Path $package 'scripts/Uninstall.ps1'
+    $externalCmd=Join-Path $downloads 'Install-THOIFNet.cmd'
+    Copy-Item -LiteralPath $cmd -Destination $externalCmd
+
+    # Discovery is read-only on the real Steam library. C redirects installation to a private fixture.
+    $outside=New-GameFixture 'game 中文 [外部安装] & !'
+    $log=Invoke-OfflineSetup $externalCmd ('C'+$newLine+'"'+$outside+'"'+$newLine+$newLine) 'outside-discovery-and-install'
+    if($log -notmatch '游戏目录：([^\r\n]+)' -or $Matches[1] -eq $outside -or
+       $log -notmatch [regex]::Escape('游戏目录：'+$outside) -or $log -notmatch "全新安装 v$([regex]::Escape($version))") {
+        throw 'The outside installer did not auto-detect a Steam directory and install in the selected fresh fixture'
+    }
+    Assert-Installed $outside
+
+    $inside=New-GameFixture 'game 中文 [游戏内安装] & !'
+    $insideCmd=Join-Path $inside 'Install-THOIFNet.cmd'
+    Copy-Item -LiteralPath $cmd -Destination $insideCmd
+    $log=Invoke-OfflineSetup $insideCmd $newLine 'inside-fresh'
+    if($log -notmatch [regex]::Escape('游戏目录：'+$inside) -or $log -notmatch "全新安装 v$([regex]::Escape($version))") {
+        throw 'The installer did not use the adjacent game directory for a fresh install'
+    }
+    Assert-Installed $inside
+
+    # 0.5.4 and 0.5.5 both used this layout and the same BepInEx 5 / Doorstop runtime.
+    $upgrade=New-GameFixture 'game 中文 [覆盖升级] & !'
+    foreach($item in Get-ChildItem -LiteralPath (Join-Path $package 'runtime') -Force) {
+        Copy-Item -LiteralPath $item.FullName -Destination $upgrade -Recurse -Force
+    }
+    $old=Join-Path $upgrade $pluginPath
+    New-Item -ItemType Directory -Path $old -Force | Out-Null
+    foreach($name in $expected.Keys) {
+        [IO.File]::WriteAllText((Join-Path $old $name),'simulated 0.5.5 '+$name)
+    }
+    $keep=[ordered]@{
+        'BepInEx/plugins/OtherMod/OtherMod.dll'='third-party plugin'
+        'BepInEx/config/OtherMod.cfg'='third-party config'
+        'BepInEx/config/org.dongfang.thoifnet.cfg'='existing THOIFNet config'
+        'BepInEx/config/THOIFNet-Hero/identity'='player identity'
+        'BepInEx/config/THOIFNet-Hero/players.pair'='pair data'
+        'BepInEx/config/THOIFNet-Hero/players.pair.bak'='pair backup'
+    }
+    $preserved=[ordered]@{}
+    foreach($relative in $keep.Keys) {
+        $file=Join-Path $upgrade $relative
+        New-Item -ItemType Directory -Path (Split-Path -Parent $file) -Force | Out-Null
+        [IO.File]::WriteAllText($file,$keep[$relative])
+        $preserved[$relative]=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+    }
+    foreach($relative in @('BepInEx/core/BepInEx.dll','doorstop_config.ini','winhttp.dll')) {
+        $preserved[$relative]=(Get-FileHash -LiteralPath (Join-Path $upgrade $relative) -Algorithm SHA256).Hash
+    }
+    $upgradeCmd=Join-Path $upgrade 'Install-THOIFNet.cmd'
+    Copy-Item -LiteralPath $cmd -Destination $upgradeCmd
+    $log=Invoke-OfflineSetup $upgradeCmd $newLine 'upgrade-from-055-layout'
+    if($log -notmatch "检测到旧版 THOIFNet，将覆盖升级至 v$([regex]::Escape($version))") {throw 'Setup did not announce the upgrade'}
+    Assert-Installed $upgrade
+    foreach($relative in $preserved.Keys) {
+        if((Get-FileHash -LiteralPath (Join-Path $upgrade $relative) -Algorithm SHA256).Hash -ne $preserved[$relative]) {
+            throw ('Upgrade changed '+$relative)
+        }
+    }
+
+    & $uninstaller -GamePath $upgrade
+    if(Test-Path -LiteralPath $old) {throw 'Uninstall left the THOIFNet plugin directory'}
+    foreach($relative in $preserved.Keys) {
+        if((Get-FileHash -LiteralPath (Join-Path $upgrade $relative) -Algorithm SHA256).Hash -ne $preserved[$relative]) {
+            throw ('Uninstall changed '+$relative)
+        }
+    }
+
+    $log=Invoke-OfflineSetup $upgradeCmd ('0'+$newLine) 'cancel'
+    if($log -notmatch '已取消安装' -or (Test-Path -LiteralPath $old)) {throw 'Cancel installed files'}
+    & $installer -GamePath $upgrade
+    Assert-Installed $upgrade
+
+    $rejectionCases=@(
+        @{Name='unsupported-game'; Relative=$data.Name+'/Managed/Assembly-CSharp.dll'; Error='不支持当前游戏版本'},
+        @{Name='unknown-winhttp'; Relative='winhttp.dll'; Error='未知的 winhttp.dll'},
+        @{Name='incompatible-loader'; Relative='BepInEx/core/BepInEx.dll'; Error='不兼容的加载器'}
+    )
+    foreach($case in $rejectionCases) {
+        $fixture=New-GameFixture $case.Name
+        $target=Join-Path $fixture $case.Relative
+        if($case.Name -in @('incompatible-loader','unknown-winhttp')) {
+            Copy-Item -LiteralPath (Join-Path $package 'runtime/BepInEx') -Destination $fixture -Recurse
+        }
+        if($case.Name -eq 'incompatible-loader') {
+            Copy-Item -LiteralPath (Join-Path $package 'plugin/THOIFNet.dll') -Destination $target -Force
+        } else {[IO.File]::WriteAllText($target,$case.Name)}
+        $hash=(Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
+        $rejected=$false
+        try {& $installer -GamePath $fixture}
+        catch {
+            if($_.Exception.Message -notmatch $case.Error) {throw}
+            $rejected=$true
+        }
+        if(-not $rejected -or (Test-Path -LiteralPath (Join-Path $fixture $pluginPath)) -or
+           (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $hash) {
+            throw ('Installer did not leave rejected fixture untouched: '+$fixture)
+        }
+    }
+} finally {
+    try {
+        $after=[ordered]@{}
+        foreach($file in Get-ChildItem -LiteralPath $saveRoot -File -Filter 'Save*.xml' | Sort-Object Name) {
+            $after[$file.Name]=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+        }
+        $after | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'formal-saves-after.json') -Encoding utf8
+        if(($before | ConvertTo-Json -Compress) -ne ($after | ConvertTo-Json -Compress)) {throw 'Formal saves changed'}
+    } finally {
+        foreach($lock in $locks) {$lock.Dispose()}
+    }
+}
+
+$report=[ordered]@{
+    Passed=$true; Stage=$stage; Version=$version; ModSha256=$expected['THOIFNet.dll']; LiteNetLibSha256=$expected['LiteNetLib.dll']
+    OutsideSteamDiscoveryAndManualInstall=$true; InsideFreshInstall=$true; UpgradeFrom055Layout=$true
+    UninstallPreservedPluginsAndConfig=$true; NonInteractiveInstall=$true; Cancelled=$true
+    UnsupportedBuildRejected=$true; UnknownWinhttpRejected=$true; IncompatibleLoaderRejected=$true
+    FormalSaveFilesChecked=$before.Count; FormalSavesUnchanged=$true; PackagedRuntimeStarted=$false
+}
+$report | ConvertTo-Json | Tee-Object -FilePath (Join-Path $stage 'report.json')

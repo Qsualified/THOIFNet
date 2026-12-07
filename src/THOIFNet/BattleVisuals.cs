@@ -1,0 +1,240 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Security.Cryptography;
+using System.Text;
+using HarmonyLib;
+using UnityEngine;
+using Object=UnityEngine.Object;
+
+namespace THOIFNet;
+
+// Traverse serialized prefab references once, before either player marks ready.
+// Keys describe their source field, not per-process Unity instance IDs.
+internal static class BattleVisuals
+{
+    private static readonly Dictionary<string,GameObject> prefabs=new Dictionary<string,GameObject>();
+    private static readonly Dictionary<int,string> sources=new Dictionary<int,string>();
+    private static readonly Dictionary<string,string> paths=new Dictionary<string,string>();
+    private static readonly List<int> runtimeIds=new List<int>();
+    private static readonly HashSet<object> visited=new HashSet<object>();
+    private static readonly SortedSet<string> bulletPaths=new SortedSet<string>(StringComparer.Ordinal);
+    private static readonly HashSet<Rigidbody2D> pendingSummons=new HashSet<Rigidbody2D>();
+    private static readonly Dictionary<string,int> used=new Dictionary<string,int>();
+    internal static int Spawned,Destroyed,Presented;
+    internal static IEnumerable<GameObject> Prefabs=>prefabs.Values;
+#if THOIFNET_TEST
+    internal static object Registry=>paths.OrderBy(p=>p.Key,StringComparer.Ordinal).ToArray();
+#endif
+    internal static void Register(string path,GameObject prefab)
+    {
+        if(sources.ContainsKey(prefab.GetInstanceID())) return;
+        string key;using(var hash=SHA256.Create()) key=string.Concat(hash.ComputeHash(Encoding.UTF8.GetBytes(path)).Select(b=>b.ToString("x2")));
+        sources.Add(prefab.GetInstanceID(),key);prefabs.Add(key,prefab);paths.Add(key,path+" ["+prefab.name+"]");
+        var scripts=prefab.GetComponentsInChildren<MonoBehaviour>(true);
+        for(var i=0;i<scripts.Length;i++) {var script=scripts[i];if(script!=null) Walk(script,path+"/"+Relative(script.transform,prefab.transform)+"/"+script.GetType().Name+"/"+i);}
+    }
+    private static string Relative(Transform node,Transform root)
+    {
+        var result="";while(node!=root) {result=node.GetSiblingIndex()+"/"+result;node=node.parent;}return result;
+    }
+    private static void Walk(object value,string path)
+    {
+        if(value is GameObject go) {if(!go.scene.IsValid()) Register(path,go);return;}
+        if(value is EnumBullet bullet)
+        {
+            if(bullet is not (EnumBullet.None or EnumBullet.A999) && DataMgr.BulletPathDic.TryGetValue(bullet,out var asset)) bulletPaths.Add(asset);
+            return;
+        }
+        if(value is IList list) {for(var i=0;i<list.Count;i++) if(list[i]!=null) Walk(list[i]!,path+"/"+i);return;}
+        var type=value.GetType();
+        if(type.Assembly!=typeof(Player).Assembly || type.IsEnum || type.IsPrimitive || !visited.Add(value)) return;
+        foreach(var field in type.GetFields(BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).Where(f=>f.DeclaringType!.Assembly==typeof(Player).Assembly && !f.IsNotSerialized && (f.IsPublic || f.IsDefined(typeof(SerializeField),true))).OrderBy(f=>f.MetadataToken))
+        {
+            var child=field.GetValue(value);if(child!=null) Walk(child,path+"/"+field.Name);
+        }
+    }
+    internal static IEnumerable<string> ConfiguredBulletAssets(RowCfgLevel level) =>
+        BaseSingleTon<ConfigManager>.Instance.cfgBulletPreload.AllConfigs
+            .Where(row=>level.preloadGroupId?.Contains(row.groupId)==true)
+            .Select(row=>DataMgr.AssetPathDic[row.annotate]);
+
+    internal static IEnumerable<string> BulletAssets(RowCfgLevel level)
+    {
+        bulletPaths.UnionWith(ConfiguredBulletAssets(level));
+        var loaded=new HashSet<string>(StringComparer.Ordinal);
+        while(bulletPaths.Count>0)
+        {
+            var path=bulletPaths.Min!;bulletPaths.Remove(path);
+            if(loaded.Add(path)) yield return path;
+        }
+    }
+    internal static void BindRuntime(GameObject prefab,GameObject runtime)
+    {
+        foreach(var source in prefab.GetComponentsInChildren<Transform>(true))
+            if(sources.TryGetValue(source.gameObject.GetInstanceID(),out var key))
+            {
+                if(!WorldReplication.TryCorresponding(source,prefab.transform,runtime.transform,out var match)) continue;
+                var target=match.gameObject.GetInstanceID();
+                sources[target]=key;runtimeIds.Add(target);
+            }
+    }
+    internal static void ClearRuntime() {foreach(var id in runtimeIds) sources.Remove(id);runtimeIds.Clear();}
+    internal static GameObject Prefab(string key)
+    {
+        if(!prefabs.TryGetValue(key,out var prefab)) throw new InvalidDataException("Battle visual was not preloaded: "+key);
+        return prefab;
+    }
+    internal static bool FlightTrail(string key)
+    {
+        if(!paths.TryGetValue(key,out var path)) throw new InvalidDataException("Battle visual was not preloaded: "+key);
+        return path.Contains("/FlyDataSetting/FlyEffect");
+    }
+    internal static string Source(string key)=>paths[key];
+    internal static void TrackKnown(GameObject prefab,GameObject clone,bool enemyProjectile=false)
+    {
+        var actor=enemyProjectile?null:ActorContexts.Current;
+        if(!CoopSession.Active || !CoopSession.Host || NetworkSession.Instance?.InBattle!=true || prefab==null || clone==null || !sources.TryGetValue(prefab.GetInstanceID(),out var key) || EquipmentVisuals.Known(prefab) && actor!=null || clone.transform is RectTransform) return;
+        if(clone.GetComponent<BattleVisualLifetime>()!=null) return;
+        if(actor!=null) ActorContexts.Bind(clone,actor);
+        // Aya's shadow prefab retains a Boss controller alongside its Summon controller.
+        // Only SummonPerformance_Aya owns this object; the Boss controller has no Boss owner.
+        if(clone.TryGetComponent<Summon>(out _) && clone.TryGetComponent<BossPerformance_Aya>(out var unusedBoss))
+        {
+            unusedBoss.enabled=false;
+            // Aya can instantiate a shadow during a physics step. Keep its configured
+            // colliders intact, but admit contacts only after native Start initialized it.
+            var body=clone.GetComponent<Rigidbody2D>();
+            if(body.simulated) {pendingSummons.Add(body);body.simulated=false;}
+        }
+        BindRuntime(prefab,clone);
+        var lifetime=clone.AddComponent<BattleVisualLifetime>();lifetime.Key=key;lifetime.Actor=(paths[key].Contains("/PlayerSprint/") || paths[key].Contains("/PlayerFly/"))?actor?.Id??0:0;lifetime.Epoch=NetworkSession.Instance!.Epoch;
+        NetworkSession.Instance!.World.SpawnBattleVisual(clone,key,lifetime.Actor,clone.GetComponent<Patrol>()!=null);Spawned++;
+        used.TryGetValue(key,out var count);used[key]=count+1;
+#if THOIFNET_TEST
+        if(VisualTest.Enabled) VisualTest.EffectSeen(key);
+#endif
+    }
+    internal static void SummonStarted(Summon summon) {var body=summon.GetComponent<Rigidbody2D>();if(pendingSummons.Remove(body)) body.simulated=true;}
+    internal static object Report=>new {Registered=prefabs.Count,Spawned,Destroyed,Presented,Used=used.Select(p=>new {Key=p.Key,Source=paths[p.Key],Count=p.Value,Renderers=prefabs[p.Key].GetComponentsInChildren<Renderer>(true).Select(r=>new {Type=r.GetType().Name,r.name,Shader=r.sharedMaterial!=null?r.sharedMaterial.shader.name:""}).ToArray()}).ToArray()};
+    internal static void ResetCounters() {Spawned=0;Destroyed=0;Presented=0;used.Clear();}
+    internal static void Clear() {prefabs.Clear();sources.Clear();runtimeIds.Clear();visited.Clear();bulletPaths.Clear();paths.Clear();pendingSummons.Clear();ResetCounters();}
+    internal static GameObject Spawn(GameObject prefab) {var clone=Object.Instantiate(prefab);TrackKnown(prefab,clone);return clone;}
+    internal static GameObject Spawn(GameObject prefab,Transform parent) {var clone=Object.Instantiate(prefab,parent);TrackKnown(prefab,clone);return clone;}
+    internal static GameObject Spawn(GameObject prefab,Transform parent,bool world) {var clone=Object.Instantiate(prefab,parent,world);TrackKnown(prefab,clone);return clone;}
+    internal static GameObject Spawn(GameObject prefab,Vector3 position,Quaternion rotation) {var clone=Object.Instantiate(prefab,position,rotation);TrackKnown(prefab,clone);return clone;}
+    internal static GameObject Spawn(GameObject prefab,Vector3 position,Quaternion rotation,Transform parent) {var clone=Object.Instantiate(prefab,position,rotation,parent);TrackKnown(prefab,clone);return clone;}
+}
+internal sealed class BattleVisualLifetime : MonoBehaviour
+{
+    internal string Key="";internal uint Epoch;internal int Actor;
+    private ParticleSystem[] particles=Array.Empty<ParticleSystem>();
+    private TrailRenderer[] trails=Array.Empty<TrailRenderer>();
+    private bool trail,draining;
+    private void Start()
+    {
+        trail=BattleVisuals.FlightTrail(Key);
+        if(!trail) return;
+        particles=GetComponentsInChildren<ParticleSystem>(true);
+        trails=GetComponentsInChildren<TrailRenderer>(true);
+    }
+    private void Update()
+    {
+        if(!trail || transform.parent!=null) return;
+        if(!draining)
+        {
+            draining=true;
+            foreach(var particle in particles) particle.Stop(false,ParticleSystemStopBehavior.StopEmitting);
+            foreach(var renderer in trails) renderer.emitting=false;
+        }
+        foreach(var particle in particles) if(particle.IsAlive(false)) return;
+        foreach(var renderer in trails) if(renderer.positionCount>1) return;
+        Object.Destroy(gameObject);
+    }
+    private void OnEnable() {if(Key.Length>0 && NetworkSession.Instance?.Epoch==Epoch) NetworkSession.Instance.World.SpawnBattleVisual(gameObject,Key,Actor);}
+    private void OnDisable() {if(Key.Length>0 && NetworkSession.Instance?.Epoch==Epoch) {NetworkSession.Instance.World.Recycled(gameObject);BattleVisuals.Destroyed++;}}
+    private void OnDestroy()=>NetworkSession.Instance?.World.Recycled(gameObject);
+}
+[HarmonyPatch]
+internal static class BattleVisualInstantiation
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        foreach(var type in GameTypes.All(typeof(Player).Assembly))
+        {
+            var root=type;while(root.DeclaringType!=null) root=root.DeclaringType;
+            if(root==typeof(PlayerLaserEmitter)) continue; // Its equipment interceptor owns this call site.
+            if(!typeof(Emitter).IsAssignableFrom(root) && !typeof(Bullet).IsAssignableFrom(root) && root!=typeof(LaserHitAndChild) && root!=typeof(PlayerSprint) && root!=typeof(PlayerFly) && !typeof(BossPerformanceBase).IsAssignableFrom(root) && !typeof(BossSkillBase).IsAssignableFrom(root) && !typeof(NewBossSkillBase).IsAssignableFrom(root) && !typeof(SummonPerformanceBase).IsAssignableFrom(root) && !typeof(Patrol).IsAssignableFrom(root) && root!=typeof(MarisaMasterSpark) && root!=typeof(CreateTool) && root!=typeof(CreateChild) && root!=typeof(ArcShootTool) && root!=typeof(AnimEventTool) && root!=typeof(SurroundsMgr) && root!=typeof(Track)) continue;
+            foreach(var method in type.GetMethods(BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.DeclaredOnly))
+                // Pre-filter by IL: Harmony would otherwise transpile every method of every Boss
+                // performance type, which alone cost ~7.6s of startup.
+                if(method.GetMethodBody()!=null && !method.ContainsGenericParameters && GameTypes.CallsAny(method,"Instantiate")) yield return method;
+        }
+    }
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        foreach(var instruction in instructions)
+        {
+            if(instruction.operand is MethodInfo method && method.DeclaringType==typeof(Object) && method.Name=="Instantiate" && method.IsGenericMethod && method.GetGenericArguments()[0]==typeof(GameObject))
+            {
+                var types=method.GetParameters().Select(p=>p.ParameterType==method.GetGenericMethodDefinition().GetGenericArguments()[0]?typeof(GameObject):p.ParameterType).ToArray();
+                instruction.operand=AccessTools.Method(typeof(BattleVisuals),nameof(BattleVisuals.Spawn),types);
+                if(instruction.operand==null) throw new InvalidOperationException("Unsupported battle visual instantiation: "+method);
+            }
+            yield return instruction;
+        }
+    }
+}
+[HarmonyPatch]
+internal static class BattleVisualNativeEffect
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(ToolFun),nameof(ToolFun.ShowEffect),new[]{typeof(GameObject),typeof(Vector3),typeof(bool),typeof(Transform)});
+        foreach(var method in typeof(UnityExtensions).GetMethods(BindingFlags.Public|BindingFlags.Static)) if(method.Name=="Instantiate" && method.ReturnType==typeof(GameObject)) yield return method;
+    }
+    private static void Postfix(GameObject prefab,GameObject __result)=>BattleVisuals.TrackKnown(prefab,__result);
+}
+
+[HarmonyPatch(typeof(ToolFun),nameof(ToolFun.ShowEffect),new[]{typeof(Vector2),typeof(GameObject),typeof(float),typeof(float)})]
+internal static class BattleVisualTimedEffect
+{
+    private static void Postfix(GameObject effectPrefab,GameObject __result)=>BattleVisuals.TrackKnown(effectPrefab,__result);
+}
+
+[HarmonyPatch(typeof(Summon),"Start")]
+internal static class BattleSummonReady
+{
+    private static void Postfix(Summon __instance)=>BattleVisuals.SummonStarted(__instance);
+}
+
+// The challenge Youmu shadow also ships a copy of the original Boss-only stages.
+// It can be spawned independently of the tracked network visual.
+[HarmonyPatch(typeof(BossStageBase),"Update")]
+internal static class HeroYoumuShadowStage
+{
+    private static bool Prefix(BossStageBase __instance)
+    {
+        if(CoopSession.Hero==null || __instance.Instance ||
+            !__instance.transform.root.name.StartsWith("妖梦分身",System.StringComparison.Ordinal)) return true;
+        __instance.enabled=false;
+        return false;
+    }
+}
+
+// Aya's challenge spawn can arrive through an asset load before TrackKnown sees it.
+// The copied Boss behaviour must not subscribe to native events on a summon.
+[HarmonyPatch(typeof(BossPerformance_Aya),"Start")]
+internal static class HeroAyaShadowPerformance
+{
+    private static bool Prefix(BossPerformance_Aya __instance)
+    {
+        if(CoopSession.Hero==null || __instance.Instance) return true;
+        __instance.enabled=false;
+        return false;
+    }
+}

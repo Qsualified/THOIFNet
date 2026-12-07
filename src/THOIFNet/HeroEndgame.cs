@@ -1,0 +1,287 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using LiteNetLib.Utils;
+using UnityEngine;
+
+namespace THOIFNet;
+
+internal sealed class HeroEndgame
+{
+    internal bool TeamDown,StartingNativeRetry;
+    internal int TeamDownFrame;
+    private bool shown, originalUnscaled, guestDefeat;
+    private bool dieVisible, hotelNotice, hotelMaskVisible;
+    private Color originalHotelMask;
+    private AnimatorUpdateMode originalAnimationMode;
+    private int closed;
+    private readonly List<List<VectorInt7>> equippedProps=new List<List<VectorInt7>>(2);
+    private readonly List<List<VectorInt7>> equippedSpells=new List<List<VectorInt7>>(2);
+
+    internal bool CanRetry(HeroRun run)=>run.Shared.重开次数>0 || run.Shared.重开次数==0 && run.Level==5202;
+
+    internal static void SavePersonalSnapshot(PlayerData d)
+    {
+        d.CurHp1=d.HeroHp; d.CurHpClip1=d.HeroSnowflakeFragment;
+        d.CurLevelSave1=d.HeroLevel; d.CurExp1=d.HeroExp;
+        d.CurCoin1=d.CoinInner; d.CurTotalCoin1=d.CoinTotal;
+        d.QTimes1=d.CurEquipSpellCards[0].Times; d.ETimes1=d.CurEquipSpellCards[1].Times;
+        d.QUniID1=d.CurEquipSpellCards[0].UniqueID; d.EUniID1=d.CurEquipSpellCards[1].UniqueID;
+        d.ShootUniID1=d.CurEquipSpellCards[2].UniqueID;
+    }
+
+    internal void Snapshot()
+    {
+        equippedProps.Clear(); equippedSpells.Clear();
+        foreach(var actor in ActorContexts.Actors)
+        {
+            var d=actor.Data;
+
+            SavePersonalSnapshot(d);
+            List<VectorInt7> Copy(List<Prop> items)=>items.Select(p=>new VectorInt7(p.ID,p.UniqueID,p.Times,p.Times1,p.MaxTimes,0,0)).ToList();
+            equippedProps.Add(Copy(d.CurEquipProps)); equippedSpells.Add(Copy(d.CurEquipSpellCards));
+            d.CurKnapsackCopy=Copy(d.CurKnapsack); d.CurSpellCardCopy=Copy(d.CurSpellCard); d.ZuZhouCopy=Copy(d.Zuzhou);
+        }
+    }
+
+    internal void ResolveDown(HeroRun run)
+    {
+        if (Plugin.Instance.Paused || Time.frameCount==TeamDownFrame) return;
+        if (CanRetry(run)) Retry(run);
+        else Conclude(run,"failure");
+    }
+
+    internal void Retry(HeroRun run)
+    {
+        var room=NetworkSession.Instance!;
+        if (!room.CanTeardown || !room.Connected || Plugin.Instance.LeavingRoom || run.Leaving ||
+            run.Camp.Phase!=CampPhase.Fighting || !CanRetry(run)) return;
+        var open=room.Pair!.Store.Current!.Open!;
+        uint old=room.Epoch;
+        bool died=TeamDown;
+        bool playDefeat=died && !BaseSingleTon<SaveManager>.Instance.SettingData.Current.SkipDieAnim;
+        TeamDown=false;
+        room.Send(Message.HeroRetry,w=>{w.Put(old);w.Put(old+1);w.Put(playDefeat);});
+        room.ResetHeroScene(old+1,sameScene:true);
+        run.Camp.SetEndingPhase(CampPhase.Retrying);
+        CoopSession.Starting=true;
+        Plugin.Instance.StartCoroutine(Restart());
+        IEnumerator Restart()
+        {
+            yield return null;
+            if(CoopSession.Hero!=run || !room.Connected || Plugin.Instance.LeavingRoom || run.Leaving)
+            {
+                if(CoopSession.Hero==run) CoopSession.Starting=false;
+                yield break;
+            }
+            var battle=BaseSingleTon<BattleManager>.Instance;
+            foreach(var actor in ActorContexts.Actors)
+            using(actor.Enter())
+            {
+                var d=actor.Data;
+                battle.重置数据(); battle.ShootUniID=d.ShootUniID1;
+                battle.ResetData(); d.CoinTotal=d.CurTotalCoin1;
+                var items=d.CurKnapsack.ToDictionary(p=>p.UniqueID);
+                // Starting equipment can occupy a native slot without a knapsack entry.
+                Prop Slot(VectorInt7 slot)=>items.TryGetValue(slot.B,out var item) ? item :
+                    new Prop(slot.A,slot.B) { Times=slot.C, Times1=slot.D, MaxTimes=slot.E };
+                d.CurEquipProps=equippedProps[actor.Id-1].Select(Slot).ToList();
+                d.CurEquipSpellCards=equippedSpells[actor.Id-1].Select(Slot).ToList();
+                room.Pair.RestoreMeta(d,actor.Id);
+            }
+            run.Bind(1);
+            if(!room.CaptureHero(run,departingLevel:open.Level,operation:"retry/"+open.Attempt)) yield break;
+            Plugin.Instance.ClosePause();
+            Time.timeScale=1;
+            IEnumerator native;
+            StartingNativeRetry=true;
+            try {native=battle.ReStart(died);}
+            finally {StartingNativeRetry=false;}
+            yield return native;
+        }
+    }
+
+    internal void Abandon(HeroRun run)
+    {
+        var room=NetworkSession.Instance!;
+        if(room.Host)
+        {
+            var open=room.Pair!.Store.Current!.Open;
+            if(open!=null) Conclude(run,open.Phase=="battle"?"failure":"abandon");
+        }
+        else room.Send(Message.HeroTerminal,w=>{w.Put(room.Epoch);w.Put((byte)1);});
+    }
+
+    internal void Conclude(HeroRun run,string reason)
+    {
+        var room=NetworkSession.Instance!;
+        var pair=room.Pair!;
+        var basis=pair.Store.Current?.Open;
+        if (!room.Host || basis==null || basis.Ending!=null || run.Leaving || Plugin.Instance.LeavingRoom) return;
+        var ending=new HeroEnding { Reason=reason, Difficulty=run.Shared.CurLevel };
+        if(reason=="victory")
+        {
+            if(run.Camp.Phase!=CampPhase.Fighting) return;
+            foreach(var actor in ActorContexts.Actors)
+            using(actor.Enter())
+            {
+                BaseSingleTon<BattleManager>.Instance.战后重置数据();
+                foreach(int item in Player.DelItemID) HoreModeSettings.Instance.Sell(item,0);
+                actor.Data.Out.Add((basis.Level,Player.AllStageNoHit==1,Player.AllStageNoHit==1 && Player.AllStageNoKill==1));
+            }
+            ending.Heat=run.Shared.CurHots.Select(h=>new HeroHeat { Id=h.id,FirstAward=h.firstAward2,RepeatAward=h.award,
+                Items=h.firstAward1?.ToArray() ?? Array.Empty<int>(), First=pair.Store.Current!.Players.Select(p=>!p.Hots.Contains(h.id)).ToArray() }).ToArray();
+        }
+        if (!room.CaptureHero(run,ending:ending,operation:"decide/"+basis.Run)) return;
+        TeamDown=false;
+        run.Camp.SetEndingPhase(CampPhase.Terminal);
+    }
+
+    internal void Settle(HeroRun run)
+    {
+        if(shown || run.Leaving || Plugin.Instance.LeavingRoom) return;
+        var room=NetworkSession.Instance!;
+        if(!room.SaveHeroExit(run)) return;
+        if(room.Pair!.Store.Current!.Final==null) return;
+        room.Send(Message.HeroTerminal,w=>{w.Put(room.Epoch);w.Put((byte)0);});
+        Show(run);
+    }
+
+    private void Show(HeroRun run)
+    {
+        var room=NetworkSession.Instance!;
+        var pair=room.Pair!;
+        var record=pair.Store.Current!.Final!;
+        var score=record.Basis.Scores[pair.Store.Index(pair.Local)];
+        int actor=room.Host?1:2;
+        Plugin.Instance.ClosePause();
+        run.Trade.Exit();
+        run.Camp.CloseSelection(leaving:true);
+        run.Camp.HideHints();
+        run.FixedView.Clear();
+        CloseRetry();
+        HeroFixedView.CloseNativePanels();
+        CoopPauseTasks.HideImmediately(PausePanel.Instance);
+        pair.RestoreMeta(run.Personal(actor),actor);
+        run.Bind(actor);
+        var d=run.Personal(actor);
+        d.Out=score.History.Select(g=>(g.Level,g.First,g.Second)).ToList();
+        d.CoinTotal=score.CoinTotal;
+        shown=true;
+        Plugin.Instance.HidePanel();
+        BattlePanel.Instance.Hide();
+        CoopSession.Finished=true;
+        var page=JieSuan_Final.Instance;
+        page.Vectory=record.Reason=="victory";
+        if(!room.Host && page.Vectory) run.Rewards.ShowGuestBackdrop();
+        originalUnscaled=page.UnScaleTime; page.UnScaleTime=true;
+        page.RealShow();
+        Time.timeScale=0;
+        if(!d.最终结算教学)
+        {
+            d.最终结算教学=true;
+            EventMgr.ExecuteEvent(EventName.ShowTC,new object[]{"勇者模式_冒险结算"});
+        }
+        Plugin.Log.LogInfo($"HERO terminal {record.Reason} run={record.Basis.Run} credit={record.Credits[pair.Store.Index(pair.Local)]} head={pair.Store.Head}");
+    }
+
+    internal void Dismiss()
+    {
+        var room=NetworkSession.Instance!;
+        UIMgr.Instance.TempPlayerUI5.gameObject.SetActive(false);
+        if(room.Host) Acknowledge(1);
+        else
+        {
+            room.Pair!.SyncGuestTeaching(CoopSession.Hero!);
+            room.Send(Message.HeroTerminal,w=>{w.Put(room.Epoch);w.Put((byte)2);});
+        }
+    }
+
+    internal void HoldClock()
+    {
+        if(shown && !CoopSession.Hero!.Leaving) Time.timeScale=0;
+    }
+
+    private void Acknowledge(int actor)
+    {
+        closed|=1<<(actor-1);
+        if(closed==3) NetworkSession.Instance!.EndHero();
+    }
+
+    internal void ShowHotelNotice()
+    {
+        hotelNotice=true;
+        // The host's native Reisen dialogue has already faded to black.
+        var mask=UIMgr.Instance.DefeatMask;
+        hotelMaskVisible=mask.gameObject.activeSelf; originalHotelMask=mask.color;
+        mask.gameObject.SetActive(true); mask.color=Color.black;
+        DynamicPanel.Instance.ShowAlert(110506);
+    }
+
+    internal void CloseRetry()
+    {
+        if(hotelNotice)
+        {
+            hotelNotice=false;
+            var modal=DynamicPanel.Instance;
+            if(modal.Alert.activeInHierarchy) modal.A?.Invoke();
+            var mask=UIMgr.Instance.DefeatMask;
+            mask.color=originalHotelMask; mask.gameObject.SetActive(hotelMaskVisible);
+        }
+        if(!guestDefeat) return;
+        guestDefeat=false;
+        UIMgr.Instance.DefeatMask.gameObject.SetActive(false);
+        UIMgr.Instance.Die.gameObject.SetActive(dieVisible);
+        UIMgr.Instance.Anim.updateMode=originalAnimationMode;
+    }
+
+    internal void CloseView()
+    {
+        CloseRetry();
+        if(!shown) return;
+        var page=JieSuan_Final.Instance;
+        page.UnScaleTime=originalUnscaled;
+        HeroTrade.ClosePage(page); page.m_Close=true; page.Vectory=false;
+        UIMgr.Instance.TempPlayerUI5.gameObject.SetActive(false);
+        UIMgr.Instance.DefeatMask.gameObject.SetActive(false);
+    }
+
+    internal static void Receive(NetworkSession room,Message type,NetDataReader reader)
+    {
+        var run=CoopSession.Hero;
+        Protocol.Require(reader,type==Message.HeroRetry?9:5);
+        var epoch=reader.GetUInt();
+        if(epoch!=room.Epoch || run==null || run.Leaving) return;
+        if(type==Message.HeroRetry)
+        {
+            uint next=reader.GetUInt();
+            if(room.Host || next!=epoch+1) return;
+            bool playDefeat=reader.GetBool();
+            room.ResetHeroScene(next,sameScene:true); run.Scene++;
+            if(playDefeat)
+            {
+                var ui=UIMgr.Instance;
+                run.Endgame.guestDefeat=true;
+                run.Endgame.dieVisible=ui.Die.gameObject.activeSelf;
+                run.Endgame.originalAnimationMode=ui.Anim.updateMode;
+                BattlePanel.Instance.Hide();
+                ui.DefeatMask.gameObject.SetActive(true);
+                ui.DefeatMask.color=new Color(0,0,0,.5f);
+                ui.Die.gameObject.SetActive(true);
+                ui.Anim.updateMode=AnimatorUpdateMode.UnscaledTime;
+                ui.Anim.Play("战败动画");
+            }
+            run.Camp.SetEndingPhase(CampPhase.Retrying);
+            room.SceneReady();
+            return;
+        }
+        switch(reader.GetByte())
+        {
+            case 0 when !room.Host && !run.Endgame.shown && room.Pair!.Store.Current?.Final!=null:
+                run.Endgame.Show(run); break;
+            case 1 when room.Host: run.Endgame.Abandon(run); break;
+            case 2 when room.Host && run.Endgame.shown: run.Endgame.Acknowledge(2); break;
+        }
+    }
+}

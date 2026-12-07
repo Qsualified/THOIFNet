@@ -1,0 +1,4 @@
+UDP loopback: last input=120, measured input echo RTT=63.2ms, samples=120
+UDP simulated 1% loss: last input=120, measured input echo RTT=187.9ms, samples=118
+UDP relay: handshake and reliable request/reply passed through different ports
+PASS: 3108 assertions
