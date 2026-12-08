@@ -17,7 +17,7 @@ using UnityEngine;
 
 namespace THOIFNet;
 
-internal sealed class NetworkSession : IDisposable
+internal sealed partial class NetworkSession : IDisposable
 {
     internal static NetworkSession? Instance;
     internal HeroPairSession? Pair { get; private set; }
@@ -37,10 +37,15 @@ internal sealed class NetworkSession : IDisposable
     internal bool Connected => peer!=null && peer.ConnectionState==ConnectionState.Connected;
     internal bool RemoteReady;
     internal bool InBattle;
-    internal bool WorldActive => CoopSession.Hero is HeroRun run ? !run.Leaving && (run.CampEntered || run.Level >= 0) : InBattle;
+    internal bool WorldActive => CoopSession.Mode switch
+    {
+        CoopMode.Hero => CoopSession.RequireHeroFlow() is { Leaving: false } run && (run.CampEntered || run.Level >= 0),
+        CoopMode.BossLobby => CoopSession.CampScene is { CampEntered:true, Leaving:false },
+        CoopMode.BossBattle => InBattle,
+        _ => false
+    };
     internal int LocalPort => manager.LocalPort;
     internal int Ping => peer?.RoundTripTime ?? 0;
-    internal string Password;
     internal uint Epoch;
     internal long SentBytes => manager.Statistics.BytesSent;
     internal long ReceivedBytes => manager.Statistics.BytesReceived;
@@ -226,7 +231,7 @@ internal sealed class NetworkSession : IDisposable
             SendBytesPerSecond=SentBytes/seconds,ReceiveBytesPerSecond=ReceivedBytes/seconds,
             SendPacketsPerSecond=SentPackets/seconds,ReceivePacketsPerSecond=ReceivedPackets/seconds};
     }
-    private const int MessageCount=(int)Message.ActionResult+1;
+    private const int MessageCount=(int)Message.BossToHero+1;
     private readonly TrafficCount[,] traffic=new TrafficCount[Protocol.ChannelsCount+1,MessageCount];
     private readonly TrafficCount[] channelTraffic=new TrafficCount[Protocol.ChannelsCount+1];
     private void CountTraffic(Message type,byte channel,bool reliable,int bytes,bool send)
@@ -366,17 +371,18 @@ internal sealed class NetworkSession : IDisposable
         get
         {
             var (game,mod)=Fingerprints.GetAwaiter().GetResult();
-            return Protocol.Key(Protocol.Version,game,mod,Password);
+            return Protocol.Key(Protocol.Version,game,mod);
         }
     }
 
 #if THOIFNET_TEST
-    internal NetworkSession(bool host,string password):this(host,password,null) {}
+    internal uint FirstTestBossEpoch;
+    internal NetworkSession(bool host):this(host,null) {}
 #endif
-    internal NetworkSession(bool host,string password,(string Directory,string Id)? identity)
+    internal NetworkSession(bool host,(string Directory,string Id)? identity)
     {
         Performance.NewSession();
-        Host=host; Password=password; Instance=this;
+        Host=host; Instance=this;
         Prediction=new ClientPrediction(this);Inputs=new ClientInputs(this);Actions=new ActorActions(this);Lobby=new EquipmentLobby(this);World=new WorldReplication(this);
         var listener=new EventBasedNetListener();
         manager=new NetManager(listener) {
@@ -384,13 +390,19 @@ internal sealed class NetworkSession : IDisposable
             EnableStatistics=true, UpdateTime=2, PingInterval=250
         };
         listener.ConnectionRequestEvent += request => RunAfterPhysics(() => {
-            if(!Host || Connected || InBattle) { request.Reject(); return; }
-            request.AcceptIfKey(Key);
+            if(!Host) { request.Reject(); return; }
+            if(kickedAddresses.Contains(LobbyAddress(request.RemoteEndPoint.Address)))
+                request.Reject(new[]{(byte)LobbyDisconnect.Kicked});
+            else if(peer!=null || InBattle)
+                request.Reject(new[]{(byte)LobbyDisconnect.Full});
+            else if(!request.Data.GetRemainingBytesSpan().SequenceEqual(NetDataWriter.FromString(Key).AsReadOnlySpan()))
+                request.Reject(new[]{(byte)LobbyDisconnect.Version});
+            else peer=request.Accept();
         });
         listener.PeerConnectedEvent += value => RunAfterPhysics(() => {
             peer=value;
             Plugin.Instance.SupersedeStartupPairNotice();
-            Plugin.Instance.Status=Host ? "客机已连接" : "已连接房主";
+            Plugin.Instance.Status=CoopText.Get(Host?"network.guestConnected":"network.connected");
             Plugin.Log.LogInfo("Peer connected: "+(Host ? "host":"client"));
             try
             {
@@ -404,6 +416,7 @@ internal sealed class NetworkSession : IDisposable
                 var local=identity!.Value;
                 Pair=new HeroPairSession(this,local.Directory,local.Id);
                 Pair.Hello();
+                if(!Host) Plugin.Instance.RememberConnection();
             }
             catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException)
             {
@@ -411,31 +424,17 @@ internal sealed class NetworkSession : IDisposable
                 Plugin.Log.LogError(Plugin.Instance.PairNotice); value.Disconnect();
             }
         });
-        listener.PeerDisconnectedEvent += (_,info) => {
+        listener.PeerDisconnectedEvent += (source,info) => {
+            if(Host && source!=peer) return;
             var reason=info.Reason;
-            RunAfterPhysics(() => {
-                if(!Host && Pair?.Store?.Current?.Open is SettlementBasis pending) HeroPairSession.ShowPending(Pair.Store,pending,Pair.Local);
-                ObserveReliableQueues();
-                peer=null;
-                Lobby.Selecting=true;Lobby.ResetReady();displayedSelection=null;RoundPresentation.Reset();EquipmentUI.Hide();EncounterUI.Hide();
-                Plugin.Instance.Status="连接已断开："+reason+"。请检查口令与游戏/Mod版本。";
-                Plugin.Log.LogInfo("Peer disconnected: "+reason);
-                Plugin.Instance.LeaveRoom(false);
-                Plugin.Instance.ShowPanel();
-            });
+            byte detail=info.AdditionalData?.AvailableBytes==1?info.AdditionalData.GetByte():(byte)0;
+            RunAfterPhysics(()=>OnLobbyPeerLost(source,reason,(LobbyDisconnect)detail));
         };
         listener.NetworkReceiveEvent += Receive;
         listener.NetworkErrorEvent += (_,error) => RunAfterPhysics(() => {
             Plugin.Instance.Status="网络错误："+error;
             Plugin.Log.LogError("UDP network error: "+error);
         });
-    }
-
-    internal static string NewPassword()
-    {
-        var data=new byte[4];
-        using(var rng=RandomNumberGenerator.Create()) rng.GetBytes(data);
-        return (BitConverter.ToUInt32(data,0)%1000000).ToString("D6",CultureInfo.InvariantCulture);
     }
 
     internal bool Listen(int port,System.Net.IPAddress? address=null)
@@ -464,48 +463,27 @@ internal sealed class NetworkSession : IDisposable
         else
 #endif
         if(!manager.Start()) return false;
-        return manager.Connect(target,Key)!=null;
+        peer=manager.Connect(target,Key);
+        return peer!=null;
     }
 
     internal void Begin()=>StartRound(false);
-
-    internal bool CanOpenBossPreparation => Host && Connected && !Lobby.ConfigurationReceived &&
-        !InBattle && !CoopSession.Active && !inviting && !waitingHeroReturn && !Plugin.Instance.LeavingRoom && !Plugin.Instance.LeaveFailed;
-
-    internal void OpenBossPreparation()
-    {
-        if(CanOpenBossPreparation) Lobby.Broadcast();
-    }
 
     private bool waitingHeroReturn;
     internal bool CanBeginHero => Host && Connected && !InBattle && !CoopSession.Active &&
         !Lobby.ConfigurationReceived && !waitingHeroReturn && !pairSaveFailed && Pair?.Ready == true &&
         Pair.Store.Current?.Open == null && !Plugin.Instance.LeavingRoom && !Plugin.Instance.LeaveFailed;
 
-    private uint invitation;
-    private bool inviting;
-    internal void RequestHero()
-    {
-        if (!CanBeginHero || inviting || DynamicPanel.Instance.ExistFrame || DynamicPanel.Instance.BtnClickCD>0) return;
-        inviting = true;
-        uint request = ++invitation;
-        EntryPrompt(ok => {
-            if (Instance != this || !CanBeginHero) { inviting=false; return; }
-            if (ok) Send(Message.HeroInvite, w => w.Put(request));
-            else inviting=false;
-        });
-    }
     private void EntryPrompt(Action<bool> answer)
     {
-        Plugin.Instance.HidePanel();
         if (File.Exists(Pair!.EntryTip)) { answer(true); return; }
         // Native alert 100039 consumes the local player's first click even on cancel.
         try { File.WriteAllText(Pair.EntryTip, Pair.Local); }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
         {
-            Plugin.Instance.PairNotice="首次提示无法保存："+ex.Message;
+            Plugin.Instance.PairNotice=CoopText.Get("network.entrySave",ex.Message);
             Plugin.Log.LogError(Plugin.Instance.PairNotice);
-            Plugin.Instance.ShowPanel();
+            Plugin.Instance.RoomError(Plugin.Instance.PairNotice);
             answer(false);
             return;
         }
@@ -521,18 +499,22 @@ internal sealed class NetworkSession : IDisposable
         Send(Message.BeginHero, w => {w.Put(Epoch); w.Put(Pair!.Store.Current!.Open!.Run);});
     }
 
-    internal void ResetHeroScene(uint epoch,bool sameScene=false)
+    internal void ResetScene(uint epoch,bool sameScene=false)
     {
         if(!sameScene) {CombatTips.Release();BattleVisuals.Clear();}
         Plugin.Instance.ResetPauseForRound();
         BattleMusic.Clear();
-        CoopSession.Hero!.FixedView.Clear();
+        if (CoopSession.InHeroFlow) ResetHeroScene();
         Inputs.Dispose();Epoch=epoch; RemoteReady=false; ResetRemoteInput();
         AppliedInputSequence=0;lastPlayerState=null; Timing.Reset(); World.Clear(sameScene);
         ClientSceneLogic.Clear(); EncounterFlow.Clear(); PlayerCollision.Restore();
     }
+    private static void ResetHeroScene() => CoopSession.RequireHeroFlow().FixedView.Clear();
+
     private void EnterHero()
     {
+        ResetLobbyStart();
+        CoopLobbyPage.Hide(false);
         EquipmentUI.Hide(); EncounterUI.Hide(); RoundPresentation.Reset();
         RemoteReady = false;
         CoopSession.Begin(Host, hero: true);
@@ -541,15 +523,16 @@ internal sealed class NetworkSession : IDisposable
 
     internal void EndHero()
     {
-        if (CoopSession.Hero == null) return;
+        if (!CoopSession.InHeroFlow) return;
         if (!Host) { Send(Message.EndHero, w => w.Put(Epoch)); return; }
         if (!CanTeardown) return;
-        if(!SaveHeroExit(CoopSession.Hero)) return;
+        if(!SaveHeroExit(CoopSession.RequireHeroFlow())) return;
         CommitTeardown();
         Plugin.Instance.StartCoroutine(Prepare());
     }
     internal bool CaptureHero(HeroRun run, int? departingLevel=null, string? phase=null, BattleReward[]? rewards=null, string? operation=null, HeroEnding? ending=null, HeroMeta[]? players=null)
     {
+        CoopSession.AssertHeroFlow();
         if (pairSaveFailed || Plugin.Instance.LeavingRoom || run.Leaving) return false;
         try { Pair!.Capture(run,departingLevel,phase,rewards,operation,ending,players); return true; }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
@@ -565,7 +548,7 @@ internal sealed class NetworkSession : IDisposable
     {
         if (pairSaveFailed) return false;
         var pair=Pair!;
-        var run=CoopSession.Hero!;
+        var run=CoopSession.RequireHeroFlow();
         try
         {
             pair.SavePurchase($"{pair.Store.Current!.Open!.Run}/{run.Camp.Visit}/{pair.Owner(actor)}/{revision}",actor,result);
@@ -580,12 +563,23 @@ internal sealed class NetworkSession : IDisposable
             return false;
         }
     }
-    internal bool SaveHeroExit(HeroRun hero)
+    internal bool SaveHeroExit(HeroRun hero, string? reason = null)
     {
+        if (!hero.Suspended) CoopSession.AssertHeroFlow();
         if (pairSaveFailed) return false;
         try
         {
-            Pair!.Close(hero);
+            if (hero.Suspended)
+            {
+                CheckExpeditionBasis();
+                var store = Pair!.Store;
+                var open = store.Current!.Open!;
+                string phase = CoopSession.Starting ? "loading" : InBattle ? "battle" : Lobby.Selecting ? "compass" : "equipment";
+                store.Finish(open.Run,new ExpeditionExit {Epoch=Epoch,Phase=phase,Reason=reason!});
+                Plugin.Log.LogInfo($"HERO expedition abandon epoch={Epoch} phase={phase} reason={reason} run={open.Run} head={store.Head}");
+                Pair.FlushWrites();
+            }
+            else Pair!.Close(hero);
             SendDurablePackets();
             Pair.SendHistory();
             FlushLatencySensitive();
@@ -681,10 +675,11 @@ internal sealed class NetworkSession : IDisposable
     // so the two sides no longer agreed on which round the packets belonged to.
     private void StartRound(bool restart)
     {
-        if(!Host || !Connected || Plugin.Instance.LeavingRoom || CoopSession.Hero != null || waitingHeroReturn) return;
+        if(!Host || !Connected || Plugin.Instance.LeavingRoom || !CoopSession.InBossFlow ||
+            waitingHeroReturn && CoopSession.Hero is not {Suspended:true}) return;
         // A fail-stopped leave still owns the battle scene and the real save references. Starting
         // another round on top of it would write into that half-state, so it is refused outright.
-        if(Plugin.Instance.LeaveFailed || CoopSession.Unsafe) {Plugin.Instance.Status="上次离房未安全结束，请退出游戏后重新启动";return;}
+        if(Plugin.Instance.LeaveFailed || CoopSession.Unsafe) return;
         if(restart)
         {
             // Leave owns the teardown; a restart must not race it.
@@ -736,7 +731,7 @@ internal sealed class NetworkSession : IDisposable
         writer.Reset();writer.Put((byte)type);
         if(Protocol.CarriesRevision(type))
         {
-            writingRevision=CoopSession.Hero!=null || type==Message.HeroReturned ? Pair!.Store.Lines.Count : 0;
+            writingRevision=CoopSession.InHeroFlow || type==Message.HeroReturned ? Pair!.Store.Lines.Count : 0;
             writer.Put(writingRevision);
         }
         return writer;
@@ -861,7 +856,7 @@ internal sealed class NetworkSession : IDisposable
             var type=(Message)reader.GetByte();
             if(source!=peer || !Protocol.ValidDelivery(type,channel,delivery))
                 throw new InvalidDataException("联机消息通道无效");
-            if(!released && type is >=Message.Begin and <=Message.ActionResult) CountTraffic(type,channel,delivery==DeliveryMethod.ReliableOrdered,reader.AvailableBytes+1,false);
+            if(!released && type is >=Message.Begin and <=Message.BossToHero) CountTraffic(type,channel,delivery==DeliveryMethod.ReliableOrdered,reader.AvailableBytes+1,false);
             int revision=Protocol.CarriesRevision(type)?Protocol.ReadRequiredRevision(reader):0;
             if(Protocol.CarriesRevision(type) && revision==0 && type is not (Message.Prepare or Message.RestartRequest))
                 throw new InvalidDataException("勇者消息缺少配对档依赖版本");
@@ -896,41 +891,42 @@ internal sealed class NetworkSession : IDisposable
             {
                 Protocol.Require(reader,13);
                 uint epoch=reader.GetUInt(); int step=reader.GetInt(), choice=reader.GetInt(); bool equip=reader.GetBool();
-                if (epoch==Epoch) CoopSession.Hero?.Rewards.Choose(2,step,choice,equip);
+                if (epoch==Epoch) CoopSession.HeroInFlow?.Rewards.Choose(2,step,choice,equip);
             }
             else if (type is Message.HeroFixedView or Message.HeroFixedMotion && !Host)
             {
                 Protocol.Require(reader,4);
                 uint epoch=reader.GetUInt();
-                if(epoch==Epoch && CoopSession.Hero is HeroRun run && !run.Leaving)
+                if(epoch==Epoch && CoopSession.HeroInFlow is HeroRun run && !run.Leaving)
                 {
                     if(type==Message.HeroFixedView) run.FixedView.Read(reader);
                     else run.FixedView.ReadMotion(reader);
                 }
                 else reader.SkipBytes(reader.AvailableBytes);
             }
-            else if (type == Message.CampState || type == Message.CampAction || type == Message.HeroScene || type == Message.HeroIntro || type == Message.HeroEncounterTip)
+            else if (type is Message.CampState or Message.CampAction or Message.HeroScene or Message.HeroIntro or Message.HeroEncounterTip or
+                Message.CompassInvite or Message.CompassAnswer)
                 HeroCamp.Receive(this, type, reader);
-            else if (type == Message.HeroInvite && !Host && Pair!=null)
-            {
-                uint request=reader.GetUInt();
-                if (DynamicPanel.Instance.ExistFrame || DynamicPanel.Instance.BtnClickCD>0 || CoopSession.Active || Lobby.ConfigurationReceived || !Pair.Ready)
-                    Send(Message.HeroConsent,w=>{w.Put(request);w.Put(false);});
-                else
-                    EntryPrompt(ok => { if (Instance==this && Connected) Send(Message.HeroConsent,w=>{w.Put(request);w.Put(ok);}); });
-            }
-            else if (type == Message.HeroConsent && Host)
-            {
-                uint request=reader.GetUInt(); bool accepted=reader.GetBool();
-                if (request==invitation && inviting) { inviting=false; if (accepted) BeginHero(); }
-            }
+            else if (type is Message.HeroToBoss or Message.BossToHero) ReadExpedition(type,reader);
+            else if(type==Message.LobbyReady && Host) ReadLobbyReady(reader);
+            else if(type==Message.LobbyState) ReadLobbyState(reader);
             else if(Host)
             {
-                if(type==Message.Ready) { Protocol.Require(reader,4); if(reader.GetUInt()==Epoch) RemoteReady=true; }
+                if(type==Message.Ready)
+                {
+                    Protocol.Require(reader,4);
+                    if(reader.GetUInt()==Epoch)
+                    {
+                        RemoteReady=true;
+                        if(CoopSession.CampOverlay && !Lobby.ConfigurationReceived) Lobby.Broadcast();
+                    }
+                }
                 else if(type==Message.Input) ReadInputs(reader,socketAt);
                 else if(type==Message.InputEdges) ReadEdges(reader,socketAt);
+                else if(CoopSession.InHeroFlow && type is Message.Loadout or Message.EquipmentReady or Message.PreparationBack)
+                    reader.SkipBytes(reader.AvailableBytes);
                 else if(type==Message.Loadout) Lobby.ReadLoadout(reader);
-                else if(type==Message.LobbyReady) Lobby.ReadReady(reader);
+                else if(type==Message.EquipmentReady) Lobby.ReadReady(reader);
                 else if(type==Message.PreparationBack) Lobby.ReadReturn(reader);
                 else if(type==Message.PresentationDone) RoundPresentation.ReadDone(reader,this);
                 else if(type==Message.PauseRequest)
@@ -958,7 +954,11 @@ internal sealed class NetworkSession : IDisposable
                     Protocol.Require(reader,4);
                     if (reader.GetUInt() == Epoch && lastPreparedEpoch == Epoch) waitingHeroReturn = false;
                 }
-                else if(type==Message.Leave) Plugin.Instance.LeaveRoom(false);
+                else if(type==Message.Leave)
+                {
+                    if(LobbyRoomIdle) source.Disconnect();
+                    else Plugin.Instance.LeaveRoom(false);
+                }
                 else throw new InvalidDataException("客机发送了未授权的消息");
             }
             else
@@ -975,13 +975,21 @@ internal sealed class NetworkSession : IDisposable
                         Epoch = run;
                         EnterHero();
                         break;
-                    case Message.Begin:
-                        RoundPresentation.Reset();displayedSelection=null;lastPreparedEpoch=0;
+                    case Message.Ready:
                         Protocol.Require(reader,4);
-                        Inputs.Dispose();Epoch=reader.GetUInt();BattleVisuals.ResetCounters();CombatTips.ResetCounters();Lobby.BeginRead(reader);EquipmentUI.Hide();EncounterUI.Hide();InBattle=true;nextInput=0;lastPlayerState=null;Timing.Reset();World.Clear();
+                        if(reader.GetUInt()==Epoch && CoopSession.CampOverlay) RemoteReady=true;
+                        break;
+                    case Message.Begin:
+                        if(CoopSession.InHeroFlow) throw new InvalidDataException(CoopText.Get("boss.expeditionOrder"));
+                        Protocol.Require(reader,4);
+                        var beginEpoch=reader.GetUInt();
+                        if(beginEpoch!=Epoch+1) throw new InvalidDataException("Unexpected Boss round epoch");
+                        RoundPresentation.Reset();displayedSelection=null;lastPreparedEpoch=0;
+                        Inputs.Dispose();Epoch=beginEpoch;BattleVisuals.ResetCounters();CombatTips.ResetCounters();Lobby.BeginRead(reader);EquipmentUI.Hide();EncounterUI.Hide();InBattle=true;nextInput=0;lastPlayerState=null;Timing.Reset();World.Clear();
                         CoopSession.Begin(false);
                         break;
                     case Message.Lobby:
+                        if(CoopSession.InHeroFlow) throw new InvalidDataException(CoopText.Get("boss.expeditionOrder"));
                         Lobby.Read(reader);
 #if THOIFNET_TEST
                         BattleExitTraceTest.Trace("guest Lobby after read");
@@ -1045,7 +1053,10 @@ internal sealed class NetworkSession : IDisposable
                         }
                         Plugin.Instance.ReceivePauseState(this,pause,state.Rejected);
                         break;
-                    case Message.Leave: Plugin.Instance.LeaveRoom(false); break;
+                    case Message.Leave:
+                        Plugin.Instance.RoomError(CoopText.Get("network.hostLeft"));
+                        Plugin.Instance.LeaveRoom(false);
+                        break;
                     default: throw new InvalidDataException("房主消息类型无效");
                 }
             }
@@ -1058,10 +1069,7 @@ internal sealed class NetworkSession : IDisposable
         }
         catch(InvalidDataException exception)
         {
-            if (Pair!=null) Plugin.Instance.PairNotice=exception.Message;
-            Plugin.Log.LogError("Rejected network packet: "+exception.Message);
-            Plugin.Instance.Status="联机协议错误："+exception.Message;
-            source.Disconnect();
+            RejectPacket(source,exception);
         }
         catch(Exception exception)
         {
@@ -1074,6 +1082,16 @@ internal sealed class NetworkSession : IDisposable
             source.Disconnect();
         }
         finally {Performance.DecodeTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-started;}
+    }
+
+    internal void RejectViewPacket(InvalidDataException exception)=>RejectPacket(peer!,exception);
+
+    private void RejectPacket(NetPeer source,InvalidDataException exception)
+    {
+        if(Pair!=null) Plugin.Instance.PairNotice=exception.Message;
+        Plugin.Log.LogError("Rejected network packet: "+exception.Message);
+        Plugin.Instance.Status="联机协议错误："+exception.Message;
+        source.Disconnect();
     }
 
     // A peer pause only makes sense for a round that is actually running: a reload or leave owns the
@@ -1170,7 +1188,7 @@ internal sealed class NetworkSession : IDisposable
 #if THOIFNET_TEST
             if(FireStartupTest.Enabled && changed==InputHolds.Shoot && down) FireStartupTest.HostEdge(this,actor,edge);
 #endif
-            var allowed=CoopSession.Hero?.Camp.Blocks(2)!=true && !actor.Dead && actor.Ready &&
+            var allowed=!CoopSession.HeroBlocksInput(2) && !actor.Dead && actor.Ready &&
                 !CoopSession.Finished && !Plugin.Instance.Paused && !RoundPresentation.Blocked;
             var retain=allowed || changed==InputHolds.Shoot && !actor.Dead && !CoopSession.Finished;
             remoteInput.Expire(now);
@@ -1247,7 +1265,7 @@ internal sealed class NetworkSession : IDisposable
                 {
                     var p=actor.Player;var position=p.transform.position;w.Put(position.x);w.Put(position.y);w.Put(position.z);w.Put(actor.Dead);
                     w.Put(!actor.Dead && (actor.Id==1 || actor.Ready) && Player.PlayerCantOprate<=0 && p.CantOparate<=0 &&
-                        !Player.IsPerformancing && !RoundPresentation.Blocked && CoopSession.Hero?.Camp.Blocks(actor.Id)!=true);
+                        !Player.IsPerformancing && !RoundPresentation.Blocked && !CoopSession.HeroBlocksInput(actor.Id));
                     w.Put(Mathf.Abs(Mathf.DeltaAngle(p.transform.eulerAngles.y,180))<1?1:-1);w.Put(p.PlayerSprint.SprintCD);w.Put(p.Energy);
                     float maxSpeed=p.MoveSpeed*p.MoveSpeedRate;
                     w.Put(maxSpeed);w.Put(p.SprintDistanceRate);w.Put(Player.IsGround);w.Put(SprintRules.Block(actor)==InputBlock.None);
@@ -1321,8 +1339,9 @@ internal sealed class NetworkSession : IDisposable
         Pair?.RetryAcknowledgement();
         if(!Host) Inputs.Tick();
         Timing.Advance(Time.realtimeSinceStartup);
-        if (CoopSession.Hero is HeroRun hero)
+        if (CoopSession.InHeroFlow)
         {
+            var hero=CoopSession.RequireHeroFlow();
             if(!Host && !hero.Leaving) Pair!.SyncGuestTeaching(hero);
             // The active attempt's running coins are captured at the next
             // result, retry or authoritative exit. Keep disk writes out of combat updates.
@@ -1333,12 +1352,19 @@ internal sealed class NetworkSession : IDisposable
         }
         if(!InBattle)
         {
-            if(Connected && Lobby.ConfigurationReceived)
+            if(Host && Connected && LobbyRoomIdle) TickLobbyStart();
+            if(Connected && CoopSession.InBossFlow && Lobby.ConfigurationReceived)
             {
-                Lobby.Tick();
-                if(RoundPresentation.Enabled && !CoopSession.Active && displayedSelection!=Lobby.Selecting && Time.realtimeSinceStartup>=nextSelectionAttempt)
+                CoopLobbyPage.Hide(false);
+                if (!CoopSession.Starting) Lobby.Tick();
+                if(RoundPresentation.Enabled && (!CoopSession.Active ||
+                    CoopSession.CampOverlay && !CoopSession.Starting && RemoteReady && (Host || World.CampViewReady)) &&
+                    displayedSelection!=Lobby.Selecting && Time.realtimeSinceStartup>=nextSelectionAttempt)
                 {
                     displayedSelection=Lobby.Selecting;
+#if THOIFNET_TEST
+                    if(!CoopSession.Active) MainMenuPanel.Instance.gameObject.SetActive(false);
+#endif
                     if(Lobby.Selecting) EncounterUI.Show(this);else EquipmentUI.Show(this);
                 }
             }
@@ -1347,7 +1373,7 @@ internal sealed class NetworkSession : IDisposable
         if(Host)
         {
             ApplyRemoteInput();
-            if(CoopSession.Hero != null) return; // Native Hero intro and elevator own their clock.
+            if(CoopSession.InHeroFlow) return; // Native Hero intro and elevator own their clock.
             if(CoopSession.Finished || Plugin.Instance.Paused || RoundPresentation.Frozen || (!CoopSession.Starting && !RemoteReady)) Time.timeScale=0;
             else if(RemoteReady && !CoopSession.Starting && !CoopSession.Finished && !Plugin.Instance.Paused) Time.timeScale=1;
         }
@@ -1358,7 +1384,7 @@ internal sealed class NetworkSession : IDisposable
 #endif
             var input=ClientInputs.CanReadLocal ? GameInput.Read() : default;
 #if THOIFNET_TEST
-            if(Plugin.Isolated && Plugin.ClientTest && CoopSession.Hero == null && !EquipmentTest.Enabled && !ResponseTest.Enabled && !InputTest.Enabled && !VisualTest.Enabled && !LaserTest.Enabled)
+            if(Plugin.Isolated && Plugin.ClientTest && CoopSession.InBossFlow && !EquipmentTest.Enabled && !ResponseTest.Enabled && !InputTest.Enabled && !VisualTest.Enabled && !LaserTest.Enabled)
             {
                 var frames=World.ReceivedSnapshots/2; // The existing fixture's thresholds use the old 30 Hz cadence.
                 input=new GameInput {Left=frames>=80 && frames<100?1:0,Right=frames>=100 && frames<120?1:0,Shoot=frames>=120?1:0,MouseAim=true,MouseWorld=World.BossPosition,Jump=frames>=130 && frames<133?1:0};
@@ -1368,13 +1394,13 @@ internal sealed class NetworkSession : IDisposable
             if(MotionShadowTest.Enabled) input=MotionShadowTest.GuestInput(this);
             if(FireStartupTest.Enabled) input=FireStartupTest.Input(this);
             if(HeroCampTest.Enabled) input=HeroCampTest.Input;
-            if((VisualTest.Enabled && (!VisualTest.HeroRepair || CoopSession.Hero?.Camp.Phase==CampPhase.Fighting)) || LaserTest.Enabled) input=VisualTest.Input(this);
+            if((VisualTest.Enabled && (!VisualTest.HeroRepair || CoopSession.HeroInFlow?.Camp.Phase==CampPhase.Fighting)) || LaserTest.Enabled) input=VisualTest.Input(this);
             if(FrontendTest.Enabled) input=FrontendTest.Input(this);
             if(ConsolidationTest.MoveAfterRejection) input=new GameInput {Right=1};
             if(ReviveAuditTest.Enabled) input=ReviveAuditTest.GuestInput(this);
             BattleOpeningTest.Input(this,ref input);
 #endif
-            if(Plugin.Instance.GuestPausePreview || CoopSession.Hero?.Camp.Blocks(2)==true)
+            if(Plugin.Instance.GuestPausePreview || CoopSession.HeroBlocksInput(2))
                 input=new GameInput {MouseAim=input.MouseAim,MouseWorld=input.MouseWorld};
             if(FireStartup.DefaultWeapon && !input.MouseAim && input.Aim.sqrMagnitude>InputMgr.Shoot*InputMgr.Shoot)
                 input.Shoot=1;
@@ -1410,12 +1436,12 @@ internal sealed class NetworkSession : IDisposable
     private bool CanApplyMovement =>
         Host && Connected && WorldActive && !disposed && !pairSaveFailed &&
         !Plugin.Instance.LeavingRoom && !Plugin.Instance.Paused && !CoopSession.Starting &&
-        !CoopSession.Finished && !RoundPresentation.Blocked && CoopSession.Hero?.Camp.Blocks(2)!=true &&
+        !CoopSession.Finished && !RoundPresentation.Blocked && !CoopSession.HeroBlocksInput(2) &&
         ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Player!=null &&
         ActorContexts.Actors[1].Ready && !ActorContexts.Actors[1].Dead;
 
     private bool CanDeliverBeforePhysics => CanApplyMovement && RemoteReady &&
-        (CoopSession.Hero==null || CoopSession.Hero.Camp.Phase is CampPhase.Free or CampPhase.Fighting);
+        (!CoopSession.InHeroFlow || CoopSession.RequireHeroFlow().Camp.Phase is CampPhase.Free or CampPhase.Fighting);
 
     private void ApplyRemoteInput()
     {
@@ -1438,7 +1464,7 @@ internal sealed class NetworkSession : IDisposable
         }
         using(actor.Enter())
         {
-            var blocked=CoopSession.Hero?.Camp.Blocks(2)==true || RoundPresentation.Blocked;
+            var blocked=CoopSession.HeroBlocksInput(2) || RoundPresentation.Blocked;
             GameInput.Apply(blocked ? default : GameInput.FromWire(remoteInput.ForApply(remoteInput.Held)),InputHolds.Shoot);
             if(remoteInput.ShotEnd(blocked) is ActionStatus shotEnd) EndShooting(shotEnd);
             if(jumpIntent!=0 && remoteInput.JumpEnd(blocked,ref JumpBuffer(actor.Player.PlayerJump)) is ActionStatus jumpEnd)
@@ -1485,21 +1511,15 @@ internal sealed class NetworkSession : IDisposable
     internal void RequestRestart()
     {
         if(!CoopSession.Active) return;
-        if(Host && CoopSession.Hero is HeroRun hero) hero.Endgame.Retry(hero);
-        else if(Host) StartRound(true);
-        else Send(Message.RestartRequest,w=>w.Put(Epoch));
+        if(!Host) Send(Message.RestartRequest,w=>w.Put(Epoch));
+        else if(CoopSession.InHeroFlow)
+        {
+            var hero=CoopSession.RequireHeroFlow();
+            hero.Endgame.Retry(hero);
+        }
+        else if(CoopSession.InBossFlow) StartRound(true);
     }
 
-    internal void ReturnToPreparation()
-    {
-        if(!Host || !CoopSession.Finished) return;
-        // The result screen returns to preparation: the destination page is published before the
-        // teardown order, exactly like the pause-menu exit, so the guest never flashes selection.
-        if(!CanTeardown) return;
-        Lobby.ResetReady();
-        CommitTeardown();
-        Plugin.Instance.StartCoroutine(Prepare());
-    }
     // One teardown per round, whichever side asks for it. The pause exit, the automatic return
     // after a result and a guest request all end the same round, and a second Prepare used to
     // start a concurrent Leave after the first had already released the save references.
@@ -1518,7 +1538,7 @@ internal sealed class NetworkSession : IDisposable
         // same round, while the guest was already leaving. That old order is replayed here only in an
         // isolated, trace-armed run and only for the epoch the log shows, so the ignore path above is
         // exercised against real wire order instead of a synthetic call.
-        if(BattleExitTraceTest.LatePause && Host && Epoch==3 && Lobby.Selecting)
+        if(BattleExitTraceTest.LatePause && Host && Epoch==FirstTestBossEpoch+4 && Lobby.Selecting)
         {
             SendPause(true);
             BattleExitTraceTest.Trace("host injected late Pause(true) epoch="+Epoch+" selecting="+Lobby.Selecting);
@@ -1528,7 +1548,12 @@ internal sealed class NetworkSession : IDisposable
     internal void ResetDisplayedPage()=>displayedSelection=null;
     private IEnumerator Prepare()
     {
-        bool hero = CoopSession.Hero != null;
+        if(CoopSession.Hero is {Suspended:true})
+        {
+            yield return CoopSession.ReturnBossToCamp(this);
+            yield break;
+        }
+        bool hero = CoopSession.InHeroFlow;
         yield return CoopSession.Leave();
         if(CoopSession.Active) yield break;
         if (hero && !Host) Send(Message.HeroReturned, w => w.Put(Epoch));
@@ -1559,7 +1584,7 @@ internal sealed class NetworkSession : IDisposable
         Performance.WaitForSaves();
         EquipmentUI.Hide();EncounterUI.Hide();Inputs.Dispose();World.Clear();PlayerMarkers.Release();BattleMusic.Clear();CombatTips.Release();BattleVisuals.Clear();EquipmentVisuals.Clear();
         RoundPresentation.Reset();manager.Stop();
-        if(Instance==this) Instance=null;
+        if(Instance==this) { CoopSession.CloseBossLobby(); Instance=null; }
     }
 
     private static string Fingerprint(string path)

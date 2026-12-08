@@ -1,0 +1,2441 @@
+{
+  "Version": "1.1.0",
+  "Protocol": 25,
+  "ReleaseModSha256": "fb6a005509f10e2f20307f1a1989d5dbcf7a35b9bdc7a7344efacb56129dc188",
+  "FormalSaves": {
+    "Algorithm": "SHA256",
+    "Unchanged": true,
+    "Files": {
+      "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+      "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+      "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+      "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+    }
+  },
+  "LocalGameRuns": {
+    "lobby-release": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "8a5050fabc94a4a6ef3852a71947e5a5fbd6ce303dbc1dbac907b876de9d7a7a",
+        "Checks": [
+          "locked local profile sees Hero button",
+          "native menu hidden by room page",
+          "back restores original menu focus",
+          "native menu hidden by room page",
+          "default port and digit-only input",
+          "ASCII address input",
+          "entry opens with three scrapbook tabs",
+          "01-viewA-create text stays within 1920x1080",
+          "palette, arrows and outline update the portraits",
+          "both palette directions wrap through the same presets",
+          "03-viewA-settings text stays within 1920x1080",
+          "Q / left trigger opens the previous tab",
+          "host-join text stays within 1920x1080",
+          "E / right trigger opens the next tab",
+          "paste keeps ASCII characters",
+          "gamepad navigation and Back leave the edited field first",
+          "lobby.invalidPort shown by DynamicPanel",
+          "created UDP room",
+          "host unlock required",
+          "host-room-1440 text stays within 2560x1440",
+          "room shows two scrapbook tabs",
+          "room settings keep the active session",
+          "room settings toggle P2 recolor independently",
+          "performance report saved before battle",
+          "room tab restores both seats without leaving",
+          "native kick confirmation",
+          "room uses the shared leave confirmation",
+          "cancelling room leave keeps the room",
+          "room leave returns to the main menu like pause leave",
+          "native menu hidden by room page",
+          "04-viewB-room text stays within 1920x1080",
+          "first Ready shows the native story prompt",
+          "cancelling the warning leaves player unready",
+          "the first warning is consumed on cancel",
+          "guest cancellation aborts countdown",
+          "host cancellation aborts countdown",
+          "disconnect aborts countdown and host stays listening",
+          "host runs the full three-second countdown",
+          "room page closes and native camp loads",
+          "co-op settings open inside native pause",
+          "pause settings toggle outlines independently",
+          "both clients leave camp safely",
+          "single-player pause list restored",
+          "failed leave locks the lobby while the restart confirmation is open",
+          "failed leave keeps both room entry paths locked"
+        ]
+      },
+      "guest": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "8a5050fabc94a4a6ef3852a71947e5a5fbd6ce303dbc1dbac907b876de9d7a7a",
+        "Checks": [
+          "locked local profile sees Hero button",
+          "native menu hidden by room page",
+          "back restores original menu focus",
+          "native menu hidden by room page",
+          "default port and digit-only input",
+          "ASCII address input",
+          "entry opens with three scrapbook tabs",
+          "guest-entry text stays within 1280x720",
+          "palette, arrows and outline update the portraits",
+          "both palette directions wrap through the same presets",
+          "guest-settings text stays within 1280x720",
+          "Q / left trigger opens the previous tab",
+          "E / right trigger opens the next tab",
+          "join changes to cancel while connecting",
+          "cancel stops the pending connection",
+          "network.version shown by DynamicPanel",
+          "guest sees the host unlock restriction",
+          "guest-room text stays within 1280x720",
+          "network.kicked shown by DynamicPanel",
+          "network.kicked shown by DynamicPanel",
+          "kicked address cannot reconnect to the same room",
+          "first Ready shows the native story prompt",
+          "new guest adopts the active lobby epoch",
+          "gamepad selects recent endpoint and only fills the fields",
+          "preview arrows survive room teardown",
+          "guest-join text stays within 1280x720",
+          "02-viewA-join text stays within 1920x1080",
+          "room page closes and native camp loads",
+          "co-op settings open inside native pause",
+          "pause settings toggle outlines independently",
+          "pause uses the shared leave confirmation",
+          "cancelling pause leave keeps room and clock",
+          "both clients leave camp safely",
+          "single-player pause list restored",
+          "failed leave locks the lobby while the restart confirmation is open",
+          "failed leave keeps both room entry paths locked"
+        ]
+      },
+      "third": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "8a5050fabc94a4a6ef3852a71947e5a5fbd6ce303dbc1dbac907b876de9d7a7a",
+        "Checks": [
+          "locked local profile sees Hero button",
+          "native menu hidden by room page",
+          "back restores original menu focus",
+          "native menu hidden by room page",
+          "default port and digit-only input",
+          "ASCII address input",
+          "entry opens with three scrapbook tabs",
+          "third-entry text stays within 2560x1440",
+          "palette, arrows and outline update the portraits",
+          "both palette directions wrap through the same presets",
+          "third-settings text stays within 2560x1440",
+          "Q / left trigger opens the previous tab",
+          "third-join text stays within 2560x1440",
+          "E / right trigger opens the next tab",
+          "network.full shown by DynamicPanel",
+          "third connection rejected on a full room"
+        ]
+      }
+    },
+    "compass": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "9eeb998dc017a3333ff22366cbb8456f1fbf72454681f95e0c6d9200516d2606",
+        "CompassChecks": [
+          "listen",
+          "M01 one local compass in first A999",
+          "M02 position (4, -0.335, 0) inside right wall",
+          "M02 compass range clears 4003",
+          "M02 compass range clears 3000",
+          "M01 existing HeroCamp.Target selects 4900",
+          "M04 host request reaches room arbitration",
+          "M04 winning invite blocks both participants locally",
+          "M06 refusal unlocks movement",
+          "M05 elevator readiness acquired first",
+          "M05 elevator readiness preserved",
+          "merchant acquired the camp interaction first",
+          "merchant remains usable after conflicting invite",
+          "host sees the short P2 invitation",
+          "pending compass rejects bag open",
+          "withdraw restores control",
+          "M08 cancel key withdraws without pausing",
+          "timeout restores control",
+          "M07 fifteen-second real-time timeout",
+          "M05 elevator request cannot replace the pending invite",
+          "range restores control",
+          "M09 leaving recipient range cancels invitation",
+          "interrupted restores control",
+          "accept callback runs in Compass for guest invitation",
+          "full battle and status use the native stage text style",
+          "accept restores control",
+          "accept stays in playable first camp",
+          "M03 compass absent from native second camp"
+        ],
+        "Outcome": [
+          "HERO CAMP PASS Compass M01-M09 + accept"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "9eeb998dc017a3333ff22366cbb8456f1fbf72454681f95e0c6d9200516d2606",
+        "CompassChecks": [
+          "connect",
+          "M01 one local compass in first A999",
+          "M02 position (4, -0.335, 0) inside right wall",
+          "M04 winning invite blocks both participants locally",
+          "guest sees the short P1 invitation",
+          "confirmation freezes guest movement input",
+          "M06 refusal unlocks movement",
+          "M05 elevator readiness preserved",
+          "withdraw restores control",
+          "M08 cancel key withdraws without pausing",
+          "timeout restores control",
+          "M07 fifteen-second real-time timeout",
+          "range restores control",
+          "M09 leaving recipient range cancels invitation",
+          "interrupted restores control",
+          "accept callback runs in Compass for guest invitation",
+          "full battle and status use the native stage text style",
+          "accept restores control",
+          "accept stays in playable first camp",
+          "M03 compass absent from native second camp"
+        ],
+        "Outcome": [
+          "HERO CAMP PASS Compass M01-M09 + accept"
+        ]
+      },
+      "Screenshots": {
+        "01-full-battle-font.png": "493ba35d423847a9daf9f0af9d507e906bc8eb88550fa2d2f1675e0cd23d7849",
+        "02-short-invite-dialog.png": "d3199cebe2c6bc5bd7d4f8fe72a47608c46ca09fd6c6de6883ed83b76117b903"
+      }
+    },
+    "expedition-final": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "0b505f30f3fef754ed041c87c7588630601625cefd3c4e6eb06781c42ea249ec",
+        "BossRounds": [
+          "boss=1 round=1",
+          "boss=2 round=2",
+          "boss=3 round=3",
+          "boss=4 round=4",
+          "boss=5 round=5",
+          "boss=6 round=6",
+          "boss=7 round=7",
+          "boss=9 round=8"
+        ],
+        "CampResumes": [
+          "round=4",
+          "round=5",
+          "round=6",
+          "round=7",
+          "round=8"
+        ],
+        "Outcome": [
+          "HERO CAMP PASS Expedition rounds"
+        ],
+        "PairAuditChecks": [
+          "S03 expedition exit settled as an empty first camp"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "0b505f30f3fef754ed041c87c7588630601625cefd3c4e6eb06781c42ea249ec",
+        "BossRounds": [
+          "boss=1 round=1",
+          "boss=2 round=2",
+          "boss=3 round=3",
+          "boss=4 round=4",
+          "boss=5 round=5",
+          "boss=6 round=6",
+          "boss=7 round=7",
+          "boss=9 round=8"
+        ],
+        "CampResumes": [
+          "round=4",
+          "round=5",
+          "round=6",
+          "round=7",
+          "round=8"
+        ],
+        "Outcome": [
+          "HERO CAMP PASS Expedition rounds"
+        ]
+      }
+    },
+    "flow-verified": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "FlowChecks": [
+          "one death leaves teammate alive",
+          "AI targets living teammate after P1 dies",
+          "remote P2 still damages boss after P1 dies",
+          "boss continues after P1 death",
+          "all dead pauses with defeat",
+          "retry creates two healthy actors",
+          "async spell cost stays on P2",
+          "P2 spell consumes only P2 charge",
+          "retry replaces old actor contexts",
+          "host pause",
+          "native time-scale changes cannot cancel room pause",
+          "native HUD shows the local player and health icons",
+          "native HUD binds own health",
+          "native HUD binds own energy",
+          "native invincibility declaration actually visible",
+          "five native phases reach cooperative victory",
+          "one initial entity scan per battle round"
+        ],
+        "BossCatalog": [
+          "stage=1/5",
+          "stage=2/5",
+          "stage=3/5",
+          "stage=4/5",
+          "stage=5/5"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "FlowChecks": [
+          "dead player HUD shows spectator status",
+          "music source is paused",
+          "paused music samples remain stationary",
+          "music resumes with advancing source samples",
+          "isolated listener stays silent while music plays",
+          "native HUD shows the local player and health icons",
+          "native HUD binds own health",
+          "native HUD binds own energy",
+          "camera and background interpolation camera=0 background=0",
+          "unrelated HUD elements stay hidden",
+          "native boss health matches host"
+        ]
+      }
+    },
+    "frontend-pass": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "efd650779625f38c75dee1e12238b7d18522535ba8e449783c99c24521f2e61d",
+        "Outcome": [
+          "FRONTENDTEST PASS host"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "efd650779625f38c75dee1e12238b7d18522535ba8e449783c99c24521f2e61d",
+        "Outcome": [
+          "FRONTENDTEST PASS client"
+        ]
+      }
+    },
+    "hero-route": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Route fights=7 head=f2dd2559d0b785f51a7ac8ea753ca3833cbf42f7ad960dfe389ec5cea55f23b6"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Route fights=7 head=f2dd2559d0b785f51a7ac8ea753ca3833cbf42f7ad960dfe389ec5cea55f23b6"
+        ]
+      }
+    },
+    "hero-full": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Experience failure head=0d7cc755cb3cb8c933f9337584d88845aea81c3a5fe7a66c0235543011738e18"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Experience failure head=0d7cc755cb3cb8c933f9337584d88845aea81c3a5fe7a66c0235543011738e18"
+        ]
+      }
+    },
+    "compass-leave": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition compass-leave"
+        ],
+        "PairAuditChecks": [
+          "S03 expedition exit settled as an empty first camp",
+          "S03 durable expedition audit compass-leave"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition compass-leave"
+        ]
+      }
+    },
+    "compass-disconnect": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition compass-disconnect"
+        ],
+        "PairAuditChecks": [
+          "S03 expedition exit settled as an empty first camp",
+          "S03 durable expedition audit compass-disconnect"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition compass-disconnect"
+        ]
+      }
+    },
+    "equipment-leave": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition equipment-leave"
+        ],
+        "PairAuditChecks": [
+          "S03 expedition exit settled as an empty first camp",
+          "S03 durable expedition audit equipment-leave"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition equipment-leave"
+        ]
+      }
+    },
+    "equipment-disconnect": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition equipment-disconnect"
+        ],
+        "PairAuditChecks": [
+          "S03 expedition exit settled as an empty first camp",
+          "S03 durable expedition audit equipment-disconnect"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition equipment-disconnect"
+        ]
+      }
+    },
+    "loading-leave": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition loading-leave"
+        ],
+        "PairAuditChecks": [
+          "S03 expedition exit settled as an empty first camp",
+          "S03 durable expedition audit loading-leave"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition loading-leave"
+        ]
+      }
+    },
+    "loading-disconnect": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition loading-disconnect"
+        ],
+        "PairAuditChecks": [
+          "S03 expedition exit settled as an empty first camp",
+          "S03 durable expedition audit loading-disconnect"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition loading-disconnect"
+        ]
+      }
+    },
+    "battle-leave": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "b7ab0b8d7f0c8d3114e25572a5a940f73e3a342800d7957c6f308e0219e5b8d2",
+        "Outcome": [
+          "HERO CAMP PASS Expedition battle-leave"
+        ],
+        "PairAuditChecks": [
+          "S03 expedition exit settled as an empty first camp",
+          "S03 durable expedition audit battle-leave"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "b7ab0b8d7f0c8d3114e25572a5a940f73e3a342800d7957c6f308e0219e5b8d2",
+        "Outcome": [
+          "HERO CAMP PASS Expedition battle-leave"
+        ]
+      }
+    },
+    "battle-disconnect": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition battle-disconnect"
+        ],
+        "PairAuditChecks": [
+          "S03 expedition exit settled as an empty first camp",
+          "S03 durable expedition audit battle-disconnect"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "f20fc10652c9a11f03d9cd63a9f2c397dba61ed974d1b2f8841566fb1efe9804",
+        "Outcome": [
+          "HERO CAMP PASS Expedition battle-disconnect"
+        ]
+      }
+    },
+    "driver-pass": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "efd650779625f38c75dee1e12238b7d18522535ba8e449783c99c24521f2e61d"
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "efd650779625f38c75dee1e12238b7d18522535ba8e449783c99c24521f2e61d"
+      }
+    },
+    "expedition-redesign": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "8a5050fabc94a4a6ef3852a71947e5a5fbd6ce303dbc1dbac907b876de9d7a7a",
+        "Checks": [
+          "boss=1 stage=0",
+          "boss=1 stage=1",
+          "boss=1 stage=2",
+          "boss=1 stage=3",
+          "boss=1 stage=4",
+          "ROUND PASS boss=1 round=1",
+          "boss=2 stage=0",
+          "boss=2 stage=1",
+          "boss=2 stage=2",
+          "boss=2 stage=3",
+          "boss=2 stage=4",
+          "ROUND PASS boss=2 round=2",
+          "boss=3 stage=0",
+          "boss=3 stage=1",
+          "boss=3 stage=2",
+          "boss=3 stage=3",
+          "boss=3 stage=4",
+          "ROUND PASS boss=3 round=3",
+          "boss=4 stage=0",
+          "boss=4 stage=1",
+          "boss=4 stage=2",
+          "boss=4 stage=3",
+          "boss=4 stage=4",
+          "boss=4 stage=5",
+          "RESUME PASS round=4",
+          "ROUND PASS boss=4 round=4",
+          "boss=5 stage=0",
+          "boss=5 stage=1",
+          "boss=5 stage=2",
+          "boss=5 stage=3",
+          "boss=5 stage=4",
+          "boss=5 stage=5",
+          "RESUME PASS round=5",
+          "ROUND PASS boss=5 round=5",
+          "boss=6 stage=0",
+          "boss=6 stage=1",
+          "boss=6 stage=2",
+          "boss=6 stage=3",
+          "boss=6 stage=4",
+          "boss=6 stage=5",
+          "RESUME PASS round=6",
+          "ROUND PASS boss=6 round=6",
+          "boss=7 stage=0",
+          "boss=7 stage=1",
+          "boss=7 stage=2",
+          "boss=7 stage=3",
+          "boss=7 stage=4",
+          "boss=7 stage=5",
+          "RESUME PASS round=7",
+          "ROUND PASS boss=7 round=7",
+          "boss=9 stage=0",
+          "boss=9 stage=1",
+          "boss=9 stage=2",
+          "boss=9 stage=3",
+          "boss=9 stage=4",
+          "boss=9 stage=5",
+          "boss=9 stage=6",
+          "boss=9 stage=7",
+          "boss=9 stage=8",
+          "RESUME PASS round=8",
+          "ROUND PASS boss=9 round=8"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "8a5050fabc94a4a6ef3852a71947e5a5fbd6ce303dbc1dbac907b876de9d7a7a",
+        "Checks": [
+          "ROUND PASS boss=1 round=1",
+          "ROUND PASS boss=2 round=2",
+          "ROUND PASS boss=3 round=3",
+          "RESUME PASS round=4",
+          "ROUND PASS boss=4 round=4",
+          "RESUME PASS round=5",
+          "ROUND PASS boss=5 round=5",
+          "RESUME PASS round=6",
+          "ROUND PASS boss=6 round=6",
+          "RESUME PASS round=7",
+          "ROUND PASS boss=7 round=7",
+          "RESUME PASS round=8",
+          "ROUND PASS boss=9 round=8"
+        ]
+      }
+    },
+    "post-boss-elevator-redesign": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "8a5050fabc94a4a6ef3852a71947e5a5fbd6ce303dbc1dbac907b876de9d7a7a",
+        "Checks": [
+          "listen",
+          "first Ready opens the story prompt",
+          "expedition invitation started",
+          "B compass is over frozen A999",
+          "B compass blocks the native pause page",
+          "B ordinary Boss scene with retained HeroRun",
+          "B02 native boss victory",
+          "B04 A999 restored without NewVisit or intro",
+          "post-Boss elevator reached visible first-floor combat",
+          "post-Boss elevator accepts local movement",
+          "post-Boss elevator accepts both players' fire"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "8a5050fabc94a4a6ef3852a71947e5a5fbd6ce303dbc1dbac907b876de9d7a7a",
+        "Checks": [
+          "connect",
+          "first Ready opens the story prompt",
+          "B compass is over frozen A999",
+          "B compass blocks the native pause page",
+          "B ordinary Boss scene with retained HeroRun",
+          "B04 A999 restored without NewVisit or intro",
+          "post-Boss elevator reached visible first-floor combat",
+          "post-Boss elevator accepts local movement"
+        ]
+      }
+    },
+    "lobby-polish": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "d0ed9c8f6e178dd20a1b4008a039c3fb55efddab3cc4e869fe31a5e46adefd6f",
+        "Checks": [
+          "locked local profile sees Hero button",
+          "native menu hidden by room page",
+          "back restores original menu focus",
+          "native menu hidden by room page",
+          "no standalone room Back button",
+          "fresh configuration shows arrows with P2 recolor off",
+          "default port and digit-only input",
+          "ASCII address input",
+          "entry opens with three scrapbook tabs",
+          "01-viewA-create text stays within 1920x1080",
+          "palette, arrows and outline update the portraits",
+          "both palette directions wrap through the same presets",
+          "03-viewA-settings text stays within 1920x1080",
+          "Q / left trigger opens the previous tab",
+          "host-join text stays within 1920x1080",
+          "E / right trigger opens the next tab",
+          "paste keeps ASCII characters",
+          "gamepad navigation and Back leave the edited field first",
+          "lobby.invalidPort shown by DynamicPanel",
+          "created UDP room",
+          "host unlock required",
+          "host-room-1440 text stays within 2560x1440",
+          "room shows two scrapbook tabs",
+          "room settings keep the active session",
+          "01-lobby-no-back text stays within 1920x1080",
+          "room settings toggle P2 recolor independently",
+          "performance report saved before battle",
+          "room tab restores both seats without leaving",
+          "native kick confirmation",
+          "room uses the shared leave confirmation",
+          "cancelling room leave keeps the room",
+          "room leave returns to the main menu like pause leave",
+          "native menu hidden by room page",
+          "04-viewB-room text stays within 1920x1080",
+          "first Ready shows the native story prompt",
+          "cancelling the warning leaves player unready",
+          "the first warning is consumed on cancel",
+          "guest cancellation aborts countdown",
+          "host cancellation aborts countdown",
+          "disconnect aborts countdown and host stays listening",
+          "host runs the full three-second countdown",
+          "room page closes and native camp loads",
+          "pause uses only the four native rows",
+          "mouse ray reaches pause.coop on the native settings sheet (tipContent(Clone), index, 背景)",
+          "native TransText renders the co-op labels",
+          "co-op settings open inside native pause",
+          "pause settings toggle outlines independently",
+          "mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause settings toggle P2 recolor",
+          "mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause settings toggle player arrows",
+          "mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause settings palette 1",
+          "pause settings palette 2",
+          "pause settings palette 3",
+          "pause settings palette 4",
+          "pause settings palette 5",
+          "mouse ray reaches lobby.savePerformance on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "B returns to the native settings",
+          "both clients leave camp safely",
+          "single-player pause list restored",
+          "failed leave locks the lobby while the restart confirmation is open",
+          "failed leave keeps both room entry paths locked"
+        ]
+      },
+      "guest": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "d0ed9c8f6e178dd20a1b4008a039c3fb55efddab3cc4e869fe31a5e46adefd6f",
+        "Checks": [
+          "locked local profile sees Hero button",
+          "native menu hidden by room page",
+          "back restores original menu focus",
+          "native menu hidden by room page",
+          "no standalone room Back button",
+          "fresh configuration shows arrows with P2 recolor off",
+          "default port and digit-only input",
+          "ASCII address input",
+          "entry opens with three scrapbook tabs",
+          "guest-entry text stays within 1280x720",
+          "palette, arrows and outline update the portraits",
+          "both palette directions wrap through the same presets",
+          "guest-settings text stays within 1280x720",
+          "Q / left trigger opens the previous tab",
+          "E / right trigger opens the next tab",
+          "join changes to cancel while connecting",
+          "cancel stops the pending connection",
+          "network.version shown by DynamicPanel",
+          "guest sees the host unlock restriction",
+          "guest-room text stays within 1280x720",
+          "network.kicked shown by DynamicPanel",
+          "network.kicked shown by DynamicPanel",
+          "kicked address cannot reconnect to the same room",
+          "first Ready shows the native story prompt",
+          "new guest adopts the active lobby epoch",
+          "gamepad selects recent endpoint and only fills the fields",
+          "preview arrows survive room teardown",
+          "guest-join text stays within 1280x720",
+          "02-viewA-join text stays within 1920x1080",
+          "room page closes and native camp loads",
+          "pause uses only the four native rows",
+          "mouse ray reaches pause.coop on the native settings sheet (tipContent(Clone), index, 背景)",
+          "native TransText renders the co-op labels",
+          "co-op settings open inside native pause",
+          "pause settings toggle outlines independently",
+          "mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause settings toggle P2 recolor",
+          "mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause settings toggle player arrows",
+          "mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause settings palette 1",
+          "pause settings palette 2",
+          "pause settings palette 3",
+          "pause settings palette 4",
+          "pause settings palette 5",
+          "mouse ray reaches lobby.savePerformance on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "B returns to the native settings",
+          "mouse ray reaches pause.coop on the native settings sheet (tipContent(Clone), index, 背景)",
+          "native TransText renders the co-op labels",
+          "mouse ray reaches lobby.leave on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause uses the shared leave confirmation",
+          "cancelling pause leave keeps room and clock",
+          "mouse ray reaches lobby.leave on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "both clients leave camp safely",
+          "single-player pause list restored",
+          "failed leave locks the lobby while the restart confirmation is open",
+          "failed leave keeps both room entry paths locked"
+        ]
+      },
+      "third": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "d0ed9c8f6e178dd20a1b4008a039c3fb55efddab3cc4e869fe31a5e46adefd6f",
+        "Checks": [
+          "locked local profile sees Hero button",
+          "native menu hidden by room page",
+          "back restores original menu focus",
+          "native menu hidden by room page",
+          "no standalone room Back button",
+          "fresh configuration shows arrows with P2 recolor off",
+          "default port and digit-only input",
+          "ASCII address input",
+          "entry opens with three scrapbook tabs",
+          "third-entry text stays within 2560x1440",
+          "palette, arrows and outline update the portraits",
+          "both palette directions wrap through the same presets",
+          "third-settings text stays within 2560x1440",
+          "Q / left trigger opens the previous tab",
+          "third-join text stays within 2560x1440",
+          "E / right trigger opens the next tab",
+          "network.full shown by DynamicPanel",
+          "third connection rejected on a full room"
+        ]
+      }
+    },
+    "hero-camp2-equipment": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "d0ed9c8f6e178dd20a1b4008a039c3fb55efddab3cc4e869fe31a5e46adefd6f",
+        "Checks": [
+          "listen",
+          "M01 one local compass in first A999",
+          "M02 position (4, -0.335, 0) inside right wall",
+          "M02 compass range clears 4003",
+          "M02 compass range clears 3000",
+          "M01 existing HeroCamp.Target selects 4900",
+          "M04 host request reaches room arbitration",
+          "M04 winning invite blocks both participants locally",
+          "M06 refusal unlocks movement",
+          "M05 elevator readiness acquired first",
+          "M05 elevator readiness preserved",
+          "merchant acquired the camp interaction first",
+          "merchant remains usable after conflicting invite",
+          "host sees the short P2 invitation",
+          "pending compass rejects bag open",
+          "withdraw restores control",
+          "M08 cancel key withdraws without pausing",
+          "host sees the short P2 invitation",
+          "pending compass rejects bag open",
+          "timeout restores control",
+          "M07 fifteen-second real-time timeout",
+          "host sees the short P2 invitation",
+          "pending compass rejects bag open",
+          "M05 elevator request cannot replace the pending invite",
+          "range restores control",
+          "M09 leaving recipient range cancels invitation",
+          "host sees the short P2 invitation",
+          "pending compass rejects bag open",
+          "interrupted restores control",
+          "host sees the short P2 invitation",
+          "pending compass rejects bag open",
+          "accept callback runs in Compass for guest invitation",
+          "full battle uses the native stage text style",
+          "compass has no edge status text",
+          "accept restores control",
+          "accept stays in playable first camp",
+          "M03 compass absent from native second camp",
+          "second camp equipment is editable while paused",
+          "camp 2 native unequip succeeds without combat alert",
+          "camp 2 native equip succeeds without combat alert"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "d0ed9c8f6e178dd20a1b4008a039c3fb55efddab3cc4e869fe31a5e46adefd6f",
+        "Checks": [
+          "connect",
+          "M01 one local compass in first A999",
+          "M02 position (4, -0.335, 0) inside right wall",
+          "M04 winning invite blocks both participants locally",
+          "guest sees the short P1 invitation",
+          "confirmation freezes guest movement input",
+          "M06 refusal unlocks movement",
+          "M05 elevator readiness preserved",
+          "withdraw restores control",
+          "M08 cancel key withdraws without pausing",
+          "timeout restores control",
+          "M07 fifteen-second real-time timeout",
+          "range restores control",
+          "M09 leaving recipient range cancels invitation",
+          "interrupted restores control",
+          "accept callback runs in Compass for guest invitation",
+          "full battle uses the native stage text style",
+          "compass has no edge status text",
+          "accept restores control",
+          "accept stays in playable first camp",
+          "M03 compass absent from native second camp",
+          "second camp equipment is editable while paused",
+          "camp 2 native unequip succeeds without combat alert",
+          "camp 2 native equip succeeds without combat alert"
+        ]
+      }
+    },
+    "expedition-native-settings": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "d0ed9c8f6e178dd20a1b4008a039c3fb55efddab3cc4e869fe31a5e46adefd6f",
+        "Checks": [
+          "listen",
+          "first Ready opens the story prompt",
+          "expedition invitation started",
+          "compass has no edge status text",
+          "B compass is over frozen A999",
+          "B compass blocks the native pause page",
+          "equipment book has no edge status text",
+          "B ordinary Boss scene with retained HeroRun",
+          "mouse ray reaches pause.coop on the native settings sheet (tipContent(Clone), index, 背景)",
+          "native TransText renders the co-op labels",
+          "B04 A999 restored without NewVisit or intro",
+          "S03 expedition exit settled as an empty first camp"
+        ]
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "TimedOut": false,
+        "FormalSavesUnchanged": true,
+        "Errors": 0,
+        "MissingMarkers": [],
+        "TestModSha256": "d0ed9c8f6e178dd20a1b4008a039c3fb55efddab3cc4e869fe31a5e46adefd6f",
+        "Checks": [
+          "connect",
+          "first Ready opens the story prompt",
+          "compass has no edge status text",
+          "B compass is over frozen A999",
+          "B compass blocks the native pause page",
+          "equipment book has no edge status text",
+          "B ordinary Boss scene with retained HeroRun",
+          "B04 A999 restored without NewVisit or intro"
+        ]
+      }
+    }
+  },
+  "CoverageLimits": [
+    "真实第二台电脑、公网直连与 Sakura Frp 节点、实体手柄均待验证。房间页手柄回归注入原版输入回调。"
+  ],
+  "ScrapbookLobby": {
+    "Prefab": "Assets/AddressableAssets/Mix/UIPanel/18/图鉴统计.prefab",
+    "ScreenSizes": [
+      "1280x720",
+      "1920x1080",
+      "2560x1440"
+    ],
+    "Views": [
+      "Create",
+      "Join",
+      "Settings",
+      "Room"
+    ],
+    "LayoutChecks": "Inspected the Unity captures at all three resolutions and checked active text bounds.",
+    "Inputs": "Unity pointer click events and the game keyboard and gamepad input callbacks",
+    "ExternalScreenshots": [
+      {
+        "File": "01-viewA-create.png",
+        "Width": 1920,
+        "Height": 1080,
+        "SHA256": "723feb8bbfde65e5d10d21bc553731440393bf60ff7abe365ceac715728e5671"
+      },
+      {
+        "File": "02-viewA-join.png",
+        "Width": 1920,
+        "Height": 1080,
+        "SHA256": "08a3b7c85f20f0cb95aec982735b27f046760f595f71d83c0763b0e2b41a40ab"
+      },
+      {
+        "File": "03-viewA-settings.png",
+        "Width": 1920,
+        "Height": 1080,
+        "SHA256": "5200afbdd44dbe1267b309849a75236d81f93e0ce344dc2d3016d5ee82239d2d"
+      },
+      {
+        "File": "04-viewB-room.png",
+        "Width": 1920,
+        "Height": 1080,
+        "SHA256": "5ae02e3adcd07cb86379005022efd5aaf89ece3abac299d448f81137667d5389"
+      }
+    ]
+  },
+  "OfflineInstaller": {
+    "Passed": true,
+    "Version": "1.1.0",
+    "ModSha256": "fb6a005509f10e2f20307f1a1989d5dbcf7a35b9bdc7a7344efacb56129dc188",
+    "LiteNetLibSha256": "75f689037a74399c8cc50457c864b546dd929d87d98943d57f579d6734c8e3fd",
+    "OutsideSteamDiscoveryAndManualInstall": true,
+    "InsideFreshInstall": true,
+    "UpgradeFrom055Layout": true,
+    "UninstallPreservedPluginsAndConfig": true,
+    "NonInteractiveInstall": true,
+    "Cancelled": true,
+    "UnsupportedBuildRejected": true,
+    "UnknownWinhttpRejected": true,
+    "IncompatibleLoaderRejected": true,
+    "FormalSaveFilesChecked": 4,
+    "FormalSavesUnchanged": true,
+    "PackagedRuntimeStarted": false
+  },
+  "PriorReleaseModSha256": "9e2ec7f80b527dd3bcdcab33cc40238ae251fdcde6836ab054acaae06fbb22d4",
+  "Polish2": {
+    "EquipmentRootCause": "TradeBagInspect forced native EquipPanel.CantChange to true for all co-op bags. Camp equipment now uses the native controls and sends personal equipment changes to the host through the existing Equip action.",
+    "LobbyTiming": {
+      "Clock": "Stopwatch from native Hero button Click() through Unity WaitForEndOfFrame with CoopLobbyPage.Built and input enabled. Three local game processes at the recorded resolutions. First and second open per process.",
+      "BaselineInstrumentedDllSha256": "d8f2297f9d2b05705550ed4a5d8e98fd060c78e1c204e5039e34aaaf01ddd51d",
+      "PolishedTestDllSha256": "d0ed9c8f6e178dd20a1b4008a039c3fb55efddab3cc4e869fe31a5e46adefd6f",
+      "Samples": {
+        "host": {
+          "Resolution": [
+            1920,
+            1080
+          ],
+          "FirstOpenBeforeMs": 626.71,
+          "FirstOpenAfterMs": 43.74,
+          "ReopenBeforeMs": 329.71,
+          "ReopenAfterMs": 7.65,
+          "FirstOpenBaselinePhasesMs": {
+            "AssetLoad": 304.21,
+            "Art": 232.58,
+            "LayoutAndRefresh": 58.01
+          }
+        },
+        "guest": {
+          "Resolution": [
+            1280,
+            720
+          ],
+          "FirstOpenBeforeMs": 621.67,
+          "FirstOpenAfterMs": 40.5,
+          "ReopenBeforeMs": 317.91,
+          "ReopenAfterMs": 8.09,
+          "FirstOpenBaselinePhasesMs": {
+            "AssetLoad": 305.89,
+            "Art": 224.8,
+            "LayoutAndRefresh": 61.39
+          }
+        },
+        "third": {
+          "Resolution": [
+            2560,
+            1440
+          ],
+          "FirstOpenBeforeMs": 625.66,
+          "FirstOpenAfterMs": 46.98,
+          "ReopenBeforeMs": 276.71,
+          "ReopenAfterMs": 8.27,
+          "FirstOpenBaselinePhasesMs": {
+            "AssetLoad": 305.56,
+            "Art": 224.62,
+            "LayoutAndRefresh": 61.12
+          }
+        }
+      },
+      "MedianFirstOpenBeforeMs": 625.66,
+      "MedianFirstOpenAfterMs": 43.74,
+      "MedianReopenBeforeMs": 317.91,
+      "MedianReopenAfterMs": 8.09,
+      "FirstOpenReductionPercent": 93.0,
+      "Change": "Start loading as the main menu appears and reuse the constructed room page and portrait textures. The baseline asset loading and texture generation occurred after clicking Hero mode."
+    },
+    "ExternalScreenshots": [
+      {
+        "File": "01-lobby-no-back.png",
+        "Width": 1920,
+        "Height": 1080,
+        "SHA256": "0b765aaa7aea79ef8866de7a4058a080f5676829873eec86bab869df9967f280"
+      },
+      {
+        "File": "02a-compass.png",
+        "Width": 1920,
+        "Height": 1080,
+        "SHA256": "470372fe0ff111a112a6e83546916a8891da39fcc2eae6a6f7c77355d4387bc9"
+      },
+      {
+        "File": "02b-equip.png",
+        "Width": 1920,
+        "Height": 1080,
+        "SHA256": "7d3c354ac8e6a4da45071e46701185014f2f342a21f0bdf0b577ac92f09dc396"
+      },
+      {
+        "File": "03-camp2-equip-ok.png",
+        "Width": 1920,
+        "Height": 1080,
+        "SHA256": "6a1ef117cc2c3430aeaa10b156abc8895d73038d6b3e0da55d00d54e62e40fc7"
+      },
+      {
+        "File": "04a-pause.png",
+        "Width": 1920,
+        "Height": 1080,
+        "SHA256": "92bfd2fcdd8d3f1d8676f6065298933fd9812df629e53c15a6d3d6d40bed33df"
+      },
+      {
+        "File": "04b-settings.png",
+        "Width": 1920,
+        "Height": 1080,
+        "SHA256": "e8ac735a63a3f8e9f69d6e8737e023f573d3febced7b5a9c4546da42ba6db5c6"
+      }
+    ]
+  },
+  "PreviousVerification": {
+    "ReleaseModSha256": "86d317b9501056a189344137b8d6358561adf09f7a24e2f145733d6c818866cc",
+    "FormalSaves": {
+      "Algorithm": "SHA256",
+      "Unchanged": true,
+      "Files": {
+        "Save1.xml": "f8626bf8651c7987ec9c479aa63a423d3b4cfed8db45f8160ba6059b06ef1606",
+        "Save2.xml": "5e47b86a1e36e18677697e78d570f403ff20eda07d26d6ca57332a200633353f",
+        "Save3.xml": "e6fe8232678001c492b3c036f76d37593b6f43d3744153097d2704331b87b7ff",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      }
+    }
+  },
+  "Polish3": {
+    "Game": "Steam 1.0.91, isolated localhost host/client, 1920x1080, 60 FPS cap, default fresh profile",
+    "TestModSha256": "410f8b00a5ee9673b6366037c22ef281619b672c14db010c9c1f0006eb9cdd7d",
+    "MainRun": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "Timeout": false,
+        "MissingMarkers": [],
+        "FormalSavesUnchanged": true,
+        "Errors": 0
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "Timeout": false,
+        "MissingMarkers": [],
+        "FormalSavesUnchanged": true,
+        "Errors": 0
+      }
+    },
+    "PostExpeditionElevator": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "Timeout": false,
+        "MissingMarkers": [],
+        "FormalSavesUnchanged": true,
+        "Errors": 0
+      },
+      "client": {
+        "Passed": true,
+        "ExitCode": 0,
+        "Timeout": false,
+        "MissingMarkers": [],
+        "FormalSavesUnchanged": true,
+        "Errors": 0
+      }
+    },
+    "FrameMethod": "Unity unscaled delta and consecutive LateUpdate Stopwatch intervals. Hotspots are bracketed Harmony timings on the main thread. Dialogue window includes built-in tutorials through first Player.Free.",
+    "BaselineRuns": {
+      "Run1": {
+        "host": {
+          "ElevatorAnimationEnd": {
+            "FrameStart": 1400,
+            "FrameEnd": 1410,
+            "FrameMax": {
+              "Frame": 1403,
+              "Name": "Frame",
+              "Ms": 38.462
+            },
+            "WallMax": {
+              "Frame": 1402,
+              "Name": "Wall",
+              "Ms": 38.781
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 1408,
+                "Name": "LateUpdate",
+                "Ms": 2.026
+              },
+              {
+                "Frame": 1406,
+                "Name": "LateUpdate",
+                "Ms": 1.662
+              },
+              {
+                "Frame": 1403,
+                "Name": "LateUpdate",
+                "Ms": 1.377
+              },
+              {
+                "Frame": 1407,
+                "Name": "LateUpdate",
+                "Ms": 1.355
+              },
+              {
+                "Frame": 1405,
+                "Name": "LateUpdate",
+                "Ms": 1.244
+              }
+            ],
+            "ManagedGcFrames": []
+          },
+          "DialogueThroughFreeControl": {
+            "FrameStart": 2635,
+            "FrameEnd": 2820,
+            "FrameMax": {
+              "Frame": 2760,
+              "Name": "Frame",
+              "Ms": 367.29
+            },
+            "WallMax": {
+              "Frame": 2759,
+              "Name": "Wall",
+              "Ms": 366.479
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 2815,
+                "Name": "LateUpdate",
+                "Ms": 7.976
+              },
+              {
+                "Frame": 2647,
+                "Name": "LateUpdate",
+                "Ms": 4.414
+              },
+              {
+                "Frame": 2759,
+                "Name": "LateUpdate",
+                "Ms": 3.717
+              },
+              {
+                "Frame": 2646,
+                "Name": "LateUpdate",
+                "Ms": 3.52
+              },
+              {
+                "Frame": 2656,
+                "Name": "LateUpdate",
+                "Ms": 3.168
+              }
+            ],
+            "ManagedGcFrames": []
+          }
+        },
+        "client": {
+          "CampUnlock": {
+            "FrameStart": 2914,
+            "FrameEnd": 2924,
+            "FrameMax": {
+              "Frame": 2920,
+              "Name": "Frame",
+              "Ms": 16.871
+            },
+            "WallMax": {
+              "Frame": 2919,
+              "Name": "Wall",
+              "Ms": 23.179
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 2919,
+                "Name": "LateUpdate",
+                "Ms": 5.426
+              },
+              {
+                "Frame": 2923,
+                "Name": "LateUpdate",
+                "Ms": 2.98
+              },
+              {
+                "Frame": 2924,
+                "Name": "LateUpdate",
+                "Ms": 2.478
+              },
+              {
+                "Frame": 2916,
+                "Name": "LateUpdate",
+                "Ms": 2.353
+              },
+              {
+                "Frame": 2917,
+                "Name": "LateUpdate",
+                "Ms": 2.342
+              }
+            ],
+            "ManagedGcFrames": []
+          }
+        }
+      },
+      "Run2": {
+        "host": {
+          "ElevatorAnimationEnd": {
+            "FrameStart": 1409,
+            "FrameEnd": 1419,
+            "FrameMax": {
+              "Frame": 1412,
+              "Name": "Frame",
+              "Ms": 16.72
+            },
+            "WallMax": {
+              "Frame": 1414,
+              "Name": "Wall",
+              "Ms": 19.644
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 1414,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.566
+              },
+              {
+                "Frame": 1416,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.975
+              },
+              {
+                "Frame": 1414,
+                "Name": "HeroModePerformance.入场演出结束",
+                "Ms": 0.956
+              },
+              {
+                "Frame": 1418,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.936
+              },
+              {
+                "Frame": 1409,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.824
+              }
+            ],
+            "ManagedGcFrames": []
+          },
+          "DialogueThroughFreeControl": {
+            "FrameStart": 2649,
+            "FrameEnd": 2834,
+            "FrameMax": {
+              "Frame": 2778,
+              "Name": "Frame",
+              "Ms": 460.882
+            },
+            "WallMax": {
+              "Frame": 2777,
+              "Name": "Wall",
+              "Ms": 456.974
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 2777,
+                "Name": "TuJianTongJiPanel.get_Instance",
+                "Ms": 402.575
+              },
+              {
+                "Frame": 2777,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 7.538
+              },
+              {
+                "Frame": 2818,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.056
+              },
+              {
+                "Frame": 2748,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.808
+              },
+              {
+                "Frame": 2792,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.469
+              }
+            ],
+            "ManagedGcFrames": []
+          }
+        },
+        "client": {
+          "CampUnlock": {
+            "FrameStart": 2920,
+            "FrameEnd": 2930,
+            "FrameMax": {
+              "Frame": 2924,
+              "Name": "Frame",
+              "Ms": 20.623
+            },
+            "WallMax": {
+              "Frame": 2923,
+              "Name": "Wall",
+              "Ms": 28.67
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 2925,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 6.85
+              },
+              {
+                "Frame": 2923,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 4.326
+              },
+              {
+                "Frame": 2920,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.91
+              },
+              {
+                "Frame": 2929,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.91
+              },
+              {
+                "Frame": 2924,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.721
+              }
+            ],
+            "ManagedGcFrames": []
+          }
+        }
+      }
+    },
+    "PatchedRuns": {
+      "Initial": {
+        "host": {
+          "ElevatorAnimationEnd": {
+            "FrameStart": 1564,
+            "FrameEnd": 1574,
+            "FrameMax": {
+              "Frame": 1569,
+              "Name": "Frame",
+              "Ms": 39.655
+            },
+            "WallMax": {
+              "Frame": 1569,
+              "Name": "Wall",
+              "Ms": 42.087
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 1566,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.127
+              },
+              {
+                "Frame": 1571,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.057
+              },
+              {
+                "Frame": 1572,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.874
+              },
+              {
+                "Frame": 1567,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.783
+              },
+              {
+                "Frame": 1574,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.781
+              }
+            ],
+            "ManagedGcFrames": []
+          },
+          "DialogueThroughFreeControl": {
+            "FrameStart": 2750,
+            "FrameEnd": 2935,
+            "FrameMax": {
+              "Frame": 2847,
+              "Name": "Frame",
+              "Ms": 53.798
+            },
+            "WallMax": {
+              "Frame": 2846,
+              "Name": "Wall",
+              "Ms": 54.255
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 2878,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 4.381
+              },
+              {
+                "Frame": 2761,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.443
+              },
+              {
+                "Frame": 2853,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.377
+              },
+              {
+                "Frame": 2931,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.208
+              },
+              {
+                "Frame": 2909,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.201
+              }
+            ],
+            "ManagedGcFrames": []
+          }
+        },
+        "client": {
+          "CampUnlock": {
+            "FrameStart": 3079,
+            "FrameEnd": 3089,
+            "FrameMax": {
+              "Frame": 3085,
+              "Name": "Frame",
+              "Ms": 18.15
+            },
+            "WallMax": {
+              "Frame": 3084,
+              "Name": "Wall",
+              "Ms": 26.154
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 3084,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 7.423
+              },
+              {
+                "Frame": 3085,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 3.286
+              },
+              {
+                "Frame": 3080,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.737
+              },
+              {
+                "Frame": 3081,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.638
+              },
+              {
+                "Frame": 3083,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.356
+              }
+            ],
+            "ManagedGcFrames": []
+          }
+        }
+      },
+      "Repeat": {
+        "host": {
+          "ElevatorAnimationEnd": {
+            "FrameStart": 1413,
+            "FrameEnd": 1423,
+            "FrameMax": {
+              "Frame": 1421,
+              "Name": "Frame",
+              "Ms": 17.246
+            },
+            "WallMax": {
+              "Frame": 1418,
+              "Name": "Wall",
+              "Ms": 18.604
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 1415,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.985
+              },
+              {
+                "Frame": 1423,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.947
+              },
+              {
+                "Frame": 1420,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.885
+              },
+              {
+                "Frame": 1419,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.846
+              },
+              {
+                "Frame": 1416,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.842
+              }
+            ],
+            "ManagedGcFrames": []
+          },
+          "DialogueThroughFreeControl": {
+            "FrameStart": 2664,
+            "FrameEnd": 2849,
+            "FrameMax": {
+              "Frame": 2796,
+              "Name": "Frame",
+              "Ms": 45.317
+            },
+            "WallMax": {
+              "Frame": 2763,
+              "Name": "Wall",
+              "Ms": 45.448
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 2795,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 4.442
+              },
+              {
+                "Frame": 2849,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.654
+              },
+              {
+                "Frame": 2669,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.649
+              },
+              {
+                "Frame": 2666,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.605
+              },
+              {
+                "Frame": 2664,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.583
+              }
+            ],
+            "ManagedGcFrames": []
+          }
+        },
+        "client": {
+          "CampUnlock": {
+            "FrameStart": 2834,
+            "FrameEnd": 2844,
+            "FrameMax": {
+              "Frame": 2840,
+              "Name": "Frame",
+              "Ms": 18.284
+            },
+            "WallMax": {
+              "Frame": 2839,
+              "Name": "Wall",
+              "Ms": 25.314
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 2839,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 7.242
+              },
+              {
+                "Frame": 2842,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.701
+              },
+              {
+                "Frame": 2835,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.46
+              },
+              {
+                "Frame": 2841,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.235
+              },
+              {
+                "Frame": 2840,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.211
+              }
+            ],
+            "ManagedGcFrames": []
+          }
+        }
+      },
+      "Final": {
+        "host": {
+          "ElevatorAnimationEnd": {
+            "FrameStart": 1364,
+            "FrameEnd": 1374,
+            "FrameMax": {
+              "Frame": 1366,
+              "Name": "Frame",
+              "Ms": 17.671
+            },
+            "WallMax": {
+              "Frame": 1365,
+              "Name": "Wall",
+              "Ms": 19.278
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 1365,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.09
+              },
+              {
+                "Frame": 1373,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.047
+              },
+              {
+                "Frame": 1364,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.92
+              },
+              {
+                "Frame": 1367,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.89
+              },
+              {
+                "Frame": 1374,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 0.851
+              }
+            ],
+            "ManagedGcFrames": []
+          },
+          "DialogueThroughFreeControl": {
+            "FrameStart": 2623,
+            "FrameEnd": 2808,
+            "FrameMax": {
+              "Frame": 2722,
+              "Name": "Frame",
+              "Ms": 41.825
+            },
+            "WallMax": {
+              "Frame": 2721,
+              "Name": "Wall",
+              "Ms": 43.532
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 2753,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 3.639
+              },
+              {
+                "Frame": 2720,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.506
+              },
+              {
+                "Frame": 2689,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.439
+              },
+              {
+                "Frame": 2628,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.283
+              },
+              {
+                "Frame": 2703,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 1.265
+              }
+            ],
+            "ManagedGcFrames": []
+          }
+        },
+        "client": {
+          "CampUnlock": {
+            "FrameStart": 2793,
+            "FrameEnd": 2803,
+            "FrameMax": {
+              "Frame": 2799,
+              "Name": "Frame",
+              "Ms": 21.808
+            },
+            "WallMax": {
+              "Frame": 2798,
+              "Name": "Wall",
+              "Ms": 27.83
+            },
+            "MainThreadProbes": [
+              {
+                "Frame": 2798,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 7.527
+              },
+              {
+                "Frame": 2803,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.708
+              },
+              {
+                "Frame": 2795,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.698
+              },
+              {
+                "Frame": 2799,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.673
+              },
+              {
+                "Frame": 2794,
+                "Name": "Plugin.LateUpdate",
+                "Ms": 2.521
+              }
+            ],
+            "ManagedGcFrames": []
+          }
+        }
+      }
+    },
+    "DialogueFinding": "Tool035.OnEnable -> TuJianTongJiPanel.Instance -> LoadAssetSync/WaitForCompletion and Init on first NPC hint. The panel is loaded asynchronously during camp loading and initialized before control becomes available. Native dialogue prefab keys now come from CreateFrame directly.",
+    "ElevatorFinding": "The measured elevator animation-end callback was under 1 ms in the baseline probes. The surrounding frame maxima varied across runs; the root cause of the reported elevator spike is unconfirmed.",
+    "DesktopVideo": {
+      "Name": "1796737949797.mp4",
+      "SourceAverageFps": 24.78,
+      "ExtractedFps": 30,
+      "ExtractedFrames": 348,
+      "ComparedIntervalsSeconds": [
+        [
+          1.0,
+          2.6
+        ],
+        [
+          9.4,
+          10.2
+        ]
+      ],
+      "Observation": "Bottom view shows persistent white and blue particles after initial flight; top view shows the initial flight effect without the continuous trail."
+    },
+    "GuestFlight": [
+      {
+        "Actor": 1,
+        "TrailPoints": 5,
+        "Particles": 20
+      },
+      {
+        "Actor": 2,
+        "TrailPoints": 4,
+        "Particles": 18
+      }
+    ],
+    "SettingsFocus": "Native horizontal input callback advanced key settings -> co-op settings -> resolution and reversed in the isolated game.",
+    "Screenshots": {
+      "01-settings-button-fixed.png": {
+        "Width": 1920,
+        "Height": 1080,
+        "Sha256": "d1af595eab95b6870f1457e78f111f8e2df085b8bee86f0e38dc3f75317c1cfd"
+      },
+      "02-client-flight-trail.png": {
+        "Width": 1920,
+        "Height": 1080,
+        "Sha256": "eaec754fc1ab949437a234bd9aa2999116e1d0b2feb7b2921c3aacfd14cc491e"
+      }
+    },
+    "ScreenshotDestination": "scratch/screenshots/polish3 (outside repository)",
+    "OfflineInstaller": {
+      "Passed": true,
+      "Version": "1.1.0",
+      "ModSha256": "868414a1a975cc6a4b0276bf1f0ed8d25501643a20f8b97069e9728c915cc9cc",
+      "LiteNetLibSha256": "75f689037a74399c8cc50457c864b546dd929d87d98943d57f579d6734c8e3fd",
+      "OutsideSteamDiscoveryAndManualInstall": true,
+      "InsideFreshInstall": true,
+      "UpgradeFrom055Layout": true,
+      "UninstallPreservedPluginsAndConfig": true,
+      "NonInteractiveInstall": true,
+      "Cancelled": true,
+      "UnsupportedBuildRejected": true,
+      "UnknownWinhttpRejected": true,
+      "IncompatibleLoaderRejected": true,
+      "FormalSaveFilesChecked": 4,
+      "FormalSavesUnchanged": true,
+      "PackagedRuntimeStarted": false
+    },
+    "NativeProfiler": "Windows Performance Recorder CPU/GPU profiling could not be enabled (0xc5585011). In-game frame timings and instrumented managed call durations are available."
+  },
+  "SettingsButton": {
+    "PreviousReleaseModSha256": "868414a1a975cc6a4b0276bf1f0ed8d25501643a20f8b97069e9728c915cc9cc",
+    "TestModSha256": "547364b4eba6ba3cdfcb0ab2056cee8d80207c53021d92b57ba44fde40a43a18",
+    "Game": {
+      "SteamVersion": "1.0.91",
+      "BuildID": 23940636
+    },
+    "LobbyRolesPassed": [
+      "host",
+      "guest",
+      "third"
+    ],
+    "NativeSprites": {
+      "KeySettings": {
+        "TexturePixels": [
+          552,
+          168
+        ],
+        "PaintHeight": 130,
+        "StickerHeight": 159,
+        "BlueIconPixels": [
+          124,
+          121
+        ]
+      },
+      "Resolution": {
+        "TexturePixels": [
+          488,
+          156
+        ],
+        "PaintHeight": 114,
+        "StickerHeight": 141,
+        "BlueIconPixels": [
+          154,
+          135
+        ]
+      }
+    },
+    "OriginalSprite": {
+      "File": "codex_coop_settings_btn.png",
+      "Sha256": "994ae4e0d68cf37bb2b366eccfe495ff9d01f45e8808ca06308847061e2ced78",
+      "TexturePixels": [
+        520,
+        162
+      ],
+      "PaintHeight": 113,
+      "StickerHeight": 142,
+      "BlueIconPixels": [
+        111,
+        118
+      ]
+    },
+    "SampledPalette": {
+      "NormalInk": "#1E3053",
+      "NormalRim": "#FFFFFF",
+      "FocusInk": "#203154",
+      "FocusPaint": "#FFF6E0",
+      "FocusRim": "#E69941",
+      "PressedRim": "#94969D"
+    },
+    "NativeContourPixels": {
+      "TypicalWhiteRim": [
+        10,
+        14
+      ],
+      "TypicalFocusOutline": [
+        10,
+        14
+      ],
+      "AmberRim": [
+        3,
+        9
+      ]
+    },
+    "InputsAndLayout": [
+      "native settings at 1920x1080",
+      "native setting order includes co-op in slot 4",
+      "Chinese tab renders its embedded normal sprite",
+      "even gaps on the paper angle (115.50, 115.50 canvas units)",
+      "focus after three down inputs",
+      "right input focuses co-op",
+      "co-op selection changes to the amber-rimmed sprite",
+      "right input focuses resolution",
+      "left input focuses co-op",
+      "left input focuses key settings",
+      "mouse ray at pause.coop hits pause.coop, 背景, 暂停页面(Clone)",
+      "mouse hover focuses co-op",
+      "native mouse-down changes to the pressed sprite",
+      "native confirm opens co-op settings",
+      "native back restores co-op focus",
+      "configured keyboard Right reaches resolution through Unity Input System",
+      "configured keyboard Left reaches co-op through Unity Input System",
+      "virtual gamepad D-pad Left reaches key settings through Unity Input System",
+      "virtual gamepad D-pad Right reaches co-op through Unity Input System",
+      "virtual gamepad A opens co-op settings",
+      "virtual gamepad B returns to co-op focus",
+      "native back restores original settings row"
+    ],
+    "Screenshot": {
+      "File": "codex_btn_preview.png",
+      "Sha256": "9c5bb45a55059bf284ceeaeffade5c8a14648b4f690f3b4fc711c4c64ddb4a31",
+      "Resolution": [
+        1920,
+        1080
+      ]
+    }
+  },
+  "ScrapbookBackgroundFix": {
+    "ReplacedReleaseModSha256": "3c1f39502c4c9c37a2c6da5ccf9677e4bd9abff0f1043f9417103e20ae011b63",
+    "PreviousReleaseFormalSaves": {
+      "Algorithm": "SHA256",
+      "Unchanged": true,
+      "Files": {
+        "Save1.xml": "f8626bf8651c7987ec9c479aa63a423d3b4cfed8db45f8160ba6059b06ef1606",
+        "Save2.xml": "5e47b86a1e36e18677697e78d570f403ff20eda07d26d6ca57332a200633353f",
+        "Save3.xml": "e6fe8232678001c492b3c036f76d37593b6f43d3744153097d2704331b87b7ff",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      }
+    },
+    "TestModSha256": "809022be90ddef617053699b1a5a23e04f3863285113e75c1780f99478eaf582",
+    "Game": "Steam 1.0.91, isolated local loopback",
+    "RootCause": "The cached lobby survives scene changes. The native AssetManager clears its Addressables cache at scene changes and releases the scrapbook prefab, invalidating the cover, liner, and paper sprites on the guest. The active images then render UnityWhite.",
+    "Baseline": {
+      "TestModSha256": "f22f0834c489f743268b174e18ed76c9f94a074b6014ce80f1c7f47149f4a583",
+      "WhitePageCaptureSha256": "872859ee3680ab57c5bd438605ecba59365e319b4c71e4082c68cfacfb05e637",
+      "GuestImages": [
+        "after kick 暗底 sprite=图鉴背景104 texture=图鉴背景104 main=图鉴背景104",
+        "after kick 照片一角 sprite=小装饰_一角 texture=小装饰_一角 main=小装饰_一角",
+        "after kick 棕底 sprite=图鉴背景105 texture=图鉴背景105 main=图鉴背景105",
+        "after kick 黄底 sprite=图鉴背景106 texture=图鉴背景106 main=图鉴背景106",
+        "after disconnect 暗底 sprite=图鉴背景104 texture=图鉴背景104 main=图鉴背景104",
+        "after disconnect 照片一角 sprite=小装饰_一角 texture=小装饰_一角 main=小装饰_一角",
+        "after disconnect 棕底 sprite=图鉴背景105 texture=图鉴背景105 main=图鉴背景105",
+        "after disconnect 黄底 sprite=图鉴背景106 texture=图鉴背景106 main=图鉴背景106",
+        "after reopening from camp 暗底 sprite=null texture=null main=UnityWhite",
+        "after reopening from camp 照片一角 sprite=小装饰_一角 texture=小装饰_一角 main=小装饰_一角",
+        "after reopening from camp 棕底 sprite=null texture=null main=UnityWhite",
+        "after reopening from camp 黄底 sprite=null texture=null main=UnityWhite",
+        "after reopening from voluntary leave 暗底 sprite=null texture=null main=UnityWhite",
+        "after reopening from voluntary leave 照片一角 sprite=小装饰_一角 texture=小装饰_一角 main=小装饰_一角",
+        "after reopening from voluntary leave 棕底 sprite=null texture=null main=UnityWhite",
+        "after reopening from voluntary leave 黄底 sprite=null texture=null main=UnityWhite",
+        "after post-camp kick 暗底 sprite=null texture=null main=UnityWhite",
+        "after post-camp kick 照片一角 sprite=小装饰_一角 texture=小装饰_一角 main=小装饰_一角",
+        "after post-camp kick 棕底 sprite=null texture=null main=UnityWhite",
+        "after post-camp kick 黄底 sprite=null texture=null main=UnityWhite"
+      ]
+    },
+    "Runs": {
+      "host": {
+        "Passed": true,
+        "ExitCode": 0,
+        "Errors": 0,
+        "FormalSavesUnchanged": true,
+        "Checks": [
+          "locked local profile sees Hero button",
+          "native menu hidden by room page",
+          "back restores original menu focus",
+          "native menu hidden by room page",
+          "no standalone room Back button",
+          "fresh configuration shows arrows with P2 recolor off",
+          "default port and digit-only input",
+          "ASCII address input",
+          "entry opens with three scrapbook tabs",
+          "01-viewA-create text stays within 1920x1080",
+          "palette, arrows and outline update the portraits",
+          "both palette directions wrap through the same presets",
+          "03-viewA-settings text stays within 1920x1080",
+          "Q / left trigger opens the previous tab",
+          "host-join text stays within 1920x1080",
+          "E / right trigger opens the next tab",
+          "paste keeps ASCII characters",
+          "gamepad navigation and Back leave the edited field first",
+          "lobby.invalidPort shown by DynamicPanel",
+          "created UDP room",
+          "host unlock required",
+          "host-room-1440 text stays within 2560x1440",
+          "room shows two scrapbook tabs",
+          "room settings keep the active session",
+          "01-lobby-no-back text stays within 1920x1080",
+          "room settings toggle P2 recolor independently",
+          "performance report saved before battle",
+          "room tab restores both seats without leaving",
+          "native kick confirmation",
+          "room uses the shared leave confirmation",
+          "cancelling room leave keeps the room",
+          "room leave returns to the main menu like pause leave",
+          "native menu hidden by room page",
+          "04-viewB-room text stays within 1920x1080",
+          "first Ready shows the native story prompt",
+          "cancelling the warning leaves player unready",
+          "the first warning is consumed on cancel",
+          "guest cancellation aborts countdown",
+          "host cancellation aborts countdown",
+          "disconnect aborts countdown and host stays listening",
+          "host runs the full three-second countdown",
+          "room page closes and native camp loads",
+          "pause uses only the four native rows",
+          "mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
+          "native TransText renders the co-op labels",
+          "co-op settings open inside native pause",
+          "pause settings toggle outlines independently",
+          "mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause settings toggle P2 recolor",
+          "mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause settings toggle player arrows",
+          "mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause settings palette 1",
+          "pause settings palette 2",
+          "pause settings palette 3",
+          "pause settings palette 4",
+          "pause settings palette 5",
+          "mouse ray reaches lobby.savePerformance on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "B returns to the native settings",
+          "both clients leave camp safely",
+          "single-player pause list restored",
+          "native menu hidden by room page",
+          "scrapbook 暗底 has a valid sprite and texture after reopening from camp",
+          "scrapbook 照片一角 has a valid sprite and texture after reopening from camp",
+          "scrapbook 棕底 has a valid sprite and texture after reopening from camp",
+          "scrapbook 黄底 has a valid sprite and texture after reopening from camp",
+          "network.guestLeft shown by DynamicPanel",
+          "host stays open after guest leaves voluntarily",
+          "scrapbook 暗底 has a valid sprite and texture after guest leaves voluntarily",
+          "scrapbook 照片一角 has a valid sprite and texture after guest leaves voluntarily",
+          "scrapbook 棕底 has a valid sprite and texture after guest leaves voluntarily",
+          "scrapbook 黄底 has a valid sprite and texture after guest leaves voluntarily",
+          "failed leave locks the lobby while the restart confirmation is open",
+          "failed leave keeps both room entry paths locked"
+        ]
+      },
+      "guest": {
+        "Passed": true,
+        "ExitCode": 0,
+        "Errors": 0,
+        "FormalSavesUnchanged": true,
+        "Checks": [
+          "locked local profile sees Hero button",
+          "native menu hidden by room page",
+          "back restores original menu focus",
+          "native menu hidden by room page",
+          "no standalone room Back button",
+          "fresh configuration shows arrows with P2 recolor off",
+          "default port and digit-only input",
+          "ASCII address input",
+          "entry opens with three scrapbook tabs",
+          "guest-entry text stays within 1280x720",
+          "palette, arrows and outline update the portraits",
+          "both palette directions wrap through the same presets",
+          "guest-settings text stays within 1280x720",
+          "Q / left trigger opens the previous tab",
+          "E / right trigger opens the next tab",
+          "join changes to cancel while connecting",
+          "cancel stops the pending connection",
+          "network.version shown by DynamicPanel",
+          "guest sees the host unlock restriction",
+          "guest-room text stays within 1280x720",
+          "network.kicked shown by DynamicPanel",
+          "scrapbook 暗底 has a valid sprite and texture after kick",
+          "scrapbook 照片一角 has a valid sprite and texture after kick",
+          "scrapbook 棕底 has a valid sprite and texture after kick",
+          "scrapbook 黄底 has a valid sprite and texture after kick",
+          "network.kicked shown by DynamicPanel",
+          "kicked address cannot reconnect to the same room",
+          "first Ready shows the native story prompt",
+          "new guest adopts the active lobby epoch",
+          "scrapbook 暗底 has a valid sprite and texture after disconnect",
+          "scrapbook 照片一角 has a valid sprite and texture after disconnect",
+          "scrapbook 棕底 has a valid sprite and texture after disconnect",
+          "scrapbook 黄底 has a valid sprite and texture after disconnect",
+          "gamepad selects recent endpoint and only fills the fields",
+          "preview arrows survive room teardown",
+          "guest-join text stays within 1280x720",
+          "02-viewA-join text stays within 1920x1080",
+          "room page closes and native camp loads",
+          "pause uses only the four native rows",
+          "mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
+          "native TransText renders the co-op labels",
+          "co-op settings open inside native pause",
+          "pause settings toggle outlines independently",
+          "mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause settings toggle P2 recolor",
+          "mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause settings toggle player arrows",
+          "mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause settings palette 1",
+          "pause settings palette 2",
+          "pause settings palette 3",
+          "pause settings palette 4",
+          "pause settings palette 5",
+          "mouse ray reaches lobby.savePerformance on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "B returns to the native settings",
+          "mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
+          "native TransText renders the co-op labels",
+          "mouse ray reaches lobby.leave on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "pause uses the shared leave confirmation",
+          "cancelling pause leave keeps room and clock",
+          "mouse ray reaches lobby.leave on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+          "both clients leave camp safely",
+          "single-player pause list restored",
+          "native menu hidden by room page",
+          "scrapbook 暗底 has a valid sprite and texture after reopening from camp",
+          "scrapbook 照片一角 has a valid sprite and texture after reopening from camp",
+          "scrapbook 棕底 has a valid sprite and texture after reopening from camp",
+          "scrapbook 黄底 has a valid sprite and texture after reopening from camp",
+          "native menu hidden by room page",
+          "scrapbook 暗底 has a valid sprite and texture after reopening from voluntary leave",
+          "scrapbook 照片一角 has a valid sprite and texture after reopening from voluntary leave",
+          "scrapbook 棕底 has a valid sprite and texture after reopening from voluntary leave",
+          "scrapbook 黄底 has a valid sprite and texture after reopening from voluntary leave",
+          "network.kicked shown by DynamicPanel",
+          "scrapbook 暗底 has a valid sprite and texture after post-camp kick",
+          "scrapbook 照片一角 has a valid sprite and texture after post-camp kick",
+          "scrapbook 棕底 has a valid sprite and texture after post-camp kick",
+          "scrapbook 黄底 has a valid sprite and texture after post-camp kick",
+          "Join title and kick footer are visible together",
+          "kick_fix text stays within 1920x1080",
+          "failed leave locks the lobby while the restart confirmation is open",
+          "failed leave keeps both room entry paths locked"
+        ]
+      },
+      "third": {
+        "Passed": true,
+        "ExitCode": 0,
+        "Errors": 0,
+        "FormalSavesUnchanged": true,
+        "Checks": [
+          "locked local profile sees Hero button",
+          "native menu hidden by room page",
+          "back restores original menu focus",
+          "native menu hidden by room page",
+          "no standalone room Back button",
+          "fresh configuration shows arrows with P2 recolor off",
+          "default port and digit-only input",
+          "ASCII address input",
+          "entry opens with three scrapbook tabs",
+          "third-entry text stays within 2560x1440",
+          "palette, arrows and outline update the portraits",
+          "both palette directions wrap through the same presets",
+          "third-settings text stays within 2560x1440",
+          "Q / left trigger opens the previous tab",
+          "third-join text stays within 2560x1440",
+          "E / right trigger opens the next tab",
+          "network.full shown by DynamicPanel",
+          "third connection rejected on a full room"
+        ]
+      }
+    },
+    "Screenshot": {
+      "Path": "kick_fix.png",
+      "Width": 1920,
+      "Height": 1080,
+      "Sha256": "e9d9000ae7bb9157534c5e6700b4c3063fbc741c15d1d9829cc2dadbafc78b69"
+    }
+  }
+}

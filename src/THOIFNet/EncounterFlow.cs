@@ -67,5 +67,5 @@ internal static class EncounterFlowState
 [HarmonyPatch(typeof(DialogueMgr),nameof(DialogueMgr.InitDialogue))]
 internal static class EncounterStoryDialogue
 {
-    private static bool Prefix()=>!CoopSession.Active || CoopSession.Hero != null;
+    private static bool Prefix()=>!CoopSession.Active || !CoopSession.InBossFlow;
 }

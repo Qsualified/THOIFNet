@@ -338,7 +338,6 @@ internal static class HeroRouteTest
 
     internal static IEnumerator Run(NetworkSession room)
     {
-        Plugin.Instance.HidePanel();
         var saves=BaseSingleTon<SaveManager>.Instance;
         if(MenuAudit)
         {
@@ -350,24 +349,31 @@ internal static class HeroRouteTest
             saves.CurSave1Data.Coin=73;
             saves.CurSave1Data.Progress=3;
             saves.SavePlayerData(true,true,true);
-            if(room.Host) settings.UnlockHeroMode=true;
+            if(room.Host)
+            {
+                settings.更新提示教学=true;
+                settings.UnlockHeroMode=true;
+            }
             var transition=AccessTools.FieldRefAccess<MainMenuPanel,float>("m_ChangeCD");
             yield return Wait("native menu ready to enter",()=>transition(menu)<=0f);
             menu.Step0_1();
             var button=menu.MainBtnList2[2];
-            yield return Wait("native menu gate",()=>button.gameObject.activeInHierarchy==room.Host);
+            yield return Wait("native room entry visible",()=>button.gameObject.activeInHierarchy);
             if(HeroPostBattleTest.Enabled)
             {
-                yield return Wait("native menu settled",()=>menu.MainBtnList2[room.Host?2:4].gameObject.activeInHierarchy &&
-                    menu.MainBtnList2[room.Host?2:4].GetComponentsInChildren<TransImage>()
+                yield return Wait("native menu settled",()=>button.gameObject.activeInHierarchy &&
+                    button.GetComponentsInChildren<TransImage>()
                     .Any(i=>i.sprite && i.canvasRenderer.GetInheritedAlpha()>.99f) &&
                     (!UIMgr.Instance.SceneMask.gameObject.activeInHierarchy || UIMgr.Instance.SceneMask.color.a<=.01f));
                 Plugin.Log.LogInfo("S7 LOCKED MENU "+string.Join(" / ",menu.MainBtnList2.Where(b=>b.gameObject.activeInHierarchy)
                     .Select(b=>b.name+"="+string.Join("|",b.GetComponentsInChildren<TransImage>().Where(i=>i.sprite).Select(i=>i.sprite.name)))));
             }
             yield return HeroTwoBattlesTest.Views(room,"release-menu");
-            if(room.Host) button.Click();
             var modal=DynamicPanel.Instance;
+            yield return Wait("native room entry ready",()=>modal.EnterCD<=0);
+            button.Click();
+            yield return Wait("room page ready",()=>CoopLobbyPage.Instance?.Built==true && room.CanToggleLobbyReady && modal.BtnClickCD<=0);
+            room.ToggleLobbyReady();
             yield return Wait("personal entry notice",()=>modal.Comfirm.activeInHierarchy && modal.Comfirm.transform.localScale.x>=.99f);
             Check(modal.ComfirmTip.transId==100039 && !settings.HeroModeJuTouTip,"native entry prompt owned by the local player");
             string entry=System.IO.Path.Combine(Plugin.SaveDirectory,"release-entry-"+(room.Host?"host":"guest")+".png");
@@ -431,7 +437,7 @@ internal static class HeroRouteTest
                 if(room.Host) run.Endgame.Abandon(run);
                 yield return Wait("source test terminal",()=>pair.Store.Current!.Final?.Reason=="abandon");
                 yield return Wait("native abandon page",()=>JieSuan_Final.Instance.gameObject.activeInHierarchy && !JieSuan_Final.Instance.CantOprate);
-                JieSuan_Final.Instance.Close(1);
+                yield return ConfirmFinal();
                 yield return Wait("source test room",()=>CoopSession.Hero==null && !CoopSession.Starting);
                 Mark("sources-done"+room.Host);
                 yield return Wait("both source exits",()=>Seen("sources-done"+!room.Host));
@@ -662,7 +668,7 @@ internal static class HeroRouteTest
                 if(!room.Host) Check(UIMgr.Instance.DefeatMask.gameObject.activeInHierarchy && UIMgr.Instance.DefeatMask.color==Color.black,
                     "guest victory uses native black backdrop");
                 yield return HeroTwoBattlesTest.Views(room,"route-final");
-                JieSuan_Final.Instance.Close(1);
+                yield return ConfirmFinal();
                 yield return Wait("route room",()=>CoopSession.Hero==null && !CoopSession.Starting);
                 Mark("done"+room.Host);
                 yield return Wait("both route exits",()=>Seen("done"+!room.Host));
@@ -676,7 +682,6 @@ internal static class HeroRouteTest
                         MainMenuPanel.Instance.gameObject.activeInHierarchy);
                     Check(saves.Save2.CurIndex==1 && saves.CurSave1Data.Coin==73,"original solo slot before continue");
                     saves.CurSave1Data.Coin++;
-                    Plugin.Instance.HidePanel();
                     MainMenuPanel.Instance.ContinueGame(1);
                     yield return Wait("solo train",()=>Player.Instance && BaseSingleTon<BattleManager>.Instance.IsIntermission &&
                         !LoadingPanel.Instance.gameObject.activeInHierarchy &&

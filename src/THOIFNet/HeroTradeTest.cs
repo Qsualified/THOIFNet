@@ -13,7 +13,6 @@ internal static class HeroTradeTest
 {
     internal static IEnumerator Run(NetworkSession room)
     {
-        Plugin.Instance.HidePanel();
         if(room.Host) {yield return Wait("begin trade run",()=>room.CanBeginHero);room.BeginHero();}
         yield return Wait("actors",()=>CoopSession.Hero?.CampEntered==true && !CoopSession.Starting &&
             !LoadingPanel.Instance.gameObject.activeInHierarchy && (!room.Host || room.RemoteReady && ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Ready));
@@ -45,8 +44,11 @@ internal static class HeroTradeTest
                 a.Player.transform.position=merchant.transform.position;
                 a.Data.局外商店教学=true;
                 a.Data.局内商店教学=true;a.Data.奖励界面教学=true;
-                yield return Wait("wallet acknowledged",()=>pair.Ready);
-                pair.Trade("sample-"+a.Id,a.Id,a.Id==1?180:230,0,null);
+                yield return Wait("wallet acknowledged",()=>{
+                    if(!pair.Ready) return false;
+                    pair.Trade("sample-"+a.Id,a.Id,a.Id==1?180:230,0,null);
+                    return true;
+                });
             }
             Mark("position");
         }
@@ -162,10 +164,17 @@ internal static class HeroTradeTest
             var award=AwardPanel1.Instance;
             yield return Wait("bonus art",()=>PersonalBonusChoice.ArtReady(award));
             var id=int.Parse(award.ItemParent.GetChild(0).name);
+            bool offersEquip=id<30 ? d.CurEquipSpellCards.Take(2).Any(p=>p.ID<0) : DataMgr.PropsDic[id].type==1;
             award.Take(0);
             yield return Wait("bonus delivered",()=>!t.Awaiting && d.CurKnapsack.Any(p=>p.ID==id));
-            if (DynamicPanel.Instance.ExistFrame) DynamicPanel.Instance.ComfirmNoBtn.onClick.Invoke();
             yield return Wait("bonus closed",()=>!t.Awaiting && !award.gameObject.activeInHierarchy);
+            if (offersEquip)
+            {
+                var modal=DynamicPanel.Instance;
+                yield return Wait("bonus equip confirmation",()=>modal.ExistFrame && modal.Comfirm.activeInHierarchy);
+                modal.ComfirmNoBtn.onClick.Invoke();
+                yield return Wait("bonus equip declined",()=>!modal.ExistFrame && !t.Awaiting);
+            }
             Plugin.Log.LogInfo($"S5 nested prize P2={id}");
         }
         shop.OpenBag();
@@ -283,7 +292,10 @@ internal static class HeroTradeTest
         {
             merchant=UnityEngine.Object.FindObjectsByType<InteractableObject>(FindObjectsSortMode.None).First(n=>HeroTrade.Merchant((int)n.enumInteractableObject));
             wheel=Fixture(3040);bank=Fixture(3090);
-            yield return null;
+            yield return Wait("wheel and bank initialized",()=>wheel.InitFinish && bank.InitFinish);
+            var servicePosition=ActorContexts.Actors[1].Player.transform.position+Vector3.left*4;
+            PlaceFixture(wheel,servicePosition);
+            PlaceFixture(bank,servicePosition);
             var lift=UnityEngine.Object.FindObjectsByType<InteractableObject>(FindObjectsSortMode.None).Single(n=>(int)n.enumInteractableObject==4003);
             ActorContexts.Actors[0].Player.transform.position=lift.transform.position;
             ActorContexts.Actors[1].Player.transform.position=wheel.transform.position;

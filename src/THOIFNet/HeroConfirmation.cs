@@ -16,6 +16,15 @@ internal static class HeroConfirmation
         AccessTools.FieldRefAccess<DynamicPanel,float>("OldTimeScale");
     private static DynamicPanel? owner;
 
+    internal static void Show(string key,Action<bool> reply,params object[] args)
+    {
+        Show(100039,reply);
+        var label=DynamicPanel.Instance.ComfirmTip;
+        label.transId=0;
+        label.UpdateTrans(Array.Empty<TransContent>());
+        label.text=CoopText.Get(key,args);
+    }
+
     internal static void Show(int text,Action<bool> reply)
     {
         var panel=DynamicPanel.Instance;

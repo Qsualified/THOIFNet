@@ -13,7 +13,8 @@ internal sealed partial class HeroTrade
     private readonly Dictionary<SpinPanel.AwardType,float>?[] wheelOdds=new Dictionary<SpinPanel.AwardType,float>?[2];
     private static readonly AccessTools.FieldRef<SpinPanel,Dictionary<SpinPanel.AwardType,float>> weights=
         AccessTools.FieldRefAccess<SpinPanel,Dictionary<SpinPanel.AwardType,float>>("m_TempWeight");
-    internal static bool DrawingWheel { get; private set; }
+    private static bool drawingWheel;
+    internal static bool DrawingWheel => drawingWheel && CoopSession.HeroHooksActive;
     private readonly int[] lotteryMisses=new int[2];
     internal (bool hp,int count,bool snow,bool cat) GuestTip;
     private int nextPrompt,nextPrice,nextSpins,nextBank,nextScore,equipPrompt;
@@ -93,7 +94,7 @@ internal sealed partial class HeroTrade
             if (!modal.ExistFrame && !modal.ExistTeaching && !modal.ExistTC && modal.BtnClickCD<=0)
             {
                 uint revision=equipRevision;
-                void Reply(int answer) {if (CoopSession.Hero?.Trade==this && revisions[Local]==revision) Request(TradeOp.Equip,answer);}
+                void Reply(int answer) {if (CoopSession.HeroInFlow?.Trade==this && revisions[Local]==revision) Request(TradeOp.Equip,answer);}
                 HeroConfirmation.Show(equipPrompt,accepted=>Reply(accepted?1:0));equipPrompt=0;
             }
             return;
@@ -108,7 +109,7 @@ internal sealed partial class HeroTrade
             nextPrompt=0; shownQuestion=row.id;
             frame.ShowTipFrame(row.contents[(int)BaseMonoSingleTon<GameManager>.Instance.LanguageId].Replace("^","\n"),()=>
             {
-                if(CoopSession.Hero?.Trade!=this || revisions[Local]!=version || shownQuestion!=row.id) return;
+                if(CoopSession.HeroInFlow?.Trade!=this || revisions[Local]!=version || shownQuestion!=row.id) return;
                 var page=DialoguePanel.Instance;
                 // ShowSelect only populates the answers. Clear the previous native story speakers
                 // as DialoguePanel.DelayShow does before showing a new conversation.
@@ -130,7 +131,7 @@ internal sealed partial class HeroTrade
         nextPrompt=0;
         void Respond(TradeOp op,int arg)
         {
-            if (CoopSession.Hero?.Trade==this && displayed==TradePage.Service && rev==revisions[Local]) Request(op,arg);
+            if (CoopSession.HeroInFlow?.Trade==this && displayed==TradePage.Service && rev==revisions[Local]) Request(op,arg);
         }
         HeroConfirmation.Show(100212,accepted=>
             Respond(accepted || dialogue==1477851?TradeOp.Use:TradeOp.Close,accepted?1:0));
@@ -315,9 +316,9 @@ internal sealed partial class HeroTrade
                     var callback=WheelReward(panel);
                     int retries=d.重开次数;
                     weights(panel)=wheelOdds[i]??=panel.Datas.ToDictionary(x=>x.Type,x=>x.Weight);
-                    DrawingWheel=true;
+                    drawingWheel=true;
                     try {WheelReward(panel)=null!;panel.Spin(()=>{});}
-                    finally {DrawingWheel=false;weights(panel)=previous;WheelReward(panel)=callback;}
+                    finally {drawingWheel=false;weights(panel)=previous;WheelReward(panel)=callback;}
                     int gained=d.重开次数-retries;
                     if (gained!=0)
                     {
@@ -366,7 +367,7 @@ internal static class PersonalVisitQuotas
 {
     private static void Postfix(bool __0)
     {
-        if(!__0 || !CoopSession.Host || CoopSession.Hero is not HeroRun run) return;
+        if(!__0 || !CoopSession.Host || CoopSession.HeroInFlow is not HeroRun run) return;
         var a=run.Shared;var b=run.Personal(2);
         b.WDTimes=a.WDTimes;
         b.SpinTimes=a.SpinTimes;b.当前转盘次数=a.当前转盘次数;b.EatTimes=a.EatTimes;
@@ -413,7 +414,7 @@ internal static class PersonalWheelResult
     private static bool Prefix(System.Reflection.MethodBase __originalMethod,ref IEnumerator __result)
     {
         if(!HeroTrade.DrawingWheel) return true;
-        if (__originalMethod.Name=="Delay1") CoopSession.Hero!.Trade.WheelPrize();
+        if (__originalMethod.Name=="Delay1") CoopSession.RequireHeroFlow().Trade.WheelPrize();
         __result=Array.Empty<object>().GetEnumerator();return false;
     }
 }
@@ -422,7 +423,7 @@ internal static class PersonalContractChoice
 {
     private static bool Prefix(int __0)
     {
-        if(CoopSession.Hero is not HeroRun run) return true;
+        if(CoopSession.HeroInFlow is not HeroRun run) return true;
         if(run.Trade.LocalPage==TradePage.Contract) run.Trade.Request(TradeOp.Use,__0);
         return false;
     }
@@ -432,7 +433,7 @@ internal static class PersonalSaleChoice
 {
     private static bool Prefix(SellAndExchangePanel __instance)
     {
-        if(CoopSession.Hero is not HeroRun run) return true;
+        if(CoopSession.HeroInFlow is not HeroRun run) return true;
         if (__instance.Cur>0 && !__instance.CantOprate && run.Trade.LocalPage is (TradePage.Exchange or TradePage.Recycle or TradePage.Sacrifice))
             run.Trade.Request(TradeOp.Use,__instance.Cur);
         return false;
@@ -448,7 +449,7 @@ internal static class PersonalCampWalletDisplay
     }
     private static bool Prefix(System.Reflection.MethodBase __originalMethod)
     {
-        if (CoopSession.Hero?.CampEntered!=true || ActorContexts.Current==null) return true;
+        if (CoopSession.HeroInFlow?.CampEntered!=true || ActorContexts.Current==null) return true;
         if(__originalMethod.Name==nameof(HoreModeSettings.ShowCoin)) Player.Data.CoinInner1=Player.Data.CoinInner;
         else Player.Data.CoinOut1=Player.Data.CoinOut;
         return false;
@@ -465,7 +466,7 @@ internal static class PersonalRecycleQuote
     }
     private static void Postfix(SellAndExchangePanel __instance,GameObject __0,System.Reflection.MethodBase __originalMethod)
     {
-        if (!__0 || CoopSession.Hero?.Trade.LocalPage!=TradePage.Recycle) return;
+        if (!__0 || CoopSession.HeroInFlow?.Trade.LocalPage!=TradePage.Recycle) return;
         bool selected=__originalMethod.Name==nameof(SellAndExchangePanel.Selected);
         if (!selected && __instance.Cur<0) return;
         var row=BaseSingleTon<ConfigManager>.Instance.cfgShopItem[int.Parse(__0.name)];
@@ -481,12 +482,12 @@ internal static class PersonalCampTip
 {
     private static bool Prefix(bool hp,int count,bool s,bool z)
     {
-        if (CoopSession.Hero is not HeroRun run || run.Level!=-1 || ActorContexts.Current?.Id!=2) return true;
+        if (CoopSession.HeroInFlow is not HeroRun run || run.Level!=-1 || ActorContexts.Current?.Id!=2) return true;
         run.Trade.GuestTip=(hp,count,s,z);
         return false;
     }
     // The guest has a replicated character. Use its camp position for the game's floating tip.
-    private static Vector3 Position(Transform player)=>CoopSession.Hero!=null && !CoopSession.Host?
+    private static Vector3 Position(Transform player)=>CoopSession.HeroHooksActive && !CoopSession.Host?
         NetworkSession.Instance!.World.CampViewer:player.position;
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)=>
         Transpilers.MethodReplacer(code,AccessTools.PropertyGetter(typeof(Transform),nameof(Transform.position)),
@@ -498,7 +499,7 @@ internal static class PersonalAromaChoice
 {
     private static bool Prefix(int __0)
     {
-        if(CoopSession.Hero is not HeroRun run) return true;
+        if(CoopSession.HeroInFlow is not HeroRun run) return true;
         if(run.Trade.LocalPage==TradePage.Aroma) run.Trade.Request(TradeOp.Use,__0);
         return false;
     }
@@ -508,7 +509,7 @@ internal static class PersonalAromaRefresh
 {
     private static bool Prefix()
     {
-        if(CoopSession.Hero is not HeroRun run) return true;
+        if(CoopSession.HeroInFlow is not HeroRun run) return true;
         if(run.Trade.LocalPage==TradePage.Aroma) run.Trade.Request(TradeOp.Refresh);
         return false;
     }

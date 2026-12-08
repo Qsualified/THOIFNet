@@ -106,10 +106,15 @@ internal static class HeroEndgameTest
     [HarmonyPatch(typeof(HeroEndgame),nameof(HeroEndgame.Settle))]
     private static class HoldDecision
     {
-        private static bool Prefix()=>!Enabled || Mode!="EndCrash";
+        private static bool Prefix()=>!Enabled || (Mode switch
+        {
+            "EndCrash"=>false,
+            "EndHostCrash"=>NetworkSession.Instance!.Pair!.Ready,
+            _=>true
+        });
     }
 
-    [HarmonyPatch(typeof(NetworkSession),nameof(NetworkSession.Send))]
+    [HarmonyPatch(typeof(NetworkSession),nameof(NetworkSession.SendWritten))]
     private static class WithholdFinal
     {
         internal static bool Dropped;
@@ -128,7 +133,6 @@ internal static class HeroEndgameTest
 
     internal static IEnumerator Run(NetworkSession room)
     {
-        Plugin.Instance.HidePanel();
         var pair=room.Pair!;
         var originalSlot=BaseSingleTon<SaveManager>.Instance.CurSave1Data;
         GameObject? beforeRetryRoot=null;
@@ -186,18 +190,22 @@ internal static class HeroEndgameTest
             var settings=BaseSingleTon<SaveManager>.Instance.SettingData;
             var menu=MainMenuPanel.Instance;
             Check(!DataMgr.UnlockHeroMode(),"fresh isolated story has no hero unlock");
-            menu.StartHeroMode();
-            Check(!DynamicPanel.Instance.ExistFrame && !CoopSession.Active,"locked room menu cannot start a run");
-            if(room.Host) settings.UnlockHeroMode=true; // Menu eligibility fixture, separate from the gameplay sample.
+            yield return Wait("menu available",()=>Plugin.Instance.LobbyAvailable && menu.m_Step==0 &&
+                NativeLobbyPage.Field<float>(menu,"m_ChangeCD")<=0);
             menu.Step0_1();
             var button=menu.MainBtnList2[2];
-            yield return Wait("original menu visibility",()=>room.Host==button.gameObject.activeInHierarchy);
+            var prompt=DynamicPanel.Instance;
+            yield return Wait("room entry visible while locked",()=>button.gameObject.activeInHierarchy && prompt.EnterCD<=0);
+            button.Click();
+            yield return Wait("room visible",()=>CoopLobbyPage.Instance?.Built==true);
+            Check(!prompt.ExistFrame && !CoopSession.Active,"opening the room does not start a run");
             if(room.Host)
             {
-                yield return Wait("native hero invitation ready",()=>room.CanBeginHero && DynamicPanel.Instance.BtnClickCD<=0);
-                button.Click();
+                settings.更新提示教学=true;
+                settings.UnlockHeroMode=true;
             }
-            var prompt=DynamicPanel.Instance;
+            yield return Wait("hero ready available",()=>room.CanToggleLobbyReady && !CoopLobbyPage.NativeModalOpen && prompt.BtnClickCD<=0);
+            room.ToggleLobbyReady();
             yield return Wait("personal story warning",()=>prompt.Comfirm.activeInHierarchy && prompt.Comfirm.transform.localScale.x>=.99f);
             Check(prompt.ComfirmTip.transId==100039 && !settings.HeroModeJuTouTip,"personal pair warning preserves the solo setting");
             prompt.ComfrimYesBtn.onClick.Invoke();
@@ -207,9 +215,11 @@ internal static class HeroEndgameTest
             !LoadingPanel.Instance.gameObject.activeInHierarchy && (!room.Host || room.RemoteReady && ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Ready));
         var run=CoopSession.Hero!;
         var camp=run.Camp;
+        string runId=pair.Store.Current!.Open!.Run;
+        var openingData=run.Personal(room.Host?1:2);
+        var openingResult=(openingData.结束过一轮转斗,openingData.勇者模式胜利);
         Mark("camp-actors-"+room.Host);
         yield return Wait("both native camp actors ready",()=>Seen("camp-actors-"+!room.Host));
-        string runId=pair.Store.Current!.Open!.Run;
         if(Mode=="EndEmpty")
         {
             if(!room.Host)
@@ -629,7 +639,9 @@ internal static class HeroEndgameTest
         yield return Wait("native final fade in",()=>JieSuan_Final.Instance.GetComponent<CanvasGroup>().alpha>.95f);
         string reason=Mode is "EndEmpty" or "EndSettings"?"abandon":Mode=="EndWin"?"victory":"failure";
         var localData=run.Personal(room.Host?1:2);
-        Check(localData.结束过一轮转斗 && localData.勇者模式胜利==(reason=="victory"?1:0),"native final eligibility and outcome match the durable record");
+        var expectedResult=reason=="abandon"?openingResult:(true,reason=="victory"?1:0);
+        Check((localData.结束过一轮转斗,localData.勇者模式胜利)==expectedResult,
+            "native final eligibility and outcome match the durable record");
         Check(final.Reason==reason && final.Basis.Scores.All(s=>s.History.Length==(reason=="abandon"?0:1)) &&
             JieSuan_Final.Instance.TotalCoin.text==final.Credits[pair.Store.Index(pair.Local)].ToString() &&
             pair.Store.Head==head && run.Personal(room.Host?1:2).CoinOut==pair.Store.Current!.Players[pair.Store.Index(pair.Local)].Coins,
@@ -637,17 +649,19 @@ internal static class HeroEndgameTest
         yield return HeroTwoBattlesTest.Views(room,"terminal");
         if(Mode=="EndWin")
         {
+            var economy=pair.Store.Current!.EconomyRevision;
             yield return Wait("final acknowledgement retransmission",()=>room.Host?pair.Ready:WithholdFinal.Dropped);
-            JieSuan_Final.Instance.Close(1);
-            yield return Wait("both dismissed",()=>CoopSession.Hero==null && !CoopSession.Starting);
-            Check(room.Connected && pair.Store.Head==head,"both native confirmations returned to the same room");
+            yield return ConfirmFinal();
+            yield return Wait("both dismissed",()=>CoopSession.Hero==null && !CoopSession.Starting && pair.Ready);
+            // Dismissing the native tutorial can advance teaching without another payout.
+            Check(room.Connected && pair.Store.Current!.Final?.Basis.Run==runId && pair.Store.Current.EconomyRevision==economy,
+                "both native confirmations returned to the same room with one payout");
             Mark("terminal-room-"+room.Host);
             yield return Wait("both verified same room before process exit",()=>Seen("terminal-room-"+!room.Host));
             var ui=UIMgr.Instance;
             yield return Wait("native room fade complete",()=>!MainMenuPanel.Instance.ShowDuration &&
                 (!ui.SceneMask.isActiveAndEnabled || ui.SceneMask.color.a<=.01f) &&
                 (!ui.PanelFadeMask.isActiveAndEnabled || ui.PanelFadeMask.color.a<=.01f));
-            Plugin.Instance.ShowPanel();
             yield return HeroTwoBattlesTest.Views(room,"release-room-ready");
             Plugin.Log.LogInfo("HERO CAMP PASS EndWin "+head); Application.Quit(); yield break;
         }

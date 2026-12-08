@@ -178,7 +178,7 @@ internal static class DefaultFireRules
 
     internal static bool Eligible(CoopActor actor)=>!actor.Dead && actor.Ready &&
         !CoopSession.Starting && !CoopSession.Finished && !Plugin.Instance.Paused && Time.timeScale>0 &&
-        !RoundPresentation.Blocked && CoopSession.Hero?.Camp.Blocks(2)!=true &&
+        !RoundPresentation.Blocked && !CoopSession.HeroBlocksInput(2) &&
         !BaseSingleTon<BattleManager>.Instance.IsIntermission && !actor.Player.m_Hiting &&
         Player.CanShoot && Player.CanLevelShoot && !Player.IsPerformancing &&
         Player.PlayerCantOprate<=0 && actor.Player.CantOparate<=0;
@@ -190,6 +190,6 @@ internal static class DefaultFireDecision
     private static void Postfix()
     {
         if(CoopSession.Active && CoopSession.Host && ActorContexts.Current?.Id==2)
-            NetworkSession.Instance!.RejectUnstartedDefaultFire();
+            NetworkSession.Instance?.RejectUnstartedDefaultFire();
     }
 }

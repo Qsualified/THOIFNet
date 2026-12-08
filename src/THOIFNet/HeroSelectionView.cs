@@ -42,7 +42,7 @@ internal static class HeroSelectionView
     internal static void Capture(List<int> values)
     {
         values.Clear();
-        var data=CoopSession.Hero!.Shared;
+        var data=CoopSession.RequireHeroFlow().Shared;
         if(data.Out.Count==0)
         {
             var page=LevelSelected.Instance;

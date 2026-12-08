@@ -68,6 +68,7 @@ internal static class CoopPauseTasks
 
     internal static void CloseSettingsPage(PausePanel panel)
     {
+        CoopPauseMenu.CloseSettings(panel);
         switch(page(panel))
         {
             case 2: panel.CloseOtherPage();break;

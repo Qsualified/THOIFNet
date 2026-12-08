@@ -38,9 +38,7 @@ internal static class IntegrationTest
         Check(CoopSession.Finished && Time.timeScale==0,"all dead pauses with defeat");
         yield return new WaitForSecondsRealtime(.9f);
 
-        network.InBattle=false;
-        network.World.Clear();
-        network.Begin();
+        network.RequestRestart();
         yield return Ready();
         Check(ActorContexts.Actors.Count==2 && ActorContexts.Actors.All(a=>!a.Dead && a.Player.CurHP>0),"retry creates two healthy actors");
         var activeFirst=ActorContexts.Actors[0];var activeSecond=ActorContexts.Actors[1];
@@ -69,7 +67,6 @@ internal static class IntegrationTest
         Plugin.Instance.Paused=false;BattleMusic.SetPaused(false);
         Time.timeScale=1;
         network.SendPause(false);
-        Plugin.Instance.HidePanel();
         using(activeFirst.Enter()) {activeFirst.Player.CurHP=6;activeFirst.Player.SnowflakeFragment=1;}
         using(activeSecond.Enter()) {activeSecond.Player.CurHP=4;activeSecond.Player.SnowflakeFragment=2;}
         yield return new WaitForSecondsRealtime(.25f);
@@ -142,7 +139,7 @@ internal static class IntegrationTest
     internal static void Presentation(NetworkSession network)
     {
         var world=network.World;var panel=BattlePanel.Instance;var own=world.Hud.Players[network.Host?0:1];
-        Check(panel.gameObject.activeInHierarchy && CoopHud.HealthVisible,"native own HUD and health icons actually visible with F8 hidden");
+        Check(panel.gameObject.activeInHierarchy && CoopHud.HealthVisible,"native HUD shows the local player and health icons");
         var hearts=0;for(var i=0;i<CoopHud.HealthRoot!.childCount-1;i++) if(CoopHud.HealthRoot.GetChild(i).gameObject.activeSelf) hearts++;
         Check(hearts==Mathf.CeilToInt(own.Hp)+(own.Hp==Mathf.Floor(own.Hp) && own.Fragments>0?1:0),"native HUD binds own health");
         Check(Mathf.Abs(panel.PlayerEnergyImage.fillAmount-(own.MaxEnergy>0?own.Energy/own.MaxEnergy:0))<.001f,"native HUD binds own energy");

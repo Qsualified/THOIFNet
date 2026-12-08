@@ -232,7 +232,6 @@ internal static class HeroTwoBattlesTest
 
     internal static IEnumerator Run(NetworkSession room)
     {
-        Plugin.Instance.HidePanel();
         if (room.Host) { yield return Wait("hero entry ready",()=>room.CanBeginHero); room.BeginHero(); }
         var pair=room.Pair!;
         string firstAttempt="", runId=""; int lastHistory=0, itemOwner=Mode=="CampCut"?2:1, selectedItem=-1;

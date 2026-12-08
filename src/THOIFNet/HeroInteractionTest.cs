@@ -29,7 +29,6 @@ internal static class HeroInteractionTest
 
     internal static IEnumerator Start()
     {
-        Plugin.Instance.HidePanel();
         pad=InputSystem.AddDevice<Gamepad>();
         yield return Wait("virtual gamepad and native bindings ready",()=>Actions["Select"].controls.Any(control=>control.device==pad),15);
         Plugin.Log.LogInfo("INTERACTION bindings Select="+string.Join(",",Actions["Select"].controls.Select(control=>control.path)));

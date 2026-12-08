@@ -3,6 +3,9 @@
 <!-- Test code is compiled only when THOIFNET_TEST is defined (see scripts/Build.ps1 -Test). -->
 <PropertyGroup Condition="'$(THOIFNET_TEST)'=='true'"><DefineConstants>$(DefineConstants);THOIFNET_TEST</DefineConstants></PropertyGroup>
 <ItemGroup Condition="'$(THOIFNET_TEST)'!='true'"><Compile Remove="*Test.cs" /></ItemGroup>
+<ItemGroup>
+    <EmbeddedResource Include="Art/CoopSettings.png;Art/CoopSettingsSelected.png;Art/CoopSettingsPressed.png" />
+</ItemGroup>
 <ItemGroup><ProjectReference Include="../LiteNetLib.Unity/LiteNetLib.Unity.csproj" />
 <Reference Include="$(GameManaged)/*.dll" Exclude="$(GameManaged)/mscorlib.dll;$(GameManaged)/netstandard.dll;$(GameManaged)/System*.dll;$(GameManaged)/I18N*.dll"><Private>false</Private></Reference>
 <Reference Include="$(BepInExCore)/BepInEx.dll;$(BepInExCore)/0Harmony.dll"><Private>false</Private></Reference>

@@ -94,7 +94,8 @@ internal static class HeroCampTest
             }
             if ((experience || HeroRouteTest.ReleaseAudit) && DynamicPanel.Instance.ExistTeaching && DynamicPanel.Instance.TeachingCloseDelay<=0)
                 DynamicPanel.Instance.CloseTeaching();
-            if ((CoopSession.Host || Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP") is "Route" or "Experience") && DynamicPanel.Instance.ExistTC)
+            if ((CoopSession.Host || step=="native final confirmation available" ||
+                Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP") is "Route" or "Experience") && DynamicPanel.Instance.ExistTC)
                 foreach(var popup in UnityEngine.Object.FindObjectsByType<TC>(FindObjectsSortMode.None))
                 {
                     if(!popup.enabled) continue;
@@ -115,6 +116,12 @@ internal static class HeroCampTest
     {
         if (!ok) throw new InvalidOperationException("Hero camp "+label);
         Plugin.Log.LogInfo("HERO CAMP checked "+label);
+    }
+    internal static IEnumerator ConfirmFinal()
+    {
+        yield return Wait("native final confirmation available",()=>!DynamicPanel.Instance.ExistTC &&
+            !EquipPanel.Instance.gameObject.activeInHierarchy && !JieSuan_Final.Instance.CantOprate);
+        JieSuan_Final.Instance.Close(1);
     }
     private static void Shot(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,name+".png"));
     private static IEnumerator Interrupt(NetworkSession room,string boundary)
@@ -146,7 +153,7 @@ internal static class HeroCampTest
         var pair=room.Pair!;
         string authorityHead=marker+"authority-head";
         if (room.Host) File.WriteAllText(authorityHead,pair.Store.Head);
-        using var reconnect=new NetworkSession(!room.Host,"123456");
+        using var reconnect=new NetworkSession(!room.Host);
         if (reconnect.Host)
         {
             Check(reconnect.Listen(0,System.Net.IPAddress.Loopback),"reconcile listen");
@@ -224,6 +231,16 @@ internal static class HeroCampTest
         if (room.Host) { Check(room.Listen(relayPort==null?0:17777,System.Net.IPAddress.Loopback),"listen"); File.WriteAllText(marker+"port",room.LocalPort.ToString()); Mark("listen"); }
         else { yield return Wait("listen",()=>Seen("listen")); Check(room.Connect("127.0.0.1",int.Parse(relayPort??File.ReadAllText(marker+"port"))),"connect"); }
         yield return Wait("pair",()=>room.Pair?.Ready==true);
+        if(HeroExpeditionTest.Enabled)
+        {
+            yield return HeroExpeditionTest.Run(room);
+            yield break;
+        }
+        if(Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP")=="Compass")
+        {
+            yield return HeroCompassTest.Run(room);
+            yield break;
+        }
         if(PairHistoryTest.Enabled)
         {
             yield return PairHistoryTest.Run(room,pairStarted);
@@ -261,14 +278,20 @@ internal static class HeroCampTest
             yield return HeroTwoBattlesTest.Run(room);
             yield break;
         }
+        if(room.Host)
+        {
+            original.更新提示教学=true;
+            original.UnlockHeroMode=true;
+        }
+        yield return Wait("ready available",()=>room.CanToggleLobbyReady && panel.BtnClickCD<=0);
+        room.ToggleLobbyReady();
         if (room.Host)
         {
-            room.RequestHero();
             Check(panel.ExistFrame && File.Exists(room.Pair!.EntryTip) && original.HeroModeJuTouTip==tip,"N01 prompt consumed before cancel");
             panel.ComfirmNoBtn.onClick.Invoke();
             yield return Wait("cancelled",()=>!panel.ExistFrame && panel.BtnClickCD<=0);
             Check(!CoopSession.Active && room.Pair!.Store.Current==null,"N01 cancel");
-            room.RequestHero();
+            room.ToggleLobbyReady();
         }
         else
         {

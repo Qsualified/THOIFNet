@@ -205,7 +205,6 @@ internal static class ReviveAuditTest
                     Plugin.Log.LogInfo($"REVIVEAUDIT PAUSE OWNER PASS P{survivor.Id}");
                 }
                 else Plugin.Instance.ClosePause();
-                Plugin.Instance.HidePanel();
             }
             limit=Time.realtimeSinceStartup+19;
             while(actor.Dead)

@@ -6,7 +6,7 @@ using LiteNetLib.Utils;
 
 namespace THOIFNet;
 
-internal enum Message : byte { Begin=1, Ready=2, Input=3, Spawn=4, Despawn=5, Snapshot=6, Result=7, Leave=8, Pause=9, Visual=10, Hud=11, Environment=12, InputEdges=13, InputAck=14, Action=15, PlayerState=16, Loadout=17, Lobby=18, LobbyReady=19, Music=20, Prepare=21, CombatTip=22, EffectState=23, TestCue=24, PlayerBeam=25, EnvironmentSprite=26, PreparationBack=27, Presentation=28, PresentationDone=29, PauseRequest=30, RestartRequest=31, BeginHero=32, HeroReturned=33, EndHero=34, PairHello=35, PairOffer=36, PairFetch=37, PairRecord=38, PairEnd=39, PairAck=40, CampAction=41, CampState=42, HeroScene=43, HeroInvite=44, HeroConsent=45, HeroIntro=46, RewardChoice=47, TradeAction=48, TradeState=49, HeroRetry=50, HeroTerminal=51, HeroEncounterTip=52, HeroFixedView=53, HeroTeaching=54, CampSceneNodes=55, HeroFixedMotion=56, ActionResult=57 }
+internal enum Message : byte { Begin=1, Ready=2, Input=3, Spawn=4, Despawn=5, Snapshot=6, Result=7, Leave=8, Pause=9, Visual=10, Hud=11, Environment=12, InputEdges=13, InputAck=14, Action=15, PlayerState=16, Loadout=17, Lobby=18, EquipmentReady=19, Music=20, Prepare=21, CombatTip=22, EffectState=23, TestCue=24, PlayerBeam=25, EnvironmentSprite=26, PreparationBack=27, Presentation=28, PresentationDone=29, PauseRequest=30, RestartRequest=31, BeginHero=32, HeroReturned=33, EndHero=34, PairHello=35, PairOffer=36, PairFetch=37, PairRecord=38, PairEnd=39, PairAck=40, CampAction=41, CampState=42, HeroScene=43, HeroIntro=46, RewardChoice=47, TradeAction=48, TradeState=49, HeroRetry=50, HeroTerminal=51, HeroEncounterTip=52, HeroFixedView=53, HeroTeaching=54, CampSceneNodes=55, HeroFixedMotion=56, ActionResult=57, LobbyReady=58, LobbyState=59, CompassInvite=60, CompassAnswer=61, HeroToBoss=62, BossToHero=63 }
 internal enum EntityKind : byte { Player=1, Boss=2, Bullet=3, Effect=4, Hazard=5, Equipment=6, BattleVisual=7, CampObject=8, HeroEncounter=9 }
 
 internal readonly struct InputSample
@@ -46,7 +46,7 @@ internal readonly struct HeroViewMotion
 }
 internal static class Protocol
 {
-    internal const int Version=24;
+    internal const int Version=25;
     internal const byte ControlChannel=0, WorldChannel=1, InputChannel=2, ActionChannel=3, PairChannel=4, ChannelsCount=5;
     internal static byte ReliableChannel(Message type) => type switch
     {
@@ -69,7 +69,7 @@ internal static class Protocol
         Message.BeginHero or Message.HeroScene or Message.HeroIntro or Message.CampState or Message.CampAction or
         Message.RewardChoice or Message.TradeAction or Message.TradeState or Message.HeroRetry or Message.HeroTerminal or
         Message.EndHero or Message.Prepare or Message.HeroReturned or Message.HeroTeaching or Message.HeroEncounterTip or
-        Message.RestartRequest or Message.HeroFixedView;
+        Message.RestartRequest or Message.HeroFixedView or Message.CompassInvite or Message.CompassAnswer or Message.HeroToBoss;
     internal static int ReadRequiredRevision(NetDataReader r)
     {
         Require(r,4);var revision=r.GetInt();
@@ -108,7 +108,7 @@ internal static class Protocol
             throw new InvalidDataException("无效的勇者演出连续状态");
         return new HeroViewMotion(rate,defeat,scene,selection,scale,background,tutorial,dialogue);
     }
-    internal static string Key(int version,string game,string mod,string password) => $"THOIFNet/{version}/{game}/{mod}/{password}";
+    internal static string Key(int version,string game,string mod) => $"THOIFNet/{version}/{game}/{mod}";
     internal const int MaxDatagram=1100;
     internal const int InputSize=26;
     internal const int InputEdgeSize=36, RedundantEdges=8;

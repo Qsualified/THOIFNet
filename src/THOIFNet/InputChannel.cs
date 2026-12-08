@@ -24,8 +24,8 @@ internal static class SprintIntentPatch
 {
     private static bool Prefix()
     {
-        if(!CoopSession.Active || !CoopSession.Host || ActorContexts.Current?.Id!=2) return true;
-        var session=NetworkSession.Instance!;
+        if(!CoopSession.Active || !CoopSession.Host || ActorContexts.Current?.Id!=2 ||
+            NetworkSession.Instance is not {} session) return true;
         var edge=InputIntent.Edge.Value!=0 && InputIntent.Epoch.Value==session.Epoch?InputIntent.Edge.Value:ActorContexts.Current.SprintInput;
         return session.StartSprint(edge);
     }
@@ -37,7 +37,7 @@ internal static class JumpIntentPatch
     private static void Postfix()
     {
         if(CoopSession.Active && CoopSession.Host && ActorContexts.Current?.Id==2)
-            NetworkSession.Instance!.AcceptJump();
+            NetworkSession.Instance?.AcceptJump();
     }
 }
 
@@ -48,7 +48,7 @@ internal static class SpellIntentPatch
     private static void Postfix(bool ___m_SkillDuration,bool __state)
     {
         if(!__state && ___m_SkillDuration && CoopSession.Active && CoopSession.Host && ActorContexts.Current?.Id==2)
-            NetworkSession.Instance!.AcceptSpell();
+            NetworkSession.Instance?.AcceptSpell();
     }
 }
 
@@ -125,7 +125,7 @@ internal sealed class ClientInputs : IDisposable
     }
     private void Record(ushort bit,bool down,GameInput input)
     {
-        if(!session.WorldActive || CoopSession.Starting || down && CoopSession.Hero?.Camp.Blocks(2)==true || ((held&bit)!=0)==down ||
+        if(!session.WorldActive || CoopSession.Starting || down && CoopSession.HeroBlocksInput(2) || ((held&bit)!=0)==down ||
             down && Plugin.Instance.GuestPausePreview) return;
         if(down) held|=bit;else held&=(ushort)~bit;
         var raw=input.ToWire(session.NextInputSequence());
@@ -223,7 +223,7 @@ internal sealed class ClientInputs : IDisposable
     }
     private bool FireBlocked=>!session.InBattle || CoopSession.Starting || CoopSession.Finished ||
         Plugin.Instance.Paused || Plugin.Instance.GuestPausePreview || Plugin.Instance.LeavingRoom ||
-        Time.timeScale==0 || RoundPresentation.Blocked || CoopSession.Hero?.Camp.Blocks(2)==true;
+        Time.timeScale==0 || RoundPresentation.Blocked || CoopSession.HeroBlocksInput(2);
     internal void Tick()
     {
         session.FireStartup.Tick(FireBlocked);

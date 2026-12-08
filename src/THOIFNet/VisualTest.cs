@@ -284,7 +284,7 @@ internal static class VisualTest
         Plugin.Instance.TestRunning=true;
         while(CoopSession.Starting || !session.RemoteReady || ActorContexts.Actors.Count!=2 || !ActorContexts.Actors[1].Ready || Boss.Instance==null || !Boss.Instance.InCombat) yield return null;
         foreach(var actor in ActorContexts.Actors) using(actor.Enter()) {actor.Player.InvincibleTime=99999;actor.Player.Energy=actor.Player.MaxEnergy;}
-        Boss.Instance.InvincibleTime=99999;Plugin.Instance.HidePanel();
+        Boss.Instance.InvincibleTime=99999;
         yield return new WaitForSecondsRealtime(1);
         Shot(session,"stage-1-initial",Time.realtimeSinceStartup+.15f);
         if(Repair) Plugin.Instance.StartCoroutine(Audit(session));

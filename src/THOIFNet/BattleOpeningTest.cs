@@ -47,7 +47,7 @@ internal static class BattleOpeningTest
     }
 
     private static bool Active(NetworkSession s)=>evidence!=null && !measured && CoopSession.Active && s.InBattle &&
-        (HeroInteractionTest.Enabled && CoopSession.Hero?.Level>=0 || FrontendTest.Enabled && s.Epoch==1);
+        (HeroInteractionTest.Enabled && CoopSession.Hero?.Level>=0 || FrontendTest.Enabled && s.Epoch==s.FirstTestBossEpoch);
 
     internal static void Input(NetworkSession s,ref GameInput input)
     {
@@ -129,7 +129,6 @@ internal static class BattleOpeningTest
     {
         if(evidence==null) yield break;
         var rig=rigs[1];
-        var entry=Plugin.Instance.Config[new BepInEx.Configuration.ConfigDefinition("Visuals","PlayerMarkers")];
         var original=rig.skeletonDataAsset.atlasAssets[0].PrimaryMaterial;
         var tinted=rig.CustomMaterialOverride[original];
         bool verifyMarkers=Environment.GetEnvironmentVariable("THOIFNET_MARKER_EVIDENCE")!=null;
@@ -137,8 +136,9 @@ internal static class BattleOpeningTest
         var arrows=overlay?overlay!.GetComponentsInChildren<Image>():Array.Empty<Image>();
         foreach(var mode in new[]{"Off","Arrow","Tint","ArrowAndTint"})
         {
-            entry.SetSerializedValue(mode);
             var tint=mode is "Tint" or "ArrowAndTint";
+            PlayerMarkers.Tint=tint;
+            PlayerMarkers.Arrows=mode is "Arrow" or "ArrowAndTint";
             if(rig.CustomMaterialOverride.ContainsKey(original)!=tint ||
                 tint && rig.CustomMaterialOverride[original]!=tinted ||
                 rigs[0].CustomMaterialOverride.ContainsKey(original))

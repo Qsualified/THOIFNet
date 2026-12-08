@@ -18,8 +18,6 @@ internal sealed class EquipmentUI : MonoBehaviour
     private NetworkSession session=null!;
     private FuKaDaoJuPanel book=null!;
     internal PlayerData Data=null!;
-    private GameObject? menu;
-    private Text status=null!;
     private readonly List<EquipmentCard> cards=new List<EquipmentCard>();
     private uint revision;
     private int focus;
@@ -36,7 +34,7 @@ internal sealed class EquipmentUI : MonoBehaviour
     internal bool Built;
     internal static void Show(NetworkSession network)
     {
-        if(Instance!=null || loading) return;EncounterUI.Hide();loading=true;MainMenuPanel.Instance.gameObject.SetActive(false);Plugin.Instance.StartCoroutine(Create(network,++generation));
+        if(Instance!=null || loading) return;EncounterUI.Hide();loading=true;Plugin.Instance.StartCoroutine(Create(network,++generation));
     }
     // Same early-exit trap as the encounter page: aborting left loading set, so the book could never
     // be opened again and the main menu stayed hidden.
@@ -44,7 +42,6 @@ internal sealed class EquipmentUI : MonoBehaviour
     {
         if(token!=generation) return;
         loading=false;
-        if(Instance==null && MainMenuPanel.Instance!=null) MainMenuPanel.Instance.gameObject.SetActive(true);
     }
     internal static void Hide()
     {
@@ -76,10 +73,8 @@ internal sealed class EquipmentUI : MonoBehaviour
         var propContent=NativeLobbyPage.Field<RectTransform>(controller.book,"m_DaoJuRect");var spellContent=NativeLobbyPage.Field<RectTransform>(controller.book,"m_FukaRect");
         propContent.sizeDelta=new Vector2(propContent.sizeDelta.x,(Mathf.CeilToInt(EquipmentCatalog.Weapons.Length/4f)+Mathf.CeilToInt(EquipmentCatalog.Items.Length/4f))*controller.book.Line+controller.book.Offset111);
         spellContent.sizeDelta=new Vector2(spellContent.sizeDelta.x,(Mathf.CeilToInt(EquipmentCatalog.Spells.Length/4f)+Mathf.CeilToInt(EquipmentCatalog.Badges.Length/4f))*controller.book.Line+controller.book.Offset111);
-        controller.BindCards();controller.BindControls();NativeLobbyPage.Strip(clone);controller.status=NativeLobbyPage.Status(root);
-        controller.status.fontSize=18;controller.status.alignment=TextAnchor.MiddleLeft;
-        var statusRect=controller.status.rectTransform;statusRect.anchorMin=statusRect.anchorMax=new Vector2(0,.5f);statusRect.pivot=new Vector2(0,.5f);statusRect.anchoredPosition=new Vector2(8,0);statusRect.sizeDelta=new Vector2(170,200);
-        controller.menu=MainMenuPanel.Instance.gameObject;controller.menu.SetActive(false);root.SetActive(true);Plugin.Instance.HidePanel();
+        controller.BindCards();controller.BindControls();NativeLobbyPage.Strip(clone);
+        root.SetActive(true);
         yield return null;
         // Second async boundary: this frame can be pending when a host return/leave tears the page
         // down (Hide destroys the root that owns `clone`). Reveal walks the clone's hierarchy, so a
@@ -105,6 +100,15 @@ internal sealed class EquipmentUI : MonoBehaviour
         EquipmentCatalog.Apply(Data,session.Lobby.Choices[session.Lobby.Local],session.Lobby.Local+1);
         var owned=EquipmentCatalog.Weapons.Concat(EquipmentCatalog.Items).Concat(EquipmentCatalog.Badges).Select(r=>r.id).Concat(EquipmentCatalog.Spells.Select(r=>r.id));
         Data.m_PropsAndSpellCardsMain=owned.Select((id,i)=>new Prop(id,-50000-i)).ToList();
+        if(CoopSession.CampOverlay)
+        {
+            // The book reads the native HeroMode flag while its camp backdrop is live.
+            Data.PropSlotCountHero=Data.PropSlotCountMain;
+            Data.SpellCardSlotCountHero=Data.SpellCardSlotCountMain;
+            Data.CurEquipPropsHero=Data.CurEquipPropsMain;
+            Data.CurEquipSpellCardsHero=Data.CurEquipSpellCardsMain;
+            Data.m_PropsAndSpellCardsHero=Data.m_PropsAndSpellCardsMain;
+        }
     }
     private void BindCards()
     {
@@ -274,12 +278,11 @@ internal sealed class EquipmentUI : MonoBehaviour
         for(var i=0;i<4;i++) book.m_Line1[i].SetActive(true);
         for(var i=0;i<5;i++) book.m_Line2[i].SetActive(i<EquipmentCatalog.PropSlots || own.Props[i]>=0);
         var max=NativeLobbyPage.Field<Transform>(book,"m_MaxStrengthParent");for(var i=0;i<max.childCount;i++) max.GetChild(i).gameObject.SetActive(i<EquipmentCatalog.StrengthLimit);
-        var error=EquipmentCatalog.Validate(own);Plugin.Instance.Status=error.Length>0?error:EncounterCatalog.Caption(session.Lobby.Encounter)+" · P"+(session.Lobby.Local+1)+" 强度 "+EquipmentCatalog.Cost(own)+"/"+EquipmentCatalog.StrengthLimit;
     }
     private void Update()
     {
         if(session.InBattle || NetworkSession.Instance!=session) {Hide();return;}
-        if(Built) {RefreshReady();status.font=NativeLobbyPage.Field<TransText>(book,"m_EffectIntroduce").font;status.text=(ReadOnly?"已确认 · "+(session.Lobby.Ready.All(v=>v)?"正在加载资源，完成后自动开战":"等待队友确认")+"":Plugin.Instance.Status);if(revision!=session.Lobby.Revision) Refresh();}
+        if(Built) {RefreshReady();if(revision!=session.Lobby.Revision) Refresh();}
     }
     private void LateUpdate() {if(Built) ApplyPage();}
     internal void TestSelect(int slot,int id)
@@ -316,7 +319,7 @@ internal static class CoopEquipmentSlots
     }
     private static bool Prefix(PlayerData __instance,System.Reflection.MethodBase __originalMethod,ref int __result)
     {
-        if(CoopSession.Hero!=null) return true;
+        if(!CoopSession.InBossFlow) return true;
         if(CoopSession.Active) {__result=__originalMethod.Name=="get_PropSlotCount"?EquipmentCatalog.PropSlots:4;return false;}
         if(EquipmentUI.Instance==null || !ReferenceEquals(__instance,EquipmentUI.Instance.Data)) return true;
         __result=__originalMethod.Name=="get_PropSlotCount"?5:4;return false;

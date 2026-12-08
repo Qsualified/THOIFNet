@@ -11,7 +11,7 @@ internal static class HeroTerminalView
 {
     private static bool Prefix(JieSuan_Final __instance)
     {
-        if(CoopSession.Hero==null) return true;
+        if(!CoopSession.HeroHooksActive) return true;
         Render(__instance);
         return false;
     }
@@ -61,7 +61,7 @@ internal static class HeroTerminalView
 [HarmonyPatch(typeof(NewPanelBase),nameof(NewPanelBase.RealShow))]
 internal static class HeroTerminalPlayer
 {
-    private static Player? LivePlayer()=>CoopSession.Hero?.Camp.Phase==CampPhase.Terminal ? null : Player.Instance;
+    private static Player? LivePlayer()=>CoopSession.HeroInFlow?.Camp.Phase==CampPhase.Terminal ? null : Player.Instance;
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
     {
         var player=AccessTools.Field(typeof(Player),nameof(Player.Instance));
@@ -84,7 +84,7 @@ internal static class HeroHotelNotice
 {
     private static void Postfix(DynamicPanel __instance,int __0)
     {
-        if(__0==110506 && CoopSession.Host && CoopSession.Hero is HeroRun run && run.Level==5202 &&
+        if(__0==110506 && CoopSession.Host && CoopSession.HeroInFlow is HeroRun run && run.Level==5202 &&
             run.Camp.Phase==CampPhase.Retrying && __instance.Alert.activeInHierarchy) run.Camp.Publish();
     }
 }
@@ -103,7 +103,7 @@ internal static class HeroNativeAbandon
 
     private static bool Prefix(PausePanel __instance)
     {
-        if(CoopSession.Hero is not HeroRun run) return true;
+        if(CoopSession.HeroInFlow is not HeroRun run) return true;
         if(DynamicPanel.Instance.ExistFrame) previousClock(DynamicPanel.Instance)=0;
         if(__instance.gameObject.activeInHierarchy) __instance.Hide();
         AudioMgr.PlaySound(EnumBind.PlayerHit);
@@ -117,7 +117,7 @@ internal static class HeroTerminalClose
 {
     private static bool Prefix()
     {
-        if(CoopSession.Hero is not HeroRun run) return true;
+        if(CoopSession.HeroInFlow is not HeroRun run) return true;
         run.Endgame.Dismiss();
         return false;
     }

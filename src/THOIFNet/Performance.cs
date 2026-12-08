@@ -125,7 +125,10 @@ internal static class Performance
         peakSendMbps=Math.Max(peakSendMbps,send);peakReceiveMbps=Math.Max(peakReceiveMbps,receive);
         lastSent=sent;lastReceived=received;lastSummaryTime=Time.realtimeSinceStartup;
         var take=Math.Min(count,120);double total=0;for(var i=count-take;i<count;i++)total+=samples[i%samples.Length].WallFrameMs;
-        Summary="FPS "+(take>0?1000/(total/take):1000/wallFrameMs).ToString("F0")+"  RTT "+(network?.Ping??0)+" ms  ↑ "+send.ToString("F2")+" / ↓ "+receive.ToString("F2")+" Mbit/s"+(network!=null && !network.Host?"\n播放缓存 "+(network.Timing.BufferSeconds*1000).ToString("F0")+" ms · 抖动 "+(network.Timing.JitterSeconds*1000).ToString("F0")+" ms · 快照丢包估计 "+network.Timing.EstimatedLoss.ToString("F1")+"%":"");
+        Summary=CoopText.Get("debug.stats",take>0?1000/(total/take):1000/wallFrameMs,network?.Ping??0,send,receive);
+        if(network is {Host:false})
+            Summary+="\n"+CoopText.Get("debug.playback",network.Timing.BufferSeconds*1000,
+                network.Timing.JitterSeconds*1000,network.Timing.EstimatedLoss);
     }
     private static float Ms(long ticks)=>(float)(ticks*1000.0/Stopwatch.Frequency);
 
@@ -174,7 +177,7 @@ internal static class Performance
     }
     internal static void Save(bool manual=false)
     {
-        if(count==0 || (!manual && lastSavedCount==count)) return;
+        if(!manual && (count==0 || lastSavedCount==count)) return;
         var retained=Math.Min(count,samples.Length);var rows=new Sample[retained];
         for(var i=0;i<retained;i++) rows[i]=samples[(count-retained+i)%samples.Length];
         var directory=Path.Combine(Paths.BepInExRootPath,"THOIFNet-Reports");
@@ -209,16 +212,17 @@ internal static class Performance
             return new {Frames=values.Length,WallFrameMs=Distribution(values.Select(s=>s.WallFrameMs)),WallAverageFps=1000/values.Average(s=>s.WallFrameMs),WallOver50Ms=values.Count(s=>s.WallFrameMs>50),AverageFps=1000/frames.Average(),P50Ms=frames[(int)((frames.Length-1)*.50)],P95Ms=frames[(int)((frames.Length-1)*.95)],P99Ms=frames[(int)((frames.Length-1)*.99)],MaxMs=frames.Last(),Over16_7Ms=frames.Count(f=>f>16.7f),Over33_3Ms=frames.Count(f=>f>33.3f),Over50Ms=frames.Count(f=>f>50),Over100Ms=frames.Count(f=>f>100),ContextAverageMs=values.Average(s=>s.ContextMs),SyncAverageMs=values.Average(s=>s.SyncMs),GcCounterAvailable=hasGc,AllocationCounterAvailable=hasAllocation,AllocatedAverageBytes=values.Where(s=>s.Allocated>=0).Select(s=>(double?)s.Allocated).Average(),MaxEntities=values.Max(s=>s.Entities),AverageRttMs=values.Average(s=>s.Rtt),MaxRttMs=values.Max(s=>s.Rtt),ContextSwitchesPerFrame=values.Average(s=>s.Switches),MainThreadCounterAvailable=hasMainThread,MainThreadAverageMs=values.Where(s=>s.MainThreadMs>=0).Select(s=>(float?)s.MainThreadMs).Average(),SnapshotAgeAverageMs=values.Average(s=>s.SnapshotAgeMs),SnapshotAgeMaxMs=values.Max(s=>s.SnapshotAgeMs),JitterAverageMs=values.Average(s=>s.JitterMs),BufferAverageMs=values.Average(s=>s.BufferMs),ReliableQueueMax=values.Max(s=>s.ReliableQueue)};
         }
         string PhaseName(byte phase)=>new[]{"loading","entry","combat","transition","paused","finished"}[phase];
-        object Detail(Sample[] values)=>new {
+        object Detail(Sample[] values)=>values.Length==0?new {Frames=0}:new {
             Frames=values.Length,WallFrameMs=Distribution(values.Select(s=>s.WallFrameMs)),CpuFrameMs=values.Any(s=>s.CpuMs>=0)?Distribution(values.Where(s=>s.CpuMs>=0).Select(s=>s.CpuMs)):null,GpuFrameMs=values.Any(s=>s.GpuMs>=0)?Distribution(values.Where(s=>s.GpuMs>=0).Select(s=>s.GpuMs)):null,DecodeMs=Distribution(values.Select(s=>s.DecodeMs)),CreationMs=Distribution(values.Select(s=>s.CreationMs)),PoseMs=Distribution(values.Select(s=>s.PoseMs)),SkeletonMs=Distribution(values.Select(s=>s.SkeletonMs)),ParticleMs=Distribution(values.Select(s=>s.ParticleMs)),BackgroundMs=Distribution(values.Select(s=>s.BackgroundMs)),HudMs=Distribution(values.Select(s=>s.HudMs)),
             CreationFramesOver16_7Ms=values.Count(s=>s.CreationMs>16.7f),
             QueueWaitMs=Distribution(values.Where(s=>s.QueueWaitMs>0).Select(s=>s.QueueWaitMs)),QueueLengthMax=values.Max(s=>s.QueueLength),InterpolationStarvedFrames=values.Count(s=>s.Starved>0),ExtrapolationMs=Distribution(values.Where(s=>s.ExtrapolationMs>0).Select(s=>s.ExtrapolationMs)),CorrectionUnits=Distribution(values.Where(s=>s.Corrections>0).Select(s=>s.Correction)),Corrections=values.Sum(s=>s.Corrections),
             Gc0=values.Sum(s=>s.Gc0),Gc1=values.Sum(s=>s.Gc1),Gc2=values.Sum(s=>s.Gc2),GcFrames=values.Count(s=>s.Gc0+s.Gc1+s.Gc2>0),FrameBins=new {UpTo8=values.Count(s=>s.FrameMs<=8),From8To16_67=values.Count(s=>s.FrameMs>8 && s.FrameMs<=16.67f),From16_67To25=values.Count(s=>s.FrameMs>16.67f && s.FrameMs<=25),From25To50=values.Count(s=>s.FrameMs>25 && s.FrameMs<=50),From50To100=values.Count(s=>s.FrameMs>50 && s.FrameMs<=100),Over100=values.Count(s=>s.FrameMs>100)}
         };
-        var round=rows.Last().Round;var current=rows.Where(s=>s.Legacy && s.Round==round).ToArray();
+        var round=rows.Length==0?0u:rows[rows.Length-1].Round;
+        var current=rows.Where(s=>s.Legacy && s.Round==round).ToArray();
         var rounds=rows.GroupBy(s=>s.Round).Select(g=>new {Round=g.Key,Statistics=Aggregate(g.Where(s=>s.Legacy).ToArray()),Phases=g.GroupBy(s=>new {s.Phase,s.Stage}).Select(p=>new{Phase=PhaseName(p.Key.Phase),p.Key.Stage,Statistics=Aggregate(p.ToArray()),Details=Detail(p.ToArray())}).ToArray()}).ToArray();
         var report=JObject.FromObject(metadata);
-        var details=JObject.FromObject(new {Round=round,Counters=new {FrameMs="legacy Unity Time.unscaledDeltaTime; preserved for comparison",WallFrameMs="Stopwatch interval between consecutive LateUpdate samples; F8 FPS uses this clock",GpuFrameMs=rows.Any(s=>s.GpuMs>=0)?"GPU Frame Time":"unavailable (no valid positive counter samples)",CpuFrameMs=rows.Any(s=>s.CpuMs>=0)?"CPU Total Frame Time":"unavailable (no valid positive counter samples); Main Thread is separate",AllocatedBytes=hasGc?"GC Allocated In Frame":hasAllocation?"GetAllocatedBytesForCurrentThread":"unavailable",GcCollections="GC.CollectionCount deltas"},Rounds=rounds,Details=Detail(rows),
+        var details=JObject.FromObject(new {Round=round,Counters=new {FrameMs="legacy Unity Time.unscaledDeltaTime; preserved for comparison",WallFrameMs="Stopwatch interval between consecutive LateUpdate samples; diagnostics FPS uses this clock",GpuFrameMs=rows.Any(s=>s.GpuMs>=0)?"GPU Frame Time":"unavailable (no valid positive counter samples)",CpuFrameMs=rows.Any(s=>s.CpuMs>=0)?"CPU Total Frame Time":"unavailable (no valid positive counter samples); Main Thread is separate",AllocatedBytes=hasGc?"GC Allocated In Frame":hasAllocation?"GetAllocatedBytesForCurrentThread":"unavailable",GcCollections="GC.CollectionCount deltas"},Rounds=rounds,Details=Detail(rows),
             Summary=Aggregate(current),Stages=current.GroupBy(s=>s.Stage).Select(g=>new{Stage=g.Key,Statistics=Aggregate(g.ToArray())}).ToArray(),
             Hitches=rows.Where(s=>s.FrameMs>50 || s.WallFrameMs>50).Select(s=>new{s.Round,Phase=PhaseName(s.Phase),s.Time,s.Stage,s.FrameMs,s.WallFrameMs,s.ContextMs,s.SyncMs,s.DecodeMs,s.CreationMs,s.PoseMs,s.SkeletonMs,s.ParticleMs,s.BackgroundMs,s.HudMs,s.Gc0,s.Gc1,s.Gc2,s.SnapshotAgeMs,s.ExtrapolationMs,s.ReliableQueue,s.CameraX,s.CameraY,s.ShakeX,s.ShakeY,s.ShakeTasks,s.LastHit}).ToArray()});
         report.Merge(details);
@@ -234,12 +238,19 @@ internal static class Performance
             if(work.IsFaulted)
             {
                 Plugin.Log.LogError("Performance report failed: "+path+": "+work.Exception);
-                Plugin.Instance.Status="保存性能诊断失败："+work.Exception!.GetBaseException().Message;
+                var error=CoopText.Get("performance.failed",work.Exception!.GetBaseException().Message);
+                if(manual && CoopLobbyPage.IsOpen) Plugin.Instance.RoomError(error);
+                else Plugin.Instance.Status=error;
+                if(manual) CoopPauseMenu.ReportSaved(error);
             }
             else
             {
                 Plugin.Log.LogInfo("Performance report saved: "+path);
-                if(manual) Plugin.Instance.Status="性能诊断已保存："+path;
+                if(manual)
+                {
+                    Plugin.Instance.Status=CoopText.Get("performance.saved",path);
+                    CoopPauseMenu.ReportSaved(Plugin.Instance.Status);
+                }
             }
         }
     }

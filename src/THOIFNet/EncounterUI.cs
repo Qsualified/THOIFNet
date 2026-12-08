@@ -14,10 +14,8 @@ internal sealed class EncounterUI : MonoBehaviour
     private static int generation;
     private NetworkSession session=null!;
     private CompassPanel view=null!;
-    private GameObject? menu;
     private uint revision;
-    private Font font=null!;
-    private Text status=null!;
+    private (int Boss,bool Challenge)? stageList;
     private NativeLobbyScroll bossScroll=null!,stageScroll=null!;
     private int column=1,index;
     private bool subscribed,departFocus;
@@ -43,7 +41,7 @@ internal sealed class EncounterUI : MonoBehaviour
     }
     internal static void Show(NetworkSession network)
     {
-        if(Instance!=null || loading) return;EquipmentUI.Hide();loading=true;Cover();MainMenuPanel.Instance.gameObject.SetActive(false);Plugin.Instance.StartCoroutine(Create(network,++generation));
+        if(Instance!=null || loading) return;EquipmentUI.Hide();loading=true;if(!CoopSession.CampOverlay) Cover();Plugin.Instance.StartCoroutine(Create(network,++generation));
     }
     // The clipboard loads asynchronously and the room can enter battle, or the page can be replaced,
     // while it is still loading. Leaving through yield break kept loading=true with the black cover
@@ -53,7 +51,6 @@ internal sealed class EncounterUI : MonoBehaviour
     {
         if(token!=generation) return;
         loading=false;Uncover();
-        if(Instance==null && MainMenuPanel.Instance!=null) MainMenuPanel.Instance.gameObject.SetActive(true);
     }
     internal static void Hide()
     {
@@ -76,26 +73,11 @@ internal sealed class EncounterUI : MonoBehaviour
         GameObject prefab;
         try {prefab=load.GetAwaiter().GetResult().Result;}
         catch(Exception exception) {Plugin.Log.LogError("Encounter page asset failed: "+exception);AbortLoad(network,token);yield break;}
-        var sample=prefab.GetComponentsInChildren<TransText>(true).First(t=>t.font!=null);var config=BaseSingleTon<ConfigManager>.Instance;
-        var fontId=LanguageDef.FindFontId(sample.font.name);var language=(int)BaseSingleTon<SaveManager>.Instance.SettingData.CurrentLanguageId;
-        var fontLoad=BaseSingleTon<AssetManager>.Instance.LoadAssetAsync<Font>(config.cfgFont[config.cfgFontMap[fontId].fontIds[language]].path);
-        while(!fontLoad.GetAwaiter().IsCompleted) yield return null;
-        // A failed font load used to escape through the coroutine with the black cover still up and
-        // loading==true, so the page could never be reopened. Release the mask here and let the
-        // session retry the page after a bounded delay.
-        Font font;
-        try {font=fontLoad.GetAwaiter().GetResult().Result;}
-        catch(Exception exception)
-        {
-            Plugin.Log.LogError("Encounter page font failed: "+exception);
-            AbortLoad(network,token);
-            yield break;
-        }
         if(token!=generation || network.InBattle || NetworkSession.Instance!=network) {Abort(token);yield break;}
-        var root=NativeLobbyPage.Root("THOIFNet-Encounter",location.Parent);var controller=root.AddComponent<EncounterUI>();Instance=controller;controller.session=network;controller.font=font;
+        var root=NativeLobbyPage.Root("THOIFNet-Encounter",location.Parent);var controller=root.AddComponent<EncounterUI>();Instance=controller;controller.session=network;
         var clone=Object.Instantiate(prefab,root.transform);clone.name="NativeEncounterClipboard";clone.SetActive(true);controller.view=clone.GetComponent<CompassPanel>();
-        controller.Build();NativeLobbyPage.Strip(clone);controller.status=NativeLobbyPage.Status(root);controller.status.font=font;controller.menu=MainMenuPanel.Instance.gameObject;controller.menu.SetActive(false);
-        root.SetActive(true);Plugin.Instance.HidePanel();yield return null;
+        controller.Build();NativeLobbyPage.Strip(clone);
+        root.SetActive(true);yield return null;
         // Same second async boundary as the equipment book: the page can be replaced while this frame
         // is pending, and every call below touches the now-destroyed clone. Abort is token-guarded, so
         // a superseded build cannot clear the current generation's loading flag or reveal a stale page.
@@ -110,7 +92,8 @@ internal sealed class EncounterUI : MonoBehaviour
         view.Parent1.GetComponent<VerticalLayoutGroup>().childAlignment=TextAnchor.UpperCenter;view.Parent.GetComponent<VerticalLayoutGroup>().childAlignment=TextAnchor.UpperCenter;
         bossScroll=NativeLobbyScroll.Bind(view.Page2);stageScroll=NativeLobbyScroll.Bind(view.Page1);
         view.TipBtn.SetActive(false);view.箭头左.gameObject.SetActive(false);view.箭头右.gameObject.SetActive(false);
-        view.BackBtn.gameObject.SetActive(false);
+        view.BackBtn.gameObject.SetActive(CoopSession.CampOverlay);
+        if(CoopSession.CampOverlay) NativeLobbyPage.Bind(view.BackBtn.gameObject,session.RequestCampReturn);
         var challengeTip=view.Main_Review_TeachTaskDepartPage.Find("练习模式/背景/二级界面/按键提示/GameObject");
         NativeLobbyPage.Clear(challengeTip);
         challengeTip.GetComponent<KeyTip>().Keyborad=SoraKey.AMouse0;
@@ -144,7 +127,9 @@ internal sealed class EncounterUI : MonoBehaviour
     }
     private void Choose(EncounterSelection value)
     {
-        if(!session.Host) {Plugin.Instance.Status="关卡由房主选择";return;}session.Lobby.SelectEncounter(value);
+        if(!session.Host) {Plugin.Instance.Status="关卡由房主选择";return;}
+        session.Lobby.SelectEncounter(value);
+        if(revision!=session.Lobby.Revision) Refresh();
     }
     private void ToggleChallenge(bool value)
     {
@@ -152,21 +137,32 @@ internal sealed class EncounterUI : MonoBehaviour
     }
     private void Refresh()
     {
-        revision=session.Lobby.Revision;bossScroll.Refresh();var selected=session.Lobby.Encounter;var definition=EncounterCatalog.Definition(selected);var mode=definition.Mode(selected.Challenge);
+        revision=session.Lobby.Revision;var selected=session.Lobby.Encounter;var definition=EncounterCatalog.Definition(selected);
         view.ChallengeMode.SetIsOnWithoutNotify(selected.Challenge);view.ChallengeMode.interactable=session.Host && definition.Hard!=null;
         view.ChallengeMode1.color=definition.Hard!=null?Color.white:view.Grey;
         foreach(var entry in bosses) {entry.Bg.SetActive(entry.Value==selected.Boss);entry.Arrow.SetActive(entry.Value==selected.Boss);}
-        NativeLobbyPage.Clear(view.Parent);stages.Clear();
-        AddStage(-1,"整场战斗");
-        for(var i=0;i<mode.stageNames.Count;i++) AddStage(mode.stageIndex[i],null,mode.stageNames[i]);
-        NativeLobbyPage.Strip(view.Parent.gameObject);NativeLobbyPage.Reveal(view.Parent.gameObject);stageScroll.Refresh();
+        if(stageList!=(selected.Boss,selected.Challenge))
+        {
+            stageList=(selected.Boss,selected.Challenge);
+            var mode=definition.Mode(selected.Challenge);
+            NativeLobbyPage.Clear(view.Parent);stages.Clear();
+            AddStage(-1,"整场战斗");
+            for(var i=0;i<mode.stageNames.Count;i++) AddStage(mode.stageIndex[i],null,mode.stageNames[i]);
+            NativeLobbyPage.Strip(view.Parent.gameObject);NativeLobbyPage.Reveal(view.Parent.gameObject);stageScroll.Refresh();
+            if(column==0) index=Math.Min(index,stages.Count-1);
+        }
         foreach(var entry in stages) {entry.Bg.SetActive(entry.Value==selected.Stage);entry.Arrow.SetActive(entry.Value==selected.Stage);}
-        Plugin.Instance.Status=EncounterCatalog.Caption(selected)+(session.Host?" · 立即启程进入配装":" · 由房主选择");
     }
     private void AddStage(int stage,string? caption,int text=0)
     {
         var root=Object.Instantiate(view.Prefab,view.Parent);root.name="CoopStage-"+stage;var original=root.GetComponent<PracticeButton>();
-        if(caption==null) original.Text.UpdateTrans(text);else NativeLobbyPage.PlainText(original.Text,caption,font);
+        if(caption==null) original.Text.UpdateTrans(text);
+        else
+        {
+            original.Text.transId=0;
+            original.Text.UpdateTrans(Array.Empty<TransContent>());
+            original.Text.text=caption;
+        }
         stages.Add((root,original.Bg,original.Arrow,stage));NativeLobbyPage.Bind(root,()=>{var old=session.Lobby.Encounter;Choose(new EncounterSelection(old.Boss,old.Challenge,stage));},()=>Focus(root));
     }
     private void Focus(GameObject target)
@@ -177,12 +173,14 @@ internal sealed class EncounterUI : MonoBehaviour
     private void Confirm() {if(session.Host) session.Lobby.EnterEquipment();}
     private void Subscribe()
     {
-        InputMgr.SouthD+=Activate;InputMgr.WestD+=Challenge;InputMgr.HAction+=Horizontal;InputMgr.VAction+=Vertical;InputMgr.HActionLong+=Horizontal;InputMgr.VActionLong+=Vertical;subscribed=true;
+        InputMgr.StartD+=KeyboardBack;InputMgr.EastD+=Back;InputMgr.SouthD+=Activate;InputMgr.WestD+=Challenge;InputMgr.HAction+=Horizontal;InputMgr.VAction+=Vertical;InputMgr.HActionLong+=Horizontal;InputMgr.VActionLong+=Vertical;subscribed=true;
     }
     private void Unsubscribe()
     {
-        if(!subscribed) return;subscribed=false;InputMgr.SouthD-=Activate;InputMgr.WestD-=Challenge;InputMgr.HAction-=Horizontal;InputMgr.VAction-=Vertical;InputMgr.HActionLong-=Horizontal;InputMgr.VActionLong-=Vertical;
+        if(!subscribed) return;subscribed=false;InputMgr.StartD-=KeyboardBack;InputMgr.EastD-=Back;InputMgr.SouthD-=Activate;InputMgr.WestD-=Challenge;InputMgr.HAction-=Horizontal;InputMgr.VAction-=Vertical;InputMgr.HActionLong-=Horizontal;InputMgr.VActionLong-=Vertical;
     }
+    private void Back(float value) {if(CoopSession.CampOverlay) session.RequestCampReturn();}
+    private void KeyboardBack(float value) {if(InputMgr.IsKeyboard) Back(value);}
     private void Challenge(float value) {if(view.ChallengeMode.interactable) ToggleChallenge(!session.Lobby.Encounter.Challenge);}
     private void Horizontal(int dir) {if(dir!=0) {column=dir>0?1:0;index=0;departFocus=false;}}
     private void Vertical(int dir)
@@ -207,5 +205,5 @@ internal sealed class EncounterUI : MonoBehaviour
         var click=row.GetComponent<NativeLobbyClick>();
         if(click!=null) click.Activate();
     }
-    private void Update() {if(session.InBattle || NetworkSession.Instance!=session) {Hide();return;}if(Built) {status.text=Plugin.Instance.Status;if(revision!=session.Lobby.Revision) Refresh();}}
+    private void Update() {if(session.InBattle || NetworkSession.Instance!=session) {Hide();return;}if(Built && revision!=session.Lobby.Revision) Refresh();}
 }

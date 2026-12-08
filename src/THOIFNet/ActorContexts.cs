@@ -13,7 +13,7 @@ internal sealed class CoopActor
     internal readonly int Id;
     internal readonly Player Player;
     internal readonly GameObject Root;
-    internal readonly PlayerData Data;
+    internal PlayerData Data;
     internal readonly object State;
     internal GameInput Input;
     internal float SprintDebounceUntil;
@@ -33,9 +33,10 @@ internal sealed class CoopActor
         Id = id;
         Player = player;
         Root = player.transform.parent.gameObject;
-        var run = CoopSession.Hero;
-        Data = run != null ? run.Personal(id) : id == 1 ? BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data : UnityEngine.Object.Instantiate(CoopSession.Template);
-        if (run == null) EquipmentCatalog.Apply(Data,NetworkSession.Instance?.Lobby.Choices[id-1]??EquipmentCatalog.Default,id);
+        var hero = CoopSession.CampScene ?? CoopSession.HeroInFlow;
+        bool heroFlow = hero != null;
+        Data = hero != null ? hero.CampPersonal(id) : id == 1 ? BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data : UnityEngine.Object.Instantiate(CoopSession.Template);
+        if (!heroFlow) EquipmentCatalog.Apply(Data,NetworkSession.Instance?.Lobby.Choices[id-1]??EquipmentCatalog.Default,id);
         State = ActorFields.Create();
         for(var i=0;i<ActorContexts.Fields.Length;i++)
         {
@@ -50,7 +51,7 @@ internal sealed class CoopActor
                 var slot=field.Name==nameof(SpellChange.QTimes)?0:1;
                 var card=Data.CurEquipSpellCards[slot].ID;
                 var count=card<0?0:DataMgr.SpellCardDic[card].times;
-                ActorFields.Set(State,i,run != null ? (slot == 0 ? Data.QTimes : Data.ETimes) : card<0?0:count==0?9999999:count);
+                ActorFields.Set(State,i,heroFlow ? (slot == 0 ? Data.QTimes : Data.ETimes) : card<0?0:count==0?9999999:count);
             }
         }
         if (id == 2)
@@ -85,7 +86,7 @@ internal sealed class CoopActor
     }
     internal void BindSave()
     {
-        if (CoopSession.Hero != null) CoopSession.Hero.Bind(Id);
+        if ((CoopSession.CampScene ?? CoopSession.HeroInFlow) is HeroRun hero) hero.Bind(Id);
         else BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data = Data;
     }
 }
@@ -104,7 +105,7 @@ internal readonly struct ActorScope : IDisposable
         actor.Capture();
         ActorContexts.Current = previous;
         if (previous != null) previous.Apply();
-        else if(ambientInPlace && !actor.Dead) actor.BindSave();
+        else if(ambientInPlace && !actor.Dead && !CoopSession.CampOverlay) actor.BindSave();
         else ActorContexts.ApplyAmbient();
         Performance.ContextTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-perfStart;
     }
@@ -177,7 +178,8 @@ internal static class ActorContexts
     {
         var player=Ambient;
         ActorFields.ApplyPlayer(player.State);ActorFields.ApplyInput(Primary!.State);
-        if (CoopSession.Hero != null) CoopSession.Hero.Bind(1);
+        if (CoopSession.CampOverlay && CoopSession.Hero is { RestoringCamp:false }) CoopSession.BindBoss();
+        else if ((CoopSession.CampScene ?? CoopSession.HeroInFlow) is HeroRun hero) hero.Bind(1);
         else BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data=player.Data;
     }
     internal static ActorScope Enter(CoopActor actor)
@@ -303,6 +305,8 @@ internal static class ActorMethodPatch
         if (!CoopSession.Host) return false;
         var actor = ActorContexts.Resolve(__instance);
         if (actor == null) return true;
+        if (CoopSession.CampOverlay && CoopSession.Hero is {RestoringCamp:false} &&
+            __originalMethod.Name is "Update" or "FixedUpdate" or "LateUpdate") return false;
         if(__instance is Player && __originalMethod.Name=="OnDestroy") actor.Destroying=true;
         if (actor.Dead && !actor.Destroying && !(__instance is CanHitItem) && __originalMethod.Name!="OnDestroy" && !__originalMethod.IsSpecialName && __originalMethod.Name!="OnDisable" && __originalMethod.Name!="OnRemove" && __originalMethod.Name!="StopShoot" && __originalMethod.Name!="OnRecycle") return false;
         // The base update only decrements two instance timers when it neither
@@ -310,7 +314,7 @@ internal static class ActorMethodPatch
         if(__originalMethod==emitterUpdate && __instance is Emitter emitter &&
             !emitter.Die && !emitter.朝向目标方向 && !(autoShot(emitter) && autoArmed(emitter))) return true;
 #if THOIFNET_TEST
-        if(profile && actor!=ActorContexts.Current && CoopSession.Hero is {Level:-1,Camp.Phase:CampPhase.Free} && actor.Ready)
+        if(profile && actor!=ActorContexts.Current && CoopSession.HeroInFlow is {Level:-1,Camp.Phase:CampPhase.Free} && actor.Ready)
         {
             switches.TryGetValue(__originalMethod,out var count);
             switches[__originalMethod]=count+1;

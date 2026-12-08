@@ -93,7 +93,7 @@ internal sealed class HeroBattleRewards
     internal void Choose(int actor,int step,int choice,bool equip)
     {
         var room=NetworkSession.Instance!;
-        var run=CoopSession.Hero!;
+        var run=CoopSession.RequireHeroFlow();
         var pair=room.Pair!;
         var basis=pair.Store.Current?.Open;
         if (run.Leaving || Plugin.Instance.LeavingRoom || basis?.Phase!="reward") return;
@@ -311,15 +311,15 @@ internal sealed class HeroBattleRewards
                 presentedStep=offer.Step;
                 if(!room.Host)
                 {
-                    var d=CoopSession.Hero!.Personal(2);
+                    var d=CoopSession.RequireHeroFlow().Personal(2);
                     d.CoinInner=d.CoinInner1=offer.Wallet;
                 }
                 if(offer.EquipPrompt!=0)
                 {
-                    var run=CoopSession.Hero;
+                    var run=CoopSession.HeroInFlow;
                     void Reply(bool equip)
                     {
-                        if(CoopSession.Hero==run && run!.Camp.Phase==CampPhase.Rewards) Local(BattleReward.Equip,equip);
+        if(run!=null && CoopSession.HeroInFlow==run && run.Camp.Phase==CampPhase.Rewards) Local(BattleReward.Equip,equip);
                     }
                     HeroConfirmation.Show(offer.EquipPrompt,Reply);
                     return;
@@ -342,7 +342,7 @@ internal sealed class HeroBattleRewards
         noticeAcknowledged=advancing=false;
         if(!room.Host)
         {
-            var run=CoopSession.Hero!;
+            var run=CoopSession.RequireHeroFlow();
             run.Bind(2);
             ShowGuestBackdrop();
             run.Personal(2).CoinInner=run.Personal(2).CoinInner1=offer.Wallet;
@@ -509,7 +509,7 @@ internal static class HeroDreamDiary
 
     private static void MarkUsed(BattleManager battle,bool used)
     {
-        if(CoopSession.Hero!=null && ActorContexts.Current is CoopActor actor) actor.UsedDreamDiary=used;
+        if(CoopSession.HeroHooksActive && ActorContexts.Current is CoopActor actor) actor.UsedDreamDiary=used;
         else battle.用过梦日记=used;
     }
 }
@@ -519,7 +519,7 @@ internal static class HeroRewardBreakdown
 {
     private static bool Prefix(ref List<int> __result)
     {
-        if(CoopSession.Hero?.Rewards.DisplayCalculation is not BattleReward offer) return true;
+        if(CoopSession.HeroInFlow?.Rewards.DisplayCalculation is not BattleReward offer) return true;
         __result=offer.Breakdown.ToList();
         return false;
     }
@@ -530,7 +530,7 @@ internal static class HeroRewardContinue
 {
     private static bool Prefix()
     {
-        if(CoopSession.Hero is not HeroRun run || run.Camp.Phase!=CampPhase.Rewards) return true;
+        if(CoopSession.HeroInFlow is not HeroRun run || run.Camp.Phase!=CampPhase.Rewards) return true;
         run.Rewards.Next();
         return false;
     }
@@ -541,7 +541,7 @@ internal static class OrdinaryHeroVictory
 {
     private static bool Prefix()
     {
-        if (CoopSession.Hero is not HeroRun run) return true;
+        if (CoopSession.HeroInFlow is not HeroRun run) return true;
         if (!CoopSession.Host || Plugin.Instance.LeavingRoom || run.Leaving) return false;
         if (DataMgr.Finish()) {run.Endgame.Conclude(run,"victory");return false;}
         run.Rewards.Complete(run);
@@ -556,7 +556,7 @@ internal static class HeroWalletDisplay
 {
     private static bool Prefix()
     {
-        if (CoopSession.Hero==null) return true;
+        if (!CoopSession.HeroHooksActive) return true;
         var d=BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data;
         d.CoinInner1=d.CoinInner;
         return false;
@@ -568,12 +568,12 @@ internal static class PersonalPropAward
 {
     private static void Prefix(JieSuan_Temp __instance)
     {
-        if (CoopSession.Hero!=null && (ActorContexts.Current ?? ActorContexts.Primary) is CoopActor actor)
+        if (CoopSession.HeroHooksActive && (ActorContexts.Current ?? ActorContexts.Primary) is CoopActor actor)
             __instance.PropAward=actor.HeroPropAward;
     }
     private static void Postfix(JieSuan_Temp __instance)
     {
-        if (CoopSession.Hero!=null && (ActorContexts.Current ?? ActorContexts.Primary) is CoopActor actor)
+        if (CoopSession.HeroHooksActive && (ActorContexts.Current ?? ActorContexts.Primary) is CoopActor actor)
             actor.HeroPropAward=__instance.PropAward;
     }
 }
@@ -585,7 +585,7 @@ internal static class HeroBattleActorExit
 {
     private static void Prefix()
     {
-        if (!CoopSession.Host || CoopSession.Hero is not HeroRun run || run.Level<0 || ActorContexts.Actors.Count!=2) return;
+        if (!CoopSession.Host || CoopSession.HeroInFlow is not HeroRun run || run.Level<0 || ActorContexts.Actors.Count!=2) return;
         var second=ActorContexts.Actors[1].Root;
         CoopSession.StopActors();
         if (second) UnityEngine.Object.Destroy(second);
@@ -597,7 +597,7 @@ internal static class HeroNextSnapshot
 {
     private static void Prefix()
     {
-        if (!CoopSession.Host || CoopSession.Hero is not HeroRun run || run.Shared.Out.Count==0) return;
+        if (!CoopSession.Host || CoopSession.HeroInFlow is not HeroRun run || run.Shared.Out.Count==0) return;
         var d=run.Personal(2);
         d.CurTaskID=run.Shared.CurTaskID;
         d.CurDataIndex=run.Shared.CurDataIndex;
@@ -622,7 +622,7 @@ internal static class HeroGradeStart
     }
     private static void InitializeGuest()
     {
-        if (CoopSession.Hero==null || ActorContexts.Actors.Count!=2) return;
+        if (!CoopSession.HeroHooksActive || ActorContexts.Actors.Count!=2) return;
         int hit=Player.AllStageNoHit, evade=Player.AllStageNoKill;
         using(ActorContexts.Actors[1].Enter()) { Player.AllStageNoHit=hit; Player.AllStageNoKill=evade; }
     }
@@ -647,7 +647,7 @@ internal static class HeroStageExperience
     }
     private static void Grant(Player player,float next)
     {
-        if (CoopSession.Hero==null) { player.CurExp=next; return; }
+        if (!CoopSession.HeroHooksActive) { player.CurExp=next; return; }
         float gain=next-player.CurExp;
         foreach (var actor in ActorContexts.Actors)
             using(actor.Enter()) actor.Player.CurExp+=gain;
@@ -659,8 +659,8 @@ internal static class HeroGuestBattleGrowth
 {
     // The camp level setter can write the fresh instance's zero back to the
     // owner's save before the next native instruction reads its experience.
-    private static float SavedCampExp() => CoopSession.Hero==null ? 0 : Player.Data.HeroExp;
-    private static float CampInput(PlayerData data,float saved) => CoopSession.Hero==null ? data.HeroExp : saved;
+    private static float SavedCampExp() => !CoopSession.HeroHooksActive ? 0 : Player.Data.HeroExp;
+    private static float CampInput(PlayerData data,float saved) => !CoopSession.HeroHooksActive ? data.HeroExp : saved;
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code,ILGenerator generator)
     {
         var saved=generator.DeclareLocal(typeof(float));
@@ -678,7 +678,7 @@ internal static class HeroGuestBattleGrowth
     private static void Prefix(Player __instance,out (bool,float,int,int,float) __state)
     {
         __state=default;
-        if (CoopSession.Hero is not HeroRun run || run.Level<0 || ActorContexts.Resolve(__instance)?.Id!=2) return;
+        if (CoopSession.HeroInFlow is not HeroRun run || run.Level<0 || ActorContexts.Resolve(__instance)?.Id!=2) return;
         var battle=BaseSingleTon<BattleManager>.Instance;
         __state=(true,battle.CurHp,battle.CurHpClip,battle.CurLevel,battle.CurExp);
         var d=run.Personal(2);

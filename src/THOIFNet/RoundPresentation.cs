@@ -15,12 +15,13 @@ internal enum RoundDisplay : byte { Loading,Intro,Combat,Win,Defeat }
 internal static class RoundPresentation
 {
 #if THOIFNET_TEST
-    internal static bool Enabled=>!Plugin.Isolated || FrontendTest.Enabled;
+    internal static bool Enabled=>!Plugin.Isolated || FrontendTest.Enabled || HeroExpeditionTest.Enabled ||
+        Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP")=="Compass" || DeveloperOverlayTest.Manual;
 #else
     internal static bool Enabled=>true;
 #endif
     internal static RoundDisplay Phase;
-    internal static bool Blocked=>CoopSession.Hero==null && Enabled && NetworkSession.Instance?.InBattle==true && Phase!=RoundDisplay.Combat;
+    internal static bool Blocked=>CoopSession.InBossFlow && Enabled && NetworkSession.Instance?.InBattle==true && Phase!=RoundDisplay.Combat;
     internal static bool Frozen=>Blocked && Phase is RoundDisplay.Win or RoundDisplay.Defeat;
     internal static int Intros,Wins,Defeats;
     internal static bool LocalDone,RemoteDone;
@@ -28,6 +29,7 @@ internal static class RoundPresentation
     private static int generation;
     private static GameObject? visual;
     private static bool introStarted;
+    private static bool retryPrompt;
     // A step that ended without playing its choreography to the end is not a completed step. The
     // reason and the flags it left behind are kept until the next phase so diagnostics and test
     // evidence can tell it apart from a normal finish.
@@ -37,19 +39,32 @@ internal static class RoundPresentation
     internal static void Reset()
     {
         Plugin.Instance.ResetPauseForRound();
+        if(retryPrompt) {HeroConfirmation.Close();retryPrompt=false;}
         generation++;if(visual!=null) {visual.SetActive(false);Object.Destroy(visual);}visual=null;
         if(UIMgr.Instance!=null) UIMgr.Instance.DefeatMask.gameObject.SetActive(false);
         Phase=RoundDisplay.Loading;LocalDone=RemoteDone=introStarted=false;serial=0;incomplete="";
     }
     internal static void Update()
     {
-        var session=NetworkSession.Instance;if(CoopSession.Hero!=null || !Enabled || session==null || !session.InBattle || CoopSession.Starting || Plugin.Instance.LeavingRoom) return;
+        var session=NetworkSession.Instance;if(!CoopSession.InBossFlow || !Enabled || session==null || !session.InBattle || CoopSession.Starting || Plugin.Instance.LeavingRoom) return;
         if(!session.Host) return;
         if(Phase==RoundDisplay.Loading && session.RemoteReady) Change(session,RoundDisplay.Intro);
         if(Phase==RoundDisplay.Intro && introStarted && ActorContexts.Actors[1].Ready && CoopSession.NativeBattleControlsOpen)
             Change(session,RoundDisplay.Combat);
         if(Phase is RoundDisplay.Win or RoundDisplay.Defeat && LocalDone && RemoteDone)
-        {LocalDone=RemoteDone=false;session.ReturnToPreparation();}
+        {
+            LocalDone=RemoteDone=false;
+            if(Phase==RoundDisplay.Defeat && CoopSession.Hero is {Suspended:true})
+            {
+                retryPrompt=true;
+                HeroConfirmation.Show("boss.retryPrompt",retry=>{
+                    retryPrompt=false;
+                    if(retry) session.RequestRestart();
+                    else session.Lobby.ReturnSelectionFromBattle();
+                });
+            }
+            else session.Lobby.ReturnSelectionFromBattle();
+        }
     }
     internal static void Finish(bool won)=>Change(NetworkSession.Instance!,won?RoundDisplay.Win:RoundDisplay.Defeat);
     private static void Change(NetworkSession session,RoundDisplay phase)

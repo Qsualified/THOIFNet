@@ -140,6 +140,7 @@ with zipfile.ZipFile(sources, "w", zipfile.ZIP_DEFLATED) as archive:
         "docs/VALIDATION.md",
         "docs/FIX-NET-LIFE-001.md",
         "docs/NATIVE-REUSE-0.5.3.md",
+        "docs/NATIVE-REUSE-1.1.0.md",
         "docs/STABILITY-ROUND.md",
         "docs/THOIFNet-Hero-Coop-Migration-Plan.md",
         "docs/test-results/net-life-001-master/summary.json",

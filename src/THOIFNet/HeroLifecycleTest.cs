@@ -88,7 +88,13 @@ internal static class HeroLifecycleTest
                 sm.Save3.Save3Datas.Contains(sm.CurSave3Data) && sm.Save4.Save4Datas.Contains(sm.CurSave4Data) &&
                 !References().Take(12).Any(x => originals.Take(12).Any(y => ReferenceEquals(x,y))), "slot 4 ownership");
 
-            if (attempt == 3 && session.Host) session.EndHero();
+            if (attempt == 3 && session.Host)
+            {
+                // Let the guest adopt the opening record before sending the exit while loading.
+                while (!session.Pair!.Ready) yield return null;
+                Check(CoopSession.Starting, "third run exits during native loading");
+                session.EndHero();
+            }
             if (attempt < 3)
             {
                 while (!run.CampEntered || CoopSession.Starting || LoadingPanel.Instance.gameObject.activeInHierarchy) yield return null;

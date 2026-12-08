@@ -101,16 +101,6 @@ internal static class HeroPostBattleTest
             CaptureWaitingFrame(shot+(width==1920?"":$"-{height}p"));
             if(first && fight==1 && width==1920)
             {
-                var window=AccessTools.FieldRefAccess<Plugin,Rect>("window");
-                var saved=window(Plugin.Instance);
-                window(Plugin.Instance)=new Rect(width/2f-220,height/2f-80,saved.width,saved.height);
-                Plugin.Instance.ShowPanel();
-                yield return null;
-                yield return new WaitForEndOfFrame();
-                CaptureWaitingFrame("host-waiting-f8");
-                Plugin.Instance.HidePanel();
-                window(Plugin.Instance)=saved;
-
                 HeroConfirmation.Show(110401,_=>{});
                 yield return Wait("native confirmation above waiting layer",()=>modal.ExistFrame && modal.Comfirm.activeInHierarchy &&
                     modal.Comfirm.transform.localScale.x>=.99f);

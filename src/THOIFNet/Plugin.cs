@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using LiteNetLib;
 using BepInEx;
 using BepInEx.Logging;
+using BepInEx.Configuration;
 using HarmonyLib;
 using Newtonsoft.Json;
 using UnityEngine;
@@ -41,8 +42,10 @@ public sealed class Plugin : BaseUnityPlugin
     // A leave that could not be completed safely latches here. Room creation, joining and any new
     // round are refused until the game is restarted: the session may still own the battle scene and
     // the real save references, so starting again would run on top of a half-torn-down state.
-    internal bool LeaveFailed;
-    private bool visible=true;
+    internal bool LeaveFailed {get;private set;}
+    private bool restartPrompt;
+    private ConfigEntry<bool> debugOverlay=null!;
+    private bool debugVisible;
     private bool ready,patchesReady;
     private int connectionRequest;
     private bool connectionPending;
@@ -51,9 +54,12 @@ public sealed class Plugin : BaseUnityPlugin
     internal bool TestRunning;
     internal static bool IsolatedQuitting {get;private set;}
 #endif
-    private Rect window=new Rect(20,20,460,420);
-    private string address="127.0.0.1",port="7777",remotePort="7777",password="";
-    private string roomPassword="";
+    private ConfigEntry<string> recentRooms=null!;
+    private (string Address,int Port)? joining;
+    private string? roomError;
+    internal bool LobbyAvailable => ready && patchesReady && !CoopSession.Active && !LeavingRoom && !LeaveFailed;
+    internal bool Connecting => connectionPending || network is {Host:false,Connected:false,Pair:null} && !LeavingRoom;
+    internal NetworkSession? Room => network;
     private NetworkSession? network;
     private HeroPairStartup? pairStartup;
     internal void SupersedeStartupPairNotice()=>pairStartup?.Supersede();
@@ -73,6 +79,7 @@ public sealed class Plugin : BaseUnityPlugin
         if(HeroModeFlowTest.TryStart(this)) return;
 #endif
         if(VanillaMode) { Log.LogInfo("THOIFNet " + Version + " skipped: launched from Steam; run the game exe directly for co-op"); enabled=false; return; }
+        debugOverlay=Config.Bind("Diagnostics","DebugOverlay",false,"Enable the F9 diagnostics overlay.");
         gameObject.AddComponent<NetworkInputPump>();
 #if THOIFNET_TEST
         if(Isolated) Application.logMessageReceived+=(condition,stack,type)=>{if(TestRunning && type==LogType.Exception) {TestRunning=false;Log.LogError("Isolated verification aborted: "+condition);Application.Quit(1);}};
@@ -197,13 +204,21 @@ public sealed class Plugin : BaseUnityPlugin
         }
 #endif
         EquipmentCatalog.Initialize();
+        CoopText.Initialize();
+        recentRooms=Config.Bind("Lobby","RecentConnections","", "Last five successful connection addresses, stored locally.");
         ready=true;
-        Status="F8 显示/隐藏联机面板。请在主菜单创建或加入房间。";
+        Status=CoopText.Get("lobby.open");
 #if THOIFNET_TEST
         if(!Isolated) yield break;
         while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy) yield return null;
         Log.LogInfo("ISOLATED TEST START");
+        if(IntegrationTest.Flow) CoopModeTest.Run();
         var args=Environment.GetCommandLineArgs();
+        if(CoopLobbyTest.Enabled)
+        {
+            StartCoroutine(CoopLobbyTest.Run(Environment.GetEnvironmentVariable("THOIFNET_LOBBY_ROLE")!));
+            yield break;
+        }
         if(args.Contains("--thoifnet-loadouttest")) StartCoroutine(LoadoutUITest());
         if(args.Contains("--thoifnet-dualtest")) StartCoroutine(CoopSession.DualTest());
         if(args.Contains("--thoifnet-smoke"))
@@ -228,36 +243,43 @@ public sealed class Plugin : BaseUnityPlugin
     private IEnumerator NetworkTest(bool host)
     {
         while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy) yield return null;
+        var testWidth=Environment.GetEnvironmentVariable("THOIFNET_TEST_WIDTH");
         var benchmarkWidth=Environment.GetEnvironmentVariable("THOIFNET_BENCHMARK_WIDTH");
-        int width=FireStartupTest.Enabled?1280:VisualTest.Repair?1600:IntegrationTest.Benchmark && benchmarkWidth!=null?int.Parse(benchmarkWidth):2560;
+        int width=testWidth!=null?int.Parse(testWidth):FireStartupTest.Enabled?1280:VisualTest.Repair?1600:
+            IntegrationTest.Benchmark && benchmarkWidth!=null?int.Parse(benchmarkWidth):2560;
         Screen.SetResolution(width,width*9/16,FullScreenMode.Windowed);
         if(FireStartupTest.Enabled) {QualitySettings.vSyncCount=0;Application.targetFrameRate=60;}
         yield return new WaitForSecondsRealtime(2);
         var originalSave=BaseSingleTon<SaveManager>.Instance.CurSave1Data;
         if(FrontendTest.Enabled) yield return FrontendTest.Probe();
-        var session=new NetworkSession(host,"123456");network=session;
+        var session=new NetworkSession(host);network=session;
         if (HeroCampTest.Enabled) { yield return HeroCampTest.Run(session); yield break; }
         if (HeroPairTest.Enabled) { yield return HeroPairTest.Run(session); yield break; }
         if (HeroLifecycleTest.Enabled) { yield return HeroLifecycleTest.Run(session); yield break; }
         var expectDisconnect=Environment.GetEnvironmentVariable("THOIFNET_EXPECT_DISCONNECT")=="1";
         var everConnected=false;
-        if(host && ContentTest.Enabled) network.Lobby.SelectEncounter(ContentTest.Selection);
-        if(host && VisualTest.Repair) network.Lobby.SelectEncounter(VisualTest.Selection);
-        if(host && ContentTest.Enabled && ContentTest.Dynamic) network.Lobby.SetLocal(ContentTest.Choice(0));
         var testListening=Path.GetFullPath(Path.Combine(Paths.GameRootPath,"..","frontend-"+Environment.GetEnvironmentVariable("THOIFNET_FRONTEND_RUN")+"-listen"));
         if(host)
         {
             if(!network.Listen(17777)) throw new IOException("Test port is occupied");
             if(FrontendTest.Enabled) File.WriteAllText(testListening,"");
-            while(!network.Connected) yield return null;
+        }
+        else
+        {
+            if(FrontendTest.Enabled) while(!File.Exists(testListening)) yield return null;
+            if(!network.Connect("127.0.0.1",int.Parse(Environment.GetEnvironmentVariable("THOIFNET_TEST_REMOTE_PORT")??"17777"))) throw new IOException("Client network could not start");
+        }
+        yield return HeroExpeditionTest.EnterFromRoom(session);
+        if(FrontendTest.Enabled) {yield return FrontendTest.Run(session);yield break;}
+        uint firstBossEpoch=session.FirstTestBossEpoch;
+        if(host)
+        {
+            if(ContentTest.Enabled) session.Lobby.SelectEncounter(ContentTest.Selection);
+            if(VisualTest.Repair) session.Lobby.SelectEncounter(VisualTest.Selection);
+            if(ContentTest.Enabled && ContentTest.Dynamic) session.Lobby.SetLocal(ContentTest.Choice(0));
             if(EquipmentTest.Enabled) network.Lobby.SetLocal(EquipmentTest.Choice(EquipmentTest.StartRound,0));
             if(InputTest.Enabled) network.Lobby.SetLocal(InputTest.Choice(0));
             if(LaserTest.Enabled) network.Lobby.SetLocal(new LoadoutSelection(103,2,-1));
-            if(FrontendTest.Enabled)
-            {
-                network.OpenBossPreparation();
-                yield return FrontendTest.Run(network);yield break;
-            }
             network.Lobby.EnterEquipment();network.Lobby.ToggleReady();
             while(!network.Lobby.BothReady) yield return null;
             network.Begin();
@@ -272,12 +294,6 @@ public sealed class Plugin : BaseUnityPlugin
             if(LaserTest.Enabled) StartCoroutine(LaserTest.Host(network));
             if(ContentTest.Enabled) StartCoroutine(ContentTest.Host(network));
         }
-        else
-        {
-            if(FrontendTest.Enabled) while(!File.Exists(testListening)) yield return null;
-            if(!network.Connect("127.0.0.1",int.Parse(Environment.GetEnvironmentVariable("THOIFNET_TEST_REMOTE_PORT")??"17777"))) throw new IOException("Client network could not start");
-        }
-        if(!host && FrontendTest.Enabled) {yield return FrontendTest.Run(network);yield break;}
         if(!host)
         {
             while(!network.Connected || !network.Lobby.ConfigurationReceived) yield return null;
@@ -340,7 +356,7 @@ public sealed class Plugin : BaseUnityPlugin
                 {
                     if(CoopSession.Finished)
                     {
-                        if(network.Epoch>=EquipmentTest.Rounds-EquipmentTest.StartRound) break;
+                        if(network.Epoch>=firstBossEpoch+EquipmentTest.Rounds-EquipmentTest.StartRound-1) break;
                         if(preparedEpoch!=network.Epoch)
                         {
                             preparedEpoch=network.Epoch;network.InBattle=false;
@@ -351,7 +367,7 @@ public sealed class Plugin : BaseUnityPlugin
                 }
                 else if(IntegrationTest.Flow)
                 {
-                    if(network.Epoch==1 && network.World.Hud.Ready && network.World.Hud.Players[1].Dead && !deathCaptured)
+                    if(network.Epoch==firstBossEpoch && network.World.Hud.Ready && network.World.Hud.Players[1].Dead && !deathCaptured)
                     {
                         deathCaptured=true;
                         yield return new WaitForEndOfFrame();
@@ -359,8 +375,8 @@ public sealed class Plugin : BaseUnityPlugin
                         if(!CoopHud.HealthRoot!.GetComponentsInChildren<UnityEngine.UI.Text>().Single().text.Contains("观战")) throw new InvalidOperationException("Dead player HUD lacks spectator status");
                         Log.LogInfo("FLOWTEST PASS dead player HUD shows spectator status");
                     }
-                    if(network.Epoch>=2 && Paused && !audioPauseChecked) {yield return IntegrationTest.AudioPause();audioPauseChecked=true;}
-                    if(network.Epoch>=2 && network.World.BossStage!=lastStage && network.World.BossStage>0)
+                    if(network.Epoch>firstBossEpoch && Paused && !audioPauseChecked) {yield return IntegrationTest.AudioPause();audioPauseChecked=true;}
+                    if(network.Epoch>firstBossEpoch && network.World.BossStage!=lastStage && network.World.BossStage>0)
                     {
                         lastStage=network.World.BossStage;
                         captureAt=Time.realtimeSinceStartup+(lastStage==5?18:7);
@@ -375,7 +391,7 @@ public sealed class Plugin : BaseUnityPlugin
                         if(!IntegrationTest.Benchmark) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client-stage-"+lastStage+"-attack.png"));
                         captureAt=float.PositiveInfinity;
                     }
-                    if(network.Epoch>=2 && CoopSession.Finished && network.World.BossStage==5) break;
+                    if(network.Epoch==firstBossEpoch+1 && CoopSession.Finished && network.World.BossStage==5) break;
                 }
                 else if(MotionShadowTest.Enabled)
                 {
@@ -429,13 +445,12 @@ public sealed class Plugin : BaseUnityPlugin
             yield return new WaitForSecondsRealtime(2);
             if(ResponseTest.Enabled) ResponseTest.Verify(network);
             if(FireStartupTest.Enabled) FireStartupTest.Verify(network);
-            var passed=(EquipmentTest.Enabled?network.Epoch>=EquipmentTest.Rounds-EquipmentTest.StartRound:ContentTest.Enabled?network.World.ReceivedSnapshots>30 && CoopSession.Finished:network.World.ReceivedSnapshots>220) && (!IntegrationTest.Flow || (network.Epoch>=2 && CoopSession.Finished && network.World.BossStage==5));
+            var passed=(EquipmentTest.Enabled?network.Epoch>=firstBossEpoch+EquipmentTest.Rounds-EquipmentTest.StartRound-1:ContentTest.Enabled?network.World.ReceivedSnapshots>30 && CoopSession.Finished:network.World.ReceivedSnapshots>220) && (!IntegrationTest.Flow || (network.Epoch==firstBossEpoch+1 && CoopSession.Finished && network.World.BossStage==5));
             Log.LogInfo("NETTEST client passed="+passed);
             Performance.Save();
             if(IntegrationTest.Flow && !IntegrationTest.Benchmark) yield return IntegrationTest.HealthResolutions(network);
-            network.Send(Message.Leave);
-            network.Dispose();network=null;
-            yield return CoopSession.Leave();
+            LeaveRoom();
+            yield return HeroCampTest.Wait("Boss regression room cleanup",()=>!CoopSession.Active && !LeavingRoom);
             yield return new WaitForSecondsRealtime(1);
             if(CoopSession.Active || GameObject.Find("THOIFNet-Visuals")!=null || !ReferenceEquals(originalSave,BaseSingleTon<SaveManager>.Instance.CurSave1Data) || !BattlePanel.Instance.enabled || !BattlePanel.Instance.SpellChange.enabled) throw new InvalidOperationException("Client leave did not restore menu state");
             Log.LogInfo("NETTEST client cleanup completed; original save and native HUD restored");
@@ -448,7 +463,7 @@ public sealed class Plugin : BaseUnityPlugin
         while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy) yield return null;
         Screen.SetResolution(2560,1440,FullScreenMode.Windowed);
         TestRunning=true;Log.LogInfo("LOADOUTTEST START");
-        network=new NetworkSession(true,"123456");
+        network=new NetworkSession(true);
         if(!network.Listen(17779)) throw new IOException("UI test port occupied");
         EquipmentUI.Show(network);
         while(EquipmentUI.Instance==null || !EquipmentUI.Instance.Built) yield return null;
@@ -508,28 +523,24 @@ public sealed class Plugin : BaseUnityPlugin
         var native=(CompassPanel)HarmonyLib.AccessTools.Field(typeof(EncounterUI),"view").GetValue(encounter);
         mouse=Pointer(native.ChallengeMode.gameObject);UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(mouse.pointerCurrentRaycast.gameObject,mouse,UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
         if(!network.Lobby.Encounter.Challenge) throw new InvalidOperationException("Native challenge checkbox did not update the room");
-        mouse=Pointer(native.MenuBtns[1].gameObject);UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(mouse.pointerCurrentRaycast.gameObject,mouse,UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+        if(native.MenuBtns.Any(button=>button.gameObject.activeInHierarchy)) throw new InvalidOperationException("Boss selection exposed native story tabs");
         yield return new WaitForSecondsRealtime(1);ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"encounter-challenges.png"));
         yield return new WaitForSecondsRealtime(1);
         Log.LogInfo("ENCOUNTERUI PASS original clipboard, raycast boss/phase clicks, native challenge checkbox and max practice budget");
         var budgets=EncounterCatalog.Bosses.Select(d=>new {Boss=d.Boss.id,d.Name,Normal=EncounterCatalog.Budget(new EncounterSelection(d.Boss.id)),Challenge=d.Hard!=null,Phases=d.Normal.stageIndex.Take(d.Normal.stageNames.Count).ToArray()}).ToArray();
         File.WriteAllText(Path.Combine(SaveDirectory,"lobby-result.json"),Newtonsoft.Json.JsonConvert.SerializeObject(new {Version=Version,Protocol=Protocol.Version,ModSha256=NetworkSession.ModHash,Weapons=EquipmentCatalog.Weapons.Length,Spells=EquipmentCatalog.Spells.Length,Items=EquipmentCatalog.Items.Length,Badges=EquipmentCatalog.Badges.Length,Budgets=budgets,Mouse=true,Drag=true,ControllerCallbacks=true},Newtonsoft.Json.Formatting.Indented));
-        EncounterUI.Hide();
-        network.Lobby.ToggleReady();network.Dispose();network=null;
-        yield return new WaitForSecondsRealtime(2);
+        LeaveRoom();
+        while(LeavingRoom) yield return null;
         if(EquipmentVisuals.HeldResources!=0) throw new InvalidOperationException("Closing preparation left preload handles");
         if(!MainMenuPanel.Instance.gameObject.activeInHierarchy) throw new InvalidOperationException("Preparation UI did not restore main menu");
         Application.Quit();
     }
 #endif
-    internal void HidePanel()=>visible=false;
-    internal void ShowPanel()=>visible=true;
     // Both peers may open the original pause menu. Only the host owns the clock, so a guest
     // request is forwarded and applied when the host echoes Message.Pause back.
     internal void OpenPause()
     {
         if(RoundPresentation.Blocked) return;
-        if(CoopSession.Hero==null) visible=true;
         if(CoopSession.Host)
         {
             Paused=true;Time.timeScale=0;BattleMusic.SetPaused(true);
@@ -744,11 +755,94 @@ public sealed class Plugin : BaseUnityPlugin
             network?.RequestPause(false);
         }
     }
-    private IEnumerator PrepareConnection(bool host,int targetPort,string targetName,string code)
+    internal void RoomError(string message)
+    {
+        Status=message;
+        roomError=message;
+    }
+
+    private void ShowRoomError()
+    {
+        if(roomError==null || LeavingRoom || !ready || !CoopLobbyPage.IsOpen &&
+            MainMenuPanel.Instance?.gameObject.activeInHierarchy!=true) return;
+        var panel=DynamicPanel.Instance;
+        if(CoopLobbyPage.NativeModalOpen || panel.BtnClickCD>0) return;
+        panel.ShowTipFrame(roomError,()=>{},stayTime:4,showMask:true);
+        roomError=null;
+    }
+
+    internal void RequireRestart()
+    {
+        LeaveFailed=true;
+        restartPrompt=true;
+        Status=CoopText.Get("lobby.restart");
+    }
+
+    internal void ConfirmLeaveRoom(Action? dismissed=null)
+    {
+        var room=network;
+        if(room==null || LeavingRoom || LeaveFailed || CoopLobbyPage.NativeModalOpen || DynamicPanel.Instance.BtnClickCD>0)
+        {
+            dismissed?.Invoke();
+            return;
+        }
+        HeroConfirmation.Show("lobby.leaveConfirm",accepted=>{
+            dismissed?.Invoke();
+            if(accepted && network==room) LeaveRoom();
+        });
+    }
+
+    internal (string Address,int Port)[] RecentConnections => recentRooms.Value.Split(';')
+        .Select(entry=>entry.Split('|'))
+        .Where(parts=>parts.Length==2 && ValidAddress(parts[0]) && ValidPort(parts[1],out _))
+        .Select(parts=>(parts[0],int.Parse(parts[1],System.Globalization.CultureInfo.InvariantCulture)))
+        .Take(5).ToArray();
+
+    internal void RememberConnection()
+    {
+        if(joining is not { } target) return;
+        joining=null;
+        var entries=RecentConnections.Where(entry=>entry.Port!=target.Port ||
+            !entry.Address.Equals(target.Address,StringComparison.OrdinalIgnoreCase)).Prepend(target).Take(5);
+        try {recentRooms.Value=string.Join(";",entries.Select(entry=>entry.Address+"|"+entry.Port));}
+        catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException)
+        {
+            Log.LogError(ex);
+            RoomError(CoopText.Get("network.recentSave",ex.Message));
+        }
+    }
+
+    private static bool ValidAddress(string value) => value.Length is > 0 and <= 253 &&
+        value.All(c=>c is >= '!' and <= '~') && (IPAddress.TryParse(value,out _) || Uri.CheckHostName(value)==UriHostNameType.Dns);
+
+    private static bool ValidPort(string text,out int value) =>
+        int.TryParse(text,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out value) &&
+        value is >= 1 and <= 65535;
+
+    internal void ConnectRoom(bool host,string portText,string addressText="")
+    {
+        if(!LobbyAvailable || network!=null || Connecting) return;
+        if(!ValidPort(portText,out var targetPort)) {RoomError(CoopText.Get("lobby.invalidPort"));return;}
+        var targetName=addressText.Trim();
+        if(!host && !ValidAddress(targetName)) {RoomError(CoopText.Get("lobby.invalidAddress"));return;}
+        StartCoroutine(PrepareConnection(host,targetPort,targetName));
+    }
+
+    internal void CancelRoomConnection()
+    {
+        if(!Connecting) return;
+        connectionRequest++;
+        connectionPending=false;
+        joining=null;
+        Status=CoopText.Get("network.cancelled");
+        if(network is {Host:false,Connected:false}) LeaveRoom(false);
+    }
+
+    private IEnumerator PrepareConnection(bool host,int targetPort,string targetName)
     {
         var request=++connectionRequest;
         connectionPending=true;
-        Status=host?"正在准备创建房间…":"正在解析地址并准备加入…";
+        Status=CoopText.Get(host?"network.preparingHost":"network.preparingGuest");
         var directory=HeroPairSession.ProfileDirectory();
         var preparation=Task.Run(() => {
             var target=host?null:new IPEndPoint(NetUtils.ResolveAddress(targetName),targetPort);
@@ -759,18 +853,18 @@ public sealed class Plugin : BaseUnityPlugin
         {
             var result=preparation.GetAwaiter().GetResult();
             if(request!=connectionRequest) yield break;
-            if(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy)
-            {Status="请在游戏主菜单创建或加入房间。";yield break;}
-            network=new NetworkSession(host,code,result.Identity);
+            if(!CoopLobbyPage.IsOpen && MainMenuPanel.Instance?.gameObject.activeInHierarchy!=true)
+            {RoomError(CoopText.Get("network.menu"));yield break;}
+            network=new NetworkSession(host,result.Identity);
             if(host?network.Listen(targetPort):network.Connect(result.Target!))
             {
-                if(host) roomPassword=code;
-                Status=host?"房间已创建，等待另一名玩家连接":"正在连接房主";
+                if(!host) joining=(targetName,targetPort);
+                Status=CoopText.Get(host?"network.listening":"network.connecting");
             }
             else
             {
                 network.Dispose();network=null;
-                Status=host?"端口监听失败，请换一个端口":"网络启动失败";
+                RoomError(CoopText.Get(host?"network.listenFailed":"network.startFailed"));
             }
         }
         catch(Exception ex) when(ex is SocketException || ex is ArgumentException || ex is IOException ||
@@ -780,7 +874,7 @@ public sealed class Plugin : BaseUnityPlugin
             if(request==connectionRequest)
             {
                 network?.Dispose();network=null;
-                Status=(host?"创建房间失败：":"加入房间失败：")+ex.Message;
+                RoomError(CoopText.Get(host?"network.createFailed":"network.joinFailed",ex.Message));
             }
         }
         finally {if(request==connectionRequest) connectionPending=false;}
@@ -788,13 +882,12 @@ public sealed class Plugin : BaseUnityPlugin
 
     internal void LeaveRoom(bool notify=true)
     {
-        if(LeavingRoom || network==null) return;
+        if(LeavingRoom || LeaveFailed || network==null) return;
         StartCoroutine(ExitRoom(notify));
     }
     private IEnumerator ExitRoom(bool notify)
     {
         LeavingRoom=true;var previous=network!;var battle=CoopSession.Active;
-        string? failure=null;
         // Leaving abandons any open still in flight, so a late native confirmation cannot resurrect a
         // pause in the room that is being torn down.
         ClosePause();
@@ -813,45 +906,42 @@ public sealed class Plugin : BaseUnityPlugin
             }
             catch(Exception exception)
             {
-                failure="离开房间时出错："+exception.Message;
                 Log.LogError("ExitRoom failed: "+exception);
+                RequireRestart();
                 break;
             }
             yield return current;
         }
         // A failed leave may still own the battle scene and the real save references. Latch it so no
         // later room creation, join or round start runs on top of that half-torn-down state.
-        if(failure==null && battle && CoopSession.Active)
-            failure="合作状态未能安全结束，请退出游戏后重新启动";
-        if(failure!=null)
-        {
-            LeaveFailed=true;
-            ApplyPauseState(false);
-            LeavingRoom=false;
-            ShowPanel();
-            Status=failure;
-            yield break;
-        }
-        Paused=false;Time.timeScale=1;
+        if(battle && CoopSession.Active && !LeaveFailed) RequireRestart();
+        ApplyPauseState(false);
         LeavingRoom=false;
-        ShowPanel();
-        if(notify) Status="已离开房间";
+        if(notify && !LeaveFailed) Status=CoopText.Get("network.left");
     }
     private IEnumerator ExitRoomBody(NetworkSession previous,bool battle,bool notify)
     {
-        if (!battle) MainMenuPanel.Instance.gameObject.SetActive(false);
+        bool inLobbyPage=!battle && CoopLobbyPage.IsOpen && previous.LobbyRoomIdle;
+        joining=null;
+        if (!battle && !inLobbyPage) MainMenuPanel.Instance.gameObject.SetActive(false);
         EquipmentUI.Hide();EncounterUI.Hide();RoundPresentation.Reset();
         yield return null;
         if(CoopSession.Hero is HeroRun hero && previous.Host)
         {
-            if(previous.SaveHeroExit(hero) && notify)
+            if(previous.SaveHeroExit(hero, notify || previous.Connected ? "leave" : "disconnect") && notify)
             {
                 var sync=previous.SyncHeroExit();
                 while(sync.MoveNext()) yield return sync.Current;
             }
         }
         if(notify) {previous.Send(Message.Leave);previous.FlushLatencySensitive();}
-        previous.Dispose();network=null;
+        bool finishingExpedition = CoopSession.Hero is {Suspended:true};
+        if(!finishingExpedition) {previous.Dispose();network=null;}
+        if(inLobbyPage)
+        {
+            if(notify) CoopLobbyPage.Hide(true);
+            yield break;
+        }
         if(battle)
         {
             // Advance Leave by hand so its exceptions surface from this body's MoveNext, where the
@@ -859,7 +949,11 @@ public sealed class Plugin : BaseUnityPlugin
             // handed the nested enumerator to Unity's driver instead, so a throw there escaped.
             var leave=CoopSession.Leave();
             try {while(leave.MoveNext()) yield return leave.Current;}
-            finally {(leave as IDisposable)?.Dispose();}
+            finally
+            {
+                (leave as IDisposable)?.Dispose();
+                if(finishingExpedition) {previous.Dispose();network=null;}
+            }
             if (CoopSession.Active) yield break;
         }
         else
@@ -901,7 +995,10 @@ public sealed class Plugin : BaseUnityPlugin
         // for good once Active drops, so a native change that left SceneMask black stayed black.
         UIMgr.Instance.SceneMask.gameObject.SetActive(false);
     }
-    internal void PollNetwork()=>network?.Update();
+    internal void PollNetwork()
+    {
+        if(!LeaveFailed) network?.Update();
+    }
     // Each stage runs behind its own guard: one throwing stage must not skip the rest of the
     // frame. Before this, a failed sprite lookup inside World.Update skipped HUD, remote-input
     // flush and performance sampling every frame while the session kept running - the player
@@ -931,13 +1028,27 @@ public sealed class Plugin : BaseUnityPlugin
             PublishStartupPairNotice(result,apply);
         }
         Performance.PublishSaves();
-        if(Input.GetKeyDown(KeyCode.F8)) visible=!visible;
+        if(LeaveFailed)
+        {
+            if(restartPrompt && !LeavingRoom && !CoopLobbyPage.NativeModalOpen && DynamicPanel.Instance.BtnClickCD<=0)
+            {
+                restartPrompt=false;
+                HeroConfirmation.Show("lobby.restart",_=>{});
+            }
+            return;
+        }
+        ShowRoomError();
+        if(debugOverlay.Value && Input.GetKeyDown(KeyCode.F9)) debugVisible=!debugVisible;
+#if THOIFNET_TEST
+        DeveloperOverlayTest.Toggle();
+#endif
         CoopCamera.Update();
 
         Stage(ref updateFailed,"Update",()=>{CoopSession.Update();RoundPresentation.Update();});
     }
     private void LateUpdate()
     {
+        if(LeaveFailed) return;
         LateCalls++;
         var start=System.Diagnostics.Stopwatch.GetTimestamp();
         Stage(ref worldFailed,"World",()=>{network?.World.Update();BattleMusic.Update();});
@@ -950,9 +1061,9 @@ public sealed class Plugin : BaseUnityPlugin
             if(network is {Host:false})
             {
                 network.World.PresentCamera();
-                CoopSession.Hero?.Camp.PresentGuestBagText();
+                CoopSession.HeroInFlow?.Camp.PresentGuestBagText();
             }
-            if(CoopSession.Hero is HeroRun hero)
+            if(CoopSession.HeroInFlow is HeroRun hero)
             {
                 hero.Camp.PresentCancelTip(hero);
                 hero.Rewards.PresentWaitingPrompt(hero,network);
@@ -990,103 +1101,28 @@ public sealed class Plugin : BaseUnityPlugin
     private void OnDestroy() {connectionRequest++;network?.Dispose();Performance.Save();Performance.WaitForSaves();CombatTips.Release();BattleVisuals.Clear();EquipmentVisuals.Clear();Performance.Dispose();UnityEngine.SceneManagement.SceneManager.sceneLoaded-=ClientSceneLogic.Loaded;}
     private void OnGUI()
     {
-        if(visible && !Paused) window=GUILayout.Window(1955830,window,DrawWindow,"THOIFNet 双人合作 · v"+Version+" · 协议 "+Protocol.Version);
-        // IMGUI ignores Time.timeScale, so the overlay must be hidden explicitly while paused.
-        if(CoopSession.Active && !CoopSession.Starting && !Paused && CoopSession.Hero==null) DrawHealth();
-    }
-    private GUIStyle? statusStyle;
-    private void DrawWindow(int id)
-    {
-        statusStyle??=new GUIStyle(GUI.skin.label) {wordWrap=true};
-        GUILayout.Label(Status,statusStyle,GUILayout.MinHeight(40));
-        if(PairNotice.Length!=0) GUILayout.Label(PairNotice,statusStyle);
-        GUILayout.Label(Performance.Summary);
-        if(GUILayout.Button("保存性能诊断")) Performance.Save(true);
-        PlayerMarkers.Options();
-        if(!ready) { GUI.DragWindow(); return; }
-        if(network==null && !CoopSession.Active)
+        if(debugOverlay.Value && debugVisible)
         {
-            if(connectionPending)
-            {
-                if(GUILayout.Button("取消连接请求")) {connectionRequest++;connectionPending=false;Status="已取消连接请求";}
-                GUI.DragWindow();return;
-            }
-            // A latched leave owns the battle scene and the original save objects; creating or
-            // joining a room here would run a new session on top of that. Only a restart is safe.
-            if(LeaveFailed)
-            {
-                GUILayout.Label("上次离房未安全结束，合作状态可能仍在占用战斗场景与存档。请退出游戏后重新启动。");
-                GUI.DragWindow(); return;
-            }
-            GUILayout.Label("主菜单内创建房间，支持 IP 直连和 Sakura Frp UDP 隧道");
-            if(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy)
-            { GUILayout.Label("请先返回游戏主菜单。"); GUI.DragWindow(); return; }
-            GUILayout.Label("创建房间：本地监听端口"); port=GUILayout.TextField(port,5);
-            if(GUILayout.Button("创建双人房间"))
-            {
-                if(Port(port,out var value))
-                {
-                    StartCoroutine(PrepareConnection(true,value,"",NetworkSession.NewPassword()));
-                }
-            }
-            GUILayout.Space(8); GUILayout.Label("加入房间：房主 IP / 穿透节点域名（不含端口）");
-            address=GUILayout.TextField(address,253);
-            GUILayout.Label("连接端口（Frp 填远程端口）");remotePort=GUILayout.TextField(remotePort,5);
-            GUILayout.Label("房间口令");password=GUILayout.TextField(password,32);
-            if(GUILayout.Button("加入房间") && Port(remotePort,out var targetPort))
-            {
-                StartCoroutine(PrepareConnection(false,targetPort,address.Trim(),password));
-            }
+            GUILayout.BeginArea(new Rect(20,20,540,112),GUI.skin.box);
+            GUILayout.Label(CoopText.Get("debug.title",Version,Protocol.Version));
+            GUILayout.Label(Status);
+            GUILayout.Label(Performance.Summary);
+            GUILayout.EndArea();
+        }
 #if THOIFNET_TEST
-            if(Isolated && GUILayout.Button("开发验证：本机双角色")) {CoopSession.BeginLocal();visible=false;}
+        DeveloperOverlayTest.Draw();
 #endif
-        }
-        if(network!=null)
-        {
-            if(network.Host) GUILayout.Label("房间口令："+roomPassword+"    UDP 端口："+port);
-            GUILayout.Label("连接："+(network.Connected?"已连接":"等待中")+"    延迟："+network.Ping+" ms");
-            if(network.Connected && !network.InBattle && !CoopSession.Active && !LeavingRoom)
-            {
-                if(network.Lobby.ConfigurationReceived)
-                    GUILayout.Label(network.Lobby.Selecting?"房主选择关卡后进入配装":"双方确认配装后自动开战");
-                else if(network.Host)
-                {
-                    if(network.CanBeginHero)
-                        GUILayout.Label(DataMgr.UnlockHeroMode()?"勇者模式：按 F8 关闭面板，选择主菜单的「勇者模式」。":"勇者模式：需先完成房主的单人剧情解锁。",statusStyle);
-                    else if(network.Pair?.Ready!=true)
-                        GUILayout.Label("正在核对勇者配对档…");
-                    if(network.CanOpenBossPreparation && MainMenuPanel.Instance.gameObject.activeInHierarchy &&
-                       !DynamicPanel.Instance.ExistFrame && GUILayout.Button("进入 Boss 战合作"))
-                        network.OpenBossPreparation();
-                }
-                else GUILayout.Label("等待房主选择勇者模式或 Boss 战合作。");
-            }
-            if(CoopSession.Active && !RoundPresentation.Blocked && !CoopSession.Finished && network.Host && GUILayout.Button(Paused?"继续战斗":"暂停战斗"))
-            {
-                Paused=!Paused; Time.timeScale=Paused?0:1;BattleMusic.SetPaused(Paused);
-                network.SendPause(Paused);
-            }
-            if(GUILayout.Button("离开房间"))
-            {
-                LeaveRoom();
-            }
-        }
-        GUILayout.Space(10);
-        GUILayout.Label("两人独立血量 · 阵亡观战 · 全员阵亡重开");
-        GUILayout.Label("F8：联机面板。键鼠和手柄沿用游戏改键。");
-        GUI.DragWindow();
-    }
-    private bool Port(string text,out int value)
-    {
-        if(int.TryParse(text,out value) && value>0 && value<=65535) return true;
-        Status="端口必须为 1–65535"; return false;
+        // IMGUI ignores Time.timeScale, so the overlay must be hidden explicitly while paused.
+        if(CoopSession.Active && !CoopSession.Starting && !Paused && CoopSession.InBossFlow) DrawHealth();
     }
     private void DrawHealth()
     {
         var world=network?.World;if(world==null || !world.Hud.Ready) return;
         var other=CoopSession.Host?1:0;var data=world.Hud.Players[other];
-        GUI.Box(new Rect(Screen.width/2-125,Screen.height-70,250,60),"队友 P"+(other+1)+"  "+(data.Dead?"阵亡 · 观战":Mathf.CeilToInt(data.Hp)+" / "+Mathf.CeilToInt(data.MaxHp)));
-        if(CoopSession.Finished && !RoundPresentation.Enabled) GUI.Box(new Rect(Screen.width/2-150,Screen.height/2-30,300,60),CoopSession.Result+"\nF8 打开联机面板");
+        GUI.Box(new Rect(Screen.width/2-125,Screen.height-70,250,60),CoopText.Get("boss.teammate",other+1,
+            data.Dead?CoopText.Get("boss.spectating"):Mathf.CeilToInt(data.Hp)+" / "+Mathf.CeilToInt(data.MaxHp)));
+        if(CoopSession.Finished) GUI.Box(new Rect(Screen.width/2-150,Screen.height-142,300,55),
+            CoopSession.Result+"\n"+CoopText.Get("boss.return"));
     }
 
 }

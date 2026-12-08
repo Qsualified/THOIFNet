@@ -206,7 +206,7 @@ internal static class HeroPlaytestTest
         }
     }
 
-    private static IEnumerator CloseTutorials(string step)
+    internal static IEnumerator CloseTutorials(string step)
     {
         var modal=DynamicPanel.Instance;
         yield return Wait(step,()=>{

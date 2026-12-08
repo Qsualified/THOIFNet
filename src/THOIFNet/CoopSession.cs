@@ -7,9 +7,188 @@ using UnityEngine;
 
 namespace THOIFNet;
 
+internal enum CoopMode : byte { None, Hero, BossLobby, BossBattle }
+
 internal static class CoopSession
 {
     internal static HeroRun? Hero;
+    internal static CoopMode Mode { get; private set; }
+    internal static bool InHeroFlow => Mode == CoopMode.Hero;
+    internal static bool InBossFlow => Mode is CoopMode.BossLobby or CoopMode.BossBattle;
+
+    // Runtime hooks use the current flow. The retained run still owns its save bindings.
+    internal static HeroRun? HeroInFlow => InHeroFlow ? RequireHeroFlow() : null;
+    // Hooks that only change native behavior still check the same invariant as data access.
+    internal static bool HeroHooksActive
+    {
+        get
+        {
+            if (!InHeroFlow) return false;
+            AssertHeroFlow();
+            return true;
+        }
+    }
+    internal static HeroRun RequireHeroFlow()
+    {
+        AssertHeroFlow();
+        return Hero!;
+    }
+
+    [System.Diagnostics.Conditional("THOIFNET_TEST")]
+    internal static void AssertHeroFlow()
+    {
+        if (!InHeroFlow || Hero!.Suspended)
+            throw new InvalidOperationException("Hero gameplay executed outside the active Hero flow: " + Mode);
+    }
+
+    internal static bool CampOverlay => Mode == CoopMode.BossLobby && Hero is {Suspended:true};
+    internal static HeroRun? CampScene => CampOverlay ? Hero : HeroInFlow is {Level:-1} run ? run : null;
+    internal static bool HeroBlocksInput(int actor) => CampOverlay || InHeroFlow && RequireHeroFlow().Camp.Blocks(actor);
+    private static HeroSaveBindings? bossSaves;
+    private static PlayerData? bossData;
+    private static Action? sceneBindings;
+
+    internal static void EnterBoss()
+    {
+        var run = RequireHeroFlow();
+        run.StashBindings();
+        run.Suspend();
+        Mode = CoopMode.BossLobby;
+        CreateBossBindings();
+    }
+
+    internal static void BindBoss()
+    {
+        var sm = BaseSingleTon<SaveManager>.Instance;
+        bossSaves!.Bind(sm);
+        Player.Data = sm.CurSave1Data.Data;
+        if (FuKaDaoJuPanel.m_Instance) FuKaDaoJuPanel.m_Instance.Data = Player.Data;
+    }
+
+    private static void CreateBossBindings()
+    {
+        var sm = BaseSingleTon<SaveManager>.Instance;
+        var settings = HeroSaveBindings.CopySettings(sm.SettingData);
+        sm.Save1 = new Save1();
+        sm.Save2 = new Save2 { SettingData=settings, CurIndex=3, Old=3 };
+        sm.Save3 = new Save3();
+        sm.Save4 = new Save4();
+        sm.SettingData = settings;
+        sm.OldIndex = 3;
+        sm.SetCurSaveData(3);
+        bossData = sm.CurSave1Data.Data;
+        bossSaves = new HeroSaveBindings(sm);
+        Template = BaseMonoSingleTon<GameManager>.Instance.InitData;
+        BindBoss();
+    }
+
+    private static void ReleaseBossBindings()
+    {
+        if (bossSaves == null) return;
+        UnityEngine.Object.Destroy(bossData);
+        bossData = null;
+        bossSaves = null;
+    }
+
+    internal static void ExitBoss()
+    {
+        var run = Hero!;
+        run.CheckBindings();
+        CombatTips.Release();
+        BattleVisuals.Clear();
+        EquipmentVisuals.Clear();
+        run.RestoreBindings();
+        ReleaseBossBindings();
+        Template = run.Shared;
+        Mode = CoopMode.Hero;
+        run.Resume();
+    }
+
+    internal static IEnumerator ReturnBossToCamp(NetworkSession room)
+    {
+        var run = Hero!;
+        run.RestoringCamp = true;
+        Starting = true;
+        RoundPresentation.Reset();
+        Plugin.Instance.ResetPauseForRound();
+        BattlePanel.Instance.Hide();
+        BattlePanel.Instance.gameObject.SetActive(false);
+        if (Host)
+        {
+            EventMgr.ExecuteEvent(EventName.BGMClose, new object[] { .5f });
+            StopActors();
+            BaseSingleTon<BattleManager>.Instance.ClearEnemy();
+            foreach (var boss in UnityEngine.Object.FindObjectsByType<Boss>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+            {
+                PresentationBossCleanup.Close(boss.Performance);
+                UnityEngine.Object.Destroy(boss.gameObject);
+            }
+            yield return new WaitForEndOfFrame();
+            foreach (var actor in ActorContexts.Actors)
+            {
+                if (actor.Id == 2) UnityEngine.Object.Destroy(actor.Data);
+                if (actor.Root != null) UnityEngine.Object.Destroy(actor.Root);
+            }
+            yield return new WaitForEndOfFrame();
+            ActorContexts.Reset();
+        }
+        BindBoss();
+        room.InBattle = false;
+        sceneBindings = () => {
+            room.ResetScene(room.Epoch+1);
+            EquipmentVisuals.Clear();
+            Mode = CoopMode.BossLobby;
+            run.BindCampCopy();
+            run.Camp.RestoreCamp(run);
+        };
+        Finished = false; Result = ""; MainBoss = null;
+        Time.timeScale = 1;
+        BaseSingleTon<BattleManager>.Instance.Skip = true;
+        LoadingPanel.Instance.Type = 0;
+        BaseSingleTon<FsmManager>.Instance.ChangeState<ChangeScenePrucedure>("GamePrucedure",true,
+            BaseSingleTon<ConfigManager>.Instance.cfgLevel[-1]);
+        var deadline = Time.realtimeSinceStartup + 45;
+        while (!run.CampEntered || !run.CampWork.IsCompleted || LoadingPanel.Instance.gameObject.activeInHierarchy ||
+            Host && (!run.Camp.RestoreDispatched || ActorContexts.Actors.Count!=2))
+        {
+            if (Time.realtimeSinceStartup >= deadline)
+                throw new TimeoutException("Expedition return did not finish loading A999");
+            yield return null;
+        }
+        run.CampWork.GetAwaiter().GetResult();
+        if (Host) run.Camp.PlaceRestoredPlayers();
+        run.ReleaseCampCopy();
+        run.CheckBindings();
+        if (!Plugin.Instance.LeavingRoom) room.CheckExpeditionBasis();
+        BindBoss();
+        Time.timeScale = 0;
+        Starting = false;
+        run.RestoringCamp = false;
+        if (room.Connected && !Plugin.Instance.LeavingRoom)
+        {
+            if (Host) room.Send(Message.Ready,w=>w.Put(room.Epoch));
+            else room.SceneReady();
+            room.ResetDisplayedPage();
+        }
+    }
+
+    internal static void ApplySceneBindings()
+    {
+        var bind = sceneBindings;
+        sceneBindings = null;
+        bind?.Invoke();
+    }
+
+    internal static void OpenBossLobby()
+    {
+        if (Mode == CoopMode.None) Mode = CoopMode.BossLobby;
+    }
+
+    internal static void CloseBossLobby()
+    {
+        if (Mode == CoopMode.BossLobby) Mode = CoopMode.None;
+    }
+
     internal static bool Active;
     internal static bool Host;
     internal static bool Starting;
@@ -19,9 +198,9 @@ internal static class CoopSession
     internal static float WorldBulletSpeed=1,WorldDisarm;
     internal static Boss? MainBoss;
     private static bool leaving;
-    private static object[] originalSaves = Array.Empty<object>();
-    private static StatisticsMgr? originalStatistics;
-    private static readonly AccessTools.FieldRef<GameManager,int> taskId=AccessTools.FieldRefAccess<GameManager,int>("m_CurTaskId");
+    private static HeroSaveBindings? originalSaves;
+    private static PlayerData? originalPlayer, originalPanel;
+    internal static readonly AccessTools.FieldRef<GameManager,int> TaskId=AccessTools.FieldRefAccess<GameManager,int>("m_CurTaskId");
     private static bool originalPractice,originalHero,originalBossMake,originalChallenge,originalDrm;
     private static int originalTask,originalLevel,originalGroup,originalStage,originalIndex,originalBattleStep;
     private static RowCfgPracticeMode originalPracticeConfig=null!;
@@ -45,7 +224,7 @@ internal static class CoopSession
     {
         if (Active)
         {
-            if (Hero != null || hero) throw new InvalidOperationException("Another run owns the save containers");
+            if (!InBossFlow || hero) throw new InvalidOperationException("Another run owns the save containers");
             StartStage();
             return;
         }
@@ -54,16 +233,17 @@ internal static class CoopSession
         if(Plugin.Isolated) Plugin.Instance.TestRunning=true;
 #endif
         Host = host;
-        Plugin.Instance.HidePanel();
         var sm = BaseSingleTon<SaveManager>.Instance;
         var gm = BaseMonoSingleTon<GameManager>.Instance;
-        originalSaves = new object[] { sm.CurSave1Data, sm.CurSave2Data, sm.CurSave3Data, sm.CurSave4Data };
-        originalStatistics = GameManager.StatisticsMgr;
+        originalSaves = new HeroSaveBindings(sm);
+        originalPlayer = Player.Data;
+        originalPanel = FuKaDaoJuPanel.m_Instance ? FuKaDaoJuPanel.m_Instance.Data : null;
         originalPractice=gm.PracticeMode;originalHero=gm.HeroMode;originalBossMake=gm.BossMake;originalChallenge=gm.Challenge;originalDrm=sm.SettingData.DRM;
         originalBattleStep=BaseSingleTon<BattleManager>.Instance.Step;originalTask=gm.CurTaskId;originalLevel=gm.CurLevelIndex;originalLevels=gm.CurTaskLevels;originalGroup=gm.CurPracticeGroupIndex;originalStage=gm.CurPracticeStageIndex;originalIndex=gm.CurIndex;originalPracticeConfig=gm.Cur;
         if (hero)
         {
             Hero = new HeroRun();
+            Mode = CoopMode.Hero;
             try
             {
                 gm.PracticeMode = false; gm.BossMake = false; gm.Challenge = false;
@@ -72,7 +252,7 @@ internal static class CoopSession
             }
             catch
             {
-                Hero.Restore(); Hero = null; Active = false;
+                Hero.Restore(); Hero = null; Active = false; Mode = CoopMode.None;
                 gm.HeroMode = originalHero; gm.PracticeMode = originalPractice;
                 gm.BossMake = originalBossMake; gm.Challenge = originalChallenge;
                 throw;
@@ -84,12 +264,8 @@ internal static class CoopSession
             BaseSingleTon<BattleManager>.Instance.GotoIntermission();
             return;
         }
-        Template = UnityEngine.Object.Instantiate(gm.InitData);
-        sm.CurSave1Data = new Save1Data { Data = UnityEngine.Object.Instantiate(Template), Index = 3 };
-        sm.CurSave2Data = new Save2Data { Index = 3 };
-        sm.CurSave3Data = new Save3Data { Index = 3 };
-        sm.CurSave4Data = new Save4Data { Index = 3 };
-        GameManager.StatisticsMgr = sm.CurSave2Data.StatisticsMgr;
+        Mode = CoopMode.BossBattle;
+        CreateBossBindings();
         gm.HeroMode = false;
         gm.PracticeMode = false;
         gm.BossMake = false;
@@ -105,7 +281,7 @@ internal static class CoopSession
 
     internal static void StopActors()
     {
-        if (Hero != null) HeroRun.StopTracking();
+        if (InHeroFlow) HeroRun.StopTracking();
         ActorTweenContext.KillPlayers();
         // Native summons keep targeting Boss/Player from FixedUpdate. Stop them before
         // those owners are destroyed and time resumes for the scene transition.
@@ -124,9 +300,18 @@ internal static class CoopSession
 
     private static IEnumerator Reload()
     {
+        bool fromCamp = CampOverlay;
         Starting=true;
+        EncounterArenaEntry.Started=false;
         Finished=false;MainBoss=null;WorldBulletSpeed=1;WorldDisarm=0;
         Result="";
+        if(fromCamp && Host)
+        {
+            foreach (var lift in UnityEngine.Object.FindObjectsByType<HeroModePerformance>(FindObjectsSortMode.None))
+                lift.gameObject.SetActive(false);
+            foreach (var npc in UnityEngine.Object.FindObjectsByType<Rabi.InteractableObject>(FindObjectsSortMode.None))
+                npc.gameObject.SetActive(false);
+        }
         if(Host && ActorContexts.Actors.Count>0)
         {
             StopActors();
@@ -135,7 +320,7 @@ internal static class CoopSession
             // Leaving during this frame used to let Reload carry on: it re-configured the encounter
             // and drove a native scene change back into the battle after Leave had already cleaned
             // up and restored the menu. A session that is no longer active must not resume.
-            if(!Active || leaving) {Starting=false;yield break;}
+            if(!Active || leaving || Plugin.Instance.LeavingRoom) {Starting=false;yield break;}
         }
         // A guest has no native actors to destroy; its characters are World replicas. Reload used to
         // run the host teardown unconditionally and then change scene, which left the guest with an
@@ -155,9 +340,27 @@ internal static class CoopSession
         StopActors();
         var oldActors=ActorContexts.Actors.ToArray();
         foreach(var actor in oldActors) if(actor.Root!=null) UnityEngine.Object.Destroy(actor.Root);
-        EncounterCatalog.Configure();
-        BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data=UnityEngine.Object.Instantiate(Template);
-        EquipmentCatalog.Apply(BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data,NetworkSession.Instance?.Lobby.Choices[0]??EquipmentCatalog.Default,1);
+        if(fromCamp)
+        {
+            yield return new WaitForEndOfFrame();
+            if(leaving || Plugin.Instance.LeavingRoom) {Starting=false;yield break;}
+            ActorContexts.Reset();
+            Hero!.CampEntered = false;
+            Hero.RestoreBindings();
+        }
+        sceneBindings = () => {
+            Mode = CoopMode.BossBattle;
+            BindBoss();
+            EncounterCatalog.Configure();
+            var sm = BaseSingleTon<SaveManager>.Instance;
+            var previous = bossData;
+            bossData = UnityEngine.Object.Instantiate(Template);
+            sm.CurSave1Data.Data = bossData;
+            Player.Data = bossData;
+            if(FuKaDaoJuPanel.m_Instance) FuKaDaoJuPanel.m_Instance.Data = bossData;
+            EquipmentCatalog.Apply(bossData,NetworkSession.Instance?.Lobby.Choices[0]??EquipmentCatalog.Default,1);
+            UnityEngine.Object.Destroy(previous);
+        };
         Time.timeScale=1;BattleMusic.Clear();EncounterFlow.Clear();
         BaseSingleTon<BattleManager>.Instance.Skip=true;BaseSingleTon<BattleManager>.Instance.Step=1;
         LoadingPanel.Instance.Type=0;
@@ -170,12 +373,16 @@ internal static class CoopSession
     {
         if (Finished) return;
         Finished = true;
-        Result = won ? "合作通关成功" : "全员阵亡";
+        Result = CoopText.Get(won?"boss.win":"boss.defeat");
         Time.timeScale = 0;BattleMusic.SetPaused(true);
         if(Host && won)
             foreach(var boss in UnityEngine.Object.FindObjectsByType<Boss>(FindObjectsSortMode.None))
             {boss.StopAllCoroutines();boss.Performance.StopAllCoroutines();}
-        if (Host) {NetworkSession.Instance?.Send(Message.Result,w=>{w.Put(NetworkSession.Instance.Epoch);w.Put(won);});if(RoundPresentation.Enabled) RoundPresentation.Finish(won);}
+        if (Host && NetworkSession.Instance is {} room)
+        {
+            room.Send(Message.Result,w=>{w.Put(room.Epoch);w.Put(won);});
+            if(RoundPresentation.Enabled) RoundPresentation.Finish(won);
+        }
         Plugin.Log.LogInfo("Cooperative result: " + (won ? "WIN" : "DEFEAT"));
         Plugin.Instance.Status = Result;
     }
@@ -188,7 +395,7 @@ internal static class CoopSession
         Plugin.Log.LogInfo("Actor " + actor.Id + " started: HP=" + player.CurHP);
         if (actor.Id == 1)
         {
-            var level = Hero?.Row ?? EncounterCatalog.Level;
+            var level = (CampScene ?? HeroInFlow)?.Row ?? EncounterCatalog.Level;
             var prefab = BaseSingleTon<AssetManager>.Instance.LoadAssetSync<GameObject>(DataMgr.AssetPathDic[level.playerId]).Result;
             var container=new GameObject("THOIFNet-Spawn");
             container.SetActive(false);
@@ -202,7 +409,7 @@ internal static class CoopSession
         {
             player.transform.position = ActorContexts.Primary!.Player.transform.position + Vector3.left * 1.5f;
             Starting = false;
-            Plugin.Instance.Status = Hero == null ? "双角色已生成："+EncounterCatalog.Caption(EncounterCatalog.Current) : "勇者初始营地";
+            Plugin.Instance.Status = InHeroFlow ? "勇者初始营地" : "双角色已生成："+EncounterCatalog.Caption(EncounterCatalog.Current);
         }
     }
 
@@ -212,7 +419,8 @@ internal static class CoopSession
     internal static void Die(Player player)
     {
         var actor = ActorContexts.Resolve(player)!;
-        if (actor.Dead || Hero?.Camp.Phase is CampPhase.Retrying or CampPhase.Terminal) return;
+        var hero = HeroInFlow;
+        if (actor.Dead || hero?.Camp.Phase is CampPhase.Retrying or CampPhase.Terminal) return;
 #if THOIFNET_TEST
         ReviveAuditTest.Trace(actor,"die-entry");
 #endif
@@ -247,16 +455,16 @@ internal static class CoopSession
         // A simultaneous knock-out still ends the round; a lone death now only costs ReviveDelay.
         if (ActorContexts.Actors.All(a => a.Dead))
         {
-            if(Hero!=null)
+            if(InHeroFlow)
             {
-                Hero.Endgame.TeamDown=true;
-                Hero.Endgame.TeamDownFrame=Time.frameCount;
+                hero!.Endgame.TeamDown=true;
+                hero.Endgame.TeamDownFrame=Time.frameCount;
             }
             else Complete(false);
         }
         else if (Host)
         {
-            if(Hero!=null) BaseMonoSingleTon<GameManager>.Instance.CanOparte=true;
+            if(InHeroFlow) BaseMonoSingleTon<GameManager>.Instance.CanOparte=true;
             actor.Revival=Plugin.Instance.StartCoroutine(Revive(actor));
         }
     }
@@ -273,7 +481,8 @@ internal static class CoopSession
         var epoch=session?.Epoch;
         for(;;)
         {
-            if(!Active || Starting || leaving || Finished || Hero?.Camp.Phase==CampPhase.Terminal || Hero?.Endgame.TeamDown==true || !actor.Dead || actor.Root==null || actor.Player==null ||
+        var hero=HeroInFlow;
+        if(!Active || Starting || leaving || Finished || hero?.Camp.Phase==CampPhase.Terminal || hero?.Endgame.TeamDown==true || !actor.Dead || actor.Root==null || actor.Player==null ||
                 !ActorContexts.Actors.Contains(actor) || session!=NetworkSession.Instance ||
                 (session!=null && (!session.InBattle || session.Epoch!=epoch))) yield break;
             // The rule is fifteen seconds of wall time. A pause holds the completed
@@ -316,7 +525,7 @@ internal static class CoopSession
             var player = actor.Player;
             player.Die = false;
             player.IsDie = false;
-            if(Hero!=null) lethalContact(Player.Heart.GetComponent<PlayerHeart>())=false;
+            if(InHeroFlow) lethalContact(Player.Heart.GetComponent<PlayerHeart>())=false;
             Player.Rigidbody2D.simulated = true;
             Player.Rigidbody2D.linearVelocity = Vector2.zero;
             // 踢飞() saves the real drag in 历史阻力 before it applies its knock-back drag, so that
@@ -345,7 +554,7 @@ internal static class CoopSession
             player.复活中=true;
             Player.Rigidbody2D.gravityScale=0f;
             player.设置血量 = true;
-            player.CurHP = Hero==null ? player.MaxHP : 1;
+            player.CurHP = InHeroFlow ? 1 : player.MaxHP;
             player.设置血量 = false;
             player.Energy = player.MaxEnergy;
             player.InvincibleTime = 2f;
@@ -379,7 +588,7 @@ internal static class CoopSession
 
     internal static void Update()
     {
-        if (!Active || !Host || Starting || Finished || ActorContexts.Actors.Count != 2) return;
+        if (!Active || !Host || Starting || Finished || CampOverlay || ActorContexts.Actors.Count != 2) return;
         if(!RoundPresentation.Blocked) EncounterFlow.Update();
         WorldBulletSpeed=1;WorldDisarm=0;
         // Sprint and fly are read here because the state machine is static and only valid
@@ -393,11 +602,11 @@ internal static class CoopSession
                 if(state!=null && (state.State==State.Sprint || state.State==State.Fly)) displacing=true;
             }
         PlayerCollision.Set(displacing,ActorContexts.Actors[0],ActorContexts.Actors[1]);
-        if(Hero==null && MainBoss==null && Boss.Instance!=null && Boss.Instance.name.Replace("(Clone)","").Trim()==EncounterCatalog.Level.bossId) MainBoss=Boss.Instance;
+        if(InBossFlow && MainBoss==null && Boss.Instance!=null && Boss.Instance.name.Replace("(Clone)","").Trim()==EncounterCatalog.Level.bossId) MainBoss=Boss.Instance;
         var first=ActorContexts.Actors[0];
         var second=ActorContexts.Actors[1];
         if (!second.Ready && first.Initialized && second.Initialized && Time.timeScale>0 && Player.CurrentState.State==State.Normal &&
-            ((Hero?.Level is -1 or 5202) || NativeBattleControlsOpen))
+            ((HeroInFlow?.Level is -1 or 5202) || NativeBattleControlsOpen))
         {
             using(second.Enter())
             {
@@ -434,35 +643,45 @@ internal static class CoopSession
     }
     private static IEnumerator ReturnToMenu()
     {
-        if (Hero != null)
+        var hero=Hero;
+        if (hero?.Suspended == true)
+        {
+            var deadline = Time.realtimeSinceStartup + 60;
+            while (hero.RestoringCamp || LoadingPanel.Instance.gameObject.activeInHierarchy || EncounterArenaEntry.Initializing)
+            {
+                if (Time.realtimeSinceStartup >= deadline)
+                    throw new TimeoutException("Expedition scene did not finish loading before leave");
+                yield return null;
+            }
+            hero.CheckBindings();
+            if(CampOverlay) hero.RestoreBindings();
+        }
+        if (hero!=null && (InHeroFlow || CampOverlay))
         {
             // OnPreload and ChangeScene are native async methods. Let the
             // requested transition finish under the temporary save bindings.
             var deadline = Time.realtimeSinceStartup + 60;
             // A fully entered camp can retain its loading overlay after native work completes.
-            var campLoaded = Hero.Level == -1 && Hero.CampEntered && !Starting;
-            while ((!Hero.CampEntered && (Hero.Level == -1 || Starting)) || !Hero.CampWork.IsCompleted ||
+            var campLoaded = hero!.Level == -1 && hero.CampEntered && !Starting;
+            while ((!hero.CampEntered && (hero.Level == -1 || Starting)) || !hero.CampWork.IsCompleted ||
                 (!campLoaded && LoadingPanel.Instance.gameObject.activeInHierarchy))
             {
                 if (Time.realtimeSinceStartup >= deadline)
                     throw new TimeoutException("Hero camp did not finish loading before leave");
                 yield return null;
             }
-            Hero.CampWork.GetAwaiter().GetResult();
-        }
-        if (Hero != null)
-        {
-            Hero.Leaving = true;
-            Hero.Camp.HideHints();
+            hero.CampWork.GetAwaiter().GetResult();
+            hero.Leaving = true;
+            hero.Camp.HideHints();
             // The native pause exit invalidates pending BaseAction.Start and Finish the same way.
             if(Host) BaseMonoSingleTon<GameManager>.Instance.StepIndex++;
-            Hero.FixedView.Clear(handOffSceneMask:Hero.Camp.Phase==CampPhase.Terminal);
-            Hero.Camp.CloseSelection(leaving:true);
+            hero.FixedView.Clear(handOffSceneMask:hero.Camp.Phase==CampPhase.Terminal);
+            hero.Camp.CloseSelection(leaving:true);
             HeroFixedView.CloseNativePanels();
-            Hero.Rewards.Close();
-            Hero.Endgame.CloseView();
-            Hero.Trade.Exit();
-            if(Host && Hero.Level>=0)
+            hero.Rewards.Close();
+            hero.Endgame.CloseView();
+            hero.Trade.Exit();
+            if(Host && hero.Level>=0)
             {
                 // Reisen's stage leaves aimed emitters outside the boss root. OnDisable stops
                 // their schedules while the Player target still exists; scene unload owns destruction.
@@ -470,7 +689,7 @@ internal static class CoopSession
                 foreach(var emitter in UnityEngine.Object.FindObjectsByType<Emitter>(FindObjectsSortMode.None))
                     if(emitter.gameObject.scene==scene && emitter.朝向目标方向) emitter.enabled=false;
             }
-            if (Hero.Level==-1)
+            if (hero.Level==-1)
             {
                 // Elevator animation events and NPC turning still dereference the camp Player.
                 foreach (var lift in UnityEngine.Object.FindObjectsByType<HeroModePerformance>(FindObjectsSortMode.None))
@@ -493,25 +712,28 @@ internal static class CoopSession
             StopActors();
             // Homing bullets may update until scene unload. Retire the native enemy
             // registry before destroying the Boss objects referenced by its IEnemy entries.
-            if (Hero?.Level>=0) BaseSingleTon<BattleManager>.Instance.ClearEnemy();
+            if (Mode==CoopMode.BossBattle || hero?.Level>=0) BaseSingleTon<BattleManager>.Instance.ClearEnemy();
             // Native Boss cleanup (e.g. Suika attraction) still accesses the living Player singleton.
             foreach(var boss in UnityEngine.Object.FindObjectsByType<Boss>(FindObjectsInactive.Include,FindObjectsSortMode.None)) {PresentationBossCleanup.Close(boss.Performance);UnityEngine.Object.Destroy(boss.gameObject);}
             yield return new WaitForEndOfFrame();
         }
         if(Host)
             foreach(var actor in ActorContexts.Actors) if(actor.Root!=null) UnityEngine.Object.Destroy(actor.Root);
-        if (Hero != null)
+        if (hero != null)
         {
             // Player.OnDestroy runs in its owner's scope and rebinds that
             // slot. Finish it before reselecting the temporary return slot.
             if (Host) yield return new WaitForEndOfFrame();
-            Hero.Bind(1);
+            if (!hero.Suspended) hero.Bind(1);
             var game = BaseMonoSingleTon<GameManager>.Instance;
             game.HeroMode = false;
             Player.FirstHero = false; Player.m_FirstHeroMode = false;
             var saves = BaseSingleTon<SaveManager>.Instance;
-            saves.SetCurSaveData(saves.OldIndex);
-            Player.Data = saves.CurSave1Data.Data;
+            if (!hero.Suspended)
+            {
+                saves.SetCurSaveData(saves.OldIndex);
+                Player.Data = saves.CurSave1Data.Data;
+            }
         }
         Time.timeScale=1;
 #if THOIFNET_TEST
@@ -528,7 +750,7 @@ internal static class CoopSession
         // battle scene is no longer the active scene. Either alone can be true while the battle
         // scene is still running, and writing the original saves into that state is what the
         // bounded wait exists to prevent.
-        while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy || (Hero == null ? BattleSceneActive() : UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "MainPanel" || LoadingPanel.Instance.gameObject.activeInHierarchy))
+        while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy || (hero!=null ? UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "MainPanel" || LoadingPanel.Instance.gameObject.activeInHierarchy : BattleSceneActive()))
         {
             if(Time.realtimeSinceStartup>=menuDeadline)
             {
@@ -537,9 +759,8 @@ internal static class CoopSession
 #if THOIFNET_TEST
                 BattleExitTraceTest.Trace("CoopSession.Leave menu wait TIMEOUT lastState="+lastWait);
 #endif
-                Plugin.Instance.Status="返回主菜单超时，合作状态未安全结束，请退出游戏后重新启动";
                 Plugin.Log.LogError("Cooperative leave timed out; original save references retained (battle scene active="+BattleSceneActive()+")");
-                Plugin.Instance.ShowPanel();
+                Plugin.Instance.RequireRestart();
                 yield break;
             }
 #if THOIFNET_TEST
@@ -555,17 +776,18 @@ internal static class CoopSession
         BattleExitTraceTest.Trace("CoopSession.Leave gates passed before save restore lastState="+lastWait);
 #endif
         var sm=BaseSingleTon<SaveManager>.Instance;
-        sm.CurSave1Data=(Save1Data)originalSaves[0];
-        sm.CurSave2Data=(Save2Data)originalSaves[1];
-        sm.CurSave3Data=(Save3Data)originalSaves[2];
-        sm.CurSave4Data=(Save4Data)originalSaves[3];
-        GameManager.StatisticsMgr=originalStatistics!;
+        originalSaves!.Bind(sm);
+        Player.Data = originalPlayer!;
+        if (FuKaDaoJuPanel.m_Instance) FuKaDaoJuPanel.m_Instance.Data = originalPanel!;
         var gm=BaseMonoSingleTon<GameManager>.Instance;gm.PracticeMode=originalPractice;gm.HeroMode=originalHero;gm.BossMake=originalBossMake;gm.Challenge=originalChallenge;
-        BaseSingleTon<BattleManager>.Instance.Step=originalBattleStep;taskId(gm)=originalTask;gm.CurTaskLevels=originalLevels;gm.CurLevelIndex=originalLevel;gm.CurPracticeGroupIndex=originalGroup;gm.CurPracticeStageIndex=originalStage;gm.CurIndex=originalIndex;gm.Cur=originalPracticeConfig;sm.SettingData.DRM=originalDrm;
-        if (Hero != null)
+        BaseSingleTon<BattleManager>.Instance.Step=originalBattleStep;TaskId(gm)=originalTask;gm.CurTaskLevels=originalLevels;gm.CurLevelIndex=originalLevel;gm.CurPracticeGroupIndex=originalGroup;gm.CurPracticeStageIndex=originalStage;gm.CurIndex=originalIndex;gm.Cur=originalPracticeConfig;sm.SettingData.DRM=originalDrm;
+        if (hero != null)
         {
-            Hero.Restore(); Hero = null; Template = null!;
+            hero.Restore(); Hero = null; Template = null!;
         }
+        ReleaseBossBindings();
+        originalSaves=null; originalPlayer=originalPanel=null;
+        Mode = !Plugin.Instance.LeavingRoom && network is { Connected: true, Lobby.ConfigurationReceived: true } ? CoopMode.BossLobby : CoopMode.None;
         Active=false; Finished=false; Starting=false; leaving=false;
 #if THOIFNET_TEST
         BattleExitTraceTest.Trace("CoopSession.Leave safe finish");
@@ -606,6 +828,8 @@ internal static class CoopSession
         Plugin.Log.LogInfo("DUALTEST HP P1=" + p1.Player.CurHP + " P2=" + p2.Player.CurHP);
         ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory, "dual.png"));
         yield return new WaitForSecondsRealtime(2);
+        Complete(false);
+        yield return Leave();
         Application.Quit();
     }
 #endif
@@ -672,14 +896,14 @@ internal static class PlayerStartPatch
         if(ActorContexts.Primary!=null && ActorContexts.Primary.Player==null) ActorContexts.Reset();
         var actor = ActorContexts.Resolve(__instance) ?? ActorContexts.Register(__instance, 1);
         __state = actor.Enter();
-        if (CoopSession.Hero != null)
+        if (CoopSession.CampScene != null || CoopSession.InHeroFlow)
         {
             // Native Player.Start copies these battle-wide counters into the
             // equipped cards before initializing the spell HUD.
             var battle = BaseSingleTon<BattleManager>.Instance;
             var d=actor.Data;
-            battle.QTimes = CoopSession.Hero.Level<0 ? d.CurEquipSpellCards[0].Times1 : d.QTimes1;
-            battle.ETimes = CoopSession.Hero.Level<0 ? d.CurEquipSpellCards[1].Times1 : d.ETimes1;
+            battle.QTimes = CoopSession.CampScene != null ? d.CurEquipSpellCards[0].Times1 : d.QTimes1;
+            battle.ETimes = CoopSession.CampScene != null ? d.CurEquipSpellCards[1].Times1 : d.ETimes1;
         }
     }
     private static void Postfix(Player __instance)
@@ -714,8 +938,10 @@ internal static class StageCompletionPatch
     private static bool Prefix(object[] args)
     {
         if (!CoopSession.Active) return true;
+        CoopSession.ApplySceneBindings();
         var row = (RowCfgLevel)args[0];
-        if (CoopSession.Hero is HeroRun run)
+        if (row.id == -1 && CoopSession.Hero is {RestoringCamp:true}) return true;
+        if (CoopSession.HeroInFlow is HeroRun run)
         {
             if (row.id >= 0 && CoopSession.Host) run.Camp.StartBattleScene(run, row);
             if (row.id == -1 || row.id == -2)
@@ -726,7 +952,7 @@ internal static class StageCompletionPatch
                     if (!room.CaptureHero(run,phase:"camp")) return false;
                     uint next=room.Epoch+1;
                     room.Send(Message.HeroScene,w=>{w.Put(room.Epoch);w.Put(next);w.Put(-1);w.Put(run.Shared.CurTaskID);});
-                    room.ResetHeroScene(next);
+                room.ResetScene(next);
                 }
                 run.Scene++;
                 if (row.id == -1) { run.Level=-1; run.CampEntered = false; run.Camp.NewVisit(); CoopSession.Starting = true; }
@@ -767,7 +993,7 @@ internal static class EncounterCompletionPatch
         .Where(m=>m.Name=="BattleAfter" && m.ReturnType==typeof(IEnumerator));
     private static bool Prefix(BossPerformanceBase __instance,ref IEnumerator __result)
     {
-        if(!CoopSession.Active || !CoopSession.Host || CoopSession.Hero != null) return true;
+        if(!CoopSession.Active || !CoopSession.Host || !CoopSession.InBossFlow) return true;
         var boss=__instance.Instance;
         if(boss!=CoopSession.MainBoss && boss.name.Replace("(Clone)","").Trim()!=EncounterCatalog.Level.bossId) return true;
         CoopSession.Complete(true);__result=Array.Empty<object>().GetEnumerator();return false;
@@ -799,10 +1025,16 @@ internal static class PresentationBossCleanup
 [HarmonyPatch]
 internal static class EncounterArenaEntry
 {
+    internal static bool Started;
+    internal static bool Initializing => Started && !BaseSingleTon<BattleManager>.Instance.AlreadyReStart;
     private static System.Reflection.MethodBase TargetMethod()=>AccessTools.Method(typeof(BattleManager),"<OnEnter>b__74_2");
     private static bool Prefix()
     {
-        if(!CoopSession.Active || !CoopSession.Host || CoopSession.Hero != null) return true;
+        if(!CoopSession.Active || !CoopSession.Host || !CoopSession.InBossFlow) return true;
+        if(Plugin.Instance.LeavingRoom) return false;
+        Started=true;
+        // The native initializer sets this after both of its awaits have finished.
+        BaseSingleTon<BattleManager>.Instance.AlreadyReStart=false;
         BaseMonoSingleTon<GameManager>.Instance.InitPractice();return false;
     }
 }

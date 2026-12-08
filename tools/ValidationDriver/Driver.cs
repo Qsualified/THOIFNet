@@ -54,7 +54,8 @@ public sealed class Driver : BaseUnityPlugin
     {
         if((bool)host.GetValue(null)!) return;
         var round=(uint)epoch.GetValue(instance.GetValue(null))!;
-        if(Scenario=="room"?round!=1:round<2) return;
+        var firstBoss=(uint)AccessTools.Field(T("NetworkSession"),"FirstTestBossEpoch").GetValue(instance.GetValue(null))!;
+        if(Scenario=="room"?round!=firstBoss:round<=firstBoss) return;
         var plugin=AccessTools.Field(T("Plugin"),"Instance").GetValue(null);
         var paused=(bool)AccessTools.Field(T("Plugin"),"Paused").GetValue(plugin)!;
         pauseSeen|=paused;
@@ -67,15 +68,18 @@ public sealed class Driver : BaseUnityPlugin
         while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy) yield return null;
         var original=BaseSingleTon<SaveManager>.Instance.CurSave1Data;
         var plugin=AccessTools.Field(T("Plugin"),"Instance").GetValue(null);
-        var network=Activator.CreateInstance(T("NetworkSession"),BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic,null,new object[]{isHost,"123456"},null)!;
+        var network=Activator.CreateInstance(T("NetworkSession"),BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic,null,new object[]{isHost},null)!;
         AccessTools.Field(T("Plugin"),"network").SetValue(plugin,network);
         var lobby=AccessTools.Field(T("NetworkSession"),"Lobby").GetValue(network)!;
-        var connected=AccessTools.PropertyGetter(T("NetworkSession"),"Connected");
         var toggle=AccessTools.Method(T("EquipmentLobby"),"ToggleReady");
-        if(isHost) {if(!(bool)AccessTools.Method(T("NetworkSession"),"Listen").Invoke(network,new object[]{17777})!) throw new InvalidOperationException("ROOMTEST port busy");}
-        else if(!(bool)AccessTools.Method(T("NetworkSession"),"Connect").Invoke(network,new object[]{"127.0.0.1",17777})!) throw new InvalidOperationException("ROOMTEST connect failed");
-        while(!(bool)connected.Invoke(network,null)!) yield return null;
-        if(!isHost) while(!(bool)AccessTools.Field(T("EquipmentLobby"),"ConfigurationReceived").GetValue(lobby)!) yield return null;
+        if(isHost) {if(!(bool)AccessTools.Method(T("NetworkSession"),"Listen").Invoke(network,new object[]{17777,System.Net.IPAddress.Loopback})!) throw new InvalidOperationException("ROOMTEST port busy");}
+        else if(!(bool)AccessTools.Method(T("NetworkSession"),"Connect",new[]{typeof(string),typeof(int)}).Invoke(network,new object[]{"127.0.0.1",17777})!) throw new InvalidOperationException("ROOMTEST connect failed");
+        yield return (IEnumerator)AccessTools.Method(T("HeroExpeditionTest"),"EnterFromRoom").Invoke(null,new object[]{network,"driver"})!;
+        var firstBoss=(uint)AccessTools.Field(T("NetworkSession"),"FirstTestBossEpoch").GetValue(network)!;
+        var selecting=AccessTools.Field(T("EquipmentLobby"),"Selecting");
+        var enterEquipment=AccessTools.Method(T("EquipmentLobby"),"EnterEquipment");
+        if(isHost) enterEquipment.Invoke(lobby,null);
+        while((bool)selecting.GetValue(lobby)!) yield return null;
         toggle.Invoke(lobby,null);
         if(isHost)
         {
@@ -85,47 +89,49 @@ public sealed class Driver : BaseUnityPlugin
             yield return new WaitForSecondsRealtime(.5f);
             AccessTools.Method(T("Plugin"),"OpenPause").Invoke(plugin,null);
             yield return new WaitForSecondsRealtime(.6f);
-            AccessTools.Field(T("Plugin"),"Paused").SetValue(plugin,false);Time.timeScale=1;
-            AccessTools.Method(T("BattleMusic"),"SetPaused").Invoke(null,new object[]{false});
-            AccessTools.Method(T("NetworkSession"),"Send").Invoke(network,new object?[]{Enum.Parse(T("Message"),"Pause"),new Action<LiteNetLib.Utils.NetDataWriter>(w=>w.Put(false))});
-            AccessTools.Method(T("Plugin"),"HidePanel").Invoke(plugin,null);
+            AccessTools.Method(T("Plugin"),"ClosePause").Invoke(plugin,null);
             var shotDeadline=Time.realtimeSinceStartup+5;
             while(((int[])AccessTools.Field(T("ActionDiagnostics"),"Shots").GetValue(null)!)[1]==0)
             {if(Time.realtimeSinceStartup>shotDeadline) throw new InvalidOperationException("ROOMTEST held shot did not resume after pause");yield return null;}
             UnityEngine.Debug.Log("ROOMTEST PASS held shooting resumes after pause through native fire checks");
             AccessTools.Method(T("CoopSession"),"Complete").Invoke(null,new object[]{true});
-            AccessTools.Method(T("NetworkSession"),"ReturnToPreparation").Invoke(network,null);
+            AccessTools.Method(T("EquipmentLobby"),"ReturnSelectionFromBattle").Invoke(lobby,null);
         }
-        while((bool)active.GetValue(null)! || AccessTools.Field(T("EquipmentUI"),"Instance").GetValue(null)==null) yield return null;
-        var book=AccessTools.Field(T("EquipmentUI"),"Instance").GetValue(null)!;
-        while(!(bool)AccessTools.Field(T("EquipmentUI"),"Built").GetValue(book)!) yield return null;
-        if(!ReferenceEquals(original,BaseSingleTon<SaveManager>.Instance.CurSave1Data) || (isHost?((bool[])AccessTools.Field(T("EquipmentLobby"),"Ready").GetValue(lobby)!).Any(v=>v):((bool[])AccessTools.Field(T("EquipmentLobby"),"Ready").GetValue(lobby)!)[1])) throw new InvalidOperationException("ROOMTEST preparation restore: save="+ReferenceEquals(original,BaseSingleTon<SaveManager>.Instance.CurSave1Data)+" ready="+string.Join(",",(bool[])AccessTools.Field(T("EquipmentLobby"),"Ready").GetValue(lobby)!));
+        var campOverlay=AccessTools.PropertyGetter(T("CoopSession"),"CampOverlay");
+        while(!(bool)campOverlay.Invoke(null,null)! || (bool)starting.GetValue(null)! ||
+            (uint)epoch.GetValue(network)!!=firstBoss+1) yield return null;
+        var ready=(bool[])AccessTools.Field(T("EquipmentLobby"),"Ready").GetValue(lobby)!;
+        if(isHost?ready.Any(v=>v):ready[1])
+            throw new InvalidOperationException("ROOMTEST preparation readiness was not reset");
         if(isHost)
         {
             var encounter=Activator.CreateInstance(T("EncounterSelection"),BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic,null,new object[]{2,false,0},null)!;
             AccessTools.Method(T("EquipmentLobby"),"SelectEncounter").Invoke(lobby,new[]{encounter});
+            enterEquipment.Invoke(lobby,null);
         }
+        while((bool)selecting.GetValue(lobby)!) yield return null;
         while((int)AccessTools.Field(T("EncounterSelection"),"Boss").GetValue(AccessTools.Field(T("EquipmentLobby"),"Encounter").GetValue(lobby))!!=2) yield return null;
         toggle.Invoke(lobby,null);
+        var verified=Path.GetFullPath(Path.Combine(Paths.GameRootPath,"..","room-second-"+Environment.GetEnvironmentVariable("THOIFNET_FRONTEND_RUN")));
         if(isHost)
         {
             while(!(bool)AccessTools.PropertyGetter(T("EquipmentLobby"),"BothReady").Invoke(lobby,null)!) yield return null;
             AccessTools.Method(T("NetworkSession"),"Begin").Invoke(network,null);
-            while((bool)starting.GetValue(null)! || !(bool)AccessTools.Field(T("NetworkSession"),"RemoteReady").GetValue(network)! || Boss.Instance==null || !Boss.Instance.InCombat) yield return null;
+            while((bool)starting.GetValue(null)! || !(bool)AccessTools.Field(T("NetworkSession"),"RemoteReady").GetValue(network)! || Boss.Instance==null) yield return null;
             if(BaseMonoSingleTon<GameManager>.Instance.CurLevel!=2 || !BaseMonoSingleTon<GameManager>.Instance.PracticeMode) throw new InvalidOperationException("ROOMTEST wrong second encounter");
-            while((bool)active.GetValue(null)!) yield return null;
+            File.WriteAllText(verified,"");
         }
         else
         {
-            while((uint)epoch.GetValue(network)!<2 || (bool)starting.GetValue(null)! || (int)AccessTools.Field(T("WorldReplication"),"ReceivedSnapshots").GetValue(world.GetValue(network))!<70) yield return null;
+            while((uint)epoch.GetValue(network)!<firstBoss+2 || (bool)starting.GetValue(null)! || (int)AccessTools.Field(T("WorldReplication"),"ReceivedSnapshots").GetValue(world.GetValue(network))!<70 || !File.Exists(verified)) yield return null;
             if(BaseMonoSingleTon<GameManager>.Instance.CurLevel!=2 || !BaseMonoSingleTon<GameManager>.Instance.PracticeMode) throw new InvalidOperationException("ROOMTEST client second encounter differs");
-            AccessTools.Method(T("NetworkSession"),"Send").Invoke(network,new object?[]{Enum.Parse(T("Message"),"Leave"),null});
-            AccessTools.Method(T("NetworkSession"),"Dispose").Invoke(network,null);AccessTools.Field(T("Plugin"),"network").SetValue(plugin,null);
-            yield return (IEnumerator)AccessTools.Method(T("CoopSession"),"Leave").Invoke(null,null)!;
+            AccessTools.Method(T("Plugin"),"LeaveRoom").Invoke(plugin,new object[]{true});
         }
+        var leaving=AccessTools.Field(T("Plugin"),"LeavingRoom");
+        while((bool)active.GetValue(null)! || (bool)leaving.GetValue(plugin)!) yield return null;
         if(!ReferenceEquals(original,BaseSingleTon<SaveManager>.Instance.CurSave1Data) || (bool)active.GetValue(null)!) throw new InvalidOperationException("ROOMTEST final save restore failed");
         var directory=(string)AccessTools.Field(T("Plugin"),"SaveDirectory").GetValue(null)!;
-        File.WriteAllText(Path.Combine(directory,"room-result.json"),JsonConvert.SerializeObject(new {Passed=true,Version=(string)AccessTools.Field(T("Plugin"),"Version").GetRawConstantValue()!,ModSha256=AccessTools.Field(T("NetworkSession"),"ModHash").GetValue(null),Role=isHost?"host":"client",Epoch=(uint)epoch.GetValue(network)!,OriginalSaveRestored=true,ReadyReset=true,SecondBoss=2,Practice=true},Formatting.Indented));
+        File.WriteAllText(Path.Combine(directory,"room-result.json"),JsonConvert.SerializeObject(new {Passed=true,Version=(string)AccessTools.Field(T("Plugin"),"Version").GetRawConstantValue()!,ModSha256=AccessTools.PropertyGetter(T("NetworkSession"),"ModHash").Invoke(null,null),Role=isHost?"host":"client",Epoch=(uint)epoch.GetValue(network)!,OriginalSaveRestored=true,ReadyReset=true,SecondBoss=2,Practice=true},Formatting.Indented));
         UnityEngine.Debug.Log("ROOMTEST PASS return to preparation, switch Boss, new epoch, leave and restore");
         yield return new WaitForSecondsRealtime(1);Application.Quit();
     }

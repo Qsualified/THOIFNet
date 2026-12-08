@@ -41,7 +41,7 @@ internal sealed class ClientPrediction
     private int LastSentDirection=>movementInputs.Count==0?movement.Direction:movementInputs[movementInputs.Count-1].Direction;
     internal int LocalFacing=>Ready && movement.Walking && !aimLocked && !Dashing &&
         Time.timeScale>0 && !CoopSession.Finished && !CoopSession.Starting && !RoundPresentation.Blocked &&
-        !Plugin.Instance.Paused && !Plugin.Instance.GuestPausePreview && CoopSession.Hero?.Camp.Blocks(2)!=true
+        !Plugin.Instance.Paused && !Plugin.Instance.GuestPausePreview && !CoopSession.HeroBlocksInput(2)
         ? localDirection : 0;
     private uint dashEdge;
     private long pressedTick;
@@ -227,7 +227,7 @@ internal sealed class ClientPrediction
         var origin=new Vector2(movement.X,lastPosition.y)+checkOffset+Vector2.up*(boxSize.y*.5f+.03f);
         var count=Physics2D.BoxCast(origin,boxSize,0,new Vector2(Mathf.Sign(displacement),0),walls,hits,Mathf.Abs(displacement));
         for(var i=0;i<count;i++) if(Mathf.Abs(hits[i].normal.x)>.5f) displacement=Mathf.Sign(displacement)*Mathf.Min(Mathf.Abs(displacement),Mathf.Max(0,hits[i].distance-.01f));
-        if (CoopSession.Hero?.CampEntered==true)
+        if (CoopSession.HeroInFlow?.CampEntered==true)
         {
             var bounds=HeroCamp.Walls;
             return Mathf.Clamp(movement.X+displacement,bounds.z+bodyHalfWidth-bodyOffsetX,bounds.w-bodyHalfWidth-bodyOffsetX);

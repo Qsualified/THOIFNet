@@ -157,7 +157,7 @@ internal static class MotionShadowTest
             while(!File.Exists(Shared("inputs-done")))
             {
                 if(Time.realtimeSinceStartup>deadline) throw new TimeoutException("Motion shadow guest input did not finish");
-                pauseOrScene|=Time.timeScale==0 || Plugin.Instance.Paused || CoopSession.Starting || session.Epoch!=1;
+                pauseOrScene|=Time.timeScale==0 || Plugin.Instance.Paused || CoopSession.Starting || session.Epoch!=session.FirstTestBossEpoch;
                 foreach(var player in ActorContexts.Actors) using(player.Enter())
                 {
                     // Protect the fixture from damage while leaving the native movement settings intact.

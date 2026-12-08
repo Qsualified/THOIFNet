@@ -27,6 +27,12 @@ internal static class BattleVisuals
     private static readonly Dictionary<string,int> used=new Dictionary<string,int>();
     internal static int Spawned,Destroyed,Presented;
     internal static IEnumerable<GameObject> Prefabs=>prefabs.Values;
+    internal static void RegisterFlightTrails(GameObject player)
+    {
+        var fly=player.GetComponentInChildren<PlayerFly>(true).FlyDataSetting;
+        Register("player/PlayerFly/FlyDataSetting/FlyEffect",fly.FlyEffect);
+        Register("player/PlayerFly/FlyDataSetting/FlyEffect1",fly.FlyEffect1);
+    }
 #if THOIFNET_TEST
     internal static object Registry=>paths.OrderBy(p=>p.Key,StringComparer.Ordinal).ToArray();
 #endif
@@ -97,8 +103,10 @@ internal static class BattleVisuals
     internal static string Source(string key)=>paths[key];
     internal static void TrackKnown(GameObject prefab,GameObject clone,bool enemyProjectile=false)
     {
+        if(!CoopSession.Active || !CoopSession.Host || NetworkSession.Instance?.WorldActive!=true || prefab==null || clone==null || !sources.TryGetValue(prefab.GetInstanceID(),out var key) || clone.transform is RectTransform) return;
         var actor=enemyProjectile?null:ActorContexts.Current;
-        if(!CoopSession.Active || !CoopSession.Host || NetworkSession.Instance?.InBattle!=true || prefab==null || clone==null || !sources.TryGetValue(prefab.GetInstanceID(),out var key) || EquipmentVisuals.Known(prefab) && actor!=null || clone.transform is RectTransform) return;
+        if(FlightTrail(key)) actor=ActorContexts.Resolve(clone.transform)??actor;
+        if(EquipmentVisuals.Known(prefab) && actor!=null) return;
         if(clone.GetComponent<BattleVisualLifetime>()!=null) return;
         if(actor!=null) ActorContexts.Bind(clone,actor);
         // Aya's shadow prefab retains a Boss controller alongside its Summon controller.
@@ -219,7 +227,7 @@ internal static class HeroYoumuShadowStage
 {
     private static bool Prefix(BossStageBase __instance)
     {
-        if(CoopSession.Hero==null || __instance.Instance ||
+        if(!CoopSession.HeroHooksActive || __instance.Instance ||
             !__instance.transform.root.name.StartsWith("妖梦分身",System.StringComparison.Ordinal)) return true;
         __instance.enabled=false;
         return false;
@@ -233,7 +241,7 @@ internal static class HeroAyaShadowPerformance
 {
     private static bool Prefix(BossPerformance_Aya __instance)
     {
-        if(CoopSession.Hero==null || __instance.Instance) return true;
+        if(!CoopSession.HeroHooksActive || __instance.Instance) return true;
         __instance.enabled=false;
         return false;
     }

@@ -56,7 +56,7 @@ internal sealed class HeroLifeline : SynchronizationContext
             else Resume();
         },null);
 
-        bool Valid()=>CoopSession.Hero==run && !run.Leaving && run.Camp.Phase is not (CampPhase.Terminal or CampPhase.Retrying) &&
+        bool Valid()=>CoopSession.HeroInFlow==run && !run.Leaving && run.Camp.Phase is not (CampPhase.Terminal or CampPhase.Retrying) &&
             owner.Player && !owner.Dead && ActorContexts.Actors.Contains(owner);
         void Resume()
         {
@@ -75,7 +75,7 @@ internal sealed class HeroLifeline : SynchronizationContext
     private static void Prefix(Player __instance,out Binding __state)
     {
         __state=default;
-        if(CoopSession.Hero is not HeroRun run || !CoopSession.Host || ActorContexts.Resolve(__instance) is not CoopActor owner) return;
+        if(CoopSession.HeroInFlow is not HeroRun run || !CoopSession.Host || ActorContexts.Resolve(__instance) is not CoopActor owner) return;
         var current=Current as HeroLifeline;
         if(current?.owner==owner) return;
         __state=new Binding(new HeroLifeline(owner,run,current?.unity ?? Current));

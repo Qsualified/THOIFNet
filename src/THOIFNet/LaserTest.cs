@@ -66,7 +66,7 @@ internal static class LaserTest
         Plugin.Instance.OpenPause();yield return new WaitForSecondsRealtime(.3f);
         VisualTest.Shot(session,"laser-paused",Time.realtimeSinceStartup+.1f);
         yield return new WaitForSecondsRealtime(.3f);
-        Plugin.Instance.Paused=false;Time.timeScale=1;BattleMusic.SetPaused(false);session.SendPause(false);Plugin.Instance.HidePanel();
+        Plugin.Instance.Paused=false;Time.timeScale=1;BattleMusic.SetPaused(false);session.SendPause(false);
         yield return new WaitForSecondsRealtime(.5f);
         File.WriteAllText(Path.Combine(Plugin.SaveDirectory,"laser-result.json"),JsonConvert.SerializeObject(new {Passed=true,ModSha256=NetworkSession.ModHash,Camera=CameraDiagnostics.Report,Beams=session.World.BeamDiagnostics},Formatting.Indented));
         VisualTest.Complete=true;session.Send(Message.TestCue,w=>w.Put((byte)2));CoopSession.Complete(false);

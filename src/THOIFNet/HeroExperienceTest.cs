@@ -74,14 +74,16 @@ internal static class HeroExperienceTest
 
     internal static IEnumerator Run(NetworkSession room)
     {
-        Plugin.Instance.HidePanel();
         var pair=room.Pair!;
         var modal=DynamicPanel.Instance;
         if(room.Host)
         {
-            yield return Wait("ready for invitation",()=>room.CanBeginHero && !modal.ExistFrame && modal.BtnClickCD<=0);
-            room.RequestHero();
+            var settings=BaseSingleTon<SaveManager>.Instance.SettingData;
+            settings.更新提示教学=true;
+            settings.UnlockHeroMode=true;
         }
+        yield return Wait("ready for hero",()=>room.CanToggleLobbyReady && !modal.ExistFrame && modal.BtnClickCD<=0);
+        room.ToggleLobbyReady();
         yield return Wait("personal entry",()=>CoopSession.Hero!=null || modal.Comfirm.activeInHierarchy && modal.Comfirm.transform.localScale.x>=.99f);
         if(CoopSession.Hero==null) modal.ComfrimYesBtn.onClick.Invoke();
         for(int fight=1;;fight++)
@@ -213,13 +215,14 @@ internal static class HeroExperienceTest
         var final=pair.Store.Current!.Final!;
         Check(JieSuan_Final.Instance.TotalCoin.text==final.Credits[pair.Store.Index(pair.Local)].ToString(),"personal terminal credit");
         yield return HeroTwoBattlesTest.Views(room,"experience-final");
-        var head=pair.Store.Head;
-        JieSuan_Final.Instance.Close(1);
-        yield return Wait("returned to room",()=>CoopSession.Hero==null && !CoopSession.Starting);
-        Check(room.Connected && pair.Store.Head==head,"same room after terminal close");
+        var economy=pair.Store.Current!.EconomyRevision;
+        yield return ConfirmFinal();
+        yield return Wait("returned to room",()=>CoopSession.Hero==null && !CoopSession.Starting && pair.Ready);
+        Check(room.Connected && pair.Store.Current!.Final?.Basis.Run==final.Basis.Run && pair.Store.Current.EconomyRevision==economy,
+            "same room after terminal close with one payout");
         Mark("finished"+room.Host);
         yield return Wait("both returned",()=>Seen("finished"+!room.Host));
-        Plugin.Log.LogInfo($"HERO CAMP PASS Experience {final.Reason} head={head}");
+        Plugin.Log.LogInfo($"HERO CAMP PASS Experience {final.Reason} head={pair.Store.Head}");
         Application.Quit();
     }
 }

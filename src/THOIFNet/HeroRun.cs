@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Xml.Serialization;
 using HarmonyLib;
+using Newtonsoft.Json;
 using UnityEngine;
 
 namespace THOIFNet;
@@ -41,6 +43,84 @@ internal sealed class HeroSaveBindings
         sm.SettingData = settings; sm.OldIndex = old;
         GameManager.StatisticsMgr = statistics;
     }
+
+    internal static SettingData CopySettings(SettingData source)
+    {
+        var copy = Copy(source);
+        if (ReferenceEquals(source.Current, source.Default)) copy.Current = copy.Default;
+        if (source.m_Dic != null) copy.m_Dic = new Dictionary<string,string>(source.m_Dic);
+        return copy;
+    }
+
+    private static T Copy<T>(T value)
+    {
+        var serializer = new XmlSerializer(typeof(T));
+        using var buffer = new MemoryStream();
+        serializer.Serialize(buffer, value);
+        buffer.Position = 0;
+        return (T)serializer.Deserialize(buffer);
+    }
+
+    internal HeroSaveBindings CampCopy(SaveManager sm)
+    {
+        var slot = Copy(Slot);
+        var data = ScriptableObject.CreateInstance<PlayerData>();
+        foreach (var field in typeof(PlayerData).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+            field.SetValue(data, field.GetValue(slot.Data));
+        slot.Data = data;
+        foreach (var entry in Slot.Dic) slot.Dic[entry.Key] = entry.Value;
+        foreach (var entry in Slot.Dic1) slot.Dic1[entry.Key] = entry.Value;
+        foreach (var entry in Slot.TempDic) slot.TempDic[entry.Key] = entry.Value;
+        slot.TaskStateDic = new Dictionary<int,Save1Data.KV>(Slot.TaskStateDic);
+        var second = Copy(current2);
+        var third = Copy(Current3);
+        var fourth = Copy(Current4);
+        foreach (var entry in current2.Dic) second.Dic[entry.Key] = entry.Value;
+        foreach (var entry in Current3.Dic) third.Dic[entry.Key] = entry.Value;
+        foreach (var entry in Current4.Dic) fourth.Dic[entry.Key] = entry.Value;
+        var setting = CopySettings(settings);
+        sm.Save1 = new Save1 { Save1Datas = { slot } };
+        sm.Save2 = new Save2 { Save2Datas = { second }, SettingData = setting, CurIndex = two.CurIndex, Old = two.Old };
+        sm.Save3 = new Save3 { Save3Datas = { third } };
+        sm.Save4 = new Save4 { Save4Datas = { fourth } };
+        sm.CurSave1Data = slot; sm.CurSave2Data = second; sm.CurSave3Data = third; sm.CurSave4Data = fourth;
+        sm.SettingData = setting; sm.OldIndex = old;
+        GameManager.StatisticsMgr = second.StatisticsMgr;
+        return new HeroSaveBindings(sm);
+    }
+
+    internal string Fingerprint()
+    {
+        using var buffer = new MemoryStream();
+        // The native XML omits the live dictionary caches.
+        foreach (var slot in one.Save1Datas)
+            Append(new object[] { slot.Dic, slot.Dic1, slot.TempDic, slot.TaskStateDic });
+        foreach (var slot in two.Save2Datas) Append(slot.Dic);
+        foreach (var slot in three.Save3Datas) Append(slot.Dic);
+        foreach (var slot in four.Save4Datas) Append(slot.Dic);
+        Append(new { old, settings.m_Dic, statistics });
+        new XmlSerializer(typeof(Save1)).Serialize(buffer, one);
+        new XmlSerializer(typeof(Save2)).Serialize(buffer, two);
+        new XmlSerializer(typeof(Save3)).Serialize(buffer, three);
+        new XmlSerializer(typeof(Save4)).Serialize(buffer, four);
+        using var sha = SHA256.Create();
+        buffer.Position = 0;
+        return BitConverter.ToString(sha.ComputeHash(buffer)).Replace("-", "");
+
+        void Append(object value)
+        {
+            var bytes = System.Text.Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(value));
+            buffer.Write(bytes, 0, bytes.Length);
+            buffer.WriteByte(0);
+        }
+    }
+
+    internal (object Statistics,List<Prop> Props,List<Prop> Spells,Prop[] Gear) References()
+    {
+        var data = Slot.Data;
+        return (current2.StatisticsMgr, data.CurEquipPropsHero, data.CurEquipSpellCardsHero,
+            data.CurEquipPropsHero.Concat(data.CurEquipSpellCardsHero).ToArray());
+    }
 }
 
 internal sealed class HeroRun
@@ -57,6 +137,16 @@ internal sealed class HeroRun
     private readonly int firstCamp = BaseMonoSingleTon<GameManager>.Instance.FirstCampsite;
     private readonly int returnMode = HoreModeSettings.Instance.勇者模式返回;
     private readonly HeroSaveBindings[] owners = new HeroSaveBindings[2];
+    private HeroSaveBindings[]? campCopies;
+    private HeroSaveBindings? stashed;
+    private (string Sha,PlayerData Player,object Statistics,List<Prop> Props,List<Prop> Spells,Prop[] Gear,
+        (int Inner,int InnerSaved,int Total,int Outer,int OuterSaved) Coins)[]? beforeBoss;
+    private PlayerData stashedPlayer = null!, stashedPanel = null!;
+    private (int Task,List<int> Levels,int Level,int Group,int Stage,int Index,RowCfgPracticeMode Practice,
+        int Q,int E,int Camp,bool Tip,bool First,bool FirstMode,int Return,int Random,int Merchant,bool Skip,int Step) campState;
+    internal int CampMerchant => campState.Merchant;
+    internal bool RestoringCamp;
+    internal string CampMusic = "";
     internal uint Scene;
     internal readonly HeroBattleRewards Rewards = new HeroBattleRewards();
     internal readonly HeroEndgame Endgame = new HeroEndgame();
@@ -74,6 +164,7 @@ internal sealed class HeroRun
     internal string BossKey => Level==5202 ? "铃仙" : Row.bossId;
     internal string BossPath => Level==5202 ? "Assets/AddressableAssets/Mix/Boss/9/铃仙.prefab" : DataMgr.AssetPathDic[Row.bossId];
     internal bool Leaving;
+    internal bool Suspended { get; set; }
     internal bool CampEntered;
     internal System.Threading.Tasks.Task CampWork=System.Threading.Tasks.Task.CompletedTask;
     internal PlayerData Shared => owners[0].Slot.Data;
@@ -86,17 +177,11 @@ internal sealed class HeroRun
         var index = sm.Save2.CurIndex == 4 ? sm.Save2.Old : sm.Save2.CurIndex;
         var previous = sm.OldIndex;
         var settings = sm.SettingData;
-        var serializer = new XmlSerializer(typeof(SettingData));
-        using var buffer = new MemoryStream();
-        serializer.Serialize(buffer, settings);
         // Initialize the guest owner first. Leave the host's graph bound for
         // native world progression and for the first camp preload.
         for (var i = 1; i >= 0; --i)
         {
-            buffer.Position = 0;
-            var copy = (SettingData)serializer.Deserialize(buffer);
-            if (ReferenceEquals(settings.Current, settings.Default)) copy.Current = copy.Default;
-            if (settings.m_Dic != null) copy.m_Dic = new System.Collections.Generic.Dictionary<string,string>(settings.m_Dic);
+            var copy = HeroSaveBindings.CopySettings(settings);
             sm.Save1 = new Save1(); sm.Save2 = new Save2 { SettingData = copy, CurIndex = index };
             sm.Save3 = new Save3(); sm.Save4 = new Save4(); sm.SettingData = copy;
             sm.CurSave1Data = null!; sm.CurSave2Data = null!; sm.CurSave3Data = null!; sm.CurSave4Data = null!;
@@ -162,9 +247,100 @@ internal sealed class HeroRun
     }
     internal void Bind(int owner)
     {
-        var bindings = owners[owner - 1];
+        var bindings = (campCopies ?? owners)[owner - 1];
         bindings.Bind(sm);
         Player.Data = bindings.Slot.Data;
+    }
+
+    internal PlayerData CampPersonal(int owner) => (campCopies ?? owners)[owner - 1].Slot.Data;
+
+    internal void Suspend()
+    {
+        Camp.HideHints();
+        Suspended = true;
+        Time.timeScale = 0;
+    }
+
+    internal void Resume()
+    {
+        // The return to camp bypasses BattleManager.OnInit, which normally consumes Skip.
+        // Keep the expedition's intro-skip flag from selecting performance 0 on the first floor.
+        var battle = BaseSingleTon<BattleManager>.Instance;
+        battle.Skip = campState.Skip;
+        battle.Step = campState.Step;
+        Camp.ResumeCamp();
+        Suspended = false;
+        Time.timeScale = 1;
+        GameInput.RefreshMovement();
+    }
+
+    internal void StashBindings()
+    {
+        stashed = new HeroSaveBindings(sm);
+        stashedPlayer = Player.Data;
+        stashedPanel = FuKaDaoJuPanel.m_Instance ? FuKaDaoJuPanel.m_Instance.Data : null!;
+        beforeBoss = owners.Select(owner => {
+            var refs = owner.References();
+            var data = owner.Slot.Data;
+            return (owner.Fingerprint(), data, refs.Statistics, refs.Props, refs.Spells, refs.Gear,
+                (data.CoinInner,data.CoinInner1,data.CoinTotal,data.CoinOut,data.CoinOut1));
+        }).ToArray();
+        var gm = BaseMonoSingleTon<GameManager>.Instance;
+        var battle = BaseSingleTon<BattleManager>.Instance;
+        CampMusic = BaseSingleTon<Rabi.IntermissionManager>.Instance.CurTrainBGMName;
+        Camp.StashLift();
+        campState = (gm.CurTaskId, gm.CurTaskLevels, gm.CurLevelIndex, gm.CurPracticeGroupIndex, gm.CurPracticeStageIndex,
+            gm.CurIndex, gm.Cur, battle.QTimes, battle.ETimes, gm.FirstCampsite, gm.HeroTip, Player.FirstHero,
+            Player.m_FirstHeroMode, HoreModeSettings.Instance.勇者模式返回, gm.PatchRandom, Shared.商人开关,battle.Skip,battle.Step);
+    }
+
+    internal void CheckBindings()
+    {
+        for (var i=0; i<owners.Length; i++)
+        {
+            var before = beforeBoss![i];
+            var data = owners[i].Slot.Data;
+            var refs = owners[i].References();
+            var sha = owners[i].Fingerprint();
+            if (sha != before.Sha || !ReferenceEquals(data,before.Player) ||
+                before.Coins != (data.CoinInner,data.CoinInner1,data.CoinTotal,data.CoinOut,data.CoinOut1) ||
+                !ReferenceEquals(refs.Statistics, before.Statistics) ||
+                !ReferenceEquals(refs.Props, before.Props) || !ReferenceEquals(refs.Spells, before.Spells) ||
+                !refs.Gear.SequenceEqual(before.Gear))
+                throw new InvalidOperationException($"Hero expedition changed P{i+1} save bindings: {before.Sha} -> {sha}");
+            Plugin.Log.LogInfo($"Hero expedition P{i+1} SHA256 {sha}");
+        }
+    }
+
+    internal void RestoreBindings()
+    {
+        stashed!.Bind(sm);
+        Player.Data = stashedPlayer;
+        if (FuKaDaoJuPanel.m_Instance) FuKaDaoJuPanel.m_Instance.Data = stashedPanel;
+    }
+
+    internal void BindCampCopy()
+    {
+        campCopies = new[] { owners[0].CampCopy(sm), owners[1].CampCopy(sm) };
+        Bind(1);
+        var gm = BaseMonoSingleTon<GameManager>.Instance;
+        var battle = BaseSingleTon<BattleManager>.Instance;
+        gm.HeroMode = true; gm.BossMake = gm.PracticeMode = gm.Challenge = false;
+        CoopSession.TaskId(gm) = campState.Task; gm.CurTaskLevels = campState.Levels; gm.CurLevelIndex = campState.Level;
+        gm.CurPracticeGroupIndex = campState.Group; gm.CurPracticeStageIndex = campState.Stage;
+        gm.CurIndex = campState.Index; gm.Cur = campState.Practice; gm.FirstCampsite = campState.Camp; gm.HeroTip = campState.Tip;
+        gm.PatchRandom = campState.Random;
+        battle.QTimes = campState.Q; battle.ETimes = campState.E;
+        Player.FirstHero = campState.First; Player.m_FirstHeroMode = campState.FirstMode;
+        HoreModeSettings.Instance.勇者模式返回 = campState.Return;
+    }
+
+    internal void ReleaseCampCopy()
+    {
+        if (campCopies == null) return;
+        foreach (var copy in campCopies) UnityEngine.Object.Destroy(copy.Slot.Data);
+        campCopies = null;
+        foreach (var actor in ActorContexts.Actors) actor.Data = Personal(actor.Id);
     }
 
     internal void Restore()
@@ -188,7 +364,7 @@ internal sealed class HeroRun
 
     internal static void StopTracking()
     {
-        if(CoopSession.Hero is HeroRun run)
+        if(CoopSession.HeroInFlow is HeroRun run)
         {
             foreach(var effect in run.EncounterEffects)
                 if(effect) {effect.SetActive(false);UnityEngine.Object.Destroy(effect);}
@@ -215,13 +391,24 @@ internal sealed class HeroRun
     }
 }
 
+[HarmonyPatch(typeof(HoreModeSettings), nameof(HoreModeSettings.GetMusic))]
+internal static class RestoredCampMusic
+{
+    private static bool Prefix(ref string __result)
+    {
+        if (CoopSession.Hero is not {RestoringCamp:true} run) return true;
+        __result = run.CampMusic;
+        return false;
+    }
+}
+
 // Only the host's jointly opened native selection may start the departure.
 [HarmonyPatch(typeof(LevelSelected), nameof(LevelSelected.Depart), new Type[] { })]
 internal static class HeroCampDeparture
 {
     private static bool Prefix()
     {
-        return CoopSession.Hero == null || CoopSession.Host && CoopSession.Hero.Camp.Selecting;
+        return !CoopSession.HeroHooksActive || CoopSession.Host && CoopSession.RequireHeroFlow().Camp.Selecting;
     }
 }
 
@@ -229,7 +416,7 @@ internal static class HeroCampDeparture
 [HarmonyPatch(typeof(SaveManager), nameof(SaveManager.LoadPlayerData))]
 internal static class HeroLoadGuard
 {
-    private static bool Prefix() => CoopSession.Hero == null;
+    private static bool Prefix() => !CoopSession.HeroHooksActive && !CoopSession.Active;
 }
 
 // The native chasing-spirit encounter contains a vacant scale target. BanLing
@@ -239,7 +426,7 @@ internal static class HeroChasingSpiritScaleTargets
 {
     private static void Prefix(BanLing __instance)
     {
-        if(CoopSession.Host && CoopSession.Hero?.Shared.CurData3==1)
+        if(CoopSession.Host && CoopSession.HeroInFlow?.Shared.CurData3==1)
             __instance.Items.RemoveAll(item=>!item);
     }
 }
@@ -249,7 +436,7 @@ internal static class HeroChasingSpiritScaleTargets
 [HarmonyPatch(typeof(BanLing), "BossDes")]
 internal static class HeroRetiredSpiritFade
 {
-    private static bool Prefix(BanLing __instance) => CoopSession.Hero==null || __instance.isActiveAndEnabled;
+    private static bool Prefix(BanLing __instance) => !CoopSession.HeroHooksActive || __instance.isActiveAndEnabled;
 }
 
 // Again clears native targets before the hidden boss dialogue and rebuilds
@@ -258,7 +445,7 @@ internal static class HeroRetiredSpiritFade
 internal static class HeroRetryEmitterTarget
 {
     private static bool Prefix(Emitter __instance) =>
-        CoopSession.Hero?.Camp.Phase!=CampPhase.Retrying || !__instance.朝向目标方向 ||
+        CoopSession.HeroInFlow?.Camp.Phase!=CampPhase.Retrying || !__instance.朝向目标方向 ||
         TargetBuffer.TargetTransStack.TryGetValue(__instance.目标枚举,out var targets) && targets.Count>0;
 }
 
@@ -267,7 +454,7 @@ internal static class HeroRetryCleanup
 {
     private static void Prefix()
     {
-        if (CoopSession.Hero is HeroRun run)
+        if (CoopSession.HeroInFlow is HeroRun run)
         {
             run.Scene++;
             if(run.Camp.Phase==CampPhase.Retrying && ActorContexts.Actors.Count==2)
@@ -286,10 +473,11 @@ internal static class HeroRetryCleanup
 [HarmonyPatch(typeof(Rabi.IntermissionManager), nameof(Rabi.IntermissionManager.OnPreload))]
 internal static class HeroGuestPreload
 {
-    private static bool Prefix(ref System.Threading.Tasks.Task __result)
+    private static bool Prefix(Rabi.IntermissionManager __instance,ref System.Threading.Tasks.Task __result)
     {
-        if (CoopSession.Hero == null || CoopSession.Host) return true;
-        __result = CoopSession.Hero.Level==-1 ? NetworkSession.Instance!.World.PrewarmCamp() : System.Threading.Tasks.Task.CompletedTask;
+        if (CoopSession.Host || (CoopSession.CampScene ?? CoopSession.HeroInFlow) is not HeroRun run) return true;
+        __result = run.Level==-1 ? NetworkSession.Instance!.World.PrewarmCamp() : System.Threading.Tasks.Task.CompletedTask;
+        if(CampCompass.FirstCamp(run)) __result=CampCompass.Create(__instance,run,__result);
         return false;
     }
 }
@@ -306,7 +494,7 @@ internal static class HeroCampLoading
     }
     private static void Postfix(System.Threading.Tasks.Task __result)
     {
-        if(CoopSession.Host && CoopSession.Hero is HeroRun run && run.Level==-1)
+        if(CoopSession.CampScene is HeroRun run && (CoopSession.Host || run.RestoringCamp))
             run.CampWork=run.CampWork.IsCompleted ? __result : System.Threading.Tasks.Task.WhenAll(run.CampWork,__result);
     }
 }
@@ -316,9 +504,10 @@ internal static class HeroCampEntry
 {
     private static bool Prefix()
     {
-        if (CoopSession.Hero == null) return true;
-        CoopSession.Hero.CampEntered = true;
+        if (CoopSession.CampScene is not HeroRun run) return true;
+        run.CampEntered = true;
         if (CoopSession.Host) return true;
+        if (run.RestoringCamp) return false;
         CoopSession.Starting = false;
         MainMenuPanel.Instance.gameObject.SetActive(false);
         NetworkSession.Instance!.SceneReady();
@@ -329,5 +518,37 @@ internal static class HeroCampEntry
 [HarmonyPatch(typeof(Rabi.IntermissionManager), nameof(Rabi.IntermissionManager.OnExit))]
 internal static class HeroGuestExit
 {
-    private static bool Prefix() => CoopSession.Hero == null || CoopSession.Host;
+    private static bool Prefix()
+    {
+        if((CoopSession.CampScene ?? CoopSession.HeroInFlow)==null || CoopSession.Host) return true;
+        CampCompass.Remove();
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(ActionManager), nameof(ActionManager.TryExecuteAction))]
+internal static class RestoredCampIntro
+{
+    private static bool Prefix(int actionId)
+    {
+        if (CoopSession.Hero is not {RestoringCamp:true} run || run.Camp.RestoreDispatched ||
+            actionId.ToString() != BaseSingleTon<Rabi.IntermissionManager>.Instance.performanceID) return true;
+        run.Camp.RestoreDispatched = true;
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(Rabi.IntermissionManager),"PreloadInteractableObject")]
+internal static class RestoredCampMerchant
+{
+    private static void Prefix()
+    {
+        if (CoopSession.Hero is {RestoringCamp:true} run) run.CampPersonal(1).商人开关 = run.CampMerchant;
+    }
+}
+
+[HarmonyPatch(typeof(Rabi.IntermissionManager), "Update")]
+internal static class SuspendedCampUpdate
+{
+    private static bool Prefix() => !CoopSession.CampOverlay;
 }

@@ -1,10 +1,10 @@
 param(
     [Parameter(Mandatory=$true)][string]$GamePath,
-    [ValidateSet('Smoke','Dual','Network','Flow','Loadout','Equipment','Response','MotionShadow','FireStartup','Input','Visual','Laser','Content','Frontend','HeroLifecycle','HeroPair','HeroCamp')][string]$Mode='Network',
+    [ValidateSet('Smoke','Dual','Network','Flow','Loadout','Equipment','Response','MotionShadow','FireStartup','Input','Visual','Laser','Content','Frontend','HeroLifecycle','HeroPair','HeroCamp','Lobby')][string]$Mode='Network',
     [int]$TimeoutSeconds=100,
     [ValidateSet('AB','BA','AC')][string]$PairRound,
     [string]$PairProfiles,
-    [ValidateSet('Before','After','AfterStale','TwoBattles','RewardCut','CampCut','Trade','TradeResume','TradeCut','TradeNpc','EndRetry','EndEmpty','EndCrash','EndRecover','EndBattleCut','EndDeath','EndHidden','EndHiddenCut','EndWin','EndHostCrash','EndSettings','EndRetryCut','EndPauseCut','EndEncounter','EndHazards','EndIntroCut','Route','Experience','Stability','Playtest','Interactions','PairHistory','Visual')][string]$CampStop,
+    [ValidateSet('Before','After','AfterStale','TwoBattles','RewardCut','CampCut','Trade','TradeResume','TradeCut','TradeNpc','EndRetry','EndEmpty','EndCrash','EndRecover','EndBattleCut','EndDeath','EndHidden','EndHiddenCut','EndWin','EndHostCrash','EndSettings','EndRetryCut','EndPauseCut','EndEncounter','EndHazards','EndIntroCut','Route','Experience','Stability','Playtest','Interactions','PairHistory','Visual','Compass','Expedition')][string]$CampStop,
     [ValidateSet('Normal','Extra','Hidden','Six','Sources','ExtraEnd','HiddenEnd')][string]$HeroRoute='Normal',
     [switch]$Benchmark,
     [string]$PublishedPlugin,
@@ -13,7 +13,8 @@ param(
     [switch]$Validation,
     [switch]$ValidationCapture,
     [ValidateSet('host','client')][string]$DisconnectRole,
-    [string]$ReportPath
+    [string]$ReportPath,
+    [string]$RunRoot
 )
 $ErrorActionPreference='Stop'
 $projectRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -39,7 +40,16 @@ if($Validation) {
     $env:THOIFNET_VALIDATION_CAPTURE=if($ValidationCapture) {'1'} else {'0'}
 }
 $roles=if($Mode -in @('Network','Flow','Equipment','Response','MotionShadow','FireStartup','Input','Visual','Laser','Content','Frontend','HeroLifecycle','HeroPair','HeroCamp')) {@('host','client')} else {@($Mode.ToLowerInvariant())}
+$env:THOIFNET_TEST_WIDTH=if($PSBoundParameters.ContainsKey('Width')) { [string]$Width } else { $null }
 $env:THOIFNET_FRONTEND_RUN=[Guid]::NewGuid().ToString("N")
+if($Mode -eq 'Lobby') {
+    $roles=@('host','guest','third')
+    $lobbyRoot=Join-Path ([IO.Path]::GetTempPath()) ('thoif-lobby-'+$env:THOIFNET_FRONTEND_RUN.Substring(0,8))
+    $env:THOIFNET_LOBBY_TEST=$lobbyRoot
+    $portProbe=[Net.Sockets.UdpClient]::new([Net.IPEndPoint]::new([Net.IPAddress]::Loopback,0))
+    $env:THOIFNET_LOBBY_PORT=[string]$portProbe.Client.LocalEndPoint.Port
+    $portProbe.Dispose()
+}
 if($CampStop -eq 'Interactions') {
     $env:THOIFNET_INTERACTION_EVIDENCE=Join-Path $projectRoot ('.cache/evidence/v102-visuals/'+$env:THOIFNET_FRONTEND_RUN)
 }
@@ -97,7 +107,18 @@ $testStartedAt=[DateTime]::UtcNow
 foreach($role in $roles) {
     $testRoot=Join-Path $projectRoot ('.cache\test-'+$role)
     $logRoot=$testRoot
-    if ($Mode -in @('HeroLifecycle','HeroPair','HeroCamp')) {
+    if($Mode -eq 'Lobby') {
+        $testRoot=Join-Path $lobbyRoot $role
+        $logRoot=$testRoot
+        $env:THOIFNET_LOBBY_ROLE=$role
+    }
+    if($RunRoot -and $Mode -ne 'Lobby') {
+        $testRoot=Join-Path ([IO.Path]::GetFullPath($RunRoot)) $role
+        $logRoot=$testRoot
+    } elseif ($CampStop -in @('Compass','Expedition')) {
+        $testRoot=Join-Path ([IO.Path]::GetTempPath()) (('THOIFNet-'+$CampStop+'-')+$env:THOIFNET_FRONTEND_RUN+'\'+$role)
+        $logRoot=$testRoot
+    } elseif ($Mode -in @('HeroLifecycle','HeroPair','HeroCamp')) {
         $testRoot=Join-Path ([IO.Path]::GetTempPath()) ("THOIFNet-HeroTest\"+$role)
         $logRoot=Join-Path $projectRoot ('.cache\evidence\hero-games\'+$env:THOIFNET_FRONTEND_RUN+'\'+$role)
         New-Item -ItemType Directory -Path $testRoot,$logRoot -Force | Out-Null
@@ -125,6 +146,15 @@ foreach($role in $roles) {
     $logPath=Join-Path $logRoot 'unity.log'
     [IO.File]::WriteAllText($logPath,'')
     $arguments=@('--thoifnet-isolated','--thoifnet-loopback',$flag,'-screen-fullscreen','0','-screen-width','2560','-screen-height','1440','-logFile',('"'+$logPath+'"'))
+    if($PSBoundParameters.ContainsKey('Width')) {
+        $arguments[[array]::IndexOf($arguments,'-screen-width')+1]="$Width"
+        $arguments[[array]::IndexOf($arguments,'-screen-height')+1]="$($Width*9/16)"
+    }
+    if($Mode -eq 'Lobby') {
+        $lobbyWidth=@{host=1920;guest=1280;third=2560}[$role]
+        $arguments=@('--thoifnet-force','--thoifnet-isolated','--thoifnet-loopback','--thoifnet-lobby-test','-screen-fullscreen','0',
+            '-screen-width',"$lobbyWidth",'-screen-height',"$($lobbyWidth*9/16)",'-logFile',('"'+$logPath+'"'))
+    }
     if($CampStop -in @('Route','Experience','Playtest','Interactions','Visual') -or $env:THOIFNET_VISUAL_REPAIR -eq '1') {
         $arguments[[array]::IndexOf($arguments,'-screen-width')+1]='1600'
         $arguments[[array]::IndexOf($arguments,'-screen-height')+1]='900'
@@ -226,6 +256,9 @@ $report=for($i=0;$i -lt $processes.Count;$i++) {
     } elseif($CampStop -eq 'EndHostCrash') {
         if($role -eq 'host') {$completion=@('S6 HOST CRASH ARMED');$expectedExit=$null}
         else {$completion=@('HERO CAMP PASS pending after host crash')}
+    } elseif($Validation -and $ValidationScenario -eq 'room') {
+        $completion=@('ROOMTEST PASS return to preparation, switch Boss, new epoch, leave and restore')
+        if($role -eq 'host') {$completion+='ROOMTEST PASS held shooting resumes after pause'}
     } elseif($env:THOIFNET_CONSOLIDATION -and $Mode -notin @('Smoke','Dual','Loadout','HeroCamp','HeroLifecycle')) {
         $completion=@('CONSOLIDATION COMPLETE')
         $cleanup=@('CONSOLIDATION LEAVE PASS')
@@ -235,7 +268,36 @@ $report=for($i=0;$i -lt $processes.Count;$i++) {
             'Dual' {'DUALTEST HP P1='}
             'Loadout' {'LOADOUTTEST PASS'}
             'Frontend' {'FRONTENDTEST PASS'}
-            'HeroCamp' {'HERO CAMP PASS'}
+            'Lobby' {
+                if($role -eq 'third') {'LOBBY PASS third connection rejected on a full room'}
+                else {
+                    if($role -eq 'host') {'LOBBY PASS room leave returns to the main menu like pause leave'}
+                    'LOBBY PASS room page closes and native camp loads'
+                    'LOBBY PASS pause settings toggle outlines independently'
+                    'LOBBY PASS both clients leave camp safely'
+                    'LOBBY PASS failed leave keeps both room entry paths locked'
+                }
+            }
+            'HeroCamp' {
+                'HERO CAMP PASS'
+                if($CampStop -eq 'Compass') {
+                    'camp 2 native unequip succeeds without combat alert'
+                    'camp 2 native equip succeeds without combat alert'
+                }
+                if($CampStop -eq 'Expedition' -and (!$env:THOIFNET_EXPEDITION_SCENARIO -or $env:THOIFNET_EXPEDITION_SCENARIO -eq 'rounds')) {
+                    1..8 | ForEach-Object { "HERO EXPEDITION ROUND PASS boss=\d+ round=$_\b" }
+                    4..8 | ForEach-Object { "HERO EXPEDITION RESUME PASS round=$_\b" }
+                }
+                if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'elevator') {
+                    'HERO CAMP checked post-Boss elevator reached visible first-floor combat'
+                    'HERO CAMP checked post-Boss elevator accepts local movement'
+                    if($role -eq 'host') {"HERO CAMP checked post-Boss elevator accepts both players' fire"}
+                    'HERO CAMP PASS Expedition elevator'
+                }
+                if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'polish') {
+                    'HERO CAMP PASS Expedition polish'
+                }
+            }
             'HeroLifecycle' {'HERO LIFECYCLE PASS'}
             default {
                 if($role -eq 'client') {'NETTEST client passed=True'}

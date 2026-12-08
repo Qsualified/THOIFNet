@@ -145,7 +145,12 @@ writer.Reset();writer.Put("abc");
 var malformed=writer.CopyData();Array.Resize(ref malformed,malformed.Length-1);
 Reject(()=>Protocol.ReadString(new NetDataReader(malformed),32),"truncated string");
 
-Check(Protocol.Version==24,"protocol version 24");
+Check(Protocol.Version==25,"protocol version 25");
+Check(Protocol.ReliableChannel(Message.HeroToBoss)==Protocol.ControlChannel &&
+    Protocol.ReliableChannel(Message.BossToHero)==Protocol.ControlChannel &&
+    !Protocol.LatestOnly(Message.HeroToBoss) && !Protocol.LatestOnly(Message.BossToHero),
+    "expedition switches share the ordered control channel");
+Check(Protocol.CarriesRevision(Message.HeroToBoss),"expedition entry waits for its durable camp record");
 {
     var profile=new MotionProfile {Version=1,Step=.02f,Gravity=-10,Damping=2,JumpSpeed=10,
         ReleasedGravity=3,FallGravity=2,MaxJumpHold=.10f,FallSpeedLimit=99,
@@ -456,7 +461,7 @@ Reject(()=>Protocol.ReadActionResult(new NetDataReader(writer.CopyData())),"loca
 
 // P2 uses the same one-byte capabilities field and the same 16-byte F02 result.
 foreach(byte flags in new byte[]{0,1,2,3,6,7})
-    Check(Protocol.ReadPlayerCapabilities(new NetDataReader(new[]{flags}))==flags,"protocol 24 player capabilities "+flags);
+    Check(Protocol.ReadPlayerCapabilities(new NetDataReader(new[]{flags}))==flags,$"protocol {Protocol.Version} player capabilities "+flags);
 foreach(byte flags in new byte[]{4,5,8,255})
     Reject(()=>Protocol.ReadPlayerCapabilities(new NetDataReader(new[]{flags})),"invalid fire capabilities "+flags);
 var iceShot=new ActionResult(17,64,ActionStatus.Accepted,ActionMode.DefaultShoot,12);
@@ -612,7 +617,7 @@ Check(startup.Begin(999,73.02,true),"expired tombstones release capacity");
                 consumed=id;holds.Consume(32,sequence,down);
                 Check(holds.Held==(down?96:64),"new short press and release preserve recovered shoot");
             }
-            Console.WriteLine($"F03 protocol 24 stall={delayMs}ms received={clock.ElapsedMilliseconds}ms retransmissions={attempts} old starts expired, recovered held={holds.Held}");
+            Console.WriteLine($"F03 protocol {Protocol.Version} stall={delayMs}ms received={clock.ElapsedMilliseconds}ms retransmissions={attempts} old starts expired, recovered held={holds.Held}");
         }
     }
     finally {guestNet.Stop();hostNet.Stop();}
@@ -1149,7 +1154,7 @@ foreach(var simulated in new[]{false,true})
     uint received=0;var hasReceived=false;var reliableResult=false;
     var inputStamped=false;var reliableStamped=false;
     var sentAt=new Dictionary<uint,long>();var roundTrips=new List<double>();var elapsed=Stopwatch.StartNew();
-    string key=Protocol.Key(Protocol.Version,"game","mod","test");
+    string key=Protocol.Key(Protocol.Version,"game","mod");
     var listenerKey=key;
     serverEvents.ConnectionRequestEvent+=r=>r.AcceptIfKey(listenerKey);
     serverEvents.PeerConnectedEvent+=p=>serverPeer=p;
@@ -1177,10 +1182,10 @@ foreach(var simulated in new[]{false,true})
     Check(server.Start(0) && client.Start(),"start UDP");
     if (!simulated)
     {
-        var oldKey=Protocol.Key(23,"game","mod","test");
+        var oldKey="THOIFNet/24/game/mod/"+new string('0',6);
         DisconnectReason? rejected=null;
         clientEvents.PeerDisconnectedEvent+=(p,info)=>rejected=info.Reason;
-        foreach(var (hostKey,guestKey,versions) in new[]{(key,oldKey,"24 host / 23 guest"),(oldKey,key,"23 host / 24 guest")})
+        foreach(var (hostKey,guestKey,versions) in new[]{(key,oldKey,"25 host / 24 guest"),(oldKey,key,"24 host / 25 guest")})
         {
             listenerKey=hostKey;rejected=null;
             client.Connect("127.0.0.1",server.LocalPort,guestKey);
@@ -1194,7 +1199,7 @@ foreach(var simulated in new[]{false,true})
     client.Connect("127.0.0.1",server.LocalPort,key);
     var clock=Stopwatch.StartNew();
     while((serverPeer==null || clientPeer==null) && clock.ElapsedMilliseconds<8000) {server.PollEvents();client.PollEvents();Thread.Sleep(5);}
-    Check(serverPeer!=null && clientPeer!=null,"24 host / 24 guest connect UDP "+simulated);
+    Check(serverPeer!=null && clientPeer!=null,"25 host / 25 guest connect UDP "+simulated);
     for(uint i=1;i<=120;i++)
     {
         writer.Reset();Protocol.WriteInput(writer,new InputSample(i,64,0,0,0,0,32767,0,0,0));

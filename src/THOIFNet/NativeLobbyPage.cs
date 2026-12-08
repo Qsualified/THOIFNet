@@ -44,13 +44,6 @@ internal static class NativeLobbyPage
     {
         foreach(var group in root.GetComponentsInChildren<CanvasGroup>(true)) group.alpha=1;
     }
-    internal static Text Status(GameObject root)
-    {
-        var target=new GameObject("CoopStatus",typeof(RectTransform),typeof(Text),typeof(Outline));target.transform.SetParent(root.transform,false);
-        var rect=(RectTransform)target.transform;rect.anchorMin=rect.anchorMax=new Vector2(.5f,0);rect.pivot=new Vector2(.5f,0);rect.anchoredPosition=new Vector2(0,15);rect.sizeDelta=new Vector2(1700,55);
-        var text=target.GetComponent<Text>();text.fontSize=25;text.alignment=TextAnchor.MiddleCenter;text.color=Color.white;text.raycastTarget=false;
-        target.GetComponent<Outline>().effectColor=new Color(.18f,.10f,.08f,1);return text;
-    }
     internal static Text PlainText(TransText original,string text,Font font)
     {
         var target=original.gameObject;var size=original.fontSize;var alignment=original.alignment;var color=original.color;
@@ -100,8 +93,10 @@ internal static class NativeLobbyImages
     {
         if(image==null) return true;
         // Scene and reward pages can disappear before their original sprite loads.
-        bool heroView=CoopSession.Hero!=null && (fullPath || DataMgr.AssetPathDic.ContainsKey(spritePath));
-        if(!heroView && image.GetComponentInParent<EquipmentUI>(true)==null && image.GetComponentInParent<EncounterUI>(true)==null) return true;
+        bool heroView=CoopSession.HeroHooksActive && (fullPath || DataMgr.AssetPathDic.ContainsKey(spritePath));
+        bool bossView=CoopSession.InBossFlow && (image.GetComponentInParent<EquipmentUI>(true)!=null ||
+            image.GetComponentInParent<EncounterUI>(true)!=null);
+        if(!heroView && !bossView && image.GetComponentInParent<CoopLobbyPage>(true)==null) return true;
         var request=image.GetComponent<NativeLobbyImage>()??image.gameObject.AddComponent<NativeLobbyImage>();
         request.Load(image,spritePath,fullPath,loadType);return false;
     }
@@ -114,7 +109,7 @@ internal sealed class NativeLobbyImage : MonoBehaviour
     {
         var current=++revision;var path=full?key:DataMgr.AssetPathDic[key];
         var load=AssetUtil.LoadSpriteAsync(path.Contains("4K")?ToolFun.Get1K2K4KPath(path):path,type);
-        if(!load.IsCompleted && !waitingCardArt && CoopSession.Hero!=null &&
+        if(!load.IsCompleted && !waitingCardArt && CoopSession.HeroHooksActive &&
             (image.name=="名字" || image.name=="图标") && image.GetComponentInParent<AwardPanel1>(true))
         {
             wasEnabled=image.enabled;

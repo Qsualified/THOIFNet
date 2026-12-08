@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Spine.Unity;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 namespace THOIFNet;
@@ -13,34 +14,72 @@ namespace THOIFNet;
 internal static class PlayerMarkers
 {
     private enum Markers { Off, Arrow, Tint, ArrowAndTint }
-    private static ConfigEntry<Markers> mode=null!;
+    private enum Palette { Sakura, Crimson, Amber, Emerald, Violet }
+    private static ConfigEntry<bool> tint=null!,showArrows=null!,outline=null!;
+    private static ConfigEntry<Palette> palette=null!;
+    private static readonly string[] paletteKeys={"visual.sakura","visual.crimson","visual.amber","visual.emerald","visual.violet"};
+    private static readonly float[] paletteHues={.865f,.985f,.105f,.36f,.755f};
+    private static readonly Color32[] paletteColors={
+        new(255,140,224,255),new(255,99,121,255),new(255,191,72,255),new(97,237,153,255),new(199,146,255,255)};
+    internal static bool Tint {get=>tint.Value;set=>tint.Value=value;}
+    internal static bool Arrows {get=>showArrows.Value;set=>showArrows.Value=value;}
+    internal static bool OutlineEnabled {get=>outline.Value;set=>outline.Value=value;}
+    internal static int ColorIndex {get=>(int)palette.Value;set=>palette.Value=(Palette)value;}
     private static readonly SkeletonAnimation?[] rigs=new SkeletonAnimation?[2];
     private static readonly Renderer?[] renderers=new Renderer?[2];
     private static readonly CanvasGroup[] markers=new CanvasGroup[2];
+    private static readonly Image[] arrows=new Image[2];
+    private static readonly Text[] names=new Text[2], waiting=new Text[2];
     private static readonly Sprite[] crystals=new Sprite[2];
     private static Canvas? overlay;
     private const float ArrowWidth=48;
     private const float ArrowHeight=28;
     private const float MarkerHeight=56;
-    private static readonly string[] choices={"关闭","仅指示箭头","仅角色换色","箭头 + 换色"};
-    private static readonly Dictionary<Texture,Task<Texture2D?>> tintedAtlases=new();
-    private static readonly Dictionary<Material,Material> tintedMaterials=new();
+    internal static Color PaletteColor=>paletteColors[ColorIndex];
+    internal static string PaletteName=>CoopText.Get(paletteKeys[ColorIndex]);
+    internal static void CyclePalette(int direction)=>ColorIndex=(ColorIndex+direction+paletteKeys.Length)%paletteKeys.Length;
+    internal static void RecolorPortrait(Color32[] pixels)=>Recolor(pixels,false,palette.Value);
+    internal static readonly string[] SettingKeys={"visual.tint","visual.palette","visual.arrows","visual.outline"};
+    internal static string SettingLabel(int index)=>CoopText.Get(SettingKeys[index],CoopText.Get(index switch {
+        0=>Tint?"visual.on":"visual.off",
+        1=>paletteKeys[ColorIndex],
+        2=>Arrows?"visual.on":"visual.off",
+        _=>OutlineEnabled?"visual.on":"visual.off"
+    }));
+    internal static void ChangeSetting(int index)
+    {
+        switch(index)
+        {
+            case 0: Tint=!Tint;break;
+            case 1: CyclePalette(1);break;
+            case 2: Arrows=!Arrows;break;
+            case 3: OutlineEnabled=!OutlineEnabled;break;
+        }
+    }
+    private static readonly Dictionary<(Texture Source,Palette Palette),Task<Texture2D?>> tintedAtlases=new();
+    private static readonly Dictionary<(Material Source,Palette Palette),Material> tintedMaterials=new();
+    private static readonly Dictionary<Texture,Task<Color32[]>> sourceAtlases=new();
+    private static readonly Dictionary<Texture,Task<Texture2D?>> masks=new();
+    private static readonly PlayerOutline?[] outlines=new PlayerOutline?[2];
     private static int generation;
     private static bool tintPending;
     private static SkeletonDataAsset? boundTint;
 
     internal static void Configure(ConfigFile config)
     {
-        mode=config.Bind("Visuals","PlayerMarkers",Markers.ArrowAndTint,"Local P1/P2 indicators");
-        mode.SettingChanged+=(_,_)=>ApplyTint();
-    }
-    internal static void Options()
-    {
-        GUILayout.Label("P1 / P2 视觉标识");
-        mode.Value=(Markers)GUILayout.SelectionGrid((int)mode.Value,choices,2);
+        var legacy=config.Bind("Visuals","PlayerMarkers",Markers.Arrow);
+        tint=config.Bind("Visuals","P2Tint",false,"Recolor P2 locally");
+        showArrows=config.Bind("Visuals","PlayerArrows",(legacy.Value&Markers.Arrow)!=0,"Show the P1 and P2 arrows locally");
+        outline=config.Bind("Visuals","PlayerOutline",false,"Outline both players locally");
+        palette=config.Bind("Visuals","P2Palette",Palette.Sakura,"P2 color for recoloring and outline");
+        config.Remove(legacy.Definition);
+        tint.SettingChanged+=(_,_)=>ApplyTint();
+        palette.SettingChanged+=(_,_)=>ApplyTint();
     }
     internal static void Bind(int actor,SkeletonAnimation rig)
     {
+        outlines[actor-1]?.Release();
+        outlines[actor-1]=null;
         rigs[actor-1]=rig;
         renderers[actor-1]=rig.GetComponent<Renderer>();
         if(actor==2) ApplyTint();
@@ -51,9 +90,9 @@ internal static class PlayerMarkers
 
     internal static async Task Prewarm(string path)
     {
-        if((mode.Value&Markers.Tint)==0)
+        if(!Tint)
         {
-            if((mode.Value&Markers.Arrow)!=0) PrepareCrystals();
+            if(Arrows) PrepareCrystals();
             return;
         }
         var current=generation;
@@ -68,39 +107,42 @@ internal static class PlayerMarkers
 
     internal static async Task Prewarm(GameObject player)
     {
-        if((mode.Value&Markers.Arrow)!=0) PrepareCrystals();
-        if((mode.Value&Markers.Tint)==0) return;
+        if(Arrows) PrepareCrystals();
+        if(!Tint) return;
         var actor=player.GetComponentInChildren<Player>(true);
         var skeletons=new[]{actor.NormalAnim,actor.ChickenAnim}
             .Concat(player.GetComponentsInChildren<PlayerSpine>(true).Select(spine=>spine.Anim.skeletonDataAsset));
         var materials=skeletons.Where(data=>data).Distinct().SelectMany(data=>data.atlasAssets)
             .Distinct().SelectMany(atlas=>atlas.Materials).Distinct().ToArray();
         var current=generation;
+        var color=palette.Value;
         var work=new List<Task<Texture2D?>>();
         foreach(var source in materials.Select(material=>material.mainTexture).Distinct())
         {
-            work.Add(WarmAtlas(source));
+            work.Add(WarmAtlas(source,color));
             await Task.Yield();
             if(current!=generation) return;
         }
         await Task.WhenAll(work);
         if(current!=generation) return;
-        foreach(var material in materials) PrepareMaterial(material);
+        foreach(var material in materials) PrepareMaterial(material,color);
     }
 
-    private static Task<Texture2D?> WarmAtlas(Texture source)
+    private static Task<Texture2D?> WarmAtlas(Texture source,Palette color)
     {
-        if(!tintedAtlases.TryGetValue(source,out var work)) tintedAtlases.Add(source,work=TintAtlas(source,generation));
+        var key=(source,color);
+        if(!tintedAtlases.TryGetValue(key,out var work)) tintedAtlases.Add(key,work=TintAtlas(source,generation,color));
         return work;
     }
 
-    private static bool PrepareMaterial(Material material)
+    private static bool PrepareMaterial(Material material,Palette color)
     {
-        if(tintedMaterials.ContainsKey(material)) return true;
-        var work=WarmAtlas(material.mainTexture);
+        var key=(material,color);
+        if(tintedMaterials.ContainsKey(key)) return true;
+        var work=WarmAtlas(material.mainTexture,color);
         if(!work.IsCompleted) return false;
         var texture=work.GetAwaiter().GetResult()!;
-        tintedMaterials.Add(material,new Material(material) {name=material.name+" (P2)",mainTexture=texture,hideFlags=HideFlags.DontUnloadUnusedAsset});
+        tintedMaterials.Add(key,new Material(material) {name=material.name+" (P2 "+color+")",mainTexture=texture,hideFlags=HideFlags.DontUnloadUnusedAsset});
         return true;
     }
 
@@ -110,68 +152,88 @@ internal static class PlayerMarkers
         var rig=rigs[1];
         if(!rig) return;
         boundTint=rig!.skeletonDataAsset;
-        var enabled=(mode.Value&Markers.Tint)!=0;
+        var enabled=Tint;
+        var color=palette.Value;
         foreach(var atlas in boundTint.atlasAssets)
         foreach(var material in atlas.Materials)
         {
             if(!enabled) rig.CustomMaterialOverride.Remove(material);
-            else if(!PrepareMaterial(material)) tintPending=true;
+            else if(!PrepareMaterial(material,color)) tintPending=true;
         }
         if(enabled && !tintPending)
             foreach(var atlas in boundTint.atlasAssets)
-            foreach(var material in atlas.Materials) rig.CustomMaterialOverride[material]=tintedMaterials[material];
+            foreach(var material in atlas.Materials) rig.CustomMaterialOverride[material]=tintedMaterials[(material,color)];
     }
 
-    private static async Task<Texture2D?> TintAtlas(Texture source,int current)
+    private static Task<Color32[]> SourcePixels(Texture source)
     {
-        await Task.Yield();
-        if(current!=generation || !source) return null;
+        if(sourceAtlases.TryGetValue(source,out var cached)) return cached;
         var linear=!source.isDataSRGB;
-        int width=source.width,height=source.height;
-        bool mip=source.mipmapCount>1;
-        var label=source.name;
-        var filter=source.filterMode;
-        var wrapU=source.wrapModeU;var wrapV=source.wrapModeV;
-        int anisotropy=source.anisoLevel;
-        var linearProject=QualitySettings.activeColorSpace==ColorSpace.Linear;
-        // Keep the native render target and ReadPixels conversion for exact color encoding.
-        // Prewarm calls this during the load and staggers atlas captures across frames.
-        var texture=new Texture2D(width,height,TextureFormat.RGBA32,mip,linear) {hideFlags=HideFlags.DontUnloadUnusedAsset};
-        var target=RenderTexture.GetTemporary(width,height,0,RenderTextureFormat.ARGB32,
+        var target=RenderTexture.GetTemporary(source.width,source.height,0,RenderTextureFormat.ARGB32,
             linear?RenderTextureReadWrite.Linear:RenderTextureReadWrite.sRGB);
-        var previous=RenderTexture.active;
         var srgbWrite=GL.sRGBWrite;
+        var completion=new TaskCompletionSource<Color32[]>();
         try
         {
-            Color32[] pixels;
-            try
+            GL.sRGBWrite=!linear && QualitySettings.activeColorSpace==ColorSpace.Linear;
+            Graphics.Blit(source,target);
+            AsyncGPUReadback.Request(target,0,TextureFormat.RGBA32,request=>
             {
-                GL.sRGBWrite=!linear && linearProject;
-                Graphics.Blit(source,target);
-                RenderTexture.active=target;
-                texture.ReadPixels(new Rect(0,0,width,height),0,0,false);
-                pixels=texture.GetPixels32();
-            }
-            finally {RenderTexture.active=previous;GL.sRGBWrite=srgbWrite;RenderTexture.ReleaseTemporary(target);}
-            await Task.Run(()=>Recolor(pixels,linear && linearProject));
-            if(current!=generation) {UnityEngine.Object.Destroy(texture);return null;}
-            texture.SetPixels32(pixels);
-            texture.name=label+" (P2)";
-            texture.filterMode=filter;
-            texture.wrapModeU=wrapU;
-            texture.wrapModeV=wrapV;
-            texture.anisoLevel=anisotropy;
-            texture.Apply(true,true);
-            return texture;
+                RenderTexture.ReleaseTemporary(target);
+                if(request.hasError) completion.SetException(new InvalidOperationException("Player atlas readback failed"));
+                else completion.SetResult(request.GetData<Color32>().ToArray());
+            });
         }
-        catch
-        {
-            UnityEngine.Object.Destroy(texture);
-            throw;
-        }
+        finally {GL.sRGBWrite=srgbWrite;}
+        sourceAtlases.Add(source,completion.Task);
+        return completion.Task;
     }
 
-    private static void Recolor(Color32[] pixels,bool convertGamma)
+    private static async Task<Texture2D?> TintAtlas(Texture source,int current,Palette color)
+    {
+        await Task.Yield();
+        if(current!=generation) return null;
+        var pixels=await SourcePixels(source);
+        if(current!=generation) return null;
+        bool linear=!source.isDataSRGB;
+        bool convertGamma=linear && QualitySettings.activeColorSpace==ColorSpace.Linear;
+        var recolored=await Task.Run(()=>
+        {
+            var copy=(Color32[])pixels.Clone();
+            Recolor(copy,convertGamma,color);
+            return copy;
+        });
+        return current==generation?Upload(source,recolored," (P2)",linear):null;
+    }
+
+    private static async Task<Texture2D?> OutlineAtlas(Texture source,int current)
+    {
+        var pixels=await SourcePixels(source);
+        var mask=await Task.Run(()=>
+        {
+            var copy=new Color32[pixels.Length];
+            for(int i=0;i<copy.Length;i++)
+            {
+                byte alpha=pixels[i].a;
+                copy[i]=new Color32(alpha,alpha,alpha,alpha);
+            }
+            return copy;
+        });
+        return current==generation?Upload(source,mask," (outline)",true):null;
+    }
+
+    private static Texture2D Upload(Texture source,Color32[] pixels,string suffix,bool linear)
+    {
+        var texture=new Texture2D(source.width,source.height,TextureFormat.RGBA32,source.mipmapCount>1,linear) {
+            hideFlags=HideFlags.DontUnloadUnusedAsset,name=source.name+suffix,filterMode=source.filterMode,
+            wrapModeU=source.wrapModeU,wrapModeV=source.wrapModeV,anisoLevel=source.anisoLevel
+        };
+        texture.SetPixels32(pixels);
+        texture.Apply(true,true);
+        return texture;
+    }
+
+    private static void Recolor(Color32[] pixels,bool convertGamma,Palette colorIndex)
     {
         for(int i=0;i<pixels.Length;i++)
         {
@@ -185,8 +247,9 @@ internal static class PlayerMarkers
                 Mathf.SmoothStep(0,1,(saturation-.05f)/.09f)*
                 Mathf.SmoothStep(0,1,(value-.19f)/.13f);
             if(weight==0) continue;
-            var rose=Mathf.Lerp(.90f,.81f,Mathf.InverseLerp(.47f,.72f,hue));
-            var color=Color.HSVToRGB(Mathf.Lerp(hue,rose,weight),saturation*(1-.22f*weight),value);
+            var shifted=paletteHues[(int)colorIndex]+Mathf.Lerp(.045f,-.045f,Mathf.InverseLerp(.47f,.72f,hue));
+            var color=Color.HSVToRGB(Mathf.Repeat(hue+Mathf.DeltaAngle(hue*360,shifted*360)*weight/360,1),
+                saturation*(1-.22f*weight),value);
             if(convertGamma) color=color.linear;
             color.a=pixel.a/255f;
             pixels[i]=color;
@@ -196,9 +259,11 @@ internal static class PlayerMarkers
     {
         tintPending=false;boundTint=null;
         if(rigs[1])
-            foreach(var material in tintedMaterials.Keys) rigs[1]!.CustomMaterialOverride.Remove(material);
+            foreach(var material in tintedMaterials.Keys) rigs[1]!.CustomMaterialOverride.Remove(material.Source);
         Array.Clear(rigs,0,rigs.Length);
         Array.Clear(renderers,0,renderers.Length);
+        foreach(var view in outlines) view?.Release();
+        Array.Clear(outlines,0,outlines.Length);
     }
 
     internal static void Release()
@@ -210,9 +275,16 @@ internal static class PlayerMarkers
             if(work.IsCompletedSuccessfully) UnityEngine.Object.Destroy(work.Result);
         tintedMaterials.Clear();
         tintedAtlases.Clear();
+        foreach(var work in masks.Values)
+            if(work.IsCompletedSuccessfully) UnityEngine.Object.Destroy(work.Result);
+        masks.Clear();
+        sourceAtlases.Clear();
         if(overlay) UnityEngine.Object.Destroy(overlay!.gameObject);
         overlay=null;
         Array.Clear(markers,0,markers.Length);
+        Array.Clear(arrows,0,arrows.Length);
+        Array.Clear(names,0,names.Length);
+        Array.Clear(waiting,0,waiting.Length);
         for(int i=0;i<crystals.Length;i++)
         {
             if(!crystals[i]) continue;
@@ -222,20 +294,21 @@ internal static class PlayerMarkers
         Array.Clear(crystals,0,crystals.Length);
     }
 
-    private static bool CanPresent()
+    private static bool CanPresent(bool showArrows,int waitMask)
     {
         if(!CoopSession.Active || CoopSession.Starting || CoopSession.Finished ||
-            (mode.Value&Markers.Arrow)==0 || Plugin.Instance.Paused ||
+            (!showArrows && waitMask==0) || Plugin.Instance.Paused ||
             Plugin.Instance.GuestPausePreview || Plugin.Instance.LeavingRoom || RoundPresentation.Blocked || Time.timeScale==0)
             return false;
-        if(CoopSession.Hero is HeroRun run)
+        if(CoopSession.HeroInFlow is HeroRun run)
         {
             if(run.Leaving || run.Trade.LocalPage!=TradePage.None || run.Trade.Awaiting ||
                 run.Camp.Phase is not (CampPhase.Free or CampPhase.Fighting) ||
                 (run.Level==-1 && (CoopSession.Host?HeroModePerformance.Performance || Player.IsPerformancing:run.FixedView.CampCameraLocked)))
                 return false;
         }
-        else if(!NetworkSession.Instance!.InBattle || CoopSession.Host && Player.IsPerformancing) return false;
+        // The local dual-actor test has a battle without a network session.
+        else if(NetworkSession.Instance is {InBattle:false} || CoopSession.Host && Player.IsPerformancing) return false;
         var modal=DynamicPanel.Instance;
         return !modal.ExistFrame && !modal.ExistTeaching && !modal.ExistTC && !PausePanel.Instance.gameObject.activeInHierarchy &&
             !LoadingPanel.Instance.gameObject.activeInHierarchy && !DialoguePanel.Instance.gameObject.activeInHierarchy;
@@ -244,7 +317,21 @@ internal static class PlayerMarkers
     internal static void Present()
     {
         if(tintPending || rigs[1] && rigs[1]!.skeletonDataAsset!=boundTint) ApplyTint();
-        var camera=CanPresent()?Camera.main:null;
+        if(OutlineEnabled)
+        {
+            var outlineCamera=Camera.main;
+            for(int i=0;i<rigs.Length;i++)
+                if(rigs[i] && renderers[i] is MeshRenderer source && outlineCamera)
+                {
+                    outlines[i]??=new PlayerOutline(rigs[i]!,source);
+                    outlines[i]!.Present(outlineCamera,i==0?new Color32(106,216,255,255):paletteColors[ColorIndex]);
+                }
+        }
+        else
+            foreach(var view in outlines) view?.Hide();
+        bool showArrows=Arrows;
+        int waitMask=CoopSession.HeroInFlow is {Level:-1} hero?hero.Camp.Waiting:0;
+        var camera=CanPresent(showArrows,waitMask)?Camera.main:null;
         if(!camera)
         {
             if(overlay) overlay!.enabled=false;
@@ -260,6 +347,7 @@ internal static class PlayerMarkers
         for(int i=0;i<2;i++)
         {
             var marker=markers[i];
+            bool showWaiting=(waitMask&(1<<i))!=0;
             var dead=CoopSession.Host ? i>=ActorContexts.Actors.Count || ActorContexts.Actors[i].Dead : room.World.Dead[i];
             var renderer=renderers[i];
             if(dead || !renderer || !renderer!.enabled || !renderer.gameObject.activeInHierarchy)
@@ -273,13 +361,105 @@ internal static class PlayerMarkers
             var point=camera!.WorldToScreenPoint(origin);
             var breath=Mathf.Sin(Time.unscaledTime*2.8f+i);
             var tip=new Vector2(point.x,point.y)/scale+new Vector2(0,5+1.5f*breath);
-            var visible=point.z>0 && tip.x>=ArrowWidth/2 && tip.x<=screenSize.x-ArrowWidth/2 &&
-                tip.y>=0 && tip.y+MarkerHeight<=screenSize.y;
+            float height=showWaiting?(showArrows?108:52):MarkerHeight;
+            var visible=(showArrows || showWaiting) && point.z>0 && tip.x>=ArrowWidth/2 &&
+                tip.x<=screenSize.x-ArrowWidth/2 && tip.y>=0 && tip.y+height<=screenSize.y;
             marker.gameObject.SetActive(visible);
             if(!visible) continue;
+            arrows[i].enabled=names[i].enabled=showArrows;
+            waiting[i].enabled=showWaiting;
+            if(showWaiting)
+            {
+                waiting[i].text=CoopText.Get(CoopSession.RequireHeroFlow().Camp.CompassPending?"compass.waiting":"lobby.readyState");
+                waiting[i].rectTransform.anchoredPosition=new Vector2(0,showArrows?51:-5);
+            }
             var local=i==(CoopSession.Host?0:1);
             marker.alpha=(local?.95f:.85f)+.02f*breath;
             ((RectTransform)marker.transform).anchoredPosition=tip;
+        }
+    }
+
+    private sealed class PlayerOutline
+    {
+        private static readonly Vector2[] directions={Vector2.up,Vector2.right,Vector2.down,Vector2.left};
+        private readonly MeshRenderer source;
+        private readonly MeshFilter mesh;
+        private readonly GameObject root;
+        private readonly MeshFilter[] copies=new MeshFilter[directions.Length];
+        private readonly MeshRenderer[] rims=new MeshRenderer[directions.Length];
+        private readonly List<Material> current=new(), applied=new(), ink=new();
+        private readonly Dictionary<Material,Material> materials=new();
+        private readonly MaterialPropertyBlock color=new();
+        private Color appliedColor;
+
+        internal PlayerOutline(SkeletonAnimation rig,MeshRenderer source)
+        {
+            this.source=source;
+            mesh=rig.GetComponent<MeshFilter>();
+            root=new GameObject("THOIFNet Character Outline");
+            root.transform.SetParent(rig.transform,false);
+            root.SetActive(false);
+            for(int i=0;i<rims.Length;i++)
+            {
+                var copy=new GameObject("Outline",typeof(MeshFilter),typeof(MeshRenderer));
+                copy.layer=rig.gameObject.layer;
+                copy.transform.SetParent(root.transform,false);
+                copies[i]=copy.GetComponent<MeshFilter>();
+                rims[i]=copy.GetComponent<MeshRenderer>();
+                rims[i].shadowCastingMode=ShadowCastingMode.Off;
+                rims[i].receiveShadows=false;
+            }
+        }
+
+        internal void Present(Camera camera,Color value)
+        {
+            if(!source.enabled || !source.gameObject.activeInHierarchy || !mesh.sharedMesh) {Hide();return;}
+            source.GetSharedMaterials(current);
+            if(!current.SequenceEqual(applied))
+            {
+                ink.Clear();
+                foreach(var original in current)
+                {
+                    if(!materials.TryGetValue(original,out var rim))
+                    {
+                        var atlas=original.mainTexture;
+                        foreach(var pair in tintedMaterials)
+                            if(pair.Value==original) {atlas=pair.Key.Source.mainTexture;break;}
+                        if(!masks.TryGetValue(atlas,out var work)) masks.Add(atlas,work=OutlineAtlas(atlas,generation));
+                        if(!work.IsCompleted) {Hide();return;}
+                        rim=new Material(original) {mainTexture=work.GetAwaiter().GetResult()};
+                        materials.Add(original,rim);
+                    }
+                    ink.Add(rim);
+                }
+                foreach(var renderer in rims) renderer.SetSharedMaterials(ink);
+                applied.Clear();
+                applied.AddRange(current);
+            }
+            if(appliedColor!=value)
+            {
+                appliedColor=value;
+                color.SetColor("_Color",value);
+                foreach(var renderer in rims) renderer.SetPropertyBlock(color);
+            }
+            root.SetActive(true);
+            float width=2*camera.orthographicSize/camera.pixelHeight*3.0f;
+            for(int i=0;i<rims.Length;i++)
+            {
+                var rim=rims[i];
+                copies[i].sharedMesh=mesh.sharedMesh;
+                rim.sortingLayerID=source.sortingLayerID;
+                rim.sortingOrder=source.sortingOrder-1;
+                var offset=directions[i]*width;
+                rim.transform.position=root.transform.position+camera.transform.right*offset.x+camera.transform.up*offset.y;
+            }
+        }
+
+        internal void Hide()=>root.SetActive(false);
+        internal void Release()
+        {
+            UnityEngine.Object.Destroy(root);
+            foreach(var material in materials.Values) UnityEngine.Object.Destroy(material);
         }
     }
 
@@ -328,6 +508,15 @@ internal static class PlayerMarkers
             var outline=label.GetComponent<Outline>();
             outline.effectColor=ink;
             outline.effectDistance=new Vector2(1.6f,1.6f);
+            arrows[i]=arrow;
+            names[i]=label;
+            var status=UnityEngine.Object.Instantiate(label,rect,false);
+            status.name="Waiting";
+            status.fontSize=36;
+            status.rectTransform.sizeDelta=new Vector2(320,48);
+            status.GetComponent<Outline>().effectDistance=new Vector2(2.2f,2.2f);
+            status.enabled=false;
+            waiting[i]=status;
         }
         return canvas;
     }
@@ -338,9 +527,14 @@ internal static class PlayerMarkers
     private static void PrepareCrystals()
     {
         if(crystals[0]) return;
-        byte[] shape=CrystalShape();
-        crystals[0]=Crystal(shape,new Color32(18,40,65,255),new Color32(106,216,255,255));
-        crystals[1]=Crystal(shape,new Color32(63,23,59,255),new Color32(255,140,224,255));
+        (crystals[0],crystals[1])=CreateCrystals();
+    }
+
+    internal static (Sprite P1,Sprite P2) CreateCrystals()
+    {
+        var shape=CrystalShape();
+        return (Crystal(shape,new Color32(18,40,65,255),new Color32(106,216,255,255)),
+            Crystal(shape,new Color32(63,23,59,255),new Color32(255,140,224,255)));
     }
 
     // A scanline intersects the outline and the round stroke of each edge in intervals.

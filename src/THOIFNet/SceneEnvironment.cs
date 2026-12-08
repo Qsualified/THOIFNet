@@ -66,13 +66,13 @@ internal static class SceneEnvironment
     private static byte[]? pendingCampNodes;
     internal static void Loaded(Scene scene)
     {
-        CoopSession.Hero?.Camp.ClearTargetCache();
+        CoopSession.CampScene?.Camp.ClearTargetCache();
         if(!CoopSession.Active || !EncounterCatalog.BattleScene(scene)) return;
         var views=new List<Renderer>();var lamps=new List<Light2D>();
         var roots=scene.GetRootGameObjects();
         foreach(var root in roots)
         {views.AddRange(root.GetComponentsInChildren<Renderer>(true));lamps.AddRange(root.GetComponentsInChildren<Light2D>(true));}
-        if(scene.name=="营地" && CoopSession.Hero!=null)
+        if(scene.name=="营地" && CoopSession.CampScene != null)
         {
             campNodes=roots.SelectMany(root=>root.GetComponentsInChildren<Transform>(true)).ToArray();
             sentCampNodes=new byte[(campNodes.Length+7)/8];
@@ -239,7 +239,7 @@ internal static class SceneEnvironment
     {
         Protocol.Require(r,16);var incomingEpoch=r.GetUInt();var serial=r.GetUInt();var stamp=Protocol.Float(r);var total=r.GetUShort();var count=r.GetUShort();
         if(count>RendererBatchLimit || count>total) throw new InvalidDataException("Invalid environment count");
-        var current=NetworkSession.Instance!.InBattle && incomingEpoch==epoch;
+        var current=NetworkSession.Instance!.WorldActive && incomingEpoch==epoch;
         // The guest only enters InBattle for a round after Begin, which is gated behind SceneReady for
         // that same fresh Epoch, so a registered battle scene is always present here. The layout check
         // therefore stays a true validation of a genuine mismatch, not a race to be tolerated.
@@ -289,7 +289,7 @@ internal static class SceneEnvironment
     internal static void ReadSprite(NetDataReader r,uint epoch)
     {
         var batch=Protocol.ReadEnvironmentSprites(r,spriteBatch);
-        if(batch.Epoch!=epoch || !NetworkSession.Instance!.InBattle) return;
+        if(batch.Epoch!=epoch || !NetworkSession.Instance!.WorldActive) return;
         for(var i=0;i<batch.Count;i++)
         {
             var index=spriteBatch[i].Index;

@@ -63,16 +63,16 @@ internal sealed class HeroEndgame
         bool playDefeat=died && !BaseSingleTon<SaveManager>.Instance.SettingData.Current.SkipDieAnim;
         TeamDown=false;
         room.Send(Message.HeroRetry,w=>{w.Put(old);w.Put(old+1);w.Put(playDefeat);});
-        room.ResetHeroScene(old+1,sameScene:true);
+        room.ResetScene(old+1,sameScene:true);
         run.Camp.SetEndingPhase(CampPhase.Retrying);
         CoopSession.Starting=true;
         Plugin.Instance.StartCoroutine(Restart());
         IEnumerator Restart()
         {
             yield return null;
-            if(CoopSession.Hero!=run || !room.Connected || Plugin.Instance.LeavingRoom || run.Leaving)
+        if(CoopSession.HeroInFlow!=run || !room.Connected || Plugin.Instance.LeavingRoom || run.Leaving)
             {
-                if(CoopSession.Hero==run) CoopSession.Starting=false;
+            if(CoopSession.HeroInFlow==run) CoopSession.Starting=false;
                 yield break;
             }
             var battle=BaseSingleTon<BattleManager>.Instance;
@@ -169,7 +169,6 @@ internal sealed class HeroEndgame
         d.Out=score.History.Select(g=>(g.Level,g.First,g.Second)).ToList();
         d.CoinTotal=score.CoinTotal;
         shown=true;
-        Plugin.Instance.HidePanel();
         BattlePanel.Instance.Hide();
         CoopSession.Finished=true;
         var page=JieSuan_Final.Instance;
@@ -193,14 +192,14 @@ internal sealed class HeroEndgame
         if(room.Host) Acknowledge(1);
         else
         {
-            room.Pair!.SyncGuestTeaching(CoopSession.Hero!);
+            room.Pair!.SyncGuestTeaching(CoopSession.RequireHeroFlow());
             room.Send(Message.HeroTerminal,w=>{w.Put(room.Epoch);w.Put((byte)2);});
         }
     }
 
     internal void HoldClock()
     {
-        if(shown && !CoopSession.Hero!.Leaving) Time.timeScale=0;
+        if(shown && !CoopSession.RequireHeroFlow().Leaving) Time.timeScale=0;
     }
 
     private void Acknowledge(int actor)
@@ -249,7 +248,7 @@ internal sealed class HeroEndgame
 
     internal static void Receive(NetworkSession room,Message type,NetDataReader reader)
     {
-        var run=CoopSession.Hero;
+        var run=CoopSession.HeroInFlow;
         Protocol.Require(reader,type==Message.HeroRetry?9:5);
         var epoch=reader.GetUInt();
         if(epoch!=room.Epoch || run==null || run.Leaving) return;
@@ -258,7 +257,7 @@ internal sealed class HeroEndgame
             uint next=reader.GetUInt();
             if(room.Host || next!=epoch+1) return;
             bool playDefeat=reader.GetBool();
-            room.ResetHeroScene(next,sameScene:true); run.Scene++;
+            room.ResetScene(next,sameScene:true); run.Scene++;
             if(playDefeat)
             {
                 var ui=UIMgr.Instance;

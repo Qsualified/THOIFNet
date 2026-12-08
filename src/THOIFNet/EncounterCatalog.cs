@@ -87,7 +87,7 @@ internal static class EncounterCatalog
     internal static bool BattleScene(UnityEngine.SceneManagement.Scene scene)
     {
         if(!CoopSession.Active) return false;
-        if(CoopSession.Hero is not HeroRun hero) return scene.name==Level.sceneId;
+        if((CoopSession.CampScene ?? CoopSession.HeroInFlow) is not HeroRun hero) return scene.name==Level.sceneId;
         var path=hero.Level==-1 ? BaseSingleTon<ConfigManager>.Instance.cfgScene[EnumScene.A999].path :
             DataMgr.AssetPathDic[hero.Row.sceneId];
         return scene.name==System.IO.Path.GetFileNameWithoutExtension(ToolFun.Get1K2K4KPath(path));

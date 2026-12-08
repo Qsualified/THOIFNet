@@ -95,6 +95,7 @@ internal sealed class EquipmentLobby
     internal void Broadcast()
     {
         if(!session.Connected) return;
+        CoopSession.OpenBossLobby();
         ConfigurationReceived=true;
         session.Send(Message.Lobby,w=>{w.Put(Revision);w.Put(Selecting);Encounter.Write(w);for(var i=0;i<2;i++) {Choices[i].Write(w);w.Put(revisions[i]);w.Put(Ready[i]);w.Put(Warmed[i]);}});
     }
@@ -111,7 +112,6 @@ internal sealed class EquipmentLobby
         var error=EncounterCatalog.Validate(value);if(error.Length>0) {Plugin.Instance.Status=error;return;}
         if(value.Boss==Encounter.Boss && value.Challenge==Encounter.Challenge && value.Stage==Encounter.Stage) return;
         Encounter=value;Ready[0]=Ready[1]=false;Changed();
-        BeginBasePreload();
     }
     internal void EnterEquipment()
     {
@@ -124,15 +124,9 @@ internal sealed class EquipmentLobby
         if(session.Host) {Selecting=true;Ready[0]=Ready[1]=false;EquipmentVisuals.Clear();Changed();}
         else session.Send(Message.PreparationBack,w=>w.Put(Revision));
     }
-    // The pause menu exit must work during a battle, but ReturnSelection deliberately refuses then:
-    // the session still owns the battle scene, actors and save references, and flipping Selecting
-    // without tearing those down left the room in a half-state. Leaving first restores the menu and
-    // the native save objects, after which the normal selection path is safe to run.
-    //
-    // Only the host can close a round. It publishes the destination page (selection vs equipment)
-    // in the ordered Lobby broadcast and only then orders the guest's teardown with the existing
-    // Prepare(epoch) message; both travel on ordered channel 0, so the guest always adopts the
-    // page before it stops being in battle and can never paint the equipment page on an exit.
+    // Publish selection before Prepare on ordered channel 0. The expedition
+    // returns to A999 after the old battle exits. The isolated legacy entry
+    // still returns through the menu.
     private bool returningFromBattle;
     internal bool ReturningFromBattle=>returningFromBattle;
     internal void ReturnSelectionFromBattle()
@@ -145,11 +139,7 @@ internal sealed class EquipmentLobby
         // racing the automatic return after a result) must not start a second Leave.
         if(!session.CanTeardown) return;
         returningFromBattle=true;
-        // No resource release here. The battle is still live on both peers while this destination is
-        // published, and CoopSession.Leave owns the ordered closure (CombatTips.Release, then
-        // EquipmentVisuals.Clear once the scene is actually gone). Clearing here dropped the
-        // addressables that were still being reported, so every subsequent CombatTips.Report touched a
-        // destroyed prefab and the guest's Leave threw before it could finish.
+        // Keep the addressables alive while the old battle can still report CombatTips.
         Selecting=true;Ready[0]=Ready[1]=false;
         Broadcast();
 #if THOIFNET_TEST
@@ -166,6 +156,11 @@ internal sealed class EquipmentLobby
     {
         try
         {
+            if (CoopSession.Hero is {Suspended:true})
+            {
+                yield return CoopSession.ReturnBossToCamp(session);
+                yield break;
+            }
             yield return CoopSession.Leave();
             // A leave that failed keeps the session active; showing selection over the still live
             // battle scene is exactly the half-state this path exists to avoid.
@@ -197,6 +192,14 @@ internal sealed class EquipmentLobby
             }
         EnsureWarm();
         if(session.Host && BothReady && !session.InBattle && RoundPresentation.Enabled) session.Begin();
+    }
+    internal void ResetExpedition()
+    {
+        ConfigurationReceived = false;
+        Selecting = true;
+        Ready[0] = Ready[1] = false;
+        Warmed[0] = Warmed[1] = 0;
+        ReleaseBasePreload();
     }
     internal void SetLocal(LoadoutSelection value)
     {
@@ -243,9 +246,10 @@ internal sealed class EquipmentLobby
         if(!session.InBattle && (changed || phaseChanged || otherWasReady && !Ready[1-Local]))
         {
             ReleaseBasePreload();
-            if(encounterChanged || !Selecting && (changed || phaseChanged)) BeginBasePreload();
+            if(!Selecting && (changed || phaseChanged)) BeginBasePreload();
         }
-        ConfigurationReceived=true;if(changed) MarkReady(Ready[Local],Warmed[Local]);EnsureWarm();
+        CoopSession.OpenBossLobby();
+        ConfigurationReceived=true;if(changed && !Selecting) MarkReady(Ready[Local],Warmed[Local]);EnsureWarm();
     }
     internal void ToggleReady()
     {
@@ -291,7 +295,8 @@ internal sealed class EquipmentLobby
     }
     private IEnumerator WarmResources(LoadoutSelection[] choices,EncounterSelection encounter)
     {
-        session.World.Clear();BattleVisuals.Clear();CombatTips.Release();EquipmentVisuals.Clear();
+        if (!CoopSession.CampOverlay) session.World.Clear();
+        BattleVisuals.Clear();CombatTips.Release();EquipmentVisuals.Clear();
         var config=BaseSingleTon<ConfigManager>.Instance;var level=config.cfgLevel[EncounterCatalog.Definition(encounter).Mode(encounter.Challenge).level];
         yield return EquipmentVisuals.Preload("player",DataMgr.AssetPathDic[level.playerId]);
         var playerPrefab=EquipmentVisuals.Prefab("player");BattleVisuals.Register("player",playerPrefab);
@@ -337,7 +342,7 @@ internal sealed class EquipmentLobby
     private void MarkReady(bool ready,uint warmed)
     {
         Ready[Local]=ready;Warmed[Local]=warmed;
-        if(session.Host) Broadcast();else session.Send(Message.LobbyReady,w=>{w.Put(revisions[1]);w.Put(Revision);w.Put(ready);w.Put(warmed);});
+        if(session.Host) Broadcast();else session.Send(Message.EquipmentReady,w=>{w.Put(revisions[1]);w.Put(Revision);w.Put(ready);w.Put(warmed);});
     }
     internal void ReadReady(NetDataReader r)
     {

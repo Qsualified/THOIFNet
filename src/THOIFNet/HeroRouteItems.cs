@@ -23,7 +23,7 @@ internal static class HeroRouteItems
     private static int Held(int item)
     {
         var count=DataMgr.GetItemCount(item);
-        if(CoopSession.Host && CoopSession.Hero is HeroRun run && item is 451 or 452 or 453 or 454)
+        if(CoopSession.Host && CoopSession.HeroInFlow is HeroRun run && item is 451 or 452 or 453 or 454)
             return run.Shared.CurKnapsack.Count(p=>p.ID==item)+run.Personal(2).CurKnapsack.Count(p=>p.ID==item);
         return count;
     }
@@ -45,7 +45,7 @@ internal static class HeroEncounterChance
     }
     private static bool Prefix(MethodBase __originalMethod,ref float __result)
     {
-        if(!CoopSession.Host || CoopSession.Hero is not HeroRun run) return true;
+        if(!CoopSession.Host || CoopSession.HeroInFlow is not HeroRun run) return true;
         var host=run.Shared;var guest=run.Personal(2);
         var (baseValue,first,second)=__originalMethod.Name switch {
             "get_"+nameof(DataMgr.有利战斗事件倍率)=>(1f,host.PP13,guest.PP13),
@@ -65,7 +65,7 @@ internal static class HeroSocketConfirmation
             m.GetMethodBody()!=null && m.ReturnType==typeof(void));
     private static void Spend(string events,List<int> tasks)
     {
-        if(CoopSession.Hero is not HeroRun run || events!="【移除道具，454】") {ToolFun.ExecuteEvents(events,tasks);return;}
+        if(CoopSession.HeroInFlow is not HeroRun run || events!="【移除道具，454】") {ToolFun.ExecuteEvents(events,tasks);return;}
         var room=NetworkSession.Instance!;
         // The host supplies the stone when both owners have one.
         var owner=ActorContexts.Actors.First(a=>a.Data.CurKnapsack.Any(p=>p.ID==454));
@@ -74,7 +74,7 @@ internal static class HeroSocketConfirmation
     }
     private static void Save(HoreModeSettings settings)
     {
-        if(CoopSession.Hero is HeroRun run)
+        if(CoopSession.HeroInFlow is HeroRun run)
         {
             var room=NetworkSession.Instance!;
             if(!room.CaptureHero(run,phase:"camp",operation:"socket/"+room.Pair!.Store.Current!.Open!.Run)) return;
@@ -115,7 +115,7 @@ internal static class NativeQuizQuestions
 [HarmonyPatch(typeof(DialoguePanel),nameof(DialoguePanel.SelectIndex))]
 internal static class HeroQuizAnswer
 {
-    private static bool Prefix(int __0)=>CoopSession.Hero?.Trade.Answer(__0)!=true;
+    private static bool Prefix(int __0)=>CoopSession.HeroInFlow?.Trade.Answer(__0)!=true;
 }
 
 [HarmonyPatch(typeof(RoomSelected),nameof(RoomSelected.ShowInterval))]
@@ -123,7 +123,7 @@ internal static class HeroSocketVisibility
 {
     private static void Postfix(RoomSelected __instance)
     {
-        if(CoopSession.Host && CoopSession.Hero is HeroRun run && run.Shared.Out.Count<7 &&
+        if(CoopSession.Host && CoopSession.HeroInFlow is HeroRun run && run.Shared.Out.Count<7 &&
             run.Personal(2).m_Knapsack.Contains(454))
             __instance.镶嵌按钮.SetActive(true);
     }
@@ -134,12 +134,12 @@ internal static class HeroSocketRequest
 {
     private static void Confirm(DynamicPanel panel,int prompt,UnityEngine.Events.UnityAction yes,bool pause,UnityEngine.Events.UnityAction no)
     {
-        var run=CoopSession.Hero;
+        var run=CoopSession.HeroInFlow;
         if(run==null) {panel.ShowComfirm(prompt,yes,pause,no);return;}
         var camp=run.Camp; var visit=camp.Visit;var cycle=camp.Cycle;
         panel.ShowComfirm(prompt,()=>
         {
-            if(CoopSession.Hero==run && !run.Leaving && !Plugin.Instance.LeavingRoom && camp.Selecting && camp.Visit==visit && camp.Cycle==cycle && run.GemOwner.Length==0)
+        if(CoopSession.HeroInFlow==run && !run.Leaving && !Plugin.Instance.LeavingRoom && camp.Selecting && camp.Visit==visit && camp.Cycle==cycle && run.GemOwner.Length==0)
                 yes();
         },pause,no);
     }
@@ -153,8 +153,8 @@ internal static class HeroSocketRequest
 [HarmonyPatch(typeof(Player),"Update")]
 internal static class HeroPersonalGem
 {
-    private static bool SoloGrant(bool acquired)=>CoopSession.Hero==null && acquired;
-    private static int FragmentCount(int item)=>item==453 && CoopSession.Hero!=null?0:DataMgr.GetItemCount(item);
+    private static bool SoloGrant(bool acquired)=>!CoopSession.HeroHooksActive && acquired;
+    private static int FragmentCount(int item)=>item==453 && CoopSession.HeroHooksActive?0:DataMgr.GetItemCount(item);
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         var flag=AccessTools.Field(typeof(PlayerData),nameof(PlayerData.得到过宝石));

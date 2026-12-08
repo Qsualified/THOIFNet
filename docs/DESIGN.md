@@ -1,16 +1,28 @@
 # THOIFNet 联机实现设计参考
 
-本文保留 Boss 合作的协议 8 设计基线，模块结构取自 0.5.1。v1.0.0 历史候选验证过协议 19，正式发布使用协议 20。v1.0.4 候选使用协议 24，包定义以源码为准。勇者配对、存档与玩法流程见 [勇者模式迁移计划](THOIFNet-Hero-Coop-Migration-Plan.md)。版本变化和验证状态见 [CHANGELOG](../CHANGELOG.md) 与 [进度记录](PROGRESS.md)。
+本文先记录 **v1.1.0 · 协议 25** 的入口与会话切换，再保留 0.5.1 时期的协议 8 设计基线。v1.1.0 与 v1.0.4 · 协议 24 联机不兼容，双方需一起升级。勇者配对、存档与玩法流程见 [勇者模式迁移计划](THOIFNet-Hero-Coop-Migration-Plan.md)。版本变化和验证状态见 [CHANGELOG](../CHANGELOG.md) 与 [进度记录](PROGRESS.md)。
 
 支持游戏 1.0.91 / 资源 1.0.49 / BuildID 23940636，Unity 6000.0.46f1 Mono。原版 `Assembly-CSharp.dll` SHA-256 为 `3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb`；该哈希在 `Plugin.Awake` 与 `scripts/Install.ps1` 中写死并比对；`NetworkSession.GameHash` 是运行期对游戏程序集重新计算的 SHA-256，用作连接密钥的一部分，并非第三处字面量。任一处不匹配即拒绝加载或安装。
 
 用户研究报告仅作架构参考，未执行其中任何面向外部的建议。
 
-## 模块划分
+## v1.1.0 房间、外观与首营切换
+
+- `CoopLobbyPage` 与 `CoopLobbyArt` 从主菜单「勇者模式」打开原版图鉴手账。房间外有「创建房间」「加入房间」「外观设置」，房间内有「联机房间」「外观设置」。Esc 或手柄 B 返回，入房后先确认。主菜单异步预加载资源并复用页面，主动离房、断线或被请离后保留纸纹。
+- `NetworkSession.Lobby` 处理直连房间的准备、开局倒计时、满员拒绝和请离。房主可请离未准备的客机并限制该来源 IP 在本次房间重连。连接密钥为 `THOIFNet/{协议}/{游戏哈希}/{Mod 哈希}`。F8 房间入口和连接口令已移除。
+- `PlayerMarkers` 保存独立的 P2 换色（默认关闭）、P1 / P2 箭头和人物描边，以及五种 P2 配色。手账「外观设置」与 `CoopPauseMenu` 的「设置 → 联机设置」共享这些本机设置。暂停页复用原版设置行的布局，并嵌入正常、选中和按下三张手绘贴图。
+- `HeroCamp.Compass` 管理首营地图仪邀请与确认。`NetworkSession.Expedition` 在有序控制通道上协调 `HeroToBoss` 和 `BossToHero`；进 Boss 合作前等待首营记录提交。战后回同一个首营并自动重开罗盘，关闭罗盘恢复双方勇者槽及首营控制。
+- 首营加载期间预载图鉴以避开首次对话后的同步资源加载，对话同步使用原版资源键。客机在营地显示双方飞行拖尾；退出远征和勇者首战后的配装状态均有定点回归。诊断层默认 `DebugOverlay=false`。
+
+[房间与网络流程](NETWORK.md) · [原版复用记录](NATIVE-REUSE-1.1.0.md) · [验证范围](VALIDATION.md)
+
+## 协议 8 设计基线（历史）
+
+### 模块划分
 
 | 文件 | 职责 |
 |---|---|
-| `Plugin.cs` | BepInEx 入口、F8 面板、房间创建/加入、离房收尾、版本常量 |
+| `Plugin.cs` | BepInEx 入口、房间创建/加入、离房收尾、版本常量 |
 | `NetworkSession.cs` | LiteNetLib 连接、消息分派、输入收发、MTU 校验、断开处理 |
 | `Protocol.cs` | 消息枚举、输入/姿态/光束的线格式与边界校验 |
 | `NetworkTiming.cs` | 主机时钟偏移估计、抖动缓冲、播放时刻推进 |
@@ -35,7 +47,7 @@
 | `PlayerBeamView.cs` | 客机玩家光束的层级与姿态应用 |
 | `*Test.cs` | 仅隔离模式运行的定点验证 |
 
-## 会话生命周期
+### 会话生命周期
 
 ```text
 主菜单 → 创建/加入房间 → Boss 选择（房主操作，客机只读）
@@ -51,9 +63,9 @@
 - **确认语义**：确认后进入只读等待，"确认"变"取消确认"。任一方返回都会取消双方确认和预热、保留搭配、回 Boss 页。旧确认因版本号不匹配而失效。
 - **预热屏障**：`Warmed[]` 必须等于当前 `Revision` 才允许开战；`BothReady` 同时要求双方搭配通过校验。
 
-## 协议 8
+### 协议 8 消息与投递
 
-LiteNetLib UDP，最多两人。连接密钥为 `THOIFNet/{协议}/{游戏哈希}/{Mod 哈希}/{房间口令}`，因此双方必须使用完全相同的游戏与 DLL。
+历史基线使用 LiteNetLib UDP，最多两人。
 
 ### 消息类型
 
@@ -222,7 +234,7 @@ LiteNetLib UDP，最多两人。连接密钥为 `THOIFNet/{协议}/{游戏哈希
 
 ## 诊断
 
-F8 摘要每秒刷新，按需输出分阶段 P95/P99、长帧、上下文与同步耗时、流量、RTT、快照年龄/间隔/丢包估计、输入确认、可靠积压与校正。使用实际计时与发行版可用的 [Unity ProfilerRecorder](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Unity.Profiling.ProfilerRecorder.html)；不可用计数器显式标记 -1。
+当前版本可从房间页「外观设置」或「暂停 → 设置 → 联机设置」保存诊断，输出分阶段 P95/P99、长帧、上下文与同步耗时、流量、RTT、快照年龄/间隔/丢包估计、输入确认、可靠积压与校正。使用实际计时与发行版可用的 [Unity ProfilerRecorder](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Unity.Profiling.ProfilerRecorder.html)；不可用计数器显式标记 -1。
 
 原有 `SyncTicks` 范围是 network update + World.Update + music，分项计时与其重叠，不能相加当作总帧耗时。冲刺反馈计时从客户端输入回调到 Unity 帧渲染结束，未计入物理按键采样与显示器扫描，不是硬件端到端光电测量。
 

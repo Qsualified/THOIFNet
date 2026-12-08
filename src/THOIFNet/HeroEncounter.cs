@@ -25,7 +25,7 @@ internal static class HeroEncounter
     }
     private static GameObject Warning(GameObject prefab,Transform parent)
     {
-        if(CoopSession.Host && CoopSession.Hero is HeroRun run)
+        if(CoopSession.Host && CoopSession.HeroInFlow is HeroRun run)
         {
             var room=NetworkSession.Instance!;
             room.Send(Message.HeroEncounterTip,w=>{w.Put(room.Epoch);w.Put(run.Shared.CurData3);});
@@ -35,7 +35,7 @@ internal static class HeroEncounter
     private static GameObject Spawn(GameObject prefab)
     {
         var go=Object.Instantiate(prefab);
-        if(CoopSession.Host && CoopSession.Hero is HeroRun run)
+        if(CoopSession.Host && CoopSession.HeroInFlow is HeroRun run)
             run.Encounter=go;
         return go;
     }
@@ -44,7 +44,7 @@ internal static class HeroEncounter
 [HarmonyPatch(typeof(HoreModeSettings),nameof(HoreModeSettings.CreateTip))]
 internal static class HostEncounterController
 {
-    private static bool Prefix()=>CoopSession.Hero==null || CoopSession.Host;
+    private static bool Prefix()=>!CoopSession.HeroHooksActive || CoopSession.Host;
 }
 
 // Native controllers instantiate these outside their own transform hierarchy.
@@ -70,7 +70,7 @@ internal static class HeroEncounterEffects
     private static GameObject Spawn(GameObject prefab)
     {
         var go=Object.Instantiate(prefab);
-        if(CoopSession.Host && CoopSession.Hero is HeroRun run)
+        if(CoopSession.Host && CoopSession.HeroInFlow is HeroRun run)
         {
             run.EncounterEffects.Add(go);
             NetworkSession.Instance!.World.SpawnEncounter(go,run.Shared.CurData3,prefab.name);
@@ -96,7 +96,7 @@ internal static class HeroEncounterBuff
 {
     private static void Postfix(BattleEvent1 __instance)
     {
-        if(!CoopSession.Host || CoopSession.Hero==null) return;
+        if(!CoopSession.Host || !CoopSession.HeroHooksActive) return;
         var guest=ActorContexts.Actors[1];
         using(guest.Enter())
             foreach(var buff in __instance.BuffList) guest.Player.BuffContainer.TryAddBuff(buff,guest.Player);
@@ -110,7 +110,7 @@ internal static class HeroArenaFailure
 {
     private static bool Prefix(bool playerIsDie,ref System.Collections.IEnumerator __result)
     {
-        if(!playerIsDie || CoopSession.Hero is not HeroRun run || run.Endgame.StartingNativeRetry) return true;
+        if(!playerIsDie || CoopSession.HeroInFlow is not HeroRun run || run.Endgame.StartingNativeRetry) return true;
         if(CoopSession.Host && run.Camp.Phase==CampPhase.Fighting && !run.Endgame.TeamDown)
         {
             run.Endgame.TeamDown=true;
@@ -129,7 +129,7 @@ internal static class HeroRetrySummonDeath
     private static void Prefix(Patrol __instance,bool killDie,out bool __state)
     {
         __state=__instance.DontScale;
-        if(!killDie && CoopSession.Host && CoopSession.Hero?.Camp.Phase==CampPhase.Retrying)
+        if(!killDie && CoopSession.Host && CoopSession.HeroInFlow?.Camp.Phase==CampPhase.Retrying)
             __instance.DontScale=true;
     }
     private static void Postfix(Patrol __instance,bool __state)=>__instance.DontScale=__state;
@@ -140,7 +140,7 @@ internal static class HeroRetrySummonDeath
 [HarmonyPatch(typeof(DataMgr),nameof(DataMgr.NextLevel))]
 internal static class HeroBaseRoute
 {
-    private static bool Available(bool installed)=>CoopSession.Hero==null && installed;
+    private static bool Available(bool installed)=>!CoopSession.HeroHooksActive && installed;
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
     {
         var gates=new[]{nameof(GameManager.恋恋DLC),nameof(GameManager.妹红辉夜DLC),nameof(GameManager.未确定DLC)}

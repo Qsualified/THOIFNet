@@ -337,9 +337,9 @@ internal sealed class WorldReplication
         if(session.Host)
         {
             if(!session.RemoteReady || CoopSession.Starting) return;
-            if (CoopSession.Hero is HeroRun hero && hero.Level == -1)
+            if (CoopSession.CampScene is HeroRun hero)
             {
-                if (!CoopSession.Hero.CampEntered || CoopSession.Hero.Leaving) return;
+                if (!hero.CampEntered || hero.Leaving) return;
                 foreach (var actor in ActorContexts.Actors)
                     Track(actor.Root, EntityKind.Player, actor.Id, "");
                 if (!scanned) { foreach (var npc in Object.FindObjectsByType<Rabi.InteractableObject>(FindObjectsSortMode.None)) Track(npc.gameObject,EntityKind.CampObject,(int)npc.enumInteractableObject,""); scanned=true; }
@@ -375,8 +375,8 @@ internal sealed class WorldReplication
             {
                 nextHud=Protocol.NextTick(nextHud,now,.05f);
                 // New player instances exist before both native skill slots finish binding.
-                if(CoopSession.Hero==null || CoopSession.Hero.Camp.Phase is CampPhase.Fighting or CampPhase.Rewards ||
-                    CoopSession.Hero.Camp.Phase==CampPhase.Loading && ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Ready && BattlePanel.Instance.gameObject.activeInHierarchy)
+                if(!CoopSession.CampOverlay && (!CoopSession.InHeroFlow || CoopSession.RequireHeroFlow().Camp.Phase is CampPhase.Fighting or CampPhase.Rewards ||
+                    CoopSession.RequireHeroFlow().Camp.Phase==CampPhase.Loading && ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Ready && BattlePanel.Instance.gameObject.activeInHierarchy))
                 {
                     Hud.Capture(this);
                     Hud.Send(session,now);
@@ -479,7 +479,7 @@ internal sealed class WorldReplication
                     entity.Root.SetActive(true);
                     firstWork=entity.Profile.Stage(ReplicaCreationStage.Activate,Stopwatch.GetTimestamp()-activation);
                 }
-                if(entity.CampPlayerRenderer && CoopSession.Hero is {Level:-1} camp)
+                if(entity.CampPlayerRenderer && CoopSession.CampScene is {} camp)
                 {
                     var renderer=entity.CampPlayerRenderer!;
                     if(renderer.sortingOrder!=camp.FixedView.LiftOrder) renderer.sortingOrder=camp.FixedView.LiftOrder;
@@ -537,7 +537,7 @@ internal sealed class WorldReplication
                     pose.Sprite=sprite;
                     if(node.CampOutline is not null)
                     {
-                        bool selected=CoopSession.Hero?.Camp.GuestOutline==entity.Variant;
+                        bool selected=CoopSession.HeroInFlow?.Camp.GuestOutline==entity.Variant;
                         pose.Active=pose.Visible=pose.Active && selected;
                     }
                     if(!node.Local)
@@ -649,8 +649,9 @@ internal sealed class WorldReplication
         }
     }
 
-    private bool PersonalCampCamera => CoopSession.Hero is HeroRun run && run.CampEntered && run.Camp.Phase==CampPhase.Free &&
+    private bool PersonalCampCamera => CoopSession.CampScene is HeroRun run && run.CampEntered && run.Camp.Phase==CampPhase.Free &&
         !run.FixedView.CampCameraLocked && !run.Leaving && !CoopSession.Starting && actorAnchors[1].Ready;
+    internal bool CampViewReady => actorAnchors[0].Ready && actorAnchors[1].Ready && cameraBuffer.Ready;
     internal Vector3 CampViewer
     {
         get
@@ -678,7 +679,7 @@ internal sealed class WorldReplication
             float travel=Mathf.Max(0,(walls.w-walls.z)*.5f-pose.Scale.x*camera.aspect);
             pose.Position.x=Mathf.Clamp(CampViewer.x+follow.FollowOffset.x,center-travel,center+travel);
         }
-        if(CoopSession.Hero is {Level:-1})
+        if(CoopSession.CampScene != null)
         {
             var follow=CameraFollow.Instance;
             if(personal!=personalCamera) campCameraOffset=follow.transform.position.x-pose.Position.x;
@@ -748,7 +749,7 @@ internal sealed class WorldReplication
     }
     private void TrackSpawn(GameObject root)
     {
-        if(CoopSession.Hero?.Level==-1 && root.TryGetComponent<Rabi.InteractableObject>(out var npc))
+        if(CoopSession.CampScene != null && root.TryGetComponent<Rabi.InteractableObject>(out var npc))
             Track(root,EntityKind.CampObject,(int)npc.enumInteractableObject,"");
         else if(root.TryGetComponent<Boss>(out _))
         {var key=root.name.Replace("(Clone)","").Trim();if(DataMgr.AssetPathDic.ContainsKey(key)) Track(root,EntityKind.Boss,0,key);}
@@ -781,7 +782,7 @@ internal sealed class WorldReplication
             {
                 var component=Resources.FindObjectsOfTypeAll<Patrol>().FirstOrDefault(p=>!p.gameObject.scene.IsValid() && p.name==key);
                 // Reisen's opening spawns this original hazard through a host-only performance.
-                if(component==null && CoopSession.Hero?.Level==5202 && key=="铃仙关黑瞳")
+                if(component==null && CoopSession.HeroInFlow?.Level==5202 && key=="铃仙关黑瞳")
                 {
                     var loaded=LoadAddressablePrefab("Assets/AddressableAssets/Mix/Emitter/哆来咪相关/分身/铃仙关黑瞳.prefab");
                     if(loaded==null) return null;
@@ -800,22 +801,22 @@ internal sealed class WorldReplication
         {
             case EntityKind.Player:
                 if(variant!=1 && variant!=2) throw new InvalidDataException("玩家编号无效");
-                var level = CoopSession.Hero?.Row ?? EncounterCatalog.Level;
+                var level = (CoopSession.CampScene ?? CoopSession.HeroInFlow)?.Row ?? EncounterCatalog.Level;
                 path=DataMgr.AssetPathDic[level.playerId]; break;
             case EntityKind.HeroEncounter: return HeroEncounterEffects.Prefab(variant,key);
             case EntityKind.CampObject:
                 var npc=config.cfgInteractableObject.AllConfigs.FirstOrDefault(row=>row.id==variant);
-                if (CoopSession.Hero?.Level!=-1 || npc==null) throw new InvalidDataException("Invalid camp object");
+                if (CoopSession.CampScene == null || npc==null) throw new InvalidDataException("Invalid camp object");
                 path=npc.assetPath; break;
             case EntityKind.Bullet:
                 if(!DataMgr.BulletPathDic.TryGetValue((EnumBullet)variant,out path!)) throw new InvalidDataException("子弹资源编号无效");
                 break;
             case EntityKind.Boss:
-                if(CoopSession.Hero is HeroRun hero && key==hero.BossKey) path=hero.BossPath;
+                if(CoopSession.HeroInFlow is HeroRun hero && key==hero.BossKey) path=hero.BossPath;
                 else
                 {
                     // In 5201 Doremy swaps to the original boss prefabs registered under her clone keys.
-                    bool dreamForm=CoopSession.Hero?.Level==5201 && key.StartsWith("哆来分身_",StringComparison.Ordinal);
+                    bool dreamForm=CoopSession.HeroInFlow?.Level==5201 && key.StartsWith("哆来分身_",StringComparison.Ordinal);
                     if((!dreamForm && !EncounterCatalog.BossAssets.Contains(key)) || !DataMgr.AssetPathDic.TryGetValue(key,out path!))
                         throw new InvalidDataException("当前版本不支持此 Boss 资源："+key);
                 }
@@ -866,7 +867,7 @@ internal sealed class WorldReplication
 
     internal IEnumerator PrewarmBattle()
     {
-        var hero=CoopSession.Hero;
+        var hero=CoopSession.HeroInFlow;
         var level=hero?.Row??EncounterCatalog.Level;
         var player=(DataMgr.AssetPathDic[level.playerId],EntityKind.Player,1,"",1);
         var boss=(hero?.BossPath??DataMgr.AssetPathDic[level.bossId],EntityKind.Boss,0,hero?.BossKey??level.bossId,0);
@@ -874,7 +875,7 @@ internal sealed class WorldReplication
         // The loopback Flow profile showed Bomb and Spray had the most cold builds and
         // StarRed was the dominant boss bullet by frequency and total build work.
         var actors=PrewarmPrefabs(player,boss);
-        var work=hero==null && EncounterCatalog.Current.Boss==1
+        var work=CoopSession.InBossFlow && EncounterCatalog.Current.Boss==1
             ? Task.WhenAll(actors,PrewarmPrefabs((config.cfgEffect[7].path,EntityKind.Effect,7,"",8),
                 (config.cfgEffect[6].path,EntityKind.Effect,6,"",8),
                 (DataMgr.BulletPathDic[(EnumBullet)50],EntityKind.Bullet,50,"",8)))
@@ -1005,6 +1006,7 @@ internal sealed class WorldReplication
 
     private void Track(GameObject root,EntityKind kind,int variant,string key)
     {
+        if(kind==EntityKind.CampObject && variant==CampCompass.NativeId) return;
         var instanceId=root.GetInstanceID();
         if(native.ContainsKey(instanceId)) return;
         var prefab=Prefab(kind,variant,key)!;
@@ -1124,7 +1126,7 @@ internal sealed class WorldReplication
         var header=true;
         uint sweep=critical?++criticalSweep:++regularSweep;
 #if THOIFNET_TEST
-        if(Plugin.Isolated && CoopSession.Hero == null && !IntegrationTest.Benchmark && tick==120) {Diagnostics.Capture();ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host.png"));}
+        if(Plugin.Isolated && CoopSession.InBossFlow && !IntegrationTest.Benchmark && tick==120) {Diagnostics.Capture();ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host.png"));}
 #endif
         foreach(var entity in critical?(IEnumerable<Entity>)native.Values:ResumeRegularEntities())
         {
@@ -1205,8 +1207,9 @@ internal sealed class WorldReplication
         Protocol.Require(reader,13);
         var epoch=reader.GetUInt();var id=reader.GetUInt();var kind=(EntityKind)reader.GetByte();var variant=reader.GetInt();
         var key=Protocol.ReadString(reader,128);Protocol.Require(reader,1);var attached=reader.GetBool();var time=Protocol.Float(reader);Protocol.Require(reader,2);var count=reader.GetUShort();
-        if(count>512 || kind<EntityKind.Player || kind>EntityKind.HeroEncounter || kind==EntityKind.HeroEncounter && (CoopSession.Hero==null || variant<0 || variant>=HoreModeSettings.Instance.Data3s.Count || attached) || (kind==EntityKind.BattleVisual && (variant<0 || variant>2))) throw new InvalidDataException("Invalid entity descriptor");
-        if(epoch!=session.Epoch) {reader.SkipBytes(reader.AvailableBytes);return;}
+        if(count>512 || kind<EntityKind.Player || kind>EntityKind.HeroEncounter || kind==EntityKind.HeroEncounter && (!CoopSession.InHeroFlow || variant<0 || variant>=HoreModeSettings.Instance.Data3s.Count || attached) || (kind==EntityKind.BattleVisual && (variant<0 || variant>2))) throw new InvalidDataException("Invalid entity descriptor");
+        // During preparation, the visual registry can be rebuilt before the epoch advances.
+        if(!session.WorldActive || epoch!=session.Epoch) {reader.SkipBytes(reader.AvailableBytes);return;}
         var poolKey=(kind,variant,key);
         var profile=Profile(poolKey);
         Entity entity;
@@ -1322,7 +1325,7 @@ internal sealed class WorldReplication
             {
                 var playerRig=Corresponding(prefab.GetComponentInChildren<PlayerSpine>(true).Anim.transform,prefab.transform,clone.transform);
                 entity.PlayerFacingNode=rendererBuffer.IndexOf(playerRig.GetComponent<Renderer>());
-                if(CoopSession.Hero?.Level==-1) entity.CampPlayerRenderer=playerRig.GetComponent<Renderer>();
+                if(CoopSession.CampScene != null) entity.CampPlayerRenderer=playerRig.GetComponent<Renderer>();
             }
             var nodes=new VisualNode[count];
             for(var i=0;i<count;i++)
@@ -1391,7 +1394,7 @@ internal sealed class WorldReplication
         profile.Task(Stopwatch.GetTimestamp()-started,warm);
         if(warm) return;
 #if THOIFNET_TEST
-        if(entity.Kind==EntityKind.Boss && CoopSession.Hero?.Level==5201)
+        if(entity.Kind==EntityKind.Boss && CoopSession.HeroInFlow?.Level==5201)
             Plugin.Log.LogInfo($"S7 dream replica prefab={entity.Key} nodes={entity.Nodes.Length}");
         if(entity.Kind==EntityKind.HeroEncounter) Plugin.Log.LogInfo($"S7 replica row={entity.Variant} prefab={entity.Key} nodes={entity.Nodes.Length}");
 #endif
@@ -1654,7 +1657,7 @@ internal sealed class WorldReplication
         started=now;
         if(node.Particle is ParticleSystem particle)
         {
-            if(CoopSession.Hero is HeroRun hero && node.AppliedParticleRate!=hero.FixedView.ParticleRate)
+            if(CoopSession.HeroInFlow is HeroRun hero && node.AppliedParticleRate!=hero.FixedView.ParticleRate)
             {
                 var main=particle.main;
                 node.AppliedParticleRate=hero.FixedView.ParticleRate;
@@ -1852,7 +1855,7 @@ internal sealed class WorldReplication
         if(sameScene) SceneEnvironment.Retry();
         else
         {
-            CoopSession.Hero?.FixedView.ClearEmbeddedSprites();
+            CoopSession.HeroInFlow?.FixedView.ClearEmbeddedSprites();
             SceneEnvironment.Clear();
         }
     }

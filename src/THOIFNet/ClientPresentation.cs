@@ -101,9 +101,9 @@ internal static class ClientSceneLogic
             masks=UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Image>(FindObjectsInactive.Include,FindObjectsSortMode.None)
                 .Where(i=>i.name=="SceneMask" || i.name=="TeleportFadeCanvas").ToArray();
         }
-        var hero=CoopSession.Hero;
+        var hero=CoopSession.HeroInFlow;
         foreach(var mask in masks)
-            if(mask && (mask!=UIMgr.Instance.SceneMask || hero==null) && mask.gameObject.activeSelf)
+            if(mask && (mask!=UIMgr.Instance.SceneMask || !CoopSession.InHeroFlow) && mask.gameObject.activeSelf)
                 mask.gameObject.SetActive(false);
         if(hero is {Leaving:false}) hero.FixedView.PresentSceneMask();
     }
@@ -112,7 +112,7 @@ internal static class ClientSceneLogic
     {
         SceneEnvironment.Loaded(scene);
         if(!CoopSession.Active || CoopSession.Host) return;
-        if(CoopSession.Hero is {Level:-1} && scene.name=="营地")
+        if(CoopSession.CampScene != null && scene.name=="营地")
             foreach(var root in scene.GetRootGameObjects())
                 foreach(var script in root.GetComponentsInChildren<MonoBehaviour>(true))
                 {
@@ -124,7 +124,7 @@ internal static class ClientSceneLogic
                     }
                 }
         if(!EncounterCatalog.BattleScene(scene)) return;
-        if(CoopSession.Hero?.Level!=-1)
+        if(CoopSession.CampScene == null)
             Plugin.Instance.StartCoroutine(NetworkSession.Instance!.World.PrewarmBattle());
         Clear();
         foreach(var root in scene.GetRootGameObjects())
@@ -142,7 +142,7 @@ internal static class HeroGuestCampDecor
         yield return AccessTools.Method(typeof(PCC),"OnEnable");
     }
     private static bool Prefix(MonoBehaviour __instance) =>
-        CoopSession.Host || CoopSession.Hero==null || __instance.gameObject.scene.name!="营地";
+        CoopSession.Host || CoopSession.CampScene == null || __instance.gameObject.scene.name!="营地";
 }
 [HarmonyPatch]
 internal static class ClientCameraLogic
@@ -170,7 +170,7 @@ internal static class SecondaryHudPatch
     private static bool Prefix(List<Prop> __0)
     {
         if (ActorContexts.Current?.Id!=2) return true;
-        if (CoopSession.Hero is HeroRun run)
+        if (CoopSession.HeroInFlow is HeroRun run)
             run.Camp.GuestProps=__0.Where(p=>p.ID>=0 && DataMgr.PropsDic[p.ID].type!=3).Select(p=>p.ID).ToArray();
         return false;
     }
@@ -183,7 +183,7 @@ internal static class SecondarySpellHudPatch
     private static bool Prefix()
     {
         if (ActorContexts.Current?.Id!=2) return true;
-        if (CoopSession.Hero!=null)
+        if (CoopSession.HeroHooksActive)
         {
             var d=Player.Data;
             SpellChange.Instance.PlayerNormal=Player.Instance.PlayerNormal;
@@ -198,10 +198,24 @@ internal static class CoopCamera
 {
     private static int targetFrame=-1;
     private static Vector3 target;
+    internal static void SnapCamp()
+    {
+        var follow=CameraFollow.Instance;
+        var camera=Camera.main;
+        var walls=HeroCamp.Walls;
+        float center=(walls.z+walls.w)*.5f;
+        float travel=Mathf.Max(0,(walls.w-walls.z)*.5f-camera.orthographicSize*camera.aspect);
+        var targetX=Mathf.Clamp(ActorContexts.Primary!.Player.transform.position.x+follow.FollowOffset.x,center-travel,center+travel);
+        var shift=Vector3.right*(targetX-follow.transform.position.x);
+        var cameraPosition=camera.transform.position;
+        follow.transform.position+=shift;
+        camera.transform.position=cameraPosition+shift;
+    }
+
     internal static Vector3 TargetPosition()
     {
         if(!CoopSession.Active || !CoopSession.Host || CoopSession.Starting || ActorContexts.Actors.Count!=2) return Player.Transform.position;
-        if (CoopSession.Hero?.CampEntered==true) return ActorContexts.Actors[0].Player.transform.position;
+        if (CoopSession.CampScene?.CampEntered==true) return ActorContexts.Actors[0].Player.transform.position;
         if(targetFrame==Time.frameCount) return target;
         targetFrame=Time.frameCount;var count=0;target=Vector3.zero;
         foreach(var actor in ActorContexts.Actors) if(!actor.Dead) {target+=actor.Player.transform.position;count++;}
@@ -211,7 +225,7 @@ internal static class CoopCamera
     internal static void Update()
     {
         if(!CoopSession.Active || !CoopSession.Host || CoopSession.Starting || ActorContexts.Actors.Count!=2 || Camera.main==null) return;
-        if(CoopSession.Hero?.CampEntered==true || Player.CurrentState.State!=State.Normal) return;
+        if(CoopSession.CampScene?.CampEntered==true || Player.CurrentState.State!=State.Normal) return;
         var camera=Camera.main;var position=CameraFollow.Instance.transform.position;
         var halfWidth=camera.orthographicSize*camera.aspect;
         foreach(var actor in ActorContexts.Actors)
@@ -288,6 +302,7 @@ internal static class CoopPausePanel
     private static bool Prefix(PausePanel __instance, Action hideEvent)
     {
         if(!CoopSession.Active) return true;
+        if(CoopSession.CampOverlay) return false;
         // A background window ignores ESC, except in the two-process test, whose windows are not
         // focused and which drives this path explicitly to cover the real chain.
         // A focus check exists to ignore local ESC on a background window; a peer-requested pause is
@@ -296,7 +311,7 @@ internal static class CoopPausePanel
         if(!Application.isFocused && !Plugin.Instance.RemotePausePending)
         {
 #if THOIFNET_TEST
-            if(!FrontendTest.Enabled && !ConsolidationTest.Enabled && !HeroInteractionTest.CheckingElevator &&
+            if(!FrontendTest.Enabled && !ConsolidationTest.Enabled && !CoopLobbyTest.Enabled && !HeroInteractionTest.CheckingElevator &&
                 !(ReviveAuditTest.Enabled && ReviveAuditTest.PauseMenu)) return false;
 #else
             return false;
@@ -384,13 +399,13 @@ internal static class CoopGuestPauseDelayShow
         initPracticePage(__instance);
         __instance.delay=0f;
         var saves=BaseSingleTon<SaveManager>.Instance;
-        var hero=CoopSession.Hero;
+        var hero=CoopSession.HeroInFlow;
         var mode=HoreModeSettings.Instance;
         bool heroActions=false;
-        if(hero!=null)
+        if(CoopSession.InHeroFlow)
         {
             var pair=NetworkSession.Instance!.Pair!;
-            heroActions=hero.Level>=0 || pair.Store.Current!.Open!.Scores[pair.Store.Index(pair.Local)].History.Length>0;
+            heroActions=hero!.Level>=0 || pair.Store.Current!.Open!.Scores[pair.Store.Index(pair.Local)].History.Length>0;
             __instance.Page1Btns[3].Type=mode.从列车进入?1:2;
             __instance.背包按钮.anchoredPosition=__instance.背包按钮勇者模式坐标;
             __instance.背包按钮提示.anchoredPosition=__instance.背包按钮提示勇者模式坐标1;
@@ -539,7 +554,7 @@ internal static class CoopPauseRestartButton
         // (for example the shared prefab after the session returned to the main menu). Update runs
         // on every instance, so an unguarded access threw a NullReferenceException there.
         if(__instance.ReStartBtn==null) return;
-        if(CoopSession.Hero is HeroRun run)
+        if(CoopSession.HeroInFlow is HeroRun run)
         {
             bool available=run.Camp.Phase==CampPhase.Fighting && run.Endgame.CanRetry(run);
             __instance.ReStartBtn.raycastTarget=available;
@@ -562,7 +577,7 @@ internal static class CoopPauseRestart
         if(!CoopSession.Active) return true;
         var session=NetworkSession.Instance;
         if(session==null) return false;
-        if(CoopSession.Hero is HeroRun run && (run.Camp.Phase!=CampPhase.Fighting || !run.Endgame.CanRetry(run))) return false;
+        if(CoopSession.HeroInFlow is HeroRun run && (run.Camp.Phase!=CampPhase.Fighting || !run.Endgame.CanRetry(run))) return false;
         Plugin.Log.LogInfo("COOPPAUSE restart requested");
         __instance.Hide();
         Plugin.Instance.ClosePause();
@@ -571,27 +586,20 @@ internal static class CoopPauseRestart
     }
 }
 
-// The original exit path runs GameManager.Back(-1), a single-player flow that drives the train
-// scene. In co-op the exit button must instead return both players to Boss selection.
 [HarmonyPatch(typeof(PausePanel),"BackToMainOrIntermission")]
 internal static class CoopPauseExit
 {
-    private static bool Prefix(PausePanel __instance, CallMode obj)
+    private static bool Prefix(PausePanel __instance)
     {
         if(!CoopSession.Active) return true;
-        var session=NetworkSession.Instance;
-        if(session==null) return false;
-#if THOIFNET_TEST
-        BattleExitTraceTest.Trace("pause exit button before side effects");
-#endif
-        Plugin.Log.LogInfo(CoopSession.Hero == null ? "COOPPAUSE exit requested; returning to Boss selection" : "COOPPAUSE ending Hero camp");
-        __instance.Hide();
-        Plugin.Instance.ClosePause();
-        // ReturnSelection refuses while InBattle, which is why this button did nothing in a battle.
-        // The battle-exit path leaves the session first and then opens selection on both peers.
-        if (CoopSession.Hero is HeroRun run) run.Endgame.Abandon(run);
-        else if(session.InBattle) session.Lobby.ReturnSelectionFromBattle();
-        else session.Lobby.ReturnSelection();
+        if(__instance.m_PageIndex!=1 || UIMgr.NeedReturn(__instance.gameObject)) return false;
+        if(__instance.Page1Btns[3].Type==2 && CoopSession.HeroInFlow is HeroRun run)
+        {
+            __instance.Hide();
+            Plugin.Instance.ClosePause();
+            run.Endgame.Abandon(run);
+        }
+        else Plugin.Instance.ConfirmLeaveRoom();
         return false;
     }
 }

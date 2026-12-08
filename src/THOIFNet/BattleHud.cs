@@ -80,7 +80,7 @@ internal sealed class BattleHud
             using(actor.Enter())
             {
                 var p=actor.Player;var normal=p.PlayerNormal;
-                Players[i]=new PlayerHud {Position=p.transform.position,Hp=actor.Dead && CoopSession.Hero!=null?0:p.CurHP,MaxHp=p.MaxHP,Dead=actor.Dead,Energy=p.Energy,MaxEnergy=p.MaxEnergy,Level=p.CurLevel,Coins=actor.Data.CoinInner,Experience=p.CurLevel>=p.MaxLevel || p.CurLevel>=Player.NeedExp.Count?1:p.CurExp/Player.NeedExp[p.CurLevel],Fragments=actor.Dead && CoopSession.Hero!=null?0:p.SnowflakeFragment,Q=actor.Data.Q,E=actor.Data.E,QTimes=SpellChange.Instance.QTimes,ETimes=SpellChange.Instance.ETimes,CdQ=normal.FukaCdQ,CdE=normal.FukaCdE,FullCdQ=normal.FullCDQ,FullCdE=normal.FullCDE,ReadyQ=!actor.Dead && normal.SkillReady(),ReadyE=!actor.Dead && normal.SkillReady(1)};
+                Players[i]=new PlayerHud {Position=p.transform.position,Hp=actor.Dead && CoopSession.InHeroFlow?0:p.CurHP,MaxHp=p.MaxHP,Dead=actor.Dead,Energy=p.Energy,MaxEnergy=p.MaxEnergy,Level=p.CurLevel,Coins=actor.Data.CoinInner,Experience=p.CurLevel>=p.MaxLevel || p.CurLevel>=Player.NeedExp.Count?1:p.CurExp/Player.NeedExp[p.CurLevel],Fragments=actor.Dead && CoopSession.InHeroFlow?0:p.SnowflakeFragment,Q=actor.Data.Q,E=actor.Data.E,QTimes=SpellChange.Instance.QTimes,ETimes=SpellChange.Instance.ETimes,CdQ=normal.FukaCdQ,CdE=normal.FukaCdE,FullCdQ=normal.FullCDQ,FullCdE=normal.FullCDE,ReadyQ=!actor.Dead && normal.SkillReady(),ReadyE=!actor.Dead && normal.SkillReady(1)};
                 drawCosts(costView);
                 var hud=Players[i];hud.CostQ=costQ(costView)??"";hud.CostE=costE(costView)??"";
                 var rowQ=actor.Data.Q<0?null:(actor.Data.Q==13 || actor.Data.Q==23) && !normal.First?normal.Row:DataMgr.SpellCardDic[actor.Data.Q];
@@ -105,7 +105,7 @@ internal sealed class BattleHud
         }
         else ClearBoss();
         BattleTime=UIMgr.Instance.BattleTime.text;BattleTimeVisible=UIMgr.Instance.BattleTime.isActiveAndEnabled;
-        EncounterDark=CoopSession.Hero!=null && BattleEvent2.m_Go;
+        EncounterDark=CoopSession.InHeroFlow && BattleEvent2.m_Go;
         var panel=BattlePanel.Instance;IndicatorsVisible=panel.Parent.activeSelf;
         Directions=(byte)((panel.Up.gameObject.activeSelf?1:0)|(panel.Left.gameObject.activeSelf?2:0)|(panel.Right.gameObject.activeSelf?4:0));
         Up=panel.Up.anchoredPosition;Left=panel.Left.anchoredPosition;Right=panel.Right.anchoredPosition;
@@ -219,7 +219,7 @@ internal static class CoopHud
     private static void CreateHealthRow()
     {
         var source=panel!.PlayerHPParent;nativeHealthRoot=source;nativeHealthScale=source.localScale;
-        if(CoopSession.Hero!=null)
+        if(CoopSession.HeroHooksActive)
         {
             HealthRoot=UnityEngine.Object.Instantiate(source,source.parent,false);
             healthCanvas=HealthRoot.gameObject;
@@ -268,7 +268,7 @@ internal static class CoopHud
     }
     private static void DrawProps(IEnumerable<int> ids)
     {
-        if(CoopSession.Hero!=null)
+        if(CoopSession.HeroHooksActive)
         {
             panel!.PropItem.Show(ids.Select(id=>new Prop(id,0)).ToList());
             foreach(var icon in panel.PropItem.GetComponentsInChildren<TransImage>())
@@ -334,7 +334,7 @@ internal static class CoopHud
     }
     internal static void Update()
     {
-        if(CoopSession.Hero?.Camp.Phase is CampPhase.Terminal or CampPhase.Rewards)
+        if(CoopSession.HeroInFlow?.Camp.Phase is CampPhase.Terminal or CampPhase.Rewards)
         {
             hostPlayer=null;
             if(!CoopSession.Host && panel) panel!.gameObject.SetActive(false);
@@ -358,10 +358,11 @@ internal static class CoopHud
         }
 
         var currentPanel=BattlePanel.Instance;
-        var hero=CoopSession.Hero;
+        var heroFlow=CoopSession.InHeroFlow;
+        var hero=CoopSession.HeroInFlow;
         if(host && panel!=null && (panel!=currentPanel || nativeHealthRoot!=currentPanel.PlayerHPParent ||
             hostSpell!=currentPanel.SpellChange || HealthRoot==null ||
-            hero!=null && (HeroWallet==null || HealthRoot.parent!=currentPanel.PlayerHPParent.parent))) Clear();
+            heroFlow && (HeroWallet==null || HealthRoot.parent!=currentPanel.PlayerHPParent.parent))) Clear();
         if(panel==null)
         {
             panel=currentPanel;
@@ -374,18 +375,17 @@ internal static class CoopHud
                 foreach(var cost in panel.SpellChange.L) Visible(cost,false);foreach(var cost in panel.SpellChange.R) Visible(cost,false);
                 Visible(panel.SpellChange.LD,false);Visible(panel.SpellChange.RD,false);
                 Visible(panel.SpellChange.CostQ.gameObject,false);Visible(panel.SpellChange.CostE.gameObject,false);
-                var run=CoopSession.Hero;
-                var data=run?.Personal(2) ?? UnityEngine.Object.Instantiate(CoopSession.Template);
-                if (run==null) EquipmentCatalog.Apply(data,NetworkSession.Instance!.Lobby.Choices[1],2);
+                var data=heroFlow ? hero!.Personal(2) : UnityEngine.Object.Instantiate(CoopSession.Template);
+                if (!heroFlow) EquipmentCatalog.Apply(data,NetworkSession.Instance!.Lobby.Choices[1],2);
                 foreach(Transform child in panel.PropItem.transform) Visible(child.gameObject,false);
                 Visible(panel.PropItem.gameObject,true);
-                DrawProps(run==null ? data.CurEquipPropsMain.Select(p=>p.ID).Where(id=>id>=0 && DataMgr.PropsDic[id].type!=3) : run.Camp.GuestProps);
-                if (run==null) UnityEngine.Object.Destroy(data);
+                DrawProps(heroFlow ? hero!.Camp.GuestProps : data.CurEquipPropsMain.Select(p=>p.ID).Where(id=>id>=0 && DataMgr.PropsDic[id].type!=3));
+                if (!heroFlow) UnityEngine.Object.Destroy(data);
                 // Hero battles use the original panel fade on entry and same-scene retry.
-                Visible(panel.gameObject,run==null);Visible(panel.Old,true);Visible(panel.New,false);
+                Visible(panel.gameObject,!heroFlow);Visible(panel.Old,true);Visible(panel.New,false);
                 Visible(panel.Parent,false);Visible(panel.WarningL,false);Visible(panel.WarningR,false);
                 Visible(panel.Up.gameObject,false);Visible(panel.Left.gameObject,false);Visible(panel.Right.gameObject,false);
-                panel.PanelFade.FadeIn(run==null?0:panel.FadeInTime,true);
+                panel.PanelFade.FadeIn(heroFlow?panel.FadeInTime:0,true);
                 panel.ExpGo.SetActive(true);panel.PlayerFade.gameObject.SetActive(true);panel.PlayerFade.FadeIn(0,true);Visible(panel.BossFade.gameObject,false);
                 Plugin.Log.LogInfo("Native client HUD initialized for P2");
             }
@@ -411,10 +411,10 @@ internal static class CoopHud
             pendingHostSprites.Clear();
         }
 
-        if(hero!=null)
+        if(heroFlow)
         {
             healthCanvas!.SetActive(!hud.EncounterDark);
-            if(!host) panel.gameObject.SetActive(!hud.EncounterDark && hero.FixedView.HudVisible);
+            if(!host) panel.gameObject.SetActive(!hud.EncounterDark && hero!.FixedView.HudVisible);
             if(hud.EncounterDark)
             {
                 HeroWallet!.gameObject.SetActive(false);
@@ -470,7 +470,7 @@ internal static class CoopHud
         }
         if(!CoopSession.Host)
         {
-            var hasBoss=hud.BossMax>0 && (CoopSession.Hero?.FixedView.BossHudVisible??true);
+            var hasBoss=hud.BossMax>0 && (CoopSession.HeroInFlow?.FixedView.BossHudVisible??true);
             if(panel.BossFade.gameObject.activeSelf!=hasBoss)
             {
                 panel.BossFade.gameObject.SetActive(hasBoss);

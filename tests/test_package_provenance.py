@@ -56,7 +56,7 @@ class PackageProvenanceTest(unittest.TestCase):
             "scripts/Install.ps1", "scripts/Uninstall.ps1", "scripts/Package-README.md", "scripts/Setup.cmd.in",
             "docs/README.md", "docs/DESIGN.md", "docs/NETWORK.md", "docs/EQUIPMENT.md",
             "docs/VALIDATION.md", "docs/FIX-NET-LIFE-001.md", "docs/NATIVE-REUSE-0.5.3.md", "docs/STABILITY-ROUND.md",
-            "docs/THOIFNet-Hero-Coop-Migration-Plan.md", "docs/test-results/net-life-001-master/summary.json",
+            "docs/NATIVE-REUSE-1.1.0.md", "docs/THOIFNet-Hero-Coop-Migration-Plan.md", "docs/test-results/net-life-001-master/summary.json",
             "docs/test-results/stability-round/summary.json", "docs/test-results/stability-round/pr4-follow-up.json",
         ):
             self.write(name, "fixture")
@@ -85,6 +85,7 @@ class PackageProvenanceTest(unittest.TestCase):
                                   for name in doorstop.namelist()}, DEPENDENCIES["UnityDoorstop"][1])
         with ZipFile(self.output / f"THOIFNet-{VERSION}-source.zip") as source:
             self.assertIn("scripts/third-party-manifest.json", source.namelist())
+            self.assertEqual(source.read("docs/NATIVE-REUSE-1.1.0.md"), b"fixture")
             self.assertEqual({name.removeprefix("vendor/UnityDoorstop/"): source.read(name) for name in source.namelist()
                               if name.startswith("vendor/UnityDoorstop/")}, DEPENDENCIES["UnityDoorstop"][1])
 

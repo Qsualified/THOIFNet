@@ -47,6 +47,17 @@ internal static class CombatTips
         return handle.IsDone?EquipmentVisuals.LoadedPrefab(path,handle):null;
     }
 
+    internal static async Task LoadCampPlayerVisuals(string path)
+    {
+        var generation=heroGeneration;
+        var player=BeginHeroPrefab(path);
+        await player.Task;
+        if(generation!=heroGeneration) return;
+        var prefab=EquipmentVisuals.LoadedPrefab(path,player);
+        BattleVisuals.RegisterFlightTrails(prefab);
+        if(CoopSession.Host) await PlayerMarkers.Prewarm(prefab);
+    }
+
     internal static async Task LoadHeroDeclarations(RowCfgLevel level,string bossPath)
     {
         var generation=heroGeneration;

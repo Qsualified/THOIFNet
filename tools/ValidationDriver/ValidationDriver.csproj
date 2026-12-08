@@ -3,6 +3,5 @@
   <ItemGroup>
     <Reference Include="$(GameManaged)/*.dll" Exclude="$(GameManaged)/mscorlib.dll;$(GameManaged)/netstandard.dll;$(GameManaged)/System*.dll;$(GameManaged)/I18N*.dll"><Private>false</Private></Reference>
     <Reference Include="../../.cache/bepinex/BepInEx/core/BepInEx.dll;../../.cache/bepinex/BepInEx/core/0Harmony.dll"><Private>false</Private></Reference>
-    <Reference Include="../../src/LiteNetLib.Unity/bin/Release/netstandard2.1/LiteNetLib.dll"><Private>false</Private></Reference>
   </ItemGroup>
 </Project>

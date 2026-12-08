@@ -59,7 +59,7 @@ internal static class BattleMusic
     internal static void Update()
     {
         var session=NetworkSession.Instance;
-        if(!CoopSession.Active || session==null || !session.InBattle) return;
+        if(!CoopSession.Active || session==null || !session.InBattle && !CoopSession.CampOverlay) return;
         if(session.Host)
         {
             var removedCount=host.RemoveAll(t=>t.Source==null);if(removedCount>0) dirty=true;

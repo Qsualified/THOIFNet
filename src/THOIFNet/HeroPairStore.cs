@@ -114,6 +114,15 @@ internal sealed class RunSettlement
     public SettlementBasis Basis = null!;
     public string Reason = "";
     public int[] Credits = {};
+    [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+    public ExpeditionExit? Expedition;
+}
+
+internal sealed class ExpeditionExit
+{
+    public uint Epoch { get; set; }
+    public string Phase { get; set; } = "";
+    public string Reason { get; set; } = "";
 }
 
 internal sealed class HeroPairCommit
@@ -266,6 +275,11 @@ internal sealed class HeroPairStore
             item.Operation != "end/" + basis.Run && item.Operation != $"progress/{basis.Run}/{revision}" ||
             item.Final.Reason!=basis.EndReason || !item.Final.Credits.SequenceEqual(basis.Credits())))
             throw new InvalidDataException("配对档终局记录不匹配");
+        if (item.Final?.Expedition is { } expedition &&
+            (expedition.Epoch == 0 || expedition.Phase is not ("compass" or "equipment" or "loading" or "battle") ||
+            expedition.Reason is not ("leave" or "disconnect") || item.Final.Reason != "abandon" ||
+            basis!.Phase != "camp" || basis.Scores.Any(score=>score.History.Length!=0)))
+            throw new InvalidDataException("配对档远征退出审计无效");
         return item;
     }
 
@@ -493,7 +507,7 @@ internal sealed class HeroPairStore
         Commit($"progress/{next.Final!.Basis.Run}/{next.Revision+1}",next);
     }
 
-    internal void Finish(string run)
+    internal void Finish(string run, ExpeditionExit? expedition=null)
     {
         if (Applied("end/"+run)) return;
         var next=Next();
@@ -518,7 +532,7 @@ internal sealed class HeroPairStore
                 meta.Owned=meta.Owned.Concat(h.Items).Distinct().ToArray();
             }
         }
-        next.Final=new RunSettlement {Basis=basis,Reason=basis.EndReason,Credits=credits};
+        next.Final=new RunSettlement {Basis=basis,Reason=basis.EndReason,Credits=credits,Expedition=expedition};
         next.Open=null;
         Commit("end/"+run,next);
     }

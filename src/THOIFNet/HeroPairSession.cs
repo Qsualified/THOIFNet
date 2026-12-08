@@ -76,7 +76,7 @@ internal sealed class HeroPairSession
         }
         if(adopting is not { } batch || Busy) return;
         adopting=null;
-        if (!room.Host && Store.Current is HeroPairCommit record && CoopSession.Hero is HeroRun active)
+        if (!room.Host && Store.Current is HeroPairCommit record && CoopSession.HeroInFlow is HeroRun active)
         {
             if(active.CampProgressChanged(record.Camp)) active.RestoreCampProgress(record.Camp);
             if(record.Open!=null && priorEconomy!=record.EconomyRevision)
@@ -268,6 +268,7 @@ internal sealed class HeroPairSession
 
     internal void SyncGuestTeaching(HeroRun run)
     {
+        CoopSession.AssertHeroFlow();
         var d=run.Personal(2);
         var flags=TeachingOf(d);
         if(flags==run.SentTeaching)
@@ -296,7 +297,7 @@ internal sealed class HeroPairSession
             throw new InvalidDataException("无效的勇者教学进度");
         var popups=new string[count];
         for(int i=0;i<count;i++) popups[i]=Protocol.ReadString(reader,128);
-        if(epoch==room.Epoch && CoopSession.Hero is {Leaving:false} run)
+        if(epoch==room.Epoch && CoopSession.HeroInFlow is {Leaving:false} run)
             ApplyTeaching(run.Personal(2),flags,popups);
     }
 
@@ -393,15 +394,15 @@ internal sealed class HeroPairSession
 
     internal void Trade(string operation,int actor,int delta,int strength,int? item)
     {
-        if (!room.Host || !room.Connected || !Ready || Plugin.Instance.LeavingRoom || CoopSession.Hero?.Leaving!=false)
+        if (!room.Host || !room.Connected || !Ready || Plugin.Instance.LeavingRoom || CoopSession.HeroInFlow?.Leaving!=false)
             throw new InvalidOperationException("配对交易尚未就绪");
         Store.Trade(operation,actor==1?Local:Remote,delta,strength,item);
-        RestoreMeta(CoopSession.Hero!.Personal(actor),actor);
+        RestoreMeta(CoopSession.RequireHeroFlow().Personal(actor),actor);
     }
 
     internal void SavePurchase(string operation,int actor,HeroMeta result)
     {
-        var run=CoopSession.Hero!;
+        var run=CoopSession.RequireHeroFlow();
         Store.SavePurchase(operation,actor==1?Local:Remote,result,run.Personal(actor).CoinTotal,run.CampProgress());
         RestoreMeta(run.Personal(actor),actor);
     }

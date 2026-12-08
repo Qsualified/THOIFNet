@@ -122,7 +122,8 @@ internal static class RecordWeaponShot
     {
         if(!CoopSession.Active || !CoopSession.Host) return;
         var actor=ActorContexts.Resolve(__instance)!;ActionDiagnostics.Shots[actor.Id-1]++;
-        if(actor.Id==2) NetworkSession.Instance!.AcceptShot(actor,__state);
-        ActionDiagnostics.Record(InputEventKind.Shot,actor,actor.Id==2?NetworkSession.Instance!.AppliedInputSequence:0);
+        var room=NetworkSession.Instance;
+        if(actor.Id==2) room?.AcceptShot(actor,__state);
+        ActionDiagnostics.Record(InputEventKind.Shot,actor,actor.Id==2?room?.AppliedInputSequence??0:0);
     }
 }

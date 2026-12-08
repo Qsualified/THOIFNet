@@ -46,12 +46,12 @@ internal static class ActorTimerPatch
     {
         if (!CoopSession.Active || !CoopSession.Host) return;
         var owner=ActorContexts.Current;var phaseFlow=EncounterFlow.Depth>0;
-        var run = CoopSession.Hero;
+        var run = CoopSession.HeroInFlow;
         var scene = run?.Scene;
         if(owner==null && !phaseFlow && (run == null || run.Leaving)) return;
         var original=__0;
         __0=value => {
-            if(run != null && (CoopSession.Hero != run || run.Scene != scene || run.Leaving)) return;
+            if(run != null && (CoopSession.HeroInFlow != run || run.Scene != scene || run.Leaving)) return;
             if(owner!=null && owner.Player==null) return;
             if(phaseFlow) EncounterFlow.Depth++;
             try {if(owner!=null) {using(owner.Enter()) original(value);} else original(value);}

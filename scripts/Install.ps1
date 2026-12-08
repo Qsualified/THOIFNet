@@ -196,6 +196,6 @@ try {
 Write-Output ('插件已安装到：'+$destination)
 Write-Host '安装完成！联机请直接双击游戏 EXE 启动。' -ForegroundColor Green
 Write-Output '从 Steam 正常启动仍是原版，在 Steam 启动选项加 --thoifnet-force 也可联机。'
-Write-Output '双方进入主菜单按 F8 建房或加入。连接后由房主选择玩法。'
-Write-Output '勇者模式：配对完成后，房主按 F8 关闭面板，点击主菜单已解锁的「勇者模式」。'
-Write-Output 'Boss 战合作：房主在 F8 面板点击「进入 Boss 战合作」。'
+Write-Output '双方从主菜单「勇者模式」进入联机页，用 IP 或域名及 UDP 端口建房和加入。'
+Write-Output '双方准备后 3 秒进入首营。房主须先在单人剧情中解锁勇者模式。'
+Write-Output 'Boss 战合作：在首营与地图仪交互，队友接受邀请后就地打开罗盘。'

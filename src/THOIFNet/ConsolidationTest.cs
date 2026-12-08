@@ -17,7 +17,7 @@ internal static class ConsolidationTest
     internal static bool MoveAfterRejection;
     private static int withheldBossSamples;
     private static KeyTip? settingsTip;
-    internal static bool SkipEarlyBoss(uint epoch)=>Scenario=="hud" && epoch==2 && withheldBossSamples++<8;
+    internal static bool SkipEarlyBoss(uint epoch)=>Scenario=="hud" && epoch==NetworkSession.Instance!.FirstTestBossEpoch+1 && withheldBossSamples++<8;
     private static readonly AccessTools.FieldRef<PausePanel,int> page=AccessTools.FieldRefAccess<PausePanel,int>("m_PageIndex");
     private static string Role=>CoopSession.Host?"host":"guest";
 
@@ -350,12 +350,12 @@ internal static class ConsolidationTest
                 }
             }
             else
-                yield return Wait(()=>!CoopSession.Active && !session.InBattle && session.Lobby.Selecting && session.Connected,
+                yield return Wait(()=>CoopSession.CampOverlay && !CoopSession.Starting && !session.InBattle && session.Lobby.Selecting && session.Connected,
                     "paused revival exit to Boss page",65);
             if(session.Host)
             {
                 while(Time.realtimeSinceStartupAsDouble<deadline) yield return null;
-                if(old==null || old.Player!=null || !old.Dead || Plugin.Instance.Paused || Time.timeScale!=1)
+                if(old==null || old.Player!=null || !old.Dead || Plugin.Instance.Paused || Time.timeScale!=(restart?1:0))
                     throw new InvalidOperationException("CONSOLIDATION old revival remained eligible after transition");
             }
             Trace("revive-cancel-"+(restart?"restart":"exit"));
@@ -370,7 +370,7 @@ internal static class ConsolidationTest
         File.WriteAllText(root+"-boss-"+Role,"");
         yield return Wait(()=>File.Exists(root+"-boss-"+peer),"peer boss before restart");
         if(session.Host) session.RequestRestart();
-        yield return Wait(()=>session.Epoch==2 && hud.Ready,"first HUD in new round",45);
+        yield return Wait(()=>session.Epoch==session.FirstTestBossEpoch+1 && hud.Ready,"first HUD in new round",45);
         var invalid=hud.BossMax!=0 || hud.BossHp!=0 || hud.Stage!=0 || hud.StageCount!=0 ||
             hud.BossName.Length!=0 || hud.BossBackground.Length!=0 || hud.Portrait.Length!=0 || hud.StageName.Length!=0 ||
             hud.StageIcon.Length!=0 || hud.StageCountIcon.Length!=0 || hud.Invincible || hud.CountdownVisible || hud.Countdown!=0;

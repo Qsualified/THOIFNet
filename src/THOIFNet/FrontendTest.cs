@@ -316,16 +316,13 @@ internal static class FrontendTest
         ClickPauseTransition(panel,panel.Page1Btns[1]);
         yield return null;
     }
-    // Real native exit control: Page1Btns[3] carries the native exit label and runs
-    // BackToMainOrIntermission, which the co-op patch redirects to a battle exit.
     private static IEnumerator ClickNativeExit(string role)
     {
-        yield return StableForCooldown(role,"native exit",3);
         var panel=PausePanel.Instance;
-        Check(panel.gameObject.activeInHierarchy,role+" native exit click runs from an open pause menu");
-        var button=panel.Page1Btns[3];
-        if(button==null) throw new InvalidOperationException("FRONTENDTEST failed: "+role+" native exit button is missing");
-        Check(button.gameObject.activeInHierarchy,role+" native exit button object is active");
+        yield return StableForCooldown(role,"settings",2);
+        yield return CoopLobbyTest.OpenPauseSettings(panel);
+        var button=CoopLobbyTest.PauseSettings(panel).Find("pause.returnCamp").GetComponent<SoraButton>();
+        Check(button.gameObject.activeInHierarchy,role+" settings offer return to camp");
         Check(!panel.Depart.raycastTarget,role+" native give-up ribbon stays disabled");
         ClickPauseTransition(panel,button);
         yield return null;
@@ -356,7 +353,7 @@ internal static class FrontendTest
     {
         var role=host?"host":"guest";
         var field=NetworkField ?? throw new MissingFieldException("Plugin.network not found for the stability case");
-        var session=new NetworkSession(host,"123456");
+        var session=new NetworkSession(host);
         field.SetValue(Plugin.Instance,session);
         // The driver clears TestRunning before EXIT READY; re-arm it so a stability failure aborts
         // the isolated run instead of being swallowed by the coroutine.
@@ -372,6 +369,7 @@ internal static class FrontendTest
             yield return WaitStep(false,12,"host listening");
             if(!session.Connect("127.0.0.1",17780)) throw new IOException("STABILITY client network could not start");
         }
+        yield return HeroExpeditionTest.EnterFromRoom(session,"stability");
         yield return StabilityBattle(host,session,"stability room");
         if(host) Check(ActorContexts.Actors.Count==2,"stability host builds both native actors for the opening battle");
         else Check(VisualEntities()>0,"stability guest renders the opening battle");
@@ -578,8 +576,8 @@ internal static class FrontendTest
         if(s.Host) Plugin.Log.LogWarning("PASSTHRU early actors="+ActorContexts.Actors.Count);
         while(!s.Connected || !s.Lobby.ConfigurationReceived) yield return null;
         yield return Selection(s);Check(EquipmentUI.Instance==null,"connected peers open Boss selection only");
-        var selectionRevision=s.Lobby.Revision;InputMgr.EastD?.Invoke(1);InputMgr.StartD?.Invoke(1);yield return null;
-        Check(EncounterUI.Instance!=null && s.Lobby.Revision==selectionRevision,"Boss back shortcuts have no effect");
+        Check(CoopSession.CampOverlay,"Boss selection opens over the first camp");
+        var firstBossEpoch=s.FirstTestBossEpoch;
         yield return Devices(EncounterUI.Instance!.gameObject,"boss");
         Step(s.Host,1);while(Other(s.Host)<1) yield return null;
         if(s.Host)
@@ -611,7 +609,7 @@ internal static class FrontendTest
             Check(!s.Lobby.Ready[0],"repeated confirm clicks toggle before submission");Confirm();
             while(!s.InBattle || RoundPresentation.Phase!=RoundDisplay.Intro) yield return null;
             yield return Capture("battle-start-r1");while(RoundPresentation.Phase!=RoundDisplay.Combat) yield return null;
-            Check(s.Epoch==1 && RoundPresentation.Intros==1,"first battle automatically starts once after original intro");
+            Check(s.Epoch==firstBossEpoch && RoundPresentation.Intros==1,"first battle automatically starts once after original intro");
             var until=Time.realtimeSinceStartup+4;while(Time.realtimeSinceStartup<until) {foreach(var a in ActorContexts.Actors) using(a.Enter()) a.Player.InvincibleTime=99999;yield return null;}
             Check(ActionDiagnostics.Shots[1]>0,"guest attacks through normal input and UDP");
             Check(s.AcceptedSprints+s.AcceptedFlights==1,"guest sprint input resumes once after intro");
@@ -624,15 +622,21 @@ internal static class FrontendTest
             while(PlayerCollision.PassingThrough && Time.realtimeSinceStartup<restoreDeadline) yield return null;
             Check(!PlayerCollision.PassingThrough,"dash pass-through restores collision after sprint");
             CoopSession.Complete(true);
-            yield return Capture("victory-r1");yield return Book(s);Check(!s.Lobby.Ready.Any(v=>v) && !s.Lobby.Selecting,"win automatically returns to equipment unconfirmed");
-            Step(true,7);while(Other(true)<7) yield return null;Confirm();Step(true,8);
+            yield return Capture("victory-r1");yield return Selection(s);Check(!s.Lobby.Ready.Any(v=>v),"win automatically returns to Boss selection unconfirmed");
+            Step(true,7);while(Other(true)<7) yield return null;
+            Depart();yield return Book(s);Confirm();Step(true,8);
             while(!s.InBattle || RoundPresentation.Phase!=RoundDisplay.Intro) yield return null;
             yield return Capture("battle-start-r2");while(RoundPresentation.Phase!=RoundDisplay.Combat) yield return null;
-            Check(s.Epoch==2 && RoundPresentation.Intros==2,"second confirmation order starts once");
+            Check(s.Epoch==firstBossEpoch+2 && RoundPresentation.Intros==2,"second confirmation order starts once");
             foreach(var actor in ActorContexts.Actors.ToArray()) using(actor.Enter()) CoopSession.Die(actor.Player);
-            yield return new WaitForSecondsRealtime(.7f);yield return Capture("defeat-r2");yield return Book(s);Check(!s.Lobby.Ready.Any(v=>v),"defeat automatically returns to equipment unconfirmed");
+            yield return new WaitForSecondsRealtime(.7f);yield return Capture("defeat-r2");
+            var retry=DynamicPanel.Instance;
+            yield return HeroCampTest.Wait("Boss retry decision",()=>retry.Comfirm.activeInHierarchy && retry.BtnClickCD<99999f);
+            retry.ComfirmNoBtn.onClick.Invoke();
+            yield return Selection(s);Check(!s.Lobby.Ready.Any(v=>v),"declining the retry returns to Boss selection unconfirmed");
             Step(true,9);while(Other(true)<9) yield return null;
-            Confirm();Step(true,10);while(s.Epoch<3 || RoundPresentation.Phase!=RoundDisplay.Combat) yield return null;
+            Depart();yield return Book(s);Confirm();Step(true,10);
+            while(s.Epoch<firstBossEpoch+4 || RoundPresentation.Phase!=RoundDisplay.Combat) yield return null;
             // REVIVE-001: a lone death must not end the round, and must restore the actor beside its
             // teammate after the full delay. Assert the real timer rather than a shortened stand-in.
             var dying=ActorContexts.Actors[1];var survivor=ActorContexts.Actors[0];
@@ -706,7 +710,7 @@ internal static class FrontendTest
             // give-up ribbon co-op never uses and the wrong exit label; the restart button stayed grey
             // because the guest disables the Boss script its native gate reads.
             Check(!PausePanel.Instance.结束按钮.activeSelf,"guest pause menu shows no give-up button");
-            Check(PausePanel.Instance.Page1Btns[3].Type==(BaseMonoSingleTon<GameManager>.Instance.CurTaskId!=1?1:2),"guest pause exit button uses the battle label");
+            Check(PausePanel.Instance.Page1Btns.Count==4,"guest pause uses the native button list");
             Check(!PausePanel.Instance.Depart.raycastTarget,"guest pause menu keeps the depart ribbon disabled");
             Check(PausePanel.Instance.ReStartBtn.raycastTarget,"guest can restart the battle from the pause menu");
             // PAUSE-011: the health row must stay on screen; it only has to sort BELOW the native UI.
@@ -724,16 +728,20 @@ internal static class FrontendTest
             while((PausePanel.Instance.gameObject.activeInHierarchy || Time.timeScale==0f) && Time.realtimeSinceStartup<pauseClose) yield return null;
             InputMgr.Startt=0f;
             Check(!PausePanel.Instance.gameObject.activeInHierarchy && Time.timeScale==1f,"guest pause closes the menu and restores its clock");
-            while(RoundPresentation.Phase!=RoundDisplay.Win) yield return null;yield return Capture("victory-r1");yield return Book(s);Step(false,7);
+            while(RoundPresentation.Phase!=RoundDisplay.Win) yield return null;
+            yield return Capture("victory-r1");yield return Selection(s);Step(false,7);yield return Book(s);
             while(Other(false)<8) yield return null;Confirm();
-            while(!s.InBattle || RoundPresentation.Phase!=RoundDisplay.Intro) yield return null;yield return Capture("battle-start-r2");while(RoundPresentation.Phase!=RoundDisplay.Defeat) yield return null;yield return new WaitForSecondsRealtime(.7f);yield return Capture("defeat-r2");yield return Book(s);
-            Check(!s.Lobby.Ready.Any(v=>v),"guest sees cleared confirmation after defeat");Step(false,9);while(Other(false)<10) yield return null;Confirm();
-            while(s.Epoch<3 || NetworkSession.Instance==s) yield return null;
+            while(!s.InBattle || RoundPresentation.Phase!=RoundDisplay.Intro) yield return null;
+            yield return Capture("battle-start-r2");while(RoundPresentation.Phase!=RoundDisplay.Defeat) yield return null;
+            yield return new WaitForSecondsRealtime(.7f);yield return Capture("defeat-r2");yield return Selection(s);
+            Check(!s.Lobby.Ready.Any(v=>v),"guest sees cleared confirmation after defeat");Step(false,9);
+            yield return Book(s);while(Other(false)<10) yield return null;Confirm();
+            while(s.Epoch<firstBossEpoch+4 || NetworkSession.Instance==s) yield return null;
             while(CoopSession.Active || Plugin.Instance.LeavingRoom) yield return null;
             Step(false,11);while(Other(false)<11) yield return null;
         }
         File.WriteAllText(Path.Combine(Plugin.SaveDirectory,"frontend-result.json"),JsonConvert.SerializeObject(new{Version=Plugin.Version,Protocol=Protocol.Version,ModSha256=NetworkSession.ModHash,Role=s.Host?"host":"client",Checks=checks,Presentation=RoundPresentation.Report,LoadingFrames=loadingFrames,LoadingPictures=loadingPictures,Epoch=s.Epoch},Formatting.Indented));
-        Check(loadingPictures.Contains(1) && loadingPictures.Contains(2),"win and defeat loading frames contain no presentation overlay");
+        Check(loadingPictures.Contains(firstBossEpoch+1) && loadingPictures.Contains(firstBossEpoch+3),"win and defeat loading frames contain no presentation overlay");
         Check(RoundPresentation.Intros==3 && RoundPresentation.Wins==1 && RoundPresentation.Defeats==1,"original presentation counts");
         Plugin.Log.LogInfo("FRONTENDTEST PASS "+(s.Host?"host":"client"));Plugin.Instance.TestRunning=false;
         Plugin.Instance.LeaveRoom();while(Plugin.Instance.LeavingRoom) yield return null;yield return new WaitForSecondsRealtime(1);
