@@ -2437,5 +2437,42 @@
       "Height": 1080,
       "Sha256": "e9d9000ae7bb9157534c5e6700b4c3063fbc741c15d1d9829cc2dadbafc78b69"
     }
+  },
+  "ReleaseFinalization": {
+    "SourceCommit": "8e074665639f6e04f75a46a5b18027d0f50b8a80",
+    "SourceWorktreeSha256": "2b7925552f2fbbd463d6ee7b994db29fd7bf770908f5d42922913d14eb2eb2c2",
+    "UserConfirmedLocalGameExperience": true,
+    "FormalSavesBefore": {
+      "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+      "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+      "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+      "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+    },
+    "FormalSavesAfter": {
+      "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+      "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+      "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+      "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+    },
+    "OfflineInstaller": {
+      "Passed": true,
+      "Version": "1.1.0",
+      "ModSha256": "fb6a005509f10e2f20307f1a1989d5dbcf7a35b9bdc7a7344efacb56129dc188",
+      "LiteNetLibSha256": "75f689037a74399c8cc50457c864b546dd929d87d98943d57f579d6734c8e3fd",
+      "OutsideSteamDiscoveryAndManualInstall": true,
+      "InsideFreshInstall": true,
+      "UpgradeFrom055Layout": true,
+      "UninstallPreservedPluginsAndConfig": true,
+      "NonInteractiveInstall": true,
+      "Cancelled": true,
+      "UnsupportedBuildRejected": true,
+      "UnknownWinhttpRejected": true,
+      "IncompatibleLoaderRejected": true,
+      "FormalSaveFilesChecked": 4,
+      "FormalSavesUnchanged": true,
+      "PackagedRuntimeStarted": false
+    },
+    "ValidatedWin64ZipSha256": "8e8ad643db5184942b071e048bbc72b94a6ab09deb8a5fcfb7c40040d6782300",
+    "ValidatedInstallerSha256": "773080c61a11f366a43aa0cf310b1c7d7d7cb3e7b64f8bbcf61f49cad389f151"
   }
 }
