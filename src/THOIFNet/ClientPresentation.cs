@@ -111,6 +111,7 @@ internal static class ClientSceneLogic
     internal static void Loaded(UnityEngine.SceneManagement.Scene scene,UnityEngine.SceneManagement.LoadSceneMode mode)
     {
         SceneEnvironment.Loaded(scene);
+        if(CoopSession.HeroInFlow is {Level:>=0} hero && EncounterCatalog.BattleScene(scene)) hero.FixedView.PrewarmVictories();
         if(!CoopSession.Active || CoopSession.Host) return;
         if(CoopSession.CampScene != null && scene.name=="营地")
             foreach(var root in scene.GetRootGameObjects())

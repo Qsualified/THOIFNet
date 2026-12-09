@@ -45,6 +45,9 @@ internal sealed class HeroFixedView
     private GameObject? frame, caption, tutorialVideo;
     private TC? tutorial;
     private bool ownsMask;
+    private HeroVictoryChildren? victoryChildren;
+    private byte victoryTitle;
+    private bool victoriesResolved;
     private static readonly string[] victories={"决着","完美决着"};
     internal const float SampleInterval=.065f;
     private static readonly AccessTools.FieldRef<TC,int> tutorialPage=AccessTools.FieldRefAccess<TC,int>("m_CurIndex");
@@ -144,11 +147,7 @@ internal sealed class HeroFixedView
         float rate=battle && (run.Camp.Phase==CampPhase.Loading || !panel.gameObject.activeInHierarchy) ? Time.timeScale : 1f;
         byte defeat=(byte)(battle && ui.DefeatMask.isActiveAndEnabled?Mathf.RoundToInt(255*ui.DefeatMask.color.a):0);
         state.Put(defeat!=0);
-        byte title=0;
-        if(battle)
-            for(byte i=0;i<victories.Length;i++)
-                if(ui.transform.Find(Prefab(victories[i]).name+"(Clone)")) {title=(byte)(i+1);break;}
-        state.Put(title);
+        state.Put(battle?VictoryTitle(ui.transform):(byte)0);
         byte fade=(byte)(ui.SceneMask.isActiveAndEnabled ? Mathf.RoundToInt(255*ui.SceneMask.color.a) : 0);
         state.Put(fade!=0);
         state.Put(ui.BgmNameGo.activeInHierarchy ? MonoSingleton<AudioMgr>.Instance.CurBgmName+"名字" : "");
@@ -373,8 +372,31 @@ internal sealed class HeroFixedView
         return handle;
     }
 
-    // Host-side lookup of original assets. The spectator resumes from the latest complete packet.
-    internal GameObject Prefab(string key)=>LoadPrefab(key).WaitForCompletion();
+    internal void PrewarmVictories()
+    {
+        foreach(var key in victories) LoadPrefab(key);
+    }
+
+    private byte VictoryTitle(Transform ui)
+    {
+        if(!victoryChildren)
+            victoryChildren=ui.gameObject.GetComponent<HeroVictoryChildren>() ?? ui.gameObject.AddComponent<HeroVictoryChildren>();
+        if(!victoriesResolved || victoryChildren!.Changed)
+        {
+            victoryChildren!.Changed=false;
+            victoriesResolved=true;
+            victoryTitle=0;
+            for(byte i=0;i<victories.Length;i++)
+            {
+                var key=victories[i];
+                var handle=LoadPrefab(key);
+                if(!handle.IsDone) {victoriesResolved=false;continue;}
+                if(ui.Find(EquipmentVisuals.LoadedPrefab(key,handle).name+"(Clone)") && victoryTitle==0)
+                    victoryTitle=(byte)(i+1);
+            }
+        }
+        return victoryTitle;
+    }
 
     internal bool TryPrefab(string key,out GameObject prefab)
     {
@@ -513,5 +535,13 @@ internal sealed class HeroFixedView
         sprites.Clear();
         ownsMask=false;CampCameraLocked=true;HudVisible=BossHudVisible=false;LiftOrder=11;
         previous.Reset();DialogueAssets.Clear();prefabs.Clear();ClearEmbeddedSprites();
+        victoryChildren=null;victoryTitle=0;victoriesResolved=false;
     }
+}
+
+
+internal sealed class HeroVictoryChildren : MonoBehaviour
+{
+    internal bool Changed;
+    private void OnTransformChildrenChanged()=>Changed=true;
 }
