@@ -82,6 +82,7 @@ internal static class HeroPolishTest
 
     internal static void Start()
     {
+        HeroDialogueView.CheckPresentationCache();
         lastCollection=GC.CollectionCount(0);
         recording=true;
     }

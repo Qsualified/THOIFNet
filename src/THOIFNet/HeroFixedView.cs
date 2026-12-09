@@ -43,6 +43,8 @@ internal sealed class HeroFixedView
     private DialoguePanel? dialogue;
     private GameObject? frame, caption, tutorialVideo;
     private TC? tutorial;
+    private Transform? tutorialBody;
+    private Image? tutorialBackground;
     private bool ownsMask;
     private HeroVictoryChildren? victoryChildren;
     private byte victoryTitle;
@@ -261,7 +263,8 @@ internal sealed class HeroFixedView
         }
         else if(dialogue) {Remove(dialogue!.gameObject);dialogue=null;frame=null;}
         string tutorialKey=Protocol.ReadString(r,128);
-        if(tutorial && tutorial!.name!=tutorialKey) {Remove(tutorial.gameObject);tutorial=null;tutorialVideo=null;}
+        if(tutorial && tutorial!.name!=tutorialKey)
+        {Remove(tutorial.gameObject);tutorial=null;tutorialVideo=null;tutorialBody=null;tutorialBackground=null;}
         if(tutorialKey.Length==0) return FinishLayout(r,revision);
         string picture=Protocol.ReadString(r,128), video=Protocol.ReadString(r,128);
         if(!tutorial)
@@ -273,6 +276,8 @@ internal sealed class HeroFixedView
             tutorial.name=tutorialKey;
             mirroredTutorials.Add(tutorial);
             Inert(tutorial.gameObject);
+            tutorialBody=tutorial.transform.GetChild(0);
+            tutorialBackground=tutorial.GetComponent<Image>();
             toUi=default;
             if(tutorial.MV) tutorial.video.SetDirectAudioVolume(0,AudioMgr.GlobalVolume*AudioMgr.MusicVolume*2.5f);
         }
@@ -498,10 +503,13 @@ internal sealed class HeroFixedView
             if(dialogue) HeroDialogueView.Alpha(dialogue!.transform,Mathf.Lerp(fromUi.DialogueAlpha,toUi.DialogueAlpha,t));
             if(tutorial)
             {
-                var body=tutorial!.transform.GetChild(0);
-                body.localScale=Vector3.one*Mathf.Lerp(fromUi.Scale,toUi.Scale,t);
-                var back=tutorial.GetComponent<Image>();
-                var color=back.color;color.a=Mathf.Lerp(fromUi.Background,toUi.Background,t);back.color=color;
+                var body=tutorialBody!;
+                var scale=Vector3.one*Mathf.Lerp(fromUi.Scale,toUi.Scale,t);
+                if(!body.localScale.Equals(scale)) body.localScale=scale;
+                var back=tutorialBackground!;
+                var color=back.color;
+                var alpha=Mathf.Lerp(fromUi.Background,toUi.Background,t);
+                if(color.a!=alpha) {color.a=alpha;back.color=color;}
                 HeroDialogueView.Alpha(body,Mathf.Lerp(fromUi.TutorialAlpha,toUi.TutorialAlpha,t));
             }
         }
@@ -517,6 +525,7 @@ internal sealed class HeroFixedView
         if(tutorial) Remove(tutorial!.gameObject);
         Remove(caption);
         dialogue=null;frame=null;tutorial=null;tutorialVideo=null;caption=null;
+        tutorialBody=null;tutorialBackground=null;
         if(ownsMask) UIMgr.Instance.DefeatMask.gameObject.SetActive(false);
         // On terminal return the native loader takes over this same black curtain.
         if(SceneFading && !handOffSceneMask) UIMgr.Instance.SceneMask.gameObject.SetActive(false);

@@ -16,7 +16,7 @@ namespace THOIFNet;
 
 // The game animates these same serialized portrait, bubble and option branches. The
 // ordinary text box is the one extra prefab that DialogueMgr attaches to a speaker.
-internal static class HeroDialogueView
+internal static partial class HeroDialogueView
 {
     private static readonly ConditionalWeakTable<GameObject,string> frameKeys=new();
 
@@ -60,6 +60,9 @@ internal static class HeroDialogueView
         }
     }
     private static readonly List<CanvasGroup> groups=new();
+    // The mirrored panel, balloons and tutorial bodies have distinct lifetimes.
+    // Weak per-transform entries avoid retaining any of them after replacement.
+    private static readonly ConditionalWeakTable<Transform,PresentationNode> nodes=new();
     private static readonly Dictionary<RectTransform,(Pose From,Pose To,float Start)> motions=new();
     private static readonly List<RectTransform> settled=new();
     private const int PartCount=8;
@@ -70,6 +73,59 @@ internal static class HeroDialogueView
     };
     private static bool NativeChild(Transform t)=>t is RectTransform && !t.name.EndsWith("(Clone)",StringComparison.Ordinal) &&
         !t.TryGetComponent<TMP_SubMeshUI>(out _);
+
+    private sealed class PresentationNode
+    {
+        internal readonly GameObject View;
+        internal readonly List<CanvasGroup> Groups=new();
+        internal Graphic? Graphic;
+        private int componentCount=-1,childCount=-1;
+        private HeroDialogueChildren? childrenChanged;
+        private readonly List<RectTransform> children=new();
+
+        internal PresentationNode(Transform node)=>View=node.gameObject;
+
+        internal void RefreshComponents()
+        {
+            int count=View.GetComponentCount();
+            if(count==componentCount && (ReferenceEquals(Graphic,null) || Graphic))
+            {
+                int i=0;
+                while(i<Groups.Count && Groups[i]) i++;
+                if(i==Groups.Count) return;
+            }
+            componentCount=count;
+            View.TryGetComponent(out Graphic);
+            View.GetComponents(Groups);
+        }
+
+        internal CanvasGroup AddGroup()
+        {
+            var group=View.AddComponent<CanvasGroup>();
+            Groups.Add(group);
+            componentCount++;
+            return group;
+        }
+
+        internal List<RectTransform> Children(RectTransform parent)
+        {
+            // After cloning, only hierarchy edits (including TMP's generated nodes) alter child membership.
+            int count=parent.childCount;
+            if(count!=0 && !childrenChanged)
+                childrenChanged=View.AddComponent<HeroDialogueChildren>();
+            if(count==childCount && (!childrenChanged || !childrenChanged!.Changed)) return children;
+            childCount=count;
+            if(childrenChanged) childrenChanged!.Changed=false;
+            children.Clear();
+            for(int i=0;i<count;i++)
+            {
+                var child=parent.GetChild(i);
+                if(NativeChild(child)) children.Add((RectTransform)child);
+            }
+            return children;
+        }
+    }
+
     internal static void Write(NetDataWriter w,DialoguePanel page)
     {
         for(var i=0;i<PartCount;i++) WriteNode(w,(RectTransform)Part(page,i).transform);
@@ -104,32 +160,49 @@ internal static class HeroDialogueView
             HeroFixedView.Inert(balloon);
         }
         ReadNode(r,(RectTransform)balloon!.transform,animate:false);
-        balloon.transform.position=page.transform.TransformPoint(new Vector3(Protocol.Float(r),Protocol.Float(r),0));
+        var transform=balloon.transform;
+        var position=page.transform.TransformPoint(new Vector3(Protocol.Float(r),Protocol.Float(r),0));
+        if(!transform.position.Equals(position)) transform.position=position;
         return true;
     }
 
     internal static byte Opacity(Transform t)
     {
-        float value=1;
+        if(nodes.TryGetValue(t,out var node))
+        {
+            node.RefreshComponents();
+            return Opacity(node.Groups);
+        }
         t.GetComponents(groups);
-        foreach(var group in groups) value*=group.alpha;
+        byte value=Opacity(groups);
         groups.Clear();
+        return value;
+    }
+    private static byte Opacity(List<CanvasGroup> source)
+    {
+        float value=1;
+        foreach(var group in source) value*=group.alpha;
         return (byte)Mathf.RoundToInt(value*255);
     }
     internal static void Alpha(Transform t,byte alpha)=>Alpha(t,alpha/255f);
     internal static void Alpha(Transform t,float alpha)
     {
-        t.GetComponents(groups);
-        if(groups.Count==0)
+        var node=nodes.GetValue(t,static transform=>new PresentationNode(transform));
+        node.RefreshComponents();
+        SetAlpha(node,alpha);
+    }
+    private static void SetAlpha(PresentationNode node,float alpha)
+    {
+        var source=node.Groups;
+        if(source.Count==0)
         {
-            if(alpha!=1) t.gameObject.AddComponent<CanvasGroup>().alpha=alpha;
+            if(alpha!=1) node.AddGroup().alpha=alpha;
         }
         else
         {
-            groups[0].alpha=alpha;
-            for(int i=1;i<groups.Count;i++) groups[i].alpha=1;
+            if(source[0].alpha!=alpha) source[0].alpha=alpha;
+            for(int i=1;i<source.Count;i++) if(source[i].alpha!=1) source[i].alpha=1;
         }
-        groups.Clear();
     }
     private static void WriteNode(NetDataWriter w,RectTransform t)
     {
@@ -158,31 +231,40 @@ internal static class HeroDialogueView
         bool on=r.GetBool();
         if(on!=t.gameObject.activeSelf) t.gameObject.SetActive(on);
         if(!on) return;
-        t.anchorMin=new Vector2(Protocol.Float(r),Protocol.Float(r));
-        t.anchorMax=new Vector2(Protocol.Float(r),Protocol.Float(r));
-        t.pivot=new Vector2(Protocol.Float(r),Protocol.Float(r));
+        var node=nodes.GetValue(t,static transform=>new PresentationNode(transform));
+        node.RefreshComponents();
+        var min=new Vector2(Protocol.Float(r),Protocol.Float(r));
+        if(!t.anchorMin.Equals(min)) t.anchorMin=min;
+        var max=new Vector2(Protocol.Float(r),Protocol.Float(r));
+        if(!t.anchorMax.Equals(max)) t.anchorMax=max;
+        var pivot=new Vector2(Protocol.Float(r),Protocol.Float(r));
+        if(!t.pivot.Equals(pivot)) t.pivot=pivot;
         var position=new Vector2(Protocol.Float(r),Protocol.Float(r));
-        t.sizeDelta=new Vector2(Protocol.Float(r),Protocol.Float(r));
+        var size=new Vector2(Protocol.Float(r),Protocol.Float(r));
+        if(!t.sizeDelta.Equals(size)) t.sizeDelta=size;
         Pose target=(position,new Vector3(Protocol.Float(r),Protocol.Float(r),1),Protocol.Float(r),r.GetByte()/255f);
         if(!visible || !animate)
         {
             motions.Remove(t);
-            SetPose(t,target);
+            SetPose(t,node,target);
         }
         else if(!motions.TryGetValue(t,out var motion) || motion.To!=target)
         {
-            Pose current=(t.anchoredPosition,t.localScale,t.localEulerAngles.z,Opacity(t)/255f);
+            Pose current=(t.anchoredPosition,t.localScale,t.localEulerAngles.z,Opacity(node.Groups)/255f);
             if(current!=target) motions[t]=(current,target,Time.unscaledTime);
         }
-        if(t.TryGetComponent<Graphic>(out var g))
+        if(node.Graphic is Graphic g)
         {
             Protocol.Require(r,5);
-            g.enabled=r.GetBool();g.color=new Color32(r.GetByte(),r.GetByte(),r.GetByte(),r.GetByte());
+            bool enabled=r.GetBool();
+            Color color=new Color32(r.GetByte(),r.GetByte(),r.GetByte(),r.GetByte());
+            if(g.enabled!=enabled) g.enabled=enabled;
+            if(!g.color.Equals(color)) g.color=color;
             if(g is Image img)
             {
                 string sprite=Protocol.ReadString(r,128),texture=Protocol.ReadString(r,128),key=Protocol.ReadString(r,128);
                 var keys=CoopSession.RequireHeroFlow().FixedView.DialogueAssets;
-                if(sprite.Length==0) {keys.Remove(img);img.sprite=null;}
+                if(sprite.Length==0) {keys.Remove(img);if(img.sprite) img.sprite=null;}
                 else if(!img.sprite || img.sprite.name!=sprite || img.sprite.texture.name!=texture || key.Length!=0 && (!keys.TryGetValue(img,out var last) || last!=key))
                 {
                     if(DataMgr.AssetPathDic.TryGetValue(key.Length!=0?key:sprite,out var path))
@@ -198,31 +280,45 @@ internal static class HeroDialogueView
                     {
                         // Some native frames select a numbered sub-sprite embedded in a texture.
                         keys.Remove(img);
-                        img.sprite=CoopSession.RequireHeroFlow().FixedView.EmbeddedSprite(sprite,texture);
+                        var embedded=CoopSession.RequireHeroFlow().FixedView.EmbeddedSprite(sprite,texture);
+                        if(img.sprite!=embedded) img.sprite=embedded;
                     }
                 }
             }
-            else if(g is TMP_Text tmp) tmp.text=Protocol.ReadString(r,2048);
-            else if(g is Text txt) txt.text=Protocol.ReadString(r,2048);
+            else if(g is TMP_Text tmp)
+            {
+                var value=Protocol.ReadString(r,2048);
+                if(tmp.text!=value) tmp.text=value;
+            }
+            else if(g is Text txt)
+            {
+                var value=Protocol.ReadString(r,2048);
+                if(txt.text!=value) txt.text=value;
+            }
         }
-        for(var i=0;i<t.childCount;i++) {var child=t.GetChild(i);if(NativeChild(child)) ReadNode(r,(RectTransform)child);}
+        foreach(var child in node.Children(t)) ReadNode(r,child);
     }
 
-    private static void SetPose(RectTransform t,Pose pose)
+    private static void SetPose(RectTransform t,PresentationNode node,Pose pose)
     {
-        t.anchoredPosition=pose.Position;
-        t.localScale=pose.Scale;
-        t.localRotation=Quaternion.Euler(0,0,pose.Angle);
-        Alpha(t,pose.Alpha);
+        if(!t.anchoredPosition.Equals(pose.Position)) t.anchoredPosition=pose.Position;
+        if(!t.localScale.Equals(pose.Scale)) t.localScale=pose.Scale;
+        var orientation=Quaternion.Euler(0,0,pose.Angle);
+        if(!t.localRotation.Equals(orientation)) t.localRotation=orientation;
+        SetAlpha(node,pose.Alpha);
     }
 
-    internal static void Present()
+    internal static void Present()=>PresentAt(Time.unscaledTime);
+
+    private static void PresentAt(float now)
     {
         foreach(var (node,motion) in motions)
         {
             if(!node || !node.gameObject.activeInHierarchy) {settled.Add(node!);continue;}
-            float t=Mathf.Clamp01((Time.unscaledTime-motion.Start)/HeroFixedView.SampleInterval);
-            SetPose(node,(Vector2.Lerp(motion.From.Position,motion.To.Position,t),
+            var view=nodes.GetValue(node,static transform=>new PresentationNode(transform));
+            view.RefreshComponents();
+            float t=Mathf.Clamp01((now-motion.Start)/HeroFixedView.SampleInterval);
+            SetPose(node,view,(Vector2.Lerp(motion.From.Position,motion.To.Position,t),
                 Vector3.Lerp(motion.From.Scale,motion.To.Scale,t),Mathf.LerpAngle(motion.From.Angle,motion.To.Angle,t),
                 Mathf.Lerp(motion.From.Alpha,motion.To.Alpha,t)));
             if(t>=1f) settled.Add(node);
@@ -232,4 +328,11 @@ internal static class HeroDialogueView
     }
 
     internal static void ClearMotion()=>motions.Clear();
+}
+
+internal sealed class HeroDialogueChildren : MonoBehaviour
+{
+    internal bool Changed=true;
+    private void OnEnable()=>Changed=true;
+    private void OnTransformChildrenChanged()=>Changed=true;
 }
