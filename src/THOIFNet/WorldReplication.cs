@@ -27,6 +27,11 @@ internal sealed class WorldReplication
     {
         internal PrefabNotReadyException(string message):base(message) {}
     }
+    private static class NativePrefabCache
+    {
+        internal static readonly HarmonyLib.AccessTools.FieldRef<AssetManager,Dictionary<string,AsyncOperationHandle>> Handles=
+            HarmonyLib.AccessTools.FieldRefAccess<AssetManager,Dictionary<string,AsyncOperationHandle>>("_cachePath2Handle");
+    }
     private sealed class VisualNode
     {
         internal readonly Renderer Renderer;
@@ -186,7 +191,9 @@ internal sealed class WorldReplication
     private readonly Dictionary<string,Sprite> sprites=new Dictionary<string,Sprite>(StringComparer.Ordinal);
     // Reported once each, so a prefab mismatch cannot flood the log every frame.
     private readonly HashSet<string> missingSprites=new HashSet<string>(StringComparer.Ordinal);
-    private readonly Dictionary<string,GameObject> hazardPrefabs=new Dictionary<string,GameObject>(StringComparer.Ordinal);
+    private readonly Dictionary<string,(GameObject Prefab,AsyncOperationHandle? Load)> hazardPrefabs=new(StringComparer.Ordinal);
+    private bool sceneHazardsRegistered;
+    private float nextHazardRefresh;
     private readonly Dictionary<string,int> effectIds=new Dictionary<string,int>(StringComparer.Ordinal);
     private GameObject? replicaRoot;
     private GameObject? templateRoot;
@@ -358,6 +365,11 @@ internal sealed class WorldReplication
     {
         cameraPrepared=false;
         if(!session.WorldActive || !session.Connected) return;
+        if(!sceneHazardsRegistered && !CoopSession.Starting)
+        {
+            RegisterSceneHazards();
+            sceneHazardsRegistered=true;
+        }
         if(session.Host)
         {
             if(!session.RemoteReady || CoopSession.Starting) return;
@@ -452,7 +464,7 @@ internal sealed class WorldReplication
                     {
                         var lookupAt=Stopwatch.GetTimestamp();
                         if(e.ResourceStarted==0) e.ResourceStarted=lookupAt;
-                        var prefab=Prefab(e.Kind,e.Variant,e.Key);
+                        var prefab=Prefab(e.Kind,e.Variant,e.Key,lastAttempt:e.CreationAttempts==4);
                         var readyAt=Stopwatch.GetTimestamp();
                         e.Profile.Task(e.Profile.Stage(ReplicaCreationStage.ResourceReady,readyAt-lookupAt));
                         if(prefab!=null && e.ResourceStarted>0)
@@ -758,7 +770,11 @@ internal sealed class WorldReplication
     }
     internal void PreloadSprites()
     {
-        foreach(var pair in EquipmentVisuals.Sprites) sprites[pair.Key]=pair.Value;
+        foreach(var pair in EquipmentVisuals.Sprites)
+        {
+            sprites[pair.Key]=pair.Value;
+            SceneEnvironment.RegisterSprite(pair.Value,registerName:false);
+        }
     }
     private void Scan()
     {
@@ -825,35 +841,91 @@ internal sealed class WorldReplication
         if(entity.Attached) attachedEntities.Remove(entity);
         if(entity.Beam!=null) beamEntities.Remove(entity);
     }
-    private GameObject? Prefab(EntityKind kind,int variant,string key)
+    private GameObject? Prefab(EntityKind kind,int variant,string key,bool lastAttempt=false)
     {
+        // Hazard sources may be released by the native cache. Do not retain a second copy
+        // of the lookup in the general prefab cache, which can survive a same-scene retry.
+        if(kind==EntityKind.Hazard) return HazardPrefab(key,lastAttempt);
         var cacheKey=(kind,variant,key);
         if(prefabs.TryGetValue(cacheKey,out var cached)) return cached;
         var loaded=LoadPrefab(kind,variant,key);
         if(loaded!=null) prefabs.Add(cacheKey,loaded);
         return loaded;
     }
+
+    private void RegisterSceneHazards()
+    {
+        // Native preloads are complete when the scene is ready. Use their existing
+        // handles instead of walking every loaded Unity object or loading anything anew.
+        var visited=new HashSet<GameObject>();
+        foreach(var load in NativePrefabCache.Handles(BaseSingleTon<AssetManager>.Instance).Values)
+        {
+            if(!load.IsValid() || !load.IsDone || load.Status!=AsyncOperationStatus.Succeeded) continue;
+            if(load.Result is GameObject prefab)
+            {
+                if(visited.Add(prefab)) RegisterHazards(prefab,load);
+            }
+            else if(load.Result is IList<GameObject> batch)
+            {
+                foreach(var asset in batch)
+                    if(visited.Add(asset)) RegisterHazards(asset,load);
+            }
+        }
+        foreach(var prefab in BattleVisuals.Prefabs)
+            if(visited.Add(prefab)) RegisterHazards(prefab);
+    }
+
+    private static bool IsHazardSource(GameObject prefab,AsyncOperationHandle? load) =>
+        prefab!=null && !prefab.scene.IsValid() && (!load.HasValue || load.Value.IsValid());
+
+    private void RegisterHazard(Patrol hazard,AsyncOperationHandle? load=null)
+    {
+        var prefab=hazard.gameObject;
+        if(prefab.scene.IsValid()) return;
+        var name=prefab.name;
+        if(!hazardPrefabs.TryGetValue(name,out var previous) || !IsHazardSource(previous.Prefab,previous.Load))
+            hazardPrefabs[name]=(prefab,load);
+    }
+
+    private void RegisterHazards(GameObject prefab,AsyncOperationHandle? load=null)
+    {
+        if(prefab==null || prefab.scene.IsValid()) return;
+        foreach(var hazard in prefab.GetComponentsInChildren<Patrol>(true)) RegisterHazard(hazard,load);
+    }
+
+    private GameObject? HazardPrefab(string key,bool lastAttempt)
+    {
+        if(hazardPrefabs.TryGetValue(key,out var source))
+        {
+            if(IsHazardSource(source.Prefab,source.Load)) return source.Prefab;
+            hazardPrefabs.Remove(key);
+        }
+        // Native loads outside the visual registry can arrive late. Share refreshes on
+        // retrying guests, but check again before giving up. The host needs Spawn now.
+        var now=Time.realtimeSinceStartup;
+        if(session.Host || lastAttempt || now>=nextHazardRefresh)
+        {
+            nextHazardRefresh=now+1f;
+            foreach(var hazard in Resources.FindObjectsOfTypeAll<Patrol>()) RegisterHazard(hazard);
+            if(hazardPrefabs.TryGetValue(key,out source)) return source.Prefab;
+        }
+        // Reisen's opening spawns this original hazard through a host-only performance.
+        if(CoopSession.HeroInFlow?.Level==5202 && key=="铃仙关黑瞳")
+        {
+            const string path="Assets/AddressableAssets/Mix/Emitter/哆来咪相关/分身/铃仙关黑瞳.prefab";
+            var load=session.Host?BaseSingleTon<AssetManager>.Instance.LoadAssetSync<GameObject>(path):BeginPrefabLoad(path);
+            var loaded=FinishPrefabLoad(path,load);
+            if(loaded==null) return null;
+            if(!loaded.TryGetComponent<Patrol>(out _) || loaded.scene.IsValid())
+                throw new InvalidOperationException("危险物预制体无效："+key);
+            hazardPrefabs[key]=(loaded,load);
+            return loaded;
+        }
+        throw new PrefabNotReadyException("危险物预制体未加载："+key);
+    }
+
     private GameObject? LoadPrefab(EntityKind kind,int variant,string key)
     {
-        if(kind==EntityKind.Hazard)
-        {
-            if(!hazardPrefabs.TryGetValue(key,out var source))
-            {
-                var component=Resources.FindObjectsOfTypeAll<Patrol>().FirstOrDefault(p=>!p.gameObject.scene.IsValid() && p.name==key);
-                // Reisen's opening spawns this original hazard through a host-only performance.
-                if(component==null && CoopSession.HeroInFlow?.Level==5202 && key=="铃仙关黑瞳")
-                {
-                    var loaded=LoadAddressablePrefab("Assets/AddressableAssets/Mix/Emitter/哆来咪相关/分身/铃仙关黑瞳.prefab");
-                    if(loaded==null) return null;
-                    component=loaded.GetComponent<Patrol>();
-                }
-                // Distinguishes "the asset the host already has is not in this process yet" from a
-                // descriptor the guest can never satisfy. Only the first is worth waiting for.
-                if(component==null) throw new PrefabNotReadyException("危险物预制体未加载："+key);
-                hazardPrefabs[key]=source=component.gameObject;
-            }
-            return source;
-        }
         string path;
         var config=BaseSingleTon<ConfigManager>.Instance;
         switch(kind)
@@ -908,11 +980,13 @@ internal sealed class WorldReplication
         return load;
     }
 
-    private static GameObject? FinishPrefabLoad(string path,AsyncOperationHandle<GameObject> load)
+    private GameObject? FinishPrefabLoad(string path,AsyncOperationHandle<GameObject> load)
     {
         if(!load.IsDone) return null;
         if(load.Status!=AsyncOperationStatus.Succeeded) throw new InvalidOperationException("Replica prefab load failed: "+path,load.OperationException);
-        return load.Result;
+        var prefab=load.Result;
+        RegisterHazards(prefab,load);
+        return prefab;
     }
 
     internal Task PrewarmCamp()
@@ -1524,7 +1598,11 @@ internal sealed class WorldReplication
                 var outline=entity.Kind==EntityKind.CampObject?FindCampOutline(renderer.transform,clone.transform):null;
                 var node=new VisualNode(renderer,outline is not null || entity.Beam!=null && entity.Beam.Local(renderer.transform),profile) {CampOutline=outline};
                 nodes[i]=node;nodesByRenderer.TryAdd(renderer,node);
-                if(node.SpriteAsset!=null) sprites[node.SpriteName]=node.SpriteAsset;
+                if(node.SpriteAsset!=null)
+                {
+                    sprites[node.SpriteName]=node.SpriteAsset;
+                    SceneEnvironment.RegisterSprite(node.SpriteAsset,registerName:false);
+                }
             }
             foreach(var node in nodes)
             {
@@ -2203,16 +2281,17 @@ internal sealed class WorldReplication
         Array.Clear(Levels,0,Levels.Length);Array.Clear(Energy,0,Energy.Length);Array.Clear(MaxEnergy,0,MaxEnergy.Length);
         Array.Clear(Cooldown,0,Cooldown.Length);Array.Clear(SkillReady,0,SkillReady.Length);Array.Clear(PlayerPositions,0,PlayerPositions.Length);
         BossStage=0;BossStageCount=0;BossHealth=0;BossMaxHealth=0;BossPosition=Vector3.zero;
-        effectIds.Clear();hazardPrefabs.Clear();sprites.Clear();if(!retainIdle) prefabs.Clear();else
+        hazardPrefabs.Clear();sceneHazardsRegistered=false;nextHazardRefresh=0;
+        effectIds.Clear();sprites.Clear();if(!retainIdle) prefabs.Clear();else
             foreach(var entry in prefabs.ToArray()) if(!retryTemplates.Contains(entry.Value)) prefabs.Remove(entry.Key);
         pending.Clear();scanned=false;nextHud=nextEnvironment=0;Hud.Ready=false;
         cameraPrepared=personalCamera=false;campCameraOffset=0;predictionOffset=Vector3.zero;
         missingSprites.Clear();
-        if(sameScene) SceneEnvironment.Retry();
-        else
+        if(sameScene)
         {
-            CoopSession.HeroInFlow?.FixedView.ClearEmbeddedSprites();
-            SceneEnvironment.Clear();
+            SceneEnvironment.ClearExactSpriteIndex();
+            SceneEnvironment.Retry();
         }
+        else SceneEnvironment.Clear();
     }
 }

@@ -86,6 +86,33 @@ internal static class HeroPolishTest
         recording=true;
     }
 
+    private static void CheckLateDialogueSprite()
+    {
+        const string name="WP5 dialogue lookup fixture";
+        var firstTexture=new Texture2D(2,2) {name=name+" first"};
+        var lateTexture=new Texture2D(2,2) {name=name+" late"};
+        var first=Sprite.Create(firstTexture,new Rect(0,0,2,2),Vector2.one*.5f);
+        first.name=name;
+        Sprite? late=null;
+        try
+        {
+            SceneEnvironment.RegisterSprite(first);
+            Check(SceneEnvironment.FindSprite(name+" absent")==null,"name-only miss before late dialogue art");
+            late=Sprite.Create(lateTexture,new Rect(0,0,2,2),Vector2.one*.5f);
+            late.name=name;
+            Check(SceneEnvironment.FindSprite(name,lateTexture.name)==late &&
+                SceneEnvironment.FindSprite(name,firstTexture.name)==first && SceneEnvironment.FindSprite(name)==first,
+                "late dialogue sprite matches name and texture during the legacy lookup cooldown");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(late);
+            UnityEngine.Object.DestroyImmediate(first);
+            UnityEngine.Object.DestroyImmediate(firstTexture);
+            UnityEngine.Object.DestroyImmediate(lateTexture);
+        }
+    }
+
     internal static IEnumerator Run(NetworkSession room)
     {
         yield return new WaitForSecondsRealtime(1);
@@ -179,6 +206,7 @@ internal static class HeroPolishTest
         yield return Wait("both captured",()=>Seen("polish-done-"+(3-local)));
         if(room.Host) room.EndHero();
         yield return Wait("polish clean exit",()=>!CoopSession.Active && !Plugin.Instance.LeavingRoom,65);
+        CheckLateDialogueSprite();
         Plugin.Log.LogInfo("HERO CAMP PASS Expedition polish");
         Application.Quit();
     }

@@ -25,7 +25,6 @@ internal sealed class HeroFixedView
     internal readonly System.Collections.Generic.Dictionary<Image,string> DialogueAssets=new();
     private readonly Dictionary<string,AsyncOperationHandle<GameObject>> prefabs=new();
     private readonly Dictionary<string,AsyncOperationHandle<Sprite>> sprites=new();
-    private readonly Dictionary<(string,string),Sprite> embeddedSprites=new();
     private byte sceneFade;
     private bool defeatVisible,sceneVisible,selectionVisible;
     private uint viewRevision,motionSequence;
@@ -188,17 +187,10 @@ internal sealed class HeroFixedView
 
     internal Sprite EmbeddedSprite(string name,string texture)
     {
-        var key=(name,texture);
-        if(embeddedSprites.TryGetValue(key,out var sprite) && sprite) return sprite;
-        foreach(var asset in Resources.FindObjectsOfTypeAll<Sprite>())
-            if(asset.name==name && asset.texture.name==texture)
-            {
-                embeddedSprites[key]=asset;
-                return asset;
-            }
+        var asset=SceneEnvironment.FindSprite(name,texture);
+        if(asset!=null) return asset;
         throw new InvalidDataException($"未知对话图片 {texture}/{name}");
     }
-    internal void ClearEmbeddedSprites()=>embeddedSprites.Clear();
 
     internal void Read(NetDataReader r)
     {
@@ -257,6 +249,7 @@ internal sealed class HeroFixedView
             if(!dialogue)
             {
                 var source=DialoguePanel.Instance;
+                foreach(var image in source.GetComponentsInChildren<Image>(true)) SceneEnvironment.RegisterSprite(image.sprite,registerName:false);
                 dialogue=Object.Instantiate(source,source.transform.parent,false);
                 // Keep the mirrored dialogue under the same native overlays.
                 dialogue.transform.SetSiblingIndex(source.transform.GetSiblingIndex()+1);
@@ -421,6 +414,7 @@ internal sealed class HeroFixedView
             if(!target || !DialogueAssets.TryGetValue(target,out var current) || current!=key) return;
             if(asset.Status!=AsyncOperationStatus.Succeeded)
                 throw new InvalidOperationException("无法加载勇者对话图片 "+path,asset.OperationException);
+            SceneEnvironment.RegisterSprite(asset.Result,registerName:false);
             target.sprite=asset.Result;
         }
     }
@@ -533,8 +527,9 @@ internal sealed class HeroFixedView
         foreach(var handle in prefabs.Values) Addressables.Release(handle);
         foreach(var handle in sprites.Values) Addressables.Release(handle);
         sprites.Clear();
+        SceneEnvironment.ClearExactSpriteIndex();
         ownsMask=false;CampCameraLocked=true;HudVisible=BossHudVisible=false;LiftOrder=11;
-        previous.Reset();DialogueAssets.Clear();prefabs.Clear();ClearEmbeddedSprites();
+        previous.Reset();DialogueAssets.Clear();prefabs.Clear();
         victoryChildren=null;victoryTitle=0;victoriesResolved=false;
     }
 }

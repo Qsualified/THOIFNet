@@ -69,6 +69,7 @@ internal static class SceneEnvironment
     private static ReceivedSprite?[] receivedSprites=Array.Empty<ReceivedSprite?>();
     private static readonly (ushort Index,string Name)[] spriteBatch=new (ushort,string)[Protocol.EnvironmentSpriteBatchLimit];
     private static readonly Dictionary<string,Sprite> spriteAssets=new Dictionary<string,Sprite>(StringComparer.Ordinal);
+    private static readonly Dictionary<(string Name,string Texture),Sprite> exactSpriteAssets=new();
     // Reported once per name and round: a scene sprite that is not in this process yet is expected
     // during a scene load and must not flood the log every frame while it stays missing.
     private static readonly HashSet<string> missingSprites=new HashSet<string>(StringComparer.Ordinal);
@@ -109,7 +110,7 @@ internal static class SceneEnvironment
             lampTicks=new uint[lights.Length];rigPresentation=new RigPresentation?[count];tintBuffers=new PoseBuffer?[count];
             receivedSprites=new ReceivedSprite?[count];
         }
-        spriteAssets.Clear();missingSprites.Clear();nextSpriteLookup=0;
+        ClearSpriteIndex();missingSprites.Clear();
         // Keep the native renderer traversal as the wire index on both peers.
         for(var i=0;i<count;i++)
         {
@@ -135,12 +136,12 @@ internal static class SceneEnvironment
             {
                 var asset=sprite.sprite;
                 receivedSprites[i]=new ReceivedSprite(asset!=null?asset.name:"");
-                if(asset!=null) spriteAssets[asset.name]=asset;
+                RegisterSprite(asset);
             }
         }
         if(!CoopSession.Host && campNodes.Length!=0)
             foreach(var portrait in HoreModeSettings.Instance.PDatas)
-                if(portrait.Sp) spriteAssets[portrait.Sp.name]=portrait.Sp;
+                RegisterSprite(portrait.Sp);
         revision=0;synchronized=false;
         Plugin.Log.LogInfo("Environment registered: renderers="+renderers.Length+" lights="+lights.Length+" scene="+scene.name);
     }
@@ -467,15 +468,45 @@ internal static class SceneEnvironment
             last=pose;hasPresented[i]=true;
         }
     }
-    // Both scene and replica lookups use the same lazy index and retry window for late-loaded assets.
+    internal static void RegisterSprite(Sprite? sprite,bool registerName=true)
+    {
+        if(sprite==null) return;
+        var name=sprite.name;
+        if(registerName) spriteAssets[name]=sprite;
+        if(sprite.texture is { } texture) exactSpriteAssets[(name,texture.name)]=sprite;
+    }
+
+    // Preserve the legacy name-only fallback (including its last enumerated match) for
+    // replication packets that do not carry a texture identity.
     internal static Sprite? FindSprite(string name)
     {
         if(spriteAssets.TryGetValue(name,out var asset) && asset!=null) return asset;
-        if(Time.realtimeSinceStartup<nextSpriteLookup) return null;
-        nextSpriteLookup=Time.realtimeSinceStartup+1f;
-        foreach(var loaded in Resources.FindObjectsOfTypeAll<Sprite>()) if(loaded!=null) spriteAssets[loaded.name]=loaded;
+        var now=Time.realtimeSinceStartup;
+        if(now<nextSpriteLookup) return null;
+        nextSpriteLookup=now+1f;
+        foreach(var sprite in Resources.FindObjectsOfTypeAll<Sprite>())
+            if(sprite!=null) spriteAssets[sprite.name]=sprite;
         return spriteAssets.TryGetValue(name,out asset)?asset:null;
     }
+
+    internal static Sprite? FindSprite(string name,string texture)
+    {
+        if(exactSpriteAssets.TryGetValue((name,texture),out var asset) && asset!=null) return asset;
+        // An exact dialogue miss is a packet error, not a visual that can retry next frame.
+        // Check on demand even during the name-only cooldown, without changing its index.
+        foreach(var sprite in Resources.FindObjectsOfTypeAll<Sprite>())
+            if(sprite!=null && sprite.name==name && sprite.texture is { } source && source.name==texture)
+            {
+                exactSpriteAssets[(name,texture)]=sprite;
+                return sprite;
+            }
+        return null;
+    }
+
+    internal static void ClearExactSpriteIndex()=>exactSpriteAssets.Clear();
+
+    private static void ClearSpriteIndex()
+    {spriteAssets.Clear();ClearExactSpriteIndex();nextSpriteLookup=0;}
     internal static float PositionError
     {
         get {var error=0f;for(var i=0;i<hasPresented.Length;i++) if(renderers[i]!=null && hasPresented[i]) error=Mathf.Max(error,Vector3.Distance(transforms[i].position,presented[i].Position));return error;}
@@ -514,7 +545,7 @@ internal static class SceneEnvironment
         // leaving them behind made the first sprite of a new round look "already applied" and kept a
         // recycled scene image on screen.
         sentSprites=Array.Empty<SentSprite?>();receivedSprites=Array.Empty<ReceivedSprite?>();
-        spriteAssets.Clear();missingSprites.Clear();nextSpriteLookup=0;
+        ClearSpriteIndex();missingSprites.Clear();
         campNodes=Array.Empty<Transform>();sentCampNodes=campNodeSample=Array.Empty<byte>();
         campNodesSent=false;pendingCampNodes=null;
         sentLamps=Array.Empty<Vector4>();lampTicks=Array.Empty<uint>();
