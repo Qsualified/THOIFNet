@@ -111,11 +111,14 @@ internal static class Wp0ScenarioTest
         for(var i=1;i<=(extended?5:1);i++)
         {
             if(i>1) yield return new WaitForSecondsRealtime(6);
-            epoch=room.Epoch;
             var label=i==1?"retry":"retry-"+i;
             if(host) {Probe.Mark(label+".start");room.RequestRestart();}
             yield return Wait("WP0 same encounter playable",()=>room.Epoch!=epoch && Combat());
+            epoch=room.Epoch;
             Probe.Mark(label+".ready");
+            if(extended && host)
+                foreach(var actor in ActorContexts.Actors)
+                    using(actor.Enter()) actor.Player.InvincibleTime=99999;
             yield return Both(room,label);
             if(extended && !host) Check(room.World.ReplicaAuditOnlyCurrentEpoch &&
                 room.World.ReplicaAuditCapacityMismatches==0,"WP4 repeat has only current IDs and matching pose slots");

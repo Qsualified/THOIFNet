@@ -639,6 +639,35 @@ internal static class HeroEndgameTest
                 Check(room.World.ReplicaAuditRetryHits>retryHitsBefore,"retry consumes retained replica templates");
                 SaveReplicaAudit(room,"after-retry");
             }
+            if(Mode=="EndRetry" && Environment.GetEnvironmentVariable("THOIFNET_WP4")=="hero-retry")
+            {
+                for(var i=2;i<=5;i++)
+                {
+                    var retryEpoch=room.Epoch;
+                    if(room.Host)
+                        foreach(var actor in ActorContexts.Actors)
+                            using(actor.Enter()) actor.Player.InvincibleTime=99999;
+                    yield return new WaitForSecondsRealtime(6);
+                    var label="hero-retry-"+i;
+                    Mark(label+"-"+room.Host);
+                    yield return Wait("both peers ready for "+label,()=>Seen(label+"-"+!room.Host));
+                    if(room.Host)
+                    {
+                        run.Shared.重开次数=1;
+                        Wp0MeasurementTest.Mark(label+".start");
+                        room.RequestRestart();
+                    }
+                    yield return Wait(label,()=>room.Epoch==retryEpoch+1 && camp.Phase==CampPhase.Fighting &&
+                        !CoopSession.Starting && room.World.Hud.Ready);
+                    Wp0MeasurementTest.Mark(label+".ready");
+                    if(!room.Host)
+                    {
+                        Check(room.World.ReplicaAuditOnlyCurrentEpoch && room.World.ReplicaAuditCapacityMismatches==0,
+                            label+" has only current IDs and matching pose slots");
+                        SaveReplicaAudit(room,label);
+                    }
+                }
+            }
             yield return HeroTwoBattlesTest.Views(room,"retry");
             if(room.Host) foreach(var actor in ActorContexts.Actors) actor.Player.DieFun();
         }
