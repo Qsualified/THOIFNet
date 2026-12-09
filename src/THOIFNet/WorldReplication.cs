@@ -256,6 +256,8 @@ internal sealed class WorldReplication
     }
     private long poolHits,poolMisses,coldReplicas,prebuiltReplicas,prebuiltHits,evictionsDestroyed,evictionsCleared;
     private int peakActive,peakActiveNodes;
+    private long destroyMaxTicks;
+    private int destroyMaxNodes;
     private long retryIdleRetained,retryIdleHits;
     private long retryClears,fullClears,templatesRetained,retryTemplateHits,templatesReleased,epochInstancesCleared,stalePrewarms;
     private int capacityMismatches;
@@ -297,6 +299,7 @@ internal sealed class WorldReplication
                 counts.ActiveNodes,counts.IdleNodes,counts.Pending,Templates=visualTemplates.Count,
                 PeakActive=peakActive,PeakIdle=pool.PeakIdle,PeakActiveNodes=peakActiveNodes,PeakIdleNodes=pool.PeakNodes,
                 Prebuilt=prebuiltReplicas,PrebuiltHits=prebuiltHits,pool.Evictions,EvictionsDestroyed=evictionsDestroyed,EvictionsCleared=evictionsCleared,
+                DestroyMaxMs=destroyMaxTicks*1000d/Stopwatch.Frequency,DestroyMaxNodes=destroyMaxNodes,
                 DeferredDestroy=pool.Deferred,pool.DeferredNodes,pool.PeakDeferred,pool.PeakResident,pool.PeakResidentNodes,
                 Budget=new {pool.InstanceLimit,pool.NodeLimit,pool.DestroyBatch,pool.PeakPerPrefab,
                     Ordinary=pool.PrefabLimit(ReplicaPoolPriority.Ordinary),Frequent=pool.PrefabLimit(ReplicaPoolPriority.Frequent),
@@ -417,7 +420,16 @@ internal sealed class WorldReplication
 #if THOIFNET_TEST
             using(new Wp0MeasurementTest.Segment("Replica.Drain"))
 #endif
-            evictionsDestroyed+=pool.Drain(destroyEvicted);
+            {
+                var destroyStart=Stopwatch.GetTimestamp();
+                var deferredNodes=pool.DeferredNodes;
+                evictionsDestroyed+=pool.Drain(destroyEvicted,192,destroyStart+Stopwatch.Frequency/2000);
+                if(deferredNodes!=pool.DeferredNodes)
+                {
+                    destroyMaxNodes=Math.Max(destroyMaxNodes,deferredNodes-pool.DeferredNodes);
+                    destroyMaxTicks=Math.Max(destroyMaxTicks,Stopwatch.GetTimestamp()-destroyStart);
+                }
+            }
             var start=System.Diagnostics.Stopwatch.GetTimestamp();
             // A retry re-enqueues the same id, so the loop is bounded by the number of ids it started
             // with. Draining `creation` until empty would spin forever on a permanently failing entry.
@@ -448,7 +460,7 @@ internal sealed class WorldReplication
                         if(prefab==null) queue.Enqueue(id);
                         else if(!TryTemplate(prefab,out var template))
                         {
-                            VisualTemplate(prefab,e.Profile);
+                            BuildTemplate(prefab,e.Profile,warm:false,replicaLifetime.EpochGeneration).GetAwaiter().GetResult();
                             queue.Enqueue(id);
                         }
                         else
@@ -957,7 +969,8 @@ internal sealed class WorldReplication
             profile.ResourceWait(readyAt-requested[i]);
             profile.Task(profile.Stage(ReplicaCreationStage.ResourceReady,Stopwatch.GetTimestamp()-readyAt),warm:true);
             var markers=kind==EntityKind.Player?PlayerMarkers.Prewarm(prefab):Task.CompletedTask;
-            var template=VisualTemplate(prefab,profile,warm:true);
+            var template=await BuildTemplate(prefab,profile,warm:true,generation);
+            if(template==null) {await markers;return;}
             await Task.Yield();
             if(!PrewarmCurrent(generation)) {await markers;return;}
             foreach(var rig in template.GetComponentsInChildren<SkeletonAnimation>(true))
@@ -1580,37 +1593,54 @@ internal sealed class WorldReplication
         PlayerMarkers.Bind(entity.Variant,entity.Nodes[entity.PlayerFacingNode].Rig!);
         if(entity.Variant==2) session.Prediction.Configure(prefab.GetComponentInChildren<Player>(true));
     }
-    private GameObject VisualTemplate(GameObject prefab,ReplicaCreationProfile? profile=null,bool warm=false)
+    private async Task<GameObject?> BuildTemplate(GameObject prefab,ReplicaCreationProfile profile,bool warm,int generation)
     {
-        if(TryTemplate(prefab,out var template)) return template;
+        if(TryTemplate(prefab,out var existing)) return existing;
         var started=Stopwatch.GetTimestamp();
+        var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
         if(templateRoot==null)
         {
             templateRoot=new GameObject("THOIFNet-Templates");
             Object.DontDestroyOnLoad(templateRoot);
             templateRoot.SetActive(false);
         }
-        template=Object.Instantiate(prefab,templateRoot!.transform);
+        var template=Object.Instantiate(prefab,templateRoot!.transform);
+        var published=false;
+        long elapsed=0;
         try
         {
-            foreach(var script in template.GetComponentsInChildren<MonoBehaviour>(true)) if(!(script is SkeletonAnimation)) Object.DestroyImmediate(script);
-            foreach(var collider in template.GetComponentsInChildren<Collider2D>(true)) Object.DestroyImmediate(collider);
-            foreach(var body in template.GetComponentsInChildren<Rigidbody2D>(true)) Object.DestroyImmediate(body);
-            foreach(var animator in template.GetComponentsInChildren<Animator>(true)) animator.enabled=false;
-            foreach(var animation in template.GetComponentsInChildren<UnityEngine.Animation>(true)) animation.enabled=false;
-            foreach(var particle in template.GetComponentsInChildren<ParticleSystem>(true)) {var main=particle.main;main.stopAction=ParticleSystemStopAction.None;}
-            foreach(var trail in template.GetComponentsInChildren<TrailRenderer>(true)) trail.autodestruct=false;
-            foreach(var transform in template.GetComponentsInChildren<Transform>(true)) transform.gameObject.SetActive(true);
-            visualTemplates.Add(prefab,(template,replicaLifetime.SceneGeneration,UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle));
-            if(profile!=null)
+            var components=template.GetComponentsInChildren<Component>(true);
+            for(var i=0;i<components.Length;i++)
             {
-                var elapsed=Stopwatch.GetTimestamp()-started;
-                profile.Stage(ReplicaCreationStage.TemplateSanitize,elapsed);
-                profile.Task(elapsed,warm);
+                if(warm && Stopwatch.GetTimestamp()-started>=Stopwatch.Frequency/500)
+                {
+                    var slice=Stopwatch.GetTimestamp()-started;
+                    elapsed+=slice;profile.Task(slice,warm:true);
+                    await Task.Yield();
+                    if(!PrewarmCurrent(generation)) return null;
+                    if(TryTemplate(prefab,out existing)) return existing;
+                    started=Stopwatch.GetTimestamp();
+                }
+                switch(components[i])
+                {
+                    case Transform transform: transform.gameObject.SetActive(true);break;
+                    case MonoBehaviour script when script is not SkeletonAnimation: Object.DestroyImmediate(script);break;
+                    case Collider2D collider: Object.DestroyImmediate(collider);break;
+                    case Rigidbody2D body: Object.DestroyImmediate(body);break;
+                    case Animator animator: animator.enabled=false;break;
+                    case UnityEngine.Animation animation: animation.enabled=false;break;
+                    case ParticleSystem particle: var main=particle.main;main.stopAction=ParticleSystemStopAction.None;break;
+                    case TrailRenderer trail: trail.autodestruct=false;break;
+                }
             }
+            visualTemplates.Add(prefab,(template,replicaLifetime.SceneGeneration,scene));
+            published=true;
+            var finalSlice=Stopwatch.GetTimestamp()-started;
+            profile.Stage(ReplicaCreationStage.TemplateSanitize,elapsed+finalSlice);
+            profile.Task(finalSlice,warm);
             return template;
         }
-        catch {Object.Destroy(template);throw;}
+        finally {if(!published && template!=null) Object.Destroy(template);}
     }
     private bool TryTemplate(GameObject prefab,out GameObject template)
     {

@@ -162,6 +162,19 @@ if(args is not ["--protocol-only"]) PairStoreChecks.Run(Check);
         burst.CreationAttempts(10,priority:false)==10 && burst.CreationAttempts(3,priority:true)==3,
         "the second destruction batch remains bounded and both queues regain their normal allowance");
 
+    var destruction=new ReplicaPoolBudget<string,int>(1,10,1,1,1,24);
+    destruction.Return("idle",0,1,ordinary);
+    destruction.Return("idle",1,9,ordinary);
+    destruction.Return("idle",2,2,ordinary);
+    destruction.Return("idle",3,2,ordinary);
+    var finished=new List<int>();
+    Check(destruction.Drain(finished.Add,nodeBudget:4)==1 && finished.SequenceEqual(new[]{1}),
+        "destruction budget allows one oversized hierarchy to make progress");
+    Check(destruction.Drain(finished.Add,nodeBudget:4,deadline:0)==1 && destruction.DeferredNodes==2,
+        "expired frame budget stops after the first hierarchy");
+    Check(destruction.Drain(finished.Add,nodeBudget:4)==1 && finished.SequenceEqual(new[]{1,2,3}),
+        "deferred destruction preserves order across node and time budgets");
+
     var life=new ReplicaSceneLifetime();
     var sceneGeneration=life.SceneGeneration;
     var oldEpoch=life.EpochGeneration;

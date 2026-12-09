@@ -136,13 +136,17 @@ internal sealed class ReplicaPoolBudget<TKey,TReplica> where TKey:notnull
         PeakResidentNodes=System.Math.Max(PeakResidentNodes,Nodes+DeferredNodes);
     }
 
-    internal int Drain(System.Action<TReplica> destroy)
+    internal int Drain(System.Action<TReplica> destroy,int nodeBudget=int.MaxValue,long deadline=long.MaxValue)
     {
-        int count=System.Math.Min(DestroyBatch,evicted.Count);
-        for(int i=0;i<count;i++)
+        int count=0,nodes=0;
+        while(count<DestroyBatch && evicted.Count!=0)
         {
+            // A single oversized hierarchy can still make progress in an otherwise empty batch.
+            if(count!=0 && (evicted.Peek().Nodes>nodeBudget-nodes ||
+                System.Diagnostics.Stopwatch.GetTimestamp()>=deadline)) break;
             var item=evicted.Dequeue();
-            DeferredNodes-=item.Nodes;destroy(item.Replica);
+            nodes+=item.Nodes;DeferredNodes-=item.Nodes;count++;
+            destroy(item.Replica);
         }
         return count;
     }
