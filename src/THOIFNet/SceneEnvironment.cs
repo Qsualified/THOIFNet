@@ -19,15 +19,19 @@ internal static class SceneEnvironment
     private static MaterialPropertyBlock?[] tintBlocks=Array.Empty<MaterialPropertyBlock?>();
     private static Renderer[] renderers=Array.Empty<Renderer>();
     private static SkeletonAnimation?[] rigs=Array.Empty<SkeletonAnimation?>();
-    private static RenderPose[] rigPoses=Array.Empty<RenderPose>();
-    private static bool[] rigCulled=Array.Empty<bool>();
+    private sealed class RigPresentation
+    {
+        internal RenderPose Pose;
+        internal bool Culled;
+        internal Color? Tint;
+    }
+    private static RigPresentation?[] rigPresentation=Array.Empty<RigPresentation?>();
     private static SkeletonAnimationIndex[] animations=Array.Empty<SkeletonAnimationIndex>();
     private static Light2D[] lights=Array.Empty<Light2D>();
     private static PoseBuffer[] buffers=Array.Empty<PoseBuffer>();
     private static uint[] ticks=Array.Empty<uint>();
     private static RenderPose[] presented=Array.Empty<RenderPose>();
     private static bool[] hasPresented=Array.Empty<bool>();
-    private static Color?[] presentedTints=Array.Empty<Color?>();
     private static Transform[] transforms=Array.Empty<Transform>();
     private static uint revision;
     private struct EnvironmentPose
@@ -49,10 +53,20 @@ internal static class SceneEnvironment
     private static Vector4[] sentLamps=Array.Empty<Vector4>();
     private static uint[] lampTicks=Array.Empty<uint>();
     private static bool synchronized;
-    private static string[] sentSprites=Array.Empty<string>(),appliedSprites=Array.Empty<string>();
-    private static Sprite?[] sentAssets=Array.Empty<Sprite?>();
-    private static PoseBuffer[] spriteBuffers=Array.Empty<PoseBuffer>();
-    private static uint[] spriteTicks=Array.Empty<uint>();
+    private sealed class SentSprite
+    {
+        internal Sprite? Asset;
+        internal string? Name;
+    }
+    private sealed class ReceivedSprite
+    {
+        internal readonly PoseBuffer Buffer=new PoseBuffer();
+        internal string Applied;
+        internal uint Tick;
+        internal ReceivedSprite(string applied) {Applied=applied;}
+    }
+    private static SentSprite?[] sentSprites=Array.Empty<SentSprite?>();
+    private static ReceivedSprite?[] receivedSprites=Array.Empty<ReceivedSprite?>();
     private static readonly (ushort Index,string Name)[] spriteBatch=new (ushort,string)[Protocol.EnvironmentSpriteBatchLimit];
     private static readonly Dictionary<string,Sprite> spriteAssets=new Dictionary<string,Sprite>(StringComparer.Ordinal);
     // Reported once per name and round: a scene sprite that is not in this process yet is expected
@@ -74,29 +88,55 @@ internal static class SceneEnvironment
         if(scene.name=="营地" && CoopSession.CampScene != null)
         {
             campNodes=roots.SelectMany(root=>root.GetComponentsInChildren<Transform>(true)).ToArray();
-            sentCampNodes=new byte[(campNodes.Length+7)/8];
-            campNodeSample=new byte[sentCampNodes.Length];
+            if(CoopSession.Host)
+            {
+                sentCampNodes=new byte[(campNodes.Length+7)/8];
+                campNodeSample=new byte[sentCampNodes.Length];
+            }
         }
-        renderers=views.ToArray();lights=lamps.ToArray();buffers=new PoseBuffer[renderers.Length];ticks=new uint[renderers.Length];presented=new RenderPose[renderers.Length];
-        sentLamps=new Vector4[lights.Length];lampTicks=new uint[lights.Length];
-        hasPresented=new bool[renderers.Length];presentedTints=new Color?[renderers.Length];transforms=new Transform[renderers.Length];
-        tintBuffers=new PoseBuffer?[renderers.Length];tintBlocks=new MaterialPropertyBlock?[renderers.Length];rigs=new SkeletonAnimation?[renderers.Length];animations=new SkeletonAnimationIndex[renderers.Length];
-        rigPoses=new RenderPose[renderers.Length];rigCulled=new bool[renderers.Length];
-        for(var i=0;i<buffers.Length;i++)
+        var host=CoopSession.Host;
+        renderers=views.ToArray();lights=lamps.ToArray();
+        var count=renderers.Length;
+        transforms=new Transform[count];rigs=new SkeletonAnimation?[count];animations=new SkeletonAnimationIndex[count];
+        tintBlocks=new MaterialPropertyBlock?[count];
+        if(host)
         {
-            buffers[i]=new PoseBuffer();transforms[i]=renderers[i].transform;var rig=renderers[i].GetComponent<SkeletonAnimation>();rigs[i]=rig;
+            sentLamps=new Vector4[lights.Length];sentPoses=new EnvironmentPose[count];sentSprites=new SentSprite?[count];
+        }
+        else
+        {
+            buffers=new PoseBuffer[count];ticks=new uint[count];presented=new RenderPose[count];hasPresented=new bool[count];
+            lampTicks=new uint[lights.Length];rigPresentation=new RigPresentation?[count];tintBuffers=new PoseBuffer?[count];
+            receivedSprites=new ReceivedSprite?[count];
+        }
+        spriteAssets.Clear();missingSprites.Clear();nextSpriteLookup=0;
+        // Keep the native renderer traversal as the wire index on both peers.
+        for(var i=0;i<count;i++)
+        {
+            var renderer=renderers[i];transforms[i]=renderer.transform;
+            var rig=renderer.GetComponent<SkeletonAnimation>();rigs[i]=rig;
             animations[i]=SkeletonAnimationIndex.For(rig!=null?rig.skeletonDataAsset.GetSkeletonData(false):null);
-            if(rig!=null && renderers[i].sharedMaterial.shader.name=="Spine/Skeleton Tint") {tintBlocks[i]=new MaterialPropertyBlock();tintBuffers[i]=new PoseBuffer();}
-            if(rig!=null && !CoopSession.Host) {rig.Initialize(false);rig.enabled=false;}
-        }
-        sentSprites=new string[renderers.Length];appliedSprites=new string[renderers.Length];spriteBuffers=new PoseBuffer[renderers.Length];spriteTicks=new uint[renderers.Length];spriteAssets.Clear();missingSprites.Clear();nextSpriteLookup=0;
-        sentAssets=new Sprite?[renderers.Length];sentPoses=new EnvironmentPose[renderers.Length];
-        for(var i=0;i<renderers.Length;i++)
-        {
-            spriteBuffers[i]=new PoseBuffer();
-            var asset=renderers[i] is SpriteRenderer r?r.sprite:null;
-            appliedSprites[i]=asset!=null?asset.name:"";
-            if(!CoopSession.Host && asset!=null) spriteAssets[appliedSprites[i]]=asset;
+            if(rig!=null && renderer.sharedMaterial.shader.name=="Spine/Skeleton Tint")
+            {
+                tintBlocks[i]=new MaterialPropertyBlock();
+                if(!host) tintBuffers[i]=new PoseBuffer();
+            }
+            if(host)
+            {
+                if(renderer is SpriteRenderer) sentSprites[i]=new SentSprite();
+                continue;
+            }
+            buffers[i]=new PoseBuffer();
+            if(rig!=null)
+            {
+                rig.Initialize(false);rig.enabled=false;rigPresentation[i]=new RigPresentation();
+            }
+            if(renderer is SpriteRenderer sprite)
+            {
+                var asset=sprite.sprite;
+                receivedSprites[i]=new ReceivedSprite(asset!=null?asset.name:"");
+                if(asset!=null) spriteAssets[asset.name]=asset;
+            }
         }
         if(!CoopSession.Host && campNodes.Length!=0)
             foreach(var portrait in HoreModeSettings.Instance.PDatas)
@@ -141,14 +181,15 @@ internal static class SceneEnvironment
         {
             if(renderers[i]==null || !(renderers[i] is SpriteRenderer sprite)) continue;
             var asset=sprite.sprite;
-            if(sentSprites[i]!=null && sentAssets[i]==asset) continue;
-            sentAssets[i]=asset;
-            var name=asset!=null?asset.name:"";if(sentSprites[i]==name) continue;
+            var sent=sentSprites[i]!;
+            if(sent.Name!=null && sent.Asset==asset) continue;
+            sent.Asset=asset;
+            var name=asset!=null?asset.name:"";if(sent.Name==name) continue;
             var bytes=Protocol.EnvironmentSpriteSize(name);
             if(name.Length>128 || 1+Protocol.EnvironmentSpriteHeaderSize+bytes>batchBudget)
                 throw new InvalidDataException("Environment sprite name exceeds packet limit: "+name);
             if(batchCount==spriteBatch.Length || batchBytes+bytes>batchBudget) FlushSprites();
-            sentSprites[i]=name;spriteBatch[batchCount++]=((ushort)i,name);batchBytes+=bytes;
+            sent.Name=name;spriteBatch[batchCount++]=((ushort)i,name);batchBytes+=bytes;
         }
         if(batchCount!=0) FlushSprites();
         void Header(NetDataWriter w,int count)
@@ -296,9 +337,10 @@ internal static class SceneEnvironment
         for(var i=0;i<batch.Count;i++)
         {
             var (index,name)=spriteBatch[i];
-            if(spriteTicks[index]!=0 && !Protocol.Newer(batch.Serial,spriteTicks[index])) continue;
-            spriteTicks[index]=batch.Serial;
-            spriteBuffers[index].Push(batch.Time,new RenderPose {Position=Vector3.zero,Rotation=Quaternion.identity,Scale=Vector3.one,Color=Color.white,Sprite=name});
+            var received=receivedSprites[index]!;
+            if(received.Tick!=0 && !Protocol.Newer(batch.Serial,received.Tick)) continue;
+            received.Tick=batch.Serial;
+            received.Buffer.Push(batch.Time,new RenderPose {Position=Vector3.zero,Rotation=Quaternion.identity,Scale=Vector3.one,Color=Color.white,Sprite=name});
         }
     }
     internal static void ReadCampNodes(NetDataReader r,uint epoch)
@@ -349,56 +391,61 @@ internal static class SceneEnvironment
             bool scaleChanged=first || !last.Scale.Equals(pose.Scale) || transform.localScale!=pose.Scale;
             if(scaleChanged) transform.localScale=pose.Scale;
             if(first || last.Visible!=pose.Visible || renderer.enabled!=pose.Visible) renderer.enabled=pose.Visible;
-            ref var applied=ref rigPoses[i];
-            bool switched=!applied.Visible || applied.AnimationId!=pose.AnimationId;
-            if(pose.Visible && rig!=null && (switched || teleport || network.World.InCamera(renderer)))
+            if(rig!=null)
             {
-                var track=rig.AnimationState.GetCurrent(0);
-                if(switched)
+                var state=rigPresentation[i]!;
+                ref var applied=ref state.Pose;
+                bool switched=!applied.Visible || applied.AnimationId!=pose.AnimationId;
+                if(pose.Visible && (switched || teleport || network.World.InCamera(renderer)))
                 {
-                    rig.AnimationState.ClearTracks();
-                    rig.Skeleton.SetToSetupPose();
-                    track=null;
-                    if(pose.AnimationId!=0)
+                    var track=rig.AnimationState.GetCurrent(0);
+                    if(switched)
                     {
-                        track=rig.AnimationState.SetAnimation(0,animations[i][pose.AnimationId],pose.Loop);
-                        track.MixDuration=0;
+                        rig.AnimationState.ClearTracks();
+                        rig.Skeleton.SetToSetupPose();
+                        track=null;
+                        if(pose.AnimationId!=0)
+                        {
+                            track=rig.AnimationState.SetAnimation(0,animations[i][pose.AnimationId],pose.Loop);
+                            track.MixDuration=0;
+                        }
+                    }
+                    var animationTime=pose.AnimationTime;
+                    var duration=track?.Animation.Duration??0;
+                    if(duration>0) animationTime=pose.Loop?animationTime%duration:Mathf.Min(animationTime,duration);
+                    bool reset=teleport || state.Culled || !applied.Visible;
+                    if(switched || reset || applied.Loop!=pose.Loop || applied.Color!=pose.Color || WorldReplication.FacingChanged(last,pose) ||
+                        WorldReplication.AnimationFrameChanged(applied.AnimationTime,animationTime,duration,pose.Loop) ||
+                        (poseChanged || scaleChanged) && WorldReplication.HasActivePhysics(rig.Skeleton))
+                    {
+                        rig.Skeleton.R=pose.Color.r;rig.Skeleton.G=pose.Color.g;rig.Skeleton.B=pose.Color.b;rig.Skeleton.A=pose.Color.a;
+                        if(track!=null) {track.TrackTime=pose.AnimationTime;track.Loop=pose.Loop;}
+                        if(reset) rig.ResetLastPositionAndRotation();
+                        rig.Update(0);
+                        if(reset) rig.Skeleton.UpdateWorldTransform(Spine.Skeleton.Physics.Reset);
+                        rig.LateUpdateMesh();
+                        applied=pose;applied.AnimationTime=animationTime;
+                    }
+                    state.Culled=false;
+                    var tint=tintBlocks[i];
+                    if(tint!=null)
+                    {
+                        var color=tintBuffers[i]!.Sample(time).Color;
+                        renderer.GetPropertyBlock(tint);
+                        if(state.Tint is not Color previous || !previous.Equals(color) || !tint.HasProperty(TintColor) || !tint.GetColor(TintColor).Equals(color))
+                        {tint.SetColor(TintColor,color);renderer.SetPropertyBlock(tint);state.Tint=color;}
                     }
                 }
-                var animationTime=pose.AnimationTime;
-                var duration=track?.Animation.Duration??0;
-                if(duration>0) animationTime=pose.Loop?animationTime%duration:Mathf.Min(animationTime,duration);
-                bool reset=teleport || rigCulled[i] || !applied.Visible;
-                if(switched || reset || applied.Loop!=pose.Loop || applied.Color!=pose.Color || WorldReplication.FacingChanged(last,pose) ||
-                    WorldReplication.AnimationFrameChanged(applied.AnimationTime,animationTime,duration,pose.Loop) ||
-                    (poseChanged || scaleChanged) && WorldReplication.HasActivePhysics(rig.Skeleton))
-                {
-                    rig.Skeleton.R=pose.Color.r;rig.Skeleton.G=pose.Color.g;rig.Skeleton.B=pose.Color.b;rig.Skeleton.A=pose.Color.a;
-                    if(track!=null) {track.TrackTime=pose.AnimationTime;track.Loop=pose.Loop;}
-                    if(reset) rig.ResetLastPositionAndRotation();
-                    rig.Update(0);
-                    if(reset) rig.Skeleton.UpdateWorldTransform(Spine.Skeleton.Physics.Reset);
-                    rig.LateUpdateMesh();
-                    applied=pose;applied.AnimationTime=animationTime;
-                }
-                rigCulled[i]=false;
-                var tint=tintBlocks[i];
-                if(tint!=null)
-                {
-                    var color=tintBuffers[i]!.Sample(time).Color;
-                    renderer.GetPropertyBlock(tint);
-                    if(presentedTints[i] is not Color previous || !previous.Equals(color) || !tint.HasProperty(TintColor) || !tint.GetColor(TintColor).Equals(color))
-                    {tint.SetColor(TintColor,color);renderer.SetPropertyBlock(tint);presentedTints[i]=color;}
-                }
+                else if(!pose.Visible) applied.Visible=false;
+                else state.Culled=true;
             }
-            else if(!pose.Visible) applied.Visible=false;
-            else if(rig!=null) rigCulled[i]=true;
             if(renderer is SpriteRenderer sprite)
             {
                 if(first || !last.Color.Equals(pose.Color) || !sprite.color.Equals(pose.Color)) sprite.color=pose.Color;
-                if(spriteBuffers[i].Ready)
+                var received=receivedSprites[i]!;
+                if(received.Buffer.Ready)
                 {
-                    var wanted=spriteBuffers[i].SpriteAt(time);
+                    var wanted=received.Buffer.SpriteAt(time);
                     // Two different situations used to share one branch: the host deliberately drawing
                     // nothing (empty name) and a name whose asset has not loaded into this process yet.
                     // Treating the first as "not preloaded" threw every frame; treating the second as a
@@ -407,12 +454,12 @@ internal static class SceneEnvironment
                     // the wanted one.
                     if(wanted.Length==0)
                     {
-                        if(appliedSprites[i].Length!=0 || sprite.sprite!=null) {sprite.sprite=null;appliedSprites[i]="";}
+                        if(received.Applied.Length!=0 || sprite.sprite!=null) {sprite.sprite=null;received.Applied="";}
                     }
-                    else if(wanted!=appliedSprites[i])
+                    else if(wanted!=received.Applied)
                     {
                         var asset=FindSprite(wanted);
-                        if(asset!=null) {missingSprites.Remove(wanted);sprite.sprite=asset;appliedSprites[i]=wanted;}
+                        if(asset!=null) {missingSprites.Remove(wanted);sprite.sprite=asset;received.Applied=wanted;}
                         else if(missingSprites.Add(wanted)) Plugin.Log.LogWarning("Scene sprite not loaded yet: "+wanted);
                     }
                 }
@@ -431,7 +478,7 @@ internal static class SceneEnvironment
     }
     internal static float PositionError
     {
-        get {var error=0f;for(var i=0;i<renderers.Length;i++) if(renderers[i]!=null && hasPresented[i]) error=Mathf.Max(error,Vector3.Distance(transforms[i].position,presented[i].Position));return error;}
+        get {var error=0f;for(var i=0;i<hasPresented.Length;i++) if(renderers[i]!=null && hasPresented[i]) error=Mathf.Max(error,Vector3.Distance(transforms[i].position,presented[i].Position));return error;}
     }
     private static uint Packed(Color32 color)=>(uint)(color.r|color.g<<8|color.b<<16|color.a<<24);
     private static void Put(NetDataWriter w,Vector3 value) {w.Put(value.x);w.Put(value.y);w.Put(value.z);}
@@ -446,13 +493,14 @@ internal static class SceneEnvironment
     {
         foreach(var buffer in buffers) buffer.Clear();
         foreach(var buffer in tintBuffers) buffer?.Clear();
-        foreach(var buffer in spriteBuffers) buffer.Clear();
-        Array.Clear(ticks,0,ticks.Length); Array.Clear(spriteTicks,0,spriteTicks.Length);
-        Array.Clear(sentSprites,0,sentSprites.Length);
-        Array.Clear(sentAssets,0,sentAssets.Length);
-        Array.Clear(rigPoses,0,rigPoses.Length);
-        Array.Clear(rigCulled,0,rigCulled.Length);
-        Array.Clear(hasPresented,0,hasPresented.Length);Array.Clear(presentedTints,0,presentedTints.Length);
+        foreach(var sprite in receivedSprites)
+            if(sprite!=null) {sprite.Buffer.Clear();sprite.Tick=0;}
+        foreach(var sprite in sentSprites)
+            if(sprite!=null) {sprite.Asset=null;sprite.Name=null;}
+        foreach(var rig in rigPresentation)
+            if(rig!=null) {rig.Pose=default;rig.Culled=false;rig.Tint=null;}
+        Array.Clear(ticks,0,ticks.Length);
+        Array.Clear(hasPresented,0,hasPresented.Length);
         Array.Clear(lampTicks,0,lampTicks.Length);
         revision=0; synchronized=false;
         campNodesSent=false;pendingCampNodes=null;
@@ -460,12 +508,12 @@ internal static class SceneEnvironment
     internal static void Clear()
     {
         renderers=Array.Empty<Renderer>();tintBlocks=Array.Empty<MaterialPropertyBlock?>();tintBuffers=Array.Empty<PoseBuffer?>();rigs=Array.Empty<SkeletonAnimation?>();animations=Array.Empty<SkeletonAnimationIndex>();lights=Array.Empty<Light2D>();buffers=Array.Empty<PoseBuffer>();ticks=Array.Empty<uint>();presented=Array.Empty<RenderPose>();
-        hasPresented=Array.Empty<bool>();presentedTints=Array.Empty<Color?>();transforms=Array.Empty<Transform>();Array.Clear(spriteBatch,0,spriteBatch.Length);
-        rigPoses=Array.Empty<RenderPose>();rigCulled=Array.Empty<bool>();sentPoses=Array.Empty<EnvironmentPose>();
+        hasPresented=Array.Empty<bool>();transforms=Array.Empty<Transform>();Array.Clear(spriteBatch,0,spriteBatch.Length);
+        rigPresentation=Array.Empty<RigPresentation?>();sentPoses=Array.Empty<EnvironmentPose>();
         // The previous round's sprite names, ticks and warn-once set say nothing about the next scene:
         // leaving them behind made the first sprite of a new round look "already applied" and kept a
         // recycled scene image on screen.
-        sentSprites=Array.Empty<string>();sentAssets=Array.Empty<Sprite?>();appliedSprites=Array.Empty<string>();spriteBuffers=Array.Empty<PoseBuffer>();spriteTicks=Array.Empty<uint>();
+        sentSprites=Array.Empty<SentSprite?>();receivedSprites=Array.Empty<ReceivedSprite?>();
         spriteAssets.Clear();missingSprites.Clear();nextSpriteLookup=0;
         campNodes=Array.Empty<Transform>();sentCampNodes=campNodeSample=Array.Empty<byte>();
         campNodesSent=false;pendingCampNodes=null;
