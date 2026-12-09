@@ -1,0 +1,1102 @@
+{
+  "Version": "1.1.0",
+  "TargetVersion": "1.2.0",
+  "Protocol": 25,
+  "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+  "BaselineSourceCommit": "9bdba91f681dde490a4660f1c6e9901fb99753c4",
+  "MeasurementSourceCommit": "9a0dc1dbbfa728a5c70358866bc45deed38ee0ce",
+  "Wp0Exit": {
+    "Passed": false,
+    "PairedPassesByScenario": {
+      "startup-cold": 5,
+      "startup-warm": 5,
+      "room": 5,
+      "camp": 5,
+      "pause-settings": 5,
+      "boss-in": 5,
+      "boss-out": 5,
+      "retry": 5,
+      "leave": 5,
+      "settlement": 5,
+      "dense-boss": 5,
+      "compass-equipment-10-round-trips": 5
+    },
+    "CompleteElevatorPairs": 5,
+    "MainThreadAllocatedSamplesAvailable": 0,
+    "Blockers": [
+      "Steam 1.0.91 Unity Mono exposes GC.GetAllocatedBytesForCurrentThread as an internal call, but the 1 KiB allocation probe did not advance it on either peer. Both Unity GC Allocated In Frame and GC.Alloc were unavailable. Allocation rates are null."
+    ]
+  },
+  "FormalSaves": {
+    "Algorithm": "SHA256",
+    "Unchanged": true,
+    "Before": {
+      "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+      "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+      "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+      "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+    },
+    "After": {
+      "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+      "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+      "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+      "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+    },
+    "WriteProtection": "Test-Game.ps1 held read-only sharing locks on Save1.xml through Save4.xml for every recorded pair."
+  },
+  "Configuration": {
+    "host": {
+      "width": 1920,
+      "height": 1080,
+      "targetFrameRate": 60,
+      "vSyncCount": 0,
+      "Quality": "Very Low",
+      "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+      "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "systemMemorySize": 31865,
+      "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+    },
+    "client": {
+      "width": 1920,
+      "height": 1080,
+      "targetFrameRate": 60,
+      "vSyncCount": 0,
+      "Quality": "Very Low",
+      "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+      "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "systemMemorySize": 31865,
+      "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+    }
+  },
+  "Method": {
+    "Game": "Steam 1.0.91, BuildID 23940636. Same-machine independent host/client processes over UDP loopback, each run starts a fresh isolated empty profile; 1920x1080 windowed, Very Low, 60 FPS target. Expedition sets VSync off and Smoke startup retains the native setting (VSync 1). Per-flow runtime settings are in attempts.json.",
+    "Startup": "Process start to menu visible and THOIFNet initialized. Cold: first launch using fresh physical copies of game asset files made with robocopy /J, followed by a warm relaunch from the same copy. This approximates a cold game asset cache without clearing Windows standby memory. Assembly-CSharp is hash-checked before launch and may already be cached. The two additional deployment/relaunch rows from the gameplay matrix use the shared Steam data directory.",
+    "Transitions": "Ten compass/equipment round trips per expedition pair. The first settings page was opened from the native pause in post-intro camp on both peers. Boss ID 9 Extra / last available practice stage (Doremy); dense sampling lasted 18 seconds with host actors invulnerable and no automatic player fire. Same-stage restart is issued by the host and the new epoch must reach actual combat. Victory settlement used the EndWin fixture and the ordinary final screen with acknowledgement fault injection off.",
+    "Frame": "Stopwatch wall intervals between end-of-frame probes and Unity unscaled delta separately. BothReadyMs uses the shared QPC clock and the later ready time. Each role is sampled from the operation start to its own ready, inclusive of containing frames. Startup frame samples start at plugin Awake, while elapsed startup includes pre-plugin time. Per-run frame percentiles use nearest rank and dispersion uses the sample standard deviation across runs.",
+    "ResourceAndGc": "Full PlayerLoop script Update and LateUpdate phases, Addressables ResourceManager Update plus its deferred completion dispatch, scene-loaded handlers and registered cleanup/elevator callbacks. These intervals can overlap. GC counts are CollectionCount deltas by generation; increments in multiple generations can describe the same event.",
+    "MemoryEntities": "Working set sampled every 0.5 s. Replica creation records the main-thread creation queue work; destruction counts scheduling, unbinding and clear work, with deferred Unity native destruction outside those timers.",
+    "Traffic": "App payload bytes by Unreliable and ReliableOrdered channels 0 through 4; backlog is total queued and in-flight reliable messages plus deferred revisions. Remote transitions use the nearest preceding local traffic snapshot if there is no local action marker. Traffic.Seconds and StartsBeforeOperationMs describe that interval; startup and unconnected room traffic is null.",
+    "Files": {
+      "baseline.json": "7944a34ac8ec6923ef586c8ede027562cea86f60dba22ade5c4412cb6fd8754b",
+      "attempts.json": "58f89a780b6fa4167ff51d279f715efc660939c6b01bf4a1391edb7620c4960f",
+      "elevator-frames.json": "ab9c512df6213a4d8c0f6e846c29cd6c4fc0d8a21bd670f07eda931cac974e56"
+    }
+  },
+  "Elevator": {
+    "Wpr": {
+      "Command": "wpr -start CPU -filemode",
+      "Version": "10.0.26100",
+      "Error": "0xc5585011",
+      "StatusAfterAttempt": "WPR is not recording",
+      "Result": "Failed to enable the policy to profile system performance"
+    },
+    "Windows": "121 frames per role around the native exit callback and around the first playable floor frame. Guest callback window is aligned to the host callback start with the same QPC clock.",
+    "HostExitCallbackMs": {
+      "N": 5,
+      "Median": 407.2896,
+      "Min": 338.7176,
+      "Max": 445.2785,
+      "SampleStdDev": 48.1415867540425
+    },
+    "HostExitPeakWallMs": {
+      "N": 5,
+      "Median": 461.3276,
+      "Min": 423.3112,
+      "Max": 638.3027,
+      "SampleStdDev": 89.34892900457731
+    },
+    "GuestExitPeakWallMs": {
+      "N": 5,
+      "Median": 572.8189,
+      "Min": 567.1048,
+      "Max": 685.961,
+      "SampleStdDev": 53.52532560729548
+    },
+    "Finding": {
+      "Host": "房主离场回调调用链占回调当帧耗时的 95–97%。原版回调通过 LevelSelected.AAA 或 DataMgr.RealNextLevel 发起推进，首楼样本出现了 P2 首次奖励处理。当前探针包住整条调用链，尚无法细分阶层推进、奖励及同帧 GC 各自的耗时。",
+      "Guest": "五轮客机的离场邻帧均出现 551–573 ms 尖峰，其中 533–557 ms 落在脚本 Update，且每轮均与 GC 次数递增同帧。第 3、4 轮稍后另有更高的加载阶段尖峰。逐帧证据不能把客机 Update 或原生阶段进一步细分到某个函数。",
+      "Excluded": [
+        "Addressables ResourceManager.Update、延迟资源完成派发和被测的 sceneLoaded 回调耗时不足以解释主峰。它们的覆盖范围不包括所有原生资源加载和 Unity 内部卸载。",
+        "房主回调帧的脚本 Update 和 LateUpdate 无法解释其回调相关峰。到达首个可操作帧前后各 60 帧也未复现离场阶段级别的尖峰。"
+      ],
+      "Unresolved": "GC 计数增量说明同帧发生回收，无法用 CollectionCount 得到停顿时长。原生加载、GC 与渲染调度中的未归因部分仍待原生采样。"
+    },
+    "ByRound": [
+      {
+        "Round": 1,
+        "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+        "ExitAnimation": {
+          "host": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 0,
+              "WallMs": 461.3276,
+              "UpdateMs": 1.0942,
+              "LateUpdateMs": 5.2928,
+              "ResourceUpdateMs": 0.0031,
+              "ResourceCallbacksMs": 0.0016,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 461.3276,
+              "UpdateMs": 1.0942,
+              "LateUpdateMs": 5.2928,
+              "ResourceUpdateMs": 0.0031,
+              "ResourceCallbacksMs": 0.0016,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "NearAnchorPeak": {
+              "Offset": 0,
+              "WallMs": 461.3276,
+              "UpdateMs": 1.0942,
+              "LateUpdateMs": 5.2928,
+              "ResourceUpdateMs": 0.0031,
+              "ResourceCallbacksMs": 0.0016,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "Callbacks": [
+              {
+                "Name": "离场演出结束",
+                "Offset": 0,
+                "Ms": 445.2785
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 24,
+                "Ms": 0.3691
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 24,
+                "Ms": 0.3731
+              }
+            ]
+          },
+          "client": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 1,
+              "WallMs": 572.8189,
+              "UpdateMs": 556.5244,
+              "LateUpdateMs": 0.0852,
+              "ResourceUpdateMs": 0.0174,
+              "ResourceCallbacksMs": 0.0153,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 16.5734,
+              "UpdateMs": 0.4293,
+              "LateUpdateMs": 1.6644,
+              "ResourceUpdateMs": 0.0101,
+              "ResourceCallbacksMs": 0.0065,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": 1,
+              "WallMs": 572.8189,
+              "UpdateMs": 556.5244,
+              "LateUpdateMs": 0.0852,
+              "ResourceUpdateMs": 0.0174,
+              "ResourceCallbacksMs": 0.0153,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "Callbacks": [
+              {
+                "Name": "Loaded",
+                "Offset": 24,
+                "Ms": 0.3626
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 24,
+                "Ms": 6.94
+              }
+            ]
+          }
+        },
+        "FirstPlayable": {
+          "host": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": -3,
+              "WallMs": 19.9986,
+              "UpdateMs": 6.0064,
+              "LateUpdateMs": 0.8474,
+              "ResourceUpdateMs": 0.0126,
+              "ResourceCallbacksMs": 0.0104,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 16.5403,
+              "UpdateMs": 1.9247,
+              "LateUpdateMs": 0.9307,
+              "ResourceUpdateMs": 0.0259,
+              "ResourceCallbacksMs": 0.0229,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": -3,
+              "WallMs": 19.9986,
+              "UpdateMs": 6.0064,
+              "LateUpdateMs": 0.8474,
+              "ResourceUpdateMs": 0.0126,
+              "ResourceCallbacksMs": 0.0104,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "Callbacks": []
+          },
+          "client": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 0,
+              "WallMs": 25.7859,
+              "UpdateMs": 0.4284,
+              "LateUpdateMs": 6.8985,
+              "ResourceUpdateMs": 0.0102,
+              "ResourceCallbacksMs": 0.0072,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 25.7859,
+              "UpdateMs": 0.4284,
+              "LateUpdateMs": 6.8985,
+              "ResourceUpdateMs": 0.0102,
+              "ResourceCallbacksMs": 0.0072,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": 0,
+              "WallMs": 25.7859,
+              "UpdateMs": 0.4284,
+              "LateUpdateMs": 6.8985,
+              "ResourceUpdateMs": 0.0102,
+              "ResourceCallbacksMs": 0.0072,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "Callbacks": []
+          }
+        }
+      },
+      {
+        "Round": 2,
+        "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+        "ExitAnimation": {
+          "host": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 0,
+              "WallMs": 423.3112,
+              "UpdateMs": 1.3764,
+              "LateUpdateMs": 5.3254,
+              "ResourceUpdateMs": 0.0061,
+              "ResourceCallbacksMs": 0.0034,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 423.3112,
+              "UpdateMs": 1.3764,
+              "LateUpdateMs": 5.3254,
+              "ResourceUpdateMs": 0.0061,
+              "ResourceCallbacksMs": 0.0034,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "NearAnchorPeak": {
+              "Offset": 0,
+              "WallMs": 423.3112,
+              "UpdateMs": 1.3764,
+              "LateUpdateMs": 5.3254,
+              "ResourceUpdateMs": 0.0061,
+              "ResourceCallbacksMs": 0.0034,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "Callbacks": [
+              {
+                "Name": "离场演出结束",
+                "Offset": 0,
+                "Ms": 407.2896
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 23,
+                "Ms": 0.2443
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 23,
+                "Ms": 0.2471
+              }
+            ]
+          },
+          "client": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 1,
+              "WallMs": 567.1048,
+              "UpdateMs": 550.4127,
+              "LateUpdateMs": 0.0962,
+              "ResourceUpdateMs": 0.0166,
+              "ResourceCallbacksMs": 0.0144,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 17.0861,
+              "UpdateMs": 0.4644,
+              "LateUpdateMs": 1.9465,
+              "ResourceUpdateMs": 0.0099,
+              "ResourceCallbacksMs": 0.0064,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": 1,
+              "WallMs": 567.1048,
+              "UpdateMs": 550.4127,
+              "LateUpdateMs": 0.0962,
+              "ResourceUpdateMs": 0.0166,
+              "ResourceCallbacksMs": 0.0144,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "Callbacks": [
+              {
+                "Name": "Loaded",
+                "Offset": 22,
+                "Ms": 0.4171
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 22,
+                "Ms": 7.4711
+              }
+            ]
+          }
+        },
+        "FirstPlayable": {
+          "host": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": -3,
+              "WallMs": 20.1526,
+              "UpdateMs": 4.5497,
+              "LateUpdateMs": 0.7914,
+              "ResourceUpdateMs": 0.0112,
+              "ResourceCallbacksMs": 0.0089,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 16.9667,
+              "UpdateMs": 1.8593,
+              "LateUpdateMs": 0.9132,
+              "ResourceUpdateMs": 0.015,
+              "ResourceCallbacksMs": 0.0128,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": -3,
+              "WallMs": 20.1526,
+              "UpdateMs": 4.5497,
+              "LateUpdateMs": 0.7914,
+              "ResourceUpdateMs": 0.0112,
+              "ResourceCallbacksMs": 0.0089,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "Callbacks": []
+          },
+          "client": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 0,
+              "WallMs": 24.3642,
+              "UpdateMs": 0.4154,
+              "LateUpdateMs": 5.7873,
+              "ResourceUpdateMs": 0.0091,
+              "ResourceCallbacksMs": 0.0058,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 24.3642,
+              "UpdateMs": 0.4154,
+              "LateUpdateMs": 5.7873,
+              "ResourceUpdateMs": 0.0091,
+              "ResourceCallbacksMs": 0.0058,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": 0,
+              "WallMs": 24.3642,
+              "UpdateMs": 0.4154,
+              "LateUpdateMs": 5.7873,
+              "ResourceUpdateMs": 0.0091,
+              "ResourceCallbacksMs": 0.0058,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "Callbacks": []
+          }
+        }
+      },
+      {
+        "Round": 3,
+        "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+        "ExitAnimation": {
+          "host": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 22,
+              "WallMs": 638.3027,
+              "UpdateMs": 1.304,
+              "LateUpdateMs": 5.5967,
+              "ResourceUpdateMs": 0.0052,
+              "ResourceCallbacksMs": 0.0025,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 357.5543,
+              "UpdateMs": 1.4039,
+              "LateUpdateMs": 5.715,
+              "ResourceUpdateMs": 0.0043,
+              "ResourceCallbacksMs": 0.0019,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "NearAnchorPeak": {
+              "Offset": 0,
+              "WallMs": 357.5543,
+              "UpdateMs": 1.4039,
+              "LateUpdateMs": 5.715,
+              "ResourceUpdateMs": 0.0043,
+              "ResourceCallbacksMs": 0.0019,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "Callbacks": [
+              {
+                "Name": "离场演出结束",
+                "Offset": 0,
+                "Ms": 340.3671
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 29,
+                "Ms": 0.274
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 29,
+                "Ms": 0.2766
+              }
+            ]
+          },
+          "client": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 24,
+              "WallMs": 641.9588,
+              "UpdateMs": 0.2873,
+              "LateUpdateMs": 0.1596,
+              "ResourceUpdateMs": 0.0083,
+              "ResourceCallbacksMs": 0.0062,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 16.5767,
+              "UpdateMs": 0.4698,
+              "LateUpdateMs": 1.7624,
+              "ResourceUpdateMs": 0.0088,
+              "ResourceCallbacksMs": 0.0053,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": 1,
+              "WallMs": 550.9567,
+              "UpdateMs": 532.8722,
+              "LateUpdateMs": 0.099,
+              "ResourceUpdateMs": 0.0549,
+              "ResourceCallbacksMs": 0.0515,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "Callbacks": [
+              {
+                "Name": "Loaded",
+                "Offset": 31,
+                "Ms": 0.2601
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 31,
+                "Ms": 5.8316
+              }
+            ]
+          }
+        },
+        "FirstPlayable": {
+          "host": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": -1,
+              "WallMs": 24.205,
+              "UpdateMs": 6.1773,
+              "LateUpdateMs": 3.9311,
+              "ResourceUpdateMs": 0.014,
+              "ResourceCallbacksMs": 0.0113,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 11.676,
+              "UpdateMs": 3.0652,
+              "LateUpdateMs": 0.6459,
+              "ResourceUpdateMs": 0.0232,
+              "ResourceCallbacksMs": 0.0208,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": -1,
+              "WallMs": 24.205,
+              "UpdateMs": 6.1773,
+              "LateUpdateMs": 3.9311,
+              "ResourceUpdateMs": 0.014,
+              "ResourceCallbacksMs": 0.0113,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "Callbacks": []
+          },
+          "client": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 0,
+              "WallMs": 23.3315,
+              "UpdateMs": 0.3897,
+              "LateUpdateMs": 5.7488,
+              "ResourceUpdateMs": 0.0092,
+              "ResourceCallbacksMs": 0.0064,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 23.3315,
+              "UpdateMs": 0.3897,
+              "LateUpdateMs": 5.7488,
+              "ResourceUpdateMs": 0.0092,
+              "ResourceCallbacksMs": 0.0064,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": 0,
+              "WallMs": 23.3315,
+              "UpdateMs": 0.3897,
+              "LateUpdateMs": 5.7488,
+              "ResourceUpdateMs": 0.0092,
+              "ResourceCallbacksMs": 0.0064,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "Callbacks": []
+          }
+        }
+      },
+      {
+        "Round": 4,
+        "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+        "ExitAnimation": {
+          "host": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 22,
+              "WallMs": 536.8009,
+              "UpdateMs": 1.0845,
+              "LateUpdateMs": 5.7638,
+              "ResourceUpdateMs": 0.0034,
+              "ResourceCallbacksMs": 0.0015,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 354.1805,
+              "UpdateMs": 1.0732,
+              "LateUpdateMs": 5.7218,
+              "ResourceUpdateMs": 0.0039,
+              "ResourceCallbacksMs": 0.0016,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "NearAnchorPeak": {
+              "Offset": 0,
+              "WallMs": 354.1805,
+              "UpdateMs": 1.0732,
+              "LateUpdateMs": 5.7218,
+              "ResourceUpdateMs": 0.0039,
+              "ResourceCallbacksMs": 0.0016,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "Callbacks": [
+              {
+                "Name": "离场演出结束",
+                "Offset": 0,
+                "Ms": 338.7176
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 29,
+                "Ms": 0.3925
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 29,
+                "Ms": 0.396
+              }
+            ]
+          },
+          "client": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 24,
+              "WallMs": 685.961,
+              "UpdateMs": 0.2351,
+              "LateUpdateMs": 0.1576,
+              "ResourceUpdateMs": 0.0092,
+              "ResourceCallbacksMs": 0.0067,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 16.6727,
+              "UpdateMs": 0.3921,
+              "LateUpdateMs": 2.2707,
+              "ResourceUpdateMs": 0.0075,
+              "ResourceCallbacksMs": 0.0047,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": 1,
+              "WallMs": 551.1138,
+              "UpdateMs": 534.5846,
+              "LateUpdateMs": 0.1062,
+              "ResourceUpdateMs": 0.0132,
+              "ResourceCallbacksMs": 0.0111,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "Callbacks": [
+              {
+                "Name": "Loaded",
+                "Offset": 31,
+                "Ms": 0.332
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 31,
+                "Ms": 5.7166
+              }
+            ]
+          }
+        },
+        "FirstPlayable": {
+          "host": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": -2,
+              "WallMs": 20.7017,
+              "UpdateMs": 4.9985,
+              "LateUpdateMs": 1.4676,
+              "ResourceUpdateMs": 0.0128,
+              "ResourceCallbacksMs": 0.0109,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 13.9249,
+              "UpdateMs": 2.0575,
+              "LateUpdateMs": 0.949,
+              "ResourceUpdateMs": 0.0441,
+              "ResourceCallbacksMs": 0.0395,
+              "ResourceCallbackCalls": 3,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": -2,
+              "WallMs": 20.7017,
+              "UpdateMs": 4.9985,
+              "LateUpdateMs": 1.4676,
+              "ResourceUpdateMs": 0.0128,
+              "ResourceCallbacksMs": 0.0109,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "Callbacks": []
+          },
+          "client": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 0,
+              "WallMs": 24.4488,
+              "UpdateMs": 0.4399,
+              "LateUpdateMs": 7.1041,
+              "ResourceUpdateMs": 0.0079,
+              "ResourceCallbacksMs": 0.0052,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 24.4488,
+              "UpdateMs": 0.4399,
+              "LateUpdateMs": 7.1041,
+              "ResourceUpdateMs": 0.0079,
+              "ResourceCallbacksMs": 0.0052,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": 0,
+              "WallMs": 24.4488,
+              "UpdateMs": 0.4399,
+              "LateUpdateMs": 7.1041,
+              "ResourceUpdateMs": 0.0079,
+              "ResourceCallbacksMs": 0.0052,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "Callbacks": []
+          }
+        }
+      },
+      {
+        "Round": 5,
+        "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+        "ExitAnimation": {
+          "host": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 0,
+              "WallMs": 436.1436,
+              "UpdateMs": 1.4125,
+              "LateUpdateMs": 5.9281,
+              "ResourceUpdateMs": 0.0076,
+              "ResourceCallbacksMs": 0.0027,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 436.1436,
+              "UpdateMs": 1.4125,
+              "LateUpdateMs": 5.9281,
+              "ResourceUpdateMs": 0.0076,
+              "ResourceCallbacksMs": 0.0027,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "NearAnchorPeak": {
+              "Offset": 0,
+              "WallMs": 436.1436,
+              "UpdateMs": 1.4125,
+              "LateUpdateMs": 5.9281,
+              "ResourceUpdateMs": 0.0076,
+              "ResourceCallbacksMs": 0.0027,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "Callbacks": [
+              {
+                "Name": "离场演出结束",
+                "Offset": 0,
+                "Ms": 418.6796
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 24,
+                "Ms": 0.2767
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 24,
+                "Ms": 0.2806
+              }
+            ]
+          },
+          "client": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 1,
+              "WallMs": 571.6869,
+              "UpdateMs": 554.7969,
+              "LateUpdateMs": 0.0888,
+              "ResourceUpdateMs": 0.0143,
+              "ResourceCallbacksMs": 0.0119,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 16.8447,
+              "UpdateMs": 0.4839,
+              "LateUpdateMs": 1.8389,
+              "ResourceUpdateMs": 0.0112,
+              "ResourceCallbacksMs": 0.0067,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": 1,
+              "WallMs": 571.6869,
+              "UpdateMs": 554.7969,
+              "LateUpdateMs": 0.0888,
+              "ResourceUpdateMs": 0.0143,
+              "ResourceCallbacksMs": 0.0119,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 1,
+              "Gc1": 1,
+              "Gc2": 1
+            },
+            "Callbacks": [
+              {
+                "Name": "Loaded",
+                "Offset": 24,
+                "Ms": 0.2635
+              },
+              {
+                "Name": "Loaded",
+                "Offset": 24,
+                "Ms": 6.6708
+              }
+            ]
+          }
+        },
+        "FirstPlayable": {
+          "host": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": -2,
+              "WallMs": 20.4445,
+              "UpdateMs": 5.2578,
+              "LateUpdateMs": 1.0957,
+              "ResourceUpdateMs": 0.0189,
+              "ResourceCallbacksMs": 0.0154,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 12.7967,
+              "UpdateMs": 1.757,
+              "LateUpdateMs": 0.9323,
+              "ResourceUpdateMs": 0.0317,
+              "ResourceCallbacksMs": 0.0296,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": -2,
+              "WallMs": 20.4445,
+              "UpdateMs": 5.2578,
+              "LateUpdateMs": 1.0957,
+              "ResourceUpdateMs": 0.0189,
+              "ResourceCallbacksMs": 0.0154,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "Callbacks": []
+          },
+          "client": {
+            "WindowComplete": true,
+            "MaxFrame": {
+              "Offset": 0,
+              "WallMs": 24.3067,
+              "UpdateMs": 0.3919,
+              "LateUpdateMs": 6.0049,
+              "ResourceUpdateMs": 0.0098,
+              "ResourceCallbacksMs": 0.0069,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "AnchorFrameSample": {
+              "Offset": 0,
+              "WallMs": 24.3067,
+              "UpdateMs": 0.3919,
+              "LateUpdateMs": 6.0049,
+              "ResourceUpdateMs": 0.0098,
+              "ResourceCallbacksMs": 0.0069,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "NearAnchorPeak": {
+              "Offset": 0,
+              "WallMs": 24.3067,
+              "UpdateMs": 0.3919,
+              "LateUpdateMs": 6.0049,
+              "ResourceUpdateMs": 0.0098,
+              "ResourceCallbacksMs": 0.0069,
+              "ResourceCallbackCalls": 1,
+              "Gc0": 0,
+              "Gc1": 0,
+              "Gc2": 0
+            },
+            "Callbacks": []
+          }
+        }
+      }
+    ]
+  }
+}

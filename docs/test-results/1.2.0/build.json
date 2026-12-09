@@ -1,0 +1,60 @@
+{
+  "Version": "1.1.0",
+  "TargetVersion": "1.2.0",
+  "Protocol": 25,
+  "BaselineSourceCommit": "9bdba91f681dde490a4660f1c6e9901fb99753c4",
+  "SourceCommit": "9a0dc1dbbfa728a5c70358866bc45deed38ee0ce",
+  "ModSha256": "bf9f42463bd46f854649eabfc27280a1fbc753fc0bf6379dba5f63fc96902adc",
+  "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+  "LiteNetLibSha256": "75f689037a74399c8cc50457c864b546dd929d87d98943d57f579d6734c8e3fd",
+  "DotnetSdk": "10.0.401",
+  "VerifiedGameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "TargetGame": {
+    "SteamVersion": "1.0.91",
+    "BuildID": 23940636
+  },
+  "Build": [
+    {
+      "Mode": "default",
+      "AssemblyVersion": "1.1.0.0",
+      "Protocol": 25,
+      "TestTypeCount": 0,
+      "Wp0TypeCount": 0,
+      "ModSha256": "bf9f42463bd46f854649eabfc27280a1fbc753fc0bf6379dba5f63fc96902adc",
+      "LiteNetLibSha256": "75f689037a74399c8cc50457c864b546dd929d87d98943d57f579d6734c8e3fd",
+      "ProductionTypeDifferences": 0,
+      "ProductionMethodDifferences": 0,
+      "ProductionMethodsChecked": 4312,
+      "Warnings": 0,
+      "Errors": 0,
+      "BuildLogSha256": "5d2a8fc8764cbee8ec2a4dc2740b2b6859593fae3bb6fcc1065bb353c5d0f5b5"
+    },
+    {
+      "Mode": "test",
+      "AssemblyVersion": "1.1.0.0",
+      "Protocol": 25,
+      "TestTypeCount": 468,
+      "Wp0TypeCount": 14,
+      "ModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "LiteNetLibSha256": "75f689037a74399c8cc50457c864b546dd929d87d98943d57f579d6734c8e3fd",
+      "ProductionTypeDifferences": null,
+      "ProductionMethodDifferences": null,
+      "ProductionMethodsChecked": null,
+      "Warnings": 0,
+      "Errors": 0,
+      "BuildLogSha256": "659ff99b7acbf02122e5f1591295253fc49e0232dc2f10ccddcac04f8653f25b"
+    }
+  ],
+  "ProductionComparison": {
+    "MethodsCompared": 4312,
+    "OriginalBaselineDllSha256": "d7624b9d907c71a9998436424b8b0da0da8e85d61d51b38bb23a4a6865f4504a",
+    "TypeDifferences": 0,
+    "Method": "Mono.Cecil all type names and all method IL opcodes and resolved operands",
+    "MethodDifferences": 0
+  },
+  "RebuiltWithMatchingHashes": true,
+  "Assertions": {
+    "CSharpRelease": 4091,
+    "Python": 10
+  }
+}
