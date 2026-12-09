@@ -325,13 +325,13 @@ internal static class BattleVisualInstantiation
     {
         foreach(var type in GameTypes.All(typeof(Player).Assembly))
         {
-            var root=type;while(root.DeclaringType!=null) root=root.DeclaringType;
+            var root=GameTypes.Root(type);
             if(root==typeof(PlayerLaserEmitter)) continue; // Its equipment interceptor owns this call site.
             if(!typeof(Emitter).IsAssignableFrom(root) && !typeof(Bullet).IsAssignableFrom(root) && root!=typeof(LaserHitAndChild) && root!=typeof(PlayerSprint) && root!=typeof(PlayerFly) && !typeof(BossPerformanceBase).IsAssignableFrom(root) && !typeof(BossSkillBase).IsAssignableFrom(root) && !typeof(NewBossSkillBase).IsAssignableFrom(root) && !typeof(SummonPerformanceBase).IsAssignableFrom(root) && !typeof(Patrol).IsAssignableFrom(root) && root!=typeof(MarisaMasterSpark) && root!=typeof(CreateTool) && root!=typeof(CreateChild) && root!=typeof(ArcShootTool) && root!=typeof(AnimEventTool) && root!=typeof(SurroundsMgr) && root!=typeof(Track)) continue;
             foreach(var method in type.GetMethods(BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.DeclaredOnly))
                 // Pre-filter by IL: Harmony would otherwise transpile every method of every Boss
                 // performance type, which alone cost ~7.6s of startup.
-                if(method.GetMethodBody()!=null && !method.ContainsGenericParameters && GameTypes.CallsAny(method,"Instantiate")) yield return method;
+                if(!method.ContainsGenericParameters && GameTypes.CallsInstantiate(method)) yield return method;
         }
     }
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)

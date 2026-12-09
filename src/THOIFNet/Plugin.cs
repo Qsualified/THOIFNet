@@ -143,33 +143,47 @@ public sealed class Plugin : BaseUnityPlugin
         var budget=TimeSpan.FromMilliseconds(9);
 #if THOIFNET_TEST
         var profile=Environment.GetEnvironmentVariable("THOIFNET_CONTEXT_PROFILE")=="1";
+        var sliceHeavyClasses=Environment.GetEnvironmentVariable("THOIFNET_WP5_WHOLE_PATCHES")!="1";
+#else
+        const bool sliceHeavyClasses=true;
 #endif
         bool failed=false;
+        double worstSliceMs=0;
         foreach(var type in typeof(Plugin).Assembly.GetTypes())
         {
             if(type.GetCustomAttributes(typeof(HarmonyPatch),true).Length==0) continue;
-            if(type==typeof(ActorMethodPatch))
+            bool actorPatch=type==typeof(ActorMethodPatch);
+            if(actorPatch || sliceHeavyClasses && IsHeavyStartupPatch(type))
             {
-                yield return null;
-                sliceStart=sw.Elapsed;
-                var prefix=new HarmonyMethod(type,nameof(ActorMethodPatch.Prefix));
-                var finalizer=new HarmonyMethod(type,nameof(ActorMethodPatch.Finalizer));
+                if(actorPatch) {yield return null;sliceStart=sw.Elapsed;}
+                // These classes declare only TargetMethods and ordinary Harmony hooks;
+                // classes with Prepare/Cleanup/reverse patches stay on ClassProcessor.
+                var prefix=Hook(type,"Prefix");
+                var transpiler=Hook(type,"Transpiler");
+                var finalizer=Hook(type,"Finalizer");
+                var discover=(Func<System.Collections.Generic.IEnumerable<System.Reflection.MethodBase>>)
+                    AccessTools.Method(type,"TargetMethods").CreateDelegate(typeof(Func<System.Collections.Generic.IEnumerable<System.Reflection.MethodBase>>));
                 int count=0;
                 double workMs=0,maxSliceMs=0;
-                foreach(var target in ActorMethodPatch.TargetMethods().Distinct())
+                foreach(var target in discover().Distinct())
                 {
                     var started=sw.Elapsed;
-                    try {harmony.Patch(target,prefix:prefix,finalizer:finalizer);count++;}
+                    try {harmony.Patch(target,prefix:prefix,transpiler:transpiler,finalizer:finalizer);count++;}
                     catch(Exception ex) {failed=true;Log.LogError("PATCHFAIL "+target+": "+ex);}
                     workMs+=(sw.Elapsed-started).TotalMilliseconds;
                     var slice=sw.Elapsed-sliceStart;
                     maxSliceMs=Math.Max(maxSliceMs,slice.TotalMilliseconds);
                     if(slice>=budget) {yield return null;sliceStart=sw.Elapsed;}
                 }
-                Log.LogInfo($"PATCH PROFILE {type.Name} methods={count} ms={workMs:F3} maxSliceMs={maxSliceMs:F3}");
-                continue;
+                worstSliceMs=Math.Max(worstSliceMs,maxSliceMs);
+#if THOIFNET_TEST
+                if(profile || actorPatch)
+#else
+                if(actorPatch)
+#endif
+                    Log.LogInfo($"PATCH PROFILE {type.Name} methods={count} ms={workMs:F3} maxSliceMs={maxSliceMs:F3}");
             }
-            try
+            else try
             {
 #if THOIFNET_TEST
                 var start=sw.Elapsed.TotalMilliseconds;
@@ -182,16 +196,31 @@ public sealed class Plugin : BaseUnityPlugin
 #endif
             }
             catch(Exception ex) {failed=true;Log.LogError("PATCHFAIL "+type.Name+": "+ex);}
+            worstSliceMs=Math.Max(worstSliceMs,(sw.Elapsed-sliceStart).TotalMilliseconds);
             if(sw.Elapsed-sliceStart>=budget)
             {
                 yield return null;
                 sliceStart=sw.Elapsed;
             }
         }
+        GameTypes.ReleaseInstantiationScan();
         patchesReady=!failed;
         if(failed) Status="联机补丁初始化失败，请检查日志并重启。";
-        else Log.LogInfo("Patches applied in "+sw.ElapsedMilliseconds+"ms");
+        else
+        {
+            Log.LogInfo($"Patches applied in {sw.ElapsedMilliseconds}ms; maxSliceMs={worstSliceMs:F3}");
+#if THOIFNET_TEST
+            StartupPatchManifestTest.Export(harmony);
+#endif
+        }
     }
+
+    private static bool IsHeavyStartupPatch(Type type)=>type==typeof(BattleVisualInstantiation) || type==typeof(EquipmentInstantiationPatch) ||
+        type==typeof(AsyncActorContexts) || type==typeof(EncounterFlowScope) || type==typeof(HeroRouteItems) || type==typeof(CoopPauseNativeTimers);
+
+    private static HarmonyMethod? Hook(Type type,string name)=>type.GetMethod(name,
+        System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|
+        System.Reflection.BindingFlags.DeclaredOnly) is { } method?new HarmonyMethod(method):null;
     private IEnumerator Initialize()
     {
         while(UIMgr.Instance==null) yield return null;

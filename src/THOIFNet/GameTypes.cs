@@ -11,8 +11,10 @@ namespace THOIFNet;
 internal static class GameTypes
 {
     private static Type[]? all;
-    private static HashSet<Type>? valueTypes;
+    private static Type[]? valueTypes;
     private static Dictionary<Type, Type[]>? derivedFrom;
+    private static Dictionary<Type,Type>? roots;
+    private static readonly Dictionary<MethodBase,bool> instantiateCalls=new();
 
     internal static Type[] All(Assembly assembly)
     {
@@ -24,10 +26,27 @@ internal static class GameTypes
     // Async state machines are value types; caching the filter avoids rescanning for each patch.
     internal static Type[] AsyncStateMachines(Assembly assembly)
     {
-        if (valueTypes != null) return valueTypes.ToArray();
-        valueTypes = new HashSet<Type>(All(assembly).Where(t => t.IsValueType && typeof(System.Runtime.CompilerServices.IAsyncStateMachine).IsAssignableFrom(t)));
-        return valueTypes.ToArray();
+        return valueTypes ??= All(assembly).Where(t => t.IsValueType && typeof(System.Runtime.CompilerServices.IAsyncStateMachine).IsAssignableFrom(t)).ToArray();
     }
+
+    internal static Type Root(Type type)
+    {
+        roots ??= new();
+        if(roots.TryGetValue(type,out var root)) return root;
+        root=type;
+        while(root.DeclaringType!=null) root=root.DeclaringType;
+        roots.Add(type,root);
+        return root;
+    }
+
+    internal static bool CallsInstantiate(MethodBase method)
+    {
+        if(!instantiateCalls.TryGetValue(method,out var calls))
+            instantiateCalls.Add(method,calls=CallsAny(method,"Instantiate"));
+        return calls;
+    }
+
+    internal static void ReleaseInstantiationScan() {roots=null;instantiateCalls.Clear();}
 
     // Harmony transpiles every method it is given, so returning thousands of methods that never
     // call the target costs seconds at startup. This pre-filters by scanning the IL once and only

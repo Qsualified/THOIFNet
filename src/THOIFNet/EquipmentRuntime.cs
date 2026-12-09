@@ -200,10 +200,10 @@ internal static class EquipmentInstantiationPatch
     {
         foreach(var type in GameTypes.All(typeof(Player).Assembly))
         {
-            var root=type;while(root.DeclaringType!=null) root=root.DeclaringType;
+            var root=GameTypes.Root(type);
             if(!typeof(BaseBuffEffect).IsAssignableFrom(root) && !typeof(BaseBulletPropertyComp).IsAssignableFrom(root) && root!=typeof(WuZi) && root!=typeof(RewardTool) && root!=typeof(Reward) && root!=typeof(Player) && root!=typeof(PlayerLaserEmitter) && root!=typeof(PlayerJG)) continue;
             foreach(var method in type.GetMethods(BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.DeclaredOnly))
-                if((root!=typeof(Player) || method.Name=="A20" || type.Name.StartsWith("<A20>",StringComparison.Ordinal)) && method.GetMethodBody()!=null && !method.ContainsGenericParameters && GameTypes.CallsAny(method,"Instantiate")) yield return method;
+                if((root!=typeof(Player) || method.Name=="A20" || type.Name.StartsWith("<A20>",StringComparison.Ordinal)) && !method.ContainsGenericParameters && GameTypes.CallsInstantiate(method)) yield return method;
         }
     }
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,MethodBase __originalMethod)
