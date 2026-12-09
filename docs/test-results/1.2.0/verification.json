@@ -1374,5 +1374,3817 @@
         "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
       }
     }
+  },
+  "Wp2Exit": {
+    "Passed": true,
+    "IncludesG2TargetPass": false,
+    "VerifiedAtUtc": "2026-12-09T04:28:57+00:00",
+    "SourceCommit": "b882c2e791be21db2f99270d9ab4a22c181146cf",
+    "Protocol": 25,
+    "DotnetSdk": "10.0.401",
+    "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+    "A13": {
+      "Commit": "2b2395d1a363dd4680e5ff1a5354cbec3d6c2a3b",
+      "ProcessReportsVerifiedBeforeQuit": 40,
+      "PendingWriteAtProcessExit": {
+        "Passed": true,
+        "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+        "GateDelayMs": 600,
+        "ShotCounterSnapshotIndependent": true,
+        "QuitProbeSha256": "9f74b08811003e394cf42ff3ce5aa159e288feb866923c49d6126504fb789769",
+        "HarnessReportSha256": "8207e7558dadc75352afdafa5031e92909af05097fba216dc6a578fa728df22d",
+        "PerformanceReportSha256": "12fb003703c5ec319a7f3cb2ab8f7292778b6758074982d8f85321a79424c0f3",
+        "UnityLogSha256": "9362acb7178b60bc4f5842b408e8126e45ec98b1efe9d96c4121d9b9229eeca7",
+        "FormalSavesUnchanged": true
+      }
+    },
+    "A14": {
+      "Commit": "b882c2e791be21db2f99270d9ab4a22c181146cf",
+      "LocalDurabilityRequired": true,
+      "PeerAckTimeoutSeconds": 4.5,
+      "PeerAckTimeoutAndReconnect": {
+        "LocalDurabilityPassed": true,
+        "ReconnectChainPassed": true,
+        "ReconnectGameplayPassed": false,
+        "ReconnectGameplayError": "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Hero camp both native camp actors ready phase=Free ready=0 scene=-1 state= loading=False clock=1 boss= TC=False",
+        "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+        "ExitLog": "local-only revision=11 confirmed=10 connected=True",
+        "AckWaitMs": 4502.5896,
+        "HostDurableExitRevision": 11,
+        "GuestRevisionBeforeReconnect": 10,
+        "GuestHeadBeforeReconnect": "ff36e1429d20bf4c6f10314f1fe78feaaf9425fcbb377163a5ff9ca98196c321",
+        "ExitHead": "cd8b17337e5bb619196be82787be7a7860992bbad8261c0844a39cebce044585",
+        "ReconnectedRevision": 15,
+        "ReconnectedHead": "6b9d3aeda94bbd8a57c821f122bd087afc3ddc9754648263b6a164252e638388",
+        "CutReportSha256": "bcf1b25787845b03d612bb4fc69533316b042c576fc99365180a7f4d12cf06bb",
+        "CutCaptureSha256": "d488fd60ad584feb913bd150ef39dc749fb2f8d1ff852823b23086e059158f81",
+        "ReconnectReportSha256": "b7e91f3c9262e2664afc8babbeb83cc5e2698b25727c10c4f50f4c77f3fb72a3",
+        "ReconnectGuestLogSha256": "1272a28b444f91ed133121a0cd2dcb2cb4481178cab931b42531dd6a3cfd8633",
+        "FormalSavesUnchanged": true
+      }
+    },
+    "Build": [
+      {
+        "Mode": "default",
+        "ModSha256": "ab0f0d53de8e9bcf1c1ec75dcee8703d326796e54347a190842ab75dc063d8ef",
+        "LiteNetLibSha256": "75f689037a74399c8cc50457c864b546dd929d87d98943d57f579d6734c8e3fd",
+        "AssemblyVersion": "1.1.0.0",
+        "Types": 773,
+        "TestTypeCount": 0,
+        "Warnings": 0,
+        "Errors": 0,
+        "BuildLogSha256": "a8eb661ae4f724f0b572a305ed389fc9934aaa99cfea64eabd57335f92ff59fb"
+      },
+      {
+        "Mode": "test",
+        "ModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+        "LiteNetLibSha256": "75f689037a74399c8cc50457c864b546dd929d87d98943d57f579d6734c8e3fd",
+        "AssemblyVersion": "1.1.0.0",
+        "Types": 1362,
+        "TestTypeCount": 474,
+        "Warnings": 0,
+        "Errors": 0,
+        "BuildLogSha256": "cff8282aa5690ec67a6224d4546724b5a931868895a5e6cd206f569e14de530f"
+      }
+    ],
+    "Assertions": {
+      "CSharpBaseline": 4094,
+      "CSharpDebug": 4104,
+      "CSharpRelease": 4104,
+      "Python": 10,
+      "CSharpIncrease": 10,
+      "A13": 4,
+      "A14": 6
+    },
+    "Method": {
+      "Runs": "Test-Game.ps1 with the Test-WP0.ps1 expedition and EndWin fixtures, using a fresh per-role game directory and profile for every attempt. Steam 1.0.91 / BuildID 23940636, two isolated local game processes over UDP loopback.",
+      "Comparison": "Uses the existing WP0 probes and inclusive end-of-frame windows. Unity Mono Stopwatch ticks have separate process origins. Wp0AsRecorded preserves the published values calculated under the shared-clock assumption. Wp0Aligned realigns the original leave captures with elevator-ready NTFS barriers and uses repeats with the frozen WP0 DLL and OS process creation times for settlement. WP2 aligns with OS process creation times when captured and elevator-ready barriers for the first leave rounds. BothReadyMs ends at the later aligned ready marker. Deltas are WP2 minus Wp0Aligned.",
+      "Config": {
+        "expedition": {
+          "host": {
+            "width": 1920,
+            "height": 1080,
+            "targetFrameRate": 60,
+            "vSyncCount": 0,
+            "Quality": "Very Low",
+            "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+            "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "systemMemorySize": 31865,
+            "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+          },
+          "client": {
+            "width": 1920,
+            "height": 1080,
+            "targetFrameRate": 60,
+            "vSyncCount": 0,
+            "Quality": "Very Low",
+            "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+            "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "systemMemorySize": 31865,
+            "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+          }
+        },
+        "settlement": {
+          "host": {
+            "width": 1920,
+            "height": 1080,
+            "targetFrameRate": 60,
+            "vSyncCount": 1,
+            "Quality": "Very Low",
+            "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+            "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "systemMemorySize": 31865,
+            "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+          },
+          "client": {
+            "width": 1920,
+            "height": 1080,
+            "targetFrameRate": 60,
+            "vSyncCount": 1,
+            "Quality": "Very Low",
+            "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+            "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "systemMemorySize": 31865,
+            "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+          }
+        }
+      },
+      "BaselineFileSha256": "7944a34ac8ec6923ef586c8ede027562cea86f60dba22ade5c4412cb6fd8754b",
+      "BaselineTestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "LocalRawCaptureRoot": ".cache/wp2",
+      "ProcessClockLogSha256": "522b53fd3f1e7d2bb4cd20796404a45130109d1c8f65b7e76caaa6cbacd97521",
+      "Chain": "Verified SHA-256 for journal segments and commit payloads, matching parent links, consecutive revisions, unique operations, backup prefixes, and equal host and client chains after both processes exited. Each measured pair starts fresh to match WP0. In the separate ACK timeout test, the guest resumed from the earlier head and both journal chains contained the original durable exit after reconnecting. The subsequent EndWin gameplay check timed out during camp readiness."
+    },
+    "G2": {
+      "TargetMs": 50,
+      "TargetMet": false
+    },
+    "FormalSaves": {
+      "Algorithm": "SHA256",
+      "Unchanged": true,
+      "RunsChecked": 20,
+      "Wp0AlignedRunsChecked": 10,
+      "SupplementalRunsChecked": 3,
+      "Before": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "After": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      }
+    },
+    "PairCommitChains": {
+      "Continuous": true,
+      "MatchingPairs": 20
+    },
+    "Scenarios": {
+      "leave": {
+        "Wp0AsRecorded": {
+          "BothReadyMs": {
+            "N": 5,
+            "Min": 3043.7297,
+            "Median": 3053.8681,
+            "Max": 3063.3645,
+            "SampleStdDev": 7.9728
+          },
+          "LongestFrameMs": {
+            "host": {
+              "N": 5,
+              "Min": 393.2401,
+              "Median": 445.3171,
+              "Max": 497.8763,
+              "SampleStdDev": 42.7961
+            },
+            "client": {
+              "N": 5,
+              "Min": 454.6068,
+              "Median": 501.1222,
+              "Max": 558.0943,
+              "SampleStdDev": 44.2049
+            }
+          }
+        },
+        "Wp0Aligned": {
+          "BothReadyMs": {
+            "N": 5,
+            "Min": 3093.7945,
+            "Median": 3116.7054,
+            "Max": 3130.2376,
+            "SampleStdDev": 13.9314
+          },
+          "LocalReadyMs": {
+            "host": {
+              "N": 5,
+              "Min": 3043.7297,
+              "Median": 3053.8681,
+              "Max": 3063.3645,
+              "SampleStdDev": 7.9728
+            },
+            "client": {
+              "N": 5,
+              "Min": 3093.7945,
+              "Median": 3116.7054,
+              "Max": 3130.2376,
+              "SampleStdDev": 13.9314
+            }
+          },
+          "LongestFrameMs": {
+            "host": {
+              "N": 5,
+              "Min": 393.2401,
+              "Median": 445.3171,
+              "Max": 497.8763,
+              "SampleStdDev": 42.7961
+            },
+            "client": {
+              "N": 5,
+              "Min": 454.6068,
+              "Median": 501.1222,
+              "Max": 558.0943,
+              "SampleStdDev": 44.2049
+            }
+          },
+          "Runs": [
+            {
+              "ReportSha256": "af4baa665a6ec1bbb6ac8410bd9575ada8dc5e817d737bf1de3ebf2fc278ad6a",
+              "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+              "Clock": "Elevator-ready NTFS barrier timestamps",
+              "BothReadyMs": 3093.7945,
+              "Roles": {
+                "host": {
+                  "RawCaptureSha256": "6857679204626fc881971a0e0cea46efc93e2b4a2ea0e1e87ca872ef4e36440c",
+                  "PerformanceReportSha256": "75b9d6a456583483a2da1585df674da6a32318835def3584ed60b7f827023d5e",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 4395,
+                  "Pair": {
+                    "Revision": 11,
+                    "Head": "7d53f8b302355211fba7808495f8e278fb42f9c04cbbd2fd57508d62e0a2d252",
+                    "IndexSha256": "96dd8577823aaf37b66b4ff95c44129d2d70f699d7fc8ae440d98bd3ec068d82",
+                    "BackupRevision": 10,
+                    "FinalReason": "failure"
+                  },
+                  "LocalReadyMs": 3052.9057,
+                  "FrameCount": 118,
+                  "LongestFrameMs": 445.3171,
+                  "FramesOver50Ms": 8,
+                  "PeakFrame": {
+                    "UpdateMs": 151.2499,
+                    "LateUpdateMs": 0.8283,
+                    "ResourceUpdateMs": 150.7004,
+                    "ResourceCallbacksMs": 0.0151,
+                    "GcCollectionsByGeneration": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "CallbacksInFrame": {
+                      "Loaded": 0.0341,
+                      "ClearUnused": 133.2331
+                    }
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 25.7987
+                    },
+                    {
+                      "Name": "Leave.PeerAcknowledgement",
+                      "Ms": 24.1624
+                    },
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 0.0009
+                    },
+                    {
+                      "Name": "Leave.QueuePerformanceReport",
+                      "Ms": 17.499
+                    },
+                    {
+                      "Name": "Leave.WaitForPerformanceReport",
+                      "Ms": 126.3988
+                    },
+                    {
+                      "Name": "Leave.DisposeNetwork",
+                      "Ms": 153.0083
+                    },
+                    {
+                      "Name": "ClearUnused",
+                      "Ms": 133.2331
+                    },
+                    {
+                      "Name": "Leave.RestoreScene",
+                      "Ms": 2797.7619
+                    }
+                  ]
+                },
+                "client": {
+                  "RawCaptureSha256": "46d7153443539deb96d876d0ec552fb8d8a95c9a5f9066d092e8a4bbd175ef85",
+                  "PerformanceReportSha256": "0dd915c52fb858eddc84b2850ca93c8e2285256e4e5a942a7b6fe2a3581c1ce3",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 4444,
+                  "Pair": {
+                    "Revision": 11,
+                    "Head": "7d53f8b302355211fba7808495f8e278fb42f9c04cbbd2fd57508d62e0a2d252",
+                    "IndexSha256": "96dd8577823aaf37b66b4ff95c44129d2d70f699d7fc8ae440d98bd3ec068d82",
+                    "BackupRevision": 10,
+                    "FinalReason": "failure"
+                  },
+                  "LocalReadyMs": 3093.7945,
+                  "FrameCount": 118,
+                  "LongestFrameMs": 501.1222,
+                  "FramesOver50Ms": 8,
+                  "PeakFrame": {
+                    "UpdateMs": 214.3778,
+                    "LateUpdateMs": 1.013,
+                    "ResourceUpdateMs": 213.9802,
+                    "ResourceCallbacksMs": 0.0151,
+                    "GcCollectionsByGeneration": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "CallbacksInFrame": {
+                      "Loaded": 0.0352,
+                      "ClearUnused": 124.7382
+                    }
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 0.0156
+                    },
+                    {
+                      "Name": "Leave.QueuePerformanceReport",
+                      "Ms": 21.2083
+                    },
+                    {
+                      "Name": "Leave.WaitForPerformanceReport",
+                      "Ms": 143.9986
+                    },
+                    {
+                      "Name": "Leave.DisposeNetwork",
+                      "Ms": 199.0886
+                    },
+                    {
+                      "Name": "ClearUnused",
+                      "Ms": 124.7382
+                    },
+                    {
+                      "Name": "Leave.RestoreScene",
+                      "Ms": 2764.4984
+                    }
+                  ]
+                }
+              },
+              "PeerAcknowledgement": "synced revision=11 head=7d53f8b302355211fba7808495f8e278fb42f9c04cbbd2fd57508d62e0a2d252",
+              "Run": "round-1"
+            },
+            {
+              "ReportSha256": "a76a741330bd3d125eb3acc3df5682917f88070fa5bed07ee21e5ae845c03c7e",
+              "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+              "Clock": "Elevator-ready NTFS barrier timestamps",
+              "BothReadyMs": 3113.0634,
+              "Roles": {
+                "host": {
+                  "RawCaptureSha256": "7b1da297f3aa8afba7a006a69d4db128a6408c76f7795e5ff7d674ef71b1392a",
+                  "PerformanceReportSha256": "9501c4f475699ba5c6158b7610d969d3d575f469c43b67f448ef14d89ecaee64",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 4392,
+                  "Pair": {
+                    "Revision": 11,
+                    "Head": "4ed070ff40d7f0a76ce0d4a9050fbacb374f4b2f30268480e734c62653ffb2dd",
+                    "IndexSha256": "8fdcccee1862f5616cab7e971f4ebd305ab4f779e528d12e04d29dbbde7fb957",
+                    "BackupRevision": 10,
+                    "FinalReason": "failure"
+                  },
+                  "LocalReadyMs": 3053.8681,
+                  "FrameCount": 122,
+                  "LongestFrameMs": 393.2401,
+                  "FramesOver50Ms": 8,
+                  "PeakFrame": {
+                    "UpdateMs": 135.9696,
+                    "LateUpdateMs": 0.7912,
+                    "ResourceUpdateMs": 135.5301,
+                    "ResourceCallbacksMs": 0.0111,
+                    "GcCollectionsByGeneration": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "CallbacksInFrame": {
+                      "Loaded": 0.0318,
+                      "ClearUnused": 114.2813
+                    }
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 30.6931
+                    },
+                    {
+                      "Name": "Leave.PeerAcknowledgement",
+                      "Ms": 24.5604
+                    },
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 0.0013
+                    },
+                    {
+                      "Name": "Leave.QueuePerformanceReport",
+                      "Ms": 17.5496
+                    },
+                    {
+                      "Name": "Leave.WaitForPerformanceReport",
+                      "Ms": 120.1927
+                    },
+                    {
+                      "Name": "Leave.DisposeNetwork",
+                      "Ms": 148.723
+                    },
+                    {
+                      "Name": "ClearUnused",
+                      "Ms": 114.2813
+                    },
+                    {
+                      "Name": "Leave.RestoreScene",
+                      "Ms": 2797.5364
+                    }
+                  ]
+                },
+                "client": {
+                  "RawCaptureSha256": "51175188d4b57684ce345b3d9124909633790a56c1e06e8b06c85c337a8a7761",
+                  "PerformanceReportSha256": "2f82ed1452f6cd9e33425c4be1964e1d433b57596c3001e6c97886b22c2cfeb3",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 4422,
+                  "Pair": {
+                    "Revision": 11,
+                    "Head": "4ed070ff40d7f0a76ce0d4a9050fbacb374f4b2f30268480e734c62653ffb2dd",
+                    "IndexSha256": "8fdcccee1862f5616cab7e971f4ebd305ab4f779e528d12e04d29dbbde7fb957",
+                    "BackupRevision": 10,
+                    "FinalReason": "failure"
+                  },
+                  "LocalReadyMs": 3113.0634,
+                  "FrameCount": 121,
+                  "LongestFrameMs": 454.6068,
+                  "FramesOver50Ms": 8,
+                  "PeakFrame": {
+                    "UpdateMs": 195.189,
+                    "LateUpdateMs": 0.7855,
+                    "ResourceUpdateMs": 194.7821,
+                    "ResourceCallbacksMs": 0.0159,
+                    "GcCollectionsByGeneration": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "CallbacksInFrame": {
+                      "Loaded": 0.0324,
+                      "ClearUnused": 109.2563
+                    }
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 0.0105
+                    },
+                    {
+                      "Name": "Leave.QueuePerformanceReport",
+                      "Ms": 21.5272
+                    },
+                    {
+                      "Name": "Leave.WaitForPerformanceReport",
+                      "Ms": 142.4014
+                    },
+                    {
+                      "Name": "Leave.DisposeNetwork",
+                      "Ms": 221.2848
+                    },
+                    {
+                      "Name": "ClearUnused",
+                      "Ms": 109.2563
+                    },
+                    {
+                      "Name": "Leave.RestoreScene",
+                      "Ms": 2755.4801
+                    }
+                  ]
+                }
+              },
+              "PeerAcknowledgement": "synced revision=11 head=4ed070ff40d7f0a76ce0d4a9050fbacb374f4b2f30268480e734c62653ffb2dd",
+              "Run": "round-2"
+            },
+            {
+              "ReportSha256": "ee1599252809c3a219326d428ed71505500086f6aa0e6ae677451e0bc2ae78e4",
+              "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+              "Clock": "Elevator-ready NTFS barrier timestamps",
+              "BothReadyMs": 3124.4859,
+              "Roles": {
+                "host": {
+                  "RawCaptureSha256": "1a459d50b2a7aa454ea823632a631241162543aebb6d6d432c0f71c336861e22",
+                  "PerformanceReportSha256": "9f65a563eaf08fed2496de15382491770170e0013f6aef13dec069a154c2f4b8",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 4549,
+                  "Pair": {
+                    "Revision": 11,
+                    "Head": "dab6ac4024ee9c610b24a736da2bd6da7f8a0c14e7c15f2e0034bd0ad982d20d",
+                    "IndexSha256": "ff23f451ec612d6be733a4c4181ddf7242e1e76dc71f6b595c324975d9618bdf",
+                    "BackupRevision": 10,
+                    "FinalReason": "failure"
+                  },
+                  "LocalReadyMs": 3063.3645,
+                  "FrameCount": 115,
+                  "LongestFrameMs": 483.994,
+                  "FramesOver50Ms": 9,
+                  "PeakFrame": {
+                    "UpdateMs": 159.9831,
+                    "LateUpdateMs": 1.1323,
+                    "ResourceUpdateMs": 159.5108,
+                    "ResourceCallbacksMs": 0.0094,
+                    "GcCollectionsByGeneration": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "CallbacksInFrame": {
+                      "Loaded": 0.0358,
+                      "ClearUnused": 138.1558
+                    }
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 31.9038
+                    },
+                    {
+                      "Name": "Leave.PeerAcknowledgement",
+                      "Ms": 23.8422
+                    },
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 0.0007
+                    },
+                    {
+                      "Name": "Leave.QueuePerformanceReport",
+                      "Ms": 18.7732
+                    },
+                    {
+                      "Name": "Leave.WaitForPerformanceReport",
+                      "Ms": 128.7371
+                    },
+                    {
+                      "Name": "Leave.DisposeNetwork",
+                      "Ms": 157.1137
+                    },
+                    {
+                      "Name": "ClearUnused",
+                      "Ms": 138.1558
+                    },
+                    {
+                      "Name": "Leave.RestoreScene",
+                      "Ms": 2797.7902
+                    }
+                  ]
+                },
+                "client": {
+                  "RawCaptureSha256": "9eba5012846f01f25835f44b86a8255d3b88075fac12f190c884d7b9ad8cf614",
+                  "PerformanceReportSha256": "15e85667ebcefd719b75d861d6c19de9456d4af0ea94a0a24e3742274fbe09de",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 4596,
+                  "Pair": {
+                    "Revision": 11,
+                    "Head": "dab6ac4024ee9c610b24a736da2bd6da7f8a0c14e7c15f2e0034bd0ad982d20d",
+                    "IndexSha256": "ff23f451ec612d6be733a4c4181ddf7242e1e76dc71f6b595c324975d9618bdf",
+                    "BackupRevision": 10,
+                    "FinalReason": "failure"
+                  },
+                  "LocalReadyMs": 3124.4859,
+                  "FrameCount": 113,
+                  "LongestFrameMs": 554.6144,
+                  "FramesOver50Ms": 8,
+                  "PeakFrame": {
+                    "UpdateMs": 237.2703,
+                    "LateUpdateMs": 0.8072,
+                    "ResourceUpdateMs": 236.7277,
+                    "ResourceCallbacksMs": 0.0216,
+                    "GcCollectionsByGeneration": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "CallbacksInFrame": {
+                      "Loaded": 0.0346,
+                      "ClearUnused": 143.1959
+                    }
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 0.01
+                    },
+                    {
+                      "Name": "Leave.QueuePerformanceReport",
+                      "Ms": 20.991
+                    },
+                    {
+                      "Name": "Leave.WaitForPerformanceReport",
+                      "Ms": 147.2502
+                    },
+                    {
+                      "Name": "Leave.DisposeNetwork",
+                      "Ms": 227.6816
+                    },
+                    {
+                      "Name": "ClearUnused",
+                      "Ms": 143.1959
+                    },
+                    {
+                      "Name": "Leave.RestoreScene",
+                      "Ms": 2757.0086
+                    }
+                  ]
+                }
+              },
+              "PeerAcknowledgement": "synced revision=11 head=dab6ac4024ee9c610b24a736da2bd6da7f8a0c14e7c15f2e0034bd0ad982d20d",
+              "Run": "round-3"
+            },
+            {
+              "ReportSha256": "8797d54f0de96ffd3ecb22a9c30dc5f8c3135f9678461d7a7238b0de190f66de",
+              "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+              "Clock": "Elevator-ready NTFS barrier timestamps",
+              "BothReadyMs": 3116.7054,
+              "Roles": {
+                "host": {
+                  "RawCaptureSha256": "2cb11095416fac31d724129da33c106754af88c3ef391a7aca49bb95b3b29f5a",
+                  "PerformanceReportSha256": "2af36a64c6a52150a4a8e259c6e7d61fd67b3108d9742224d6db1bb08a534304",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 4558,
+                  "Pair": {
+                    "Revision": 11,
+                    "Head": "86d003682b86024995a7932c2c880675d78a389b1c6ffa6a174d368f81a3e3f5",
+                    "IndexSha256": "f54b72ed6d8bb29e2253ef16da8d16c53efe2d002f0148987d965b24df9b6ae8",
+                    "BackupRevision": 10,
+                    "FinalReason": "failure"
+                  },
+                  "LocalReadyMs": 3043.7297,
+                  "FrameCount": 114,
+                  "LongestFrameMs": 497.8763,
+                  "FramesOver50Ms": 8,
+                  "PeakFrame": {
+                    "UpdateMs": 155.2246,
+                    "LateUpdateMs": 0.8921,
+                    "ResourceUpdateMs": 154.7712,
+                    "ResourceCallbacksMs": 0.0115,
+                    "GcCollectionsByGeneration": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "CallbacksInFrame": {
+                      "Loaded": 0.0326,
+                      "ClearUnused": 141.3362
+                    }
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 28.5182
+                    },
+                    {
+                      "Name": "Leave.PeerAcknowledgement",
+                      "Ms": 23.9192
+                    },
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 0.0004
+                    },
+                    {
+                      "Name": "Leave.QueuePerformanceReport",
+                      "Ms": 19.9843
+                    },
+                    {
+                      "Name": "Leave.WaitForPerformanceReport",
+                      "Ms": 120.7546
+                    },
+                    {
+                      "Name": "Leave.DisposeNetwork",
+                      "Ms": 150.056
+                    },
+                    {
+                      "Name": "ClearUnused",
+                      "Ms": 141.3362
+                    },
+                    {
+                      "Name": "Leave.RestoreScene",
+                      "Ms": 2789.0616
+                    }
+                  ]
+                },
+                "client": {
+                  "RawCaptureSha256": "3e30e51c5dd12b754a66f031d99a590c8da99f00b05f7aef7ff17d8efed95230",
+                  "PerformanceReportSha256": "9789ed68e23fe452c48a2aa0539cb758c86e3c553da176ed6fa6cb9f547759aa",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 4576,
+                  "Pair": {
+                    "Revision": 11,
+                    "Head": "86d003682b86024995a7932c2c880675d78a389b1c6ffa6a174d368f81a3e3f5",
+                    "IndexSha256": "f54b72ed6d8bb29e2253ef16da8d16c53efe2d002f0148987d965b24df9b6ae8",
+                    "BackupRevision": 10,
+                    "FinalReason": "failure"
+                  },
+                  "LocalReadyMs": 3116.7054,
+                  "FrameCount": 113,
+                  "LongestFrameMs": 558.0943,
+                  "FramesOver50Ms": 8,
+                  "PeakFrame": {
+                    "UpdateMs": 228.6132,
+                    "LateUpdateMs": 0.9972,
+                    "ResourceUpdateMs": 228.1738,
+                    "ResourceCallbacksMs": 0.0152,
+                    "GcCollectionsByGeneration": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "CallbacksInFrame": {
+                      "Loaded": 0.0364,
+                      "ClearUnused": 137.6889
+                    }
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 0.012
+                    },
+                    {
+                      "Name": "Leave.QueuePerformanceReport",
+                      "Ms": 22.9688
+                    },
+                    {
+                      "Name": "Leave.WaitForPerformanceReport",
+                      "Ms": 143.272
+                    },
+                    {
+                      "Name": "Leave.DisposeNetwork",
+                      "Ms": 219.5698
+                    },
+                    {
+                      "Name": "ClearUnused",
+                      "Ms": 137.6889
+                    },
+                    {
+                      "Name": "Leave.RestoreScene",
+                      "Ms": 2760.6193
+                    }
+                  ]
+                }
+              },
+              "PeerAcknowledgement": "synced revision=11 head=86d003682b86024995a7932c2c880675d78a389b1c6ffa6a174d368f81a3e3f5",
+              "Run": "round-4"
+            },
+            {
+              "ReportSha256": "d2876d87ad93ae89abc48517ea52bc99338886fd441af5f50f26139c63e6638a",
+              "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+              "Clock": "Elevator-ready NTFS barrier timestamps",
+              "BothReadyMs": 3130.2376,
+              "Roles": {
+                "host": {
+                  "RawCaptureSha256": "8acb7f06b253319cd90294cfa72a5da1c8a2c1c9c735944c3ee06653353da087",
+                  "PerformanceReportSha256": "e7324286cbbfd86420f0405ff583cac8634448f719773b5c661d299b7c1b8cf9",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 4397,
+                  "Pair": {
+                    "Revision": 11,
+                    "Head": "ce5a1659f141a3c62f058e731067eedb134e716485d898288865faca925b5891",
+                    "IndexSha256": "7c5905e1ce0e6d5a8d1bcf65fd85aeb12f21225f4d57eac078e0d8ec76db86ea",
+                    "BackupRevision": 10,
+                    "FinalReason": "failure"
+                  },
+                  "LocalReadyMs": 3062.2,
+                  "FrameCount": 121,
+                  "LongestFrameMs": 424.7136,
+                  "FramesOver50Ms": 8,
+                  "PeakFrame": {
+                    "UpdateMs": 149.731,
+                    "LateUpdateMs": 0.9405,
+                    "ResourceUpdateMs": 149.3072,
+                    "ResourceCallbacksMs": 0.0121,
+                    "GcCollectionsByGeneration": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "CallbacksInFrame": {
+                      "Loaded": 0.0324,
+                      "ClearUnused": 132.2636
+                    }
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 28.4097
+                    },
+                    {
+                      "Name": "Leave.PeerAcknowledgement",
+                      "Ms": 40.8063
+                    },
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 0.0006
+                    },
+                    {
+                      "Name": "Leave.QueuePerformanceReport",
+                      "Ms": 17.0534
+                    },
+                    {
+                      "Name": "Leave.WaitForPerformanceReport",
+                      "Ms": 117.8263
+                    },
+                    {
+                      "Name": "Leave.DisposeNetwork",
+                      "Ms": 144.0735
+                    },
+                    {
+                      "Name": "ClearUnused",
+                      "Ms": 132.2636
+                    },
+                    {
+                      "Name": "Leave.RestoreScene",
+                      "Ms": 2796.7219
+                    }
+                  ]
+                },
+                "client": {
+                  "RawCaptureSha256": "a7d1d99a99abe0b59ff99123ec446a18bed4e5ceed6f419e135c4a253d674a2a",
+                  "PerformanceReportSha256": "9c4aebab6a1279a3c49435b59b5490d2186a504deed5f775360975cf1de2c254",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 4419,
+                  "Pair": {
+                    "Revision": 11,
+                    "Head": "ce5a1659f141a3c62f058e731067eedb134e716485d898288865faca925b5891",
+                    "IndexSha256": "7c5905e1ce0e6d5a8d1bcf65fd85aeb12f21225f4d57eac078e0d8ec76db86ea",
+                    "BackupRevision": 10,
+                    "FinalReason": "failure"
+                  },
+                  "LocalReadyMs": 3130.2376,
+                  "FrameCount": 119,
+                  "LongestFrameMs": 490.4699,
+                  "FramesOver50Ms": 8,
+                  "PeakFrame": {
+                    "UpdateMs": 217.1482,
+                    "LateUpdateMs": 0.7352,
+                    "ResourceUpdateMs": 216.7438,
+                    "ResourceCallbacksMs": 0.0138,
+                    "GcCollectionsByGeneration": [
+                      2,
+                      2,
+                      2
+                    ],
+                    "CallbacksInFrame": {
+                      "Loaded": 0.0355,
+                      "ClearUnused": 130.5011
+                    }
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 0.0111
+                    },
+                    {
+                      "Name": "Leave.QueuePerformanceReport",
+                      "Ms": 21.5923
+                    },
+                    {
+                      "Name": "Leave.WaitForPerformanceReport",
+                      "Ms": 144.3519
+                    },
+                    {
+                      "Name": "Leave.DisposeNetwork",
+                      "Ms": 220.7506
+                    },
+                    {
+                      "Name": "ClearUnused",
+                      "Ms": 130.5011
+                    },
+                    {
+                      "Name": "Leave.RestoreScene",
+                      "Ms": 2763.6401
+                    }
+                  ]
+                }
+              },
+              "PeerAcknowledgement": "synced revision=11 head=ce5a1659f141a3c62f058e731067eedb134e716485d898288865faca925b5891",
+              "Run": "round-5"
+            }
+          ],
+          "SynchronousWaitElapsedMs": {
+            "Leave.WaitForPerformanceReport": {
+              "host": {
+                "N": 5,
+                "Min": 117.8263,
+                "Median": 120.7546,
+                "Max": 128.7371,
+                "SampleStdDev": 4.5803
+              },
+              "client": {
+                "N": 5,
+                "Min": 142.4014,
+                "Median": 143.9986,
+                "Max": 147.2502,
+                "SampleStdDev": 1.8336
+              }
+            },
+            "Pair.FlushWrites": {
+              "host": {
+                "N": 5,
+                "Min": 25.7987,
+                "Median": 28.5182,
+                "Max": 31.9038,
+                "SampleStdDev": 2.3509
+              },
+              "client": {
+                "N": 5,
+                "Min": 0.01,
+                "Median": 0.0111,
+                "Max": 0.0156,
+                "SampleStdDev": 0.0022
+              }
+            }
+          }
+        },
+        "Wp2": {
+          "BothReadyMs": {
+            "N": 10,
+            "Min": 2950.2733,
+            "Median": 2971.8897,
+            "Max": 2991.4398,
+            "SampleStdDev": 11.1704
+          },
+          "LocalReadyMs": {
+            "host": {
+              "N": 10,
+              "Min": 2944.1669,
+              "Median": 2953.9869,
+              "Max": 2979.3296,
+              "SampleStdDev": 10.8961
+            },
+            "client": {
+              "N": 10,
+              "Min": 2950.2733,
+              "Median": 2971.8897,
+              "Max": 2991.4398,
+              "SampleStdDev": 11.5113
+            }
+          },
+          "LongestFrameMs": {
+            "host": {
+              "N": 10,
+              "Min": 404.8783,
+              "Median": 452.4308,
+              "Max": 522.2609,
+              "SampleStdDev": 39.4056
+            },
+            "client": {
+              "N": 10,
+              "Min": 450.794,
+              "Median": 510.5824,
+              "Max": 582.1921,
+              "SampleStdDev": 44.5859
+            }
+          },
+          "PairsAtFrameTargetByRole": {
+            "host": 0,
+            "client": 0
+          },
+          "AsyncWriteWaitElapsedMs": {
+            "host": {
+              "N": 10,
+              "Min": 30.023,
+              "Median": 46.1894,
+              "Max": 47.4993,
+              "SampleStdDev": 5.2001
+            },
+            "client": {
+              "N": 10,
+              "Min": 0.2547,
+              "Median": 0.2856,
+              "Max": 0.5063,
+              "SampleStdDev": 0.0784
+            }
+          },
+          "SynchronousWaitSegmentsObserved": 0
+        },
+        "DeltaFromWp0AlignedMs": {
+          "BothReadyMedianMs": -144.8157,
+          "LongestFrameMedianMs": {
+            "host": 7.1137,
+            "client": 9.4602
+          },
+          "LongestFrameMaxMs": {
+            "host": 24.3846,
+            "client": 24.0978
+          }
+        },
+        "Runs": [
+          {
+            "ReportSha256": "67d2e0c894e47a011cb49a1b65b4b20b75ee9e46733446a60e20851096f7bfbb",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 2969.9354,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "40199986ec5a59f7bee4df3704efd0009351e98de166727bf1f545832625044a",
+                "PerformanceReportSha256": "f866f2b0456edd543069a9430a027bf3a1d2f635f3ea01b67167b04b50d3c2d7",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4406,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "f6ffc28d4e2f083fe7ecdf3de2c621bd6ac6eac532426e2047bef6778986ea4c",
+                  "IndexSha256": "3471a91e37491f290f1576b8a872f28bcfadc9e453bbe6d62c4ffc89a3bcdeb7",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2956.3521,
+                "FrameCount": 123,
+                "LongestFrameMs": 404.8783,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 135.5931,
+                  "LateUpdateMs": 1.0926,
+                  "ResourceUpdateMs": 135.1791,
+                  "ResourceCallbacksMs": 0.0102,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0301,
+                    "ClearUnused": 120.316
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 45.8746,
+                    "FrameEndsDuringWait": 3
+                  },
+                  {
+                    "Name": "Leave.PeerAcknowledgement",
+                    "Ms": 33.2641
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 17.4909
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 29.6548
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 120.316
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2795.4395
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "a3b8eaad21b722dc5059e7cecd33f3bbd0732332c717314c241ad3f109fd193a",
+                "PerformanceReportSha256": "f82150c21f7c0c4fdad6d84e3cc299a8e73de257e573e4ab0384065b40823bbd",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4440,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "f6ffc28d4e2f083fe7ecdf3de2c621bd6ac6eac532426e2047bef6778986ea4c",
+                  "IndexSha256": "3471a91e37491f290f1576b8a872f28bcfadc9e453bbe6d62c4ffc89a3bcdeb7",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2969.9354,
+                "FrameCount": 122,
+                "LongestFrameMs": 450.794,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 192.1161,
+                  "LateUpdateMs": 0.7454,
+                  "ResourceUpdateMs": 191.6763,
+                  "ResourceCallbacksMs": 0.013,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0315,
+                    "ClearUnused": 103.7518
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 0.2677,
+                    "FrameEndsDuringWait": 0
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 23.1363
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 52.9894
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 103.7518
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2758.5134
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": "synced revision=11 head=f6ffc28d4e2f083fe7ecdf3de2c621bd6ac6eac532426e2047bef6778986ea4c",
+            "Run": "final-measurements-expedition/round-1"
+          },
+          {
+            "ReportSha256": "47b5ebc2a3f4632e7c0041a74b70cab034dae5d222cac2dd6e95502675fe5960",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 2961.349,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "50d598e19a7d3e9caa4524b42ba4a8bb7a56d00d5273e6ad71e30e7a39bb0ac1",
+                "PerformanceReportSha256": "7205b2702b64e67358b1cc0747201eb7b1ce1b9412e4209864e4aaa87a7e0fcd",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4564,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "ee219964459dcd6f95382b00c9a9de1dca71b3072301d86b036fb7e46468ae8d",
+                  "IndexSha256": "df009ae2995c70418609374604a1795d0682ecca3a53d690dd120df850601af5",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2961.349,
+                "FrameCount": 123,
+                "LongestFrameMs": 440.0474,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 131.023,
+                  "LateUpdateMs": 0.8308,
+                  "ResourceUpdateMs": 130.6323,
+                  "ResourceCallbacksMs": 0.0088,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0317,
+                    "ClearUnused": 114.0438
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 46.5104,
+                    "FrameEndsDuringWait": 3
+                  },
+                  {
+                    "Name": "Leave.PeerAcknowledgement",
+                    "Ms": 32.7951
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 18.9949
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 30.8416
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 114.0438
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2798.3554
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "7a78475135e78e9657673e405b649abb710cf6eaf1b68828ec8e92935660fd4b",
+                "PerformanceReportSha256": "1edec45581cf2e0c61445e52b0bfd45f6b163b680496388fa11d63580e46e101",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4579,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "ee219964459dcd6f95382b00c9a9de1dca71b3072301d86b036fb7e46468ae8d",
+                  "IndexSha256": "df009ae2995c70418609374604a1795d0682ecca3a53d690dd120df850601af5",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2957.9679,
+                "FrameCount": 117,
+                "LongestFrameMs": 497.8843,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 192.7194,
+                  "LateUpdateMs": 0.9439,
+                  "ResourceUpdateMs": 192.285,
+                  "ResourceCallbacksMs": 0.0153,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0334,
+                    "ClearUnused": 108.8539
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 0.5063,
+                    "FrameEndsDuringWait": 0
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 22.1636
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 58.1921
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 108.8539
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2745.7586
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": "synced revision=11 head=ee219964459dcd6f95382b00c9a9de1dca71b3072301d86b036fb7e46468ae8d",
+            "Run": "final-measurements-expedition/round-2"
+          },
+          {
+            "ReportSha256": "b78530d8fb38ff3b46d3bc22c75b1b0116e4ee64980285deb9c6cc59dd2d3d3b",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 2974.1842,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "17e8219e099f24f9d9a86ac6c8d1bd40ddf261f42b233e10be06d33a174b2dcf",
+                "PerformanceReportSha256": "344ccc8155618a0593064459f888716638ef69f549db38a361ebf66676727870",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4403,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "068ddcfeb73e0c6ad992ec820eca4ca9e5eec33aaf7cb98deed6b65ff51f52dc",
+                  "IndexSha256": "c8ac0e0b2fbf3eba0a39a3f14ab0acf7ad947b06c338ce4be5130323f81594d9",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2955.2758,
+                "FrameCount": 120,
+                "LongestFrameMs": 451.9875,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 153.1675,
+                  "LateUpdateMs": 0.8586,
+                  "ResourceUpdateMs": 152.722,
+                  "ResourceCallbacksMs": 0.0091,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0334,
+                    "ClearUnused": 138.3251
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 46.5482,
+                    "FrameEndsDuringWait": 3
+                  },
+                  {
+                    "Name": "Leave.PeerAcknowledgement",
+                    "Ms": 33.7065
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 17.4149
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 30.0002
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 138.3251
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2793.9128
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "2a76b4a80e68377269d5874bc1b5e9d0349e6da2c6cb303831bcf1a7c4c7a583",
+                "PerformanceReportSha256": "82adef3f1d97dd4c7f5f538b2fe8ca267d8df9644946eb9df77b7b60c86f6f4c",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4433,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "068ddcfeb73e0c6ad992ec820eca4ca9e5eec33aaf7cb98deed6b65ff51f52dc",
+                  "IndexSha256": "c8ac0e0b2fbf3eba0a39a3f14ab0acf7ad947b06c338ce4be5130323f81594d9",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2974.1842,
+                "FrameCount": 119,
+                "LongestFrameMs": 523.2806,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 234.42,
+                  "LateUpdateMs": 0.7605,
+                  "ResourceUpdateMs": 233.7877,
+                  "ResourceCallbacksMs": 0.0235,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0384,
+                    "ClearUnused": 133.2644
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 0.2547,
+                    "FrameEndsDuringWait": 0
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 21.1023
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 58.1659
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 133.2644
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2766.0642
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": "synced revision=11 head=068ddcfeb73e0c6ad992ec820eca4ca9e5eec33aaf7cb98deed6b65ff51f52dc",
+            "Run": "final-measurements-expedition/round-3"
+          },
+          {
+            "ReportSha256": "d8e8032076c99a717e25f753cb473b1d9466fd986731efee19978ed5d3c89403",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 2950.2733,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "1dde39a8ec690b6d1d967d5c168af8cf8191417bc7b0569cd9a4bb207951b2eb",
+                "PerformanceReportSha256": "478dc22f4c1267513d84668a3c364af496eefeefe0674d1cf6396d80581276c9",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4549,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "453899a9054e5b14082d927022d6f33e00769620884afa8b2eb45c5428c1a0b7",
+                  "IndexSha256": "97db714b0eaee51fae3aae4fcac1faa05faf45a054889a40947eb978d2f4785c",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2944.1669,
+                "FrameCount": 116,
+                "LongestFrameMs": 500.3745,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 157.4532,
+                  "LateUpdateMs": 0.9592,
+                  "ResourceUpdateMs": 156.9368,
+                  "ResourceCallbacksMs": 0.011,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0316,
+                    "ClearUnused": 137.8272
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 30.023,
+                    "FrameEndsDuringWait": 2
+                  },
+                  {
+                    "Name": "Leave.PeerAcknowledgement",
+                    "Ms": 33.404
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 18.8199
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 29.1739
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 137.8272
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2799.2301
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "5610d34254aa4a243512297b038a941613b3ff1d6c7c662c6fcd95a6e0e33b34",
+                "PerformanceReportSha256": "1d5184b67920dfc0cad6be8f871196df29f8460a1240bc329332bb9b0a93e118",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4581,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "453899a9054e5b14082d927022d6f33e00769620884afa8b2eb45c5428c1a0b7",
+                  "IndexSha256": "97db714b0eaee51fae3aae4fcac1faa05faf45a054889a40947eb978d2f4785c",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2950.2733,
+                "FrameCount": 114,
+                "LongestFrameMs": 553.774,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 221.3657,
+                  "LateUpdateMs": 1.1195,
+                  "ResourceUpdateMs": 220.9201,
+                  "ResourceCallbacksMs": 0.0156,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0341,
+                    "ClearUnused": 124.9812
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 0.3818,
+                    "FrameEndsDuringWait": 0
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 26.6816
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 48.4181
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 124.9812
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2753.8561
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": "synced revision=11 head=453899a9054e5b14082d927022d6f33e00769620884afa8b2eb45c5428c1a0b7",
+            "Run": "final-measurements-expedition/round-4"
+          },
+          {
+            "ReportSha256": "0e1b346ed9be2de16908f437daff8f6bb36074b6ea4cbf9852bb5f22171a7670",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 2973.844,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "acb9489058f48e95e409a9519022630f3ac6324efb5e44ba09423dc15eed09e2",
+                "PerformanceReportSha256": "2405a4b297fa8ad56316747dd93af39add6afd162f29dcab2fa99e02240b0fff",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4552,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "43fa081d8e64c4979a743cc70028ceea6ca069cc57bd0e9b60d5291f68eccf33",
+                  "IndexSha256": "3c32f5129359ebbeecbd2afe8eda8ba824f093f520336e57f703b565e1b7bd3a",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2964.9163,
+                "FrameCount": 118,
+                "LongestFrameMs": 495.7988,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 160.2816,
+                  "LateUpdateMs": 1.058,
+                  "ResourceUpdateMs": 159.734,
+                  "ResourceCallbacksMs": 0.0113,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0314,
+                    "ClearUnused": 135.7624
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 45.9399,
+                    "FrameEndsDuringWait": 3
+                  },
+                  {
+                    "Name": "Leave.PeerAcknowledgement",
+                    "Ms": 34.1875
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 19.1057
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 28.9252
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 135.7624
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2803.0522
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "ed073b7f6cdfee6ec7543d2dbb25ddc2ce71d52cc84bc772b603f5e97eb714c7",
+                "PerformanceReportSha256": "ebc6199c3e35912d20e14f1396db6a169c24b887b771fc87133a16f733157d86",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4564,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "43fa081d8e64c4979a743cc70028ceea6ca069cc57bd0e9b60d5291f68eccf33",
+                  "IndexSha256": "3c32f5129359ebbeecbd2afe8eda8ba824f093f520336e57f703b565e1b7bd3a",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2973.844,
+                "FrameCount": 115,
+                "LongestFrameMs": 539.8245,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 216.8635,
+                  "LateUpdateMs": 0.9549,
+                  "ResourceUpdateMs": 216.4018,
+                  "ResourceCallbacksMs": 0.0136,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0338,
+                    "ClearUnused": 129.9066
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 0.2959,
+                    "FrameEndsDuringWait": 0
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 22.1281
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 51.0509
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 129.9066
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2759.4491
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": "synced revision=11 head=43fa081d8e64c4979a743cc70028ceea6ca069cc57bd0e9b60d5291f68eccf33",
+            "Run": "final-measurements-expedition/round-5"
+          },
+          {
+            "ReportSha256": "892ce1020f458937536927d6ae0139a0f0460a5e2617d4c8e7868ab10cb35d4c",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 2976.3586,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "2b7219128c27b680303f477839d3dbcd6e81eeb6f91343081eac6a6694323bb1",
+                "PerformanceReportSha256": "53b4de71c7f233c12a467d8a6bb641078a1bc1faef0eeb20a71f1553d4496abc",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4401,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "9e0ddb66dd2b0c61b632bca66fe30ca7f907b82faeac3a3ea94f9068ef92215a",
+                  "IndexSha256": "6429ee106d05856175b846c6607dd83fddc3b5f780634e1944dd6471ffe92f29",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2946.7221,
+                "FrameCount": 120,
+                "LongestFrameMs": 452.8741,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 151.8307,
+                  "LateUpdateMs": 0.9912,
+                  "ResourceUpdateMs": 151.3707,
+                  "ResourceCallbacksMs": 0.0091,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0299,
+                    "ClearUnused": 132.968
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 45.2763,
+                    "FrameEndsDuringWait": 3
+                  },
+                  {
+                    "Name": "Leave.PeerAcknowledgement",
+                    "Ms": 33.283
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 17.6426
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 30.1684
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 132.968
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2784.5781
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "031b9afe901b7a4eb6fc19c735c6710fb41ae27894de114e17701a50e3ad4701",
+                "PerformanceReportSha256": "f601ac9d229e1403015f658d02389cdee0a6c079036c1c9649553bc3c038a6cb",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4431,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "9e0ddb66dd2b0c61b632bca66fe30ca7f907b82faeac3a3ea94f9068ef92215a",
+                  "IndexSha256": "6429ee106d05856175b846c6607dd83fddc3b5f780634e1944dd6471ffe92f29",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2976.3586,
+                "FrameCount": 119,
+                "LongestFrameMs": 492.5164,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 207.2787,
+                  "LateUpdateMs": 0.9328,
+                  "ResourceUpdateMs": 206.8449,
+                  "ResourceCallbacksMs": 0.0143,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0351,
+                    "ClearUnused": 119.2826
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 0.2748,
+                    "FrameEndsDuringWait": 0
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 25.3081
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 57.2142
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 119.2826
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2764.2999
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": "synced revision=11 head=9e0ddb66dd2b0c61b632bca66fe30ca7f907b82faeac3a3ea94f9068ef92215a",
+            "Run": "final-measurements-expedition/round-6"
+          },
+          {
+            "ReportSha256": "eef7bd031e497786279f43b458ebb4888839fe77efcc46845dcafb9c0b822b23",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 2991.4398,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "c5e9c6c70706297c13b6ab6fa21fb4c94fd5dadacffcafe30834c88790c9de53",
+                "PerformanceReportSha256": "ec373f959a84e89c3cddaf18952a6edd08cb9e8b25839f9e2ccba9c2040e3a09",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4564,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "d2dee57167167cf3826f84e92c6684c44a23f06d3667952258e6aaeb7988a778",
+                  "IndexSha256": "c29c541bb42e86b2face3a08713f59dd08d0b1f78ebce849325126e76b6c9476",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2979.3296,
+                "FrameCount": 116,
+                "LongestFrameMs": 508.0172,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 157.0544,
+                  "LateUpdateMs": 0.9812,
+                  "ResourceUpdateMs": 156.6009,
+                  "ResourceCallbacksMs": 0.01,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0338,
+                    "ClearUnused": 141.1641
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 47.4993,
+                    "FrameEndsDuringWait": 3
+                  },
+                  {
+                    "Name": "Leave.PeerAcknowledgement",
+                    "Ms": 32.509
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 20.7274
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 33.4973
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 141.1641
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2813.4323
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "625ac596dd4d24e4aca48ab4a9f9bec3f612b4d4bc3cc6ed533b7efb22e618d6",
+                "PerformanceReportSha256": "9521af70f75dc2a5ec0de1c6c6fefa420b5f4239ac2f1499698c106e2ad57122",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4594,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "d2dee57167167cf3826f84e92c6684c44a23f06d3667952258e6aaeb7988a778",
+                  "IndexSha256": "c29c541bb42e86b2face3a08713f59dd08d0b1f78ebce849325126e76b6c9476",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2991.4398,
+                "FrameCount": 112,
+                "LongestFrameMs": 563.2103,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 224.1881,
+                  "LateUpdateMs": 1.2282,
+                  "ResourceUpdateMs": 223.7685,
+                  "ResourceCallbacksMs": 0.0156,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0371,
+                    "ClearUnused": 130.9256
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 0.2939,
+                    "FrameEndsDuringWait": 0
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 24.0951
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 55.0158
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 130.9256
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2774.102
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": "synced revision=11 head=d2dee57167167cf3826f84e92c6684c44a23f06d3667952258e6aaeb7988a778",
+            "Run": "final-measurements-expedition/round-7"
+          },
+          {
+            "ReportSha256": "ec6a16da0947e12ba774a8499c68ddfbaa357169ca9bb2c62762e1f4769dd89e",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 2961.9774,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "f56ed483604b40a45bcf3dacbdd463a6a3539e831bd4ae6cae3d2354d55a592d",
+                "PerformanceReportSha256": "de67c3b1bd8d4c4d94653b2cc73cd9316972a1556fd8ecda8a333d1df4f8eae0",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4558,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "a1daa0049a9d93166d28491dde627028c116ec79704c63b31b2218c742ad6f30",
+                  "IndexSha256": "ca5483b10ff6594618a2e0e555c3048684f769542c9b7e09300f4b355e4a9fb7",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2952.6979,
+                "FrameCount": 113,
+                "LongestFrameMs": 522.2609,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 169.8392,
+                  "LateUpdateMs": 1.0533,
+                  "ResourceUpdateMs": 169.4177,
+                  "ResourceCallbacksMs": 0.0101,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0284,
+                    "ClearUnused": 145.2077
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 45.8048,
+                    "FrameEndsDuringWait": 3
+                  },
+                  {
+                    "Name": "Leave.PeerAcknowledgement",
+                    "Ms": 33.1612
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 18.0192
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 26.5303
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 145.2077
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2794.8213
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "fdf9d330defadad50b69946574062889b4de507d9cb245241cde6d05439a554c",
+                "PerformanceReportSha256": "ed0d01d1c8e9e617ace3b1c6e3390f9a367599c84ced2ce249dff4d4ada2d1a1",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4575,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "a1daa0049a9d93166d28491dde627028c116ec79704c63b31b2218c742ad6f30",
+                  "IndexSha256": "ca5483b10ff6594618a2e0e555c3048684f769542c9b7e09300f4b355e4a9fb7",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2961.9774,
+                "FrameCount": 111,
+                "LongestFrameMs": 582.1921,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 244.6334,
+                  "LateUpdateMs": 0.817,
+                  "ResourceUpdateMs": 244.1873,
+                  "ResourceCallbacksMs": 0.0143,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0343,
+                    "ClearUnused": 137.5904
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 0.3682,
+                    "FrameEndsDuringWait": 0
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 23.2632
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 47.0023
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 137.5904
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2753.0828
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": "synced revision=11 head=a1daa0049a9d93166d28491dde627028c116ec79704c63b31b2218c742ad6f30",
+            "Run": "final-measurements-expedition/round-8"
+          },
+          {
+            "ReportSha256": "22ac6313d0f25637552e3b19cc3f2a3f7f4261fad45bce915dd74be9528cfac3",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 2976.4181,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "02d87d85a81210c003693f184639b7eef312b063d3500fc755e1f281eac6347d",
+                "PerformanceReportSha256": "0493532704c6cc214ee8c2004eceb4d3dd4de788aaeb5dba8c7e9610e5a370ba",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4403,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "d588d43979d663215348a5360c6aa5caaa47eead7d1d77e9d3b0b4e9dca10cb6",
+                  "IndexSha256": "df2cf7d0b7bdf72250f28112770246660075177a55f672e9baeb42cd00ba7256",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2945.6611,
+                "FrameCount": 125,
+                "LongestFrameMs": 422.7375,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 131.8636,
+                  "LateUpdateMs": 0.7972,
+                  "ResourceUpdateMs": 131.455,
+                  "ResourceCallbacksMs": 0.0084,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0298,
+                    "ClearUnused": 114.7778
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 47.1363,
+                    "FrameEndsDuringWait": 3
+                  },
+                  {
+                    "Name": "Leave.PeerAcknowledgement",
+                    "Ms": 33.1113
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 17.0236
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 27.6589
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 114.7778
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2786.9525
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "81658f45bf863d5e7ae1bea593be875c19e9cd55d3fe96877eadbbea63bffeb5",
+                "PerformanceReportSha256": "a6b6949c5f8b2b2dbcf063fa77e3e1a16e4f130f470b88eb9506442bc5e37509",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4436,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "d588d43979d663215348a5360c6aa5caaa47eead7d1d77e9d3b0b4e9dca10cb6",
+                  "IndexSha256": "df2cf7d0b7bdf72250f28112770246660075177a55f672e9baeb42cd00ba7256",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2976.4181,
+                "FrameCount": 125,
+                "LongestFrameMs": 457.1192,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 185.2329,
+                  "LateUpdateMs": 0.9239,
+                  "ResourceUpdateMs": 184.7224,
+                  "ResourceCallbacksMs": 0.017,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0324,
+                    "ClearUnused": 100.3612
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 0.2773,
+                    "FrameEndsDuringWait": 0
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 24.4494
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 58.7987
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 100.3612
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2766.8555
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": "synced revision=11 head=d588d43979d663215348a5360c6aa5caaa47eead7d1d77e9d3b0b4e9dca10cb6",
+            "Run": "final-measurements-expedition/round-9"
+          },
+          {
+            "ReportSha256": "84d8a1f692eb3c54897573d008bd71e7b10a2723a2fe3d0562bacef42bf7c602",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 2965.3936,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "179a7f86565f898ada7f67808782e966a128c7df8f51b6156ade9004c980f6c8",
+                "PerformanceReportSha256": "6df6ee9c4596edb7b58f1b1363abf0ec11f90ea3dacb153201a1583d9305ec55",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4402,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "638ac6a2d697cd64251570eee4b8184869668c6ef27c1632e008bf0c279e9961",
+                  "IndexSha256": "6e5d812e631dacdd52246e21d0406dbfaf5d4e560b7ad54965ff4e00b74a92ab",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2947.3133,
+                "FrameCount": 120,
+                "LongestFrameMs": 447.4633,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 156.9216,
+                  "LateUpdateMs": 0.9395,
+                  "ResourceUpdateMs": 156.4619,
+                  "ResourceCallbacksMs": 0.0089,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0474,
+                    "ClearUnused": 142.2037
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 46.4388,
+                    "FrameEndsDuringWait": 3
+                  },
+                  {
+                    "Name": "Leave.PeerAcknowledgement",
+                    "Ms": 33.7343
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 18.892
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 30.7861
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 142.2037
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2785.3264
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "78b3d88375b2d26c66b498430db5c1df1ea72057bb1c36ad2a17c2e4098fdb0e",
+                "PerformanceReportSha256": "be6fbe2e735394b9abd31e783b0bd037e29b932b6d9921f4c3ad1932dffdda01",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 4431,
+                "Pair": {
+                  "Revision": 11,
+                  "Head": "638ac6a2d697cd64251570eee4b8184869668c6ef27c1632e008bf0c279e9961",
+                  "IndexSha256": "6e5d812e631dacdd52246e21d0406dbfaf5d4e560b7ad54965ff4e00b74a92ab",
+                  "BackupRevision": 10,
+                  "FinalReason": "failure"
+                },
+                "LocalReadyMs": 2965.3936,
+                "FrameCount": 119,
+                "LongestFrameMs": 490.6498,
+                "FramesOver50Ms": 8,
+                "PeakFrame": {
+                  "UpdateMs": 215.9741,
+                  "LateUpdateMs": 0.7754,
+                  "ResourceUpdateMs": 215.5069,
+                  "ResourceCallbacksMs": 0.0151,
+                  "GcCollectionsByGeneration": [
+                    2,
+                    2,
+                    2
+                  ],
+                  "CallbacksInFrame": {
+                    "Loaded": 0.0362,
+                    "ClearUnused": 125.7834
+                  }
+                },
+                "Segments": [
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 0.2719,
+                    "FrameEndsDuringWait": 0
+                  },
+                  {
+                    "Name": "Leave.QueuePerformanceReport",
+                    "Ms": 23.2513
+                  },
+                  {
+                    "Name": "Leave.DisposeNetwork",
+                    "Ms": 60.232
+                  },
+                  {
+                    "Name": "ClearUnused",
+                    "Ms": 125.7834
+                  },
+                  {
+                    "Name": "Leave.RestoreScene",
+                    "Ms": 2753.4802
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": "synced revision=11 head=638ac6a2d697cd64251570eee4b8184869668c6ef27c1632e008bf0c279e9961",
+            "Run": "final-measurements-expedition/round-10"
+          }
+        ]
+      },
+      "settlement": {
+        "Wp0AsRecorded": {
+          "BothReadyMs": {
+            "N": 5,
+            "Min": 187.8864,
+            "Median": 189.1823,
+            "Max": 202.3451,
+            "SampleStdDev": 5.9807
+          },
+          "LongestFrameMs": {
+            "host": {
+              "N": 5,
+              "Min": 95.0744,
+              "Median": 102.9521,
+              "Max": 109.9266,
+              "SampleStdDev": 5.8259
+            },
+            "client": {
+              "N": 5,
+              "Min": 106.0729,
+              "Median": 107.8333,
+              "Max": 117.1644,
+              "SampleStdDev": 4.5925
+            }
+          }
+        },
+        "Wp0Aligned": {
+          "BothReadyMs": {
+            "N": 5,
+            "Min": 370.7508,
+            "Median": 372.8517,
+            "Max": 390.538,
+            "SampleStdDev": 8.5903
+          },
+          "LocalReadyMs": {
+            "host": {
+              "N": 5,
+              "Min": 185.2749,
+              "Median": 189.1148,
+              "Max": 194.5931,
+              "SampleStdDev": 3.8291
+            },
+            "client": {
+              "N": 5,
+              "Min": 370.7508,
+              "Median": 372.8517,
+              "Max": 390.538,
+              "SampleStdDev": 8.5903
+            }
+          },
+          "LongestFrameMs": {
+            "host": {
+              "N": 5,
+              "Min": 112.5032,
+              "Median": 113.2147,
+              "Max": 125.9146,
+              "SampleStdDev": 6.5478
+            },
+            "client": {
+              "N": 5,
+              "Min": 109.5937,
+              "Median": 110.8193,
+              "Max": 117.2123,
+              "SampleStdDev": 3.0881
+            }
+          },
+          "Runs": [
+            {
+              "ReportSha256": "3e3a698a6b21fa35dfdd37b1c56df57370dce074249caf9eae718eaaf096cc19",
+              "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+              "Clock": "Process creation UTC plus probe ticks since process start",
+              "BothReadyMs": 381.8588,
+              "Roles": {
+                "host": {
+                  "RawCaptureSha256": "90859e5713de8d85d6925c458c1e61864ffea89c6d13e54b521a5569c1b2e1ec",
+                  "PerformanceReportSha256": "f902a1700c9b5046ee2a1d8febd57d8437482e80eaf6b497ff2c272fadf76974",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 5627,
+                  "Pair": {
+                    "Revision": 14,
+                    "Head": "d8eefff5b63364854497f3d3e3efb57f110ac9b3601a3134c58b8c5692a8453c",
+                    "IndexSha256": "bd0d6194a4429ddd1fa3f33f0766be5707f024cf152b2fd946284e646e7d371a",
+                    "BackupRevision": 13,
+                    "FinalReason": "victory"
+                  },
+                  "LocalReadyMs": 193.2889,
+                  "FrameCount": 9,
+                  "LongestFrameMs": 123.7604,
+                  "FramesOver50Ms": 1,
+                  "PeakFrame": {
+                    "UpdateMs": 111.2831,
+                    "LateUpdateMs": 0.8878,
+                    "ResourceUpdateMs": 0.0258,
+                    "ResourceCallbacksMs": 0.0232,
+                    "GcCollectionsByGeneration": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "CallbacksInFrame": {}
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Settlement.Decision",
+                      "Ms": 5.1923
+                    },
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 92.555
+                    },
+                    {
+                      "Name": "Settlement.Show",
+                      "Ms": 10.9948
+                    },
+                    {
+                      "Name": "Settlement.PersistAndShow",
+                      "Ms": 108.689
+                    }
+                  ]
+                },
+                "client": {
+                  "RawCaptureSha256": "05c52928e53b81f7f9d9873d425882aacf4ec1c3f8d5ae948f97858b9c70b599",
+                  "PerformanceReportSha256": "4a2cd80c5d6f85674cc3ff977ce3ac9070e79c2501bef0df80ec6a9ea5d7a03b",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 9075,
+                  "Pair": {
+                    "Revision": 14,
+                    "Head": "d8eefff5b63364854497f3d3e3efb57f110ac9b3601a3134c58b8c5692a8453c",
+                    "IndexSha256": "ea4bf4d6eb558ff91ea8faa785860bf60ce607c9f73eab4606fa787557b20db2",
+                    "BackupRevision": 13,
+                    "FinalReason": "victory"
+                  },
+                  "LocalReadyMs": 381.8588,
+                  "FrameCount": 44,
+                  "LongestFrameMs": 110.8193,
+                  "FramesOver50Ms": 1,
+                  "PeakFrame": {
+                    "UpdateMs": 5.8798,
+                    "LateUpdateMs": 0.3803,
+                    "ResourceUpdateMs": 0.007,
+                    "ResourceCallbacksMs": 0.0051,
+                    "GcCollectionsByGeneration": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "CallbacksInFrame": {}
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Settlement.Show",
+                      "Ms": 9.6936
+                    }
+                  ]
+                }
+              },
+              "PeerAcknowledgement": null,
+              "Run": "round-1"
+            },
+            {
+              "ReportSha256": "093557d09631aa47c35a2f2a544d8ab13ecdf40cf4527acae56a9c9f7254e8c7",
+              "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+              "Clock": "Process creation UTC plus probe ticks since process start",
+              "BothReadyMs": 390.538,
+              "Roles": {
+                "host": {
+                  "RawCaptureSha256": "47254dcd0891d700bede5a25456c47d43e5069d3ffa5f305b6eaf92076aee6fc",
+                  "PerformanceReportSha256": "cb9944800ee26c112d32ae4a95e538520acabfd616980c2d4ad648d6fb5d3157",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 5160,
+                  "Pair": {
+                    "Revision": 14,
+                    "Head": "1ad257fdeb6925f5ac2cc74bcc36b07eb5159bab7404b95b112047859ab205c4",
+                    "IndexSha256": "fe9bbeba5b12d2e7fa0cf7b77a36055a5611b057c16803a0868b542722e70dfc",
+                    "BackupRevision": 13,
+                    "FinalReason": "victory"
+                  },
+                  "LocalReadyMs": 185.2749,
+                  "FrameCount": 7,
+                  "LongestFrameMs": 125.9146,
+                  "FramesOver50Ms": 1,
+                  "PeakFrame": {
+                    "UpdateMs": 112.0554,
+                    "LateUpdateMs": 0.9377,
+                    "ResourceUpdateMs": 0.0304,
+                    "ResourceCallbacksMs": 0.0285,
+                    "GcCollectionsByGeneration": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "CallbacksInFrame": {}
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Settlement.Decision",
+                      "Ms": 6.9216
+                    },
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 89.4522
+                    },
+                    {
+                      "Name": "Settlement.Show",
+                      "Ms": 14.0645
+                    },
+                    {
+                      "Name": "Settlement.PersistAndShow",
+                      "Ms": 109.0087
+                    }
+                  ]
+                },
+                "client": {
+                  "RawCaptureSha256": "d4b6f334ad2e228a18202a200fbb3157414f67c17d07a9f9ed886fe0cd4d8758",
+                  "PerformanceReportSha256": "7f1664d9fbc5cb7abdee4f8b4aa4dbe38828d68052184e7d3a2c7d1d7b73b702",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 8756,
+                  "Pair": {
+                    "Revision": 14,
+                    "Head": "1ad257fdeb6925f5ac2cc74bcc36b07eb5159bab7404b95b112047859ab205c4",
+                    "IndexSha256": "5a7070611925b89f650d6997e97b078b9b9fcc01031563d2d517452fbaf8ac6a",
+                    "BackupRevision": 13,
+                    "FinalReason": "victory"
+                  },
+                  "LocalReadyMs": 390.538,
+                  "FrameCount": 47,
+                  "LongestFrameMs": 117.2123,
+                  "FramesOver50Ms": 1,
+                  "PeakFrame": {
+                    "UpdateMs": 6.2405,
+                    "LateUpdateMs": 0.477,
+                    "ResourceUpdateMs": 0.0108,
+                    "ResourceCallbacksMs": 0.0065,
+                    "GcCollectionsByGeneration": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "CallbacksInFrame": {}
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Settlement.Show",
+                      "Ms": 12.4213
+                    }
+                  ]
+                }
+              },
+              "PeerAcknowledgement": null,
+              "Run": "round-2"
+            },
+            {
+              "ReportSha256": "5b5986f0bdbb7edf717ca36896da46727bbafb2bf1028f9e11043214aedcf1b3",
+              "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+              "Clock": "Process creation UTC plus probe ticks since process start",
+              "BothReadyMs": 372.8517,
+              "Roles": {
+                "host": {
+                  "RawCaptureSha256": "d33d1754c8fc0272586297ee72958e3ba08c8f057a641a176f370aab715da544",
+                  "PerformanceReportSha256": "dadfb1531f754caa57b5ddeb330722a999acfbeeeedafbc35dd186ce450d76c3",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 5505,
+                  "Pair": {
+                    "Revision": 14,
+                    "Head": "a824d55bfe07e2b5cdc6565da976389a5f349dcaa95ee1f654e7a55c91120379",
+                    "IndexSha256": "bc2d71ee8cfe6c242f99f56192a5446dad1a898a9af4667fd39157cd53425d00",
+                    "BackupRevision": 13,
+                    "FinalReason": "victory"
+                  },
+                  "LocalReadyMs": 189.1148,
+                  "FrameCount": 11,
+                  "LongestFrameMs": 113.2147,
+                  "FramesOver50Ms": 1,
+                  "PeakFrame": {
+                    "UpdateMs": 100.3924,
+                    "LateUpdateMs": 0.6572,
+                    "ResourceUpdateMs": 0.029,
+                    "ResourceCallbacksMs": 0.0268,
+                    "GcCollectionsByGeneration": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "CallbacksInFrame": {}
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Settlement.Decision",
+                      "Ms": 5.2954
+                    },
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 80.0434
+                    },
+                    {
+                      "Name": "Settlement.Show",
+                      "Ms": 11.7453
+                    },
+                    {
+                      "Name": "Settlement.PersistAndShow",
+                      "Ms": 97.9755
+                    }
+                  ]
+                },
+                "client": {
+                  "RawCaptureSha256": "3880642c1150cb59b56404e10a82038101d14d32983fc3dd8adf977069fc4ae7",
+                  "PerformanceReportSha256": "b3eca698f65dfbe7b7ec572269947cb5dcef0ca9ae5f36d484c34b168dc72e7e",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 9071,
+                  "Pair": {
+                    "Revision": 14,
+                    "Head": "a824d55bfe07e2b5cdc6565da976389a5f349dcaa95ee1f654e7a55c91120379",
+                    "IndexSha256": "9c6b69615c0636a509dbab8ba2a3847bffb60936f5182e172d4d4731495c7d77",
+                    "BackupRevision": 13,
+                    "FinalReason": "victory"
+                  },
+                  "LocalReadyMs": 372.8517,
+                  "FrameCount": 47,
+                  "LongestFrameMs": 109.5937,
+                  "FramesOver50Ms": 1,
+                  "PeakFrame": {
+                    "UpdateMs": 6.4736,
+                    "LateUpdateMs": 0.3408,
+                    "ResourceUpdateMs": 0.0096,
+                    "ResourceCallbacksMs": 0.007,
+                    "GcCollectionsByGeneration": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "CallbacksInFrame": {}
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Settlement.Show",
+                      "Ms": 9.3175
+                    }
+                  ]
+                }
+              },
+              "PeerAcknowledgement": null,
+              "Run": "round-3"
+            },
+            {
+              "ReportSha256": "605fc172db28a35f793442597c50b6e0232bfc947a181b6bf2b81b57c28537ec",
+              "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+              "Clock": "Process creation UTC plus probe ticks since process start",
+              "BothReadyMs": 371.2518,
+              "Roles": {
+                "host": {
+                  "RawCaptureSha256": "f7d7bc297917ff3d6388146841ae319ef6b9fdecc079f834ba9c3ca790a5542f",
+                  "PerformanceReportSha256": "ece0ede5140aa049ba6aa576220051a67388ecee508130c1ebae860c90f70553",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 5677,
+                  "Pair": {
+                    "Revision": 14,
+                    "Head": "d1f087c350713c18512d6f449c870127c94b627ccb100ed4aa4621534319f68d",
+                    "IndexSha256": "5e70629b9d65fb8b1f7dbffdd369166ecb7faeb11a4332a74e10444db23e0c8e",
+                    "BackupRevision": 13,
+                    "FinalReason": "victory"
+                  },
+                  "LocalReadyMs": 188.0897,
+                  "FrameCount": 10,
+                  "LongestFrameMs": 113.2096,
+                  "FramesOver50Ms": 1,
+                  "PeakFrame": {
+                    "UpdateMs": 102.3122,
+                    "LateUpdateMs": 0.6514,
+                    "ResourceUpdateMs": 0.02,
+                    "ResourceCallbacksMs": 0.0181,
+                    "GcCollectionsByGeneration": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "CallbacksInFrame": {}
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Settlement.Decision",
+                      "Ms": 6.2857
+                    },
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 83.5962
+                    },
+                    {
+                      "Name": "Settlement.Show",
+                      "Ms": 10.8595
+                    },
+                    {
+                      "Name": "Settlement.PersistAndShow",
+                      "Ms": 99.7592
+                    }
+                  ]
+                },
+                "client": {
+                  "RawCaptureSha256": "7843e3d6e501e45f579dd53d4c1abb99169b06b604b733f7b0991d304609bc68",
+                  "PerformanceReportSha256": "8a64f193994e3c9244bdf9399939421b22d30c8c5797614f88e18efa5b85aa6b",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 8949,
+                  "Pair": {
+                    "Revision": 14,
+                    "Head": "d1f087c350713c18512d6f449c870127c94b627ccb100ed4aa4621534319f68d",
+                    "IndexSha256": "d93839132db1fd75e7cca468b63583bcccd03bfcfd7650cbe2b9d156dcaae078",
+                    "BackupRevision": 13,
+                    "FinalReason": "victory"
+                  },
+                  "LocalReadyMs": 371.2518,
+                  "FrameCount": 42,
+                  "LongestFrameMs": 111.3703,
+                  "FramesOver50Ms": 1,
+                  "PeakFrame": {
+                    "UpdateMs": 6.7656,
+                    "LateUpdateMs": 0.3532,
+                    "ResourceUpdateMs": 0.0131,
+                    "ResourceCallbacksMs": 0.0088,
+                    "GcCollectionsByGeneration": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "CallbacksInFrame": {}
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Settlement.Show",
+                      "Ms": 12.1603
+                    }
+                  ]
+                }
+              },
+              "PeerAcknowledgement": null,
+              "Run": "round-4"
+            },
+            {
+              "ReportSha256": "0d196939b26eda43a9a9ceafb253c0cf3c2d7302877a332bc81f738aeb89ac0e",
+              "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+              "Clock": "Process creation UTC plus probe ticks since process start",
+              "BothReadyMs": 370.7508,
+              "Roles": {
+                "host": {
+                  "RawCaptureSha256": "9da417f7e1aea2cd1fb30e702f13f20b26f560eba455d2db4e25a9219afb5667",
+                  "PerformanceReportSha256": "0301b5e1347a38264b32c620d495300c668d37e00b74e21389fbb064545faea7",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 5261,
+                  "Pair": {
+                    "Revision": 14,
+                    "Head": "37c3bf526500bec20f5fc9145ddf54ae4bfc81eb41de4486abf000219b1f4473",
+                    "IndexSha256": "9fbdccf2b3f624ce26be7c31272e5a4b14ffb25685c1b3e5201ac01fd4eb29db",
+                    "BackupRevision": 13,
+                    "FinalReason": "victory"
+                  },
+                  "LocalReadyMs": 194.5931,
+                  "FrameCount": 12,
+                  "LongestFrameMs": 112.5032,
+                  "FramesOver50Ms": 1,
+                  "PeakFrame": {
+                    "UpdateMs": 102.878,
+                    "LateUpdateMs": 0.6811,
+                    "ResourceUpdateMs": 0.0207,
+                    "ResourceCallbacksMs": 0.0191,
+                    "GcCollectionsByGeneration": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "CallbacksInFrame": {}
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Settlement.Decision",
+                      "Ms": 4.9716
+                    },
+                    {
+                      "Name": "Pair.FlushWrites",
+                      "Ms": 87.8211
+                    },
+                    {
+                      "Name": "Settlement.Show",
+                      "Ms": 9.1329
+                    },
+                    {
+                      "Name": "Settlement.PersistAndShow",
+                      "Ms": 100.8547
+                    }
+                  ]
+                },
+                "client": {
+                  "RawCaptureSha256": "653bcdcaff81a9f4c988040688d9f5c719a03861e972b2e8b32a7239cc12ec71",
+                  "PerformanceReportSha256": "227a4b8657a62f30bb69427727e3e476e4fd2c5bcc7c0810b2c2592a9aa88b8f",
+                  "ReportSavedBeforeQuitCallback": true,
+                  "CapturedFrames": 8655,
+                  "Pair": {
+                    "Revision": 14,
+                    "Head": "37c3bf526500bec20f5fc9145ddf54ae4bfc81eb41de4486abf000219b1f4473",
+                    "IndexSha256": "2e6d18febc702b6653fa69aa81ae4cfd12a6590d850d0efb6a0424f380874855",
+                    "BackupRevision": 13,
+                    "FinalReason": "victory"
+                  },
+                  "LocalReadyMs": 370.7508,
+                  "FrameCount": 43,
+                  "LongestFrameMs": 110.1142,
+                  "FramesOver50Ms": 1,
+                  "PeakFrame": {
+                    "UpdateMs": 5.795,
+                    "LateUpdateMs": 0.3471,
+                    "ResourceUpdateMs": 0.0085,
+                    "ResourceCallbacksMs": 0.0053,
+                    "GcCollectionsByGeneration": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "CallbacksInFrame": {}
+                  },
+                  "Segments": [
+                    {
+                      "Name": "Settlement.Show",
+                      "Ms": 9.1379
+                    }
+                  ]
+                }
+              },
+              "PeerAcknowledgement": null,
+              "Run": "round-5"
+            }
+          ],
+          "SynchronousWaitElapsedMs": {
+            "Leave.WaitForPerformanceReport": {
+              "host": null,
+              "client": null
+            },
+            "Pair.FlushWrites": {
+              "host": {
+                "N": 5,
+                "Min": 80.0434,
+                "Median": 87.8211,
+                "Max": 92.555,
+                "SampleStdDev": 4.9259
+              },
+              "client": null
+            }
+          }
+        },
+        "Wp2": {
+          "BothReadyMs": {
+            "N": 10,
+            "Min": 338.1298,
+            "Median": 375.4386,
+            "Max": 390.7342,
+            "SampleStdDev": 15.6265
+          },
+          "LocalReadyMs": {
+            "host": {
+              "N": 10,
+              "Min": 302.9804,
+              "Median": 317.0505,
+              "Max": 330.4674,
+              "SampleStdDev": 6.7609
+            },
+            "client": {
+              "N": 10,
+              "Min": 338.1298,
+              "Median": 375.4386,
+              "Max": 390.7342,
+              "SampleStdDev": 15.6265
+            }
+          },
+          "LongestFrameMs": {
+            "host": {
+              "N": 10,
+              "Min": 21.2412,
+              "Median": 25.7837,
+              "Max": 30.1309,
+              "SampleStdDev": 2.46
+            },
+            "client": {
+              "N": 10,
+              "Min": 103.1936,
+              "Median": 109.0658,
+              "Max": 116.7247,
+              "SampleStdDev": 3.8086
+            }
+          },
+          "PairsAtFrameTargetByRole": {
+            "host": 10,
+            "client": 0
+          },
+          "AsyncWriteWaitElapsedMs": {
+            "host": {
+              "N": 10,
+              "Min": 86.0865,
+              "Median": 95.0623,
+              "Max": 109.3461,
+              "SampleStdDev": 5.9626
+            },
+            "client": null
+          },
+          "SynchronousWaitSegmentsObserved": 0
+        },
+        "DeltaFromWp0AlignedMs": {
+          "BothReadyMedianMs": 2.5869,
+          "LongestFrameMedianMs": {
+            "host": -87.431,
+            "client": -1.7535
+          },
+          "LongestFrameMaxMs": {
+            "host": -95.7837,
+            "client": -0.4876
+          }
+        },
+        "Runs": [
+          {
+            "ReportSha256": "3a1fe756dc1a4186cf8ba2d9ffaf8e82aa75d7c01ace495e560b2c3ba443c351",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 364.7975,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "9072db06d8eb55aadeabe13a838f0c13fd0cc6888255005a6d143a0b64d70fda",
+                "PerformanceReportSha256": "9ff2216e6fdecc3cb1c006768a7ee625d0226df61e4a75af9b81b63efd8c35cf",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 5724,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "a989a1a0efdcd1a2c9601967a93a67c3f10c7f15543cb390962abc17dfa0f787",
+                  "IndexSha256": "13bd047b61eb4170d2d4c359d0ca58ddc5f63a0b0b494406184f9771c29a69d0",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 318.235,
+                "FrameCount": 42,
+                "LongestFrameMs": 27.4246,
+                "FramesOver50Ms": 0,
+                "PeakFrame": {
+                  "UpdateMs": 1.608,
+                  "LateUpdateMs": 1.2483,
+                  "ResourceUpdateMs": 0.0049,
+                  "ResourceCallbacksMs": 0.0022,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Decision",
+                    "Ms": 6.5227
+                  },
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 100.7098,
+                    "FrameEndsDuringWait": 16
+                  },
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 11.7916
+                  },
+                  {
+                    "Name": "Settlement.PersistAndShow",
+                    "Ms": 118.0154
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "3d5a46e284a92f2839c521b0124cf52e9569ae4a671bb9e748b829ac2319e104",
+                "PerformanceReportSha256": "f70dc5c9abec421526f9a4153089a3ed77141a13e7163193e640b67b4fd8bcc3",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 8981,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "a989a1a0efdcd1a2c9601967a93a67c3f10c7f15543cb390962abc17dfa0f787",
+                  "IndexSha256": "f1e940b7327085bfb34f369a64c4e9dd5d045dfa2415b36fe79ffe0ca6bf054b",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 364.7975,
+                "FrameCount": 40,
+                "LongestFrameMs": 107.0055,
+                "FramesOver50Ms": 1,
+                "PeakFrame": {
+                  "UpdateMs": 5.9121,
+                  "LateUpdateMs": 0.3392,
+                  "ResourceUpdateMs": 0.0127,
+                  "ResourceCallbacksMs": 0.008,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 10.6116
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": null,
+            "Run": "final-measurements-settlement/round-1"
+          },
+          {
+            "ReportSha256": "764b7919a79d1bc12c4a6ee94d3d23bad5d4701c23da23623d46f3acb9fe28e1",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 378.1987,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "4bda260e74d88552877993ad4c1a10ed0d58b54abf0d7fe21caa0dd588ed1a7e",
+                "PerformanceReportSha256": "6cb281dcc577d6402ff9361ad5fcc58b50eea3da2a5458ec48e2303408b046a8",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 5704,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "f6b1558456bcf87a037d2ba9e2f3bf4ba3fdf3bf214e4e4e10477805b8b848f6",
+                  "IndexSha256": "8874ce7349349b77f8071baa43d58cd1f32aa079de98bd4ca0e6f0b45699102c",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 316.2569,
+                "FrameCount": 46,
+                "LongestFrameMs": 25.4536,
+                "FramesOver50Ms": 0,
+                "PeakFrame": {
+                  "UpdateMs": 4.6563,
+                  "LateUpdateMs": 0.8639,
+                  "ResourceUpdateMs": 0.0339,
+                  "ResourceCallbacksMs": 0.0316,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Decision",
+                    "Ms": 5.3249
+                  },
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 96.2716,
+                    "FrameEndsDuringWait": 17
+                  },
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 10.83
+                  },
+                  {
+                    "Name": "Settlement.PersistAndShow",
+                    "Ms": 113.2105
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "1ed3dbe7323ac5b270bca092a28d14afffa5b01cbe4668010e18f6d87c9973cb",
+                "PerformanceReportSha256": "56c7de9e6e19f30452b7ba943d7c52cc8fbd63405e71184b369216713dc4e941",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 8882,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "f6b1558456bcf87a037d2ba9e2f3bf4ba3fdf3bf214e4e4e10477805b8b848f6",
+                  "IndexSha256": "79b7743a50e3cb62d478ba512cc95f32313335a6ae6513888035ad85d0a359a1",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 378.1987,
+                "FrameCount": 47,
+                "LongestFrameMs": 109.0658,
+                "FramesOver50Ms": 1,
+                "PeakFrame": {
+                  "UpdateMs": 6.3515,
+                  "LateUpdateMs": 0.4768,
+                  "ResourceUpdateMs": 0.0095,
+                  "ResourceCallbacksMs": 0.0065,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 10.892
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": null,
+            "Run": "final-measurements-settlement/round-2"
+          },
+          {
+            "ReportSha256": "91c1633cbd096280610e28c04224a8940b25d1cfb355e3a7c28c30487592aff2",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 362.512,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "91526652ba0195ab080ee5349ebf49a2b6fd1d45102a5394e60e783b31f57b3c",
+                "PerformanceReportSha256": "70022b78e82f39a654d005f9c1a89752466d6c9d61846e5020ea7ebe7e45634e",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 5284,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "56bda70b825d0280c255cc800ade4381d94251094dd86683a4ddae41f13a9a62",
+                  "IndexSha256": "547e6cee8bdee71d3e86b6545b9bd4ff8cb61d93992317d815f1631ec059a802",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 318.4851,
+                "FrameCount": 49,
+                "LongestFrameMs": 27.9288,
+                "FramesOver50Ms": 0,
+                "PeakFrame": {
+                  "UpdateMs": 1.5624,
+                  "LateUpdateMs": 0.8345,
+                  "ResourceUpdateMs": 0.0036,
+                  "ResourceCallbacksMs": 0.0018,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Decision",
+                    "Ms": 6.05
+                  },
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 95.4108,
+                    "FrameEndsDuringWait": 18
+                  },
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 11.3525
+                  },
+                  {
+                    "Name": "Settlement.PersistAndShow",
+                    "Ms": 113.5214
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "bb1ac147f7607825925123229f413ad81eae15e3a606e675e82f77be9ed3b3db",
+                "PerformanceReportSha256": "3fe9efb07d07919da84b410a76584969707e5c36697ac3e178edd947b91133ae",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 8422,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "56bda70b825d0280c255cc800ade4381d94251094dd86683a4ddae41f13a9a62",
+                  "IndexSha256": "06f1f7766b650d870f36e0a9079143870112ee6ba7c912fe59ddb98760be18b1",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 362.512,
+                "FrameCount": 45,
+                "LongestFrameMs": 107.9761,
+                "FramesOver50Ms": 1,
+                "PeakFrame": {
+                  "UpdateMs": 6.0977,
+                  "LateUpdateMs": 0.2914,
+                  "ResourceUpdateMs": 0.0073,
+                  "ResourceCallbacksMs": 0.0047,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 10.5765
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": null,
+            "Run": "final-measurements-settlement/round-3"
+          },
+          {
+            "ReportSha256": "d62c65ef48acfc2eab4fa7f5518f10b463583b10d5618fad2f752c0c289a870d",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 381.8333,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "3e92920d1e60c9fdf3c7f9c40a0b5b642a108718d390be54ba185d9023dc63a8",
+                "PerformanceReportSha256": "09b031fbc9431e0bb5d8237ec6d20070ce23aafe4fe6347eeac68857eeb4d0f2",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 5301,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "0209caf14fb834b8fe6364da163dffb21a08e25874fdc2312a65108a086d1e7e",
+                  "IndexSha256": "6f15d282fdbf5ae937e463005bdf5478e7e46d862191173b080d93bba47c3e68",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 312.5678,
+                "FrameCount": 46,
+                "LongestFrameMs": 25.1609,
+                "FramesOver50Ms": 0,
+                "PeakFrame": {
+                  "UpdateMs": 5.2482,
+                  "LateUpdateMs": 0.7989,
+                  "ResourceUpdateMs": 0.0329,
+                  "ResourceCallbacksMs": 0.0305,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Decision",
+                    "Ms": 6.8984
+                  },
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 94.7139,
+                    "FrameEndsDuringWait": 18
+                  },
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 10.6721
+                  },
+                  {
+                    "Name": "Settlement.PersistAndShow",
+                    "Ms": 109.5817
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "773516f92209a89b18463807aa4c877927729b4f3780d37145c2155bc8d8dd6e",
+                "PerformanceReportSha256": "2fd03e944f8f3c78b3629e9f4beab1f7dcd403aa4967c90e36e91c5a0a0d56ab",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 8495,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "0209caf14fb834b8fe6364da163dffb21a08e25874fdc2312a65108a086d1e7e",
+                  "IndexSha256": "b9eee935fd6052a8fa807ea4298d7a3cdfc002dd59439cd267361f1c5c6363b1",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 381.8333,
+                "FrameCount": 46,
+                "LongestFrameMs": 112.4391,
+                "FramesOver50Ms": 1,
+                "PeakFrame": {
+                  "UpdateMs": 6.2452,
+                  "LateUpdateMs": 0.5074,
+                  "ResourceUpdateMs": 0.0088,
+                  "ResourceCallbacksMs": 0.0059,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 13.0673
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": null,
+            "Run": "final-measurements-settlement/round-4"
+          },
+          {
+            "ReportSha256": "e1d4fb05f654f7d6df0f61a49e315df781db9e00d0cb75448c79e5eb7799ad94",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 383.6405,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "bc3e30caf79ed6f488080fdf5be4bc23346583109269cf973118809b5ba13d99",
+                "PerformanceReportSha256": "ac6c74a9e258b131b6cfedd681bcdf920d391714b97428db5d945704f0d47cd7",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 5729,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "0019d2dcafcab4ca235ce538f8d569b9b8962a0fa6a2a7830f5be18ad2dc45e3",
+                  "IndexSha256": "10ac27fa41463b1696cd776385c293f3e5f686af030fd2020c2c1406972b97f1",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 313.8489,
+                "FrameCount": 47,
+                "LongestFrameMs": 24.4702,
+                "FramesOver50Ms": 0,
+                "PeakFrame": {
+                  "UpdateMs": 5.1219,
+                  "LateUpdateMs": 0.8177,
+                  "ResourceUpdateMs": 0.0307,
+                  "ResourceCallbacksMs": 0.029,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Decision",
+                    "Ms": 5.4849
+                  },
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 97.5743,
+                    "FrameEndsDuringWait": 18
+                  },
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 10.7879
+                  },
+                  {
+                    "Name": "Settlement.PersistAndShow",
+                    "Ms": 113.2468
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "7aaee5fe2dfe85a850e31df1c8ac3103566f87e656174119946530d02eac5df3",
+                "PerformanceReportSha256": "030296196a6802282d124975fa73b2787fddc44f3ff296485b97addaf4791645",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 8900,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "0019d2dcafcab4ca235ce538f8d569b9b8962a0fa6a2a7830f5be18ad2dc45e3",
+                  "IndexSha256": "6b76fc3511d76e78938ac37bde6fa0b4717031bbcc2b80fbf9bc993a63061fea",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 383.6405,
+                "FrameCount": 48,
+                "LongestFrameMs": 109.0657,
+                "FramesOver50Ms": 1,
+                "PeakFrame": {
+                  "UpdateMs": 6.3248,
+                  "LateUpdateMs": 0.525,
+                  "ResourceUpdateMs": 0.0092,
+                  "ResourceCallbacksMs": 0.0056,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 10.016
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": null,
+            "Run": "final-measurements-settlement/round-5"
+          },
+          {
+            "ReportSha256": "16a3e0c17c68c39f38f4a296d08a0ae0f7ebccbd81520454283d0ad84e252f3d",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 338.1298,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "41c76a2f995c2bcff40282894f81455ff7020da7528353cf5314df5cdf503c82",
+                "PerformanceReportSha256": "7457aea13666bea98737d5ce6e8af15bf1696977854216583f1123d49bb56c7b",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 5366,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "81a0a5331b319e236577d0d2d8ad517b4341c41a9f3ab6b61418d7ce2a3e9fd6",
+                  "IndexSha256": "16af156a6afd47f80416666e805bdf0a716fe628825f6d1f33e9e2eb1d5c08d0",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 302.9804,
+                "FrameCount": 54,
+                "LongestFrameMs": 21.2412,
+                "FramesOver50Ms": 0,
+                "PeakFrame": {
+                  "UpdateMs": 1.5414,
+                  "LateUpdateMs": 0.7929,
+                  "ResourceUpdateMs": 0.0045,
+                  "ResourceCallbacksMs": 0.0018,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Decision",
+                    "Ms": 4.3131
+                  },
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 86.0865,
+                    "FrameEndsDuringWait": 17
+                  },
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 7.7354
+                  },
+                  {
+                    "Name": "Settlement.PersistAndShow",
+                    "Ms": 97.364
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "a66d2a86e77e4329751d05d40933b46de8fd7bb3476b96e06204add9f76196de",
+                "PerformanceReportSha256": "f69f8e9dcc30554e9b0a4ec68848151184acd6c29703b00aa28b07f6803cc14f",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 8532,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "81a0a5331b319e236577d0d2d8ad517b4341c41a9f3ab6b61418d7ce2a3e9fd6",
+                  "IndexSha256": "763adbf959219cff2cd241c6ba3c0045a6ac82ac86a8e5b0424ebc4f4af92ed7",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 338.1298,
+                "FrameCount": 43,
+                "LongestFrameMs": 103.1936,
+                "FramesOver50Ms": 1,
+                "PeakFrame": {
+                  "UpdateMs": 5.9237,
+                  "LateUpdateMs": 0.3673,
+                  "ResourceUpdateMs": 0.0082,
+                  "ResourceCallbacksMs": 0.0053,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 9.8911
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": null,
+            "Run": "final-measurements-settlement/round-6"
+          },
+          {
+            "ReportSha256": "25e76cc6303a14acdad44a9c7b3a8411221336185d39151fd9cec675274be70d",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 378.9817,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "7ed2c875ceba58eea3c9c87950386da2b5708b513c83fc051144d62ede7a7c58",
+                "PerformanceReportSha256": "f4a98afdd9acdbce7ce78bbf82ce596deee96966906cb381e9f05085dcf8f5ee",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 5290,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "e586820781edb02fc1f09eddcfb0b0df3c9caca29ba2047fcba30666d12e13e1",
+                  "IndexSha256": "3ea7df3fc5cb5ea0d0873c1ea8ca4229ff04691f8eb9109b4079ed1f064f8cf0",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 317.0385,
+                "FrameCount": 47,
+                "LongestFrameMs": 23.5217,
+                "FramesOver50Ms": 0,
+                "PeakFrame": {
+                  "UpdateMs": 1.4042,
+                  "LateUpdateMs": 0.7189,
+                  "ResourceUpdateMs": 0.0035,
+                  "ResourceCallbacksMs": 0.0013,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Decision",
+                    "Ms": 5.7337
+                  },
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 93.7749,
+                    "FrameEndsDuringWait": 18
+                  },
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 11.2297
+                  },
+                  {
+                    "Name": "Settlement.PersistAndShow",
+                    "Ms": 109.7692
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "a12cd585c0b7f0b30d140afb39aeca7ca3d35de857f967646a80208801004022",
+                "PerformanceReportSha256": "37954329764bf2103a1d71776d5896f3afa0a1c7f5d84d65723f9437ec184c4c",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 8419,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "e586820781edb02fc1f09eddcfb0b0df3c9caca29ba2047fcba30666d12e13e1",
+                  "IndexSha256": "89d7905c018ed48c2efee1bff1cb03eee6690c7232f597d90b3419847a3b9589",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 378.9817,
+                "FrameCount": 45,
+                "LongestFrameMs": 116.7247,
+                "FramesOver50Ms": 1,
+                "PeakFrame": {
+                  "UpdateMs": 7.1107,
+                  "LateUpdateMs": 0.3353,
+                  "ResourceUpdateMs": 0.0145,
+                  "ResourceCallbacksMs": 0.0102,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 11.4067
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": null,
+            "Run": "final-measurements-settlement/round-7"
+          },
+          {
+            "ReportSha256": "eb391487ae2aed5f5ea271f540edd19bbd0915cb4146ce137f763790fb730cd4",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 356.0881,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "c4797e370fda0989862d5f466b36f05378bb79b1786afe4b62efde80f7d100e4",
+                "PerformanceReportSha256": "5bc645fba5bfdc7f7b17481c3168680c841f863d50336f6dfb8a47c8b161e71b",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 5289,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "36a234b1ca8742437ed1ab5b819561331740280da9c29f14435c9f25356d187a",
+                  "IndexSha256": "7b5caf08a28bd671fe14444c121938f615c87f77b2701501a6285e9218a8c040",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 317.0625,
+                "FrameCount": 48,
+                "LongestFrameMs": 26.224,
+                "FramesOver50Ms": 0,
+                "PeakFrame": {
+                  "UpdateMs": 1.6578,
+                  "LateUpdateMs": 0.8928,
+                  "ResourceUpdateMs": 0.004,
+                  "ResourceCallbacksMs": 0.0017,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Decision",
+                    "Ms": 6.1203
+                  },
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 93.6541,
+                    "FrameEndsDuringWait": 18
+                  },
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 9.8341
+                  },
+                  {
+                    "Name": "Settlement.PersistAndShow",
+                    "Ms": 109.716
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "ad9ee448274af32405844072d5da858e94e935da0e03912cca372e17cee4068c",
+                "PerformanceReportSha256": "cd59d2840cd4e0691a3764f83bab651c7799126e686681941e8e96ce4270dd22",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 8431,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "36a234b1ca8742437ed1ab5b819561331740280da9c29f14435c9f25356d187a",
+                  "IndexSha256": "c09d0655cfbe06e01e35292a676f0897753fa5b240b4009069e2ba65d757d671",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 356.0881,
+                "FrameCount": 44,
+                "LongestFrameMs": 110.8346,
+                "FramesOver50Ms": 1,
+                "PeakFrame": {
+                  "UpdateMs": 6.1012,
+                  "LateUpdateMs": 0.3547,
+                  "ResourceUpdateMs": 0.0079,
+                  "ResourceCallbacksMs": 0.0053,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 10.0893
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": null,
+            "Run": "final-measurements-settlement/round-8"
+          },
+          {
+            "ReportSha256": "14dac4d7ce86c56de7de9df44103aec907fb476236f742417684b01d1fdbf0a9",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 390.7342,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "047ac5801227e7446d58b615d839611601181186aba9a95b8d6371a83926d502",
+                "PerformanceReportSha256": "0e02a556dee76e004801076234f56e0fb81385e15e5c9672b0e549007ca00afb",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 5286,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "ffa4a4f874f30fbfed7bf24acccaa4042c5d6f22ccf8a7e77f1445d2311d17af",
+                  "IndexSha256": "0f1cbfac4eab6f067392d1397355be1fde7258476ece6f82fa27c44d9309350a",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 318.3496,
+                "FrameCount": 48,
+                "LongestFrameMs": 30.1309,
+                "FramesOver50Ms": 0,
+                "PeakFrame": {
+                  "UpdateMs": 5.8537,
+                  "LateUpdateMs": 1.1419,
+                  "ResourceUpdateMs": 0.0439,
+                  "ResourceCallbacksMs": 0.0395,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Decision",
+                    "Ms": 7.4416
+                  },
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 93.4538,
+                    "FrameEndsDuringWait": 17
+                  },
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 12.7684
+                  },
+                  {
+                    "Name": "Settlement.PersistAndShow",
+                    "Ms": 112.9399
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "219e385f4dba93f1a2640a1c12379d1b408882588104a72b77fa860e181631ef",
+                "PerformanceReportSha256": "3a34f85407ffd77d5e5e0a1f24dbf66e2db383e44cbe85c7d00d6a59d1bcad2e",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 8495,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "ffa4a4f874f30fbfed7bf24acccaa4042c5d6f22ccf8a7e77f1445d2311d17af",
+                  "IndexSha256": "604c9ee89e5a04d879c94ab1d9c5b74fbc807399113c829cedc193c5228fa767",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 390.7342,
+                "FrameCount": 46,
+                "LongestFrameMs": 108.4041,
+                "FramesOver50Ms": 1,
+                "PeakFrame": {
+                  "UpdateMs": 5.8503,
+                  "LateUpdateMs": 0.2964,
+                  "ResourceUpdateMs": 0.009,
+                  "ResourceCallbacksMs": 0.0051,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 9.8836
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": null,
+            "Run": "final-measurements-settlement/round-9"
+          },
+          {
+            "ReportSha256": "3f26787ffb9c60e0fa0d991ab6e3ebe0a1f132514574434f2012543f6c976cc8",
+            "TestModSha256": "a19a767e19ea050bf0ffc2e6a24677a8a90f0b30d5904b2903c0c58fad01b489",
+            "Clock": "Process creation UTC plus probe ticks since process start",
+            "BothReadyMs": 372.6786,
+            "Roles": {
+              "host": {
+                "RawCaptureSha256": "6540941f392a10e09b72f0aa3ff7d6ec23cef81eb6b41f563677361abbacfa14",
+                "PerformanceReportSha256": "dcdecf92b8e32ce7e08a05993fc9b92e6d04682fb29e553817f0da3fe3c6754a",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 5140,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "bcb07fefc1e25c74cc0a7faf9498fb34be13a36c4f0851429402dfdaea93a699",
+                  "IndexSha256": "f76932ad49490d33828656fb433382214d68db90a1c0e3be711b1c7cc740b377",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 330.4674,
+                "FrameCount": 51,
+                "LongestFrameMs": 26.1137,
+                "FramesOver50Ms": 0,
+                "PeakFrame": {
+                  "UpdateMs": 1.7026,
+                  "LateUpdateMs": 0.8856,
+                  "ResourceUpdateMs": 0.0046,
+                  "ResourceCallbacksMs": 0.002,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Decision",
+                    "Ms": 4.7109
+                  },
+                  {
+                    "Name": "Pair.WaitForWrites",
+                    "Ms": 109.3461,
+                    "FrameEndsDuringWait": 21
+                  },
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 11.6908
+                  },
+                  {
+                    "Name": "Settlement.PersistAndShow",
+                    "Ms": 126.3752
+                  }
+                ]
+              },
+              "client": {
+                "RawCaptureSha256": "830dd02f095d6f07c7513102379d8d33a8e42e69cec03b534b523226f9e889a0",
+                "PerformanceReportSha256": "d9fb2b6dffbe37a13edbfa44213fb3b429066d82dab8921a63c71db7f944070b",
+                "ReportSavedBeforeQuitCallback": true,
+                "CapturedFrames": 8479,
+                "Pair": {
+                  "Revision": 14,
+                  "Head": "bcb07fefc1e25c74cc0a7faf9498fb34be13a36c4f0851429402dfdaea93a699",
+                  "IndexSha256": "7ca6a72ada703cd197e7c4e659baeec538669b3663e940744cdada5923d27e9b",
+                  "BackupRevision": 13,
+                  "FinalReason": "victory"
+                },
+                "LocalReadyMs": 372.6786,
+                "FrameCount": 40,
+                "LongestFrameMs": 113.8976,
+                "FramesOver50Ms": 1,
+                "PeakFrame": {
+                  "UpdateMs": 6.8926,
+                  "LateUpdateMs": 0.3591,
+                  "ResourceUpdateMs": 0.0101,
+                  "ResourceCallbacksMs": 0.0069,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "CallbacksInFrame": {}
+                },
+                "Segments": [
+                  {
+                    "Name": "Settlement.Show",
+                    "Ms": 12.0092
+                  }
+                ]
+              }
+            },
+            "PeerAcknowledgement": null,
+            "Run": "final-measurements-settlement/round-11"
+          }
+        ]
+      }
+    },
+    "FailedAttempts": [
+      {
+        "Scenario": "settlement",
+        "Run": "final-measurements-settlement/round-10",
+        "Reason": "The test harness did not write its final report. Excluded from timing and acceptance counts.",
+        "HarnessLogSha256": "a34360e5a01da566337776d56b29d513f00ae16a5c48b0966e1fc4cfcad68ea6"
+      }
+    ]
   }
 }
