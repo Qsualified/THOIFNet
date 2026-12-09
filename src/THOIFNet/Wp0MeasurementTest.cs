@@ -26,6 +26,7 @@ internal static class Wp0MeasurementTest
     private static readonly List<(string Name,long Start,long End,int Frame)> segments=new();
     private static readonly List<(string Name,long[]? Traffic)> traffic=new();
     private static NetworkSession? lastRoom;
+    private static long sharedClockOffset;
     private static long started,lastFrame,lastAllocation=-1,lastMemoryUpdate,rss;
     private static long updateStart,lateStart,update,late,resourceUpdate,resourceCallbacks,destroy;
     private static int resourceCallbackCalls,lastGc0,lastGc1,lastGc2;
@@ -40,6 +41,14 @@ internal static class Wp0MeasurementTest
 
     [DllImport("kernel32.dll")]
     private static extern IntPtr GetCurrentProcess();
+
+    [DllImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool QueryPerformanceCounter(out long counter);
+
+    [DllImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool QueryPerformanceFrequency(out long frequency);
 
     [DllImport("psapi.dll",SetLastError=true)]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -57,6 +66,13 @@ internal static class Wp0MeasurementTest
         if(!Enabled) return;
         using var process=Process.GetCurrentProcess();
         started=Stopwatch.GetTimestamp()-(long)((DateTime.UtcNow-process.StartTime.ToUniversalTime()).TotalSeconds*Stopwatch.Frequency);
+        // Mono's stopwatch origin differs between Unity processes. Export an
+        // offset to the system counter so sub-frame operations can be timed across peers.
+        if(!QueryPerformanceFrequency(out var sharedFrequency)) throw new InvalidOperationException("Windows performance counter unavailable");
+        long before=Stopwatch.GetTimestamp();
+        if(!QueryPerformanceCounter(out var sharedClock)) throw new InvalidOperationException("Windows performance counter unavailable");
+        long after=Stopwatch.GetTimestamp();
+        sharedClockOffset=(long)(sharedClock*(decimal)Stopwatch.Frequency/sharedFrequency)-(before+(after-before)/2);
         lastGc0=GC.CollectionCount(0);lastGc1=GC.CollectionCount(1);lastGc2=GC.CollectionCount(2);
         QualitySettings.vSyncCount=0;
         Application.targetFrameRate=60;
@@ -183,7 +199,7 @@ internal static class Wp0MeasurementTest
 
     private static void Save()
     {
-        var data=new {Scenario,TestModSha256=NetworkSession.ModHash,Started=started,Frequency=Stopwatch.Frequency,
+        var data=new {Scenario,TestModSha256=NetworkSession.ModHash,Started=started,Frequency=Stopwatch.Frequency,SharedClockOffset=sharedClockOffset,
             Environment=new {Screen.width,Screen.height,Application.targetFrameRate,QualitySettings.vSyncCount,
                 Quality=QualitySettings.names[QualitySettings.GetQualityLevel()],SystemInfo.processorType,SystemInfo.graphicsDeviceName,
                 SystemInfo.systemMemorySize,SystemInfo.operatingSystem},

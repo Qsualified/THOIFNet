@@ -583,6 +583,7 @@ internal static class HeroEndgameTest
                 yield return Wait("retry just before revival deadline",()=>Time.realtimeSinceStartup>=expires-.45f);
                 Check(first.Dead && first.Revival!=null && Time.realtimeSinceStartup<expires,"old personal revival pending at team retry");
                 second.Player.DieFun();
+                Wp0MeasurementTest.Mark("hero-retry-1.start");
                 room.RequestRestart(); room.RequestRestart();
             }
             else
@@ -598,6 +599,7 @@ internal static class HeroEndgameTest
                 room.Send(Message.RestartRequest,w=>w.Put(epoch));
             }
             yield return Wait("retry playable",()=>room.Epoch==epoch+1 && camp.Phase==CampPhase.Fighting && room.World.Hud.Ready);
+            Wp0MeasurementTest.Mark("hero-retry-1.ready");
             Check(run.Shared.重开次数==(hidden?-1:0),"one shared retry debit");
             if(room.Host)
             {
