@@ -135,6 +135,17 @@ if(args is not ["--protocol-only"]) PairStoreChecks.Run(Check);
     pool.Clear();
     Check(pool.Idle==0 && pool.Nodes==0 && pool.Deferred==0 && !pool.TryTake("boss",out _),"epoch clear empties all idle and deferred instances");
 
+    pool.Return("bullet","safe",2,ordinary);
+    pool.Return("bullet","also safe",2,ordinary);
+    pool.Return("bullet","deferred",2,ordinary);
+    pool.Return("player","bound player",3,critical);
+    destroyed.Clear();
+    pool.RetainIdle((key,_)=>key=="bullet",destroyed.Add);
+    Check(pool.Idle==2 && pool.Nodes==4 && pool.Deferred==0 && pool.DeferredNodes==0 &&
+        destroyed.SequenceEqual(new[]{"bound player","deferred"}),"retry retains only resettable idle instances");
+    Check(pool.TryTake("bullet",out var retry) && retry=="also safe" && pool.Nodes==2,
+        "retry retention preserves bucket order and charges retained nodes");
+
     var burst=new ReplicaPoolBudget<string,int>(432,1536,64,128,16,24);
     for(int i=0;i<344;i++) burst.Return("bullet",i,1,ordinary);
     var retiredBullets=new List<int>();

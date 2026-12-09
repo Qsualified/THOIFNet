@@ -137,7 +137,7 @@ internal sealed class WorldReplication
         internal byte[] QuietFrames=Array.Empty<byte>();
         internal ReplicaCreationProfile Profile=null!;
         internal long ResourceStarted;
-        internal bool Prebuilt;
+        internal bool Prebuilt,RetryIdle;
         internal int PoolNodes=>Nodes.Length+BeamBuffers.Length;
 #if THOIFNET_TEST
         internal uint SpawnEpoch;
@@ -221,8 +221,8 @@ internal sealed class WorldReplication
     internal bool ReplicaAuditReleased=>replicaRoot==null && templateRoot==null && visualTemplates.Count==0 &&
         prefabLoads.Count==0 && replicas.Count==0 && pool.Idle==0 && pool.Deferred==0 && CreationQueueLength==0;
     internal bool ReplicaAuditOnlyCurrentEpoch=>replicas.Values.All(e=>e.SpawnEpoch==session.Epoch) &&
-        pool.IdleReplicas().All(e=>e.Prebuilt || e.SpawnEpoch==session.Epoch) &&
-        pool.DeferredReplicas().All(e=>e.Prebuilt || e.SpawnEpoch==session.Epoch);
+        pool.IdleReplicas().All(e=>e.Prebuilt || e.RetryIdle || e.SpawnEpoch==session.Epoch) &&
+        pool.DeferredReplicas().All(e=>e.Prebuilt || e.RetryIdle || e.SpawnEpoch==session.Epoch);
     internal object ReplicaAudit=>new {session.Epoch,Pool=PoolReport,Creation=CreationReport,Render=RenderReport};
     internal int[] VisibleCampOutlines => replicas.Values.Where(e=>e.Kind==EntityKind.CampObject &&
         e.Nodes.Any(n=>n.CampOutline is not null && n.Renderer.enabled && n.Object.activeInHierarchy))
@@ -256,6 +256,7 @@ internal sealed class WorldReplication
     }
     private long poolHits,poolMisses,coldReplicas,prebuiltReplicas,prebuiltHits,evictionsDestroyed,evictionsCleared;
     private int peakActive,peakActiveNodes;
+    private long retryIdleRetained,retryIdleHits;
     private long retryClears,fullClears,templatesRetained,retryTemplateHits,templatesReleased,epochInstancesCleared,stalePrewarms;
     private int capacityMismatches;
     internal object? RenderReport=>session.Host?null:new {
@@ -300,7 +301,7 @@ internal sealed class WorldReplication
                 Budget=new {pool.InstanceLimit,pool.NodeLimit,pool.DestroyBatch,pool.PeakPerPrefab,
                     Ordinary=pool.PrefabLimit(ReplicaPoolPriority.Ordinary),Frequent=pool.PrefabLimit(ReplicaPoolPriority.Frequent),
                     Critical=pool.PrefabLimit(ReplicaPoolPriority.Critical)},
-                TemplatesLifecycle=new {RetryClears=retryClears,FullClears=fullClears,Retained=templatesRetained,
+                TemplatesLifecycle=new {RetryIdleRetained=retryIdleRetained,RetryIdleHits=retryIdleHits,RetryClears=retryClears,FullClears=fullClears,Retained=templatesRetained,
                     RetryHits=retryTemplateHits,Released=templatesReleased,EpochInstancesCleared=epochInstancesCleared,
                     StalePrewarms=stalePrewarms,PrefabLoads=prefabLoads.Count},
                 CapacityMismatches=capacityMismatches,
@@ -1380,6 +1381,12 @@ internal sealed class WorldReplication
         {
             ReusedReplicas++;poolHits++;profile.Hits++;
             if(entity.Baseline.Length!=count) throw new InvalidDataException("Prefab node count changed");
+            if(entity.RetryIdle)
+            {
+                entity.RetryIdle=false;retryIdleHits++;
+                foreach(var node in entity.Nodes)
+                    if(node.Rig!=null) node.Rig.BeforeApply+=node.BeforeApply;
+            }
             // A prebuilt replica still has its original prefab state. Reset presentation state
             // only when this object has already drawn a previous entity.
             if(!entity.Prebuilt)
@@ -1670,6 +1677,54 @@ internal sealed class WorldReplication
         foreach(var node in entity.Nodes)
             if(node.Rig!=null) node.Rig.BeforeApply-=node.BeforeApply;
     }
+    private bool ResetRetryReplica((EntityKind,int,string) key,Entity entity)
+    {
+        if(entity.Kind is EntityKind.Player or EntityKind.Boss or EntityKind.CampObject or EntityKind.HeroEncounter ||
+            entity.Nodes.Length!=1 || !prefabs.TryGetValue(key,out var prefab) || !retryTemplates.Contains(prefab)) return false;
+        var node=entity.Nodes[0];
+        if(node.Local || node.ParentDriven || node.BeamDriven) return false;
+        // Restrict retry reuse to a self-contained renderer. Child emitters may have
+        // independent simulation, and actor replicas have round-specific bindings.
+        var clone=entity.Root.transform.GetChild(0);
+        var particles=clone.GetComponentsInChildren<ParticleSystem>(true);
+        if(particles.Length!=(node.Particle!=null?1:0)) return false;
+        var original=Corresponding(node.Transform,clone,visualTemplates[prefab].Root.transform);
+        UnbindReplica(entity);
+        node.Object.SetActive(false);
+        node.Transform.SetLocalPositionAndRotation(original.localPosition,original.localRotation);
+        node.Transform.localScale=original.localScale;
+        node.Renderer.SetPropertyBlock(null);
+        if(node.Sprite!=null) node.Sprite.sprite=null;
+        node.SpriteAsset=null;node.SpriteName=node.AppliedSprite="";node.SpriteRevision=0;
+        if(node.Particle!=null)
+        {
+            node.Particle.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main=node.Particle.main;
+            main.startSize=node.ParticleSize;main.simulationSpeed=node.ParticleSpeed;
+            node.AppliedParticleRate=1;
+        }
+        if(node.Renderer is TrailRenderer trail) trail.Clear();
+        if(node.Rig!=null)
+        {
+            node.Rig.AnimationState.ClearTracks();
+            node.Rig.Skeleton.SetToSetupPose();
+            node.Rig.ResetLastPositionAndRotation();
+            node.Rig.Skeleton.UpdateWorldTransform(Spine.Skeleton.Physics.Reset);
+        }
+        node.Last=default;node.PresentedTime=0;node.RigCulled=false;node.FirstMesh=true;
+        entity.Id=0;entity.RetryIdle=true;
+#if THOIFNET_TEST
+        entity.SpawnEpoch=0;
+#endif
+        foreach(var buffer in entity.Buffers) buffer.Clear();
+        Array.Clear(entity.Baseline,0,entity.Baseline.Length);
+        Array.Clear(entity.Description,0,entity.Description.Length);
+        Array.Clear(entity.Sprites,0,entity.Sprites.Length);
+        Array.Clear(entity.Ticks,0,entity.Ticks.Length);
+        retryIdleRetained++;
+        return true;
+    }
+
     internal void ReadSnapshot(NetDataReader reader,long socketAt)
     {
         var (epoch,frame,sequence,time,critical,hasHeader)=Protocol.ReadSnapshotHeader(reader);
@@ -2029,18 +2084,6 @@ internal sealed class WorldReplication
             if(sameScene) retryClears++;else fullClears++;
             epochInstancesCleared+=replicas.Count+pool.Idle+pool.Deferred;
         }
-        if(replicaRoot!=null)
-        {
-            replicaRoot.SetActive(false);
-            foreach(var entity in replicas.Values) UnbindReplica(entity);
-            foreach(var entity in pool.IdleReplicas()) UnbindReplica(entity);
-            foreach(var entity in pool.DeferredReplicas()) UnbindReplica(entity);
-            Object.Destroy(replicaRoot);
-            replicaRoot=null;
-        }
-        if(!session.Host) session.FireStartup.ClearedVisual();
-        evictionsCleared+=pool.Deferred;pool.Clear();retired.Clear();
-
         retryTemplates.Clear();
         if(sameScene)
         {
@@ -2063,6 +2106,42 @@ internal sealed class WorldReplication
             if(templateRoot!=null) Object.Destroy(templateRoot);
             templateRoot=null;templatesReleased+=visualTemplates.Count;visualTemplates.Clear();
         }
+        bool retainIdle=sameScene && !session.Host;
+#if THOIFNET_TEST
+        retainIdle &= Environment.GetEnvironmentVariable("THOIFNET_A11_RETRY_POOL")!="0";
+#endif
+        evictionsCleared+=pool.Deferred;
+        if(retainIdle && replicaRoot!=null)
+        {
+            var previousRoot=replicaRoot;
+            previousRoot.SetActive(false);
+            foreach(var entity in replicas.Values) UnbindReplica(entity);
+            pool.RetainIdle(ResetRetryReplica,UnbindReplica);
+            epochInstancesCleared-=pool.Idle;
+            replicaRoot=null;
+            if(pool.Idle>0)
+            {
+                replicaRoot=new GameObject("THOIFNet-Visuals");
+                Object.DontDestroyOnLoad(replicaRoot);
+                foreach(var entity in pool.IdleReplicas()) entity.Root.transform.SetParent(replicaRoot.transform,false);
+            }
+            Object.Destroy(previousRoot);
+        }
+        else
+        {
+            if(replicaRoot!=null)
+            {
+                replicaRoot.SetActive(false);
+                foreach(var entity in replicas.Values) UnbindReplica(entity);
+                foreach(var entity in pool.IdleReplicas()) UnbindReplica(entity);
+                foreach(var entity in pool.DeferredReplicas()) UnbindReplica(entity);
+                Object.Destroy(replicaRoot);
+                replicaRoot=null;
+            }
+            pool.Clear();
+        }
+        if(!session.Host) session.FireStartup.ClearedVisual();
+        retired.Clear();
         foreach(var entry in prefabLoads.ToArray())
         {
             var load=entry.Value;
@@ -2085,7 +2164,9 @@ internal sealed class WorldReplication
         Array.Clear(Levels,0,Levels.Length);Array.Clear(Energy,0,Energy.Length);Array.Clear(MaxEnergy,0,MaxEnergy.Length);
         Array.Clear(Cooldown,0,Cooldown.Length);Array.Clear(SkillReady,0,SkillReady.Length);Array.Clear(PlayerPositions,0,PlayerPositions.Length);
         BossStage=0;BossStageCount=0;BossHealth=0;BossMaxHealth=0;BossPosition=Vector3.zero;
-        effectIds.Clear();hazardPrefabs.Clear();sprites.Clear();prefabs.Clear();pending.Clear();scanned=false;nextHud=nextEnvironment=0;Hud.Ready=false;
+        effectIds.Clear();hazardPrefabs.Clear();sprites.Clear();if(!retainIdle) prefabs.Clear();else
+            foreach(var entry in prefabs.ToArray()) if(!retryTemplates.Contains(entry.Value)) prefabs.Remove(entry.Key);
+        pending.Clear();scanned=false;nextHud=nextEnvironment=0;Hud.Ready=false;
         cameraPrepared=personalCamera=false;campCameraOffset=0;predictionOffset=Vector3.zero;
         missingSprites.Clear();
         if(sameScene) SceneEnvironment.Retry();

@@ -147,6 +147,22 @@ internal sealed class ReplicaPoolBudget<TKey,TReplica> where TKey:notnull
         return count;
     }
 
+    internal void RetainIdle(System.Func<TKey,TReplica,bool> retain,System.Action<TReplica> destroy)
+    {
+        foreach(var key in new List<TKey>(buckets.Keys))
+        {
+            var bucket=buckets[key];
+            for(var item=bucket.Items.First;item!=null;)
+            {
+                var next=item.Next;
+                if(!retain(key,item.Value.Replica)) destroy(Remove(key,bucket,item));
+                item=next;
+            }
+        }
+        while(evicted.Count!=0) destroy(evicted.Dequeue().Replica);
+        DeferredNodes=0;
+    }
+
     internal IEnumerable<TReplica> IdleReplicas()
     {
         foreach(var bucket in buckets.Values)
