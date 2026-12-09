@@ -1,6 +1,7 @@
 #if THOIFNET_TEST
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using UnityEngine;
 using static THOIFNet.HeroCampTest;
@@ -30,6 +31,30 @@ internal static class Wp0ScenarioTest
         yield return Wait("WP0 room page",()=>CoopLobbyPage.Instance?.Built==true);
         yield return new WaitForEndOfFrame();
         Probe.Mark("room.ready");
+        if(Environment.GetEnvironmentVariable("THOIFNET_WP5_UI")=="1")
+        {
+            var page=CoopLobbyPage.Instance!;
+            var resultPath=Path.GetDirectoryName(Application.consoleLogPath)!;
+            void Click(string name)=>page.GetComponentsInChildren<NativeLobbyClick>().Single(control=>control.name==name).Activate();
+            Click("Tab2");
+            var portrait=page.transform.Find("Preview/P2").GetComponent<UnityEngine.UI.Image>();
+            var original=portrait.sprite;
+            var tint=PlayerMarkers.Tint;
+            PlayerMarkers.Tint=true;
+            yield return Wait("WP5 initial palette",()=>portrait.sprite!=original);
+            var previous=portrait.sprite;
+            Probe.Mark("lobby-palette.start");
+            Click("PalettePrevious");
+            yield return Wait("WP5 first palette change",()=>portrait.sprite!=previous && portrait.sprite!=original);
+            yield return new WaitForEndOfFrame();
+            Probe.Mark("lobby-palette.ready");
+            ScreenCapture.CaptureScreenshot(Path.Combine(resultPath,"lobby-palette.png"));
+            Probe.Mark("lobby-idle.start");
+            yield return new WaitForSecondsRealtime(2);
+            Probe.Mark("lobby-idle.ready");
+            Click("PaletteNext");
+            PlayerMarkers.Tint=tint;
+        }
         InputMgr.StartD?.Invoke(1);
         yield return Wait("WP0 room closed",()=>!CoopLobbyPage.IsOpen && menu.gameObject.activeInHierarchy);
     }
@@ -145,6 +170,13 @@ internal static class Wp0ScenarioTest
     {
         yield return Both(room,"camp-playable");
         var pause=PausePanel.Instance;
+        var page=pause.Page2Btns[3].transform.parent;
+        var preparedTab=page.Find("pause.coop");
+        var preparedSettings=page.Find("CoopPauseSettings");
+        Check(CoopPauseMenu.TabArtPrepared,"pause tab art prepared while loading");
+        if(preparedTab)
+            Check(!preparedTab.gameObject.activeSelf && preparedSettings && !preparedSettings.gameObject.activeSelf &&
+                !pause.Page2Btns.Any(button=>button.name=="pause.coop"),"pause settings prepared while loading without exposing co-op controls");
         if(room.Host) CoopPausePanel.Open(pause,null);
         yield return Wait("WP0 pause",()=>pause.gameObject.activeInHierarchy && Plugin.Instance.Paused &&
             pause.Page1Btns[2].isActiveAndEnabled && DynamicPanel.Instance.EnterCD<=0);
@@ -154,6 +186,11 @@ internal static class Wp0ScenarioTest
         yield return Wait("WP0 pause settings",()=>pause.m_PageIndex==2 && pause.Page2Btns[3].isActiveAndEnabled);
         yield return new WaitForEndOfFrame();
         Probe.Mark("pause-settings.ready");
+        if(Environment.GetEnvironmentVariable("THOIFNET_WP5_UI")=="1")
+            ScreenCapture.CaptureScreenshot(Path.Combine(Path.GetDirectoryName(Application.consoleLogPath)!,"pause-settings.png"));
+        if(preparedTab)
+            Check(pause.Page2Btns.Single(button=>button.name=="pause.coop").transform==preparedTab &&
+                page.Find("CoopPauseSettings")==preparedSettings,"first settings open reuses the prepared tab and sheet");
         yield return Both(room,"pause-settings");
         if(room.Host) {pause.Hide();Plugin.Instance.ClosePause();}
         yield return Wait("WP0 unpause",()=>!Plugin.Instance.Paused && !pause.gameObject.activeInHierarchy);

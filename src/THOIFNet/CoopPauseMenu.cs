@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -16,7 +17,8 @@ internal sealed class CoopPauseMenu : MonoBehaviour
     private static readonly AccessTools.FieldRef<PausePanel,List<SoraButton>> current=AccessTools.FieldRefAccess<PausePanel,List<SoraButton>>("m_CurBtns");
     private static readonly AccessTools.FieldRef<PausePanel,int> cursor=AccessTools.FieldRefAccess<PausePanel,int>("m_CurIndexY");
     private static readonly Action<PausePanel,int> move=AccessTools.MethodDelegate<Action<PausePanel,int>>(AccessTools.Method(typeof(PausePanel),"MoveV"));
-    private static (Sprite Normal,Sprite Selected,Sprite Pressed)? tabArt;
+    private static Sprite? normalArt, selectedArt, pressedArt;
+    private static bool preparing;
     private PausePanel panel=null!;
     private SoraButton template=null!, resolution=null!, tab=null!, returnCamp=null!;
     private Image tabImage=null!;
@@ -29,22 +31,74 @@ internal sealed class CoopPauseMenu : MonoBehaviour
     private readonly List<SoraButton> choices=new();
     private GameObject[] hidden=Array.Empty<GameObject>();
 
+    internal static void PrepareWhileLoading()
+    {
+        if(preparing || Plugin.Instance.Room is not {} room || Plugin.Instance.LeavingRoom ||
+            !LoadingPanel.Instance.gameObject.activeInHierarchy ||
+            PausePanel.m_Instance && PausePanel.m_Instance.GetComponent<CoopPauseMenu>()) return;
+        Plugin.Instance.StartCoroutine(WarmPauseMenu(room));
+    }
+
+    private static IEnumerator WarmPauseMenu(NetworkSession room)
+    {
+        bool Loading()=>CoopSession.Active && ReferenceEquals(Plugin.Instance.Room,room) &&
+            !Plugin.Instance.LeavingRoom && LoadingPanel.Instance.gameObject.activeInHierarchy;
+
+        preparing=true;
+        try
+        {
+            // Keep Unity texture decoding and UI cloning on the main thread, on separate loading frames.
+            yield return null;
+            if(!Loading()) yield break;
+            if(!normalArt)
+            {
+                normalArt=LoadTabSprite("CoopSettings");
+                yield return null;
+                if(!Loading()) yield break;
+            }
+            if(!selectedArt)
+            {
+                selectedArt=LoadTabSprite("CoopSettingsSelected");
+                yield return null;
+                if(!Loading()) yield break;
+            }
+            if(!pressedArt)
+            {
+                pressedArt=LoadTabSprite("CoopSettingsPressed");
+                yield return null;
+                if(!Loading()) yield break;
+            }
+            // Do not force native Init and subscribe its input handlers earlier than the game does.
+            var owner=PausePanel.m_Instance;
+            if(owner && !owner.gameObject.activeInHierarchy) GetOrBuild(owner);
+        }
+        finally { preparing=false; }
+    }
+
+#if THOIFNET_TEST
+    internal static bool TabArtPrepared=>normalArt && selectedArt && pressedArt;
+#endif
+
     [HarmonyPostfix]
     [HarmonyPatch(typeof(PausePanel),nameof(PausePanel.ShowPageTwo))]
     private static void AddSettingsTab(PausePanel __instance)
     {
         if(!CoopSession.Active || Plugin.Instance.Room==null) return;
-        var menu=__instance.GetComponent<CoopPauseMenu>();
-        if(!menu)
-        {
-            menu=__instance.gameObject.AddComponent<CoopPauseMenu>();
-            menu.Build(__instance);
-        }
+        var menu=GetOrBuild(__instance);
         bool english=BaseSingleTon<SaveManager>.Instance.SettingData.CurrentLanguageId==LanguageId.English;
         menu.tabImage.color=english?Color.clear:Color.white;
         menu.tabLabel.gameObject.SetActive(english);
         menu.tabLabel.text=CoopText.Get("pause.coop");
         menu.ShowTab();
+    }
+
+    private static CoopPauseMenu GetOrBuild(PausePanel owner)
+    {
+        var menu=owner.GetComponent<CoopPauseMenu>();
+        if(menu) return menu;
+        menu=owner.gameObject.AddComponent<CoopPauseMenu>();
+        menu.Build(owner);
+        return menu;
     }
 
     private void Build(PausePanel owner)
@@ -54,7 +108,8 @@ internal sealed class CoopPauseMenu : MonoBehaviour
         resolution=panel.Page2Btns[4];
         resolutionEnter=resolution.EnterAction;
         var page=template.transform.parent;
-        var art=tabArt??=(LoadTabSprite("CoopSettings"),LoadTabSprite("CoopSettingsSelected"),LoadTabSprite("CoopSettingsPressed"));
+        var art=(Normal:normalArt??=LoadTabSprite("CoopSettings"),Selected:selectedArt??=LoadTabSprite("CoopSettingsSelected"),
+            Pressed:pressedArt??=LoadTabSprite("CoopSettingsPressed"));
         tab=Instantiate(template,page,false);
         tab.name="pause.coop";
         tab.gameObject.SetActive(false);
@@ -224,7 +279,6 @@ internal sealed class CoopPauseMenu : MonoBehaviour
         pointer.localScale=new Vector3(-.38f,.38f,1);
         var label=Label(row.transform);
         label.rectTransform.sizeDelta=row.RectTrans.sizeDelta;
-        label.text=CoopText.Get(key, "");
         row.ClickAction=_=>{
             if(panel.m_PageIndex!=SettingsPage || UIMgr.NeedReturn(panel.gameObject) ||
                 CoopLobbyPage.NativeModalOpen || Plugin.Instance.LeavingRoom || Plugin.Instance.LeaveFailed) return;
@@ -256,6 +310,13 @@ internal sealed class CoopPauseMenu : MonoBehaviour
         bool expedition=CoopSession.Hero is {Suspended:true};
         returnCamp.gameObject.SetActive(expedition);
         choices.Remove(returnCamp);
+        // The game language may have changed since the controls were prepared.
+        returnCamp.GetComponentInChildren<TransText>(true).text=CoopText.Get(returnCamp.name, "");
+        for(int i=visualLabels.Length;i<choices.Count;i++)
+        {
+            var row=choices[i];
+            row.GetComponentInChildren<TransText>(true).text=CoopText.Get(row.name, "");
+        }
         if(expedition) choices.Insert(5,returnCamp);
         choices.Single(button=>button.name=="lobby.leave").RectTrans.anchoredPosition=new Vector2(173,expedition?-129:-63);
         choices[^1].RectTrans.anchoredPosition=new Vector2(173,expedition?-195:-129);

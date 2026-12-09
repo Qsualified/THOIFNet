@@ -111,8 +111,11 @@ internal static class ClientSceneLogic
     internal static void Loaded(UnityEngine.SceneManagement.Scene scene,UnityEngine.SceneManagement.LoadSceneMode mode)
     {
         SceneEnvironment.Loaded(scene);
-        if(CoopSession.HeroInFlow is {Level:>=0} hero && EncounterCatalog.BattleScene(scene)) hero.FixedView.PrewarmVictories();
-        if(!CoopSession.Active || CoopSession.Host) return;
+        if(!CoopSession.Active) return;
+        bool coopScene=EncounterCatalog.BattleScene(scene);
+        if(coopScene) CoopPauseMenu.PrepareWhileLoading();
+        if(coopScene && CoopSession.HeroInFlow is {Level:>=0} hero) hero.FixedView.PrewarmVictories();
+        if(CoopSession.Host) return;
         if(CoopSession.CampScene != null && scene.name=="营地")
             foreach(var root in scene.GetRootGameObjects())
                 foreach(var script in root.GetComponentsInChildren<MonoBehaviour>(true))
@@ -124,7 +127,7 @@ internal static class ClientSceneLogic
                         lift.GetComponent<Animator>().enabled=false;
                     }
                 }
-        if(!EncounterCatalog.BattleScene(scene)) return;
+        if(!coopScene) return;
         if(CoopSession.CampScene == null)
             Plugin.Instance.StartCoroutine(NetworkSession.Instance!.World.PrewarmBattle());
         Clear();
