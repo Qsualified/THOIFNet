@@ -1026,17 +1026,43 @@ internal sealed class WorldReplication
     // branches and describe absent renderers as hidden, keeping the shared prefab layout.
     internal static bool TryCorresponding(Transform source,Transform sourceRoot,Transform targetRoot,out Transform target)
     {
-        return TryCorresponding(NamedPath(source,sourceRoot),targetRoot,out target);
+        var path=new Stack<Transform>();
+        for(;source!=sourceRoot;source=source.parent) path.Push(source);
+        target=targetRoot;
+        while(path.Count>0)
+        {
+            var part=path.Pop();var name=part.name;
+            if(!TryNamedChild(target,name,SiblingOrdinal(part,name),out target)) return false;
+        }
+        return true;
     }
 
+    private static int SiblingOrdinal(Transform node,string name)
+    {
+        var ordinal=0;
+        for(var i=0;i<node.GetSiblingIndex();i++) if(node.parent.GetChild(i).name==name) ordinal++;
+        return ordinal;
+    }
+
+    private static bool TryNamedChild(Transform parent,string name,int ordinal,out Transform target)
+    {
+        target=parent;
+        for(var i=0;i<parent.childCount;i++)
+        {
+            var child=parent.GetChild(i);
+            if(child.name==name && ordinal--==0) {target=child;return true;}
+        }
+        return false;
+    }
+
+#if THOIFNET_TEST
     internal static (string Name,int Ordinal)[] NamedPath(Transform node,Transform root)
     {
         var path=new Stack<(string,int)>();
         for(;node!=root;node=node.parent)
         {
-            var name=node.name;var ordinal=0;
-            for(var i=0;i<node.GetSiblingIndex();i++) if(node.parent.GetChild(i).name==name) ordinal++;
-            path.Push((name,ordinal));
+            var name=node.name;
+            path.Push((name,SiblingOrdinal(node,name)));
         }
         return path.ToArray();
     }
@@ -1044,19 +1070,11 @@ internal sealed class WorldReplication
     internal static bool TryCorresponding((string Name,int Ordinal)[] path,Transform targetRoot,out Transform target)
     {
         target=targetRoot;
-        foreach(var (name,index) in path)
-        {
-            var ordinal=index;
-            Transform? found=null;
-            for(var i=0;i<target.childCount;i++)
-            {
-                var child=target.GetChild(i);
-                if(child.name==name && ordinal--==0) {found=child;break;}
-            }
-            if(found==null) return false;target=found;
-        }
+        foreach(var (name,ordinal) in path)
+            if(!TryNamedChild(target,name,ordinal,out target)) return false;
         return true;
     }
+#endif
 
     private static Transform? FindCampOutline(Transform node,Transform root)
     {
