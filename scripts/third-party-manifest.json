@@ -89,5 +89,17 @@
       "src/windows/wincrt.h": "194a2bc3c5d866c5569a4f491dc9707e94d8cccafdbd049232743b7b3a86dde2",
       "xmake.lua": "e7a47973859cd275cab8c83e6247980b735d7d0b6962c942992e39577ab8ab79"
     }
+  },
+  "LiteNetLibOverrides": {
+    "commit": "aa6d03e548b8d23308905431be6f2273a5c0f363",
+    "files": {
+      "BaseChannel.cs": "c21f732d6084b1712849033a945041c1742b6b0e8251c9d0abc6cd793e1cd036",
+      "LiteNetManager.cs": "4d78ff55170a53b5d6b75ef9c0c6c6c97b82d7f4d2b1e969738cf2ee7e6f34db",
+      "LiteNetPeer.cs": "3056327841a9087d31343775a84015a55de1b51ebca9005e634537b56a3a0c5c",
+      "NetPacket.cs": "7490a6dcf1e9da679bc23ceb28941a577bb014e5c579dc508c25fa9a2f9ec97a",
+      "NetPacketReader.cs": "3ee2f6e9816bd24a296defc89e9ca4d831f8e875374e047d04e449346f2a96b7",
+      "NetPeer.cs": "e93ec2628cfc8021440fee1e7e669227aea4b48d531a3ab6edba76e286f69659",
+      "ReliableChannel.cs": "737f59f2f9941147132d6247c3cff79940d45865febb79866d0463f612dfb691"
+    }
   }
 }

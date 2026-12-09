@@ -1355,7 +1355,7 @@ foreach(var simulated in new[]{false,true})
     clock.Restart();
     while((history<40 || !pause || !action || !ack || waiting==0) && clock.ElapsedMilliseconds<5000)
     {
-        var stats=serverPeer.GetReliableQueueStats(Protocol.PairChannel,true);
+        var stats=serverPeer.GetReliableQueueCounts(Protocol.PairChannel,true);
         int packets=Math.Min(40-sentHistory,Protocol.PairFrameBudget(stats.InFlight,stats.Queued,1000)/1000);
         peakBurst=Math.Max(peakBurst,packets);
         for(int i=0;i<packets;i++) SendStream(Message.PairRecord,w=>{w.Put(true);w.Put(record);});
@@ -1366,6 +1366,9 @@ foreach(var simulated in new[]{false,true})
     Check(pause && action && ack && history==40 && waiting==41 && durable==40,"pause rejection and input ACK arrive while scene revision is held");
     durable=41;
     Check(!Protocol.WaitForRevision(Message.HeroScene,waiting,durable,false),"queued scene can release after disk revision catches up");
+    var drained=SpinWait.SpinUntil(()=>serverPeer.GetReliableQueueCounts(Protocol.PairChannel,true)==(0,0),1000);
+    Check(drained && serverPeer.GetReliableQueueStats(Protocol.PairChannel,true).InFlight==0,
+        "C01 acknowledged history leaves both queue and window empty");
     client.Stop();server.Stop();
 }
 // Model a UDP tunnel with a different public port and a single translated source endpoint.
@@ -1379,6 +1382,7 @@ foreach(var simulated in new[]{false,true})
     serverEvents.ConnectionRequestEvent+=r=>r.AcceptIfKey("udp-forward-test");
     clientEvents.PeerConnectedEvent+=peer=>{
         connected=true;forwardingPeer=peer;
+        Check(peer.GetReliableQueueCounts(2,true)==(0,0),"C01 unused channel has no pending packets");
         var request=new NetDataWriter();request.Put("forward-check");peer.Send(request,2,DeliveryMethod.ReliableOrdered);
     };
     serverEvents.NetworkReceiveEvent+=(peer,data,channel,delivery)=>{
@@ -1406,6 +1410,8 @@ foreach(var simulated in new[]{false,true})
                 if(forwardingPeer!=null && !forwarded)
                 {
                     var stats=forwardingPeer.GetReliableQueueStats(2,true);
+                    if(stats.InFlight==1) Check(forwardingPeer.GetReliableQueueCounts(2,true)==(1,0),
+                        "C01 send-window count includes the unacknowledged packet");
                     observedWindow|=stats.InFlight==1 && stats.Queued==0 && stats.OldestUnacknowledgedMs>=0;
                 }
                 relay.Send(payload,payload.Length,new IPEndPoint(IPAddress.Loopback,server.LocalPort));

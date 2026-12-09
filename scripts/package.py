@@ -87,6 +87,7 @@ def verify_tree(directory, expected, exclude_git=False):
 
 
 runtime_files = verify_tree(runtime, dependencies["BepInEx"]["files"])
+verify_tree(root / "src/LiteNetLib.Unity/Overrides", dependencies["LiteNetLibOverrides"]["files"])
 doorstop_info = dependencies["UnityDoorstop"]
 doorstop_files = verify_tree(doorstop_root, doorstop_info["files"], exclude_git=True)
 doorstop_name = "UnityDoorstop-" + doorstop_info["version"]

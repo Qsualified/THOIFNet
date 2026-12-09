@@ -16,6 +16,7 @@ EVIDENCE = f"docs/test-results/{VERSION}/build.json"
 BUILD = "src/THOIFNet/bin/Release/netstandard2.1"
 DEPENDENCIES = {
     "BepInEx": (".cache/bepinex", {"BepInEx/core/BepInEx.dll": b"BepInEx", "winhttp.dll": b"runtime"}),
+    "LiteNetLibOverrides": ("src/LiteNetLib.Unity/Overrides", {"ReliableChannel.cs": b"counts", "NetPeer.cs": b"peer"}),
     "UnityDoorstop": ("vendor/UnityDoorstop", {"src/main.c": b"source", "xmake.lua": b"build"}),
 }
 
@@ -44,7 +45,7 @@ class PackageProvenanceTest(unittest.TestCase):
             f"| #13 | 1.0.0 | {VERSION} | 依赖验签 | 已通过 | 固定指纹 | [证据](test-results/{VERSION}/build.json) | 待试玩 |",
         )))
         manifest = {"BepInEx": {"version": "5.4.23.6", "archive": "upstream.zip", "archive_sha256": sha256(b"zip")},
-                    "UnityDoorstop": {"version": "4.6.0"}}
+                    "UnityDoorstop": {"version": "4.6.0"}, "LiteNetLibOverrides": {}}
         for dependency, (directory, files) in DEPENDENCIES.items():
             manifest[dependency]["files"] = {name: sha256(data) for name, data in files.items()}
             for name, data in files.items():

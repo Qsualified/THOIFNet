@@ -183,7 +183,7 @@ internal sealed partial class NetworkSession : IDisposable
             if(peer!=null)
                 for(byte channel=0;channel<Protocol.ChannelsCount;channel++)
                 {
-                    var stats=peer.GetReliableQueueStats(channel,true);
+                    var stats=peer.GetReliableQueueCounts(channel,true);
                     total+=stats.InFlight+stats.Queued;
                 }
             return total;
@@ -201,7 +201,7 @@ internal sealed partial class NetworkSession : IDisposable
     {
         get
         {
-            var stats=peer!.GetReliableQueueStats(Protocol.PairChannel,true);
+            var stats=peer!.GetReliableQueueCounts(Protocol.PairChannel,true);
             return Protocol.PairFrameBudget(stats.InFlight,stats.Queued,MaxReliableDatagram);
         }
     }
@@ -209,7 +209,7 @@ internal sealed partial class NetworkSession : IDisposable
     {
         get
         {
-            var stats=peer!.GetReliableQueueStats(Protocol.PairChannel,true);
+            var stats=peer!.GetReliableQueueCounts(Protocol.PairChannel,true);
             return stats.InFlight==0 && stats.Queued==0;
         }
     }

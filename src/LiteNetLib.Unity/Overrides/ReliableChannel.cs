@@ -90,6 +90,7 @@ namespace LiteNetLib
         private readonly DeliveryMethod _deliveryMethod;
         private readonly bool _ordered;
         private long _retransmissions;
+        private int _inFlight;
         internal long Retransmissions => Interlocked.Read(ref _retransmissions);
         private readonly int _windowSize;
         private const int BitsInByte = 8;
@@ -120,6 +121,14 @@ namespace LiteNetLib
             _remoteSequence = 0;
             _remoteWindowStart = 0;
             _outgoingAcks = new NetPacket(PacketProperty.Ack, (_windowSize - 1) / BitsInByte + 2) {ChannelId = id};
+        }
+
+        internal (int InFlight, int Queued) GetQueueCounts()
+        {
+            // A queued packet can become in-flight only while both locks are held.
+            lock (_pendingPackets)
+            lock (OutgoingQueue)
+                return (_inFlight, OutgoingQueue.Count);
         }
 
         internal (int InFlight, int Queued, double OldestUnacknowledgedMs, double OldestQueuedMs) GetQueueStats()
@@ -301,7 +310,10 @@ namespace LiteNetLib
 
                     //clear packet
                     if (_pendingPackets[pendingIdx].Clear(Peer))
+                    {
+                        _inFlight--;
                         NetDebug.Write($"[PA]Removing reliableInOrder ack: {pendingSeq} - true");
+                    }
                 }
             }
         }
@@ -334,6 +346,7 @@ namespace LiteNetLib
                         netPacket.Sequence = (ushort) _localSeqence;
                         netPacket.ChannelId = _id;
                         _pendingPackets[_localSeqence % _windowSize].Init(netPacket);
+                        _inFlight++;
                         _localSeqence = (_localSeqence + 1) % NetConstants.MaxSequence;
                     }
                 }
