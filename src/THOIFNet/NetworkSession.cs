@@ -1607,10 +1607,6 @@ internal sealed partial class NetworkSession : IDisposable
         using(new Wp0MeasurementTest.Segment("Leave.QueuePerformanceReport"))
 #endif
         Performance.Save();
-#if THOIFNET_TEST
-        using(new Wp0MeasurementTest.Segment("Leave.WaitForPerformanceReport"))
-#endif
-        Performance.WaitForSaves();
         EquipmentUI.Hide();EncounterUI.Hide();Inputs.Dispose();World.Clear();PlayerMarkers.Release();BattleMusic.Clear();CombatTips.Release();BattleVisuals.Clear();EquipmentVisuals.Clear();
         RoundPresentation.Reset();manager.Stop();
         if(Instance==this) { CoopSession.CloseBossLobby(); Instance=null; }

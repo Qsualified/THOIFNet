@@ -100,7 +100,7 @@ internal static class ActionDiagnostics
         {
             var formatted=new object[count];
             for(var i=0;i<count;i++) formatted[i]=events[(next-count+i+events.Length)%events.Length].Format();
-            return new {Shots,Current,Events=formatted};
+            return new {Shots=(int[])Shots.Clone(),Current,Events=formatted};
         }
     }
     internal static void Clear()

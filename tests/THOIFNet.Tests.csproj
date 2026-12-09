@@ -9,6 +9,7 @@
     <Compile Include="../src/THOIFNet/HeroCampWork.cs" Link="HeroCampWork.cs" />
     <Compile Include="../src/THOIFNet/PoseHistory.cs" Link="PoseHistory.cs" />
     <Compile Include="../src/THOIFNet/PerformanceCounters.cs" Link="PerformanceCounters.cs" />
+    <Compile Include="../src/THOIFNet/PerformanceReportQueue.cs" Link="PerformanceReportQueue.cs" />
     <Compile Include="../src/THOIFNet/ReplicaPoolBudget.cs" Link="ReplicaPoolBudget.cs" />
     <Compile Include="../src/THOIFNet/InputEdgeDelivery.cs" Link="InputEdgeDelivery.cs" />
     <Compile Include="../src/THOIFNet/ActionResult.cs" Link="ActionResult.cs" />

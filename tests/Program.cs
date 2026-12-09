@@ -26,6 +26,27 @@ if(args is ["--pair-startup-fixtures",var fixtureDirectory])
 }
 if(args is not ["--protocol-only"]) PairStoreChecks.Run(Check);
 {
+    var queue=new PerformanceReportQueue();
+    using var release=new ManualResetEventSlim();
+    var failure=new IOException("report write failed");
+    var firstFinished=false;
+    var secondSawFirst=false;
+    queue.Enqueue("first.json",false,()=>{
+        release.Wait();
+        firstFinished=true;
+        throw failure;
+    });
+    queue.Enqueue("second.json",true,()=>secondSawFirst=firstFinished);
+    Check(!queue.TryTakeCompleted(out _),"A13 report publication does not wait for an unfinished write");
+    release.Set();
+    queue.Wait();
+    Check(secondSawFirst,"A13 shutdown drains the writes in order even after a failure");
+    Check(queue.TryTakeCompleted(out var first) && first.Path=="first.json" && !first.Manual &&
+        first.Work.Exception?.InnerException==failure,"A13 the failed write is published with its error");
+    Check(queue.TryTakeCompleted(out var second) && second.Path=="second.json" && second.Manual &&
+        second.Work.IsCompletedSuccessfully && !queue.TryTakeCompleted(out _),"A13 the successful write is published once");
+}
+{
     var failure=new InvalidOperationException("camp load failed");
     var next=Task.FromResult(1);
     var failed=HeroCampWork.Append(Task.FromException(failure),next);

@@ -1,10 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using BepInEx;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -35,8 +32,7 @@ internal static class Performance
     private static readonly (int Index,FrameHistogram Frames)[] frameSegments=new (int,FrameHistogram)[128];
     private static FrameHistogram allFrames=new();
     private static float firstFrameTime,nextBaselineSample;
-    private static Task saveTail=Task.CompletedTask;
-    private static readonly Queue<(Task Work,string Path,bool Manual)> saves=new();
+    private static readonly PerformanceReportQueue saves=new();
     private static long startHeap,lastFrameTick;
     private static Func<long>? allocated;
     private static long lastAllocated;
@@ -198,8 +194,11 @@ internal static class Performance
 #endif
         var path=Path.Combine(directory,filename);
         var network=NetworkSession.Instance;
-        var metadata=new {Version=Label,Protocol=Protocol.Version,GameSha256=NetworkSession.Fingerprints.GetAwaiter().GetResult().Game,
-            ModSha256=NetworkSession.ModHash,CapturedFrames=count,RetainedFrames=retained,
+        // Capture report data while the room and Unity state are still available. The worker owns
+        // these copies and never reads the live session or the sample ring.
+        var (game,mod)=NetworkSession.Fingerprints.GetAwaiter().GetResult();
+        var metadata=new {Version=Label,Protocol=Protocol.Version,GameSha256=game,
+            ModSha256=mod,CapturedFrames=count,RetainedFrames=retained,
             EntityRender=network?.World.RenderReport,ReplicaPool=network?.World.PoolReport,ReplicaCreation=network?.World.CreationReport,
             FullSessionFrameMs=allFrames.Report,FrameSegments=new {SecondsPerSegment=SegmentSeconds,
                 Scope="Battle LateUpdate samples; starts at first captured frame. Last 128 nonempty one-minute segments. Lifetime includes every frame. Histogram percentiles are lower bounds in quarter-ms buckets, with 256 ms as the tail boundary.",
@@ -208,9 +207,7 @@ internal static class Performance
             MetricScope="Summary/Stages: current round, legacy active-frame inclusion; Sync: network update + World.Update + music, unchanged. Rounds/Phases retain loading/entry/transition frames. Correction/queue distributions use per-frame maximum; sub-timings overlap Sync.",
             Camera=CameraDiagnostics.Report,Role=CoopSession.Host?"host":"client",Resolution=Screen.width+"x"+Screen.height,Quality=QualitySettings.names[QualitySettings.GetQualityLevel()],VSync=QualitySettings.vSyncCount,TargetFrameRate=Application.targetFrameRate,FullScreen=Screen.fullScreenMode.ToString(),Graphics=SystemInfo.graphicsDeviceName,Processor=SystemInfo.processorType,Network=network?.Report,Music=BattleMusic.Report,PeakSendMbps=peakSendMbps,PeakReceiveMbps=peakReceiveMbps,ManagedHeapBytes=GC.GetTotalMemory(false),ManagedHeapAtSamplingStartBytes=startHeap,Gen0Collections=GC.CollectionCount(0),Gen0CollectionsDuringSamples=GC.CollectionCount(0)-startGc,SystemMemoryCounterAvailable=memory.Valid,SystemMemoryBytes=memory.Valid?(long?)memory.LastValue:null};
         bool hasGc=gc.Valid,hasMainThread=mainThread.Valid,hasAllocation=allocated!=null;
-        saveTail=saveTail.ContinueWith(_=>WriteReport(path,rows,metadata,hasGc,hasMainThread,hasAllocation),
-            CancellationToken.None,TaskContinuationOptions.None,TaskScheduler.Default);
-        saves.Enqueue((saveTail,path,manual));
+        saves.Enqueue(path,manual,()=>WriteReport(path,rows,metadata,hasGc,hasMainThread,hasAllocation));
         lastSavedCount=count;
     }
 
@@ -243,9 +240,9 @@ internal static class Performance
 
     internal static void PublishSaves()
     {
-        while(saves.Count!=0 && saves.Peek().Work.IsCompleted)
+        while(saves.TryTakeCompleted(out var report))
         {
-            var (work,path,manual)=saves.Dequeue();
+            var (work,path,manual)=report;
             if(work.IsFaulted)
             {
                 Plugin.Log.LogError("Performance report failed: "+path+": "+work.Exception);
@@ -268,13 +265,8 @@ internal static class Performance
 
     internal static void WaitForSaves()
     {
-        // Wait on the chain without rethrowing here. PublishSaves reports each failed job.
-        while(saves.Count!=0)
-        {
-            var work=saves.Peek().Work;
-            ((IAsyncResult)work).AsyncWaitHandle.WaitOne();
-            PublishSaves();
-        }
+        saves.Wait();
+        PublishSaves();
     }
     internal static void Dispose() {gc.Dispose();mainThread.Dispose();memory.Dispose();cpu.Dispose();gpu.Dispose();}
 }
