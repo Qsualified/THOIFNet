@@ -5186,5 +5186,4045 @@
         "HarnessLogSha256": "a34360e5a01da566337776d56b29d513f00ae16a5c48b0966e1fc4cfcad68ea6"
       }
     ]
+  },
+  "Wp3Exit": {
+    "Passed": false,
+    "VerifiedAtUtc": "2026-12-09T06:13:21.808991+00:00",
+    "SourceCommit": "b9b0324d87de0d8999f622dd149551cfd38db367",
+    "Commits": [
+      {
+        "Commit": "2e962e235b147386d3130ab2578ac5fafd3882b0",
+        "Subject": "B01: reuse native projectile replication metadata"
+      },
+      {
+        "Commit": "a36289605a7f416299d83e17f19062d2b3f2e10a",
+        "Subject": "B02: cache battle visual paths and deduplicate runtime bindings"
+      },
+      {
+        "Commit": "93da1a4f6b5eb0b9977b8606dd1bda7315f10703",
+        "Subject": "B03: share immutable animation indexes by SkeletonData"
+      },
+      {
+        "Commit": "5256777d5396b5d01003cdc75184ef822ebafbd2",
+        "Subject": "B04: index native snapshot streams and retain round-robin cursor"
+      },
+      {
+        "Commit": "5cf93e2d518bcd6fbcb07f95badf8a1e147729ae",
+        "Subject": "B05: skip full sampling for stable hidden nodes"
+      },
+      {
+        "Commit": "5efb1396d9cab34b6f005ef7e32cc13241798b16",
+        "Subject": "C01: count reliable in-flight and queued packets without scanning"
+      },
+      {
+        "Commit": "0db4a02315da3014c91e630c9964af0b0f3e15a9",
+        "Subject": "B01: keep projectile metadata reuse test-only after Aya regression"
+      },
+      {
+        "Commit": "b9b0324d87de0d8999f622dd149551cfd38db367",
+        "Subject": "B02: keep binding cache opt-in and retain production registration deduplication"
+      }
+    ],
+    "Protocol": 25,
+    "DotnetSdk": "10.0.401",
+    "TestModSha256": "de7596f5c6e2dfdcded1fd0f428168a212c661e23b1e6b8c873e6d88efa8d7f2",
+    "Build": [
+      {
+        "Mode": "default",
+        "ModSha256": "d0b5dff03d93224a5f4a036c76e73017adba7788c2f6fd89985cc4ce563083c9",
+        "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+        "AssemblyVersion": "1.1.0.0",
+        "Types": 775,
+        "TestTypeCount": 0,
+        "Warnings": 0,
+        "Errors": 0,
+        "BuildLogSha256": "9c1401fd99a4d73eb5b4c5d94d15b8f3cc8797812050aee52ee59546d824f665"
+      },
+      {
+        "Mode": "test",
+        "ModSha256": "de7596f5c6e2dfdcded1fd0f428168a212c661e23b1e6b8c873e6d88efa8d7f2",
+        "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+        "AssemblyVersion": "1.1.0.0",
+        "Types": 1371,
+        "TestTypeCount": 477,
+        "Warnings": 0,
+        "Errors": 0,
+        "BuildLogSha256": "be9ddd517fb6654aa6124f397bbb5362c1e50874c33d04910bf4c7ed97d1b01b"
+      }
+    ],
+    "ProductionCacheFieldAudit": {
+      "ModSha256": "d0b5dff03d93224a5f4a036c76e73017adba7788c2f6fd89985cc4ce563083c9",
+      "B01ReuseFields": false,
+      "B02BindingCache": false,
+      "RuntimeRegistrationIndex": true
+    },
+    "Assertions": {
+      "Debug": 4111,
+      "Release": 4111,
+      "UnityDebugSmoke": {
+        "Passed": true,
+        "Assertions": 16,
+        "ModSha256": "d878f615d965bc265e7409322cbeb174ce236ccebbb91036031e293944f4a26a"
+      },
+      "PythonTests": 10,
+      "PythonProvenanceTests": 4,
+      "Passed": true
+    },
+    "LiteNetLibOverrides": {
+      "commit": "aa6d03e548b8d23308905431be6f2273a5c0f363",
+      "files": {
+        "BaseChannel.cs": "c21f732d6084b1712849033a945041c1742b6b0e8251c9d0abc6cd793e1cd036",
+        "LiteNetManager.cs": "4d78ff55170a53b5d6b75ef9c0c6c6c97b82d7f4d2b1e969738cf2ee7e6f34db",
+        "LiteNetPeer.cs": "3056327841a9087d31343775a84015a55de1b51ebca9005e634537b56a3a0c5c",
+        "NetPacket.cs": "7490a6dcf1e9da679bc23ceb28941a577bb014e5c579dc508c25fa9a2f9ec97a",
+        "NetPacketReader.cs": "3ee2f6e9816bd24a296defc89e9ca4d831f8e875374e047d04e449346f2a96b7",
+        "NetPeer.cs": "e93ec2628cfc8021440fee1e7e669227aea4b48d531a3ab6edba76e286f69659",
+        "ReliableChannel.cs": "737f59f2f9941147132d6247c3cff79940d45865febb79866d0463f612dfb691"
+      }
+    },
+    "FormalSaves": {
+      "Algorithm": "SHA-256",
+      "Unchanged": true,
+      "Before": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "After": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "WriteProtection": "Test-Game.ps1 held read-only share locks for each pair; all four hashes compared across the whole work package."
+    },
+    "Method": {
+      "Game": "Steam 1.0.91 / BuildID 23940636",
+      "Capture": "Test-Game.ps1, isolated same-machine host and guest, loopback, 1920x1080. Sequential cases. Wall-clock nearest-rank percentiles within each 18-second dense combat marker pair. GC is GC.CollectionCount by generation.",
+      "Selection": "Doremy and Aya had the two highest host MaxEntities in available 0.4.0 whole-Boss content captures (313 and 315). This is a selection proxy; the compared windows use single stages and do not rank all 1.1.0 stages. Hero runs are compared only within the same native level.",
+      "CandidateA": "THOIFNET_B01=0 THOIFNET_B02=0",
+      "CandidateB": "THOIFNET_B01=1 THOIFNET_B02=1",
+      "FinalA": "THOIFNET_B01=0 THOIFNET_B02=0",
+      "FinalAIsProductionEquivalent": true,
+      "FinalB": "THOIFNET_B01=1 THOIFNET_B02=1",
+      "CorrectnessAudit": "THOIFNET_WP3_AUDIT=1 checks host sent and guest accepted keys (epoch, ID, kind, variant, prefab key, node/beam count), retired replica particle and trail clearing, pose capacities and idle budgets. Synthetic Unity assertions run before gameplay. Retirement before root activation is observed separately from missing registry entries and does not establish that a visible projectile was lost.",
+      "SupplementalWP0": {
+        "SourceCommit": "9a0dc1dbbfa728a5c70358866bc45deed38ee0ce",
+        "ModSha256": "25cad5ba6fbae18a8eb3902fde5b51051847f89003c70661b4c4696b6cee774b",
+        "FixturePatchSha256": "fe0b6df0a483d55901483c9d0353abbd3259586737fec81dd9eeeda4737c54bf",
+        "Scope": "Test-only changes to WP0 scenario selection and termination. Same production paths as the frozen WP0 DLL. Aya and Hero combat had no matching frozen window in the WP0 archive."
+      },
+      "BossEnvironment": "THOIFNET_WP0=expedition THOIFNET_EXPEDITION_SCENARIO=elevator THOIFNET_WP3_BOSS=9 or 6, HeroCamp / Expedition",
+      "HeroEnvironment": "THOIFNET_WP0=settlement THOIFNET_WP3_HERO=1, HeroCamp / EndWin"
+    },
+    "B01Disposition": {
+      "ProductionEnabled": false,
+      "ProductionReuseMetadataFieldsPresent": false,
+      "TestOptInRetained": true,
+      "Finding": "Aya P99 was 22.5276/22.5693 ms with both switches off, 23.4982/23.3809 ms with both switches enabled, 23.4856 ms with B01 only and 22.5408 ms with B02 only. B01 reuse was removed from the production path and defaults off in test builds.",
+      "MitigationCommit": "0db4a02315da3014c91e630c9964af0b0f3e15a9",
+      "SingleToggleRepeatFinding": "The single B01-only repeat on the B01 rollback build had lower P99 (21.9164 vs 22.7198 ms) and fewer peak entities (191 vs 209). A stable benefit was not established. Production retains the rollback."
+    },
+    "B02Disposition": {
+      "PathCacheProductionEnabled": false,
+      "RuntimeRegistrationDeduplicationProductionEnabled": true,
+      "TestOptInRetained": true,
+      "Finding": "On the B01 rollback build, Marisa P99 was 14.9510 and 14.9881 ms with the B02 cache enabled versus 12.8047 ms with it disabled. Reusing the visual lifetime component produced 15.0690 ms enabled and 19.1287 ms disabled. Across rounds the direction was unstable, so production retains registration deduplication and uses the original traversal.",
+      "MitigationCommit": "b9b0324d87de0d8999f622dd149551cfd38db367"
+    },
+    "CandidateTestModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+    "CandidateScenarios": {
+      "Doremy": [
+        {
+          "Case": "verified-boss9-off",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "7461e5e5d3aaa45cfa037808358da9e5515219aab3399c9560ac2eb6edc3d4f8",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "GuestBulletVisibility": {
+            "Samples": 600,
+            "Average": 45.610555013020836,
+            "Max": 47.1344
+          },
+          "Host": {
+            "MetricsSha256": "6c6f421e21fdc39eeae1a55581eb39726a259977f04f01000329211acc0731e2",
+            "FrameCount": 1080,
+            "Seconds": 18.0053,
+            "WallFrameMs": {
+              "P95": 18.5024,
+              "P99": 19.9243,
+              "Max": 26.9002
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 3.8837,
+              "P99": 4.4833,
+              "Max": 7.0318
+            },
+            "GcCollectionsByGeneration": [
+              0,
+              0,
+              0
+            ],
+            "Entities": {
+              "P95": 101,
+              "P99": 104,
+              "Max": 107
+            }
+          },
+          "GuestMetricsSha256": "6e64aa801de745d2aaa3ac40731125a3b2744638c7991cc6baa0fa63c6cef44f",
+          "ProjectileAudit": {
+            "HostSha256": "2e942ce1d2df0ccd476c587cac5babcaeee554b47789ca4fee26ce04725ce41f",
+            "GuestSha256": "d9c1f4171da3438031fbd42891a4711d2725c1c4d47328c5b99ba26ddb58cee6",
+            "Matched": 660,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 600,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 1162,
+            "ClearedTrails": 0,
+            "GuestRetired": 544,
+            "GuestDisplayedBeforeRetirement": 544
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 12,
+            "PeakIdleNodes": 236
+          }
+        },
+        {
+          "Case": "verified-boss9-on",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "49d218b5d320b1325e75287dcfc0ba313bebdfb189e635270fcdc3836c00d1ab",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "GuestBulletVisibility": {
+            "Samples": 600,
+            "Average": 39.671834309895836,
+            "Max": 47.6532
+          },
+          "Host": {
+            "MetricsSha256": "1c2f77419d13b090112a04b04fa6d07be17e6320a21477aed281eef7b1e12a78",
+            "FrameCount": 1080,
+            "Seconds": 18.0039,
+            "WallFrameMs": {
+              "P95": 18.2726,
+              "P99": 19.219,
+              "Max": 27.7166
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 3.3516,
+              "P99": 4.0197,
+              "Max": 5.8236
+            },
+            "GcCollectionsByGeneration": [
+              0,
+              0,
+              0
+            ],
+            "Entities": {
+              "P95": 100,
+              "P99": 102,
+              "Max": 106
+            }
+          },
+          "GuestMetricsSha256": "09fb690a0804e4205ab791615804b8bd14e02f9a2426b4ed3e0dc626e2c8ef09",
+          "ProjectileAudit": {
+            "HostSha256": "28e79137881835ef6727eb24cdd1bd77cd151100e9c620cef72d137be81a203a",
+            "GuestSha256": "651f3b69723f98a58f94170fca53ac397541b9dc7d3f1c809cf4f6e6679e7376",
+            "Matched": 659,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 600,
+            "HostMetadata": {
+              "Enabled": true,
+              "Reused": 524
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 525,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 1162,
+            "ClearedTrails": 0,
+            "GuestRetired": 544,
+            "GuestDisplayedBeforeRetirement": 544
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 12,
+            "PeakIdleNodes": 236
+          }
+        }
+      ],
+      "Aya": [
+        {
+          "Case": "verified-boss6-off",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "82f4f4dc92471022bbcbe538a9199925a8ff431bcb69e29a225e9768e81cffa6",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "GuestBulletVisibility": {
+            "Samples": 1643,
+            "Average": 43.85071358010309,
+            "Max": 51.7349243
+          },
+          "Host": {
+            "MetricsSha256": "75f45e70e072ae234b080d45caeb7cd4f8f30c015afacc3fdabbe09f2ad78c6b",
+            "FrameCount": 1078,
+            "Seconds": 18.0041,
+            "WallFrameMs": {
+              "P95": 21.2229,
+              "P99": 22.5276,
+              "Max": 36.6351
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 6.2905,
+              "P99": 7.3457,
+              "Max": 25.172
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 194,
+              "P99": 200,
+              "Max": 206
+            }
+          },
+          "GuestMetricsSha256": "bd762857f002118682082aa4b51abd570ed3149021020c2a472e9fadcb73306d",
+          "ProjectileAudit": {
+            "HostSha256": "5667be9dfdcc29928e3a1dde9e8317fd266ee631609783298ac446e2e4c9a11c",
+            "GuestSha256": "a148663d5a63cc6a5737b6934f1bc326f9e9e632b42b5eb04c75f080b5ea81ed",
+            "Matched": 2155,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 1703,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 18600,
+            "ClearedTrails": 1550,
+            "GuestRetired": 1955,
+            "GuestDisplayedBeforeRetirement": 1900
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 74,
+            "PeakIdleNodes": 835
+          }
+        },
+        {
+          "Case": "verified-boss6-on",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "96ba66f35ac8285f6fa6c9146ba1221261a92af6585feaa7c1a33d28072c51a6",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "GuestBulletVisibility": {
+            "Samples": 1496,
+            "Average": 43.88978009555429,
+            "Max": 52.7496338
+          },
+          "Host": {
+            "MetricsSha256": "b24c783f72fc3d9d13532e73431ed54d587e62988fe28f8b0a26f61a84d9055f",
+            "FrameCount": 1078,
+            "Seconds": 18.0124,
+            "WallFrameMs": {
+              "P95": 21.7847,
+              "P99": 23.4982,
+              "Max": 40.1387
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 5.8803,
+              "P99": 6.8548,
+              "Max": 15.2883
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 191,
+              "P99": 196,
+              "Max": 202
+            }
+          },
+          "GuestMetricsSha256": "ecb655d32c90598912474955bc753dc34878acadb343ae67f1da20b4f378b2d2",
+          "ProjectileAudit": {
+            "HostSha256": "0d7283ccf4dab1a263e6ef16c40c132693ee16a767edb101e823c4a41e40d6cc",
+            "GuestSha256": "6d1b345323b8b9aebdbd0e89d7c1c247f72ea9c1dd2cb40a286a61ddf37d12c8",
+            "Matched": 2106,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 1663,
+            "HostMetadata": {
+              "Enabled": true,
+              "Reused": 1495
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 1496,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 18348,
+            "ClearedTrails": 1529,
+            "GuestRetired": 1928,
+            "GuestDisplayedBeforeRetirement": 1761
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 66,
+            "PeakIdleNodes": 744
+          }
+        },
+        {
+          "Case": "verified-boss6-on-repeat",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "47b5e2a18bf11649e0611c1b54d20b1c19a96560c747c4bdc6bd1c457d7156d5",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "GuestBulletVisibility": {
+            "Samples": 1522,
+            "Average": 44.4853402938542,
+            "Max": 51.0940552
+          },
+          "Host": {
+            "MetricsSha256": "cb6c0d38f2968f2bb0514d46d2b8b277ba5d7ae77506cbc1e1f60f990e5fe5bd",
+            "FrameCount": 1078,
+            "Seconds": 18.0005,
+            "WallFrameMs": {
+              "P95": 22.167,
+              "P99": 23.3809,
+              "Max": 38.8562
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 5.8681,
+              "P99": 6.776,
+              "Max": 15.9987
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 191,
+              "P99": 198,
+              "Max": 203
+            }
+          },
+          "GuestMetricsSha256": "55b9066f563d6030d93c5da150001c510537fe63ec709ddd47cdb6b949c0e13b",
+          "ProjectileAudit": {
+            "HostSha256": "a485a5bddf409af21a2398e5f113af48683e9b04c25d0f16ec624a194182d0c8",
+            "GuestSha256": "6e80080e8d14c8cef374847fe91f102d5ed0830414ffad35e2a5d5a2b125fdea",
+            "Matched": 2120,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 1671,
+            "HostMetadata": {
+              "Enabled": true,
+              "Reused": 1501
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 1502,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 18348,
+            "ClearedTrails": 1529,
+            "GuestRetired": 1927,
+            "GuestDisplayedBeforeRetirement": 1778
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 72,
+            "PeakIdleNodes": 807
+          }
+        },
+        {
+          "Case": "verified-boss6-off-repeat",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "e9b99e8e5961568677695d2f86862517e0bd3e598649be444af129d9ab201e26",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "GuestBulletVisibility": {
+            "Samples": 1519,
+            "Average": 45.89596635970416,
+            "Max": 51.3839722
+          },
+          "Host": {
+            "MetricsSha256": "5b6060cbea8f6eae3060a056a6f3d683474070f09a63ffa43882dd5f77405c81",
+            "FrameCount": 1078,
+            "Seconds": 18.0089,
+            "WallFrameMs": {
+              "P95": 20.8155,
+              "P99": 22.5693,
+              "Max": 47.656
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 5.8609,
+              "P99": 6.8352,
+              "Max": 14.9195
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 193,
+              "P99": 199,
+              "Max": 203
+            }
+          },
+          "GuestMetricsSha256": "ebb7efa32e275a54404fb45cce8b4eef75eb01c47d95b69ca2b9109ada77a0e7",
+          "ProjectileAudit": {
+            "HostSha256": "0ef0ec43b04bb14367f8a5225311e8190b4414279d77ef6a9549ba9a9d47598b",
+            "GuestSha256": "e0758add140d8170e2972974ad986b9f7d9c37ff87ac40fdf6452f78d9c4ef5f",
+            "Matched": 2141,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 1688,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 18384,
+            "ClearedTrails": 1532,
+            "GuestRetired": 1932,
+            "GuestDisplayedBeforeRetirement": 1763
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 69,
+            "PeakIdleNodes": 770
+          }
+        },
+        {
+          "Case": "verified-boss6-b01-only",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "d8fde9adb6a5d9c58010f76d7cd56908b4565ee1b8025d3f5b6f3765523b0103",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "GuestBulletVisibility": {
+            "Samples": 1483,
+            "Average": 45.1377307894418,
+            "Max": 54.8782349
+          },
+          "Host": {
+            "MetricsSha256": "45d4c275d4770610de9775efa3a76fa477ded82d1f9492e5c1ef3b31afb7afba",
+            "FrameCount": 1077,
+            "Seconds": 18.0067,
+            "WallFrameMs": {
+              "P95": 21.2835,
+              "P99": 23.4856,
+              "Max": 42.3475
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 6.0072,
+              "P99": 7.1752,
+              "Max": 13.8985
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 188,
+              "P99": 193,
+              "Max": 197
+            }
+          },
+          "GuestMetricsSha256": "3d7baa66f3cdc32b1252c25effd4761980345bfac19f4cc3f27c0f4abb6e9c56",
+          "ProjectileAudit": {
+            "HostSha256": "fa192772a5a013874a0a8a6f6352303639466595a811dc3884f7bc751773b85f",
+            "GuestSha256": "bcd51c4e874649fe937cb64ad1bc4ac66d0d931d36716bb7a71356b4afb4be70",
+            "Matched": 2120,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 1672,
+            "HostMetadata": {
+              "Enabled": true,
+              "Reused": 1505
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 18360,
+            "ClearedTrails": 1530,
+            "GuestRetired": 1928,
+            "GuestDisplayedBeforeRetirement": 1743
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 54,
+            "PeakIdleNodes": 640
+          }
+        },
+        {
+          "Case": "verified-boss6-b02-only",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "dc88434f2c0346832d3fefe8d151e2349eb16f429496de13763593ff5f7d689d",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "GuestBulletVisibility": {
+            "Samples": 1652,
+            "Average": 41.75091482536556,
+            "Max": 58.46405
+          },
+          "Host": {
+            "MetricsSha256": "554a4a7e17862d0fc9e07ad9ce0e5a7efafcacf80e9f364b3967bf444f93c119",
+            "FrameCount": 1078,
+            "Seconds": 18.0103,
+            "WallFrameMs": {
+              "P95": 21.2694,
+              "P99": 22.5408,
+              "Max": 41.6724
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 5.8303,
+              "P99": 6.9752,
+              "Max": 30.944
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 191,
+              "P99": 196,
+              "Max": 201
+            }
+          },
+          "GuestMetricsSha256": "9aa3419bac3c4565c9ff0dc5c6317faeec303a30245af396f2c98598ae5fa5a3",
+          "ProjectileAudit": {
+            "HostSha256": "ef25e848387b854752e3820566d15c51bd9a8b8fd902d6b978a2a645348c29f4",
+            "GuestSha256": "d87c826d59007f1ceca74f895fdc33923f08a90c827cca9b6cc651a58ea2234a",
+            "Matched": 2136,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 1688,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 1521,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 18552,
+            "ClearedTrails": 1546,
+            "GuestRetired": 1947,
+            "GuestDisplayedBeforeRetirement": 1915
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 59,
+            "PeakIdleNodes": 627
+          }
+        }
+      ],
+      "HeroMarisa": [
+        {
+          "Case": "verified-hero-marisa-off",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "ceac36a40edac26b0c31b7e9d96aa29cb5d0663e964ea7e0c9fdffe7db15b836",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "HeroLevel": 5002,
+          "NativeBoss": "魔理沙A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 703,
+            "Average": 37.65826815392181,
+            "Max": 46.13495
+          },
+          "Host": {
+            "MetricsSha256": "1336a8e20e0d5f192c9cff019299496dcd359a79384cb8ffdda27fb441a4aa2f",
+            "FrameCount": 2387,
+            "Seconds": 18.0037,
+            "WallFrameMs": {
+              "P95": 10.419,
+              "P99": 12.3931,
+              "Max": 25.3102
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.3185,
+              "P99": 5.2074,
+              "Max": 7.1602
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 190,
+              "P99": 206,
+              "Max": 208
+            }
+          },
+          "GuestMetricsSha256": "eb6be1c75e9efe6c86ca0e79de8120cccf9e9a97f04a390389489ebcd86d6968",
+          "ProjectileAudit": {
+            "HostSha256": "bd7dddb1dcbca15186a777ebf5f2891d8770b5769525b3b82f49f2f635a7799e",
+            "GuestSha256": "dc823fa22dade538cbd4bf6459a5b3201d8a519ecf47bff11a78c231338ba4ea",
+            "Matched": 1001,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 703,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 2363,
+            "ClearedTrails": 0,
+            "GuestRetired": 880,
+            "GuestDisplayedBeforeRetirement": 880
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 136,
+            "PeakIdleNodes": 482
+          }
+        },
+        {
+          "Case": "verified-hero-on",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "30f29d7338a0da8c8e58636367ee52eb7b0570737b7ccc9628332215aa433103",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "HeroLevel": 5002,
+          "NativeBoss": "魔理沙A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 701,
+            "Average": 37.59911465066646,
+            "Max": 44.0063477
+          },
+          "Host": {
+            "MetricsSha256": "77b2c3ae769e1d21f8b9ae5bd98b36b529f8fde8e304dbab3eabea3447b699ad",
+            "FrameCount": 2323,
+            "Seconds": 18.0075,
+            "WallFrameMs": {
+              "P95": 11.1123,
+              "P99": 13.3358,
+              "Max": 21.9056
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.2526,
+              "P99": 5.3852,
+              "Max": 10.386
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 184,
+              "P99": 206,
+              "Max": 209
+            }
+          },
+          "GuestMetricsSha256": "2679a46a83a210c43427e0f2978b313247d970cfbde739138d358e1f30b6b4ee",
+          "ProjectileAudit": {
+            "HostSha256": "95073489a2e060514992ce03bbad51306418b0bb98f129f958fea55a37d9186c",
+            "GuestSha256": "8e79d362a2c705a80f2edaf39f0fe5b1f891bcf1f3ed91a70498e3698689c998",
+            "Matched": 1000,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 701,
+            "HostMetadata": {
+              "Enabled": true,
+              "Reused": 208
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 96,
+              "Registered": 676
+            },
+            "ClearedParticleSystems": 2364,
+            "ClearedTrails": 0,
+            "GuestRetired": 879,
+            "GuestDisplayedBeforeRetirement": 879
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 135,
+            "PeakIdleNodes": 483
+          }
+        },
+        {
+          "Case": "verified-hero-on-attempt2",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "8c6e0817376b5d5d657eb5d1cf435404901ba7166ae94473a808626f8bac65a0",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "HeroLevel": 5002,
+          "NativeBoss": "魔理沙A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 702,
+            "Average": 37.71712909057269,
+            "Max": 49.88861
+          },
+          "Host": {
+            "MetricsSha256": "8b89fdf45a5f77aa4eec734387c510bdf9f97000f64824f92f66fa303456d2bc",
+            "FrameCount": 2368,
+            "Seconds": 18.0062,
+            "WallFrameMs": {
+              "P95": 10.585,
+              "P99": 12.766,
+              "Max": 27.5296
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.2601,
+              "P99": 5.0522,
+              "Max": 6.7901
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 184,
+              "P99": 207,
+              "Max": 208
+            }
+          },
+          "GuestMetricsSha256": "5ceef82d79d6995ed5d40b3f645aa8e87a7173a0a78c0ef156f5491be57be498",
+          "ProjectileAudit": {
+            "HostSha256": "df238a12297d0fb660a1df9c2f3e81ba9b66b06a2488d299c3191601e9498a3d",
+            "GuestSha256": "9a0c956a6604fed6514e57c74afa3c494b2d74be2788fd562b036a4c4c169c04",
+            "Matched": 1000,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 702,
+            "HostMetadata": {
+              "Enabled": true,
+              "Reused": 208
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 97,
+              "Registered": 676
+            },
+            "ClearedParticleSystems": 2366,
+            "ClearedTrails": 0,
+            "GuestRetired": 880,
+            "GuestDisplayedBeforeRetirement": 880
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 136,
+            "PeakIdleNodes": 488
+          }
+        },
+        {
+          "Case": "verified-hero-on-attempt3",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "deb0a95f9b814ed3a30022b49539abbd202f59bf739f0d94363bdd1b82e7016b",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "HeroLevel": 5002,
+          "NativeBoss": "魔理沙A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 700,
+            "Average": 37.94269016810826,
+            "Max": 49.16382
+          },
+          "Host": {
+            "MetricsSha256": "12b5b5e772beb4584c74a1e53d36ed50db92ae69d0a3f2533325388c0eac8afc",
+            "FrameCount": 2361,
+            "Seconds": 18.0075,
+            "WallFrameMs": {
+              "P95": 10.9388,
+              "P99": 13.2899,
+              "Max": 25.0932
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.2893,
+              "P99": 5.204,
+              "Max": 18.6331
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 184,
+              "P99": 206,
+              "Max": 209
+            }
+          },
+          "GuestMetricsSha256": "517296a51a65733820e286b9ad07073a78614ae3e49f99b481da4cc9dc9675e9",
+          "ProjectileAudit": {
+            "HostSha256": "cc8b17e3b061b3dc598a753be0eef991c709b05cb87a69529d75dac1c37c8367",
+            "GuestSha256": "35e243a6c06bb148c598e789f4707fe714b3edad8bb35c32d92399e43b17a75b",
+            "Matched": 998,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 700,
+            "HostMetadata": {
+              "Enabled": true,
+              "Reused": 206
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 95,
+              "Registered": 676
+            },
+            "ClearedParticleSystems": 2364,
+            "ClearedTrails": 0,
+            "GuestRetired": 879,
+            "GuestDisplayedBeforeRetirement": 879
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 138,
+            "PeakIdleNodes": 492
+          }
+        }
+      ],
+      "HeroClownpiece": {
+        "Case": "verified-hero-base",
+        "GameGatePassed": true,
+        "FormalSavesUnchanged": true,
+        "ReportSha256": "30d7a0cb65188e3403d626820e093ce702b997652bc648e221426d73ab746ec2",
+        "ModSha256": "25cad5ba6fbae18a8eb3902fde5b51051847f89003c70661b4c4696b6cee774b",
+        "HeroLevel": 5001,
+        "NativeBoss": "皮丝A(Clone)",
+        "GuestBulletVisibility": {
+          "Samples": 190,
+          "Average": 51.973844829358555,
+          "Max": 243.141174
+        },
+        "Host": {
+          "MetricsSha256": "a29a4acb34b852d6ca5226324ecdfec1afe964809d603f7dc2835af222a60a22",
+          "FrameCount": 2491,
+          "Seconds": 18.001,
+          "WallFrameMs": {
+            "P95": 9.4477,
+            "P99": 11.1155,
+            "Max": 20.8397
+          },
+          "ScriptUpdateAndLateUpdateMs": {
+            "P95": 3.876,
+            "P99": 4.673,
+            "Max": 8.812
+          },
+          "GcCollectionsByGeneration": [
+            1,
+            1,
+            1
+          ],
+          "Entities": {
+            "P95": 104,
+            "P99": 104,
+            "Max": 106
+          }
+        },
+        "GuestMetricsSha256": "09196e3f19acd57fa99433bf571b474aa6d84bba91359168a069528846b3da39"
+      },
+      "Flights": [
+        {
+          "Case": "verified-flight-off",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "f5d6146778c0ec18cc7eacfdf8dc9f56a3c4da9f632a42d4dde05effc52e4c3c",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "GuestBulletVisibility": {
+            "Samples": 2523,
+            "Average": 42.403001516903856,
+            "Max": 440.101624
+          },
+          "FlightAudit": {
+            "Level": 5001,
+            "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+            "FileSha256": "4e0a2138f966cdc2f1734dbbca1e3e172d17ae57b84d45b2f01dca20ad90bcb1",
+            "HostFileSha256": "f2c8f434f92f9dd1d5353e57fe9a13bf764c6a6cb88c2c7bcaa18ec19ecfb98b",
+            "RegisteredAssets": 209,
+            "HostGuestAssetKeysAndPathsMatch": true,
+            "Flights": [
+              {
+                "Id": 9,
+                "Actor": 1,
+                "Particles": 69,
+                "TrailPoints": 13,
+                "AttachedVisible": true,
+                "DrainingVisible": true,
+                "Removed": true
+              },
+              {
+                "Id": 44,
+                "Actor": 1,
+                "Particles": 92,
+                "TrailPoints": 41,
+                "AttachedVisible": true,
+                "DrainingVisible": true,
+                "Removed": true
+              },
+              {
+                "Id": 178,
+                "Actor": 2,
+                "Particles": 67,
+                "TrailPoints": 13,
+                "AttachedVisible": true,
+                "DrainingVisible": true,
+                "Removed": true
+              },
+              {
+                "Id": 276,
+                "Actor": 2,
+                "Particles": 94,
+                "TrailPoints": 41,
+                "AttachedVisible": true,
+                "DrainingVisible": true,
+                "Removed": true
+              }
+            ]
+          },
+          "ProjectileAudit": {
+            "HostSha256": "a8071f83c8f187138ea3fd4613858a8fa4e3ef779c4f3927c35862b204981904",
+            "GuestSha256": "418dc8004fcb876f13d9427064a0cc0d9e4c06f8068910a45fb4188da41eaa3f",
+            "Matched": 4694,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 2523,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 12558,
+            "ClearedTrails": 939,
+            "GuestRetired": 4359,
+            "GuestDisplayedBeforeRetirement": 4359
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 432,
+            "PeakIdleNodes": 1536
+          }
+        },
+        {
+          "Case": "verified-flight-on",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "a62dbd18bb41c27d36ef9b1fe9b87b454a755fb7bbacb037a9c2295a9c84618e",
+          "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+          "GuestBulletVisibility": {
+            "Samples": 2504,
+            "Average": 42.61111603758206,
+            "Max": 438.804626
+          },
+          "FlightAudit": {
+            "Level": 5001,
+            "ModSha256": "39c5e04790b4be52a9b2a515f4d126bcae4d7248476d7a07aad3eb1815042237",
+            "FileSha256": "ba066397fd11810d8ec997982a6a32aef3c2285b62fe8647377366394a901a87",
+            "HostFileSha256": "00ed026dd1bc364a5b55ed5a5ec40acc0934cff6a3797cd434cc2338aaaecca8",
+            "RegisteredAssets": 209,
+            "HostGuestAssetKeysAndPathsMatch": true,
+            "Flights": [
+              {
+                "Id": 9,
+                "Actor": 1,
+                "Particles": 67,
+                "TrailPoints": 20,
+                "AttachedVisible": true,
+                "DrainingVisible": true,
+                "Removed": true
+              },
+              {
+                "Id": 44,
+                "Actor": 1,
+                "Particles": 91,
+                "TrailPoints": 44,
+                "AttachedVisible": true,
+                "DrainingVisible": true,
+                "Removed": true
+              },
+              {
+                "Id": 179,
+                "Actor": 2,
+                "Particles": 67,
+                "TrailPoints": 11,
+                "AttachedVisible": true,
+                "DrainingVisible": true,
+                "Removed": true
+              },
+              {
+                "Id": 275,
+                "Actor": 2,
+                "Particles": 92,
+                "TrailPoints": 41,
+                "AttachedVisible": true,
+                "DrainingVisible": true,
+                "Removed": true
+              }
+            ]
+          },
+          "ProjectileAudit": {
+            "HostSha256": "9548d9177bc782ca29458ea18db5c0db70bc73bee5715014a0b81de07f95999e",
+            "GuestSha256": "ad4f3d95a08646beafc7139ca22625935b93df99fa8139182888a0ed4f37a091",
+            "Matched": 4693,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 2510,
+            "HostMetadata": {
+              "Enabled": true,
+              "Reused": 2896
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 1584,
+              "Registered": 981
+            },
+            "ClearedParticleSystems": 12665,
+            "ClearedTrails": 939,
+            "GuestRetired": 4376,
+            "GuestDisplayedBeforeRetirement": 4370
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 432,
+            "PeakIdleNodes": 1536
+          }
+        }
+      ]
+    },
+    "B01RollbackBuild": {
+      "TestModSha256": "c3de1de75cf866144de64349f78e7a691cdf8de58fa4e7f6a1601a1bb0412669",
+      "Runs": [
+        {
+          "Case": "final-boss9-production",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "8b8fe21d4b270d117bc50b7991ab92a9554cab10f95340c77b85cbcfd9b9b7c6",
+          "ModSha256": "c3de1de75cf866144de64349f78e7a691cdf8de58fa4e7f6a1601a1bb0412669",
+          "GuestBulletVisibility": {
+            "Samples": 600,
+            "Average": 47.7093251546224,
+            "Max": 49.331665
+          },
+          "Host": {
+            "MetricsSha256": "c1e76f04de53f452040f5cc0faa08b79ceeba225b1916a1e55ca9419db42273f",
+            "FrameCount": 1080,
+            "Seconds": 18.0054,
+            "WallFrameMs": {
+              "P95": 18.5787,
+              "P99": 19.4443,
+              "Max": 27.0611
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 3.749,
+              "P99": 4.4647,
+              "Max": 6.6796
+            },
+            "GcCollectionsByGeneration": [
+              0,
+              0,
+              0
+            ],
+            "Entities": {
+              "P95": 101,
+              "P99": 103,
+              "Max": 107
+            }
+          },
+          "GuestMetricsSha256": "96b118eaac7483a11462192e8a248428293920e49303da482a02d93803c58729",
+          "ProjectileAudit": {
+            "HostSha256": "ed91f24a0c1bde598c2ec7bdfc322ddc0b05d09371b7f9d7f2f18a4ea12134fc",
+            "GuestSha256": "5621a06359409c10b4fc4d172656cb4f81ddc7631f9f28eb6dfecb5deb5d26ff",
+            "Matched": 660,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 600,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 525,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 1162,
+            "ClearedTrails": 0,
+            "GuestRetired": 544,
+            "GuestDisplayedBeforeRetirement": 544
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 12,
+            "PeakIdleNodes": 236
+          }
+        },
+        {
+          "Case": "final-boss9-off",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "af71de25635dd78d2ecc317fd53f329b4fda98867fea8afa0594a721796209ec",
+          "ModSha256": "c3de1de75cf866144de64349f78e7a691cdf8de58fa4e7f6a1601a1bb0412669",
+          "GuestBulletVisibility": {
+            "Samples": 600,
+            "Average": 36.627298990885414,
+            "Max": 51.42212
+          },
+          "Host": {
+            "MetricsSha256": "cdb398e929e77b74bd5e0f4b7700be6484ea6d09fc81ba8f332269bc2b4b63df",
+            "FrameCount": 1081,
+            "Seconds": 18.0128,
+            "WallFrameMs": {
+              "P95": 18.6831,
+              "P99": 19.5245,
+              "Max": 28.9754
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 3.3618,
+              "P99": 4.0114,
+              "Max": 14.4477
+            },
+            "GcCollectionsByGeneration": [
+              0,
+              0,
+              0
+            ],
+            "Entities": {
+              "P95": 100,
+              "P99": 103,
+              "Max": 107
+            }
+          },
+          "GuestMetricsSha256": "06dfc43adc5c5fc35ab234d52532ca4c006613f5db3bef12fad093529ea0f857",
+          "ProjectileAudit": {
+            "HostSha256": "ab249b5bc30873baa0a30a05cf46132a626d7bb594dada67f31f9f9b6c8257df",
+            "GuestSha256": "a732aa7899074b519c562285f9a5922d0cfcce778f5d515d9a5d2e38da0acb68",
+            "Matched": 660,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 600,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 1162,
+            "ClearedTrails": 0,
+            "GuestRetired": 544,
+            "GuestDisplayedBeforeRetirement": 544
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 13,
+            "PeakIdleNodes": 236
+          }
+        },
+        {
+          "Case": "final-boss6-production",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "a5d5aa2be4d34ee12bcd34faa285b5bb9eb9607fad2cb520fb57a387c685805d",
+          "ModSha256": "c3de1de75cf866144de64349f78e7a691cdf8de58fa4e7f6a1601a1bb0412669",
+          "GuestBulletVisibility": {
+            "Samples": 1552,
+            "Average": 43.175387628299674,
+            "Max": 52.8564453
+          },
+          "Host": {
+            "MetricsSha256": "45bb61ce08e8b6a4d2eb7fafcecfce4a96d923eaaf63a6878e45c1917e06f7b4",
+            "FrameCount": 1078,
+            "Seconds": 18.0119,
+            "WallFrameMs": {
+              "P95": 21.3571,
+              "P99": 23.0736,
+              "Max": 39.8458
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 5.9722,
+              "P99": 6.802,
+              "Max": 15.0699
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 189,
+              "P99": 194,
+              "Max": 204
+            }
+          },
+          "GuestMetricsSha256": "85301f905260cf9f52dc071d8738fef788f939945e40eba38b0dfdc28fa9d2d1",
+          "ProjectileAudit": {
+            "HostSha256": "888d3b2efd2eaef3df1c51c4f9c731dbadfc7626874fc868cbe8f2956ccd24c5",
+            "GuestSha256": "fc593cca289dcabac0fa5043fc33c06fe51cfb38478751b94981304daf993d8c",
+            "Matched": 2131,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 1684,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 1513,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 18456,
+            "ClearedTrails": 1538,
+            "GuestRetired": 1940,
+            "GuestDisplayedBeforeRetirement": 1812
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 65,
+            "PeakIdleNodes": 731
+          }
+        },
+        {
+          "Case": "final-boss6-off",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "7361c8b93a33463f34bde9d2ba0e497264b51c53e5379777e84cbeca01b736bf",
+          "ModSha256": "c3de1de75cf866144de64349f78e7a691cdf8de58fa4e7f6a1601a1bb0412669",
+          "GuestBulletVisibility": {
+            "Samples": 1626,
+            "Average": 40.69119743168867,
+            "Max": 52.81067
+          },
+          "Host": {
+            "MetricsSha256": "6bb99e0d5a2f25e1546eb44faa9e402788eb5bd00febd6a1959eeca3af28ebd8",
+            "FrameCount": 1078,
+            "Seconds": 18.0133,
+            "WallFrameMs": {
+              "P95": 20.7736,
+              "P99": 22.7198,
+              "Max": 42.9692
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 5.8962,
+              "P99": 6.8359,
+              "Max": 14.7484
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 193,
+              "P99": 200,
+              "Max": 209
+            }
+          },
+          "GuestMetricsSha256": "a7caa7306545958fe79a32727fc0cd958e726135f4d4e9ce0afdce9725113925",
+          "ProjectileAudit": {
+            "HostSha256": "fe6a971150080ed2a35eca16bea3398a65fb5dc0dce7c89b90990fe3fe992a04",
+            "GuestSha256": "5dc3fcc0c69fdc5b18c484ddad34bcf0d5e18b1bad90a5e020feb30e76c387f7",
+            "Matched": 2145,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 1695,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 18624,
+            "ClearedTrails": 1552,
+            "GuestRetired": 1956,
+            "GuestDisplayedBeforeRetirement": 1891
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 73,
+            "PeakIdleNodes": 833
+          }
+        },
+        {
+          "Case": "final-boss6-b01",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "c20696b6ebbff1fd47d7cf6a8bdab75f724cbb018083e36bd000c8071aab8276",
+          "ModSha256": "c3de1de75cf866144de64349f78e7a691cdf8de58fa4e7f6a1601a1bb0412669",
+          "GuestBulletVisibility": {
+            "Samples": 1560,
+            "Average": 41.16865793863932,
+            "Max": 57.800293
+          },
+          "Host": {
+            "MetricsSha256": "afd6dc035978eb4935b394dfba4ffd6ee690b64b9bcfcbbed87e14a660c0dda7",
+            "FrameCount": 1078,
+            "Seconds": 18.0162,
+            "WallFrameMs": {
+              "P95": 20.1156,
+              "P99": 21.9164,
+              "Max": 45.1033
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 5.3416,
+              "P99": 6.1564,
+              "Max": 15.4622
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 183,
+              "P99": 189,
+              "Max": 191
+            }
+          },
+          "GuestMetricsSha256": "4ea9b01a9062e7754f9304172897af9643c9ac422f40c74cb31415868c942657",
+          "ProjectileAudit": {
+            "HostSha256": "585670da3da9f5e7fe5cb0cff32ae8047b40a04d2a648a4dcc8e788dc0607321",
+            "GuestSha256": "9088ba406baa5941ff3c25d354d5959f87ba2ad4febcf5c32b1560a9771c160a",
+            "Matched": 2064,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 1630,
+            "HostMetadata": {
+              "Enabled": true,
+              "Reused": 1469
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 17796,
+            "ClearedTrails": 1483,
+            "GuestRetired": 1872,
+            "GuestDisplayedBeforeRetirement": 1807
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 60,
+            "PeakIdleNodes": 666
+          }
+        },
+        {
+          "Case": "final-hero-production",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "350d9f4f964616bdf81518166d3635f4f94002b2739b1974c75a957dfccc55bd",
+          "ModSha256": "c3de1de75cf866144de64349f78e7a691cdf8de58fa4e7f6a1601a1bb0412669",
+          "HeroLevel": 5001,
+          "NativeBoss": "皮丝A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 190,
+            "Average": 52.06029791581003,
+            "Max": 224.082947
+          },
+          "Host": {
+            "MetricsSha256": "886d269175fef6e3a51fe52eeeb1be8acea9fe5cc38d0c91900aaef9fab307f4",
+            "FrameCount": 2435,
+            "Seconds": 18.0027,
+            "WallFrameMs": {
+              "P95": 9.8131,
+              "P99": 11.2793,
+              "Max": 23.5491
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 3.919,
+              "P99": 4.5911,
+              "Max": 16.9454
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 104,
+              "P99": 104,
+              "Max": 105
+            }
+          },
+          "GuestMetricsSha256": "a425998c0087c739a296945b2a103457a0ba9d833051e63615e31e19ba936c89",
+          "ProjectileAudit": {
+            "HostSha256": "4d2ca95b043f5c25caf79ca48596f63ffbee138e4eec805d246c21066cd766a6",
+            "GuestSha256": "f70e0c32653c44d23ecd8745235752e87e4b392e991ad359f3f0d11095ffcede",
+            "Matched": 451,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 192,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 1,
+              "Registered": 255
+            },
+            "ClearedParticleSystems": 1379,
+            "ClearedTrails": 0,
+            "GuestRetired": 369,
+            "GuestDisplayedBeforeRetirement": 369
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 144,
+            "PeakIdleNodes": 611
+          }
+        },
+        {
+          "Case": "final-hero-off",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "7558a80888be84de19e251ef6df210b5ed34eed9bc99b232000945c06a448a37",
+          "ModSha256": "c3de1de75cf866144de64349f78e7a691cdf8de58fa4e7f6a1601a1bb0412669",
+          "HeroLevel": 5001,
+          "NativeBoss": "皮丝A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 190,
+            "Average": 52.75015580026727,
+            "Max": 229.270935
+          },
+          "Host": {
+            "MetricsSha256": "9f0339ea507eb4037f6d0654294810e68e280fc45a65ac97d8d740d7dd88ab00",
+            "FrameCount": 2299,
+            "Seconds": 18.004,
+            "WallFrameMs": {
+              "P95": 10.672,
+              "P99": 12.6449,
+              "Max": 21.9744
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.2332,
+              "P99": 4.9453,
+              "Max": 8.8682
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 104,
+              "P99": 104,
+              "Max": 105
+            }
+          },
+          "GuestMetricsSha256": "795fb5436fb2260f108180930538683916fc5479461671ef640fb5bfa27d881a",
+          "ProjectileAudit": {
+            "HostSha256": "796594326b01cc58358a5e5dd531dc0654914a5eb24c8bfad9ef4a2deb0845ed",
+            "GuestSha256": "b016da162ac65e02a474473b6bea8c5c7e892e6b05554115f3015614b900beca",
+            "Matched": 449,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 190,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 1379,
+            "ClearedTrails": 0,
+            "GuestRetired": 369,
+            "GuestDisplayedBeforeRetirement": 369
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 144,
+            "PeakIdleNodes": 611
+          }
+        },
+        {
+          "Case": "final-hero-production-attempt2",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "309befe86a83840eed78e9ca4c51ed9336ad8c883b6de0ae087c5893b82f3a08",
+          "ModSha256": "c3de1de75cf866144de64349f78e7a691cdf8de58fa4e7f6a1601a1bb0412669",
+          "HeroLevel": 5002,
+          "NativeBoss": "魔理沙A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 699,
+            "Average": 38.18513054363376,
+            "Max": 49.1027832
+          },
+          "Host": {
+            "MetricsSha256": "c7b0f6bdc8344e1ef01300392b27a59729c0a4aff3e2a70637b5320f9f3ceb23",
+            "FrameCount": 2271,
+            "Seconds": 18.0009,
+            "WallFrameMs": {
+              "P95": 12.1903,
+              "P99": 14.951,
+              "Max": 27.1033
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.7609,
+              "P99": 5.8789,
+              "Max": 9.7793
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 186,
+              "P99": 207,
+              "Max": 211
+            }
+          },
+          "GuestMetricsSha256": "3359af7f9a838fadd536bffaade3ce2d20bf61320036f6ce7bd0ca99eb61acff",
+          "ProjectileAudit": {
+            "HostSha256": "fef4df1be1cde85b1c230a1263079665b0422ad4c1f26bb12070bd8f4bd7a3d2",
+            "GuestSha256": "8a7ddaab3d55667e552853dd65d67df9b00adbde0d0691ef8139f11f53953efe",
+            "Matched": 997,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 699,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 94,
+              "Registered": 676
+            },
+            "ClearedParticleSystems": 2365,
+            "ClearedTrails": 0,
+            "GuestRetired": 878,
+            "GuestDisplayedBeforeRetirement": 878
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 138,
+            "PeakIdleNodes": 498
+          }
+        },
+        {
+          "Case": "final-hero-off-attempt2",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "0e0b225f99e0efe0d14051bc71270f1784036c2038a3bf5fa2925dee4ede13a8",
+          "ModSha256": "c3de1de75cf866144de64349f78e7a691cdf8de58fa4e7f6a1601a1bb0412669",
+          "HeroLevel": 5002,
+          "NativeBoss": "魔理沙A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 700,
+            "Average": 37.78251647949219,
+            "Max": 43.9071655
+          },
+          "Host": {
+            "MetricsSha256": "054d733bf117d887d47eee95750f73eab704ec5ae46a177bf1a05f24ac8a13c4",
+            "FrameCount": 2399,
+            "Seconds": 18.003,
+            "WallFrameMs": {
+              "P95": 10.9472,
+              "P99": 12.8047,
+              "Max": 20.7118
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.2999,
+              "P99": 5.2355,
+              "Max": 10.9466
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 192,
+              "P99": 208,
+              "Max": 211
+            }
+          },
+          "GuestMetricsSha256": "57b1e919599ab523609a9f5867f80bcf83eb6b171ee767129a4052448065b9c4",
+          "ProjectileAudit": {
+            "HostSha256": "6b8746d0f531023f2594557f753b126a541f46682d3e7b2f5dac4c268abe9bcd",
+            "GuestSha256": "38c33c1434fb4350383e4c4890e71bcae7082b8e58041af29040e9a4a8e7e512",
+            "Matched": 999,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 700,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 2367,
+            "ClearedTrails": 0,
+            "GuestRetired": 879,
+            "GuestDisplayedBeforeRetirement": 879
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 137,
+            "PeakIdleNodes": 493
+          }
+        },
+        {
+          "Case": "final-hero-production-repeat1",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "38852711e2d49ecc0a383d0f1e13baf93e86529f4109c28762cc48ca86cc74ae",
+          "ModSha256": "c3de1de75cf866144de64349f78e7a691cdf8de58fa4e7f6a1601a1bb0412669",
+          "HeroLevel": 5002,
+          "NativeBoss": "魔理沙A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 695,
+            "Average": 38.569717956103865,
+            "Max": 46.4553833
+          },
+          "Host": {
+            "MetricsSha256": "4b0909bc7d5466965df758209b0c99c68fc0e14d1e20a083230f0b31db6b2840",
+            "FrameCount": 2235,
+            "Seconds": 18.0034,
+            "WallFrameMs": {
+              "P95": 11.7636,
+              "P99": 14.9881,
+              "Max": 38.0405
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.7425,
+              "P99": 5.9011,
+              "Max": 19.7655
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 188,
+              "P99": 207,
+              "Max": 212
+            }
+          },
+          "GuestMetricsSha256": "e74ecd3a088421a999494ada64f15cd902dd596578c7ac464068e68c0bb041eb",
+          "ProjectileAudit": {
+            "HostSha256": "72033fb409251bde2e712a2143d0690bb94b442b35e1b05ac8989d147fe9fd53",
+            "GuestSha256": "a2d0fa1578938e6209ba7aa9d443cdc299be001635b087e4e0ed5e265ec81ed2",
+            "Matched": 993,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 695,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 90,
+              "Registered": 676
+            },
+            "ClearedParticleSystems": 2345,
+            "ClearedTrails": 0,
+            "GuestRetired": 871,
+            "GuestDisplayedBeforeRetirement": 871
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 135,
+            "PeakIdleNodes": 483
+          }
+        }
+      ]
+    },
+    "B02RepairTrial": {
+      "TestModSha256": "0ede37be8326ea1ed63bc05b0b3146384199bb35ea3d046093ceb381f2a3a2c8",
+      "Runs": [
+        {
+          "Case": "repair-hero-production",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "28ebf0c4c8649ab9489318dda6a0ddb1cf36247a1b12d2e73281fc5e9f62b25b",
+          "ModSha256": "0ede37be8326ea1ed63bc05b0b3146384199bb35ea3d046093ceb381f2a3a2c8",
+          "HeroLevel": 5001,
+          "NativeBoss": "皮丝A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 190,
+            "Average": 54.40095600328947,
+            "Max": 233.222961
+          },
+          "Host": {
+            "MetricsSha256": "be31db0bd5ba9fb98d2213dbdf273d503d8358ee7e14c7b07ba16ea1a916d8d0",
+            "FrameCount": 2188,
+            "Seconds": 18.0027,
+            "WallFrameMs": {
+              "P95": 12.1103,
+              "P99": 15.9612,
+              "Max": 34.837
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.516,
+              "P99": 5.8459,
+              "Max": 13.2769
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 104,
+              "P99": 104,
+              "Max": 105
+            }
+          },
+          "GuestMetricsSha256": "ee35a19aa9d2dcf49ade25a762953a2164d6c1f68ff5f625360c7a0db73fc12e",
+          "ProjectileAudit": {
+            "HostSha256": "314a150c635aa2d580dcd5fe88b41f65e95548f5a03b7c54a973e605def33576",
+            "GuestSha256": "4bc74c0427313265770d0a5ea204adb9a1c21f898fd8eada14551f4df935407e",
+            "Matched": 449,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 190,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 1,
+              "Registered": 253
+            },
+            "ClearedParticleSystems": 1379,
+            "ClearedTrails": 0,
+            "GuestRetired": 369,
+            "GuestDisplayedBeforeRetirement": 369
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 144,
+            "PeakIdleNodes": 611
+          }
+        },
+        {
+          "Case": "repair-hero-production-attempt2",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "a3c95e5884d0055278a8455fc7d7a90b3efb62f485d639d1f62ca6ccef9c7b88",
+          "ModSha256": "0ede37be8326ea1ed63bc05b0b3146384199bb35ea3d046093ceb381f2a3a2c8",
+          "HeroLevel": 5001,
+          "NativeBoss": "皮丝A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 190,
+            "Average": 54.02318050986842,
+            "Max": 272.186279
+          },
+          "Host": {
+            "MetricsSha256": "2b3dc0cf4f34bd8f8917fb7c519340b3fd12cfb28b21768bc03bb40104cd7fec",
+            "FrameCount": 2185,
+            "Seconds": 18.0037,
+            "WallFrameMs": {
+              "P95": 12.1824,
+              "P99": 17.1695,
+              "Max": 63.514
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.7769,
+              "P99": 6.2136,
+              "Max": 42.824
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 104,
+              "P99": 104,
+              "Max": 105
+            }
+          },
+          "GuestMetricsSha256": "18b5dee4e0c681e717b0d3062153c04d7bfb73d9ec05dd8531f2ba8671e7c94c",
+          "ProjectileAudit": {
+            "HostSha256": "6aa1a562a2b849c9b85326661f7534226be65604d41b15fb9bd7d940ecb9e03d",
+            "GuestSha256": "42eccf0f951c87b2c34e8b2f4d570dd20e5b9bb44086bb0046f9f5155234b3f3",
+            "Matched": 449,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 190,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 1,
+              "Registered": 255
+            },
+            "ClearedParticleSystems": 1367,
+            "ClearedTrails": 0,
+            "GuestRetired": 367,
+            "GuestDisplayedBeforeRetirement": 367
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 144,
+            "PeakIdleNodes": 611
+          }
+        },
+        {
+          "Case": "repair-hero-production-attempt3",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "c7e1d89b7c714a5e3b7cc6f077c7f74991b9bd05d93757418be4166daffe0c58",
+          "ModSha256": "0ede37be8326ea1ed63bc05b0b3146384199bb35ea3d046093ceb381f2a3a2c8",
+          "HeroLevel": 5002,
+          "NativeBoss": "魔理沙A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 697,
+            "Average": 38.130214258793266,
+            "Max": 47.3251343
+          },
+          "Host": {
+            "MetricsSha256": "c11d45e64eb0b1d8c116a1ee8f7e823cd1e7655fd7a1d24ba4156a749e38dbc5",
+            "FrameCount": 2262,
+            "Seconds": 18.0007,
+            "WallFrameMs": {
+              "P95": 12.2706,
+              "P99": 15.069,
+              "Max": 29.8812
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.8285,
+              "P99": 6.3218,
+              "Max": 10.4352
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 183,
+              "P99": 205,
+              "Max": 209
+            }
+          },
+          "GuestMetricsSha256": "5192a790e18fc424de8fa6360292883048e41723fc1497c2648e036deb9d5354",
+          "ProjectileAudit": {
+            "HostSha256": "00939e63e57f6c51e49930347d7072b83acf47e08fffdc7dc7dc6025e50f66a3",
+            "GuestSha256": "0fd1f45fdaf08816d7afcd3e53810c26dfcb21904f89c6784b51fb450e432fdf",
+            "Matched": 996,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 697,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": true,
+              "Repeated": 92,
+              "Registered": 676
+            },
+            "ClearedParticleSystems": 2358,
+            "ClearedTrails": 0,
+            "GuestRetired": 876,
+            "GuestDisplayedBeforeRetirement": 876
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 136,
+            "PeakIdleNodes": 485
+          }
+        },
+        {
+          "Case": "repair-hero-off",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "15411cf702a93541661af802c5d935c2b36ead795edcf8f29730eb325e32c0f1",
+          "ModSha256": "0ede37be8326ea1ed63bc05b0b3146384199bb35ea3d046093ceb381f2a3a2c8",
+          "HeroLevel": 5001,
+          "NativeBoss": "皮丝A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 190,
+            "Average": 54.14782072368421,
+            "Max": 232.131958
+          },
+          "Host": {
+            "MetricsSha256": "01856b248e336ea701bc1cde20853de12f48bd11373889196e3cf68bc705021f",
+            "FrameCount": 1926,
+            "Seconds": 18.0035,
+            "WallFrameMs": {
+              "P95": 15.3125,
+              "P99": 20.5977,
+              "Max": 31.851
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 5.756,
+              "P99": 8.032,
+              "Max": 11.3861
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 104,
+              "P99": 104,
+              "Max": 105
+            }
+          },
+          "GuestMetricsSha256": "eb2613e96f2998edcf9d3f27256ce68f7f6fcd5262f1205bb23d5bc96d1f8175",
+          "ProjectileAudit": {
+            "HostSha256": "371992ba651692e44e74120bd6fea377c2ce420c5541c2a5d7ca62ceb63fb9f7",
+            "GuestSha256": "812a63c0bc8cb50b1bceb16c9830f8bf861d80f96462d3352e3d982e0a13a8c9",
+            "Matched": 449,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 190,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 1379,
+            "ClearedTrails": 0,
+            "GuestRetired": 369,
+            "GuestDisplayedBeforeRetirement": 369
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 145,
+            "PeakIdleNodes": 613
+          }
+        },
+        {
+          "Case": "repair-hero-off-attempt2",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "c32f1ba67e750df88e0a31a749ded6960f631d9c6e18f4b3ed5bc3daba252890",
+          "ModSha256": "0ede37be8326ea1ed63bc05b0b3146384199bb35ea3d046093ceb381f2a3a2c8",
+          "HeroLevel": 5001,
+          "NativeBoss": "皮丝A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 190,
+            "Average": 53.60918546977796,
+            "Max": 235.63385
+          },
+          "Host": {
+            "MetricsSha256": "828d5c4baa1434c18d626439d7b75321b68a2262e55d3ac5c1d51ba143fea811",
+            "FrameCount": 2279,
+            "Seconds": 18.0088,
+            "WallFrameMs": {
+              "P95": 10.781,
+              "P99": 12.924,
+              "Max": 29.3815
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.3259,
+              "P99": 5.1767,
+              "Max": 7.7997
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 104,
+              "P99": 104,
+              "Max": 106
+            }
+          },
+          "GuestMetricsSha256": "9d06544f7d29bb4a8cb6438f502cf7eb788fc4853664b111a25f4d913bdc891a",
+          "ProjectileAudit": {
+            "HostSha256": "8a2abc24d5ebbb130593a908fa6de5dbbd57c9cf7a7736356da43c49b9911e51",
+            "GuestSha256": "2d6d11a75de72c9dc142928fefa246798fa08a0de4129cf1a37463647b6d9a01",
+            "Matched": 451,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 192,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 1379,
+            "ClearedTrails": 0,
+            "GuestRetired": 369,
+            "GuestDisplayedBeforeRetirement": 369
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 144,
+            "PeakIdleNodes": 611
+          }
+        },
+        {
+          "Case": "repair-hero-off-attempt3",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "7d811f0e8086e94c23c3c62897706c0cad2ebd63281d428ad70bb26e44810d26",
+          "ModSha256": "0ede37be8326ea1ed63bc05b0b3146384199bb35ea3d046093ceb381f2a3a2c8",
+          "HeroLevel": 5001,
+          "NativeBoss": "皮丝A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 190,
+            "Average": 53.52148758737665,
+            "Max": 246.864319
+          },
+          "Host": {
+            "MetricsSha256": "b37bfc904200bd2b513120ee81c35ebbc00f5a47cbf0bc5e2703843d1444c39c",
+            "FrameCount": 2245,
+            "Seconds": 18.0042,
+            "WallFrameMs": {
+              "P95": 11.947,
+              "P99": 16.3076,
+              "Max": 26.2211
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.4913,
+              "P99": 5.972,
+              "Max": 17.8729
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 104,
+              "P99": 104,
+              "Max": 106
+            }
+          },
+          "GuestMetricsSha256": "7f0e1f2dc1206621f0b45fa02ed6981ad4d8d9c1958c8dddedb7e993bc8562fa",
+          "ProjectileAudit": {
+            "HostSha256": "84378dcfd4fb79bac195374d7fa7452382c4100cc900bfd1e235c40b0c6916c5",
+            "GuestSha256": "78321ded15e633723c769d2bfef515aabade1316d1e69705dbd675ff19591783",
+            "Matched": 451,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 192,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 1379,
+            "ClearedTrails": 0,
+            "GuestRetired": 369,
+            "GuestDisplayedBeforeRetirement": 369
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 144,
+            "PeakIdleNodes": 611
+          }
+        },
+        {
+          "Case": "repair-hero-off-attempt4",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "243e7fe35fae0e637911c7221bc9185bb1dc7a170037d003eef5c76e28f581b6",
+          "ModSha256": "0ede37be8326ea1ed63bc05b0b3146384199bb35ea3d046093ceb381f2a3a2c8",
+          "HeroLevel": 5002,
+          "NativeBoss": "魔理沙A(Clone)",
+          "GuestBulletVisibility": {
+            "Samples": 692,
+            "Average": 41.008172007654444,
+            "Max": 106.430054
+          },
+          "Host": {
+            "MetricsSha256": "80426cd9d612490b8f85543777830f57e7ac52ce2e71a98c73460a0cadb54353",
+            "FrameCount": 2155,
+            "Seconds": 18.0041,
+            "WallFrameMs": {
+              "P95": 13.3753,
+              "P99": 19.1287,
+              "Max": 81.713
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 5.2607,
+              "P99": 6.8124,
+              "Max": 14.7865
+            },
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 183,
+              "P99": 205,
+              "Max": 210
+            }
+          },
+          "GuestMetricsSha256": "a61983b20ae71267c4c57bf1134fd8652dfba32e3c984d57d810814740545721",
+          "ProjectileAudit": {
+            "HostSha256": "17ac1265b3fe6d12fbc6e210f6336b75af93dfc42f380f58318d37736d8fdcd5",
+            "GuestSha256": "0dfe44ce072637e28b18d8ae4ca90ba0ff5357d6f1c41af0e803a5070db525dc",
+            "Matched": 989,
+            "DuplicateHostKeys": 0,
+            "DuplicateGuestKeys": 0,
+            "HostOnly": 0,
+            "GuestOnly": 0,
+            "HostBulletRegistrations": 692,
+            "HostMetadata": {
+              "Enabled": false,
+              "Reused": 0
+            },
+            "HostBindings": {
+              "Enabled": false,
+              "Repeated": 0,
+              "Registered": 0
+            },
+            "ClearedParticleSystems": 2351,
+            "ClearedTrails": 0,
+            "GuestRetired": 871,
+            "GuestDisplayedBeforeRetirement": 871
+          },
+          "GuestPool": {
+            "CapacityMismatches": 0,
+            "PeakIdle": 140,
+            "PeakIdleNodes": 505
+          }
+        }
+      ]
+    },
+    "FinalScenarios": {
+      "Doremy": {
+        "Boss": 9,
+        "Stage": "last normal practice stage",
+        "FrozenWP0": {
+          "BuildSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+          "WallFrameMsMedianOfRuns": {
+            "P95": 18.4023,
+            "P99": 19.3175,
+            "Max": 29.7807
+          },
+          "P95AndP99RunRangeMs": {
+            "P95": [
+              18.1856,
+              18.7497
+            ],
+            "P99": [
+              19.0757,
+              19.6883
+            ]
+          },
+          "Rounds": [
+            {
+              "Round": 1,
+              "WallFrameMs": {
+                "N": 1087,
+                "Min": 6.6652,
+                "P50": 16.6651,
+                "P95": 18.2376,
+                "P99": 19.1294,
+                "Max": 29.6639,
+                "Median": 16.6651,
+                "SampleStdDev": 1.1982200364818372
+              },
+              "GC": [
+                0,
+                0,
+                0
+              ],
+              "PeakEntities": 106
+            },
+            {
+              "Round": 2,
+              "WallFrameMs": {
+                "N": 1087,
+                "Min": 5.13,
+                "P50": 16.6913,
+                "P95": 18.4023,
+                "P99": 19.3175,
+                "Max": 28.3164,
+                "Median": 16.6913,
+                "SampleStdDev": 1.2120370680448946
+              },
+              "GC": [
+                0,
+                0,
+                0
+              ],
+              "PeakEntities": 106
+            },
+            {
+              "Round": 3,
+              "WallFrameMs": {
+                "N": 1087,
+                "Min": 8.11,
+                "P50": 16.7021,
+                "P95": 18.1856,
+                "P99": 19.0757,
+                "Max": 30.3202,
+                "Median": 16.7021,
+                "SampleStdDev": 1.2512905014458235
+              },
+              "GC": [
+                0,
+                0,
+                0
+              ],
+              "PeakEntities": 105
+            },
+            {
+              "Round": 4,
+              "WallFrameMs": {
+                "N": 1087,
+                "Min": 7.2551,
+                "P50": 16.6421,
+                "P95": 18.7497,
+                "P99": 19.6883,
+                "Max": 29.7807,
+                "Median": 16.6421,
+                "SampleStdDev": 1.4497580557780803
+              },
+              "GC": [
+                0,
+                0,
+                0
+              ],
+              "PeakEntities": 105
+            },
+            {
+              "Round": 5,
+              "WallFrameMs": {
+                "N": 1085,
+                "Min": 5.4839,
+                "P50": 16.6897,
+                "P95": 18.6046,
+                "P99": 19.6164,
+                "Max": 71.7959,
+                "Median": 16.6897,
+                "SampleStdDev": 2.1736120753304147
+              },
+              "GC": [
+                0,
+                0,
+                0
+              ],
+              "PeakEntities": 105
+            }
+          ]
+        },
+        "Off": {
+          "Run": {
+            "Case": "locked-boss9-off",
+            "GameGatePassed": true,
+            "FormalSavesUnchanged": true,
+            "ReportSha256": "62231e9d03e5d658fac98519393ebe3967b12a0144c5629fdb01f80144f14adf",
+            "ModSha256": "de7596f5c6e2dfdcded1fd0f428168a212c661e23b1e6b8c873e6d88efa8d7f2",
+            "HostConfiguration": {
+              "width": 1920,
+              "height": 1080,
+              "targetFrameRate": 60,
+              "vSyncCount": 0,
+              "Quality": "Very Low",
+              "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+              "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "systemMemorySize": 31865,
+              "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+            },
+            "host": {
+              "FrameCount": 1081,
+              "Seconds": 18.0164,
+              "MetricsSha256": "7e004114b126cc61e21802bc80a3520609c9dac621f5581382bc803b1a571161",
+              "WallFrameMs": {
+                "P95": 18.8208,
+                "P99": 20.1055,
+                "Max": 28.3237
+              },
+              "ScriptUpdateAndLateUpdateMs": {
+                "P95": 3.5975,
+                "P99": 4.28,
+                "Max": 12.8875
+              },
+              "MainThreadAllocatedBytesPerSecond": null,
+              "GcCollectionsByGeneration": [
+                0,
+                0,
+                0
+              ],
+              "Entities": {
+                "P95": 101,
+                "P99": 102,
+                "Max": 106
+              }
+            },
+            "client": {
+              "FrameCount": 1080,
+              "Seconds": 18.0141,
+              "MetricsSha256": "127f5c38eb8987a7deb652cd22f817757eef5ae4c39ac21217e6809caa9ba265",
+              "WallFrameMs": {
+                "P95": 18.1828,
+                "P99": 18.9683,
+                "Max": 24.3267
+              },
+              "ScriptUpdateAndLateUpdateMs": {
+                "P95": 2.5836,
+                "P99": 3.0181,
+                "Max": 4.7929
+              },
+              "MainThreadAllocatedBytesPerSecond": null,
+              "GcCollectionsByGeneration": [
+                1,
+                1,
+                1
+              ],
+              "Entities": {
+                "P95": 101,
+                "P99": 105,
+                "Max": 107
+              }
+            },
+            "ProjectileAudit": {
+              "HostSha256": "47225b76fbceec6387ace6f55dd7fc77bf548ca15a5bb111a401f73609bdd7e4",
+              "GuestSha256": "eee171dacb6f67a7c52ff9d7e827b91c8db53e468f369bd37f82a19391798cf0",
+              "HostKeyCount": 659,
+              "GuestKeyCount": 659,
+              "Matched": 659,
+              "HostBulletRegistrations": 600,
+              "DuplicateHostKeys": 0,
+              "DuplicateGuestKeys": 0,
+              "HostOnly": 0,
+              "GuestOnly": 0,
+              "ProjectileHostOnly": 0,
+              "ProjectileGuestOnly": 0,
+              "HostOnlyByEpoch": {},
+              "HostMetadata": {
+                "Enabled": false,
+                "Reused": 0
+              },
+              "HostBindings": {
+                "Enabled": false,
+                "Repeated": 0,
+                "Registered": 0
+              },
+              "HostAssertions": 12,
+              "GuestAssertions": 1182,
+              "ClearedParticleSystems": 1170,
+              "ClearedTrails": 0,
+              "GuestRetired": 545,
+              "GuestDisplayedBeforeRetirement": 545,
+              "GuestPoolsByEpoch": {
+                "2": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                },
+                "3": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 12,
+                  "PeakIdleNodes": 236,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 4,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 285,
+                      "CriticalSlots": 4560,
+                      "OrdinaryNodes": 256,
+                      "OrdinarySlots": 2048,
+                      "TotalSlots": 6608,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 62,
+                      "OrdinarySlots": 496,
+                      "TotalSlots": 496,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                },
+                "4": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 12,
+                  "PeakIdleNodes": 236,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 4,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              },
+              "GuestPool": null
+            },
+            "GuestBulletVisibility": {
+              "Samples": 600,
+              "Average": 48.54888916015625,
+              "Max": 50.5828857
+            }
+          },
+          "OtherAttempts": []
+        },
+        "BothEnabled": {
+          "Run": {
+            "Case": "locked-boss9-on",
+            "GameGatePassed": true,
+            "FormalSavesUnchanged": true,
+            "ReportSha256": "1375242ff68b354f02c6307a1fccbdc860ff307fd2bfb9e09510ba9d91c163c5",
+            "ModSha256": "de7596f5c6e2dfdcded1fd0f428168a212c661e23b1e6b8c873e6d88efa8d7f2",
+            "HostConfiguration": {
+              "width": 1920,
+              "height": 1080,
+              "targetFrameRate": 60,
+              "vSyncCount": 0,
+              "Quality": "Very Low",
+              "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+              "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "systemMemorySize": 31865,
+              "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+            },
+            "host": {
+              "FrameCount": 1081,
+              "Seconds": 18.0117,
+              "MetricsSha256": "05deeb95f19aafa209f68f347dc990d72f1e0751a44721a9466d95beb955e8a8",
+              "WallFrameMs": {
+                "P95": 18.3656,
+                "P99": 19.6427,
+                "Max": 28.1975
+              },
+              "ScriptUpdateAndLateUpdateMs": {
+                "P95": 3.2458,
+                "P99": 3.6184,
+                "Max": 15.5602
+              },
+              "MainThreadAllocatedBytesPerSecond": null,
+              "GcCollectionsByGeneration": [
+                0,
+                0,
+                0
+              ],
+              "Entities": {
+                "P95": 100,
+                "P99": 103,
+                "Max": 106
+              }
+            },
+            "client": {
+              "FrameCount": 1080,
+              "Seconds": 18.0097,
+              "MetricsSha256": "e561424b7563ff057f83c7821f30903b9baa5c851352d55ce13381b4180b8b73",
+              "WallFrameMs": {
+                "P95": 17.8324,
+                "P99": 18.3668,
+                "Max": 20.8823
+              },
+              "ScriptUpdateAndLateUpdateMs": {
+                "P95": 2.305,
+                "P99": 2.6749,
+                "Max": 4.7904
+              },
+              "MainThreadAllocatedBytesPerSecond": null,
+              "GcCollectionsByGeneration": [
+                1,
+                1,
+                1
+              ],
+              "Entities": {
+                "P95": 101,
+                "P99": 105,
+                "Max": 108
+              }
+            },
+            "ProjectileAudit": {
+              "HostSha256": "2ace28b0d0053fce5014d35052e51cfa9a747398caad4a1f935e9d5cef1b9b06",
+              "GuestSha256": "cdde0064cb7b3fc981b5bc5d3af55c7527200137bc88904e319d4a423836898a",
+              "HostKeyCount": 659,
+              "GuestKeyCount": 659,
+              "Matched": 659,
+              "HostBulletRegistrations": 600,
+              "DuplicateHostKeys": 0,
+              "DuplicateGuestKeys": 0,
+              "HostOnly": 0,
+              "GuestOnly": 0,
+              "ProjectileHostOnly": 0,
+              "ProjectileGuestOnly": 0,
+              "HostOnlyByEpoch": {},
+              "HostMetadata": {
+                "Enabled": true,
+                "Reused": 524
+              },
+              "HostBindings": {
+                "Enabled": true,
+                "Repeated": 525,
+                "Registered": 0
+              },
+              "HostAssertions": 16,
+              "GuestAssertions": 1186,
+              "ClearedParticleSystems": 1170,
+              "ClearedTrails": 0,
+              "GuestRetired": 545,
+              "GuestDisplayedBeforeRetirement": 545,
+              "GuestPoolsByEpoch": {
+                "2": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                },
+                "3": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 13,
+                  "PeakIdleNodes": 236,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 4,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 285,
+                      "CriticalSlots": 4560,
+                      "OrdinaryNodes": 256,
+                      "OrdinarySlots": 2048,
+                      "TotalSlots": 6608,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 62,
+                      "OrdinarySlots": 496,
+                      "TotalSlots": 496,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                },
+                "4": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 13,
+                  "PeakIdleNodes": 236,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 4,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              },
+              "GuestPool": null
+            },
+            "GuestBulletVisibility": {
+              "Samples": 600,
+              "Average": 39.009412129720054,
+              "Max": 47.668457
+            }
+          },
+          "OtherAttempts": []
+        }
+      },
+      "Aya": {
+        "Boss": 6,
+        "Stage": "last normal practice stage",
+        "SupplementalWP0": {
+          "Case": "verified-boss6-base",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "90dc298eead22fe9c341f94774b773fe330b6eb0224148b8ad4302ca331bf0c8",
+          "ModSha256": "25cad5ba6fbae18a8eb3902fde5b51051847f89003c70661b4c4696b6cee774b",
+          "HostConfiguration": {
+            "width": 1920,
+            "height": 1080,
+            "targetFrameRate": 60,
+            "vSyncCount": 0,
+            "Quality": "Very Low",
+            "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+            "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "systemMemorySize": 31865,
+            "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+          },
+          "host": {
+            "FrameCount": 1077,
+            "Seconds": 18.0035,
+            "MetricsSha256": "b8254a2218e931e0c55a69bb0985be7200f94cdcfa3c8bd773ec62ee98ee8cb6",
+            "WallFrameMs": {
+              "P95": 21.7822,
+              "P99": 23.6794,
+              "Max": 47.7511
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 6.343,
+              "P99": 7.296,
+              "Max": 33.493
+            },
+            "MainThreadAllocatedBytesPerSecond": null,
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 188,
+              "P99": 192,
+              "Max": 195
+            }
+          },
+          "client": {
+            "FrameCount": 1080,
+            "Seconds": 18.0049,
+            "MetricsSha256": "aacfa084384810ea290b16608385911e3edf3b62249a1fae979cf723487ceea6",
+            "WallFrameMs": {
+              "P95": 18.1916,
+              "P99": 18.9023,
+              "Max": 20.6156
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.2377,
+              "P99": 4.7111,
+              "Max": 6.0231
+            },
+            "MainThreadAllocatedBytesPerSecond": null,
+            "GcCollectionsByGeneration": [
+              0,
+              0,
+              0
+            ],
+            "Entities": {
+              "P95": 192,
+              "P99": 197,
+              "Max": 203
+            }
+          },
+          "GuestBulletVisibility": {
+            "Samples": 1527,
+            "Average": 42.46713854396898,
+            "Max": 54.32129
+          }
+        },
+        "Off": {
+          "Run": {
+            "Case": "locked-boss6-off",
+            "GameGatePassed": true,
+            "FormalSavesUnchanged": true,
+            "ReportSha256": "4de9136895599a9b6e78ed0802c81e3b612db7547dee85b5882d05bac8a4e99a",
+            "ModSha256": "de7596f5c6e2dfdcded1fd0f428168a212c661e23b1e6b8c873e6d88efa8d7f2",
+            "HostConfiguration": {
+              "width": 1920,
+              "height": 1080,
+              "targetFrameRate": 60,
+              "vSyncCount": 0,
+              "Quality": "Very Low",
+              "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+              "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "systemMemorySize": 31865,
+              "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+            },
+            "host": {
+              "FrameCount": 1077,
+              "Seconds": 18.0148,
+              "MetricsSha256": "6d543b1662c9e568d42ad2b9d655e3daf5228348ecd2d4a31bb0d97e034919e3",
+              "WallFrameMs": {
+                "P95": 20.8499,
+                "P99": 22.738,
+                "Max": 42.0821
+              },
+              "ScriptUpdateAndLateUpdateMs": {
+                "P95": 5.823,
+                "P99": 7.1106,
+                "Max": 29.0158
+              },
+              "MainThreadAllocatedBytesPerSecond": null,
+              "GcCollectionsByGeneration": [
+                1,
+                1,
+                1
+              ],
+              "Entities": {
+                "P95": 192,
+                "P99": 197,
+                "Max": 207
+              }
+            },
+            "client": {
+              "FrameCount": 1080,
+              "Seconds": 18.0072,
+              "MetricsSha256": "5cf049b69e199527f8afafbe790154993149712651c178ecb362b8a76ddec431",
+              "WallFrameMs": {
+                "P95": 18.3254,
+                "P99": 18.9543,
+                "Max": 20.641
+              },
+              "ScriptUpdateAndLateUpdateMs": {
+                "P95": 4.0505,
+                "P99": 4.5871,
+                "Max": 6.2327
+              },
+              "MainThreadAllocatedBytesPerSecond": null,
+              "GcCollectionsByGeneration": [
+                0,
+                0,
+                0
+              ],
+              "Entities": {
+                "P95": 196,
+                "P99": 201,
+                "Max": 208
+              }
+            },
+            "ProjectileAudit": {
+              "HostSha256": "59359fef938ec89a7422f82c4396b73024eda57c1b60df6c5c9cc111530fee16",
+              "GuestSha256": "756bccc53fbc776c7bea21f371209d5a1566b410fe2fb26a7fb11a6dfde10f37",
+              "HostKeyCount": 2122,
+              "GuestKeyCount": 2122,
+              "Matched": 2122,
+              "HostBulletRegistrations": 1676,
+              "DuplicateHostKeys": 0,
+              "DuplicateGuestKeys": 0,
+              "HostOnly": 0,
+              "GuestOnly": 0,
+              "ProjectileHostOnly": 0,
+              "ProjectileGuestOnly": 0,
+              "HostOnlyByEpoch": {},
+              "HostMetadata": {
+                "Enabled": false,
+                "Reused": 0
+              },
+              "HostBindings": {
+                "Enabled": false,
+                "Repeated": 0,
+                "Registered": 0
+              },
+              "HostAssertions": 12,
+              "GuestAssertions": 19928,
+              "ClearedParticleSystems": 18384,
+              "ClearedTrails": 1532,
+              "GuestRetired": 1931,
+              "GuestDisplayedBeforeRetirement": 1744,
+              "GuestPoolsByEpoch": {
+                "2": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                },
+                "3": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 65,
+                  "PeakIdleNodes": 731,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 56,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 353,
+                      "CriticalSlots": 5648,
+                      "OrdinaryNodes": 1874,
+                      "OrdinarySlots": 14992,
+                      "TotalSlots": 20640,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 444,
+                      "OrdinarySlots": 3552,
+                      "TotalSlots": 3552,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                },
+                "4": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 65,
+                  "PeakIdleNodes": 731,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 56,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              },
+              "GuestPool": null
+            },
+            "GuestBulletVisibility": {
+              "Samples": 1489,
+              "Average": 46.10234575034629,
+              "Max": 54.3823242
+            }
+          },
+          "OtherAttempts": []
+        },
+        "BothEnabled": {
+          "Run": {
+            "Case": "locked-boss6-on",
+            "GameGatePassed": true,
+            "FormalSavesUnchanged": true,
+            "ReportSha256": "735cfc1db3e5f7e24c544900fc0e4c9834d53f00461bf92a850ea7dbb397085d",
+            "ModSha256": "de7596f5c6e2dfdcded1fd0f428168a212c661e23b1e6b8c873e6d88efa8d7f2",
+            "HostConfiguration": {
+              "width": 1920,
+              "height": 1080,
+              "targetFrameRate": 60,
+              "vSyncCount": 0,
+              "Quality": "Very Low",
+              "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+              "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "systemMemorySize": 31865,
+              "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+            },
+            "host": {
+              "FrameCount": 1079,
+              "Seconds": 18.0167,
+              "MetricsSha256": "e61f18ec1003ee0c0c17a9d7b8eda242b9ae9fa1d08a81c08a9f2bcbb2b55909",
+              "WallFrameMs": {
+                "P95": 20.1932,
+                "P99": 22.0096,
+                "Max": 41.4172
+              },
+              "ScriptUpdateAndLateUpdateMs": {
+                "P95": 5.7605,
+                "P99": 6.6785,
+                "Max": 15.2581
+              },
+              "MainThreadAllocatedBytesPerSecond": null,
+              "GcCollectionsByGeneration": [
+                1,
+                1,
+                1
+              ],
+              "Entities": {
+                "P95": 190,
+                "P99": 194,
+                "Max": 199
+              }
+            },
+            "client": {
+              "FrameCount": 1080,
+              "Seconds": 18.0046,
+              "MetricsSha256": "8f0bfacfa12ac9be8eb8ec3c0b75075a677e977ef4b694fcb6a94e347daabc22",
+              "WallFrameMs": {
+                "P95": 18.4342,
+                "P99": 19.0791,
+                "Max": 21.0825
+              },
+              "ScriptUpdateAndLateUpdateMs": {
+                "P95": 3.9276,
+                "P99": 4.2689,
+                "Max": 6.3348
+              },
+              "MainThreadAllocatedBytesPerSecond": null,
+              "GcCollectionsByGeneration": [
+                0,
+                0,
+                0
+              ],
+              "Entities": {
+                "P95": 195,
+                "P99": 199,
+                "Max": 202
+              }
+            },
+            "ProjectileAudit": {
+              "HostSha256": "a41e8f83ed7bb60ffa85e5a75b47a400b579bfa7000f569e650e32dfec68b5cf",
+              "GuestSha256": "884113c454f053ece46886116fb09ce8b2e2fd646eda692fc1a28eb10ec6b153",
+              "HostKeyCount": 2145,
+              "GuestKeyCount": 2145,
+              "Matched": 2145,
+              "HostBulletRegistrations": 1695,
+              "DuplicateHostKeys": 0,
+              "DuplicateGuestKeys": 0,
+              "HostOnly": 0,
+              "GuestOnly": 0,
+              "ProjectileHostOnly": 0,
+              "ProjectileGuestOnly": 0,
+              "HostOnlyByEpoch": {},
+              "HostMetadata": {
+                "Enabled": true,
+                "Reused": 1530
+              },
+              "HostBindings": {
+                "Enabled": true,
+                "Repeated": 1531,
+                "Registered": 0
+              },
+              "HostAssertions": 16,
+              "GuestAssertions": 20179,
+              "ClearedParticleSystems": 18612,
+              "ClearedTrails": 1551,
+              "GuestRetired": 1955,
+              "GuestDisplayedBeforeRetirement": 1901,
+              "GuestPoolsByEpoch": {
+                "2": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                },
+                "3": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 64,
+                  "PeakIdleNodes": 716,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 55,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 353,
+                      "CriticalSlots": 5648,
+                      "OrdinaryNodes": 1874,
+                      "OrdinarySlots": 14992,
+                      "TotalSlots": 20640,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 340,
+                      "OrdinarySlots": 2720,
+                      "TotalSlots": 2720,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                },
+                "4": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 64,
+                  "PeakIdleNodes": 716,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 55,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              },
+              "GuestPool": null
+            },
+            "GuestBulletVisibility": {
+              "Samples": 1636,
+              "Average": 42.94623022848936,
+              "Max": 53.03192
+            }
+          },
+          "OtherAttempts": []
+        }
+      },
+      "Hero": {
+        "Level": 5002,
+        "Stage": "EndWin native first combat",
+        "SupplementalWP0": {
+          "Case": "verified-hero-marisa-base",
+          "GameGatePassed": true,
+          "FormalSavesUnchanged": true,
+          "ReportSha256": "0cb9b0a9767686d5e673a77491e46e1daddd94d8331327c6e4fb7ebcec201923",
+          "HeroLevel": 5002,
+          "NativeBoss": "魔理沙A(Clone)",
+          "ModSha256": "25cad5ba6fbae18a8eb3902fde5b51051847f89003c70661b4c4696b6cee774b",
+          "HostConfiguration": {
+            "width": 1920,
+            "height": 1080,
+            "targetFrameRate": 60,
+            "vSyncCount": 1,
+            "Quality": "Very Low",
+            "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+            "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+            "systemMemorySize": 31865,
+            "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+          },
+          "host": {
+            "FrameCount": 2331,
+            "Seconds": 18.0013,
+            "MetricsSha256": "6a0ff0660bfe96a6c59809c34e8a0d254a29fd3b5985a9d4b504549b8da3ba73",
+            "WallFrameMs": {
+              "P95": 10.6783,
+              "P99": 13.1923,
+              "Max": 25.4802
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 4.5013,
+              "P99": 5.3065,
+              "Max": 6.5874
+            },
+            "MainThreadAllocatedBytesPerSecond": null,
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 187,
+              "P99": 208,
+              "Max": 212
+            }
+          },
+          "client": {
+            "FrameCount": 3275,
+            "Seconds": 18.0017,
+            "MetricsSha256": "99512e8f86311675b58778dde6f625fd437c9d04beceb0374a63b98f366b8a79",
+            "WallFrameMs": {
+              "P95": 7.1702,
+              "P99": 8.3257,
+              "Max": 19.2895
+            },
+            "ScriptUpdateAndLateUpdateMs": {
+              "P95": 2.6642,
+              "P99": 3.1771,
+              "Max": 14.5261
+            },
+            "MainThreadAllocatedBytesPerSecond": null,
+            "GcCollectionsByGeneration": [
+              1,
+              1,
+              1
+            ],
+            "Entities": {
+              "P95": 195,
+              "P99": 210,
+              "Max": 216
+            }
+          },
+          "GuestBulletVisibility": {
+            "Samples": 697,
+            "Average": 38.29526969657909,
+            "Max": 48.40088
+          }
+        },
+        "Off": {
+          "Run": {
+            "Case": "locked-hero-off",
+            "GameGatePassed": true,
+            "FormalSavesUnchanged": true,
+            "ReportSha256": "0f5b72a7d02b2aae5b68375ac3fc0c00bf91fdaa3aaac59b820120274b484126",
+            "HeroLevel": 5002,
+            "NativeBoss": "魔理沙A(Clone)",
+            "ModSha256": "de7596f5c6e2dfdcded1fd0f428168a212c661e23b1e6b8c873e6d88efa8d7f2",
+            "HostConfiguration": {
+              "width": 1920,
+              "height": 1080,
+              "targetFrameRate": 60,
+              "vSyncCount": 1,
+              "Quality": "Very Low",
+              "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+              "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "systemMemorySize": 31865,
+              "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+            },
+            "host": {
+              "FrameCount": 2386,
+              "Seconds": 18.0079,
+              "MetricsSha256": "4ec4b114979992f2e2da50da8e9125c6b6c1d6db30f22a700c7a444bf768c9c7",
+              "WallFrameMs": {
+                "P95": 10.7183,
+                "P99": 14.1994,
+                "Max": 27.0697
+              },
+              "ScriptUpdateAndLateUpdateMs": {
+                "P95": 4.2691,
+                "P99": 5.2704,
+                "Max": 8.2645
+              },
+              "MainThreadAllocatedBytesPerSecond": null,
+              "GcCollectionsByGeneration": [
+                1,
+                1,
+                1
+              ],
+              "Entities": {
+                "P95": 185,
+                "P99": 207,
+                "Max": 210
+              }
+            },
+            "client": {
+              "FrameCount": 3230,
+              "Seconds": 18.0045,
+              "MetricsSha256": "871ddc3ec313e215d0e29d761cb1024ae926137c461d253395f2797fc4794f82",
+              "WallFrameMs": {
+                "P95": 7.3698,
+                "P99": 10.6516,
+                "Max": 18.2318
+              },
+              "ScriptUpdateAndLateUpdateMs": {
+                "P95": 2.6767,
+                "P99": 3.2613,
+                "Max": 4.6937
+              },
+              "MainThreadAllocatedBytesPerSecond": null,
+              "GcCollectionsByGeneration": [
+                1,
+                1,
+                1
+              ],
+              "Entities": {
+                "P95": 195,
+                "P99": 210,
+                "Max": 214
+              }
+            },
+            "ProjectileAudit": {
+              "HostSha256": "676778425c084adc270edf96494b86c832e76de629559e6ce7595e5c03b4ed11",
+              "GuestSha256": "2d436fa254b26b607b50d89dbf925d5d04c53e9db759f34f59fad24ee7e32158",
+              "HostKeyCount": 998,
+              "GuestKeyCount": 998,
+              "Matched": 998,
+              "HostBulletRegistrations": 701,
+              "DuplicateHostKeys": 0,
+              "DuplicateGuestKeys": 0,
+              "HostOnly": 0,
+              "GuestOnly": 0,
+              "ProjectileHostOnly": 0,
+              "ProjectileGuestOnly": 0,
+              "HostOnlyByEpoch": {},
+              "HostMetadata": {
+                "Enabled": false,
+                "Reused": 0
+              },
+              "HostBindings": {
+                "Enabled": false,
+                "Repeated": 0,
+                "Registered": 0
+              },
+              "HostAssertions": 12,
+              "GuestAssertions": 2383,
+              "ClearedParticleSystems": 2371,
+              "ClearedTrails": 0,
+              "GuestRetired": 881,
+              "GuestDisplayedBeforeRetirement": 881,
+              "GuestPoolsByEpoch": {
+                "2": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 138,
+                  "PeakIdleNodes": 498,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 68,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 275,
+                      "CriticalSlots": 4400,
+                      "OrdinaryNodes": 473,
+                      "OrdinarySlots": 3784,
+                      "TotalSlots": 8184,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 498,
+                      "OrdinarySlots": 3984,
+                      "TotalSlots": 3984,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              },
+              "GuestPool": null
+            },
+            "GuestBulletVisibility": {
+              "Samples": 701,
+              "Average": 38.100336485684515,
+              "Max": 50.7202148
+            }
+          },
+          "OtherAttempts": []
+        },
+        "BothEnabled": {
+          "Run": {
+            "Case": "locked-hero-on-attempt3",
+            "GameGatePassed": true,
+            "FormalSavesUnchanged": true,
+            "ReportSha256": "2348435eac06b44be41143f987b686ccceca1b6c962e3247e6c6c0e81e5bd0e4",
+            "HeroLevel": 5002,
+            "NativeBoss": "魔理沙A(Clone)",
+            "ModSha256": "de7596f5c6e2dfdcded1fd0f428168a212c661e23b1e6b8c873e6d88efa8d7f2",
+            "HostConfiguration": {
+              "width": 1920,
+              "height": 1080,
+              "targetFrameRate": 60,
+              "vSyncCount": 1,
+              "Quality": "Very Low",
+              "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+              "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+              "systemMemorySize": 31865,
+              "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+            },
+            "host": {
+              "FrameCount": 2144,
+              "Seconds": 18.0057,
+              "MetricsSha256": "b6606c91e77545893a69c229fcfd640da5e850d9fd97b07a171ae9ddfc4a2a97",
+              "WallFrameMs": {
+                "P95": 12.098,
+                "P99": 14.7477,
+                "Max": 22.707
+              },
+              "ScriptUpdateAndLateUpdateMs": {
+                "P95": 4.759,
+                "P99": 5.8179,
+                "Max": 15.6757
+              },
+              "MainThreadAllocatedBytesPerSecond": null,
+              "GcCollectionsByGeneration": [
+                1,
+                1,
+                1
+              ],
+              "Entities": {
+                "P95": 183,
+                "P99": 206,
+                "Max": 211
+              }
+            },
+            "client": {
+              "FrameCount": 3032,
+              "Seconds": 18.0017,
+              "MetricsSha256": "2f815265a8057381f1699bda5193711ce3b8c46e076679ea08857f455bc30c61",
+              "WallFrameMs": {
+                "P95": 7.8724,
+                "P99": 9.7927,
+                "Max": 18.6119
+              },
+              "ScriptUpdateAndLateUpdateMs": {
+                "P95": 2.8472,
+                "P99": 3.4376,
+                "Max": 5.9381
+              },
+              "MainThreadAllocatedBytesPerSecond": null,
+              "GcCollectionsByGeneration": [
+                1,
+                1,
+                1
+              ],
+              "Entities": {
+                "P95": 193,
+                "P99": 210,
+                "Max": 215
+              }
+            },
+            "ProjectileAudit": {
+              "HostSha256": "73d3a6022a0fdf4fe04e3b1657856e21d6adf5b5963ecb18e131d64f3ec4eb9f",
+              "GuestSha256": "72feecf82c012ba1e72186560b070e3d5cee67f0e865303b0036c61c378b8263",
+              "HostKeyCount": 991,
+              "GuestKeyCount": 991,
+              "Matched": 991,
+              "HostBulletRegistrations": 694,
+              "DuplicateHostKeys": 0,
+              "DuplicateGuestKeys": 0,
+              "HostOnly": 0,
+              "GuestOnly": 0,
+              "ProjectileHostOnly": 0,
+              "ProjectileGuestOnly": 0,
+              "HostOnlyByEpoch": {},
+              "HostMetadata": {
+                "Enabled": true,
+                "Reused": 199
+              },
+              "HostBindings": {
+                "Enabled": true,
+                "Repeated": 89,
+                "Registered": 676
+              },
+              "HostAssertions": 16,
+              "GuestAssertions": 2364,
+              "ClearedParticleSystems": 2348,
+              "ClearedTrails": 0,
+              "GuestRetired": 871,
+              "GuestDisplayedBeforeRetirement": 871,
+              "GuestPoolsByEpoch": {
+                "2": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 138,
+                  "PeakIdleNodes": 498,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 68,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 275,
+                      "CriticalSlots": 4400,
+                      "OrdinaryNodes": 482,
+                      "OrdinarySlots": 3856,
+                      "TotalSlots": 8256,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 498,
+                      "OrdinarySlots": 3984,
+                      "TotalSlots": 3984,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              },
+              "GuestPool": null
+            },
+            "GuestBulletVisibility": {
+              "Samples": 694,
+              "Average": 38.53668740572091,
+              "Max": 50.3082275
+            }
+          },
+          "OtherAttempts": [
+            {
+              "Case": "locked-hero-on",
+              "GameGatePassed": true,
+              "FormalSavesUnchanged": true,
+              "ReportSha256": "e54ac1104ee1455896325f56febab765559657256c29c25a705e075dbb776e5d",
+              "ModSha256": "de7596f5c6e2dfdcded1fd0f428168a212c661e23b1e6b8c873e6d88efa8d7f2",
+              "HeroLevel": 5001,
+              "NativeBoss": "皮丝A(Clone)",
+              "GuestBulletVisibility": {
+                "Samples": 190,
+                "Average": 53.77803601716694,
+                "Max": 232.254028
+              },
+              "Host": {
+                "MetricsSha256": "75c3f1f22a207e179a44764c672ecc95df10c19141e4fd52cf9a79ae00eb5b29",
+                "FrameCount": 2470,
+                "Seconds": 18.0031,
+                "WallFrameMs": {
+                  "P95": 10.2907,
+                  "P99": 14.1328,
+                  "Max": 26.229
+                },
+                "ScriptUpdateAndLateUpdateMs": {
+                  "P95": 3.847,
+                  "P99": 4.5538,
+                  "Max": 8.7268
+                },
+                "GcCollectionsByGeneration": [
+                  1,
+                  1,
+                  1
+                ],
+                "Entities": {
+                  "P95": 104,
+                  "P99": 104,
+                  "Max": 106
+                }
+              },
+              "GuestMetricsSha256": "fde28f74ac01c278c6c732a7f412619cff2050640833378b5e533ee1cb9a9fc5",
+              "ProjectileAudit": {
+                "HostSha256": "8775ec2b12ec0a83e53b1095b598e6c9ef19d0d359ebbe96f35fcc986e5d3ce5",
+                "GuestSha256": "4e5e4ad3deaaa8cf147ea96abad6d4f5238a84dd873d42a32a67033ee499e954",
+                "Matched": 452,
+                "DuplicateHostKeys": 0,
+                "DuplicateGuestKeys": 0,
+                "HostOnly": 0,
+                "GuestOnly": 0,
+                "HostBulletRegistrations": 192,
+                "HostMetadata": {
+                  "Enabled": true,
+                  "Reused": 11
+                },
+                "HostBindings": {
+                  "Enabled": true,
+                  "Repeated": 1,
+                  "Registered": 255
+                },
+                "ClearedParticleSystems": 1379,
+                "ClearedTrails": 0,
+                "GuestRetired": 369,
+                "GuestDisplayedBeforeRetirement": 369
+              },
+              "GuestPool": {
+                "CapacityMismatches": 0,
+                "PeakIdle": 143,
+                "PeakIdleNodes": 609
+              }
+            },
+            {
+              "Case": "locked-hero-on-attempt2",
+              "GameGatePassed": true,
+              "FormalSavesUnchanged": true,
+              "ReportSha256": "a59be964cd01e7050c08fe23cb16ca42480b5227383fad80c6748eed2cc057a4",
+              "ModSha256": "de7596f5c6e2dfdcded1fd0f428168a212c661e23b1e6b8c873e6d88efa8d7f2",
+              "HeroLevel": 5001,
+              "NativeBoss": "皮丝A(Clone)",
+              "GuestBulletVisibility": {
+                "Samples": 190,
+                "Average": 52.79063174599096,
+                "Max": 228.6148
+              },
+              "Host": {
+                "MetricsSha256": "7f6dd84583d2a9ac472018416e0c766f0e0e301ecb9a51b52b49b04338742b17",
+                "FrameCount": 2325,
+                "Seconds": 18.0047,
+                "WallFrameMs": {
+                  "P95": 10.3788,
+                  "P99": 12.5164,
+                  "Max": 22.1121
+                },
+                "ScriptUpdateAndLateUpdateMs": {
+                  "P95": 4.1435,
+                  "P99": 4.9988,
+                  "Max": 10.0667
+                },
+                "GcCollectionsByGeneration": [
+                  1,
+                  1,
+                  1
+                ],
+                "Entities": {
+                  "P95": 104,
+                  "P99": 104,
+                  "Max": 105
+                }
+              },
+              "GuestMetricsSha256": "d3096e783a22d62e886f41cd7744a5cbd1528d3fce86fb7e0062a4d425585917",
+              "ProjectileAudit": {
+                "HostSha256": "651ec7703e9b64134661a47cfefedbf283b0c4ba0b5a15e232983e3eb4c2e2b4",
+                "GuestSha256": "06abad20b8a4416886dd41073d8f5dfb306b9222aedc2f6ca059f88e8fd5d7cc",
+                "Matched": 451,
+                "DuplicateHostKeys": 0,
+                "DuplicateGuestKeys": 0,
+                "HostOnly": 0,
+                "GuestOnly": 0,
+                "HostBulletRegistrations": 192,
+                "HostMetadata": {
+                  "Enabled": true,
+                  "Reused": 10
+                },
+                "HostBindings": {
+                  "Enabled": true,
+                  "Repeated": 1,
+                  "Registered": 255
+                },
+                "ClearedParticleSystems": 1379,
+                "ClearedTrails": 0,
+                "GuestRetired": 369,
+                "GuestDisplayedBeforeRetirement": 369
+              },
+              "GuestPool": {
+                "CapacityMismatches": 0,
+                "PeakIdle": 144,
+                "PeakIdleNodes": 611
+              }
+            }
+          ]
+        }
+      }
+    },
+    "FinalHostSummary": {
+      "Doremy": {
+        "WP0": {
+          "P95": 18.4023,
+          "P99": 19.3175,
+          "Max": 29.7807,
+          "GC": 0
+        },
+        "Off": {
+          "P95": 18.8208,
+          "P99": 20.1055,
+          "Max": 28.3237,
+          "GC": 0
+        },
+        "BothEnabled": {
+          "P95": 18.3656,
+          "P99": 19.6427,
+          "Max": 28.1975,
+          "GC": 0
+        }
+      },
+      "Aya": {
+        "WP0": {
+          "P95": 21.7822,
+          "P99": 23.6794,
+          "Max": 47.7511,
+          "GC": 1
+        },
+        "Off": {
+          "P95": 20.8499,
+          "P99": 22.738,
+          "Max": 42.0821,
+          "GC": 1
+        },
+        "BothEnabled": {
+          "P95": 20.1932,
+          "P99": 22.0096,
+          "Max": 41.4172,
+          "GC": 1
+        }
+      },
+      "Hero": {
+        "WP0": {
+          "P95": 10.6783,
+          "P99": 13.1923,
+          "Max": 25.4802,
+          "GC": 1
+        },
+        "Off": {
+          "P95": 10.7183,
+          "P99": 14.1994,
+          "Max": 27.0697,
+          "GC": 1
+        },
+        "BothEnabled": {
+          "P95": 12.098,
+          "P99": 14.7477,
+          "Max": 22.707,
+          "GC": 1
+        }
+      }
+    },
+    "FinalCorrectnessSummary": {
+      "Matched": 7574,
+      "DuplicateHostKeys": 0,
+      "DuplicateGuestKeys": 0,
+      "HostOnly": 0,
+      "GuestOnly": 0,
+      "ClearedParticleSystems": 44055,
+      "ClearedTrails": 3083,
+      "CriticalCapacity": 16,
+      "OrdinaryCapacity": 8,
+      "CapacityMismatches": 0
+    },
+    "EarlyAttempts": [
+      {
+        "Case": "Frozen WP0 whole Doremy content run",
+        "Outcome": "Native PatrolMoveAI.FixedUpdate raised NullReferenceException after finishing an early stage. Excluded from performance comparison."
+      },
+      {
+        "Case": "Frozen WP0 whole Reimu content run",
+        "Outcome": "Timed out at Boss lobby configuration. Historical entity peaks selected Aya instead."
+      },
+      {
+        "Case": "Pre-final Doremy expedition pilot",
+        "Outcome": "Old fixture included the downstream elevator and hit the 180-second runner timeout. Final fixture ends after retry, camp return and room cleanup; it retains WP0 warm-up and the full dense combat window."
+      }
+    ],
+    "CorrectnessScope": "There were no missing or duplicate entity registrations or wrong history capacities in the locked DLL comparisons. Some short-lived Aya entries retired before root activation. These counters do not establish universal frame-by-frame visibility.",
+    "Pending": [
+      "Unity Mono allocation counters remain unavailable. No main-thread bytes-per-second result can be accepted.",
+      "The production-equivalent mode includes B02 registration deduplication, B03–B05 and C01. Isolated performance gain for each retained high-priority item is still pending.",
+      "Protocol 26 and the final release matrix are outside WP3."
+    ]
   }
 }
