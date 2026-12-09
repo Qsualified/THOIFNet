@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -328,8 +329,17 @@ internal sealed class EquipmentLobby
         try
         {
             pending.Push(WarmResources(Choices.ToArray(),Encounter));
+            var slice=Stopwatch.GetTimestamp();
             while(NetworkSession.Instance==session && !session.InBattle && !Selecting && Ready.All(v=>v) && revision==Revision)
             {
+                // Already loaded assets can complete several registration steps
+                // synchronously. Preserve their order while yielding between slices.
+                if(Stopwatch.GetTimestamp()-slice>=Stopwatch.Frequency/500)
+                {
+                    yield return null;
+                    slice=Stopwatch.GetTimestamp();
+                    continue;
+                }
                 object? current;
                 try
                 {
@@ -354,6 +364,7 @@ internal sealed class EquipmentLobby
                     break;
                 }
                 yield return current;
+                slice=Stopwatch.GetTimestamp();
             }
         }
         finally
