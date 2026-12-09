@@ -1098,5 +1098,281 @@
         }
       }
     ]
+  },
+  "Wp1Exit": {
+    "Passed": true,
+    "VerifiedAtUtc": "2026-12-09T02:39:39+00:00",
+    "SourceCommit": "e4eab2f8c019310105024f986fa27564fbb78ac2",
+    "Protocol": 25,
+    "DotnetSdk": "10.0.401",
+    "TestModSha256": "b9a3caccbdb1af671c41fd1dc536d0044f80f05cb3b2452386337b840fffd9d1",
+    "Build": [
+      {
+        "Mode": "default",
+        "ModSha256": "c5cd46964835b3207439477af0e52bde87e25d1200dec081e51bc63c61facb11",
+        "LiteNetLibSha256": "75f689037a74399c8cc50457c864b546dd929d87d98943d57f579d6734c8e3fd",
+        "AssemblyVersion": "1.1.0.0",
+        "Types": 762,
+        "TestTypeCount": 0,
+        "Warnings": 0,
+        "Errors": 0,
+        "BuildLogSha256": "0611380f15430d29866bfa7d1453a69a6aece52db834a4c2de0e4d83a25d5e8c"
+      },
+      {
+        "Mode": "test",
+        "ModSha256": "b9a3caccbdb1af671c41fd1dc536d0044f80f05cb3b2452386337b840fffd9d1",
+        "LiteNetLibSha256": "75f689037a74399c8cc50457c864b546dd929d87d98943d57f579d6734c8e3fd",
+        "AssemblyVersion": "1.1.0.0",
+        "Types": 1351,
+        "TestTypeCount": 483,
+        "Warnings": 0,
+        "Errors": 0,
+        "BuildLogSha256": "12a66749046a629d98fe813fa12eb20d25186bbead1d0c6a774db13bfc965f9a"
+      }
+    ],
+    "Assertions": {
+      "CSharpBaseline": 4091,
+      "CSharpDebug": 4094,
+      "CSharpRelease": 4094,
+      "CSharpIncrease": 3,
+      "Python": 10
+    },
+    "F01": {
+      "Commit": "1e6ed657c66ef9a00b404699bbdc2098b56ed41e",
+      "Passed": true,
+      "Assertions": [
+        "Failure followed by success retains the original exception",
+        "Cancellation followed by success remains canceled",
+        "Success followed by success reuses the new task"
+      ]
+    },
+    "F02": {
+      "Commit": "ebe2e226f0b12c84e9fb2f6a989049e54d8ced10",
+      "Passed": true,
+      "TestModSha256": "b9a3caccbdb1af671c41fd1dc536d0044f80f05cb3b2452386337b840fffd9d1",
+      "PassMarker": "F02 WARMUP RECOVERY PASS",
+      "ReportSha256": "d31a392761c9264d95c7a31a2153a9f81601017f73051199bbad018738b418c4",
+      "Roles": {
+        "host": {
+          "Passed": true,
+          "ExitCode": 0,
+          "Checks": [
+            "F02 failed warmup resets resources and readiness",
+            "F02 failed warmup tells the player to ready again"
+          ],
+          "InjectedErrors": [
+            "Equipment warmup failed: System.InvalidOperationException: WP1 injected nested equipment preload failure"
+          ],
+          "UnityLogSha256": "6644bef7497cb878ca5527295aca3cff5440c2f5e8952f3cd481304c77300081"
+        },
+        "client": {
+          "Passed": true,
+          "ExitCode": 0,
+          "Checks": [],
+          "InjectedErrors": [],
+          "UnityLogSha256": "e61727b965f48a970b403297a924d3418d73772eea7dd578b2103b7597a6c5ca"
+        }
+      },
+      "FormalSavesUnchanged": true
+    },
+    "F03": {
+      "Commit": "c08a0751d519a706e0075d5da7a7f4947e3c86c6",
+      "Passed": true,
+      "Faults": [
+        {
+          "Injection": "timeout",
+          "Passed": true,
+          "TestModSha256": "b9a3caccbdb1af671c41fd1dc536d0044f80f05cb3b2452386337b840fffd9d1",
+          "PassMarker": "F03 BOSS RETURN timeout PASS",
+          "ReportSha256": "c167d3f590f04bdeaaf169418ae5c14a1ff9eb6cd102e38b2a034735929a7014",
+          "Roles": {
+            "host": {
+              "Passed": true,
+              "ExitCode": 0,
+              "Checks": [
+                "F03 safe failure keeps scene and room entry locked",
+                "F03 temporary save references retained and pair head unchanged",
+                "F03 native save write blocked",
+                "F03 room disconnected and return finished"
+              ],
+              "InjectedErrors": [
+                "Boss return to camp failed: System.TimeoutException: Expedition return did not finish loading A999"
+              ],
+              "UnityLogSha256": "0100e82ce732a41551e0f0f176a5e0cdf8fc537d375de1217782581c8398521b"
+            },
+            "client": {
+              "Passed": true,
+              "ExitCode": 0,
+              "Checks": [
+                "F03 safe failure keeps scene and room entry locked",
+                "F03 temporary save references retained and pair head unchanged",
+                "F03 native save write blocked",
+                "F03 room disconnected and return finished"
+              ],
+              "InjectedErrors": [
+                "Boss return to camp failed: System.TimeoutException: Expedition return did not finish loading A999"
+              ],
+              "UnityLogSha256": "528ed7dc3fd725c3903e2d013b653281c5a8aa8e248453b5123b0bd55e0ab91a"
+            }
+          },
+          "FormalSavesUnchanged": true
+        },
+        {
+          "Injection": "load",
+          "Passed": true,
+          "TestModSha256": "b9a3caccbdb1af671c41fd1dc536d0044f80f05cb3b2452386337b840fffd9d1",
+          "PassMarker": "F03 BOSS RETURN load PASS",
+          "ReportSha256": "6976b86ce9c643f3d1cc59ea9ad3d94dff144177c18ce279a04cb73d2be62461",
+          "Roles": {
+            "host": {
+              "Passed": true,
+              "ExitCode": 0,
+              "Checks": [
+                "F03 safe failure keeps scene and room entry locked",
+                "F03 temporary save references retained and pair head unchanged",
+                "F03 native save write blocked",
+                "F03 room disconnected and return finished"
+              ],
+              "InjectedErrors": [
+                "Boss return to camp failed: System.IO.IOException: WP1 injected asynchronous camp load failure"
+              ],
+              "UnityLogSha256": "098f1fbb6461da7593cf502bc76d0b7f430a9e19bd6346451533941b06fc6625"
+            },
+            "client": {
+              "Passed": true,
+              "ExitCode": 0,
+              "Checks": [
+                "F03 safe failure keeps scene and room entry locked",
+                "F03 temporary save references retained and pair head unchanged",
+                "F03 native save write blocked",
+                "F03 room disconnected and return finished"
+              ],
+              "InjectedErrors": [
+                "Boss return to camp failed: System.IO.IOException: WP1 injected asynchronous camp load failure"
+              ],
+              "UnityLogSha256": "16c2a72110ccdc869810365f800dffc81bf40de4a1ce73caade4c196579499b7"
+            }
+          },
+          "FormalSavesUnchanged": true
+        },
+        {
+          "Injection": "bindings",
+          "Passed": true,
+          "TestModSha256": "b9a3caccbdb1af671c41fd1dc536d0044f80f05cb3b2452386337b840fffd9d1",
+          "PassMarker": "F03 BOSS RETURN bindings PASS",
+          "ReportSha256": "355108b1c07b6fc68049ccd38e32c9e0aae0e3316879be0c125edb956f61c3f1",
+          "Roles": {
+            "host": {
+              "Passed": true,
+              "ExitCode": 0,
+              "Checks": [
+                "F03 safe failure keeps scene and room entry locked",
+                "F03 temporary save references retained and pair head unchanged",
+                "F03 native save write blocked",
+                "F03 room disconnected and return finished"
+              ],
+              "InjectedErrors": [
+                "Boss return to camp failed: System.InvalidOperationException: WP1 injected CheckBindings failure"
+              ],
+              "UnityLogSha256": "564c86eb595596d827507776f9a7fdeabf6acc88adc69601810f452f1694c1ea"
+            },
+            "client": {
+              "Passed": true,
+              "ExitCode": 0,
+              "Checks": [
+                "F03 safe failure keeps scene and room entry locked",
+                "F03 temporary save references retained and pair head unchanged",
+                "F03 native save write blocked",
+                "F03 room disconnected and return finished"
+              ],
+              "InjectedErrors": [
+                "Boss return to camp failed: System.InvalidOperationException: WP1 injected CheckBindings failure"
+              ],
+              "UnityLogSha256": "402ca94ecbbddcd0b6404a53555be76de03a234ad6541f845345611ad0c87e56"
+            }
+          },
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "NormalReturn": {
+        "Passed": true,
+        "TestModSha256": "b9a3caccbdb1af671c41fd1dc536d0044f80f05cb3b2452386337b840fffd9d1",
+        "PassMarker": "HERO CAMP PASS Expedition battle-return",
+        "ReportSha256": "4374edb0b56161b93293c1e91257d92c42694fda53716e49fa04bd30a464e234",
+        "Roles": {
+          "host": {
+            "Passed": true,
+            "ExitCode": 0,
+            "Checks": [],
+            "InjectedErrors": [],
+            "UnityLogSha256": "a8cc23003a5a524b68cdf54ac650e45f79135d4ade88996a75b2914f66db186e"
+          },
+          "client": {
+            "Passed": true,
+            "ExitCode": 0,
+            "Checks": [],
+            "InjectedErrors": [],
+            "UnityLogSha256": "bc5855d0a8ba57abef1dc8d2269f36b528810398a849bd50f7521b9209d4e2a5"
+          }
+        },
+        "FormalSavesUnchanged": true
+      }
+    },
+    "F04": {
+      "Commit": "e4eab2f8c019310105024f986fa27564fbb78ac2",
+      "Passed": true,
+      "ProductionModSha256": "c5cd46964835b3207439477af0e52bde87e25d1200dec081e51bc63c61facb11",
+      "PackageSha256": "f8c91addac3f82dbf202c2d578f2d0011ccd838c1193bc9ab52f8b4749ef9842",
+      "InstallerSha256": "63768f5c2e1a89159d5efa9615bf55a0f0296c9868d4723ac3ec478b340aa710",
+      "ReportSha256": "8365998924091ee4c4410f503052e1b66d080653b910d7314102f3fb85ae7fed",
+      "Cases": {
+        "OutsideSteamDiscoveryAndManualInstall": true,
+        "InsideFreshInstall": true,
+        "UpgradeFrom055Layout": true,
+        "UninstallPreservedPluginsAndConfig": true,
+        "NonInteractiveInstall": true,
+        "Cancelled": true,
+        "UnsupportedBuildRejected": true,
+        "UnknownWinhttpRejected": true,
+        "IncompatibleLoaderRejected": true,
+        "MissingWinhttpRejected": true,
+        "UnknownAlternateProxyRejected": true,
+        "AlternateDoorstopProxyPreserved": true,
+        "FormalSavesUnchanged": true
+      },
+      "AlternateDoorstopStartup": {
+        "Passed": true,
+        "TestModSha256": "b9a3caccbdb1af671c41fd1dc536d0044f80f05cb3b2452386337b840fffd9d1",
+        "PassMarker": "SMOKETEST main menu ready",
+        "ReportSha256": "e144157e0632bded40a1e39098c41ba20ccd774627992ae0814f591c318dc0ba",
+        "Roles": {
+          "s": {
+            "Passed": true,
+            "ExitCode": 0,
+            "Checks": [],
+            "InjectedErrors": [],
+            "UnityLogSha256": "17440e66f4db6284901e1bac22e43d217d66f6cd962e00df008f99af1af75e7a"
+          }
+        },
+        "FormalSavesUnchanged": true
+      }
+    },
+    "FormalSaves": {
+      "Algorithm": "SHA256",
+      "Unchanged": true,
+      "RunsChecked": 7,
+      "Before": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "After": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      }
+    }
   }
 }
