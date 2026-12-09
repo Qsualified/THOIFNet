@@ -132,6 +132,17 @@ internal static class Performance
     }
     private static float Ms(long ticks)=>(float)(ticks*1000.0/Stopwatch.Frequency);
 
+#if THOIFNET_TEST
+    // Unity's Mono version can expose this API without implementing the counter.
+    internal static long Wp0AllocationDelta(ref long previous)
+    {
+        long current=allocated?.Invoke() ?? -1;
+        long delta=previous<0 || current<0 ? -1 : current-previous;
+        previous=current;
+        return delta;
+    }
+#endif
+
     internal sealed class LatencySamples
     {
         private readonly float[] samples=new float[4096];

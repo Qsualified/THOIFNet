@@ -87,6 +87,7 @@ public sealed class Plugin : BaseUnityPlugin
         var fingerprints=NetworkSession.Fingerprints;
         var harmony=new Harmony("org.dongfang.thoifnet");
 #if THOIFNET_TEST
+        Wp0MeasurementTest.Start(harmony);
         // Install the test save boundary before any optional/gameplay patch can fail.
         if(Isolated)
         {
@@ -212,6 +213,7 @@ public sealed class Plugin : BaseUnityPlugin
         if(!Isolated) yield break;
         while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy) yield return null;
         Log.LogInfo("ISOLATED TEST START");
+        Wp0MeasurementTest.Mark("startup.ready");
         if(IntegrationTest.Flow) CoopModeTest.Run();
         var args=Environment.GetCommandLineArgs();
         if(CoopLobbyTest.Enabled)
@@ -251,6 +253,7 @@ public sealed class Plugin : BaseUnityPlugin
         if(FireStartupTest.Enabled) {QualitySettings.vSyncCount=0;Application.targetFrameRate=60;}
         yield return new WaitForSecondsRealtime(2);
         var originalSave=BaseSingleTon<SaveManager>.Instance.CurSave1Data;
+        if(Wp0MeasurementTest.Scenario=="expedition") yield return Wp0ScenarioTest.OpenRoomPage();
         if(FrontendTest.Enabled) yield return FrontendTest.Probe();
         var session=new NetworkSession(host);network=session;
         if (HeroCampTest.Enabled) { yield return HeroCampTest.Run(session); yield break; }
@@ -887,6 +890,9 @@ public sealed class Plugin : BaseUnityPlugin
     }
     private IEnumerator ExitRoom(bool notify)
     {
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Leave.Total");
+#endif
         LeavingRoom=true;var previous=network!;var battle=CoopSession.Active;
         // Leaving abandons any open still in flight, so a late native confirmation cannot resurrect a
         // pause in the room that is being torn down.
@@ -930,6 +936,9 @@ public sealed class Plugin : BaseUnityPlugin
         {
             if(previous.SaveHeroExit(hero, notify || previous.Connected ? "leave" : "disconnect") && notify)
             {
+#if THOIFNET_TEST
+                using var wp0=new Wp0MeasurementTest.Segment("Leave.PeerAcknowledgement");
+#endif
                 var sync=previous.SyncHeroExit();
                 while(sync.MoveNext()) yield return sync.Current;
             }
@@ -944,6 +953,9 @@ public sealed class Plugin : BaseUnityPlugin
         }
         if(battle)
         {
+#if THOIFNET_TEST
+            using var wp0=new Wp0MeasurementTest.Segment("Leave.RestoreScene");
+#endif
             // Advance Leave by hand so its exceptions surface from this body's MoveNext, where the
             // ExitRoom wrapper already logs and latches them. `yield return CoopSession.Leave()`
             // handed the nested enumerator to Unity's driver instead, so a throw there escaped.

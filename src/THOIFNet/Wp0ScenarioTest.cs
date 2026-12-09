@@ -1,0 +1,117 @@
+#if THOIFNET_TEST
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+using static THOIFNet.HeroCampTest;
+using Probe=THOIFNet.Wp0MeasurementTest;
+
+namespace THOIFNet;
+
+internal static class Wp0ScenarioTest
+{
+    private static IEnumerator Both(NetworkSession room,string key)
+    {
+        HeroCampTest.Mark("wp0-"+key+room.Host);
+        return Wait("WP0 peer "+key,()=>Seen("wp0-"+key+!room.Host));
+    }
+
+    internal static IEnumerator OpenRoomPage()
+    {
+        Plugin.Instance.TestRunning=true;
+        var menu=MainMenuPanel.Instance;
+        yield return Wait("WP0 main menu",()=>Plugin.Instance.LobbyAvailable && menu.m_Step==0 &&
+            NativeLobbyPage.Field<float>(menu,"m_ChangeCD")<=0);
+        menu.Step0_1();
+        var button=menu.MainBtnList2[2];
+        yield return Wait("WP0 room entry",()=>button.gameObject.activeInHierarchy && DynamicPanel.Instance.EnterCD<=0);
+        Probe.Mark("room.start");
+        button.Click();
+        yield return Wait("WP0 room page",()=>CoopLobbyPage.Instance?.Built==true);
+        yield return new WaitForEndOfFrame();
+        Probe.Mark("room.ready");
+        InputMgr.StartD?.Invoke(1);
+        yield return Wait("WP0 room closed",()=>!CoopLobbyPage.IsOpen && menu.gameObject.activeInHierarchy);
+    }
+
+    internal static IEnumerator Expedition(NetworkSession room)
+    {
+        bool host=room.Host;
+        bool Compass()=>EncounterUI.Instance?.Built==true && room.Lobby.Selecting && !room.InBattle;
+        bool Equipment()=>EquipmentUI.Instance?.Built==true && !room.Lobby.Selecting && !room.InBattle;
+        bool Combat()=>room.InBattle && !CoopSession.Starting && RoundPresentation.Phase==RoundDisplay.Combat &&
+            (host ? room.RemoteReady && CoopSession.NativeBattleControlsOpen : room.World.Hud.Ready && room.World.Hud.BossMax>0);
+        var hero=CoopSession.Hero!;
+        yield return Wait("WP0 compass",Compass);
+        yield return Both(room,"initial-compass");
+        if(host)
+        {
+            // Sample the final available stage of the vanilla Extra boss.
+            var mode=EncounterCatalog.Definition(new EncounterSelection(9)).Normal;
+            room.Lobby.SelectEncounter(new EncounterSelection(9,stage:mode.stageIndex.Take(mode.stageNames.Count).Last()));
+        }
+        for(int i=1;i<=10;i++)
+        {
+            if(host) {Probe.Mark("equipment-"+i+".start");room.Lobby.EnterEquipment();}
+            yield return Wait("WP0 equipment "+i,Equipment);
+            Probe.Mark("equipment-"+i+".ready");
+            yield return Both(room,"equipment-"+i);
+            if(host) {Probe.Mark("compass-"+i+".start");room.Lobby.ReturnSelection();}
+            yield return Wait("WP0 compass "+i,Compass);
+            Probe.Mark("compass-"+i+".ready");
+            yield return Both(room,"compass-"+i);
+        }
+        if(host) room.Lobby.EnterEquipment();
+        yield return Wait("WP0 equipment for battle",Equipment);
+        room.Lobby.SetLocal(new LoadoutSelection(103,-1,-1));
+        if(!host) room.Lobby.ToggleReady();
+        else
+        {
+            yield return Wait("WP0 guest confirmed",()=>room.Lobby.Ready[1]);
+            Probe.Mark("boss-in.start");
+            room.Lobby.ToggleReady();
+        }
+        yield return Wait("WP0 playable Boss",Combat);
+        Probe.Mark("boss-in.ready");
+        uint epoch=room.Epoch;
+        yield return Both(room,"combat");
+
+        if(host)
+            foreach(var actor in ActorContexts.Actors)
+                using(actor.Enter()) actor.Player.InvincibleTime=99999;
+        Probe.Mark("dense-boss.start");
+        yield return new WaitForSecondsRealtime(18);
+        Probe.Mark("dense-boss.ready");
+        yield return Both(room,"dense");
+
+        if(host) {Probe.Mark("retry.start");room.RequestRestart();}
+        yield return Wait("WP0 same encounter playable",()=>room.Epoch!=epoch && Combat());
+        Probe.Mark("retry.ready");
+        yield return Both(room,"retry");
+        if(host) {Probe.Mark("boss-out.start");room.Lobby.ReturnSelectionFromBattle();}
+        yield return Wait("WP0 back to Boss selection",()=>Compass() && hero.CampEntered && !CoopSession.Starting);
+        Probe.Mark("boss-out.ready");
+        yield return Both(room,"boss-out");
+        if(host) room.RequestCampReturn();
+        yield return Wait("WP0 camp resumed",()=>CoopSession.InHeroFlow && !hero.Suspended &&
+            (host?room.RemoteReady:room.Prediction.Ready));
+    }
+
+    internal static IEnumerator PauseSettings(NetworkSession room)
+    {
+        yield return Both(room,"camp-playable");
+        var pause=PausePanel.Instance;
+        if(room.Host) CoopPausePanel.Open(pause,null);
+        yield return Wait("WP0 pause",()=>pause.gameObject.activeInHierarchy && Plugin.Instance.Paused &&
+            pause.Page1Btns[2].isActiveAndEnabled && DynamicPanel.Instance.EnterCD<=0);
+        yield return Both(room,"pause");
+        Probe.Mark("pause-settings.start");
+        pause.Page1Btns[2].OnClick();
+        yield return Wait("WP0 pause settings",()=>pause.m_PageIndex==2 && pause.Page2Btns[3].isActiveAndEnabled);
+        yield return new WaitForEndOfFrame();
+        Probe.Mark("pause-settings.ready");
+        yield return Both(room,"pause-settings");
+        if(room.Host) {pause.Hide();Plugin.Instance.ClosePause();}
+        yield return Wait("WP0 unpause",()=>!Plugin.Instance.Paused && !pause.gameObject.activeInHierarchy);
+    }
+}
+#endif

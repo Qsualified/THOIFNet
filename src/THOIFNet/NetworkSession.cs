@@ -234,6 +234,18 @@ internal sealed partial class NetworkSession : IDisposable
     private const int MessageCount=(int)Message.BossToHero+1;
     private readonly TrafficCount[,] traffic=new TrafficCount[Protocol.ChannelsCount+1,MessageCount];
     private readonly TrafficCount[] channelTraffic=new TrafficCount[Protocol.ChannelsCount+1];
+#if THOIFNET_TEST
+    internal long[] Wp0Traffic()
+    {
+        var bytes=new long[channelTraffic.Length*2];
+        for(int i=0;i<channelTraffic.Length;i++)
+        {
+            bytes[i*2]=channelTraffic[i].SentBytes;
+            bytes[i*2+1]=channelTraffic[i].ReceivedBytes;
+        }
+        return bytes;
+    }
+#endif
     private void CountTraffic(Message type,byte channel,bool reliable,int bytes,bool send)
     {
         int stream=reliable?channel+1:0;
@@ -1566,6 +1578,9 @@ internal sealed partial class NetworkSession : IDisposable
     public void Dispose()
     {
         if(disposed) return;
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Leave.DisposeNetwork");
+#endif
         disposed=true;
         DrainDeferred();
         Lobby.ReleaseBasePreload();
@@ -1580,7 +1595,13 @@ internal sealed partial class NetworkSession : IDisposable
             }
         }
         FlushLatencySensitive();
+#if THOIFNET_TEST
+        using(new Wp0MeasurementTest.Segment("Leave.QueuePerformanceReport"))
+#endif
         Performance.Save();
+#if THOIFNET_TEST
+        using(new Wp0MeasurementTest.Segment("Leave.WaitForPerformanceReport"))
+#endif
         Performance.WaitForSaves();
         EquipmentUI.Hide();EncounterUI.Hide();Inputs.Dispose();World.Clear();PlayerMarkers.Release();BattleMusic.Clear();CombatTips.Release();BattleVisuals.Clear();EquipmentVisuals.Clear();
         RoundPresentation.Reset();manager.Stop();

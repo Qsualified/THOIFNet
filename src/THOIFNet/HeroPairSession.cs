@@ -93,6 +93,9 @@ internal sealed class HeroPairSession
 
     internal void FlushWrites()
     {
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Pair.FlushWrites");
+#endif
         if(loading!=null) {loading.GetAwaiter().GetResult();Poll();}
         PendingWrite.GetAwaiter().GetResult();
         if(adopting.HasValue) {Poll();PendingWrite.GetAwaiter().GetResult();}

@@ -106,6 +106,9 @@ internal static class CoopSession
 
     internal static IEnumerator ReturnBossToCamp(NetworkSession room)
     {
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Scene.BossToCamp");
+#endif
         var run = Hero!;
         run.RestoringCamp = true;
         Starting = true;
@@ -300,6 +303,9 @@ internal static class CoopSession
 
     private static IEnumerator Reload()
     {
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Scene.BossLoadOrRetry");
+#endif
         bool fromCamp = CampOverlay;
         Starting=true;
         EncounterArenaEntry.Started=false;

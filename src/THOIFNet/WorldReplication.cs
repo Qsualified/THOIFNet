@@ -392,6 +392,9 @@ internal sealed class WorldReplication
         {
             PrepareCamera();
             if(!scanned) {PreloadSprites();scanned=true;}
+#if THOIFNET_TEST
+            using(new Wp0MeasurementTest.Segment("Replica.Drain"))
+#endif
             evictionsDestroyed+=pool.Drain(destroyEvicted);
             var start=System.Diagnostics.Stopwatch.GetTimestamp();
             // A retry re-enqueues the same id, so the loop is bounded by the number of ids it started
@@ -451,6 +454,9 @@ internal sealed class WorldReplication
                     }
                 }
             }
+#if THOIFNET_TEST
+            Wp0MeasurementTest.ReplicaCreation(Stopwatch.GetTimestamp()-start);
+#endif
             Performance.CreationTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-start;
             var playback=session.Timing.RenderTime;var frame=Time.frameCount;
             var now=Time.realtimeSinceStartup;var hostNow=session.Timing.HostNow(now);
@@ -1788,6 +1794,9 @@ internal sealed class WorldReplication
     private static Pose FromWire(SnapshotPose p)=>new Pose {Scale=new Vector3(p.ScaleX,p.ScaleY,p.ScaleZ),Color=(Color)new Color32((byte)p.Color,(byte)(p.Color>>8),(byte)(p.Color>>16),(byte)(p.Color>>24)),Position=new Vector3(p.X,p.Y,p.Z),Rotation=new Quaternion(p.Qx,p.Qy,p.Qz,p.Qw).normalized,Active=(p.Flags&16)!=0,Visible=(p.Flags&1)!=0,FlipX=(p.Flags&2)!=0,FlipY=(p.Flags&4)!=0,Loop=(p.Flags&8)!=0,Particles=p.Particles,AnimationTime=p.AnimationTime,AnimationId=p.AnimationId,Sprite=""};
     internal void Clear(bool sameScene=false)
     {
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Replica.Clear");
+#endif
         replicaLifetime.Reset(sameScene);
         if(!session.Host)
         {

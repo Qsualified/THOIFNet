@@ -40,6 +40,7 @@ if($Validation) {
     $env:THOIFNET_VALIDATION_CAPTURE=if($ValidationCapture) {'1'} else {'0'}
 }
 $roles=if($Mode -in @('Network','Flow','Equipment','Response','MotionShadow','FireStartup','Input','Visual','Laser','Content','Frontend','HeroLifecycle','HeroPair','HeroCamp')) {@('host','client')} else {@($Mode.ToLowerInvariant())}
+if($Mode -eq 'Smoke' -and $env:THOIFNET_WP0 -in @('startup-cold','startup-warm')) {$roles=@('host','client')}
 $env:THOIFNET_TEST_WIDTH=if($PSBoundParameters.ContainsKey('Width')) { [string]$Width } else { $null }
 $env:THOIFNET_FRONTEND_RUN=[Guid]::NewGuid().ToString("N")
 if($Mode -eq 'Lobby') {
@@ -143,6 +144,7 @@ foreach($role in $roles) {
     if($Validation) {Copy-Item -LiteralPath (Join-Path $projectRoot 'tools\ValidationDriver\bin\Release\netstandard2.1\THOIFNet.ValidationDriver.dll') -Destination $driverPath -Force}
     elseif(Test-Path -LiteralPath $driverPath) {Remove-Item -LiteralPath $driverPath}
     $flag=switch($role) {'host' {'--thoifnet-hosttest'} 'client' {'--thoifnet-clienttest'} 'dual' {'--thoifnet-dualtest'} 'smoke' {'--thoifnet-smoke'} 'loadout' {'--thoifnet-loadouttest'}}
+    if($Mode -eq 'Smoke') {$flag='--thoifnet-smoke'}
     $logPath=Join-Path $logRoot 'unity.log'
     [IO.File]::WriteAllText($logPath,'')
     $arguments=@('--thoifnet-isolated','--thoifnet-loopback',$flag,'-screen-fullscreen','0','-screen-width','2560','-screen-height','1440','-logFile',('"'+$logPath+'"'))
@@ -290,8 +292,10 @@ $report=for($i=0;$i -lt $processes.Count;$i++) {
                 }
                 if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'elevator') {
                     'HERO CAMP checked post-Boss elevator reached visible first-floor combat'
-                    'HERO CAMP checked post-Boss elevator accepts local movement'
-                    if($role -eq 'host') {"HERO CAMP checked post-Boss elevator accepts both players' fire"}
+                    if($env:THOIFNET_WP0 -ne 'expedition') {
+                        'HERO CAMP checked post-Boss elevator accepts local movement'
+                        if($role -eq 'host') {"HERO CAMP checked post-Boss elevator accepts both players' fire"}
+                    }
                     'HERO CAMP PASS Expedition elevator'
                 }
                 if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'polish') {

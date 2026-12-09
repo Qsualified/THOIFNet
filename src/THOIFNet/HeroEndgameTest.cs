@@ -121,7 +121,7 @@ internal static class HeroEndgameTest
         private static bool Prefix(NetworkSession __instance,Message type)
         {
             if(!Enabled || __instance.Pair?.Store?.Current?.Final==null) return true;
-            if(Mode=="EndWin" && !__instance.Host && type==Message.PairAck && !Dropped)
+            if(Mode=="EndWin" && !Wp0MeasurementTest.Enabled && !__instance.Host && type==Message.PairAck && !Dropped)
             {
                 Dropped=true;
                 Plugin.Log.LogInfo("S6 deliberately dropped the guest final acknowledgement");
@@ -397,6 +397,7 @@ internal static class HeroEndgameTest
                         run.Endgame.ResolveDown(run);
                         Check(camp.Phase==CampPhase.Fighting && run.Endgame.TeamDown,"same-frame team defeat waits for victory");
                     }
+                    Wp0MeasurementTest.Mark("settlement.start");
                     BaseSingleTon<BattleManager>.Instance.HeroModeBattleAfter();
                 }
                 if(Mode=="EndWin") goto Terminal;
@@ -628,6 +629,7 @@ internal static class HeroEndgameTest
         }
         Terminal:
         yield return Wait("terminal page",()=>JieSuan_Final.m_Instance && JieSuan_Final.Instance.gameObject.activeInHierarchy && JieSuan_Final.Instance.GetComponent<CanvasGroup>().alpha>.95f && pair.Store.Current!.Final!=null);
+        Wp0MeasurementTest.Mark("settlement.ready");
         var final=pair.Store.Current!.Final!;
         Check(Time.timeScale==0,"terminal native clock frozen");
         string head=pair.Store.Head;
@@ -650,7 +652,7 @@ internal static class HeroEndgameTest
         if(Mode=="EndWin")
         {
             var economy=pair.Store.Current!.EconomyRevision;
-            yield return Wait("final acknowledgement retransmission",()=>room.Host?pair.Ready:WithholdFinal.Dropped);
+            yield return Wait("final acknowledgement",()=>room.Host || Wp0MeasurementTest.Enabled?pair.Ready:WithholdFinal.Dropped);
             yield return ConfirmFinal();
             yield return Wait("both dismissed",()=>CoopSession.Hero==null && !CoopSession.Starting && pair.Ready);
             // Dismissing the native tutorial can advance teaching without another payout.

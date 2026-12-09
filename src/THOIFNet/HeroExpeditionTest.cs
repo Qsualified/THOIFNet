@@ -31,6 +31,7 @@ internal static class HeroExpeditionTest
         if (room.Host) BaseSingleTon<SaveManager>.Instance.SettingData.UnlockHeroMode=true;
         var panel=DynamicPanel.Instance;
         yield return Wait("both seats can ready",()=>room.CanToggleLobbyReady && !CoopLobbyPage.NativeModalOpen && panel.BtnClickCD<=0);
+        Wp0MeasurementTest.Mark("camp.start");
         room.ToggleLobbyReady();
         if (panel.ExistFrame)
         {
@@ -38,6 +39,8 @@ internal static class HeroExpeditionTest
             panel.ComfrimYesBtn.onClick.Invoke();
         }
         yield return WaitForCamp(room);
+        Wp0MeasurementTest.Mark("camp.ready");
+        if(Wp0MeasurementTest.Scenario=="expedition") yield return Wp0ScenarioTest.PauseSettings(room);
         yield return Invite(room,key);
         yield return Wait("Boss lobby config",()=>room.Lobby.ConfigurationReceived && CoopSession.CampOverlay);
         room.FirstTestBossEpoch=room.Epoch+1;
@@ -94,11 +97,17 @@ internal static class HeroExpeditionTest
             yield break;
         }
         bool elevator=Scenario=="elevator";
-        Application.targetFrameRate=elevator?-1:60;
+        Application.targetFrameRate=elevator && !Wp0MeasurementTest.Enabled?-1:60;
         if(elevator) Screen.SetResolution(1920,1080,FullScreenMode.Windowed);
         yield return EnterFromRoom(room);
         var panel=DynamicPanel.Instance;
         var hero=CoopSession.Hero!;
+        if(Wp0MeasurementTest.Scenario=="expedition")
+        {
+            yield return Wp0ScenarioTest.Expedition(room);
+            yield return Elevator(room,hero,room.Host?1:2);
+            yield break;
+        }
 
         var visit = hero.Camp.Visit;
         var cycle = hero.Camp.Cycle;
@@ -298,6 +307,7 @@ internal static class HeroExpeditionTest
             !panel.ExistTeaching && !panel.ExistTC && !panel.ExistFrame));
         if(room.Host)
         {
+            Wp0MeasurementTest.Mark("elevator.start");
             LevelSelected.Instance.Depart();
             if(panel.ExistFrame && camp.Selecting) panel.ComfirmNoBtn.onClick.Invoke();
         }
@@ -307,6 +317,24 @@ internal static class HeroExpeditionTest
             (!UIMgr.Instance.SceneMask.isActiveAndEnabled || UIMgr.Instance.SceneMask.color.a<.01f),65);
         Check(hero.Level>=0 && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name==hero.Row.sceneId &&
             !camp.Blocks(local),"post-Boss elevator reached visible first-floor combat");
+        Wp0MeasurementTest.Mark("elevator.ready");
+        if(Wp0MeasurementTest.Scenario=="expedition")
+        {
+            Mark("wp0-elevator-ready-"+local);
+            yield return Wait("WP0 both saw elevator exit",()=>Seen("wp0-elevator-ready-"+(3-local)));
+            for(int frame=0;frame<61;frame++) yield return null;
+            if(room.Host)
+            {
+                Wp0MeasurementTest.Mark("leave.start");
+                Plugin.Instance.LeaveRoom();
+            }
+            yield return Wait("WP0 leave complete",()=>!CoopSession.Active && !Plugin.Instance.LeavingRoom &&
+                Plugin.Instance.Room==null && MainMenuPanel.Instance && MainMenuPanel.Instance.gameObject.activeInHierarchy);
+            Wp0MeasurementTest.Mark("leave.ready");
+            Plugin.Log.LogInfo("HERO CAMP PASS Expedition elevator");
+            Application.Quit();
+            yield break;
+        }
         if(!room.Host) yield return Capture("01-elevator-after-boss");
         var before=room.Host?ActorContexts.Actors[0].Player.transform.position.x:room.World.CampViewer.x;
         var shots=(int[])ActionDiagnostics.Shots.Clone();

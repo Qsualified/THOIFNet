@@ -1,0 +1,177 @@
+#if THOIFNET_TEST
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
+using Newtonsoft.Json;
+using UnityEngine;
+using UnityEngine.LowLevel;
+using UnityEngine.PlayerLoop;
+using UnityEngine.ResourceManagement;
+using Unity.Profiling;
+using Unity.Profiling.LowLevel.Unsafe;
+
+namespace THOIFNet;
+
+internal static class Wp0MeasurementTest
+{
+    internal static readonly string? Scenario=Plugin.Isolated ? Environment.GetEnvironmentVariable("THOIFNET_WP0") : null;
+    internal static bool Enabled => Scenario!=null;
+    private static readonly List<Frame> frames=new(20000);
+    private static readonly List<(string Name,long Tick,int Frame)> marks=new();
+    private static readonly List<(string Name,long Start,long End,int Frame)> segments=new();
+    private static readonly List<(string Name,long[]? Traffic)> traffic=new();
+    private static NetworkSession? lastRoom;
+    private static Process process=null!;
+    private static long started,lastFrame,lastAllocation=-1,lastMemoryUpdate,rss;
+    private static long updateStart,lateStart,update,late,resourceUpdate,resourceCallbacks,destroy;
+    private static int resourceCallbackCalls,lastGc0,lastGc1,lastGc2;
+    private static ProfilerRecorder allocationMarker;
+
+    private struct Frame
+    {
+        public int Number,Gc0,Gc1,Gc2,Entities,ReliableBacklog,ResourceCallbackCalls;
+        public long Tick,Wall,AllocatedBytes,AllocationMarkerBytes,ResidentBytes,Update,LateUpdate,ResourceUpdate,ResourceCallbacks,ReplicaDestroy;
+        public float UnityMs,ReplicaCreateMs;
+    }
+
+    internal static void Start(Harmony harmony)
+    {
+        if(!Enabled) return;
+        process=Process.GetCurrentProcess();
+        started=Stopwatch.GetTimestamp()-(long)((DateTime.UtcNow-process.StartTime.ToUniversalTime()).TotalSeconds*Stopwatch.Frequency);
+        lastGc0=GC.CollectionCount(0);lastGc1=GC.CollectionCount(1);lastGc2=GC.CollectionCount(2);
+        QualitySettings.vSyncCount=0;
+        Application.targetFrameRate=60;
+        var handles=new List<ProfilerRecorderHandle>();
+        ProfilerRecorderHandle.GetAvailable(handles);
+        var markers=handles.Select(ProfilerRecorderHandle.GetDescription).Where(m=>m.Name.Contains("GC.Alloc")).ToArray();
+        Plugin.Log.LogInfo("WP0 profiler allocation markers: "+string.Join(", ",markers.Select(m=>$"{m.Name} ({m.UnitType})")));
+        allocationMarker=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"GC.Alloc",1,
+            ProfilerRecorderOptions.SumAllSamplesInFrame|ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+        var loop=PlayerLoop.GetCurrentPlayerLoop();
+        Bracket(ref loop,typeof(Update.ScriptRunBehaviourUpdate),
+            () => updateStart=Stopwatch.GetTimestamp(), () => update=Stopwatch.GetTimestamp()-updateStart);
+        Bracket(ref loop,typeof(PreLateUpdate.ScriptRunBehaviourLateUpdate),
+            () => lateStart=Stopwatch.GetTimestamp(), () => late=Stopwatch.GetTimestamp()-lateStart);
+        ref var postLate=ref loop.subSystemList[Array.FindIndex(loop.subSystemList,s=>s.type==typeof(PostLateUpdate))];
+        postLate.subSystemList=postLate.subSystemList.Append(new PlayerLoopSystem {type=typeof(Wp0MeasurementTest),updateDelegate=FrameEnd}).ToArray();
+        PlayerLoop.SetPlayerLoop(loop);
+        foreach(var method in new MethodBase[] {
+            AccessTools.Method(typeof(ResourceManager),"Update",new[]{typeof(float)}),
+            AccessTools.Method(typeof(ResourceManager),"ExecuteDeferredCallbacks"),
+            AccessTools.Method(typeof(ClientSceneLogic),nameof(ClientSceneLogic.Loaded)),
+            AccessTools.Method(typeof(SceneEnvironment),nameof(SceneEnvironment.Loaded)),
+            AccessTools.Method(typeof(AssetManager),nameof(AssetManager.ClearUnused)),
+            AccessTools.Method(typeof(AssetsMgr),nameof(AssetsMgr.ClearUnused)),
+            AccessTools.Method(typeof(HeroModePerformance),nameof(HeroModePerformance.入场演出结束)),
+            AccessTools.Method(typeof(HeroModePerformance),nameof(HeroModePerformance.离场演出结束)),
+            AccessTools.Method(typeof(HeroModePerformance),nameof(HeroModePerformance.恢复行动))
+        })
+            harmony.Patch(method,prefix:new HarmonyMethod(typeof(Wp0MeasurementTest),nameof(TimingPrefix)),
+                postfix:new HarmonyMethod(typeof(Wp0MeasurementTest),nameof(TimingPostfix)));
+        Application.quitting+=Save;
+    }
+
+    private static bool Bracket(ref PlayerLoopSystem parent,Type target,PlayerLoopSystem.UpdateFunction before,PlayerLoopSystem.UpdateFunction after)
+    {
+        var children=parent.subSystemList;
+        if(children==null) return false;
+        for(int i=0;i<children.Length;i++)
+        {
+            if(children[i].type!=target)
+            {
+                if(Bracket(ref children[i],target,before,after)) return true;
+                continue;
+            }
+            parent.subSystemList=children.Take(i)
+                .Append(new PlayerLoopSystem {type=typeof(Wp0MeasurementTest),updateDelegate=before})
+                .Append(children[i])
+                .Append(new PlayerLoopSystem {type=typeof(Wp0MeasurementTest),updateDelegate=after})
+                .Concat(children.Skip(i+1)).ToArray();
+            return true;
+        }
+        return false;
+    }
+
+    private static void TimingPrefix(out long __state) => __state=Stopwatch.GetTimestamp();
+    private static void TimingPostfix(MethodBase __originalMethod,long __state)
+    {
+        long now=Stopwatch.GetTimestamp();
+        if(__originalMethod.DeclaringType==typeof(ResourceManager))
+        {
+            if(__originalMethod.Name=="Update") resourceUpdate+=now-__state;
+            else { resourceCallbacks+=now-__state;resourceCallbackCalls++; }
+        }
+        else
+        {
+            segments.Add((__originalMethod.Name,__state,now,Time.frameCount));
+        }
+    }
+
+    internal static void Mark(string name)
+    {
+        if(!Enabled) return;
+        marks.Add((name,Stopwatch.GetTimestamp(),Time.frameCount));
+        traffic.Add((name,(NetworkSession.Instance??lastRoom)?.Wp0Traffic()));
+    }
+
+    internal readonly struct Segment : IDisposable
+    {
+        private readonly string name;
+        private readonly long begin;
+        internal Segment(string name) {this.name=name;begin=Enabled?Stopwatch.GetTimestamp():0;}
+        public void Dispose()
+        {
+            if(begin==0) return;
+            long end=Stopwatch.GetTimestamp();
+            segments.Add((name,begin,end,Time.frameCount));
+            if(name is "Replica.Clear" or "Replica.Drain") destroy+=end-begin;
+        }
+    }
+
+    private static void FrameEnd()
+    {
+        long now=Stopwatch.GetTimestamp();
+        if(now-lastMemoryUpdate>=Stopwatch.Frequency/2)
+        {
+            process.Refresh();
+            rss=process.WorkingSet64;
+            lastMemoryUpdate=now;
+        }
+        var room=NetworkSession.Instance;
+        if(room!=null) lastRoom=room;
+        int gc0=GC.CollectionCount(0),gc1=GC.CollectionCount(1),gc2=GC.CollectionCount(2);
+        frames.Add(new Frame {Number=Time.frameCount,Tick=now,Wall=lastFrame==0?0:now-lastFrame,
+            UnityMs=Time.unscaledDeltaTime*1000,AllocatedBytes=Performance.Wp0AllocationDelta(ref lastAllocation),
+            AllocationMarkerBytes=allocationMarker.Valid?allocationMarker.LastValue:-1,
+            ResidentBytes=rss,Gc0=gc0-lastGc0,Gc1=gc1-lastGc1,Gc2=gc2-lastGc2,
+            Update=update,LateUpdate=late,ResourceUpdate=resourceUpdate,ResourceCallbacks=resourceCallbacks,
+            ResourceCallbackCalls=resourceCallbackCalls,Entities=room?.World.EntityCount??0,
+            ReliableBacklog=room?.ReliableBacklog??0,ReplicaCreateMs=creationMs,ReplicaDestroy=destroy});
+        lastFrame=now;lastGc0=gc0;lastGc1=gc1;lastGc2=gc2;
+        update=late=resourceUpdate=resourceCallbacks=destroy=0;
+        resourceCallbackCalls=0;creationMs=0;
+    }
+
+    private static float creationMs;
+    internal static void ReplicaCreation(long ticks)
+    {
+        if(Enabled) creationMs+=(float)(ticks*1000.0/Stopwatch.Frequency);
+    }
+
+    private static void Save()
+    {
+        var data=new {Scenario,TestModSha256=NetworkSession.ModHash,Started=started,Frequency=Stopwatch.Frequency,
+            Environment=new {Screen.width,Screen.height,Application.targetFrameRate,QualitySettings.vSyncCount,
+                Quality=QualitySettings.names[QualitySettings.GetQualityLevel()],SystemInfo.processorType,SystemInfo.graphicsDeviceName,
+                SystemInfo.systemMemorySize,SystemInfo.operatingSystem},
+            Marks=marks.Select(m=>new {m.Name,m.Tick,m.Frame}),Segments=segments.Select(s=>new {s.Name,s.Start,s.End,s.Frame}),
+            Traffic=traffic.Select(t=>new {t.Name,t.Traffic}),Frames=frames};
+        File.WriteAllText(Path.Combine(Plugin.SaveDirectory,"wp0.json"),JsonConvert.SerializeObject(data));
+    }
+}
+#endif

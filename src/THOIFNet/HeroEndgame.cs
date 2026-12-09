@@ -119,6 +119,9 @@ internal sealed class HeroEndgame
         var pair=room.Pair!;
         var basis=pair.Store.Current?.Open;
         if (!room.Host || basis==null || basis.Ending!=null || run.Leaving || Plugin.Instance.LeavingRoom) return;
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Settlement.Decision");
+#endif
         var ending=new HeroEnding { Reason=reason, Difficulty=run.Shared.CurLevel };
         if(reason=="victory")
         {
@@ -141,6 +144,9 @@ internal sealed class HeroEndgame
     internal void Settle(HeroRun run)
     {
         if(shown || run.Leaving || Plugin.Instance.LeavingRoom) return;
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Settlement.PersistAndShow");
+#endif
         var room=NetworkSession.Instance!;
         if(!room.SaveHeroExit(run)) return;
         if(room.Pair!.Store.Current!.Final==null) return;
@@ -150,6 +156,9 @@ internal sealed class HeroEndgame
 
     private void Show(HeroRun run)
     {
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Settlement.Show");
+#endif
         var room=NetworkSession.Instance!;
         var pair=room.Pair!;
         var record=pair.Store.Current!.Final!;
