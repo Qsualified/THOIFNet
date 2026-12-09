@@ -1165,14 +1165,27 @@ public sealed class Plugin : BaseUnityPlugin
         // IMGUI ignores Time.timeScale, so the overlay must be hidden explicitly while paused.
         if(CoopSession.Active && !CoopSession.Starting && !Paused && CoopSession.InBossFlow) DrawHealth();
     }
+    private (int Other,bool Dead,int Hp,int Max,bool English)? teammateVitals;
+    private (string Result,bool English)? endResult;
+    private string teammateLabel="",endResultLabel="";
+
     private void DrawHealth()
     {
         var world=network?.World;if(world==null || !world.Hud.Ready) return;
         var other=CoopSession.Host?1:0;var data=world.Hud.Players[other];
-        GUI.Box(new Rect(Screen.width/2-125,Screen.height-70,250,60),CoopText.Get("boss.teammate",other+1,
-            data.Dead?CoopText.Get("boss.spectating"):Mathf.CeilToInt(data.Hp)+" / "+Mathf.CeilToInt(data.MaxHp)));
-        if(CoopSession.Finished) GUI.Box(new Rect(Screen.width/2-150,Screen.height-142,300,55),
-            CoopSession.Result+"\n"+CoopText.Get("boss.return"));
+        var vitals=(other,data.Dead,Mathf.CeilToInt(data.Hp),Mathf.CeilToInt(data.MaxHp),CoopText.English);
+        if(teammateVitals!=vitals)
+        {
+            teammateVitals=vitals;
+            teammateLabel=CoopText.Get("boss.teammate",other+1,data.Dead?CoopText.Get("boss.spectating"):vitals.Item3+" / "+vitals.Item4);
+        }
+        GUI.Box(new Rect(Screen.width/2-125,Screen.height-70,250,60),teammateLabel);
+        if(CoopSession.Finished)
+        {
+            var result=(CoopSession.Result,CoopText.English);
+            if(endResult!=result) {endResult=result;endResultLabel=result.Result+"\n"+CoopText.Get("boss.return");}
+            GUI.Box(new Rect(Screen.width/2-150,Screen.height-142,300,55),endResultLabel);
+        }
     }
 
 }

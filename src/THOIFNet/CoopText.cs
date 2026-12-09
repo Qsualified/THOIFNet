@@ -133,6 +133,7 @@ internal static class CoopText
     };
 
     private static bool english;
+    internal static bool English=>english;
     internal static event Action? Changed;
 
     internal static void Initialize()
