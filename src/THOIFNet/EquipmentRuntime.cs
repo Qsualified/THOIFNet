@@ -40,19 +40,28 @@ internal static class EquipmentVisuals
 
     internal static IEnumerator Preload(string key,string path)
     {
-        var work=PreloadAsync(key,path);
-        while(!work.IsCompleted) yield return null;
-        work.GetAwaiter().GetResult();
+        if(!prefabs.ContainsKey(key))
+        {
+            var handle=BeginPreload(key,path);
+            while(!handle.IsDone) yield return null;
+            Cache(key,LoadedPrefab(path,handle));
+        }
 #if THOIFNET_TEST
         HeroExpeditionTest.InjectEquipmentFault(key);
 #endif
+    }
+
+    internal static AsyncOperationHandle<GameObject> BeginPreload(string key,string path)
+    {
+        if(!handles.TryGetValue(key,out var handle)) handles.Add(key,handle=BeginPrefabLoad(path));
+        return handle;
     }
 
     private static async Task PreloadAsync(string key,string path)
     {
         if(prefabs.ContainsKey(key)) return;
         var current=generation;
-        if(!handles.TryGetValue(key,out var handle)) handles.Add(key,handle=BeginPrefabLoad(path));
+        var handle=BeginPreload(key,path);
         await handle.Task;
         if(current==generation && !prefabs.ContainsKey(key)) Cache(key,LoadedPrefab(path,handle));
     }

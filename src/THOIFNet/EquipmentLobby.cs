@@ -270,6 +270,8 @@ internal sealed class EquipmentLobby
         preloadFor=key;
         basePreloads.Add(EquipmentVisuals.BeginPrefabLoad(DataMgr.AssetPathDic[level.playerId]));
         basePreloads.Add(EquipmentVisuals.BeginPrefabLoad(DataMgr.AssetPathDic[level.bossId]));
+        foreach(var asset in EquipmentDependencies(Choices).Select(key=>DataMgr.AssetPathDic[key]).Distinct(StringComparer.Ordinal))
+            basePreloads.Add(EquipmentVisuals.BeginPrefabLoad(asset));
         // Warm dependencies without loading or activating a second native scene.
         basePreloads.Add(Addressables.DownloadDependenciesAsync(ToolFun.Get1K2K4KPath(DataMgr.AssetPathDic[level.sceneId]),false));
     }
@@ -358,6 +360,13 @@ internal sealed class EquipmentLobby
         if (!CoopSession.CampOverlay) session.World.Clear();
         BattleVisuals.Clear();CombatTips.Release();EquipmentVisuals.Clear();
         var config=BaseSingleTon<ConfigManager>.Instance;var level=config.cfgLevel[EncounterCatalog.Definition(encounter).Mode(encounter.Challenge).level];
+        var equipment=EquipmentDependencies(choices);
+        EquipmentVisuals.BeginPreload("player",DataMgr.AssetPathDic[level.playerId]);
+        EquipmentVisuals.BeginPreload("battle/"+level.bossId,DataMgr.AssetPathDic[level.bossId]);
+        if(RoundPresentation.Enabled) EquipmentVisuals.BeginPreload("presentation/win",DataMgr.AssetPathDic["决着"]);
+        foreach(var path in BattleVisuals.ConfiguredBulletAssets(level).Distinct(StringComparer.Ordinal).OrderBy(path=>path,StringComparer.Ordinal))
+            EquipmentVisuals.BeginPreload(path,path);
+        foreach(var key in EquipmentVisuals.Keys.Concat(equipment)) EquipmentVisuals.BeginPreload(key,DataMgr.AssetPathDic[key]);
         yield return EquipmentVisuals.Preload("player",DataMgr.AssetPathDic[level.playerId]);
         var playerPrefab=EquipmentVisuals.Prefab("player");BattleVisuals.Register("player",playerPrefab);
         var markers=PlayerMarkers.Prewarm(playerPrefab);
@@ -368,7 +377,10 @@ internal sealed class EquipmentLobby
         {
             yield return EquipmentVisuals.Preload(path,path);BattleVisuals.Register(path,EquipmentVisuals.Prefab(path));
         }
-        foreach(var path in BattleVisuals.Prefabs.SelectMany(p=>p.GetComponentsInChildren<BossStageBase>(true)).Select(s=>s.XuanYanPath).Where(p=>!string.IsNullOrEmpty(p)).Distinct().OrderBy(p=>p))
+        var announcements=BattleVisuals.Prefabs.SelectMany(p=>p.GetComponentsInChildren<BossStageBase>(true))
+            .Select(s=>s.XuanYanPath).Where(p=>!string.IsNullOrEmpty(p)).Distinct().OrderBy(p=>p,StringComparer.Ordinal).ToArray();
+        foreach(var path in announcements) EquipmentVisuals.BeginPreload("announcement/"+path,DataMgr.AssetPathDic[path]);
+        foreach(var path in announcements)
         {
             yield return EquipmentVisuals.Preload("announcement/"+path,DataMgr.AssetPathDic[path]);CombatTips.Cache(path,EquipmentVisuals.Prefab("announcement/"+path));
         }
@@ -379,6 +391,15 @@ internal sealed class EquipmentLobby
         foreach(var key in EquipmentVisuals.Keys) yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);
         while(!markers.IsCompleted) yield return null;
         markers.GetAwaiter().GetResult();
+        foreach(var key in equipment) {yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);BattleVisuals.Register("equipment/"+key,EquipmentVisuals.Prefab(key));}
+        var rewards=EquipmentVisuals.RewardKeys.OrderBy(key=>key,StringComparer.Ordinal).ToArray();
+        foreach(var key in rewards) EquipmentVisuals.BeginPreload(key,DataMgr.AssetPathDic[key]);
+        foreach(var key in rewards) yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);
+    }
+
+    private static string[] EquipmentDependencies(IEnumerable<LoadoutSelection> choices)
+    {
+        var config=BaseSingleTon<ConfigManager>.Instance;
         var buffs=config.cfgBuff.AllConfigs.ToDictionary(b=>b.id);var visited=new HashSet<int>();var queue=new Queue<int>();
         foreach(var choice in choices)
         {
@@ -396,8 +417,7 @@ internal sealed class EquipmentLobby
             foreach(Match match in Regex.Matches(text,@"Buff[，,][^】]*")) foreach(Match number in Regex.Matches(match.Value,@"\d+")) if(buffs.ContainsKey(int.Parse(number.Value))) queue.Enqueue(int.Parse(number.Value));
             foreach(var token in Regex.Split(text,@"[【】\[\]，,。]")) if(DataMgr.AssetPathDic.TryGetValue(token,out var path) && path.EndsWith(".prefab",StringComparison.OrdinalIgnoreCase)) keys.Add(token);
         }
-        foreach(var key in keys.OrderBy(k=>k)) {yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);BattleVisuals.Register("equipment/"+key,EquipmentVisuals.Prefab(key));}
-        foreach(var key in EquipmentVisuals.RewardKeys.ToArray()) yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);
+        return keys.OrderBy(key=>key,StringComparer.Ordinal).ToArray();
     }
     private void MarkReady(bool ready,uint warmed)
     {
