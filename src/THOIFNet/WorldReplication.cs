@@ -54,7 +54,9 @@ internal sealed class WorldReplication
         internal float RigFrame;
         internal Color RigColor;
         internal readonly MaterialPropertyBlock? AlphaBlock;
+#if THOIFNET_TEST
         internal readonly Material? CaptureMaterial;
+#endif
         internal Sprite? SpriteAsset;
         internal string SpriteName="",AppliedSprite="";
         internal uint SpriteRevision;
@@ -78,8 +80,11 @@ internal sealed class WorldReplication
             Animations=SkeletonAnimationIndex.For(Rig!=null?Rig.Skeleton.Data:null);
             if(Sprite==null && Rig==null)
             {
-                CaptureMaterial=renderer.sharedMaterial;
-                if(CaptureMaterial!=null && CaptureMaterial.HasProperty(MainAlpha)) AlphaBlock=new MaterialPropertyBlock();
+                var material=renderer.sharedMaterial;
+#if THOIFNET_TEST
+                CaptureMaterial=material;
+#endif
+                if(material!=null && material.HasProperty(MainAlpha)) AlphaBlock=new MaterialPropertyBlock();
             }
             SpriteAsset=Sprite!=null?Sprite.sprite:null;SpriteName=SpriteAsset!=null?SpriteAsset.name:"";
         }
@@ -158,9 +163,10 @@ internal sealed class WorldReplication
     private readonly HashSet<GameObject> retryTemplates=new();
     private ReplicaSceneLifetime replicaLifetime;
     private readonly Dictionary<GameObject,(Renderer Renderer,int Index,int[] Path)[]> prefabNodes=new();
-    private ConditionalWeakTable<GameObject,Entity> projectileMetadata=new();
 #if THOIFNET_TEST
-    private static readonly bool reuseProjectileMetadata=Environment.GetEnvironmentVariable("THOIFNET_B01")!="0";
+    // Aya's dense-stage P99 regressed with reuse enabled. Keep the candidate available for A/B.
+    private ConditionalWeakTable<GameObject,Entity> projectileMetadata=new();
+    private static readonly bool reuseProjectileMetadata=Environment.GetEnvironmentVariable("THOIFNET_B01")=="1";
     private int reusedProjectileMetadata;
     internal object ProjectileMetadataAudit=>new {Enabled=reuseProjectileMetadata,Reused=reusedProjectileMetadata};
 #endif
@@ -1066,19 +1072,16 @@ internal sealed class WorldReplication
         if(native.ContainsKey(instanceId)) return;
         var prefab=Prefab(kind,variant,key)!;
         if(kind==EntityKind.Player || kind==EntityKind.Boss || kind==EntityKind.Bullet) BattleVisuals.BindRuntime(prefab,root);
-        bool reuse=kind is EntityKind.Bullet or EntityKind.Effect or EntityKind.BattleVisual;
-#if THOIFNET_TEST
-        reuse &= reuseProjectileMetadata;
-#endif
         var poolKey=(kind,variant,key);
         Entity? entity=null;
+#if THOIFNET_TEST
+        bool reuse=reuseProjectileMetadata && kind is (EntityKind.Bullet or EntityKind.Effect or EntityKind.BattleVisual);
         if(reuse && projectileMetadata.TryGetValue(root,out var cached) && cached.PoolKey==poolKey)
         {
             entity=cached;
-#if THOIFNET_TEST
             reusedProjectileMetadata++;
-#endif
         }
+#endif
         if(!prefabNodes.TryGetValue(prefab,out var sourceNodes))
         {
             var renderers=prefab.GetComponentsInChildren<Renderer>(true);
@@ -1086,12 +1089,16 @@ internal sealed class WorldReplication
             for(var i=0;i<renderers.Length;i++)
             {
                 var source=renderers[i];source.GetComponents(rendererBuffer);
-                var path=new Stack<int>();
+                var path=Array.Empty<int>();
 #if THOIFNET_TEST
                 if(reuseProjectileMetadata)
+                {
+                    var indices=new Stack<int>();
+                    for(var part=source.transform;part!=prefab.transform;part=part.parent) indices.Push(part.GetSiblingIndex());
+                    path=indices.ToArray();
+                }
 #endif
-                    for(var part=source.transform;part!=prefab.transform;part=part.parent) path.Push(part.GetSiblingIndex());
-                sourceNodes[i]=(source,rendererBuffer.IndexOf(source),path.ToArray());
+                sourceNodes[i]=(source,rendererBuffer.IndexOf(source),path);
             }
             prefabNodes.Add(prefab,sourceNodes);
         }
@@ -1102,6 +1109,7 @@ internal sealed class WorldReplication
             var (source,index,path)=sourceNodes[i];
             Transform target;bool matched;
             if(kind is EntityKind.Hazard or EntityKind.CampObject or EntityKind.HeroEncounter) matched=TryCorresponding(source.transform,prefab.transform,root.transform,out target);
+#if THOIFNET_TEST
             else if(reuse)
             {
                 target=root.transform;matched=true;
@@ -1111,13 +1119,16 @@ internal sealed class WorldReplication
                     target=target.GetChild(child);
                 }
             }
+#endif
             else {target=Corresponding(source.transform,prefab.transform,root.transform);matched=true;}
             if(matched) target.GetComponents(rendererBuffer);
             if(!matched || index>=rendererBuffer.Count) {nodes[i]=new VisualNode(source) {Missing=true};continue;}
             var renderer=rendererBuffer[index];
             var outline=kind==EntityKind.CampObject?FindCampOutline(renderer.transform,root.transform):null;
+#if THOIFNET_TEST
             if(entity==null || nodes[i].Missing || nodes[i].Renderer!=renderer || nodes[i].Rig!=null ||
                 nodes[i].Sprite==null && nodes[i].CaptureMaterial!=renderer.sharedMaterial)
+#endif
                 nodes[i]=new VisualNode(renderer,outline is not null || beam!=null && beam.Local(renderer.transform)) {CampOutline=outline};
         }
         rendererBuffer.Clear();
@@ -1128,11 +1139,13 @@ internal sealed class WorldReplication
         if(entity==null)
         {
             entity=new Entity {Root=root,Kind=kind,Variant=variant,Key=key,PoolKey=poolKey,Nodes=nodes,Description=new Pose[nodes.Length],Baseline=new SnapshotPose[nodes.Length],QuietFrames=new byte[nodes.Length]};
+#if THOIFNET_TEST
             if(reuse)
             {
                 projectileMetadata.Remove(root);
                 projectileMetadata.Add(root,entity);
             }
+#endif
         }
 #if THOIFNET_TEST
         var previousId=entity.Id;
@@ -2038,7 +2051,10 @@ internal sealed class WorldReplication
             if(sameScene && load.IsDone && load.Status==AsyncOperationStatus.Succeeded && retryTemplates.Contains(load.Result)) continue;
             Addressables.Release(load);prefabLoads.Remove(entry.Key);
         }
-        prefabNodes.Clear();projectileMetadata=new();rendererBuffer.Clear();nodesByRenderer.Clear();
+        prefabNodes.Clear();rendererBuffer.Clear();nodesByRenderer.Clear();
+#if THOIFNET_TEST
+        projectileMetadata=new();
+#endif
         regularResume=null;regularResumeNode=0;regularEntities.Clear();criticalEntities.Clear();attachedEntities.Clear();beamEntities.Clear();
         session.ResetInputLatency();
         ActionDiagnostics.ClearSpineCache();
