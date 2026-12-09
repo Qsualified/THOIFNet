@@ -1148,7 +1148,7 @@ public sealed class Plugin : BaseUnityPlugin
         if(Isolated) Log.LogInfo("ISOLATED TEST QUIT");
 #endif
     }
-    private void OnDestroy() {connectionRequest++;network?.Dispose();Performance.Save();Performance.WaitForSaves();CombatTips.Release();BattleVisuals.Clear();EquipmentVisuals.Clear();Performance.Dispose();UnityEngine.SceneManagement.SceneManager.sceneLoaded-=ClientSceneLogic.Loaded;}
+    private void OnDestroy() {connectionRequest++;network?.Dispose();CoopLobbyPage.ReleaseCached();Performance.Save();Performance.WaitForSaves();CombatTips.Release();BattleVisuals.Clear();EquipmentVisuals.Clear();Performance.Dispose();UnityEngine.SceneManagement.SceneManager.sceneLoaded-=ClientSceneLogic.Loaded;}
     private void OnGUI()
     {
         if(debugOverlay.Value && debugVisible)

@@ -38,7 +38,7 @@ internal static class PlayerMarkers
     internal static Color PaletteColor=>paletteColors[ColorIndex];
     internal static string PaletteName=>CoopText.Get(paletteKeys[ColorIndex]);
     internal static void CyclePalette(int direction)=>ColorIndex=(ColorIndex+direction+paletteKeys.Length)%paletteKeys.Length;
-    internal static void RecolorPortrait(Color32[] pixels)=>Recolor(pixels,false,palette.Value);
+    internal static void RecolorPortrait(Color32[] pixels,int colorIndex)=>Recolor(pixels,false,(Palette)colorIndex);
     internal static readonly string[] SettingKeys={"visual.tint","visual.palette","visual.arrows","visual.outline"};
     internal static string SettingLabel(int index)=>CoopText.Get(SettingKeys[index],CoopText.Get(index switch {
         0=>Tint?"visual.on":"visual.off",
@@ -531,11 +531,17 @@ internal static class PlayerMarkers
         (crystals[0],crystals[1])=CreateCrystals();
     }
 
-    internal static (Sprite P1,Sprite P2) CreateCrystals()
+    private static (Sprite P1,Sprite P2) CreateCrystals()
+    {
+        var pixels=RasterizeCrystals();
+        return (UploadCrystal(pixels.P1),UploadCrystal(pixels.P2));
+    }
+
+    internal static (Color32[] P1,Color32[] P2) RasterizeCrystals()
     {
         var shape=CrystalShape();
-        return (Crystal(shape,new Color32(18,40,65,255),new Color32(106,216,255,255)),
-            Crystal(shape,new Color32(63,23,59,255),new Color32(255,140,224,255)));
+        return (CrystalPixels(shape,new Color32(18,40,65,255),new Color32(106,216,255,255)),
+            CrystalPixels(shape,new Color32(63,23,59,255),new Color32(255,140,224,255)));
     }
 
     // A scanline intersects the outline and the round stroke of each edge in intervals.
@@ -597,11 +603,8 @@ internal static class PlayerMarkers
         if(start<end) row.Slice(start,end-start).Fill(color);
     }
 
-    private static Sprite Crystal(byte[] shape,Color ink,Color fill)
+    private static Color32[] CrystalPixels(byte[] shape,Color ink,Color fill)
     {
-        var texture=new Texture2D(CrystalWidth,CrystalHeight,TextureFormat.RGBA32,false) {
-            name="THOIFNet crystal chevron",wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontUnloadUnusedAsset
-        };
         var palette=new[]{Color.clear,fill,Color.Lerp(fill,ink,.26f),Color.white,ink};
         var pixels=new Color32[CrystalWidth*CrystalHeight];
         for(int y=0;y<CrystalHeight;y++)
@@ -612,10 +615,26 @@ internal static class PlayerMarkers
             for(int sx=0;sx<Samples;sx++) color+=palette[shape[(y*Samples+sy)*SampleWidth+x*Samples+sx]];
             if(color.a>0) pixels[y*CrystalWidth+x]=new Color(color.r/color.a,color.g/color.a,color.b/color.a,color.a/9);
         }
-        texture.SetPixels32(pixels);
-        texture.Apply(false,true);
-        var sprite=Sprite.Create(texture,new Rect(0,0,CrystalWidth,CrystalHeight),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect);
-        sprite.hideFlags=HideFlags.DontUnloadUnusedAsset;
-        return sprite;
+        return pixels;
+    }
+
+    internal static Sprite UploadCrystal(Color32[] pixels)
+    {
+        var texture=new Texture2D(CrystalWidth,CrystalHeight,TextureFormat.RGBA32,false) {
+            name="THOIFNet crystal chevron",wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontUnloadUnusedAsset
+        };
+        try
+        {
+            texture.SetPixels32(pixels);
+            texture.Apply(false,true);
+            var sprite=Sprite.Create(texture,new Rect(0,0,CrystalWidth,CrystalHeight),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect);
+            sprite.hideFlags=HideFlags.DontUnloadUnusedAsset;
+            return sprite;
+        }
+        catch
+        {
+            UnityEngine.Object.Destroy(texture);
+            throw;
+        }
     }
 }

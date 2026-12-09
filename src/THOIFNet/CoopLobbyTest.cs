@@ -215,18 +215,26 @@ internal static class CoopLobbyTest
         var tintBefore=PlayerMarkers.Tint;
         var arrowsBefore=PlayerMarkers.Arrows;
         var outlineBefore=PlayerMarkers.OutlineEnabled;
+        var p2=preview.Find("P2").GetComponent<Image>();
+        var originalSprite=p2.sprite;
         PlayerMarkers.Tint=true;
         PlayerMarkers.Arrows=true;
         PlayerMarkers.OutlineEnabled=true;
-        yield return null;
-        var p2=preview.Find("P2").GetComponent<Image>();
+        yield return Wait("initial tinted portrait",()=>p2.sprite!=originalSprite);
         var previousSprite=p2.sprite;
         Click("PalettePrevious");
-        yield return null;
-        Check(p2.sprite!=previousSprite && preview.Find("P1Arrow").GetComponent<Image>().enabled &&
+        yield return new WaitForEndOfFrame();
+        bool noUntintedFrame=p2.sprite!=originalSprite;
+        yield return Wait("new tinted portrait",()=>{
+            noUntintedFrame&=p2.sprite!=originalSprite;
+            return p2.sprite!=originalSprite && p2.sprite!=previousSprite;
+        });
+        Check(noUntintedFrame,"uncached palette change does not flash the original portrait");
+        Check(preview.Find("P1Arrow").GetComponent<Image>().enabled &&
             preview.Find("P2Outline").GetComponent<Image>().enabled,"palette, arrows and outline update the portraits");
         Click("PaletteNext");
         Check(PlayerMarkers.ColorIndex==palette,"both palette directions wrap through the same presets");
+        yield return Wait("cached tinted portrait",()=>p2.sprite==previousSprite);
         if(role=="host") yield return Capture("03-viewA-settings");
         else yield return Capture(role+"-settings");
         PlayerMarkers.Tint=tintBefore;
