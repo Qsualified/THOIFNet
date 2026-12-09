@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using Object=UnityEngine.Object;
 
 namespace THOIFNet;
@@ -12,8 +15,11 @@ internal sealed class EncounterUI : MonoBehaviour
 {
     internal static EncounterUI? Instance;
     private static int generation;
+    private static EncounterUI? cached;
+    private AsyncOperationHandle<GameObject> prefabLoad;
     private NetworkSession session=null!;
     private CompassPanel view=null!;
+    private GameObject backButton=null!;
     private uint revision;
     private (int Boss,bool Challenge)? stageList;
     private NativeLobbyScroll bossScroll=null!,stageScroll=null!;
@@ -21,7 +27,8 @@ internal sealed class EncounterUI : MonoBehaviour
     private bool subscribed,departFocus;
     private static bool loading;
     private readonly List<(GameObject Root,GameObject Bg,GameObject Arrow,int Value)> bosses=new List<(GameObject,GameObject,GameObject,int)>();
-    private readonly List<(GameObject Root,GameObject Bg,GameObject Arrow,int Value)> stages=new List<(GameObject,GameObject,GameObject,int)>();
+    private readonly List<(GameObject Root,GameObject Bg,GameObject Arrow,TransText Text,int Value)> stages=new();
+    private int stageCount;
     internal bool Built;
     private static GameObject? cover;
     // The clipboard loads asynchronously; without a cover the original UI shows through for a
@@ -41,7 +48,17 @@ internal sealed class EncounterUI : MonoBehaviour
     }
     internal static void Show(NetworkSession network)
     {
-        if(Instance!=null || loading) return;EquipmentUI.Hide();loading=true;if(!CoopSession.CampOverlay) Cover();Plugin.Instance.StartCoroutine(Create(network,++generation));
+        if(Instance!=null || loading) return;
+        EquipmentUI.Hide();
+        if(cached && cached!.session==network)
+        {
+            Instance=cached;
+            cached.Open();
+            return;
+        }
+        Release();
+        loading=true;if(!CoopSession.CampOverlay) Cover();
+        Plugin.Instance.StartCoroutine(Create(network,++generation));
     }
     // The clipboard loads asynchronously and the room can enter battle, or the page can be replaced,
     // while it is still loading. Leaving through yield break kept loading=true with the black cover
@@ -54,7 +71,34 @@ internal sealed class EncounterUI : MonoBehaviour
     }
     internal static void Hide()
     {
-        generation++;loading=false;Uncover();if(Instance==null) return;Instance.Unsubscribe();Object.Destroy(Instance.gameObject);Instance=null;
+        generation++;loading=false;Uncover();
+        var page=Instance;Instance=null;
+        if(!page) return;
+        page!.Unsubscribe();
+        if(EventSystem.current?.currentSelectedGameObject is GameObject selected && selected.transform.IsChildOf(page.transform))
+            EventSystem.current.SetSelectedGameObject(null);
+        page.gameObject.SetActive(false);
+        if(!page.Built) Object.Destroy(page.gameObject);
+        else page.Built=false;
+    }
+    internal static void Release()
+    {
+        Hide();
+        if(cached) Object.Destroy(cached!.gameObject);
+        cached=null;
+    }
+    private void OnDestroy()
+    {
+        if(prefabLoad.IsValid()) Addressables.Release(prefabLoad);
+    }
+    private void Open()
+    {
+        column=1;index=0;departFocus=false;
+        backButton.SetActive(CoopSession.CampOverlay);
+        gameObject.SetActive(true);
+        view.Anim.Play("打开罗盘",0,0);
+        Refresh();bossScroll.Refresh();stageScroll.Refresh(stageCount);
+        Subscribe();Built=true;
     }
     // Only the session that owns this attempt may be asked to retry. After a leave or a new room
     // NetworkSession.Instance is a different object, and notifying it would schedule a retry for a
@@ -68,21 +112,25 @@ internal sealed class EncounterUI : MonoBehaviour
     private static IEnumerator Create(NetworkSession network,int token)
     {
         var location=UIMgr.Instance.获取挂载点和资源路径(PanelEnum.时空罗盘界面);
-        var load=BaseSingleTon<AssetManager>.Instance.LoadAssetAsync<GameObject>(location.Path);
-        while(!load.GetAwaiter().IsCompleted) yield return null;
-        GameObject prefab;
-        try {prefab=load.GetAwaiter().GetResult().Result;}
-        catch(Exception exception) {Plugin.Log.LogError("Encounter page asset failed: "+exception);AbortLoad(network,token);yield break;}
-        if(token!=generation || network.InBattle || NetworkSession.Instance!=network) {Abort(token);yield break;}
-        var root=NativeLobbyPage.Root("THOIFNet-Encounter",location.Parent);var controller=root.AddComponent<EncounterUI>();Instance=controller;controller.session=network;
+        var load=EquipmentVisuals.BeginPrefabLoad(location.Path);
+        while(token==generation && !load.IsDone) yield return null;
+        if(token!=generation || network.InBattle || NetworkSession.Instance!=network)
+        {Addressables.Release(load);Abort(token);yield break;}
+        if(load.Status!=AsyncOperationStatus.Succeeded)
+        {
+            Plugin.Log.LogError("Encounter page asset failed: "+load.OperationException);
+            Addressables.Release(load);AbortLoad(network,token);yield break;
+        }
+        var prefab=load.Result;
+        var root=NativeLobbyPage.Root("THOIFNet-Encounter",location.Parent);var controller=root.AddComponent<EncounterUI>();Instance=controller;controller.session=network;controller.prefabLoad=load;
         var clone=Object.Instantiate(prefab,root.transform);clone.name="NativeEncounterClipboard";clone.SetActive(true);controller.view=clone.GetComponent<CompassPanel>();
-        controller.Build();NativeLobbyPage.Strip(clone);
+        controller.Build();NativeLobbyPage.Strip(clone);controller.ShowPractice();
         root.SetActive(true);yield return null;
         // Same second async boundary as the equipment book: the page can be replaced while this frame
         // is pending, and every call below touches the now-destroyed clone. Abort is token-guarded, so
         // a superseded build cannot clear the current generation's loading flag or reveal a stale page.
         if(token!=generation || Instance!=controller) {Abort(token);yield break;}
-        controller.view.Anim.Play("打开罗盘",0,0);controller.ShowPractice();NativeLobbyPage.Reveal(root);controller.Subscribe();controller.Built=true;loading=false;Uncover();
+        NativeLobbyPage.Reveal(root);cached=controller;controller.Open();loading=false;Uncover();
 #if THOIFNET_TEST
         if(Plugin.Isolated) EquipmentUI.DiagnosticsView(root,"encounter-hierarchy.json");
 #endif
@@ -92,8 +140,9 @@ internal sealed class EncounterUI : MonoBehaviour
         view.Parent1.GetComponent<VerticalLayoutGroup>().childAlignment=TextAnchor.UpperCenter;view.Parent.GetComponent<VerticalLayoutGroup>().childAlignment=TextAnchor.UpperCenter;
         bossScroll=NativeLobbyScroll.Bind(view.Page2);stageScroll=NativeLobbyScroll.Bind(view.Page1);
         view.TipBtn.SetActive(false);view.箭头左.gameObject.SetActive(false);view.箭头右.gameObject.SetActive(false);
-        view.BackBtn.gameObject.SetActive(CoopSession.CampOverlay);
-        if(CoopSession.CampOverlay) NativeLobbyPage.Bind(view.BackBtn.gameObject,session.RequestCampReturn);
+        backButton=view.BackBtn.gameObject;
+        backButton.SetActive(CoopSession.CampOverlay);
+        NativeLobbyPage.Bind(backButton,session.RequestCampReturn);
         var challengeTip=view.Main_Review_TeachTaskDepartPage.Find("练习模式/背景/二级界面/按键提示/GameObject");
         NativeLobbyPage.Clear(challengeTip);
         challengeTip.GetComponent<KeyTip>().Keyborad=SoraKey.AMouse0;
@@ -119,7 +168,7 @@ internal sealed class EncounterUI : MonoBehaviour
         page.Find("介绍文本").gameObject.SetActive(false);page.Find("任务名").GetComponent<TransImage>().SetSpriteAsync("练习横幅");
         page.Find("右上角头像背景").Find("右上角头像").GetComponent<TransImage>().SetSpriteAsync("罗盘界面笨蛋小头");
         view.Line.anchoredPosition=new Vector2(-13,377);view.Portrait.anchoredPosition=new Vector2(-61,221);view.bg1.anchoredPosition=view.bg2.anchoredPosition=new Vector2(-51,147);
-        view.bg1_1.SetActive(true);view.bg1_2.SetActive(false);Refresh();
+        view.bg1_1.SetActive(true);view.bg1_2.SetActive(false);
     }
     private void ChooseBoss(int id)
     {
@@ -145,30 +194,46 @@ internal sealed class EncounterUI : MonoBehaviour
         {
             stageList=(selected.Boss,selected.Challenge);
             var mode=definition.Mode(selected.Challenge);
-            NativeLobbyPage.Clear(view.Parent);stages.Clear();
-            AddStage(-1,"整场战斗");
-            for(var i=0;i<mode.stageNames.Count;i++) AddStage(mode.stageIndex[i],null,mode.stageNames[i]);
-            NativeLobbyPage.Strip(view.Parent.gameObject);NativeLobbyPage.Reveal(view.Parent.gameObject);stageScroll.Refresh();
-            if(column==0) index=Math.Min(index,stages.Count-1);
+            stageCount=mode.stageNames.Count+1;
+            SetStage(0,-1,"整场战斗");
+            for(var i=0;i<mode.stageNames.Count;i++) SetStage(i+1,mode.stageIndex[i],null,mode.stageNames[i]);
+            for(var i=stageCount;i<stages.Count;i++)
+            {stages[i].Root.name="CoopStageIdle-"+i;stages[i].Root.SetActive(false);}
+            stageScroll.Refresh(stageCount);
+            if(column==0) index=Math.Min(index,stageCount-1);
         }
         foreach(var entry in stages) {entry.Bg.SetActive(entry.Value==selected.Stage);entry.Arrow.SetActive(entry.Value==selected.Stage);}
     }
-    private void AddStage(int stage,string? caption,int text=0)
+    private void SetStage(int index,int stage,string? caption,int text=0)
     {
-        var root=Object.Instantiate(view.Prefab,view.Parent);root.name="CoopStage-"+stage;var original=root.GetComponent<PracticeButton>();
-        if(caption==null) original.Text.UpdateTrans(text);
+        if(index==stages.Count)
+        {
+            var root=Object.Instantiate(view.Prefab,view.Parent);
+            var original=root.GetComponent<PracticeButton>();
+            stages.Add((root,original.Bg,original.Arrow,original.Text,stage));
+            NativeLobbyPage.Bind(root,()=>
+            {
+                var old=session.Lobby.Encounter;
+                Choose(new EncounterSelection(old.Boss,old.Challenge,stages[index].Value));
+            },()=>Focus(root));
+            NativeLobbyPage.Strip(root);NativeLobbyPage.Reveal(root);
+        }
+        var entry=stages[index];
+        entry.Value=stage;stages[index]=entry;
+        entry.Root.name="CoopStage-"+stage;entry.Root.SetActive(true);
+        if(caption==null) entry.Text.UpdateTrans(text);
         else
         {
-            original.Text.transId=0;
-            original.Text.UpdateTrans(Array.Empty<TransContent>());
-            original.Text.text=caption;
+            entry.Text.transId=0;
+            entry.Text.UpdateTrans(Array.Empty<TransContent>());
+            entry.Text.text=caption;
         }
-        stages.Add((root,original.Bg,original.Arrow,stage));NativeLobbyPage.Bind(root,()=>{var old=session.Lobby.Encounter;Choose(new EncounterSelection(old.Boss,old.Challenge,stage));},()=>Focus(root));
     }
     private void Focus(GameObject target)
     {
         var boss=bosses.FindIndex(e=>e.Root==target);column=boss>=0?1:0;index=boss>=0?boss:stages.FindIndex(e=>e.Root==target);
-        foreach(var entry in bosses.Concat(stages)) entry.Arrow.SetActive(entry.Root==target);
+        foreach(var entry in bosses) entry.Arrow.SetActive(entry.Root==target);
+        foreach(var entry in stages) entry.Arrow.SetActive(entry.Root==target);
     }
     private void Confirm() {if(session.Host) session.Lobby.EnterEquipment();}
     private void Subscribe()
@@ -185,11 +250,11 @@ internal sealed class EncounterUI : MonoBehaviour
     private void Horizontal(int dir) {if(dir!=0) {column=dir>0?1:0;index=0;departFocus=false;}}
     private void Vertical(int dir)
     {
-        if(dir==0) return;var count=column==1?bosses.Count:stages.Count;
+        if(dir==0) return;var count=column==1?bosses.Count:stageCount;
         if(departFocus) {departFocus=false;index=Math.Max(0,count-1);return;}
         if(dir<0 && index>=count-1) {departFocus=true;view.Depart.GetComponent<NativeLobbyClick>().OnPointerEnter(null!);return;}
         index=(index-dir+count)%count;
-        {var item=column==1?bosses[index]:stages[index];(column==1?bossScroll:stageScroll).Select(index);item.Root.GetComponent<NativeLobbyClick>().Hover?.Invoke();}
+        {var row=column==1?bosses[index].Root:stages[index].Root;(column==1?bossScroll:stageScroll).Select(index);row.GetComponent<NativeLobbyClick>().Hover?.Invoke();}
     }
     private void Activate(float value)
     {
@@ -198,9 +263,8 @@ internal sealed class EncounterUI : MonoBehaviour
         // NullReferenceException from inside the input callback.
         if(this==null || !Built) return;
         if(departFocus) {Confirm();return;}
-        var list=column==1?bosses:stages;
-        if(index>=list.Count) return;
-        var row=list[index].Root;
+        if(index>=(column==1?bosses.Count:stageCount)) return;
+        var row=column==1?bosses[index].Root:stages[index].Root;
         if(row==null) return;
         var click=row.GetComponent<NativeLobbyClick>();
         if(click!=null) click.Activate();

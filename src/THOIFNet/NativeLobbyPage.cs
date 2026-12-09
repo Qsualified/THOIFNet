@@ -5,6 +5,8 @@ using HarmonyLib;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using Object=UnityEngine.Object;
 
 namespace THOIFNet;
@@ -68,17 +70,19 @@ internal sealed class NativeLobbyScroll : MonoBehaviour,IScrollHandler,IBeginDra
 {
     private SoraViewScoree view=null!;
     private float start,mouse;
+    private int count;
     internal static NativeLobbyScroll Bind(SoraViewScoree source)
     {
         var controller=source.DragRange.GetComponent<NativeLobbyScroll>()??source.DragRange.AddComponent<NativeLobbyScroll>();controller.view=source;
         source.Slider.onValueChanged=new Slider.SliderEvent();source.Slider.onValueChanged.AddListener(_=>source.OnValueChanged());controller.Refresh();return controller;
     }
-    internal void Refresh()
+    internal void Refresh() => Refresh(view.TargetTrans.childCount);
+    internal void Refresh(int activeCount)
     {
-        var count=view.TargetTrans.childCount;view.Range=new Vector2(view.InitialY,Mathf.Max(view.InitialY,view.InitialY+(count-view.StartMoveIndex)*view.RangeYPerItem));
+        count=activeCount;view.Range=new Vector2(view.InitialY,Mathf.Max(view.InitialY,view.InitialY+(count-view.StartMoveIndex)*view.RangeYPerItem));
         view.Value=0;view.Slider.interactable=count>view.ShowCount;foreach(var item in view.NeedHide) item.SetActive(count>view.ShowCount);
     }
-    internal void Select(int index)=>view.Value=Mathf.Clamp01((index-view.StartMoveIndex+1f)/Mathf.Max(1,view.TargetTrans.childCount-view.StartMoveIndex));
+    internal void Select(int index)=>view.Value=Mathf.Clamp01((index-view.StartMoveIndex+1f)/Mathf.Max(1,count-view.StartMoveIndex));
     public void OnScroll(PointerEventData e)=>view.Value=Mathf.Clamp01(view.Value-e.scrollDelta.y*view.ScrollSensitivity);
     public void OnBeginDrag(PointerEventData e) {start=view.Value;mouse=e.position.y;}
     public void OnDrag(PointerEventData e)=>view.Value=Mathf.Clamp01(start+(e.position.y-mouse)*view.DragSensitivity);
@@ -94,16 +98,56 @@ internal static class NativeLobbyImages
         if(image==null) return true;
         // Scene and reward pages can disappear before their original sprite loads.
         bool heroView=CoopSession.HeroHooksActive && (fullPath || DataMgr.AssetPathDic.ContainsKey(spritePath));
-        bool bossView=CoopSession.InBossFlow && (image.GetComponentInParent<EquipmentUI>(true)!=null ||
-            image.GetComponentInParent<EncounterUI>(true)!=null);
+        bool bossView=image.GetComponentInParent<EquipmentUI>(true)!=null ||
+            image.GetComponentInParent<EncounterUI>(true)!=null;
         if(!heroView && !bossView && image.GetComponentInParent<CoopLobbyPage>(true)==null) return true;
         var request=image.GetComponent<NativeLobbyImage>()??image.gameObject.AddComponent<NativeLobbyImage>();
-        request.Load(image,spritePath,fullPath,loadType);return false;
+        if(bossView) request.LoadPinned(image,spritePath,fullPath);
+        else request.Load(image,spritePath,fullPath,loadType);
+        return false;
     }
 }
 internal sealed class NativeLobbyImage : MonoBehaviour
 {
     private uint revision;
+    private AsyncOperationHandle<Sprite> displayed,pending;
+    private string? requestedPath,displayedPath;
+
+    internal async void LoadPinned(Image image,string key,bool full)
+    {
+        var path=full?key:DataMgr.AssetPathDic[key];
+        if(path.Contains("4K")) path=ToolFun.Get1K2K4KPath(path);
+        path=ToolFun.GetCurLanguagePath(ToolFun.Get1K2K4KPath(path.GetTransSpritePath()));
+        if(pending.IsValid() && requestedPath==path) return;
+        var current=++revision;
+        if(pending.IsValid()) Addressables.Release(pending);
+        pending=default;
+        if(displayedPath==path && image.sprite==displayed.Result) return;
+        requestedPath=path;
+        var load=pending=Addressables.LoadAssetAsync<Sprite>(path);
+        if(!load.IsDone) await load.Task;
+        if(this==null || image==null || current!=revision) return;
+        pending=default;
+        if(load.Status!=AsyncOperationStatus.Succeeded)
+        {
+            Plugin.Log.LogError("Lobby image load failed: "+path+" "+load.OperationException);
+            Addressables.Release(load);
+            return;
+        }
+        image.sprite=load.Result;
+        if(displayed.IsValid()) Addressables.Release(displayed);
+        displayed=load;displayedPath=path;
+        if((image.type==Image.Type.Simple || image.type==Image.Type.Filled) && image.rectTransform.anchorMax-image.rectTransform.anchorMin==Vector2.zero)
+            image.SetNativeSize();
+    }
+
+    private void OnDestroy()
+    {
+        revision++;
+        if(pending.IsValid()) Addressables.Release(pending);
+        if(displayed.IsValid()) Addressables.Release(displayed);
+    }
+
     private bool waitingCardArt,wasEnabled;
     internal async void Load(Image image,string key,bool full,AssetLoadType type)
     {

@@ -5,6 +5,8 @@ using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UI;
 using Object=UnityEngine.Object;
 
@@ -14,6 +16,9 @@ internal sealed class EquipmentUI : MonoBehaviour
 {
     internal static EquipmentUI? Instance;
     private static int generation;
+    private static EquipmentUI? cached;
+    private AsyncOperationHandle<GameObject> prefabLoad;
+    private AsyncOperationHandle<Sprite> helpLoad;
     private static readonly Action<FuKaDaoJuPanel> initialize=AccessTools.MethodDelegate<Action<FuKaDaoJuPanel>>(AccessTools.Method(typeof(FuKaDaoJuPanel),"InitItem"));
     private NetworkSession session=null!;
     private FuKaDaoJuPanel book=null!;
@@ -34,7 +39,16 @@ internal sealed class EquipmentUI : MonoBehaviour
     internal bool Built;
     internal static void Show(NetworkSession network)
     {
-        if(Instance!=null || loading) return;EncounterUI.Hide();loading=true;Plugin.Instance.StartCoroutine(Create(network,++generation));
+        if(Instance!=null || loading) return;
+        EncounterUI.Hide();
+        if(cached && cached!.session==network)
+        {
+            Instance=cached;
+            cached.Open();
+            return;
+        }
+        Release();
+        loading=true;Plugin.Instance.StartCoroutine(Create(network,++generation));
     }
     // Same early-exit trap as the encounter page: aborting left loading set, so the book could never
     // be opened again and the main menu stayed hidden.
@@ -45,21 +59,63 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     internal static void Hide()
     {
-        generation++;loading=false;if(Instance==null) return;
-        EquipmentCard.ResetDrag();Instance.Unsubscribe();
-        Object.Destroy(Instance.Data);Object.Destroy(Instance.gameObject);Instance=null;
+        generation++;loading=false;
+        var page=Instance;Instance=null;
+        if(!page) return;
+        EquipmentCard.ResetDrag();
+        page!.Unsubscribe();page.CloseHelp();
+        page.book.FollowImage.gameObject.SetActive(false);
+        if(EventSystem.current?.currentSelectedGameObject is GameObject selected && selected.transform.IsChildOf(page.transform))
+            EventSystem.current.SetSelectedGameObject(null);
+        page.gameObject.SetActive(false);
+        if(!page.Built) Object.Destroy(page.gameObject);
+        else page.Built=false;
+    }
+    internal static void Release()
+    {
+        Hide();
+        if(cached) Object.Destroy(cached!.gameObject);
+        cached=null;
+    }
+    private void OnDestroy()
+    {
+        Object.Destroy(Data);
+        if(prefabLoad.IsValid()) Addressables.Release(prefabLoad);
+    }
+    private void Open()
+    {
+        gameObject.SetActive(true);
+        if(hovered!=null && hovered.Slot<0)
+        {
+            var old=hovered.Id;
+            var key=old<30?DataMgr.SpellCardDic[old].iconNormal:DataMgr.PropsDic[old].iconNormal;
+            hovered.GetComponentInChildren<TransImage>(true).SetSpriteAsync(ToolFun.PathAdd(DataMgr.AssetPathDic[key],"大0"),true);
+        }
+        hovered=null;focus=0;
+        foreach(var slot in book.m_Line1.Concat(book.m_Line2)) slot.transform.GetChild(0).GetChild(0).gameObject.SetActive(false);
+        book.InfoParent.SetActive(false);
+        Page(true);Refresh();RefreshReady();FocusFooter(-1);
+        foreach(var scroll in book.GetComponentsInChildren<ScrollRect>(true))
+        {
+            scroll.StopMovement();scroll.verticalNormalizedPosition=1;
+        }
+        Subscribe();Built=true;
     }
     private static IEnumerator Create(NetworkSession network,int token)
     {
         var location=UIMgr.Instance.获取挂载点和资源路径(PanelEnum.符卡配置界面);
-        var load=BaseSingleTon<AssetManager>.Instance.LoadAssetAsync<GameObject>(location.Path);
-        while(!load.GetAwaiter().IsCompleted) yield return null;
-        GameObject prefab;
-        try {prefab=load.GetAwaiter().GetResult().Result;}
-        catch(Exception exception) {Plugin.Log.LogError("Equipment page asset failed: "+exception);Abort(token);yield break;}
-        if(token!=generation || network.InBattle || NetworkSession.Instance!=network) {Abort(token);yield break;}
+        var load=EquipmentVisuals.BeginPrefabLoad(location.Path);
+        while(token==generation && !load.IsDone) yield return null;
+        if(token!=generation || network.InBattle || NetworkSession.Instance!=network)
+        {Addressables.Release(load);Abort(token);yield break;}
+        if(load.Status!=AsyncOperationStatus.Succeeded)
+        {
+            Plugin.Log.LogError("Equipment page asset failed: "+load.OperationException);
+            Addressables.Release(load);Abort(token);yield break;
+        }
+        var prefab=load.Result;
         var root=NativeLobbyPage.Root("THOIFNet-Equipment",location.Parent);
-        var controller=root.AddComponent<EquipmentUI>();Instance=controller;controller.session=network;
+        var controller=root.AddComponent<EquipmentUI>();Instance=controller;controller.session=network;controller.prefabLoad=load;
         var clone=Object.Instantiate(prefab,root.transform);clone.name="NativeEquipmentBook";clone.SetActive(true);
         controller.book=clone.GetComponent<FuKaDaoJuPanel>();
         controller.Data=Object.Instantiate(BaseMonoSingleTon<GameManager>.Instance.InitData);controller.book.Data=controller.Data;
@@ -82,8 +138,7 @@ internal sealed class EquipmentUI : MonoBehaviour
         // already token-guarded, so cancelling here never clears the current generation's loading
         // flag or restores the menu over a page that now belongs to someone else.
         if(token!=generation || Instance!=controller) {Abort(token);yield break;}
-        NativeLobbyPage.Reveal(clone);controller.Page(true);controller.Refresh();
-        controller.Subscribe();controller.Built=true;loading=false;
+        NativeLobbyPage.Reveal(clone);cached=controller;controller.Open();loading=false;
 #if THOIFNET_TEST
         if(Plugin.Isolated) DiagnosticsView(root,"equipment-hierarchy.json");
 #endif
@@ -178,13 +233,25 @@ internal sealed class EquipmentUI : MonoBehaviour
         var overlay=new GameObject("CoopEquipmentHelp",typeof(RectTransform),typeof(Image));help=overlay;overlay.transform.SetParent(transform,false);
         var rect=(RectTransform)overlay.transform;rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
         var image=overlay.GetComponent<Image>();image.color=new Color(0,0,0,.8f);image.preserveAspect=true;NativeLobbyPage.Bind(overlay,CloseHelp);
-        var task=BaseSingleTon<AssetManager>.Instance.LoadAssetAsync<Sprite>(DataMgr.AssetPathDic[DynamicPanel.Instance.TeachPictures[1]]);
-        while(!task.GetAwaiter().IsCompleted) yield return null;
-        var sprite=task.GetAwaiter().GetResult().Result;
-        if(this==null || overlay!=help) yield break;
-        image.sprite=sprite;image.color=Color.white;
+        var path=ChangeScenePrucedure.GetPath(DataMgr.AssetPathDic[DynamicPanel.Instance.TeachPictures[1]]);
+        var load=helpLoad=Addressables.LoadAssetAsync<Sprite>(path);
+        var token=generation;
+        while(token==generation && overlay==help && !load.IsDone) yield return null;
+        if(token!=generation || overlay!=help) yield break;
+        if(load.Status!=AsyncOperationStatus.Succeeded)
+        {
+            Plugin.Log.LogError("Equipment help asset failed: "+load.OperationException);
+            CloseHelp();yield break;
+        }
+        image.sprite=load.Result;image.color=Color.white;
     }
-    internal void CloseHelp() {if(help!=null) Object.Destroy(help);help=null;}
+    internal void CloseHelp()
+    {
+        if(help!=null) {help.SetActive(false);Object.Destroy(help);}
+        help=null;
+        if(helpLoad.IsValid()) Addressables.Release(helpLoad);
+        helpLoad=default;
+    }
     private void MoveV(int dir)
     {
         if(HelpOpen || dir==0) return;
@@ -300,15 +367,15 @@ internal sealed class EquipmentCard : MonoBehaviour,IPointerEnterHandler,IPointe
     public void OnPointerEnter(PointerEventData e)=>UI.Hover(this);
     public void OnPointerClick(PointerEventData e) {if(e.button==PointerEventData.InputButton.Right) UI.Remove(this);else if(e.button==PointerEventData.InputButton.Left) UI.Click(this);}
     public void OnBeginDrag(PointerEventData e) {dragging=this;dropped=false;UI.Drag(this,e,true);}
-    public void OnDrag(PointerEventData e)=>UI.Drag(this,e,true);
+    public void OnDrag(PointerEventData e) {if(dragging==this) UI.Drag(this,e,true);}
     public void OnDrop(PointerEventData e)
     {
         if(UI.HelpOpen || UI.ReadOnly || dragging==null || Slot<0) return;var value=NetworkSession.Instance!.Lobby.Choices[NetworkSession.Instance.Lobby.Local];
         var id=dragging.Slot<0?dragging.Id:dragging.Slot>=10?value.Props[dragging.Slot-10]:value.Spells[dragging.Slot];
         UI.Put(id,Slot,dragging.Slot);dropped=true;
     }
-    public void OnEndDrag(PointerEventData e) {UI.Drag(this,e,false);if(!dropped && Slot>=0) UI.Remove(this);dragging=null;}
-    internal static void ResetDrag()=>dragging=null;
+    public void OnEndDrag(PointerEventData e) {if(dragging!=this) return;UI.Drag(this,e,false);if(!dropped && Slot>=0) UI.Remove(this);dragging=null;}
+    internal static void ResetDrag() {dragging=null;dropped=false;}
 }
 [HarmonyPatch]
 internal static class CoopEquipmentSlots
