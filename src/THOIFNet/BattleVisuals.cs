@@ -20,7 +20,9 @@ internal static class BattleVisuals
     private static readonly Dictionary<string,GameObject> prefabs=new Dictionary<string,GameObject>();
     private static readonly Dictionary<int,string> sources=new Dictionary<int,string>();
     private static readonly Dictionary<string,string> paths=new Dictionary<string,string>();
-    private static readonly List<int> runtimeIds=new List<int>();
+    private static readonly Dictionary<GameObject,(string Key,(string Name,int Ordinal)[] Path)[]> bindingPaths=new();
+    private static readonly HashSet<RuntimeVisualBinding> runtimeBindings=new();
+    private static readonly Dictionary<int,(RuntimeVisualBinding Owner,string Key,(string Name,int Ordinal)[] Path)> runtimeSources=new();
     private static readonly HashSet<object> visited=new HashSet<object>();
     private static readonly SortedSet<string> bulletPaths=new SortedSet<string>(StringComparer.Ordinal);
     private static readonly HashSet<Rigidbody2D> pendingSummons=new HashSet<Rigidbody2D>();
@@ -34,11 +36,16 @@ internal static class BattleVisuals
         Register("player/PlayerFly/FlyDataSetting/FlyEffect1",fly.FlyEffect1);
     }
 #if THOIFNET_TEST
+    private static readonly bool cacheBindings=Environment.GetEnvironmentVariable("THOIFNET_B02")!="0";
+    private static readonly List<int> uncachedIds=new();
+    private static int repeatedBindings;
     internal static object Registry=>paths.OrderBy(p=>p.Key,StringComparer.Ordinal).ToArray();
+    internal static object BindingAudit=>new {Enabled=cacheBindings,Repeated=repeatedBindings,Registered=runtimeSources.Count};
 #endif
     internal static void Register(string path,GameObject prefab)
     {
         if(sources.ContainsKey(prefab.GetInstanceID())) return;
+        bindingPaths.Clear();
         string key;using(var hash=SHA256.Create()) key=string.Concat(hash.ComputeHash(Encoding.UTF8.GetBytes(path)).Select(b=>b.ToString("x2")));
         sources.Add(prefab.GetInstanceID(),key);prefabs.Add(key,prefab);paths.Add(key,path+" ["+prefab.name+"]");
         var scripts=prefab.GetComponentsInChildren<MonoBehaviour>(true);
@@ -81,15 +88,78 @@ internal static class BattleVisuals
     }
     internal static void BindRuntime(GameObject prefab,GameObject runtime)
     {
-        foreach(var source in prefab.GetComponentsInChildren<Transform>(true))
-            if(sources.TryGetValue(source.gameObject.GetInstanceID(),out var key))
+#if THOIFNET_TEST
+        if(!cacheBindings)
+        {
+            foreach(var source in prefab.GetComponentsInChildren<Transform>(true))
+                if(sources.TryGetValue(source.gameObject.GetInstanceID(),out var key) &&
+                    WorldReplication.TryCorresponding(source,prefab.transform,runtime.transform,out var match))
+                {
+                    var target=match.gameObject.GetInstanceID();
+                    sources[target]=key;uncachedIds.Add(target);
+                }
+            return;
+        }
+#endif
+        bool asset=!prefab.scene.IsValid();
+        if(!bindingPaths.TryGetValue(prefab,out var bindings))
+        {
+            var found=new List<(string,(string,int)[])>();
+            foreach(var source in prefab.GetComponentsInChildren<Transform>(true))
+                if(TrySource(source.gameObject,out var key))
+                    found.Add((key,WorldReplication.NamedPath(source,prefab.transform)));
+            bindings=found.ToArray();
+            if(asset) bindingPaths.Add(prefab,bindings);
+        }
+        if(bindings.Length==0) return;
+        var owner=runtime.GetComponent<RuntimeVisualBinding>()??runtime.AddComponent<RuntimeVisualBinding>();
+        if(owner.Prefab==prefab && owner.Scene==runtime.scene.handle)
+        {
+#if THOIFNET_TEST
+            repeatedBindings++;
+#endif
+            return;
+        }
+        UnbindRuntime(owner);
+        owner.Prefab=prefab;owner.Scene=runtime.scene.handle;runtimeBindings.Add(owner);
+        foreach(var (key,path) in bindings)
+            if(WorldReplication.TryCorresponding(path,runtime.transform,out var match))
             {
-                if(!WorldReplication.TryCorresponding(source,prefab.transform,runtime.transform,out var match)) continue;
-                var target=match.gameObject.GetInstanceID();
-                sources[target]=key;runtimeIds.Add(target);
+                var id=match.gameObject.GetInstanceID();
+                owner.Ids.Add(id);runtimeSources[id]=(owner,key,path);
             }
     }
-    internal static void ClearRuntime() {foreach(var id in runtimeIds) sources.Remove(id);runtimeIds.Clear();}
+    internal static void UnbindRuntime(RuntimeVisualBinding owner)
+    {
+        foreach(var id in owner.Ids)
+            if(runtimeSources.TryGetValue(id,out var source) && source.Owner==owner) runtimeSources.Remove(id);
+        owner.Ids.Clear();owner.Prefab=null;runtimeBindings.Remove(owner);
+    }
+    internal static void ClearRuntime()
+    {
+        foreach(var owner in runtimeBindings)
+        {
+            owner.Ids.Clear();owner.Prefab=null;
+        }
+        runtimeBindings.Clear();runtimeSources.Clear();
+        bindingPaths.Clear();
+#if THOIFNET_TEST
+        foreach(var id in uncachedIds) sources.Remove(id);
+        uncachedIds.Clear();
+#endif
+    }
+    private static bool TrySource(GameObject prefab,out string key)
+    {
+        var id=prefab.GetInstanceID();
+        if(runtimeSources.TryGetValue(id,out var source))
+        {
+            if(source.Owner.Scene==prefab.scene.handle &&
+                WorldReplication.TryCorresponding(source.Path,source.Owner.transform,out var match) && match==prefab.transform)
+            {key=source.Key;return true;}
+            UnbindRuntime(source.Owner);
+        }
+        return sources.TryGetValue(id,out key!);
+    }
     internal static GameObject Prefab(string key)
     {
         if(!prefabs.TryGetValue(key,out var prefab)) throw new InvalidDataException("Battle visual was not preloaded: "+key);
@@ -103,7 +173,7 @@ internal static class BattleVisuals
     internal static string Source(string key)=>paths[key];
     internal static void TrackKnown(GameObject prefab,GameObject clone,bool enemyProjectile=false)
     {
-        if(!CoopSession.Active || !CoopSession.Host || NetworkSession.Instance?.WorldActive!=true || prefab==null || clone==null || !sources.TryGetValue(prefab.GetInstanceID(),out var key) || clone.transform is RectTransform) return;
+        if(!CoopSession.Active || !CoopSession.Host || NetworkSession.Instance?.WorldActive!=true || prefab==null || clone==null || !TrySource(prefab,out var key) || clone.transform is RectTransform) return;
         var actor=enemyProjectile?null:ActorContexts.Current;
         if(FlightTrail(key)) actor=ActorContexts.Resolve(clone.transform)??actor;
         if(EquipmentVisuals.Known(prefab) && actor!=null) return;
@@ -130,12 +200,25 @@ internal static class BattleVisuals
     internal static void SummonStarted(Summon summon) {var body=summon.GetComponent<Rigidbody2D>();if(pendingSummons.Remove(body)) body.simulated=true;}
     internal static object Report=>new {Registered=prefabs.Count,Spawned,Destroyed,Presented,Used=used.Select(p=>new {Key=p.Key,Source=paths[p.Key],Count=p.Value,Renderers=prefabs[p.Key].GetComponentsInChildren<Renderer>(true).Select(r=>new {Type=r.GetType().Name,r.name,Shader=r.sharedMaterial!=null?r.sharedMaterial.shader.name:""}).ToArray()}).ToArray()};
     internal static void ResetCounters() {Spawned=0;Destroyed=0;Presented=0;used.Clear();}
-    internal static void Clear() {prefabs.Clear();sources.Clear();runtimeIds.Clear();visited.Clear();bulletPaths.Clear();paths.Clear();pendingSummons.Clear();ResetCounters();}
+    internal static void Clear() {ClearRuntime();prefabs.Clear();sources.Clear();visited.Clear();bulletPaths.Clear();paths.Clear();pendingSummons.Clear();ResetCounters();}
     internal static GameObject Spawn(GameObject prefab) {var clone=Object.Instantiate(prefab);TrackKnown(prefab,clone);return clone;}
     internal static GameObject Spawn(GameObject prefab,Transform parent) {var clone=Object.Instantiate(prefab,parent);TrackKnown(prefab,clone);return clone;}
     internal static GameObject Spawn(GameObject prefab,Transform parent,bool world) {var clone=Object.Instantiate(prefab,parent,world);TrackKnown(prefab,clone);return clone;}
     internal static GameObject Spawn(GameObject prefab,Vector3 position,Quaternion rotation) {var clone=Object.Instantiate(prefab,position,rotation);TrackKnown(prefab,clone);return clone;}
     internal static GameObject Spawn(GameObject prefab,Vector3 position,Quaternion rotation,Transform parent) {var clone=Object.Instantiate(prefab,position,rotation,parent);TrackKnown(prefab,clone);return clone;}
+}
+internal sealed class RuntimeVisualBinding : MonoBehaviour
+{
+    internal GameObject? Prefab;
+    internal int Scene;
+    internal readonly List<int> Ids=new();
+    private void OnTransformParentChanged()
+    {
+        if(Prefab is not GameObject prefab) return;
+        BattleVisuals.UnbindRuntime(this);
+        if(prefab!=null) BattleVisuals.BindRuntime(prefab,gameObject);
+    }
+    private void OnDestroy()=>BattleVisuals.UnbindRuntime(this);
 }
 internal sealed class BattleVisualLifetime : MonoBehaviour
 {

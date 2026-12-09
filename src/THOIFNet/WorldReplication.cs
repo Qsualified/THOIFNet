@@ -1001,14 +1001,33 @@ internal sealed class WorldReplication
     // branches and describe absent renderers as hidden, keeping the shared prefab layout.
     internal static bool TryCorresponding(Transform source,Transform sourceRoot,Transform targetRoot,out Transform target)
     {
-        var path=new Stack<Transform>();while(source!=sourceRoot) {path.Push(source);source=source.parent;}
-        target=targetRoot;
-        while(path.Count>0)
+        return TryCorresponding(NamedPath(source,sourceRoot),targetRoot,out target);
+    }
+
+    internal static (string Name,int Ordinal)[] NamedPath(Transform node,Transform root)
+    {
+        var path=new Stack<(string,int)>();
+        for(;node!=root;node=node.parent)
         {
-            var part=path.Pop();var ordinal=0;
-            for(var i=0;i<part.GetSiblingIndex();i++) if(part.parent.GetChild(i).name==part.name) ordinal++;
+            var name=node.name;var ordinal=0;
+            for(var i=0;i<node.GetSiblingIndex();i++) if(node.parent.GetChild(i).name==name) ordinal++;
+            path.Push((name,ordinal));
+        }
+        return path.ToArray();
+    }
+
+    internal static bool TryCorresponding((string Name,int Ordinal)[] path,Transform targetRoot,out Transform target)
+    {
+        target=targetRoot;
+        foreach(var (name,index) in path)
+        {
+            var ordinal=index;
             Transform? found=null;
-            foreach(Transform child in target) if(child.name==part.name && ordinal--==0) {found=child;break;}
+            for(var i=0;i<target.childCount;i++)
+            {
+                var child=target.GetChild(i);
+                if(child.name==name && ordinal--==0) {found=child;break;}
+            }
             if(found==null) return false;target=found;
         }
         return true;
