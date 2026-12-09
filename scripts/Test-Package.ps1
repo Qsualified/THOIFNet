@@ -166,20 +166,35 @@ try {
     & $installer -GamePath $upgrade
     Assert-Installed $upgrade
 
+    $alternate=New-GameFixture 'alternate-doorstop-proxy'
+    Copy-Item -LiteralPath (Join-Path $package 'runtime/BepInEx') -Destination $alternate -Recurse
+    Copy-Item -LiteralPath (Join-Path $package 'runtime/doorstop_config.ini') -Destination $alternate
+    $alternateProxy=Join-Path $alternate 'version.dll'
+    Copy-Item -LiteralPath (Join-Path $package 'runtime/winhttp.dll') -Destination $alternateProxy
+    $alternateHash=(Get-FileHash -LiteralPath $alternateProxy -Algorithm SHA256).Hash
+    & $installer -GamePath $alternate
+    Assert-Installed $alternate
+    if((Test-Path -LiteralPath (Join-Path $alternate 'winhttp.dll')) -or
+       (Get-FileHash -LiteralPath $alternateProxy -Algorithm SHA256).Hash -ne $alternateHash) {
+        throw 'Installer modified the recognized alternate loader'
+    }
+
     $rejectionCases=@(
         @{Name='unsupported-game'; Relative=$data.Name+'/Managed/Assembly-CSharp.dll'; Error='不支持当前游戏版本'},
         @{Name='unknown-winhttp'; Relative='winhttp.dll'; Error='未知的 winhttp.dll'},
-        @{Name='incompatible-loader'; Relative='BepInEx/core/BepInEx.dll'; Error='不兼容的加载器'}
+        @{Name='incompatible-loader'; Relative='BepInEx/core/BepInEx.dll'; Error='不兼容的加载器'},
+        @{Name='missing-winhttp'; Relative='BepInEx/core/BepInEx.dll'; Error='缺少 winhttp.dll'},
+        @{Name='unknown-alternate-proxy'; Relative='version.dll'; Error='无法确认其他有效的启动方式'}
     )
     foreach($case in $rejectionCases) {
         $fixture=New-GameFixture $case.Name
         $target=Join-Path $fixture $case.Relative
-        if($case.Name -in @('incompatible-loader','unknown-winhttp')) {
+        if($case.Name -ne 'unsupported-game') {
             Copy-Item -LiteralPath (Join-Path $package 'runtime/BepInEx') -Destination $fixture -Recurse
         }
         if($case.Name -eq 'incompatible-loader') {
             Copy-Item -LiteralPath (Join-Path $package 'plugin/THOIFNet.dll') -Destination $target -Force
-        } else {[IO.File]::WriteAllText($target,$case.Name)}
+        } elseif($case.Name -ne 'missing-winhttp') {[IO.File]::WriteAllText($target,$case.Name)}
         $hash=(Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
         $rejected=$false
         try {& $installer -GamePath $fixture}
@@ -188,7 +203,9 @@ try {
             $rejected=$true
         }
         if(-not $rejected -or (Test-Path -LiteralPath (Join-Path $fixture $pluginPath)) -or
-           (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $hash) {
+           (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $hash -or
+           ($case.Name -in @('missing-winhttp','unknown-alternate-proxy') -and
+            (Test-Path -LiteralPath (Join-Path $fixture 'winhttp.dll')))) {
             throw ('Installer did not leave rejected fixture untouched: '+$fixture)
         }
     }
@@ -210,6 +227,7 @@ $report=[ordered]@{
     OutsideSteamDiscoveryAndManualInstall=$true; InsideFreshInstall=$true; UpgradeFrom055Layout=$true
     UninstallPreservedPluginsAndConfig=$true; NonInteractiveInstall=$true; Cancelled=$true
     UnsupportedBuildRejected=$true; UnknownWinhttpRejected=$true; IncompatibleLoaderRejected=$true
+    MissingWinhttpRejected=$true; UnknownAlternateProxyRejected=$true; AlternateDoorstopProxyPreserved=$true
     FormalSaveFilesChecked=$before.Count; FormalSavesUnchanged=$true; PackagedRuntimeStarted=$false
 }
 $report | ConvertTo-Json | Tee-Object -FilePath (Join-Path $stage 'report.json')
