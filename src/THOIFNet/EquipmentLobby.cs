@@ -106,7 +106,7 @@ internal sealed class EquipmentLobby
     private void Changed()
     {
         Revision++;Warmed[0]=Warmed[1]=0;
-        if(Selecting) ReleaseBasePreload();else BeginBasePreload();
+        if(!Selecting || sceneDependency!=null) BeginBasePreload();
         Broadcast();EnsureWarm();
     }
     internal void SelectEncounter(EncounterSelection value)
@@ -264,8 +264,7 @@ internal sealed class EquipmentLobby
         }
         if(!session.InBattle && (changed || phaseChanged || otherWasReady && !Ready[1-Local]))
         {
-            if(Selecting) ReleaseBasePreload();
-            else if(changed || phaseChanged) BeginBasePreload();
+            if((changed || phaseChanged) && (!Selecting || sceneDependency!=null)) BeginBasePreload();
         }
         CoopSession.OpenBossLobby();
         ConfigurationReceived=true;if(changed && !Selecting) MarkReady(Ready[Local],Warmed[Local]);EnsureWarm();
@@ -281,7 +280,7 @@ internal sealed class EquipmentLobby
     }
     private void BeginBasePreload()
     {
-        if(session.InBattle || Selecting || !session.Connected) return;
+        if(session.InBattle || !session.Connected) return;
         var level=BaseSingleTon<ConfigManager>.Instance.cfgLevel[EncounterCatalog.Definition(Encounter).Mode(Encounter.Challenge).level];
         var paths=new[]{DataMgr.AssetPathDic[level.playerId],DataMgr.AssetPathDic[level.bossId]}
             .Concat(EquipmentDependencies(Choices).Select(key=>DataMgr.AssetPathDic[key]))
