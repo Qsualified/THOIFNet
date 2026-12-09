@@ -951,6 +951,23 @@ Reject(()=>Protocol.ReadPairChunk(new NetDataReader(new byte[Protocol.MaxDatagra
 Reject(()=>Protocol.ReadPairChunk(new NetDataReader(new byte[]{2,0}),66),"invalid history chunk marker");
 Check(Protocol.RegularSnapshotBudget(0,0,1000)==8000 && Protocol.RegularSnapshotBudget(0,8,1000)==2000 &&
     Protocol.RegularSnapshotBudget(12000,8,1000)==0,"ordinary visual quota yields to backlog and priority bytes");
+{
+    var skeleton=new Spine.SkeletonData();
+    foreach(var name in new[]{"idle","fire"})
+        skeleton.Animations.Add(new Spine.Animation(name,new Spine.ExposedList<Spine.Timeline>(),1));
+    var index=SkeletonAnimationIndex.For(skeleton);
+    Check(ReferenceEquals(index,SkeletonAnimationIndex.For(skeleton)) &&
+        !ReferenceEquals(index,SkeletonAnimationIndex.For(new Spine.SkeletonData())),"B03 animation table follows SkeletonData identity");
+    Check(index.Count==2 && index[(ushort)0]=="" && index[(ushort)1]=="idle" && index["fire"]==2,
+        "B03 animation IDs are one-based in source order");
+    Check(ReferenceEquals(SkeletonAnimationIndex.For(null),SkeletonAnimationIndex.For(null)) &&
+        SkeletonAnimationIndex.For(null).Count==0,"B03 non-skeletons share the empty index");
+    var stateData=new Spine.AnimationStateData(skeleton);
+    var first=new Spine.AnimationState(stateData).SetAnimation(0,"idle",true);
+    var second=new Spine.AnimationState(stateData).SetAnimation(0,"idle",true);
+    first.TrackTime=.5f;
+    Check(second.TrackTime==0 && ReferenceEquals(first.Animation,second.Animation),"B03 shared animation data keeps playback independent");
+}
 writer.Reset();Protocol.WriteHeroMotion(writer,new HeroViewMotion(.5f,192,255,128,1.1f,.4f,64,32));
 var motionBytes=writer.CopyData();var motion=Protocol.ReadHeroMotion(new NetDataReader(motionBytes));
 Check(motionBytes.Length==17 && motion.ParticleRate==.5f && motion.SceneAlpha==255 && motion.SelectionAlpha==128 &&

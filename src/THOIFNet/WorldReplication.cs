@@ -29,7 +29,6 @@ internal sealed class WorldReplication
     }
     private sealed class VisualNode
     {
-        private static readonly Dictionary<string,ushort> NoAnimations=new(StringComparer.Ordinal);
         internal readonly Renderer Renderer;
         internal readonly Transform Transform;
         internal readonly GameObject Object;
@@ -60,8 +59,7 @@ internal sealed class WorldReplication
         internal string SpriteName="",AppliedSprite="";
         internal uint SpriteRevision;
         internal ushort LastLocomotion;internal float LocomotionTime;
-        internal readonly string[] Animations;
-        internal readonly Dictionary<string,ushort> AnimationIds=NoAnimations;
+        internal readonly SkeletonAnimationIndex Animations;
         internal bool FirstMesh=true;
         internal Spine.Bone? FireHand,FireHead;
         internal bool FireAimApplied;
@@ -76,11 +74,8 @@ internal sealed class WorldReplication
                 var started=profile!=null?Stopwatch.GetTimestamp():0;
                 Rig.Initialize(false);
                 profile?.Stage(ReplicaCreationStage.SpineInit,Stopwatch.GetTimestamp()-started);
-                var animations=Rig.Skeleton.Data.Animations;Animations=new string[animations.Count+1];Animations[0]="";
-                AnimationIds=new Dictionary<string,ushort>(animations.Count,StringComparer.Ordinal);
-                for(var i=0;i<animations.Count;i++) {Animations[i+1]=animations.Items[i].Name;AnimationIds.Add(Animations[i+1],(ushort)(i+1));}
             }
-            else Animations=Array.Empty<string>();
+            Animations=SkeletonAnimationIndex.For(Rig!=null?Rig.Skeleton.Data:null);
             if(Sprite==null && Rig==null)
             {
                 CaptureMaterial=renderer.sharedMaterial;
@@ -575,7 +570,7 @@ internal sealed class WorldReplication
                         else if(!dash && hasP2 && session.Prediction.OwnAction(p2Action.Input) && node.LastLocomotion>0)
                         {pose.AnimationId=node.LastLocomotion;node.LocomotionTime+=Time.unscaledDeltaTime;pose.AnimationTime=node.LocomotionTime;pose.Loop=true;}
                     }
-                    if(dash && node.AnimationIds.TryGetValue(dashAnimation,out var animation))
+                    if(dash && node.Animations.TryGetValue(dashAnimation,out var animation))
                     {pose.Active=true;pose.Visible=true;pose.AnimationId=animation;pose.AnimationTime=session.Prediction.DashElapsed;pose.Loop=true;}
                     if(entity.Draining && playback>=entity.DetachTime && (pose.Particles&1)!=0) pose.Particles=(byte)((pose.Particles&~12)|16);
                     if(entity.FlightTrail && node.Renderer is TrailRenderer trail) trail.emitting=attached && pose.Active && pose.Visible;
@@ -1180,7 +1175,7 @@ internal sealed class WorldReplication
             Color=color, Active=active, Visible=node.CampOutline is null && node.Renderer.enabled && active,
             FlipX=sprite!=null && sprite.flipX, FlipY=sprite!=null && sprite.flipY,
             Sprite=node.SpriteName,
-            AnimationId=track?.Animation!=null?node.AnimationIds[track.Animation.Name]:(ushort)0, AnimationTime=track?.TrackTime ?? 0,
+            AnimationId=track?.Animation!=null?node.Animations[track.Animation.Name]:(ushort)0, AnimationTime=track?.TrackTime ?? 0,
             Loop=track?.Loop ?? false,
             Particles=node.Particle!=null?(byte)(1|(node.Particle.isPlaying?2:0)|(node.Particle.isEmitting?4:0)|(node.Particle.main.loop?8:0)|(node.Particle.main.startSize.mode==ParticleSystemCurveMode.Constant && node.Particle.main.startSize.constant==0?16:0)):(byte)0
         };
@@ -1659,7 +1654,7 @@ internal sealed class WorldReplication
             {
                 var visual=entity.Nodes[i];if(visual.Rig!=rig) continue;
                 var track=rig.AnimationState.GetCurrent(0);if(track?.Animation==null) return false;
-                node=(ushort)i;animation=visual.AnimationIds[track.Animation.Name];trackTime=track.TrackTime;loop=track.Loop;return true;
+                node=(ushort)i;animation=visual.Animations[track.Animation.Name];trackTime=track.TrackTime;loop=track.Loop;return true;
             }
             throw new InvalidOperationException("Player main skeleton is not registered");
         }

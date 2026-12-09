@@ -21,8 +21,7 @@ internal static class SceneEnvironment
     private static SkeletonAnimation?[] rigs=Array.Empty<SkeletonAnimation?>();
     private static RenderPose[] rigPoses=Array.Empty<RenderPose>();
     private static bool[] rigCulled=Array.Empty<bool>();
-    private static string[][] animations=Array.Empty<string[]>();
-    private static Dictionary<string,ushort>[] animationIds=Array.Empty<Dictionary<string,ushort>>();
+    private static SkeletonAnimationIndex[] animations=Array.Empty<SkeletonAnimationIndex>();
     private static Light2D[] lights=Array.Empty<Light2D>();
     private static PoseBuffer[] buffers=Array.Empty<PoseBuffer>();
     private static uint[] ticks=Array.Empty<uint>();
@@ -81,13 +80,12 @@ internal static class SceneEnvironment
         renderers=views.ToArray();lights=lamps.ToArray();buffers=new PoseBuffer[renderers.Length];ticks=new uint[renderers.Length];presented=new RenderPose[renderers.Length];
         sentLamps=new Vector4[lights.Length];lampTicks=new uint[lights.Length];
         hasPresented=new bool[renderers.Length];presentedTints=new Color?[renderers.Length];transforms=new Transform[renderers.Length];
-        tintBuffers=new PoseBuffer?[renderers.Length];tintBlocks=new MaterialPropertyBlock?[renderers.Length];rigs=new SkeletonAnimation?[renderers.Length];animations=new string[renderers.Length][];animationIds=new Dictionary<string,ushort>[renderers.Length];
+        tintBuffers=new PoseBuffer?[renderers.Length];tintBlocks=new MaterialPropertyBlock?[renderers.Length];rigs=new SkeletonAnimation?[renderers.Length];animations=new SkeletonAnimationIndex[renderers.Length];
         rigPoses=new RenderPose[renderers.Length];rigCulled=new bool[renderers.Length];
         for(var i=0;i<buffers.Length;i++)
         {
             buffers[i]=new PoseBuffer();transforms[i]=renderers[i].transform;var rig=renderers[i].GetComponent<SkeletonAnimation>();rigs[i]=rig;
-            animations[i]=rig!=null?rig.skeletonDataAsset.GetSkeletonData(false).Animations.Items.Take(rig.skeletonDataAsset.GetSkeletonData(false).Animations.Count).Select(a=>a.Name).ToArray():Array.Empty<string>();
-            animationIds[i]=new Dictionary<string,ushort>(StringComparer.Ordinal);for(var a=0;a<animations[i].Length;a++) animationIds[i].Add(animations[i][a],(ushort)(a+1));
+            animations[i]=SkeletonAnimationIndex.For(rig!=null?rig.skeletonDataAsset.GetSkeletonData(false):null);
             if(rig!=null && renderers[i].sharedMaterial.shader.name=="Spine/Skeleton Tint") {tintBlocks[i]=new MaterialPropertyBlock();tintBuffers[i]=new PoseBuffer();}
             if(rig!=null && !CoopSession.Host) {rig.Initialize(false);rig.enabled=false;}
         }
@@ -194,7 +192,7 @@ internal static class SceneEnvironment
                 if(rig!=null)
                 {
                     var track=rig.AnimationState?.GetCurrent(0);
-                    pose.Animation=track!=null?animationIds[i][track.Animation.Name]:(ushort)0;
+                    pose.Animation=track!=null?animations[i][track.Animation.Name]:(ushort)0;
                     pose.AnimationTime=track?.TrackTime??0;pose.Loop=track?.Loop??false;
                     var tint=tintBlocks[i];pose.Tinted=tint!=null;
                     if(tint!=null)
@@ -261,7 +259,7 @@ internal static class SceneEnvironment
                     Protocol.Require(r,7);pose.AnimationId=r.GetUShort();pose.AnimationTime=Protocol.Float(r);pose.Loop=r.GetBool();
                     Protocol.Require(r,1);var tinted=r.GetBool();
                     if(tinted) {Protocol.Require(r,4);tintColor=(Color)new Color32(r.GetByte(),r.GetByte(),r.GetByte(),r.GetByte());}
-                    if(current && (rigs[i]==null || pose.AnimationId>animations[i].Length || tinted!=(tintBlocks[i]!=null))) throw new InvalidDataException("Scene skeleton layout differs");
+                    if(current && (rigs[i]==null || pose.AnimationId>animations[i].Count || tinted!=(tintBlocks[i]!=null))) throw new InvalidDataException("Scene skeleton layout differs");
                 }
             }
             if(current && (ticks[i]==0 || Protocol.Newer(serial,ticks[i]))) {ticks[i]=serial;buffers[i].PushSparse(stamp,pose,.15f);tintBuffers[i]?.PushSparse(stamp,new RenderPose {Color=tintColor},.15f);}
@@ -363,7 +361,7 @@ internal static class SceneEnvironment
                     track=null;
                     if(pose.AnimationId!=0)
                     {
-                        track=rig.AnimationState.SetAnimation(0,animations[i][pose.AnimationId-1],pose.Loop);
+                        track=rig.AnimationState.SetAnimation(0,animations[i][pose.AnimationId],pose.Loop);
                         track.MixDuration=0;
                     }
                 }
@@ -461,7 +459,7 @@ internal static class SceneEnvironment
     }
     internal static void Clear()
     {
-        renderers=Array.Empty<Renderer>();tintBlocks=Array.Empty<MaterialPropertyBlock?>();tintBuffers=Array.Empty<PoseBuffer?>();rigs=Array.Empty<SkeletonAnimation?>();animations=Array.Empty<string[]>();animationIds=Array.Empty<Dictionary<string,ushort>>();lights=Array.Empty<Light2D>();buffers=Array.Empty<PoseBuffer>();ticks=Array.Empty<uint>();presented=Array.Empty<RenderPose>();
+        renderers=Array.Empty<Renderer>();tintBlocks=Array.Empty<MaterialPropertyBlock?>();tintBuffers=Array.Empty<PoseBuffer?>();rigs=Array.Empty<SkeletonAnimation?>();animations=Array.Empty<SkeletonAnimationIndex>();lights=Array.Empty<Light2D>();buffers=Array.Empty<PoseBuffer>();ticks=Array.Empty<uint>();presented=Array.Empty<RenderPose>();
         hasPresented=Array.Empty<bool>();presentedTints=Array.Empty<Color?>();transforms=Array.Empty<Transform>();Array.Clear(spriteBatch,0,spriteBatch.Length);
         rigPoses=Array.Empty<RenderPose>();rigCulled=Array.Empty<bool>();sentPoses=Array.Empty<EnvironmentPose>();
         // The previous round's sprite names, ticks and warn-once set say nothing about the next scene:
