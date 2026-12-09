@@ -37,6 +37,7 @@ internal static class Wp0ScenarioTest
     internal static IEnumerator Expedition(NetworkSession room)
     {
         bool host=room.Host;
+        bool extended=Environment.GetEnvironmentVariable("THOIFNET_WP4")=="extended";
         bool Compass()=>EncounterUI.Instance?.Built==true && room.Lobby.Selecting && !room.InBattle;
         bool Equipment()=>EquipmentUI.Instance?.Built==true && !room.Lobby.Selecting && !room.InBattle;
         bool Combat()=>room.InBattle && !CoopSession.Starting && RoundPresentation.Phase==RoundDisplay.Combat &&
@@ -67,6 +68,25 @@ internal static class Wp0ScenarioTest
         }
         if(host) room.Lobby.EnterEquipment();
         yield return Wait("WP0 equipment for battle",Equipment);
+        if(extended)
+        {
+            yield return Both(room,"wp4-equipment-open");
+            for(var i=1;i<=20;i++)
+            {
+                var weapon=i%2==0?103:118;
+                var label="loadout-"+i;
+                if(host)
+                {
+                    Probe.Mark(label+".start");
+                    EquipmentUI.Instance!.TestSelect(0,weapon);
+                }
+                yield return Wait("WP4 weapon "+i,()=>room.Lobby.Choices[0].Weapon==weapon &&
+                    EquipmentUI.Instance is {Built:true,IconsVisible:true});
+                yield return new WaitForEndOfFrame();
+                Probe.Mark(label+".ready");
+                yield return Both(room,label);
+            }
+        }
         room.Lobby.SetLocal(new LoadoutSelection(103,-1,-1));
         if(!host) room.Lobby.ToggleReady();
         else
@@ -88,14 +108,31 @@ internal static class Wp0ScenarioTest
         Probe.Mark("dense-boss.ready");
         yield return Both(room,"dense");
 
-        if(host) {Probe.Mark("retry.start");room.RequestRestart();}
-        yield return Wait("WP0 same encounter playable",()=>room.Epoch!=epoch && Combat());
-        Probe.Mark("retry.ready");
-        yield return Both(room,"retry");
+        for(var i=1;i<=(extended?5:1);i++)
+        {
+            if(i>1) yield return new WaitForSecondsRealtime(6);
+            epoch=room.Epoch;
+            var label=i==1?"retry":"retry-"+i;
+            if(host) {Probe.Mark(label+".start");room.RequestRestart();}
+            yield return Wait("WP0 same encounter playable",()=>room.Epoch!=epoch && Combat());
+            Probe.Mark(label+".ready");
+            yield return Both(room,label);
+            if(extended && !host) Check(room.World.ReplicaAuditOnlyCurrentEpoch &&
+                room.World.ReplicaAuditCapacityMismatches==0,"WP4 repeat has only current IDs and matching pose slots");
+        }
         if(host) {Probe.Mark("boss-out.start");room.Lobby.ReturnSelectionFromBattle();}
         yield return Wait("WP0 back to Boss selection",()=>Compass() && hero.CampEntered && !CoopSession.Starting);
         Probe.Mark("boss-out.ready");
         yield return Both(room,"boss-out");
+        if(extended)
+        {
+            if(host) room.Lobby.EnterEquipment();
+            yield return Wait("WP4 book after returning from Boss",()=>Equipment() && EquipmentUI.Instance!.IconsVisible);
+            yield return Both(room,"wp4-after-boss-book");
+            if(host) room.Lobby.ReturnSelection();
+            yield return Wait("WP4 compass after the book reopens",Compass);
+            yield return Both(room,"wp4-after-boss-compass");
+        }
         if(host) room.RequestCampReturn();
         yield return Wait("WP0 camp resumed",()=>CoopSession.InHeroFlow && !hero.Suspended &&
             (host?room.RemoteReady:room.Prediction.Ready));

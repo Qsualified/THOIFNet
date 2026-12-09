@@ -223,6 +223,7 @@ internal sealed class WorldReplication
     internal bool ReplicaAuditOnlyCurrentEpoch=>replicas.Values.All(e=>e.SpawnEpoch==session.Epoch) &&
         pool.IdleReplicas().All(e=>e.Prebuilt || e.RetryIdle || e.SpawnEpoch==session.Epoch) &&
         pool.DeferredReplicas().All(e=>e.Prebuilt || e.RetryIdle || e.SpawnEpoch==session.Epoch);
+    internal long ReplicaAuditCapacityMismatches=>capacityMismatches;
     internal object ReplicaAudit=>new {session.Epoch,Pool=PoolReport,Creation=CreationReport,Render=RenderReport};
     internal int[] VisibleCampOutlines => replicas.Values.Where(e=>e.Kind==EntityKind.CampObject &&
         e.Nodes.Any(n=>n.CampOutline is not null && n.Renderer.enabled && n.Object.activeInHierarchy))
