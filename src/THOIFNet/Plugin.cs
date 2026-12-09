@@ -469,6 +469,7 @@ public sealed class Plugin : BaseUnityPlugin
         TestRunning=true;Log.LogInfo("LOADOUTTEST START");
         network=new NetworkSession(true);
         if(!network.Listen(17779)) throw new IOException("UI test port occupied");
+        CoopSession.OpenBossLobby();
         EquipmentUI.Show(network);
         while(EquipmentUI.Instance==null || !EquipmentUI.Instance.Built) yield return null;
         yield return new WaitForSecondsRealtime(3);
@@ -543,6 +544,7 @@ public sealed class Plugin : BaseUnityPlugin
             if(ui || encounter) throw new InvalidOperationException("Previous room retained a preparation page");
             network=new NetworkSession(true);
             if(!network.Listen(0)) throw new IOException("Could not reopen the isolated room");
+            CoopSession.OpenBossLobby();
             EquipmentUI.Show(network);
             yield return HeroCampTest.Wait("reopened room book",()=>EquipmentUI.Instance?.Built==true);
             EquipmentUI.Instance!.TestSelect(0,118);
