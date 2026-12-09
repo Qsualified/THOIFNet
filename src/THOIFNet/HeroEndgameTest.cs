@@ -650,6 +650,9 @@ internal static class HeroEndgameTest
                         foreach(var actor in ActorContexts.Actors)
                             using(actor.Enter()) actor.Player.InvincibleTime=99999;
                     yield return new WaitForSecondsRealtime(6);
+                    if(room.Host)
+                        yield return Wait("native encounter before repeat",()=>
+                            (previousAi=UnityEngine.Object.FindFirstObjectByType<PatrolMoveAI>())!=null);
                     var label="hero-retry-"+i;
                     Mark(label+"-"+room.Host);
                     yield return Wait("both peers ready for "+label,()=>Seen(label+"-"+!room.Host));

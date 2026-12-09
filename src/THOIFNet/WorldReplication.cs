@@ -221,8 +221,11 @@ internal sealed class WorldReplication
     internal bool ReplicaAuditReleased=>replicaRoot==null && templateRoot==null && visualTemplates.Count==0 &&
         prefabLoads.Count==0 && replicas.Count==0 && pool.Idle==0 && pool.Deferred==0 && CreationQueueLength==0;
     internal bool ReplicaAuditOnlyCurrentEpoch=>replicas.Values.All(e=>e.SpawnEpoch==session.Epoch) &&
-        pool.IdleReplicas().All(e=>e.Prebuilt || e.RetryIdle || e.SpawnEpoch==session.Epoch) &&
-        pool.DeferredReplicas().All(e=>e.Prebuilt || e.RetryIdle || e.SpawnEpoch==session.Epoch);
+        pool.IdleReplicas().All(e=>e.Prebuilt || e.SpawnEpoch==session.Epoch || e.RetryIdle && e.Id==0 && !e.Root.activeSelf &&
+            e.Buffers.All(buffer=>!buffer.Ready) &&
+            e.Root.GetComponentsInChildren<ParticleSystem>(true).All(particle=>particle.particleCount==0) &&
+            e.Root.GetComponentsInChildren<TrailRenderer>(true).All(trail=>trail.positionCount==0)) &&
+        pool.DeferredReplicas().All(e=>e.Prebuilt || e.SpawnEpoch==session.Epoch);
     internal long ReplicaAuditCapacityMismatches=>capacityMismatches;
     internal object ReplicaAudit=>new {session.Epoch,Pool=PoolReport,Creation=CreationReport,Render=RenderReport};
     internal int[] VisibleCampOutlines => replicas.Values.Where(e=>e.Kind==EntityKind.CampObject &&
@@ -1711,38 +1714,43 @@ internal sealed class WorldReplication
     private bool ResetRetryReplica((EntityKind,int,string) key,Entity entity)
     {
         if(entity.Kind is EntityKind.Player or EntityKind.Boss or EntityKind.CampObject or EntityKind.HeroEncounter ||
-            entity.Nodes.Length!=1 || !prefabs.TryGetValue(key,out var prefab) || !retryTemplates.Contains(prefab)) return false;
-        var node=entity.Nodes[0];
-        if(node.Local || node.ParentDriven || node.BeamDriven) return false;
-        // Restrict retry reuse to a self-contained renderer. Child emitters may have
-        // independent simulation, and actor replicas have round-specific bindings.
+            !prefabs.TryGetValue(key,out var prefab) || !retryTemplates.Contains(prefab)) return false;
+        // Templates contain only presentation components. Actors and scene objects
+        // also own local gameplay bindings and are excluded above.
         var clone=entity.Root.transform.GetChild(0);
-        var particles=clone.GetComponentsInChildren<ParticleSystem>(true);
-        if(particles.Length!=(node.Particle!=null?1:0)) return false;
-        var original=Corresponding(node.Transform,clone,visualTemplates[prefab].Root.transform);
+        var template=visualTemplates[prefab].Root.transform;
         UnbindReplica(entity);
-        node.Object.SetActive(false);
-        node.Transform.SetLocalPositionAndRotation(original.localPosition,original.localRotation);
-        node.Transform.localScale=original.localScale;
-        node.Renderer.SetPropertyBlock(null);
-        if(node.Sprite!=null) node.Sprite.sprite=null;
-        node.SpriteAsset=null;node.SpriteName=node.AppliedSprite="";node.SpriteRevision=0;
-        if(node.Particle!=null)
+        foreach(var node in entity.Nodes)
         {
-            node.Particle.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main=node.Particle.main;
-            main.startSize=node.ParticleSize;main.simulationSpeed=node.ParticleSpeed;
-            node.AppliedParticleRate=1;
+            var original=Corresponding(node.Transform,clone,template);
+            node.Object.SetActive(false);
+            node.Transform.SetLocalPositionAndRotation(original.localPosition,original.localRotation);
+            node.Transform.localScale=original.localScale;
+            node.Renderer.SetPropertyBlock(null);
+            if(node.Sprite!=null) node.Sprite.sprite=null;
+            node.SpriteAsset=null;node.SpriteName=node.AppliedSprite="";node.SpriteRevision=0;
+            if(node.Particle!=null)
+            {
+                var main=node.Particle.main;
+                main.startSize=node.ParticleSize;main.simulationSpeed=node.ParticleSpeed;
+                node.AppliedParticleRate=1;
+            }
+            if(node.Rig!=null)
+            {
+                node.Rig.AnimationState.ClearTracks();
+                node.Rig.Skeleton.SetToSetupPose();
+                node.Rig.ResetLastPositionAndRotation();
+                node.Rig.Skeleton.UpdateWorldTransform(Spine.Skeleton.Physics.Reset);
+            }
+            node.Last=default;node.PresentedTime=0;node.RigCulled=false;node.FirstMesh=true;
         }
-        if(node.Renderer is TrailRenderer trail) trail.Clear();
-        if(node.Rig!=null)
+        foreach(var particle in clone.GetComponentsInChildren<ParticleSystem>(true))
+            particle.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
+        foreach(var trail in clone.GetComponentsInChildren<TrailRenderer>(true))
         {
-            node.Rig.AnimationState.ClearTracks();
-            node.Rig.Skeleton.SetToSetupPose();
-            node.Rig.ResetLastPositionAndRotation();
-            node.Rig.Skeleton.UpdateWorldTransform(Spine.Skeleton.Physics.Reset);
+            trail.Clear();
+            trail.emitting=Corresponding(trail.transform,clone,template).GetComponent<TrailRenderer>().emitting;
         }
-        node.Last=default;node.PresentedTime=0;node.RigCulled=false;node.FirstMesh=true;
         entity.Id=0;entity.RetryIdle=true;
 #if THOIFNET_TEST
         entity.SpawnEpoch=0;
