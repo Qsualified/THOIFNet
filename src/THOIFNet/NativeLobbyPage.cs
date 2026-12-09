@@ -71,6 +71,7 @@ internal sealed class NativeLobbyScroll : MonoBehaviour,IScrollHandler,IBeginDra
     private SoraViewScoree view=null!;
     private float start,mouse;
     private int count;
+    private bool dragging;
     internal static NativeLobbyScroll Bind(SoraViewScoree source)
     {
         var controller=source.DragRange.GetComponent<NativeLobbyScroll>()??source.DragRange.AddComponent<NativeLobbyScroll>();controller.view=source;
@@ -79,13 +80,14 @@ internal sealed class NativeLobbyScroll : MonoBehaviour,IScrollHandler,IBeginDra
     internal void Refresh() => Refresh(view.TargetTrans.childCount);
     internal void Refresh(int activeCount)
     {
-        count=activeCount;view.Range=new Vector2(view.InitialY,Mathf.Max(view.InitialY,view.InitialY+(count-view.StartMoveIndex)*view.RangeYPerItem));
+        dragging=false;count=activeCount;view.Range=new Vector2(view.InitialY,Mathf.Max(view.InitialY,view.InitialY+(count-view.StartMoveIndex)*view.RangeYPerItem));
         view.Value=0;view.Slider.interactable=count>view.ShowCount;foreach(var item in view.NeedHide) item.SetActive(count>view.ShowCount);
     }
     internal void Select(int index)=>view.Value=Mathf.Clamp01((index-view.StartMoveIndex+1f)/Mathf.Max(1,count-view.StartMoveIndex));
     public void OnScroll(PointerEventData e)=>view.Value=Mathf.Clamp01(view.Value-e.scrollDelta.y*view.ScrollSensitivity);
-    public void OnBeginDrag(PointerEventData e) {start=view.Value;mouse=e.position.y;}
-    public void OnDrag(PointerEventData e)=>view.Value=Mathf.Clamp01(start+(e.position.y-mouse)*view.DragSensitivity);
+    public void OnBeginDrag(PointerEventData e) {dragging=true;start=view.Value;mouse=e.position.y;}
+    public void OnDrag(PointerEventData e)
+    {if(dragging) view.Value=Mathf.Clamp01(start+(e.position.y-mouse)*view.DragSensitivity);}
 }
 
 // Original ImageEx is async void and writes after its target is destroyed. Cooperative
