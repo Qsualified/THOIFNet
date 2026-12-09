@@ -549,6 +549,7 @@ public sealed class Plugin : BaseUnityPlugin
             yield return HeroCampTest.Wait("reopened room book",()=>EquipmentUI.Instance?.Built==true);
             EquipmentUI.Instance!.TestSelect(0,118);
             yield return HeroCampTest.Wait("reopened room art",()=>EquipmentUI.Instance.IconsVisible);
+            yield return new WaitForSecondsRealtime(1);
             yield return new WaitForEndOfFrame();
             ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"reopened-equipment.png"));
             yield return null;
