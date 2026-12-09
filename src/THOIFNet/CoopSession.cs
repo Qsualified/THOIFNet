@@ -325,6 +325,7 @@ internal static class CoopSession
         using var wp0=new Wp0MeasurementTest.Segment("Scene.BossLoadOrRetry");
 #endif
         bool fromCamp = CampOverlay;
+        EquipmentUI.Release();
         Starting=true;
         EncounterArenaEntry.Started=false;
         Finished=false;MainBoss=null;WorldBulletSpeed=1;WorldDisarm=0;
