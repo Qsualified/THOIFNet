@@ -106,35 +106,16 @@ internal static class CoopSession
 
     internal static bool BossReturnFailed { get; private set; }
 
-    internal static IEnumerator GuardedBossReturn(NetworkSession room)
-    {
-        var body = ReturnBossToCamp(room);
-        try
-        {
-            while (true)
-            {
-                object? current;
-                try
-                {
-                    if (!body.MoveNext()) yield break;
-                    current = body.Current;
-                }
-                catch (Exception exception)
-                {
-                    Plugin.Log.LogError("Boss return to camp failed: " + exception);
-                    BossReturnFailed = true;
-                    sceneBindings = null;
-                    Starting = true;
-                    Time.timeScale = 0;
-                    Plugin.Instance.RequireRestart();
-                    room.DisconnectAfterBossReturnFailure();
-                    yield break;
-                }
-                yield return current;
-            }
-        }
-        finally { (body as IDisposable)?.Dispose(); }
-    }
+    internal static IEnumerator GuardedBossReturn(NetworkSession room) =>
+        TransitionCoroutine.Run(ReturnBossToCamp(room),exception=>{
+            Plugin.Log.LogError("Boss return to camp failed: " + exception);
+            BossReturnFailed = true;
+            sceneBindings = null;
+            Starting = true;
+            Time.timeScale = 0;
+            Plugin.Instance.RequireRestart();
+            room.StopTransport();
+        }).GetEnumerator();
 
     private static IEnumerator ReturnBossToCamp(NetworkSession room)
     {

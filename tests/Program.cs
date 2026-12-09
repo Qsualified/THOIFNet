@@ -26,6 +26,49 @@ if(args is ["--pair-startup-fixtures",var fixtureDirectory])
 }
 if(args is not ["--protocol-only"]) PairStoreChecks.Run(Check);
 {
+    var write=new TaskCompletionSource<bool>();
+    var completed=false;
+    var released=false;
+    Exception failure=null;
+    System.Collections.IEnumerator FinishPairWrite()
+    {
+        try
+        {
+            foreach(var frame in TransitionCoroutine.WaitFor(write.Task)) yield return frame;
+            completed=true;
+        }
+        finally {released=true;}
+    }
+    using(var transition=TransitionCoroutine.Run(FinishPairWrite(),ex=>failure=ex).GetEnumerator())
+    {
+        Check(transition.MoveNext() && transition.Current==null && !completed,
+            "A14 an unfinished pair write gives control back to the frame");
+        Check(transition.MoveNext() && !completed && !released,
+            "A14 continued polling cannot complete the transition ahead of the write");
+        write.SetResult(true);
+        Check(!transition.MoveNext() && completed && released && failure==null,
+            "A14 successful durability allows transition completion");
+    }
+    var writeError=new IOException("pair write failed");
+    write=new TaskCompletionSource<bool>();
+    completed=released=false;
+    using(var transition=TransitionCoroutine.Run(FinishPairWrite(),ex=>failure=ex).GetEnumerator())
+    {
+        Check(transition.MoveNext(),"A14 a delayed fault can arrive while the transition is waiting");
+        write.SetException(writeError);
+        Check(!transition.MoveNext() && !completed && released && failure==writeError,
+            "A14 the guarded transition observes a failed write and releases the iterator");
+    }
+    write=new TaskCompletionSource<bool>();
+    completed=released=false;
+    using(var transition=TransitionCoroutine.Run(FinishPairWrite(),ex=>failure=ex).GetEnumerator())
+    {
+        write.SetCanceled();
+        Check(!transition.MoveNext() && !completed && released && failure is OperationCanceledException,
+            "A14 canceled writes cannot complete the transition");
+    }
+}
+{
     var queue=new PerformanceReportQueue();
     using var release=new ManualResetEventSlim();
     var failure=new IOException("report write failed");

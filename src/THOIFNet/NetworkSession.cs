@@ -405,7 +405,7 @@ internal sealed partial class NetworkSession : IDisposable
             if(!Host) { request.Reject(); return; }
             if(kickedAddresses.Contains(LobbyAddress(request.RemoteEndPoint.Address)))
                 request.Reject(new[]{(byte)LobbyDisconnect.Kicked});
-            else if(peer!=null || InBattle)
+            else if(peer!=null || Pair!=null || InBattle || Plugin.Instance.LeavingRoom)
                 request.Reject(new[]{(byte)LobbyDisconnect.Full});
             else if(!request.Data.GetRemainingBytesSpan().SequenceEqual(NetDataWriter.FromString(Key).AsReadOnlySpan()))
                 request.Reject(new[]{(byte)LobbyDisconnect.Version});
@@ -533,14 +533,27 @@ internal sealed partial class NetworkSession : IDisposable
         InBattle = true;
     }
 
+    private bool endingHero;
     internal void EndHero()
     {
         if (!CoopSession.InHeroFlow) return;
         if (!Host) { Send(Message.EndHero, w => w.Put(Epoch)); return; }
-        if (!CanTeardown) return;
-        if(!SaveHeroExit(CoopSession.RequireHeroFlow())) return;
-        CommitTeardown();
-        Plugin.Instance.StartCoroutine(Prepare());
+        if (!CanTeardown || endingHero || Plugin.Instance.LeavingRoom) return;
+        Plugin.Instance.StartCoroutine(TransitionCoroutine.Run(EndHeroBody(),FailHeroExit).GetEnumerator());
+    }
+
+    private IEnumerator EndHeroBody()
+    {
+        endingHero=true;
+        try
+        {
+            if(!QueueHeroExit(CoopSession.RequireHeroFlow())) yield break;
+            foreach(var frame in WaitForPairWrites()) yield return frame;
+            if(disposed || Plugin.Instance.LeavingRoom) yield break;
+            CommitTeardown();
+            Plugin.Instance.StartCoroutine(Prepare());
+        }
+        finally {endingHero=false;}
     }
     internal bool CaptureHero(HeroRun run, int? departingLevel=null, string? phase=null, BattleReward[]? rewards=null, string? operation=null, HeroEnding? ending=null, HeroMeta[]? players=null)
     {
@@ -575,36 +588,44 @@ internal sealed partial class NetworkSession : IDisposable
             return false;
         }
     }
-    internal bool SaveHeroExit(HeroRun hero, string? reason = null)
+    internal bool QueueHeroExit(HeroRun hero, string? reason = null)
     {
         if (!hero.Suspended) CoopSession.AssertHeroFlow();
         if (pairSaveFailed) return false;
-        try
+        if (hero.Suspended)
         {
-            if (hero.Suspended)
-            {
-                CheckExpeditionBasis();
-                var store = Pair!.Store;
-                var open = store.Current!.Open!;
-                string phase = CoopSession.Starting ? "loading" : InBattle ? "battle" : Lobby.Selecting ? "compass" : "equipment";
-                store.Finish(open.Run,new ExpeditionExit {Epoch=Epoch,Phase=phase,Reason=reason!});
-                Plugin.Log.LogInfo($"HERO expedition abandon epoch={Epoch} phase={phase} reason={reason} run={open.Run} head={store.Head}");
-                Pair.FlushWrites();
-            }
-            else Pair!.Close(hero);
-            SendDurablePackets();
-            Pair.SendHistory();
-            FlushLatencySensitive();
-            return true;
+            CheckExpeditionBasis();
+            var store = Pair!.Store;
+            var open = store.Current!.Open!;
+            string phase = CoopSession.Starting ? "loading" : InBattle ? "battle" : Lobby.Selecting ? "compass" : "equipment";
+            store.Finish(open.Run,new ExpeditionExit {Epoch=Epoch,Phase=phase,Reason=reason!});
+            Plugin.Log.LogInfo($"HERO expedition abandon epoch={Epoch} phase={phase} reason={reason} run={open.Run} head={store.Head}");
         }
-        catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException)
-        {
-            FailPair(ex);
-            return false;
-        }
+        else Pair!.QueueClose(hero);
+        return true;
     }
 
-    internal IEnumerator SyncHeroExit(float timeoutSeconds=4.5f)
+    internal IEnumerable<object?> WaitForPairWrites()
+    {
+        if(Pair is not { } pair) yield break;
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Pair.WaitForWrites");
+#endif
+        foreach(var frame in pair.WaitForWrites())
+        {
+            if(Plugin.Instance.LeavingRoom)
+            {
+                manager.PollEvents();
+                FlushLatencySensitive();
+            }
+            yield return frame;
+        }
+        SendDurablePackets();
+        pair.SendHistory();
+        FlushLatencySensitive();
+    }
+
+    internal IEnumerable<object?> SyncHeroExit(float timeoutSeconds=4.5f)
     {
         if(!Host || !Connected || pairSaveFailed || disposed || Pair is not {Reconciled:true} pair || pair.Ready)
             yield break;
@@ -641,6 +662,15 @@ internal sealed partial class NetworkSession : IDisposable
         Plugin.Instance.LeaveRoom();
     }
 
+    internal void FailHeroExit(Exception exception)
+    {
+        pairSaveFailed=true;
+        Plugin.Instance.PairNotice="配对档收尾失败，下次同组连接时核对："+exception.Message;
+        Plugin.Log.LogError("Hero exit failed: "+exception);
+        Plugin.Instance.RequireRestart();
+        StopTransport();
+    }
+
     private void SendDurablePackets()
     {
         if(!Connected) return;
@@ -659,7 +689,7 @@ internal sealed partial class NetworkSession : IDisposable
         try
         {
             Pair?.Poll();
-            if(Pair?.PendingWrite.IsFaulted==true) Pair.FlushWrites();
+            if(Pair?.PendingWrite is {IsFaulted:true} failed) failed.GetAwaiter().GetResult();
             SendDurablePackets();
             while(revisionIncoming.TryPeek(out var pending) && pending.Revision<=(Pair?.DurableRevision??0) && Connected && !Plugin.Instance.LeavingRoom)
             {
@@ -1338,6 +1368,7 @@ internal sealed partial class NetworkSession : IDisposable
 
     internal void Update()
     {
+        if(Plugin.Instance.LeavingRoom) return; // The exit coroutine owns pair and transport polling.
         var perfStart=System.Diagnostics.Stopwatch.GetTimestamp();
         // Translate Unity's fixed clock to the network clock using the earliest observed frame
         // boundary. Sampling the offset in LateUpdate adds variable frame work to every snapshot.
@@ -1575,10 +1606,9 @@ internal sealed partial class NetworkSession : IDisposable
         displayedSelection=null;
     }
 
-    internal void DisconnectAfterBossReturnFailure()
+    internal void StopTransport()
     {
-        // Native loading callbacks can still use this room and its temporary save bindings.
-        // Stop the transport immediately and keep scene-owned resources until shutdown.
+        // Keep the scene and temporary save bindings alive until shutdown after a failed transition.
         manager.Stop();
         peer=null;
     }
@@ -1586,12 +1616,6 @@ internal sealed partial class NetworkSession : IDisposable
     public void Dispose()
     {
         if(disposed) return;
-#if THOIFNET_TEST
-        using var wp0=new Wp0MeasurementTest.Segment("Leave.DisposeNetwork");
-#endif
-        disposed=true;
-        DrainDeferred();
-        Lobby.ReleaseBasePreload();
         try {Pair?.FlushWrites();SendDurablePackets();}
         catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException)
         {
@@ -1602,6 +1626,18 @@ internal sealed partial class NetworkSession : IDisposable
                 Plugin.Log.LogError(Plugin.Instance.PairNotice);
             }
         }
+        DisposeAfterPairWrites();
+    }
+
+    internal void DisposeAfterPairWrites()
+    {
+        if(disposed) return;
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Leave.DisposeNetwork");
+#endif
+        disposed=true;
+        DrainDeferred();
+        Lobby.ReleaseBasePreload();
         FlushLatencySensitive();
 #if THOIFNET_TEST
         using(new Wp0MeasurementTest.Segment("Leave.QueuePerformanceReport"))

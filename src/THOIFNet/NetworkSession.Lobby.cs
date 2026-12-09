@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -179,19 +180,7 @@ internal sealed partial class NetworkSession
         ResetLobbyStart();
         if(Host && LobbyRoomIdle)
         {
-            try { Pair?.FlushWrites(); }
-            catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException)
-            {
-                FailPair(ex);
-                return;
-            }
-            Pair=null;
-            historyIncoming.Clear();
-            revisionIncoming.Clear();
-            revisionOutgoing.Clear();
-            pairIncomingBytes=0;
-            if(kickedAddresses.Contains(LobbyAddress(source.Address))) plugin.Status=CoopText.Get("network.kickedHost");
-            else plugin.RoomError(CoopText.Get("network.guestLeft"));
+            plugin.StartCoroutine(TransitionCoroutine.Run(FinishLobbyPeerLoss(source),FailHeroExit).GetEnumerator());
             return;
         }
 
@@ -215,5 +204,18 @@ internal sealed partial class NetworkSession
         };
         plugin.RoomError(CoopText.Get(key));
         plugin.LeaveRoom(false);
+    }
+
+    private IEnumerator FinishLobbyPeerLoss(NetPeer source)
+    {
+        foreach(var frame in WaitForPairWrites()) yield return frame;
+        if(disposed || Plugin.Instance.LeavingRoom) yield break;
+        Pair=null;
+        historyIncoming.Clear();
+        revisionIncoming.Clear();
+        revisionOutgoing.Clear();
+        pairIncomingBytes=0;
+        if(kickedAddresses.Contains(LobbyAddress(source.Address))) Plugin.Instance.Status=CoopText.Get("network.kickedHost");
+        else Plugin.Instance.RoomError(CoopText.Get("network.guestLeft"));
     }
 }

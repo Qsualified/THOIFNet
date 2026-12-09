@@ -11,7 +11,7 @@ internal sealed class HeroEndgame
 {
     internal bool TeamDown,StartingNativeRetry;
     internal int TeamDownFrame;
-    private bool shown, originalUnscaled, guestDefeat;
+    private bool shown, settling, originalUnscaled, guestDefeat;
     private bool dieVisible, hotelNotice, hotelMaskVisible;
     private Color originalHotelMask;
     private AnimatorUpdateMode originalAnimationMode;
@@ -143,15 +143,26 @@ internal sealed class HeroEndgame
 
     internal void Settle(HeroRun run)
     {
-        if(shown || run.Leaving || Plugin.Instance.LeavingRoom) return;
+        if(shown || settling || run.Leaving || Plugin.Instance.LeavingRoom) return;
+        var room=NetworkSession.Instance!;
+        Plugin.Instance.StartCoroutine(TransitionCoroutine.Run(SettleBody(room,run),room.FailHeroExit).GetEnumerator());
+    }
+
+    private IEnumerator SettleBody(NetworkSession room,HeroRun run)
+    {
 #if THOIFNET_TEST
         using var wp0=new Wp0MeasurementTest.Segment("Settlement.PersistAndShow");
 #endif
-        var room=NetworkSession.Instance!;
-        if(!room.SaveHeroExit(run)) return;
-        if(room.Pair!.Store.Current!.Final==null) return;
-        room.Send(Message.HeroTerminal,w=>{w.Put(room.Epoch);w.Put((byte)0);});
-        Show(run);
+        settling=true;
+        try
+        {
+            if(!room.QueueHeroExit(run)) yield break;
+            foreach(var frame in room.WaitForPairWrites()) yield return frame;
+            if(run.Leaving || Plugin.Instance.LeavingRoom || room.Pair!.Store.Current!.Final==null) yield break;
+            room.Send(Message.HeroTerminal,w=>{w.Put(room.Epoch);w.Put((byte)0);});
+            Show(run);
+        }
+        finally {settling=false;}
     }
 
     private void Show(HeroRun run)

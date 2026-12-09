@@ -897,27 +897,11 @@ public sealed class Plugin : BaseUnityPlugin
         // Leaving abandons any open still in flight, so a late native confirmation cannot resurrect a
         // pause in the room that is being torn down.
         ClosePause();
-        // C# forbids yield inside a try that has a catch, so the body runs as its own coroutine and
-        // this wrapper advances it by hand. That keeps every step guarded: a throw used to leave
-        // LeavingRoom set forever, after which LeaveRoom returned immediately, NetworkSession.Update
-        // stopped polling and the session froze with no way back.
-        var body=ExitRoomBody(previous,battle,notify);
-        while(true)
-        {
-            object? current;
-            try
-            {
-                if(!body.MoveNext()) break;
-                current=body.Current;
-            }
-            catch(Exception exception)
-            {
-                Log.LogError("ExitRoom failed: "+exception);
-                RequireRestart();
-                break;
-            }
-            yield return current;
-        }
+        foreach(var frame in TransitionCoroutine.Run(ExitRoomBody(previous,battle,notify),exception=>{
+            Log.LogError("ExitRoom failed: "+exception);
+            RequireRestart();
+            previous.StopTransport();
+        })) yield return frame;
         // A failed leave may still own the battle scene and the real save references. Latch it so no
         // later room creation, join or round start runs on top of that half-torn-down state.
         if(battle && CoopSession.Active && !LeaveFailed) RequireRestart();
@@ -936,20 +920,19 @@ public sealed class Plugin : BaseUnityPlugin
         // A failed return disconnects the transport and retains the temporary scene state.
         while(CoopSession.Hero is {RestoringCamp:true} && !CoopSession.BossReturnFailed) yield return null;
         if(CoopSession.BossReturnFailed) yield break;
-        if(CoopSession.Hero is HeroRun hero && previous.Host)
+        bool acknowledge=CoopSession.Hero is HeroRun hero && previous.Host &&
+            previous.QueueHeroExit(hero,notify || previous.Connected ? "leave" : "disconnect") && notify;
+        foreach(var frame in previous.WaitForPairWrites()) yield return frame;
+        if(acknowledge)
         {
-            if(previous.SaveHeroExit(hero, notify || previous.Connected ? "leave" : "disconnect") && notify)
-            {
 #if THOIFNET_TEST
-                using var wp0=new Wp0MeasurementTest.Segment("Leave.PeerAcknowledgement");
+            using var wp0=new Wp0MeasurementTest.Segment("Leave.PeerAcknowledgement");
 #endif
-                var sync=previous.SyncHeroExit();
-                while(sync.MoveNext()) yield return sync.Current;
-            }
+            foreach(var frame in previous.SyncHeroExit()) yield return frame;
         }
         if(notify) {previous.Send(Message.Leave);previous.FlushLatencySensitive();}
         bool finishingExpedition = CoopSession.Hero is {Suspended:true};
-        if(!finishingExpedition) {previous.Dispose();network=null;}
+        if(!finishingExpedition) {previous.DisposeAfterPairWrites();network=null;}
         if(inLobbyPage)
         {
             if(notify) CoopLobbyPage.Hide(true);
@@ -968,7 +951,7 @@ public sealed class Plugin : BaseUnityPlugin
             finally
             {
                 (leave as IDisposable)?.Dispose();
-                if(finishingExpedition) {previous.Dispose();network=null;}
+                if(finishingExpedition) {previous.DisposeAfterPairWrites();network=null;}
             }
             if (CoopSession.Active) yield break;
         }
