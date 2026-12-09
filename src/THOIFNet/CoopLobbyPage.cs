@@ -1,4 +1,9 @@
 using System;
+using LobbyRefreshState = (
+    (THOIFNet.NetworkSession? Session, int Page, bool Connecting, bool Leaving, bool LeaveFailed) View,
+    (bool Connected, bool P1Ready, bool P2Ready, bool CanReady, bool CanKick, bool HostUnlocked, bool PairReady, bool PairStoreReady, bool Starting) Room,
+    (int Seconds, int Ping, int LocalPort, int RemotePort, string Status, string Notice) Footer,
+    (bool Tint, bool Arrows, bool Outline, int Palette) Appearance);
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -69,6 +74,10 @@ internal sealed class CoopLobbyPage : MonoBehaviour
     private bool inRoom,modal,confirmation,released;
     private Page page=Page.Create,entryPage=Page.Create;
     private (bool Tint,bool Arrows,bool Outline,int Palette)? appearance;
+    private LobbyRefreshState? lastRefresh;
+#if THOIFNET_TEST
+    internal int RefreshCount {get;private set;}
+#endif
     private bool occupied;
 
     private sealed class Focus
@@ -580,7 +589,8 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         var plugin=Plugin.Instance;
         var session=plugin.Room;
         bool connecting=plugin.Connecting;
-        bool roomOpen=session is {Host:true} || session?.Connected==true;
+        bool connected=session?.Connected==true;
+        bool roomOpen=session is {Host:true} || connected;
         if(roomOpen!=inRoom)
         {
             inRoom=roomOpen;
@@ -588,6 +598,18 @@ internal sealed class CoopLobbyPage : MonoBehaviour
             if(!inRoom) recentRooms=plugin.RecentConnections;
             Select(null);
         }
+
+        var visual=(PlayerMarkers.Tint,PlayerMarkers.Arrows,PlayerMarkers.OutlineEnabled,PlayerMarkers.ColorIndex);
+        LobbyRefreshState next=((session,(int)page,connecting,plugin.LeavingRoom,plugin.LeaveFailed),(connected,
+            session?.P1Ready==true,session?.P2Ready==true,session?.CanToggleLobbyReady==true,session?.CanKick==true,
+            session?.LobbyHostUnlocked==true,session?.LobbyPairReady==true,session?.Pair?.Ready==true,session?.StartingLobby==true),
+            (session?.LobbySeconds??0,session?.Ping??0,session?.LocalPort??0,connected && !session!.Host?session.RemotePort:0,
+            plugin.Status,plugin.PairNotice),visual);
+        if(lastRefresh==next && appearance!=null) return;
+        lastRefresh=next;
+#if THOIFNET_TEST
+        RefreshCount++;
+#endif
 
         for(int i=0;i<pages.Length;i++) pages[i].gameObject.SetActive(i==(int)page);
         preview.gameObject.SetActive(page!=Page.Room);
@@ -615,7 +637,6 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         if(inRoom)
         {
             var current=session!;
-            bool connected=current.Connected;
             var localReady=current.Host?current.P1Ready:current.P2Ready;
             UpdateSeat(0,current,true,current.P1Ready);
             UpdateSeat(1,current,connected,current.P2Ready);
@@ -651,7 +672,6 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         status.rectTransform.anchoredPosition=new Vector2(0,footerDetail.Length==0?-454:-441);
         pairNotice.text=footerDetail;
 
-        var visual=(PlayerMarkers.Tint,PlayerMarkers.Arrows,PlayerMarkers.OutlineEnabled,PlayerMarkers.ColorIndex);
         if(appearance!=visual || occupied!=(session?.Connected==true))
         {
             appearance=visual;
@@ -796,6 +816,7 @@ internal sealed class CoopLobbyPage : MonoBehaviour
 
     private void RefreshText()
     {
+        lastRefresh=null;
         foreach(var label in GetComponentsInChildren<Text>(true))
             if(label.name.StartsWith("lobby.",StringComparison.Ordinal)) label.text=Translate(label.name);
         if(Built) Refresh();

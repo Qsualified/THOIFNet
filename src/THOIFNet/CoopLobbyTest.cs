@@ -117,6 +117,13 @@ internal static class CoopLobbyTest
         Plugin.Log.LogInfo($"LOBBY click-to-render={timer.Elapsed.TotalMilliseconds:F2} ms");
         Check(!menu.gameObject.activeInHierarchy,"native menu hidden by room page");
         yield return null;
+        if(Plugin.Instance.Room==null)
+        {
+            var page=CoopLobbyPage.Instance!;
+            var refresh=page.RefreshCount;
+            for(int i=0;i<16;i++) yield return null;
+            Check(page.RefreshCount==refresh,"idle lobby does not refresh for 16 unchanged frames");
+        }
     }
 
     internal static IEnumerator OpenPauseSettings(PausePanel pause)
