@@ -86,8 +86,12 @@ internal sealed class EquipmentLobby
     internal bool Selecting=true;
     private readonly uint[] revisions=new uint[2];
     private bool warming;
-    private (uint Epoch,uint Revision,int Level)? preloadFor;
-    private readonly List<AsyncOperationHandle> basePreloads=new();
+    private const int SpeculativeLimit=16;
+    private const long SpeculativeBytes=48L*1024*1024;
+    private readonly Dictionary<string,AsyncOperationHandle<GameObject>> basePreloads=new(StringComparer.Ordinal);
+    private readonly Dictionary<string,long> preloadSizes=new(StringComparer.Ordinal);
+    private string? sceneDependency;
+    private AsyncOperationHandle scenePreload;
     internal bool ConfigurationReceived;
     internal int Local=>session.Host?0:1;
     internal bool BothReady=>!Selecting && Ready[0] && Ready[1] && Warmed[0]==Revision && Warmed[1]==Revision && Choices.All(c=>EquipmentCatalog.Validate(c).Length==0);
@@ -102,8 +106,7 @@ internal sealed class EquipmentLobby
     private void Changed()
     {
         Revision++;Warmed[0]=Warmed[1]=0;
-        ReleaseBasePreload();
-        if(!Selecting) BeginBasePreload();
+        if(Selecting) ReleaseBasePreload();else BeginBasePreload();
         Broadcast();EnsureWarm();
     }
     internal void SelectEncounter(EncounterSelection value)
@@ -182,14 +185,30 @@ internal sealed class EquipmentLobby
     }
     internal void Tick()
     {
-        foreach(var load in basePreloads)
-            if(load.IsDone && load.Status==AsyncOperationStatus.Failed)
+        var sceneFailed=scenePreload.IsValid() && scenePreload.IsDone && scenePreload.Status==AsyncOperationStatus.Failed;
+        var failed=basePreloads.Values.FirstOrDefault(load=>load.IsDone && load.Status==AsyncOperationStatus.Failed);
+        if(sceneFailed || failed.IsValid())
+        {
+            Plugin.Log.LogError("Boss base preload failed: "+(sceneFailed?scenePreload.OperationException:failed.OperationException));
+            Plugin.Instance.Status="关卡基础资源预热失败，请检查日志";
+            ReleaseBasePreload();
+        }
+        else if(basePreloads.Any(entry=>entry.Value.IsDone && !preloadSizes.ContainsKey(entry.Key)))
+        {
+            long remaining=SpeculativeBytes;
+            foreach(var entry in basePreloads.ToArray())
             {
-                Plugin.Log.LogError("Boss base preload failed: "+load.OperationException);
-                Plugin.Instance.Status="关卡基础资源预热失败，请检查日志";
-                ReleaseBasePreload();
-                break;
+                var load=entry.Value;
+                if(!load.IsDone) continue;
+                if(!preloadSizes.TryGetValue(entry.Key,out var bytes))
+                    preloadSizes.Add(entry.Key,bytes=EquipmentVisuals.EstimatePrefabBytes(load.Result));
+                if(bytes<=remaining) remaining-=bytes;
+                else
+                {
+                    Addressables.Release(load);basePreloads.Remove(entry.Key);
+                }
             }
+        }
         EnsureWarm();
         if(session.Host && BothReady && !session.InBattle && RoundPresentation.Enabled) session.Begin();
     }
@@ -210,7 +229,7 @@ internal sealed class EquipmentLobby
         if(session.Host) Changed();
         else
         {
-            ReleaseBasePreload();
+            BeginBasePreload();
             session.Send(Message.Loadout,w=>{w.Put(revisions[1]);value.Write(w);});
         }
     }
@@ -245,8 +264,8 @@ internal sealed class EquipmentLobby
         }
         if(!session.InBattle && (changed || phaseChanged || otherWasReady && !Ready[1-Local]))
         {
-            ReleaseBasePreload();
-            if(!Selecting && (changed || phaseChanged)) BeginBasePreload();
+            if(Selecting) ReleaseBasePreload();
+            else if(changed || phaseChanged) BeginBasePreload();
         }
         CoopSession.OpenBossLobby();
         ConfigurationReceived=true;if(changed && !Selecting) MarkReady(Ready[Local],Warmed[Local]);EnsureWarm();
@@ -255,31 +274,45 @@ internal sealed class EquipmentLobby
     {
         if(session.InBattle && !CoopSession.Finished || Selecting) return;
         if(!ConfigurationReceived) {Plugin.Instance.Status="正在接收房间配置，请稍候";return;}
-        if(Ready[Local]) {ReleaseBasePreload();MarkReady(false,0);return;}
+        if(Ready[Local]) {MarkReady(false,0);return;}
         var error=EquipmentCatalog.Validate(Choices[Local]);if(error.Length>0) {Plugin.Instance.Status=error;return;}
         BeginBasePreload();
         MarkReady(true,0);EnsureWarm();
     }
     private void BeginBasePreload()
     {
-        if(session.InBattle || !session.Connected) return;
+        if(session.InBattle || Selecting || !session.Connected) return;
         var level=BaseSingleTon<ConfigManager>.Instance.cfgLevel[EncounterCatalog.Definition(Encounter).Mode(Encounter.Challenge).level];
-        var key=(session.Epoch,Revision,level.id);
-        if(preloadFor==key) return;
-        ReleaseBasePreload();
-        preloadFor=key;
-        basePreloads.Add(EquipmentVisuals.BeginPrefabLoad(DataMgr.AssetPathDic[level.playerId]));
-        basePreloads.Add(EquipmentVisuals.BeginPrefabLoad(DataMgr.AssetPathDic[level.bossId]));
-        foreach(var asset in EquipmentDependencies(Choices).Select(key=>DataMgr.AssetPathDic[key]).Distinct(StringComparer.Ordinal))
-            basePreloads.Add(EquipmentVisuals.BeginPrefabLoad(asset));
-        // Warm dependencies without loading or activating a second native scene.
-        basePreloads.Add(Addressables.DownloadDependenciesAsync(ToolFun.Get1K2K4KPath(DataMgr.AssetPathDic[level.sceneId]),false));
+        var paths=new[]{DataMgr.AssetPathDic[level.playerId],DataMgr.AssetPathDic[level.bossId]}
+            .Concat(EquipmentDependencies(Choices).Select(key=>DataMgr.AssetPathDic[key]))
+            .Select(ChangeScenePrucedure.GetPath).Distinct(StringComparer.Ordinal).Take(SpeculativeLimit).ToArray();
+        var wanted=paths.ToHashSet(StringComparer.Ordinal);
+        foreach(var entry in basePreloads.ToArray())
+            if(!wanted.Contains(entry.Key)) {Addressables.Release(entry.Value);basePreloads.Remove(entry.Key);}
+        foreach(var path in preloadSizes.Keys.ToArray())
+            if(!wanted.Contains(path)) preloadSizes.Remove(path);
+        var remaining=SpeculativeBytes-preloadSizes.Where(entry=>basePreloads.ContainsKey(entry.Key)).Sum(entry=>entry.Value);
+        foreach(var path in paths)
+        {
+            if(basePreloads.ContainsKey(path)) continue;
+            if(preloadSizes.TryGetValue(path,out var bytes) && bytes>remaining) continue;
+            basePreloads.Add(path,Addressables.LoadAssetAsync<GameObject>(path));
+            remaining-=bytes;
+        }
+        // The scene operation owns dependencies only. The room revision remains the readiness token.
+        var dependency=ToolFun.Get1K2K4KPath(DataMgr.AssetPathDic[level.sceneId]);
+        if(sceneDependency==dependency) return;
+        if(scenePreload.IsValid()) Addressables.Release(scenePreload);
+        sceneDependency=dependency;
+        scenePreload=Addressables.DownloadDependenciesAsync(dependency,false);
     }
 
     internal void ReleaseBasePreload()
     {
-        foreach(var load in basePreloads) Addressables.Release(load);
-        basePreloads.Clear();preloadFor=null;
+        foreach(var load in basePreloads.Values) Addressables.Release(load);
+        basePreloads.Clear();preloadSizes.Clear();
+        if(scenePreload.IsValid()) Addressables.Release(scenePreload);
+        scenePreload=default;sceneDependency=null;
     }
 
     private void EnsureWarm()
@@ -350,6 +383,7 @@ internal sealed class EquipmentLobby
             yield break;
         }
         if(completed) MarkReady(true,revision);
+        else EquipmentVisuals.FinishPreparation();
         EnsureWarm();
     }
 #if THOIFNET_TEST
@@ -358,15 +392,15 @@ internal sealed class EquipmentLobby
     private IEnumerator WarmResources(LoadoutSelection[] choices,EncounterSelection encounter)
     {
         if (!CoopSession.CampOverlay) session.World.Clear();
-        BattleVisuals.Clear();CombatTips.Release();EquipmentVisuals.Clear();
+        BattleVisuals.Clear();CombatTips.Release();EquipmentVisuals.BeginPreparation();
         var config=BaseSingleTon<ConfigManager>.Instance;var level=config.cfgLevel[EncounterCatalog.Definition(encounter).Mode(encounter.Challenge).level];
         var equipment=EquipmentDependencies(choices);
-        EquipmentVisuals.BeginPreload("player",DataMgr.AssetPathDic[level.playerId]);
-        EquipmentVisuals.BeginPreload("battle/"+level.bossId,DataMgr.AssetPathDic[level.bossId]);
-        if(RoundPresentation.Enabled) EquipmentVisuals.BeginPreload("presentation/win",DataMgr.AssetPathDic["决着"]);
+        EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic[level.playerId]);
+        EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic[level.bossId]);
+        if(RoundPresentation.Enabled) EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic["决着"]);
         foreach(var path in BattleVisuals.ConfiguredBulletAssets(level).Distinct(StringComparer.Ordinal).OrderBy(path=>path,StringComparer.Ordinal))
-            EquipmentVisuals.BeginPreload(path,path);
-        foreach(var key in EquipmentVisuals.Keys.Concat(equipment)) EquipmentVisuals.BeginPreload(key,DataMgr.AssetPathDic[key]);
+            EquipmentVisuals.BeginPreload(path);
+        foreach(var key in EquipmentVisuals.Keys.Concat(equipment)) EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic[key]);
         yield return EquipmentVisuals.Preload("player",DataMgr.AssetPathDic[level.playerId]);
         var playerPrefab=EquipmentVisuals.Prefab("player");BattleVisuals.Register("player",playerPrefab);
         var markers=PlayerMarkers.Prewarm(playerPrefab);
@@ -379,7 +413,7 @@ internal sealed class EquipmentLobby
         }
         var announcements=BattleVisuals.Prefabs.SelectMany(p=>p.GetComponentsInChildren<BossStageBase>(true))
             .Select(s=>s.XuanYanPath).Where(p=>!string.IsNullOrEmpty(p)).Distinct().OrderBy(p=>p,StringComparer.Ordinal).ToArray();
-        foreach(var path in announcements) EquipmentVisuals.BeginPreload("announcement/"+path,DataMgr.AssetPathDic[path]);
+        foreach(var path in announcements) EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic[path]);
         foreach(var path in announcements)
         {
             yield return EquipmentVisuals.Preload("announcement/"+path,DataMgr.AssetPathDic[path]);CombatTips.Cache(path,EquipmentVisuals.Prefab("announcement/"+path));
@@ -393,8 +427,9 @@ internal sealed class EquipmentLobby
         markers.GetAwaiter().GetResult();
         foreach(var key in equipment) {yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);BattleVisuals.Register("equipment/"+key,EquipmentVisuals.Prefab(key));}
         var rewards=EquipmentVisuals.RewardKeys.OrderBy(key=>key,StringComparer.Ordinal).ToArray();
-        foreach(var key in rewards) EquipmentVisuals.BeginPreload(key,DataMgr.AssetPathDic[key]);
+        foreach(var key in rewards) EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic[key]);
         foreach(var key in rewards) yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);
+        EquipmentVisuals.FinishPreparation();
     }
 
     private static string[] EquipmentDependencies(IEnumerable<LoadoutSelection> choices)
@@ -430,7 +465,6 @@ internal sealed class EquipmentLobby
         Protocol.Require(r,13);var revision=r.GetUInt();var roomRevision=r.GetUInt();var value=r.GetBool();var warmed=r.GetUInt();
         if(Selecting || revision!=revisions[1] || roomRevision!=Revision || warmed!=0 && warmed!=Revision) return;
         if(value && EquipmentCatalog.Validate(Choices[1]).Length>0) throw new InvalidDataException("Invalid ready loadout");
-        if(!value && Ready[1]) ReleaseBasePreload();
         Ready[1]=value;Warmed[1]=warmed;Broadcast();
     }
     internal void ResetReady() {ReleaseBasePreload();Ready[0]=Ready[1]=false;Warmed[0]=Warmed[1]=0;if(session.Host) Broadcast();}

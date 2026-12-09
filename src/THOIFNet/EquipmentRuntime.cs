@@ -25,7 +25,10 @@ internal static class EquipmentVisuals
     internal static int HeldResources=>handles.Count;
     internal static object Report=>new {HeldResources=handles.Count,Preloaded=prefabs.Count,Spawns=spawned.Select(p=>new {p.Key.Actor,p.Key.Key,Count=p.Value}).ToArray()};
     private static uint generation;
+    // Handles use the resolved asset identity. Protocol keys still name the
+    // registrations, including aliases to the same prefab.
     private static readonly Dictionary<string,AsyncOperationHandle<GameObject>> handles=new(StringComparer.Ordinal);
+    private static HashSet<string>? preparation;
     // Native CreateAux buffs and the Dream Diary's first cast use these prefabs.
     private static readonly string[] heroAuxiliaries={"攻击阴阳玉","护身鼓","小月球","红光冲击波"};
     internal static AsyncOperationHandle<GameObject> BeginPrefabLoad(string path) =>
@@ -42,7 +45,7 @@ internal static class EquipmentVisuals
     {
         if(!prefabs.ContainsKey(key))
         {
-            var handle=BeginPreload(key,path);
+            var handle=BeginPreload(path);
             while(!handle.IsDone) yield return null;
             Cache(key,LoadedPrefab(path,handle));
         }
@@ -51,17 +54,55 @@ internal static class EquipmentVisuals
 #endif
     }
 
-    internal static AsyncOperationHandle<GameObject> BeginPreload(string key,string path)
+    internal static AsyncOperationHandle<GameObject> BeginPreload(string path)
     {
-        if(!handles.TryGetValue(key,out var handle)) handles.Add(key,handle=BeginPrefabLoad(path));
+        var resolved=ChangeScenePrucedure.GetPath(path);
+        preparation?.Add(resolved);
+        if(!handles.TryGetValue(resolved,out var handle)) handles.Add(resolved,handle=Addressables.LoadAssetAsync<GameObject>(resolved));
         return handle;
+    }
+
+    internal static void BeginPreparation()
+    {
+        preparation=new HashSet<string>(StringComparer.Ordinal);
+        ClearRegistry();
+    }
+
+    internal static void FinishPreparation()
+    {
+        if(preparation==null) return;
+        foreach(var entry in handles.ToArray())
+            if(!preparation.Contains(entry.Key)) {Addressables.Release(entry.Value);handles.Remove(entry.Key);}
+        preparation=null;
+    }
+
+    // Approximate native residency of speculative prefab assets. Required
+    // battle assets have their own lifetime and are pinned until teardown.
+    internal static long EstimatePrefabBytes(GameObject prefab)
+    {
+        var assets=new HashSet<Object>();
+        foreach(var component in prefab.GetComponentsInChildren<Component>(true))
+        {
+            if(component==null) continue;
+            assets.Add(component);assets.Add(component.gameObject);
+            if(component is SpriteRenderer sprite && sprite.sprite!=null)
+            {assets.Add(sprite.sprite);assets.Add(sprite.sprite.texture);}
+            if(component is Renderer renderer)
+                foreach(var material in renderer.sharedMaterials)
+                {
+                    if(material==null || !assets.Add(material)) continue;
+                    foreach(var property in material.GetTexturePropertyNameIDs())
+                        if(material.GetTexture(property) is Texture texture && texture) assets.Add(texture);
+                }
+        }
+        return assets.Sum(UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong);
     }
 
     private static async Task PreloadAsync(string key,string path)
     {
         if(prefabs.ContainsKey(key)) return;
         var current=generation;
-        var handle=BeginPreload(key,path);
+        var handle=BeginPreload(path);
         await handle.Task;
         if(current==generation && !prefabs.ContainsKey(key)) Cache(key,LoadedPrefab(path,handle));
     }
@@ -69,7 +110,11 @@ internal static class EquipmentVisuals
     {
         generation++;
         foreach(var handle in handles.Values) Addressables.Release(handle);
-        handles.Clear();prefabs.Clear();names.Clear();RewardKeys.Clear();Sprites.Clear();spawned.Clear();
+        handles.Clear();preparation=null;ClearRegistry();
+    }
+    private static void ClearRegistry()
+    {
+        prefabs.Clear();names.Clear();RewardKeys.Clear();Sprites.Clear();spawned.Clear();
     }
     internal static void Cache(string key,GameObject prefab)
     {
