@@ -214,6 +214,7 @@ public sealed class Plugin : BaseUnityPlugin
         while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy) yield return null;
         Log.LogInfo("ISOLATED TEST START");
         Wp0MeasurementTest.Mark("startup.ready");
+        Wp3ProjectileTest.Start();
         if(IntegrationTest.Flow) CoopModeTest.Run();
         var args=Environment.GetCommandLineArgs();
         if(CoopLobbyTest.Enabled)

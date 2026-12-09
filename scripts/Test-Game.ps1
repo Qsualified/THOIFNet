@@ -308,12 +308,16 @@ $report=for($i=0;$i -lt $processes.Count;$i++) {
                     4..8 | ForEach-Object { "HERO EXPEDITION RESUME PASS round=$_\b" }
                 }
                 if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'elevator') {
-                    'HERO CAMP checked post-Boss elevator reached visible first-floor combat'
-                    if($env:THOIFNET_WP0 -ne 'expedition') {
-                        'HERO CAMP checked post-Boss elevator accepts local movement'
-                        if($role -eq 'host') {"HERO CAMP checked post-Boss elevator accepts both players' fire"}
+                    if($env:THOIFNET_WP0 -eq 'expedition' -and $env:THOIFNET_WP3_BOSS) {
+                        'HERO CAMP PASS WP3 projectile expedition'
+                    } else {
+                        'HERO CAMP checked post-Boss elevator reached visible first-floor combat'
+                        if($env:THOIFNET_WP0 -ne 'expedition') {
+                            'HERO CAMP checked post-Boss elevator accepts local movement'
+                            if($role -eq 'host') {"HERO CAMP checked post-Boss elevator accepts both players' fire"}
+                        }
+                        'HERO CAMP PASS Expedition elevator'
                     }
-                    'HERO CAMP PASS Expedition elevator'
                 }
                 if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'polish') {
                     'HERO CAMP PASS Expedition polish'

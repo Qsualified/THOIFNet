@@ -128,6 +128,17 @@ internal static class HeroExpeditionTest
         if(Wp0MeasurementTest.Scenario=="expedition")
         {
             yield return Wp0ScenarioTest.Expedition(room);
+            if(Environment.GetEnvironmentVariable("THOIFNET_WP3_BOSS")!=null)
+            {
+                Mark("wp3-camp-return-"+room.Host);
+                yield return Wait("WP3 both peers returned to camp",()=>Seen("wp3-camp-return-"+!room.Host));
+                if(room.Host) Plugin.Instance.LeaveRoom();
+                yield return Wait("WP3 expedition room cleanup",()=>!CoopSession.Active && !Plugin.Instance.LeavingRoom &&
+                    Plugin.Instance.Room==null && MainMenuPanel.Instance && MainMenuPanel.Instance.gameObject.activeInHierarchy);
+                Plugin.Log.LogInfo("HERO CAMP PASS WP3 projectile expedition");
+                Application.Quit();
+                yield break;
+            }
             yield return Elevator(room,hero,room.Host?1:2);
             yield break;
         }

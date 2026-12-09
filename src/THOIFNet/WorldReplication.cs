@@ -1163,6 +1163,9 @@ internal sealed class WorldReplication
         w.Put((ushort)(beam?.Count??0));
         if(beam!=null) for(var i=0;i<beam.Count;i++) Protocol.WriteBeam(w,beam.Capture(i));
         session.SendWritten(Message.Spawn);
+#if THOIFNET_TEST
+        if(Wp3ProjectileTest.Enabled) Wp3ProjectileTest.Register(session.Epoch,entity.Id,kind,variant,key,nodes.Length,beam?.Count??0);
+#endif
     }
 
     internal void Recycled(GameObject root)
@@ -1179,13 +1182,35 @@ internal sealed class WorldReplication
         session.SendWritten(Message.Despawn);
     }
 
-    private static Pose Capture(VisualNode node)
+    private static Pose CaptureVisibility(VisualNode node)
     {
-        if(node.Missing) return new Pose {Position=Vector3.zero,Rotation=Quaternion.identity,Scale=Vector3.one,Color=Color.white,Sprite=node.SpriteName,Particles=1};
-        var color=Color.white;
+        if(node.Missing) return new Pose {Sprite=node.SpriteName,Particles=1};
         var sprite=node.Sprite;
         var asset=sprite!=null?sprite.sprite:null;
         if(asset!=node.SpriteAsset) {node.SpriteAsset=asset;node.SpriteName=asset!=null?asset.name:"";}
+        // P1 toggles the native outline subtree. Read visibility outside it so P2
+        // can select an outline whose renderers are nested under that root.
+        bool active=node.CampOutline is Transform outline ? outline.parent.gameObject.activeInHierarchy : node.Object.activeInHierarchy;
+        var particle=node.Particle;
+        return new Pose {Active=active,Sprite=node.SpriteName,
+            Particles=particle!=null?(byte)(1|(particle.isPlaying?2:0)|(particle.isEmitting?4:0)|(particle.main.loop?8:0)|
+                (particle.main.startSize.mode==ParticleSystemCurveMode.Constant && particle.main.startSize.constant==0?16:0)):(byte)0};
+    }
+
+    private static Pose Capture(VisualNode node)=>Capture(node,CaptureVisibility(node));
+
+    private static bool NeedsFullPose(in Pose previous,in Pose current,bool refresh)=>
+        previous.Active || current.Active || previous.Particles!=current.Particles || previous.Sprite!=current.Sprite || refresh;
+
+    private static Pose Capture(VisualNode node,Pose pose)
+    {
+        if(node.Missing)
+        {
+            pose.Rotation=Quaternion.identity;pose.Scale=Vector3.one;pose.Color=Color.white;
+            return pose;
+        }
+        var color=Color.white;
+        var sprite=node.Sprite;
         var rig=node.Rig;
         if(sprite!=null) color=sprite.color;
         if(node.AlphaBlock is MaterialPropertyBlock alpha) {node.Renderer.GetPropertyBlock(alpha);color.a=alpha.HasProperty(MainAlpha)?alpha.GetFloat(MainAlpha):node.Renderer.sharedMaterial.GetFloat(MainAlpha);}
@@ -1193,18 +1218,14 @@ internal sealed class WorldReplication
         var track=rig?.AnimationState?.GetCurrent(0);
         // Spine's empty mixing entry is not a numbered skeleton animation.
         if(track?.Animation?.Name=="<empty>") track=null;
-        // P1 toggles the entire native outline subtree. Read visibility outside it
-        // so that P2 can select an outline whose renderers are nested under that root.
-        bool active=node.CampOutline is Transform outline ? outline.parent.gameObject.activeInHierarchy : node.Object.activeInHierarchy;
-        return new Pose {
-            Position=node.Local?node.Transform.localPosition:node.Transform.position, Rotation=node.Local?node.Transform.localRotation:node.Transform.rotation, Scale=node.Local?node.Transform.localScale:node.Transform.lossyScale,
-            Color=color, Active=active, Visible=node.CampOutline is null && node.Renderer.enabled && active,
-            FlipX=sprite!=null && sprite.flipX, FlipY=sprite!=null && sprite.flipY,
-            Sprite=node.SpriteName,
-            AnimationId=track?.Animation!=null?node.Animations[track.Animation.Name]:(ushort)0, AnimationTime=track?.TrackTime ?? 0,
-            Loop=track?.Loop ?? false,
-            Particles=node.Particle!=null?(byte)(1|(node.Particle.isPlaying?2:0)|(node.Particle.isEmitting?4:0)|(node.Particle.main.loop?8:0)|(node.Particle.main.startSize.mode==ParticleSystemCurveMode.Constant && node.Particle.main.startSize.constant==0?16:0)):(byte)0
-        };
+        pose.Position=node.Local?node.Transform.localPosition:node.Transform.position;
+        pose.Rotation=node.Local?node.Transform.localRotation:node.Transform.rotation;
+        pose.Scale=node.Local?node.Transform.localScale:node.Transform.lossyScale;
+        pose.Color=color;pose.Visible=node.CampOutline is null && node.Renderer.enabled && pose.Active;
+        pose.FlipX=sprite!=null && sprite.flipX;pose.FlipY=sprite!=null && sprite.flipY;
+        pose.AnimationId=track?.Animation!=null?node.Animations[track.Animation.Name]:(ushort)0;
+        pose.AnimationTime=track?.TrackTime??0;pose.Loop=track?.Loop??false;
+        return pose;
     }
 
     private void Header(bool critical,bool hasHeader)
@@ -1245,14 +1266,15 @@ internal sealed class WorldReplication
             for(var i=!critical && entity.RegularLink==regularResume && regularResume!=null?regularResumeNode:0;i<entity.Nodes.Length;i++)
             {
                 var node=entity.Nodes[i];var old=entity.Description[i];
-                var pose=node.Renderer!=null?Capture(node):old;
-                if(node.Renderer==null) {pose.Active=false;pose.Visible=false;pose.Particles=1;}
+                bool hasRenderer=node.Renderer!=null;
+                var pose=hasRenderer?CaptureVisibility(node):old;
+                if(!hasRenderer) {pose.Active=false;pose.Visible=false;pose.Particles=1;}
                 var spriteChanged=old.Sprite!=pose.Sprite;
                 bool refresh=(sweep+entity.Id+(uint)i)%(critical?30u:10u)==0;
                 // A hidden child can inherit its moving parent's transform. Its full
                 // pose will be sent at activation, even if every interim sample is skipped.
-                if(!old.Active && !pose.Active && old.Particles==pose.Particles && !spriteChanged && !refresh)
-                {entity.Description[i]=pose;continue;}
+                if(!NeedsFullPose(old,pose,refresh)) continue;
+                if(hasRenderer) pose=Capture(node,pose);
                 var quiet=entity.QuietFrames[i];
                 bool unchanged=old.Position.Equals(pose.Position) && old.Scale.Equals(pose.Scale) &&
                     old.Rotation.Equals(pose.Rotation) && old.Color.Equals(pose.Color) && old.Active==pose.Active &&
@@ -1385,6 +1407,9 @@ internal sealed class WorldReplication
         for(var i=0;i<beamCount;i++) entity.BeamBuffers[i].Push(time,BeamPose(Protocol.ReadBeam(reader)));
         if(replicas.Count>=4096 || replicas.ContainsKey(id)) throw new InvalidDataException("Invalid entity lifecycle");
         replicas.Add(id,entity);
+#if THOIFNET_TEST
+        if(Wp3ProjectileTest.Enabled) Wp3ProjectileTest.Register(epoch,id,kind,variant,key,count,beamCount);
+#endif
         if(entity.Prebuilt)
         {
             entity.Prebuilt=false;prebuiltHits++;profile.PrebuiltHits++;
@@ -1573,6 +1598,9 @@ internal sealed class WorldReplication
     private void ReleaseReplica(uint id)
     {
         var entity=replicas[id];
+#if THOIFNET_TEST
+        if(Wp3ProjectileTest.Enabled) Wp3ProjectileTest.Retired(entity.Root!=null && entity.Root.activeSelf);
+#endif
         if(entity.Root!=null)
         {
             entity.Root.SetActive(false);
@@ -1581,6 +1609,9 @@ internal sealed class WorldReplication
             {
                 if(node.Particle!=null) node.Particle.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
                 if(node.Renderer is TrailRenderer trail) trail.Clear();
+#if THOIFNET_TEST
+                if(Wp3ProjectileTest.Enabled) Wp3ProjectileTest.Released(node.Particle,node.Renderer);
+#endif
                 node.AppliedParticles=255;node.LastRigTime=-1;node.LastLocomotion=0;node.Applied=false;node.TransformFrame=-1;node.FireAimApplied=false;
                 if(node.Rig!=null) {node.Rig.AnimationState.ClearTracks();node.Rig.Skeleton.SetToSetupPose();}
             }
@@ -1896,10 +1927,68 @@ internal sealed class WorldReplication
         return new SnapshotPose {ScaleX=p.Scale.x,ScaleY=p.Scale.y,ScaleZ=p.Scale.z,Color=(uint)(color.r|color.g<<8|color.b<<16|color.a<<24),X=p.Position.x,Y=p.Position.y,Z=p.Position.z,Qx=p.Rotation.x,Qy=p.Rotation.y,Qz=p.Rotation.z,Qw=p.Rotation.w,Flags=(byte)((p.Visible?1:0)|(p.FlipX?2:0)|(p.FlipY?4:0)|(p.Loop?8:0)|(p.Active?16:0)),Particles=p.Particles,AnimationTime=p.AnimationTime,AnimationId=p.AnimationId};
     }
     private static Pose FromWire(SnapshotPose p)=>new Pose {Scale=new Vector3(p.ScaleX,p.ScaleY,p.ScaleZ),Color=(Color)new Color32((byte)p.Color,(byte)(p.Color>>8),(byte)(p.Color>>16),(byte)(p.Color>>24)),Position=new Vector3(p.X,p.Y,p.Z),Rotation=new Quaternion(p.Qx,p.Qy,p.Qz,p.Qw).normalized,Active=(p.Flags&16)!=0,Visible=(p.Flags&1)!=0,FlipX=(p.Flags&2)!=0,FlipY=(p.Flags&4)!=0,Loop=(p.Flags&8)!=0,Particles=p.Particles,AnimationTime=p.AnimationTime,AnimationId=p.AnimationId,Sprite=""};
+
+#if THOIFNET_TEST
+    internal void CheckProjectileHotPathTest()
+    {
+        var prefab=new GameObject("WP3 projectile preset");
+        var child=new GameObject("renderer");
+        child.transform.SetParent(prefab.transform);
+        child.AddComponent<SpriteRenderer>();
+        var root=Object.Instantiate(prefab);
+        var next=Object.Instantiate(prefab);
+        var last=Object.Instantiate(prefab);
+        var key=(EntityKind.Effect,1,"");
+        prefabs.Add(key,prefab);
+        try
+        {
+            Track(root,key.Item1,key.Item2,key.Item3);
+            var first=native[root.GetInstanceID()];
+            var firstId=first.Id;
+            first.QuietFrames[0]=2;first.Nodes[0].SpriteRevision=3;first.Draining=true;
+            first.DetachTime=1;
+            Recycled(root);
+            root.transform.position=new Vector3(3,4,5);
+            Track(root,key.Item1,key.Item2,key.Item3);
+            var reused=native[root.GetInstanceID()];
+            Wp3ProjectileTest.Check(ReferenceEquals(first,reused)==reuseProjectileMetadata && reused.Id>firstId,"B01 reuse matches switch and issues a new ID");
+            Wp3ProjectileTest.Check(reused.Description[0].Position==root.transform.position && reused.Baseline[0].X==3,"B01 fresh position baseline");
+            Wp3ProjectileTest.Check(reused.QuietFrames[0]==0 && reused.Nodes[0].SpriteRevision==0 && !reused.Draining &&
+                float.IsPositiveInfinity(reused.DetachTime),"B01 new life clears mutable capture state");
+
+            Track(next,key.Item1,key.Item2,key.Item3);
+            Track(last,key.Item1,key.Item2,key.Item3);
+            regularResume=native[next.GetInstanceID()].RegularLink;regularResumeNode=1;
+            Wp3ProjectileTest.Check(ResumeRegularEntities().Select(e=>e.Root).SequenceEqual(new[]{next,last,root}),"B04 regular cursor wraps without copying the index");
+            Recycled(next);
+            Wp3ProjectileTest.Check(regularResumeNode==0 && ResumeRegularEntities().Select(e=>e.Root).SequenceEqual(new[]{last,root}),"B04 recycles the cursor and resumes at its successor");
+            Recycled(last);Recycled(root);
+            Wp3ProjectileTest.Check(!ResumeRegularEntities().Any() && native.Count==0 && regularResume==null,"B04 empty stream has no stale cursor");
+
+            var node=reused.Nodes[0];
+            node.Object.SetActive(false);
+            var hidden=CaptureVisibility(node);
+            Wp3ProjectileTest.Check(!NeedsFullPose(hidden,hidden,false) && NeedsFullPose(hidden,hidden,true),"B05 stable hidden node skips until refresh");
+            var changed=hidden;changed.Particles=1;
+            Wp3ProjectileTest.Check(NeedsFullPose(hidden,changed,false),"B05 hidden particle changes force a sample");
+            changed=hidden;changed.Sprite="new sprite";
+            Wp3ProjectileTest.Check(NeedsFullPose(hidden,changed,false),"B05 hidden sprite changes force a sample");
+            root.transform.position=Vector3.one;node.Object.SetActive(true);
+            var visible=CaptureVisibility(node);
+            Wp3ProjectileTest.Check(NeedsFullPose(hidden,visible,false) && Capture(node,visible).Position==Vector3.one,"B05 reactivation samples current full pose");
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);Object.DestroyImmediate(next);Object.DestroyImmediate(last);Object.DestroyImmediate(prefab);
+        }
+        BattleVisuals.CheckRuntimeBindingsTest();
+    }
+#endif
     internal void Clear(bool sameScene=false)
     {
 #if THOIFNET_TEST
         using var wp0=new Wp0MeasurementTest.Segment("Replica.Clear");
+        if(Wp3ProjectileTest.Enabled && (native.Count!=0 || replicas.Count!=0)) Wp3ProjectileTest.Capture(this,session.Host,session.Epoch);
 #endif
         replicaLifetime.Reset(sameScene);
         if(!session.Host)

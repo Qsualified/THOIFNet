@@ -41,6 +41,42 @@ internal static class BattleVisuals
     private static int repeatedBindings;
     internal static object Registry=>paths.OrderBy(p=>p.Key,StringComparer.Ordinal).ToArray();
     internal static object BindingAudit=>new {Enabled=cacheBindings,Repeated=repeatedBindings,Registered=runtimeSources.Count};
+    internal static void CheckRuntimeBindingsTest()
+    {
+        var prefab=new GameObject("WP3 binding prefab");
+        var first=new GameObject("same name");first.transform.SetParent(prefab.transform);
+        var registered=new GameObject("same name");registered.transform.SetParent(prefab.transform);
+        var runtime=Object.Instantiate(prefab);
+        var parent=new GameObject("WP3 binding parent");
+        try
+        {
+            Register("wp3/binding-test",registered);
+            var key=sources[registered.GetInstanceID()];
+            BindRuntime(prefab,runtime);
+            BindRuntime(prefab,runtime);
+            Wp3ProjectileTest.Check(!TrySource(runtime.transform.GetChild(0).gameObject,out _) &&
+                TrySource(runtime.transform.GetChild(1).gameObject,out var bound) && bound==key,"B02 named paths keep sibling ordinals and registration keys");
+            if(cacheBindings)
+            {
+                Wp3ProjectileTest.Check(runtimeSources.Count==1 && runtimeBindings.Count==1,"B02 duplicate binds create a single registration");
+                runtime.transform.SetParent(parent.transform);
+                var target=runtime.transform.GetChild(1).gameObject;
+                Wp3ProjectileTest.Check(TrySource(target,out var rebound) && rebound==key,"B02 root reparent rebuilds its binding");
+                target.transform.SetParent(parent.transform);
+                Wp3ProjectileTest.Check(!TrySource(target,out _),"B02 moved child loses its old binding");
+                target.transform.SetParent(runtime.transform);
+                BindRuntime(prefab,runtime);
+                Object.DestroyImmediate(runtime);
+                Wp3ProjectileTest.Check(runtimeSources.Count==0 && runtimeBindings.Count==0,"B02 destroy removes bindings");
+            }
+            ClearRuntime();
+            Wp3ProjectileTest.Check(runtimeSources.Count==0 && uncachedIds.Count==0,"B02 new scene clears runtime bindings");
+        }
+        finally
+        {
+            Object.DestroyImmediate(runtime);Object.DestroyImmediate(parent);Object.DestroyImmediate(prefab);Clear();
+        }
+    }
 #endif
     internal static void Register(string path,GameObject prefab)
     {

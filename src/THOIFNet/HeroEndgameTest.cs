@@ -301,6 +301,21 @@ internal static class HeroEndgameTest
             }
             yield return Wait("battle playable",()=>camp.Phase==CampPhase.Fighting && room.World.Hud.Ready && room.World.Hud.BossMax>0,
                 Mode is "EndHidden" or "EndHiddenCut" ? 220 : 100);
+            if(Wp0MeasurementTest.Scenario=="settlement" && Environment.GetEnvironmentVariable("THOIFNET_WP3_HERO")=="1")
+            {
+                if(room.Host)
+                {
+                    foreach(var actor in ActorContexts.Actors) using(actor.Enter()) actor.Player.InvincibleTime=99999;
+                    Plugin.Log.LogInfo($"WP3 Hero combat level={run.Level} Boss={Boss.Instance.name}");
+                }
+                Mark("wp3-hero-combat-"+room.Host);
+                yield return Wait("both peers ready for WP3 Hero combat",()=>Seen("wp3-hero-combat-"+!room.Host));
+                Wp0MeasurementTest.Mark("dense-hero.start");
+                yield return new WaitForSecondsRealtime(18);
+                Wp0MeasurementTest.Mark("dense-hero.ready");
+                Mark("wp3-hero-sampled-"+room.Host);
+                yield return Wait("both peers sampled WP3 Hero combat",()=>Seen("wp3-hero-sampled-"+!room.Host));
+            }
             if(room.Host)
             {
                 var hazards=UnityEngine.Object.FindObjectsByType<Collider2D>(FindObjectsInactive.Include,FindObjectsSortMode.None)

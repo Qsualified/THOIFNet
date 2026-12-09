@@ -1,4 +1,5 @@
 #if THOIFNET_TEST
+using System;
 using System.Collections;
 using System.Linq;
 using UnityEngine;
@@ -43,13 +44,17 @@ internal static class Wp0ScenarioTest
         var hero=CoopSession.Hero!;
         yield return Wait("WP0 compass",Compass);
         yield return Both(room,"initial-compass");
+        var projectileBoss=Environment.GetEnvironmentVariable("THOIFNET_WP3_BOSS");
         if(host)
         {
             // Sample the final available stage of the vanilla Extra boss.
-            var mode=EncounterCatalog.Definition(new EncounterSelection(9)).Normal;
-            room.Lobby.SelectEncounter(new EncounterSelection(9,stage:mode.stageIndex.Take(mode.stageNames.Count).Last()));
+            int boss=int.Parse(projectileBoss??"9");
+            var mode=EncounterCatalog.Definition(new EncounterSelection(boss)).Normal;
+            room.Lobby.SelectEncounter(new EncounterSelection(boss,stage:mode.stageIndex.Take(mode.stageNames.Count).Last()));
         }
-        for(int i=1;i<=10;i++)
+        // Retain the exact WP0 warm-up for its frozen Doremy comparison.
+        int preparationRounds=projectileBoss==null || projectileBoss=="9"?10:0;
+        for(int i=1;i<=preparationRounds;i++)
         {
             if(host) {Probe.Mark("equipment-"+i+".start");room.Lobby.EnterEquipment();}
             yield return Wait("WP0 equipment "+i,Equipment);
