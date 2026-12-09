@@ -426,31 +426,67 @@ internal sealed class EquipmentLobby
         while(!markers.IsCompleted) yield return null;
         markers.GetAwaiter().GetResult();
         foreach(var key in equipment) {yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);BattleVisuals.Register("equipment/"+key,EquipmentVisuals.Prefab(key));}
-        var rewards=EquipmentVisuals.RewardKeys.OrderBy(key=>key,StringComparer.Ordinal).ToArray();
-        foreach(var key in rewards) EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic[key]);
-        foreach(var key in rewards) yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);
+        var rewards=new HashSet<string>(StringComparer.Ordinal);
+        while(true)
+        {
+            var batch=EquipmentVisuals.RewardKeys.Where(key=>rewards.Add(key)).OrderBy(key=>key,StringComparer.Ordinal).ToArray();
+            if(batch.Length==0) break;
+            foreach(var key in batch) EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic[key]);
+            foreach(var key in batch) yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);
+        }
         EquipmentVisuals.FinishPreparation();
     }
+
+    private static string? buffGraphVersion;
+    private static ConfigManager? buffGraphConfig;
+    private static Dictionary<int,(int[] Buffs,string[] Assets)> buffGraph=new();
+    private static readonly Dictionary<int,string[]> buffClosures=new();
+    private static readonly Regex linkedBuffs=new(@"Buff[，,][^】]*");
+    private static readonly Regex buffNumbers=new(@"\d+");
+    private static readonly Regex effectTokens=new(@"[【】\[\]，,。]");
 
     private static string[] EquipmentDependencies(IEnumerable<LoadoutSelection> choices)
     {
         var config=BaseSingleTon<ConfigManager>.Instance;
-        var buffs=config.cfgBuff.AllConfigs.ToDictionary(b=>b.id);var visited=new HashSet<int>();var queue=new Queue<int>();
-        foreach(var choice in choices)
+        if(buffGraphConfig!=config || buffGraphVersion!=Application.version)
         {
-            foreach(var id in choice.Props.Concat(choice.Spells).Where(id=>id>=0))
+            var rows=config.cfgBuff.AllConfigs.ToDictionary(row=>row.id);
+            buffGraph=rows.ToDictionary(entry=>entry.Key,entry=>
             {
-                var effects=id<30?DataMgr.SpellCardDic[id].lv1Buff.Concat(DataMgr.SpellCardDic[id].lv2Buff).Concat(DataMgr.SpellCardDic[id].lv3Buff):DataMgr.PropsDic[id].effect;
-                foreach(var effect in effects) queue.Enqueue(effect);
-            }
+                var row=entry.Value;
+                var text=row.buffEffect+row.triggerEffect+row.removeEvent+row.timesChangeEffect+row.timesChangeEffect1;
+                var children=linkedBuffs.Matches(text).Cast<Match>().SelectMany(match=>buffNumbers.Matches(match.Value).Cast<Match>())
+                    .Select(number=>int.Parse(number.Value)).Where(rows.ContainsKey).Distinct().ToArray();
+                var assets=effectTokens.Split(text).Where(token=>DataMgr.AssetPathDic.TryGetValue(token,out var path) &&
+                    path.EndsWith(".prefab",StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.Ordinal).ToArray();
+                return (children,assets);
+            });
+            buffClosures.Clear();buffGraphConfig=config;buffGraphVersion=Application.version;
         }
         var keys=new HashSet<string>(StringComparer.Ordinal);
-        while(queue.Count>0)
+        foreach(var id in choices.SelectMany(choice=>choice.Props.Concat(choice.Spells)).Where(id=>id>=0).Distinct())
         {
-            var id=queue.Dequeue();if(!visited.Add(id)) continue;var row=buffs[id];
-            var text=row.buffEffect+row.triggerEffect+row.removeEvent+row.timesChangeEffect+row.timesChangeEffect1;
-            foreach(Match match in Regex.Matches(text,@"Buff[，,][^】]*")) foreach(Match number in Regex.Matches(match.Value,@"\d+")) if(buffs.ContainsKey(int.Parse(number.Value))) queue.Enqueue(int.Parse(number.Value));
-            foreach(var token in Regex.Split(text,@"[【】\[\]，,。]")) if(DataMgr.AssetPathDic.TryGetValue(token,out var path) && path.EndsWith(".prefab",StringComparison.OrdinalIgnoreCase)) keys.Add(token);
+            var effects=id<30?DataMgr.SpellCardDic[id].lv1Buff.Concat(DataMgr.SpellCardDic[id].lv2Buff).Concat(DataMgr.SpellCardDic[id].lv3Buff):DataMgr.PropsDic[id].effect;
+            foreach(var effect in effects)
+            {
+                if(!buffClosures.TryGetValue(effect,out var assets))
+                {
+                    var collected=new HashSet<string>(StringComparer.Ordinal);
+                    var visited=new HashSet<int>();
+                    var pending=new Stack<int>();
+                    pending.Push(effect);
+                    while(pending.Count>0)
+                    {
+                        var next=pending.Pop();
+                        if(!visited.Add(next)) continue;
+                        var node=buffGraph[next];
+                        collected.UnionWith(node.Assets);
+                        foreach(var child in node.Buffs) pending.Push(child);
+                    }
+                    buffClosures.Add(effect,assets=collected.ToArray());
+                }
+                keys.UnionWith(assets);
+            }
         }
         return keys.OrderBy(key=>key,StringComparer.Ordinal).ToArray();
     }
