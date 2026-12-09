@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using HarmonyLib;
 using Newtonsoft.Json;
 using UnityEngine;
@@ -25,11 +26,24 @@ internal static class Wp0MeasurementTest
     private static readonly List<(string Name,long Start,long End,int Frame)> segments=new();
     private static readonly List<(string Name,long[]? Traffic)> traffic=new();
     private static NetworkSession? lastRoom;
-    private static Process process=null!;
     private static long started,lastFrame,lastAllocation=-1,lastMemoryUpdate,rss;
     private static long updateStart,lateStart,update,late,resourceUpdate,resourceCallbacks,destroy;
     private static int resourceCallbackCalls,lastGc0,lastGc1,lastGc2;
     private static ProfilerRecorder allocationMarker;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ProcessMemoryCounters
+    {
+        internal uint Size,PageFaults;
+        internal UIntPtr PeakWorkingSet,WorkingSet,PeakPagedPool,PagedPool,PeakNonPagedPool,NonPagedPool,Pagefile,PeakPagefile;
+    }
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetCurrentProcess();
+
+    [DllImport("psapi.dll",SetLastError=true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetProcessMemoryInfo(IntPtr process,ref ProcessMemoryCounters counters,uint size);
 
     private struct Frame
     {
@@ -41,7 +55,7 @@ internal static class Wp0MeasurementTest
     internal static void Start(Harmony harmony)
     {
         if(!Enabled) return;
-        process=Process.GetCurrentProcess();
+        using var process=Process.GetCurrentProcess();
         started=Stopwatch.GetTimestamp()-(long)((DateTime.UtcNow-process.StartTime.ToUniversalTime()).TotalSeconds*Stopwatch.Frequency);
         lastGc0=GC.CollectionCount(0);lastGc1=GC.CollectionCount(1);lastGc2=GC.CollectionCount(2);
         QualitySettings.vSyncCount=0;
@@ -138,8 +152,12 @@ internal static class Wp0MeasurementTest
         long now=Stopwatch.GetTimestamp();
         if(now-lastMemoryUpdate>=Stopwatch.Frequency/2)
         {
-            process.Refresh();
-            rss=process.WorkingSet64;
+            // Unity's Mono Process.WorkingSet64 reported zero in the frozen WP0 captures.
+            uint size=(uint)Marshal.SizeOf<ProcessMemoryCounters>();
+            var counters=new ProcessMemoryCounters {Size=size};
+            if(!GetProcessMemoryInfo(GetCurrentProcess(),ref counters,size))
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            rss=(long)counters.WorkingSet.ToUInt64();
             lastMemoryUpdate=now;
         }
         var room=NetworkSession.Instance;
