@@ -6,6 +6,7 @@
 <ItemGroup><Compile Include="../src/THOIFNet/NetworkTiming.cs" Link="NetworkTiming.cs" /><Compile Include="../src/THOIFNet/Protocol.cs" Link="Protocol.cs" /><Compile Include="../src/LiteNetLib.Unity/Overrides/*.cs" /><Compile Include="../vendor/LiteNetLib/LiteNetLib/**/*.cs" Exclude="../vendor/LiteNetLib/LiteNetLib/obj/**;../vendor/LiteNetLib/LiteNetLib/bin/**;../vendor/LiteNetLib/LiteNetLib/BaseChannel.cs;../vendor/LiteNetLib/LiteNetLib/LiteNetManager.cs;../vendor/LiteNetLib/LiteNetLib/LiteNetPeer.cs;../vendor/LiteNetLib/LiteNetLib/NetPacket.cs;../vendor/LiteNetLib/LiteNetLib/NetPacketReader.cs;../vendor/LiteNetLib/LiteNetLib/NetPeer.cs;../vendor/LiteNetLib/LiteNetLib/ReliableChannel.cs" /></ItemGroup>
 <ItemGroup>
     <Compile Include="../src/THOIFNet/RenderBuffer.cs" Link="RenderBuffer.cs" />
+    <Compile Include="../src/THOIFNet/HeroCampWork.cs" Link="HeroCampWork.cs" />
     <Compile Include="../src/THOIFNet/PoseHistory.cs" Link="PoseHistory.cs" />
     <Compile Include="../src/THOIFNet/PerformanceCounters.cs" Link="PerformanceCounters.cs" />
     <Compile Include="../src/THOIFNet/ReplicaPoolBudget.cs" Link="ReplicaPoolBudget.cs" />

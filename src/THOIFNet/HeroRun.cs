@@ -495,7 +495,7 @@ internal static class HeroCampLoading
     private static void Postfix(System.Threading.Tasks.Task __result)
     {
         if(CoopSession.CampScene is HeroRun run && (CoopSession.Host || run.RestoringCamp))
-            run.CampWork=run.CampWork.IsCompleted ? __result : System.Threading.Tasks.Task.WhenAll(run.CampWork,__result);
+            run.CampWork=HeroCampWork.Append(run.CampWork,__result);
     }
 }
 

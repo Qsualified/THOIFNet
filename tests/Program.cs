@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
+using System.Threading.Tasks;
 using LiteNetLib;
 using LiteNetLib.Utils;
 using THOIFNet;
@@ -24,6 +25,16 @@ if(args is ["--pair-startup-fixtures",var fixtureDirectory])
     return;
 }
 if(args is not ["--protocol-only"]) PairStoreChecks.Run(Check);
+{
+    var failure=new InvalidOperationException("camp load failed");
+    var next=Task.FromResult(1);
+    var failed=HeroCampWork.Append(Task.FromException(failure),next);
+    Check(failed.IsFaulted && failed.Exception!.InnerException==failure,"F01 subsequent success preserves a camp failure");
+    var canceled=HeroCampWork.Append(Task.FromCanceled(new CancellationToken(true)),next);
+    Check(canceled.IsCanceled,"F01 subsequent success preserves camp cancellation");
+    Check(HeroCampWork.Append(Task.CompletedTask,next)==next && next.IsCompletedSuccessfully,
+        "F01 successful camp work is replaced without accumulating tasks");
+}
 {
     var pool=new ReplicaPoolBudget<string,string>(4,9,2,3,2,2);
     var ordinary=ReplicaPoolPriority.Ordinary;
