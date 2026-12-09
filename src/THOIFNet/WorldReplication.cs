@@ -108,6 +108,7 @@ internal sealed class WorldReplication
         internal float BirthTime,DeathTime=float.PositiveInfinity;
         internal string Key="";
         internal bool Attached;
+        internal LinkedListNode<Entity>? RegularLink;
         internal bool FlightTrail;
         internal float DetachTime=float.PositiveInfinity;
         internal bool Draining;
@@ -171,6 +172,9 @@ internal sealed class WorldReplication
     private bool scanned;
     private float nextHud,nextEnvironment;
     private readonly Dictionary<int,Entity> native=new Dictionary<int,Entity>();
+    private readonly HashSet<Entity> criticalEntities=new(),beamEntities=new();
+    private readonly List<Entity> attachedEntities=new();
+    private readonly LinkedList<Entity> regularEntities=new();
     private readonly Dictionary<uint,Entity> replicas=new Dictionary<uint,Entity>();
     private readonly NetDataWriter packet=new NetDataWriter(), nodePacket=new NetDataWriter();
     private readonly Dictionary<string,Sprite> sprites=new Dictionary<string,Sprite>(StringComparer.Ordinal);
@@ -358,15 +362,20 @@ internal sealed class WorldReplication
             foreach(var pair in native) if(pair.Value.Root==null || !pair.Value.Root.activeInHierarchy) removals.Add(pair.Key);
             foreach(var id in removals) RemoveNative(id);
             var now=Time.realtimeSinceStartup;
-            foreach(var entity in native.Values)
-                if(entity.Attached && !entity.Root.transform.IsChildOf(ActorContexts.Actors[entity.Variant-1].Root.transform))
+            for(int i=0;i<attachedEntities.Count;)
+            {
+                var entity=attachedEntities[i];
+                if(!entity.Root.transform.IsChildOf(ActorContexts.Actors[entity.Variant-1].Root.transform))
                 {
+                    attachedEntities.RemoveAt(i);
                     entity.Attached=false;entity.DetachTime=now;
                     entity.Draining=entity.FlightTrail;
                     var w=session.BeginMessage(Message.EffectState);
                     w.Put(session.Epoch);w.Put(entity.Id);w.Put(now);w.Put(entity.Draining);
                     session.SendWritten(Message.EffectState);
                 }
+                else i++;
+            }
             var sentEarly=earlyStateFrame==Time.frameCount;
             if(sentEarly || now>=nextCritical)
             {
@@ -775,8 +784,23 @@ internal sealed class WorldReplication
     }
     private void RemoveNative(int key)
     {
-        SendDespawn(native[key].Id);
+        var entity=native[key];
+        SendDespawn(entity.Id);
         native.Remove(key);
+        if(entity.Critical) criticalEntities.Remove(entity);
+        else
+        {
+            var link=entity.RegularLink!;
+            if(regularResume==link)
+            {
+                regularResume=link.Next??regularEntities.First;
+                if(regularResume==link) regularResume=null;
+                regularResumeNode=0;
+            }
+            regularEntities.Remove(link);
+        }
+        if(entity.Attached) attachedEntities.Remove(entity);
+        if(entity.Beam!=null) beamEntities.Remove(entity);
     }
     private GameObject? Prefab(EntityKind kind,int variant,string key)
     {
@@ -1128,6 +1152,10 @@ internal sealed class WorldReplication
         if(previousId!=0 && entity.Id<=previousId) throw new InvalidOperationException("Reused projectile must receive a new network ID");
 #endif
         native.Add(instanceId,entity);
+        if(entity.Critical) criticalEntities.Add(entity);
+        else regularEntities.AddLast(entity.RegularLink??=new LinkedListNode<Entity>(entity));
+        if(entity.Attached) attachedEntities.Add(entity);
+        if(entity.Beam!=null) beamEntities.Add(entity);
         if(!session.Connected) return;
         var w=session.BeginMessage(Message.Spawn);
         w.Put(session.Epoch);w.Put(entity.Id);w.Put((byte)kind);w.Put(variant);w.Put(key);w.Put(entity.Attached);w.Put(Time.realtimeSinceStartup);w.Put((ushort)nodes.Length);
@@ -1140,9 +1168,7 @@ internal sealed class WorldReplication
     internal void Recycled(GameObject root)
     {
         if(session.Host) equipmentSpawns.Remove(root);
-        if(!session.Host || !native.TryGetValue(root.GetInstanceID(),out var entity)) return;
-        SendDespawn(entity.Id);
-        native.Remove(root.GetInstanceID());
+        if(session.Host && native.ContainsKey(root.GetInstanceID())) RemoveNative(root.GetInstanceID());
     }
 
     private void SendDespawn(uint id)
@@ -1188,15 +1214,18 @@ internal sealed class WorldReplication
         if(hasHeader) {var camera=Camera.main;var basis=CameraFollow.Instance.transform.position;PutVector(packet,basis);PutVector(packet,camera.transform.position-basis);packet.Put(camera.orthographicSize);foreach(var actor in ActorContexts.Actors) PutVector(packet,actor.Player.transform.position);}
     }
 
-    private uint regularResumeId;
+    private LinkedListNode<Entity>? regularResume;
     private int regularResumeNode;
-    private readonly List<Entity> regularEntities=new();
     private IEnumerable<Entity> ResumeRegularEntities()
     {
-        regularEntities.Clear();regularEntities.AddRange(native.Values);
-        int start=regularResumeId==0?0:regularEntities.FindIndex(e=>e.Id==regularResumeId);
-        if(start<0) start=0;
-        for(int i=0;i<regularEntities.Count;i++) yield return regularEntities[(start+i)%regularEntities.Count];
+        var start=regularResume??regularEntities.First;
+        if(start==null) yield break;
+        var current=start;
+        do
+        {
+            yield return current.Value;
+            current=current.Next??regularEntities.First!;
+        } while(current!=start);
     }
 
     private void Broadcast(bool critical,float time)
@@ -1210,11 +1239,10 @@ internal sealed class WorldReplication
 #if THOIFNET_TEST
         if(Plugin.Isolated && CoopSession.InBossFlow && !IntegrationTest.Benchmark && tick==120) {Diagnostics.Capture();ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host.png"));}
 #endif
-        foreach(var entity in critical?(IEnumerable<Entity>)native.Values:ResumeRegularEntities())
+        foreach(var entity in critical?(IEnumerable<Entity>)criticalEntities:ResumeRegularEntities())
         {
-            if(entity.Critical!=critical) continue;
             int groupCount=0,countPosition=0;
-            for(var i=!critical && entity.Id==regularResumeId?regularResumeNode:0;i<entity.Nodes.Length;i++)
+            for(var i=!critical && entity.RegularLink==regularResume && regularResume!=null?regularResumeNode:0;i<entity.Nodes.Length;i++)
             {
                 var node=entity.Nodes[i];var old=entity.Description[i];
                 var pose=node.Renderer!=null?Capture(node):old;
@@ -1240,7 +1268,7 @@ internal sealed class WorldReplication
                 if(packet.Length+nodePacket.Length+(groupCount==0?6:0)>maxPacket)
                 {
                     session.Snapshot(packet,critical);
-                    if(--packetsLeft==0) {regularResumeId=entity.Id;regularResumeNode=i;return;}
+                    if(--packetsLeft==0) {regularResume=entity.RegularLink;regularResumeNode=i;return;}
                     Header(critical,false);groupCount=0;
                 }
                 if(spriteChanged) SendSprite(entity.Id,i,++node.SpriteRevision,time,pose.Sprite);
@@ -1254,7 +1282,7 @@ internal sealed class WorldReplication
         if(header && critical) {Header(true,true);header=false;}
         if(!header) session.Snapshot(packet,critical);
         if(critical) BroadcastBeams();
-        else regularResumeId=0;
+        else regularResume=null;
     }
     private uint criticalSweep,regularSweep;
     private void SendSprite(uint id,int index,uint revision,float time,string name)
@@ -1269,15 +1297,15 @@ internal sealed class WorldReplication
     }
     private void BroadcastBeams()
     {
-        foreach(var entity in native.Values)
+        foreach(var entity in beamEntities)
         {
-            if(entity.Beam==null) continue;
-            var active=entity.Beam.Active;var changed=active!=entity.BeamWasActive;
+            var beam=entity.Beam!;
+            var active=beam.Active;var changed=active!=entity.BeamWasActive;
             if(!active && !changed && tick%30!=0) continue;
             entity.BeamWasActive=active;BeamHeader();
-            for(var i=0;i<entity.Beam.Count;i++)
+            for(var i=0;i<beam.Count;i++)
             {
-                nodePacket.Reset();nodePacket.Put(entity.Id);nodePacket.Put((ushort)i);Protocol.WriteBeam(nodePacket,entity.Beam.Capture(i));
+                nodePacket.Reset();nodePacket.Put(entity.Id);nodePacket.Put((ushort)i);Protocol.WriteBeam(nodePacket,beam.Capture(i));
                 if(packet.Length+nodePacket.Length>session.MaxSnapshotSize) {session.Beam(packet,changed);BeamHeader();}
                 packet.Put(nodePacket.Data,0,nodePacket.Length);
             }
@@ -1922,7 +1950,7 @@ internal sealed class WorldReplication
             Addressables.Release(load);prefabLoads.Remove(entry.Key);
         }
         prefabNodes.Clear();projectileMetadata=new();rendererBuffer.Clear();nodesByRenderer.Clear();
-        regularResumeId=0;regularEntities.Clear();
+        regularResume=null;regularResumeNode=0;regularEntities.Clear();criticalEntities.Clear();attachedEntities.Clear();beamEntities.Clear();
         session.ResetInputLatency();
         ActionDiagnostics.ClearSpineCache();
         Array.Clear(BeamActorStatus,0,BeamActorStatus.Length);
