@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using LiteNetLib.Utils;
 using Spine.Unity;
@@ -54,6 +55,7 @@ internal sealed class WorldReplication
         internal float RigFrame;
         internal Color RigColor;
         internal readonly MaterialPropertyBlock? AlphaBlock;
+        internal readonly Material? CaptureMaterial;
         internal Sprite? SpriteAsset;
         internal string SpriteName="",AppliedSprite="";
         internal uint SpriteRevision;
@@ -79,8 +81,11 @@ internal sealed class WorldReplication
                 for(var i=0;i<animations.Count;i++) {Animations[i+1]=animations.Items[i].Name;AnimationIds.Add(Animations[i+1],(ushort)(i+1));}
             }
             else Animations=Array.Empty<string>();
-            if(Sprite==null && Rig==null && renderer.sharedMaterial is Material material && material.HasProperty(MainAlpha))
-                AlphaBlock=new MaterialPropertyBlock();
+            if(Sprite==null && Rig==null)
+            {
+                CaptureMaterial=renderer.sharedMaterial;
+                if(CaptureMaterial!=null && CaptureMaterial.HasProperty(MainAlpha)) AlphaBlock=new MaterialPropertyBlock();
+            }
             SpriteAsset=Sprite!=null?Sprite.sprite:null;SpriteName=SpriteAsset!=null?SpriteAsset.name:"";
         }
         internal void BeforeApply(ISkeletonAnimation skeleton)
@@ -156,7 +161,13 @@ internal sealed class WorldReplication
     private readonly Dictionary<GameObject,(GameObject Root,int Generation,int Scene)> visualTemplates=new();
     private readonly HashSet<GameObject> retryTemplates=new();
     private ReplicaSceneLifetime replicaLifetime;
-    private readonly Dictionary<GameObject,(Renderer Renderer,int Index)[]> prefabNodes=new();
+    private readonly Dictionary<GameObject,(Renderer Renderer,int Index,int[] Path)[]> prefabNodes=new();
+    private ConditionalWeakTable<GameObject,Entity> projectileMetadata=new();
+#if THOIFNET_TEST
+    private static readonly bool reuseProjectileMetadata=Environment.GetEnvironmentVariable("THOIFNET_B01")!="0";
+    private int reusedProjectileMetadata;
+    internal object ProjectileMetadataAudit=>new {Enabled=reuseProjectileMetadata,Reused=reusedProjectileMetadata};
+#endif
     private readonly List<Renderer> rendererBuffer=new();
     private readonly Dictionary<Renderer,VisualNode> nodesByRenderer=new();
     private readonly Dictionary<GameObject,(string Key,EntityKind Kind,int Variant)> equipmentSpawns=new Dictionary<GameObject,(string,EntityKind,int)>();
@@ -1017,40 +1028,91 @@ internal sealed class WorldReplication
         if(native.ContainsKey(instanceId)) return;
         var prefab=Prefab(kind,variant,key)!;
         if(kind==EntityKind.Player || kind==EntityKind.Boss || kind==EntityKind.Bullet) BattleVisuals.BindRuntime(prefab,root);
+        bool reuse=kind is EntityKind.Bullet or EntityKind.Effect or EntityKind.BattleVisual;
+#if THOIFNET_TEST
+        reuse &= reuseProjectileMetadata;
+#endif
+        var poolKey=(kind,variant,key);
+        Entity? entity=null;
+        if(reuse && projectileMetadata.TryGetValue(root,out var cached) && cached.PoolKey==poolKey)
+        {
+            entity=cached;
+#if THOIFNET_TEST
+            reusedProjectileMetadata++;
+#endif
+        }
         if(!prefabNodes.TryGetValue(prefab,out var sourceNodes))
         {
             var renderers=prefab.GetComponentsInChildren<Renderer>(true);
-            sourceNodes=new (Renderer,int)[renderers.Length];
+            sourceNodes=new (Renderer,int,int[])[renderers.Length];
             for(var i=0;i<renderers.Length;i++)
             {
                 var source=renderers[i];source.GetComponents(rendererBuffer);
-                sourceNodes[i]=(source,rendererBuffer.IndexOf(source));
+                var path=new Stack<int>();
+#if THOIFNET_TEST
+                if(reuseProjectileMetadata)
+#endif
+                    for(var part=source.transform;part!=prefab.transform;part=part.parent) path.Push(part.GetSiblingIndex());
+                sourceNodes[i]=(source,rendererBuffer.IndexOf(source),path.ToArray());
             }
             prefabNodes.Add(prefab,sourceNodes);
         }
         var beam=PlayerBeamView.Create(prefab,root,kind,variant);
-        var nodes=new VisualNode[sourceNodes.Length];
+        var nodes=entity?.Nodes??new VisualNode[sourceNodes.Length];
         for(var i=0;i<nodes.Length;i++)
         {
-            var (source,index)=sourceNodes[i];
+            var (source,index,path)=sourceNodes[i];
             Transform target;bool matched;
             if(kind is EntityKind.Hazard or EntityKind.CampObject or EntityKind.HeroEncounter) matched=TryCorresponding(source.transform,prefab.transform,root.transform,out target);
+            else if(reuse)
+            {
+                target=root.transform;matched=true;
+                foreach(var child in path)
+                {
+                    if(child>=target.childCount) throw new InvalidOperationException("Visual hierarchy changed: "+prefab.name+" -> "+root.name+" at "+target.name);
+                    target=target.GetChild(child);
+                }
+            }
             else {target=Corresponding(source.transform,prefab.transform,root.transform);matched=true;}
             if(matched) target.GetComponents(rendererBuffer);
             if(!matched || index>=rendererBuffer.Count) {nodes[i]=new VisualNode(source) {Missing=true};continue;}
             var renderer=rendererBuffer[index];
             var outline=kind==EntityKind.CampObject?FindCampOutline(renderer.transform,root.transform):null;
-            nodes[i]=new VisualNode(renderer,outline is not null || beam!=null && beam.Local(renderer.transform)) {CampOutline=outline};
+            if(entity==null || nodes[i].Missing || nodes[i].Renderer!=renderer || nodes[i].Rig!=null ||
+                nodes[i].Sprite==null && nodes[i].CaptureMaterial!=renderer.sharedMaterial)
+                nodes[i]=new VisualNode(renderer,outline is not null || beam!=null && beam.Local(renderer.transform)) {CampOutline=outline};
         }
         rendererBuffer.Clear();
 #if THOIFNET_TEST
         if(Plugin.Isolated && kind==EntityKind.Hazard && nodes.Any(n=>n.Missing)) Plugin.Log.LogInfo("DYNAMIC HAZARD "+root.name+" hidden="+nodes.Count(n=>n.Missing)+"/"+nodes.Length);
 #endif
         if(nodes.Length>512) throw new InvalidOperationException("Prefab contains too many visual nodes: "+root.name);
-        var entity=new Entity {Id=++nextId,Root=root,Kind=kind,Variant=variant,Key=key,Nodes=nodes,Description=new Pose[nodes.Length],Baseline=new SnapshotPose[nodes.Length],Beam=beam,Attached=(kind==EntityKind.BattleVisual || kind==EntityKind.Equipment) && variant>0 && root.transform.IsChildOf(ActorContexts.Actors[variant-1].Root.transform)};
+        if(entity==null)
+        {
+            entity=new Entity {Root=root,Kind=kind,Variant=variant,Key=key,PoolKey=poolKey,Nodes=nodes,Description=new Pose[nodes.Length],Baseline=new SnapshotPose[nodes.Length],QuietFrames=new byte[nodes.Length]};
+            if(reuse)
+            {
+                projectileMetadata.Remove(root);
+                projectileMetadata.Add(root,entity);
+            }
+        }
+#if THOIFNET_TEST
+        var previousId=entity.Id;
+#endif
+        entity.Id=++nextId;entity.Beam=beam;
+        entity.Attached=(kind==EntityKind.BattleVisual || kind==EntityKind.Equipment) && variant>0 && root.transform.IsChildOf(ActorContexts.Actors[variant-1].Root.transform);
+        entity.DetachTime=float.PositiveInfinity;entity.Draining=false;entity.BeamWasActive=false;
         entity.FlightTrail=kind==EntityKind.BattleVisual && BattleVisuals.FlightTrail(key);
-        entity.QuietFrames=new byte[nodes.Length];
-        for(var i=0;i<nodes.Length;i++) {entity.Description[i]=Capture(nodes[i]);entity.Baseline[i]=Wire(entity.Description[i]);}
+        for(var i=0;i<nodes.Length;i++)
+        {
+            var node=nodes[i];
+            node.SpriteRevision=0;entity.QuietFrames[i]=0;
+            if(!node.Missing) {node.SpriteAsset=null;node.SpriteName="";}
+            entity.Description[i]=Capture(node);entity.Baseline[i]=Wire(entity.Description[i]);
+        }
+#if THOIFNET_TEST
+        if(previousId!=0 && entity.Id<=previousId) throw new InvalidOperationException("Reused projectile must receive a new network ID");
+#endif
         native.Add(instanceId,entity);
         if(!session.Connected) return;
         var w=session.BeginMessage(Message.Spawn);
@@ -1845,7 +1907,7 @@ internal sealed class WorldReplication
             if(sameScene && load.IsDone && load.Status==AsyncOperationStatus.Succeeded && retryTemplates.Contains(load.Result)) continue;
             Addressables.Release(load);prefabLoads.Remove(entry.Key);
         }
-        prefabNodes.Clear();rendererBuffer.Clear();nodesByRenderer.Clear();
+        prefabNodes.Clear();projectileMetadata=new();rendererBuffer.Clear();nodesByRenderer.Clear();
         regularResumeId=0;regularEntities.Clear();
         session.ResetInputLatency();
         ActionDiagnostics.ClearSpineCache();
