@@ -672,6 +672,28 @@ internal static class HeroEndgameTest
                         SaveReplicaAudit(room,label);
                     }
                 }
+                var ui=UIMgr.Instance.transform;
+                foreach(var (name,noHit) in new[]{("决着",0),("完美决着",1)})
+                {
+                    if(room.Host)
+                    {
+                        var original=Player.AllStageNoHit;
+                        Player.AllStageNoHit=noHit;
+                        var performance=CoopSession.MainBoss!.GetComponentInChildren<BossPerformanceBase>(true);
+                        var method=AccessTools.Method(typeof(BossPerformanceBase),"InstantiateGo");
+                        var task=(Cysharp.Threading.Tasks.UniTask)method.Invoke(performance,null)!;
+                        Player.AllStageNoHit=original;
+                        var awaiter=task.GetAwaiter();
+                        while(!awaiter.IsCompleted) yield return null;
+                        awaiter.GetResult();
+                    }
+                    var visibleName=room.Host?name+"(Clone)":name;
+                    yield return Wait("WP4 native victory caption "+name,()=>ui.Find(visibleName) is Transform title && title && title.gameObject.activeInHierarchy);
+                    Mark("wp4-caption-"+name+room.Host);
+                    yield return Wait("both peers saw "+name,()=>Seen("wp4-caption-"+name+!room.Host));
+                    yield return Wait("native victory caption closes "+name,()=>!ui.Find(visibleName));
+                    Plugin.Log.LogInfo("WP4 VICTORY CAPTION PASS "+name);
+                }
             }
             yield return HeroTwoBattlesTest.Views(room,"retry");
             if(room.Host) foreach(var actor in ActorContexts.Actors) actor.Player.DieFun();

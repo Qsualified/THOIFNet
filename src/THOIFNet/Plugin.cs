@@ -537,6 +537,23 @@ public sealed class Plugin : BaseUnityPlugin
         while(LeavingRoom) yield return null;
         if(EquipmentVisuals.HeldResources!=0) throw new InvalidOperationException("Closing preparation left preload handles");
         if(!MainMenuPanel.Instance.gameObject.activeInHierarchy) throw new InvalidOperationException("Preparation UI did not restore main menu");
+        if(Environment.GetEnvironmentVariable("THOIFNET_WP4_REOPEN")=="1")
+        {
+            yield return null;
+            if(ui || encounter) throw new InvalidOperationException("Previous room retained a preparation page");
+            network=new NetworkSession(true);
+            if(!network.Listen(0)) throw new IOException("Could not reopen the isolated room");
+            EquipmentUI.Show(network);
+            yield return HeroCampTest.Wait("reopened room book",()=>EquipmentUI.Instance?.Built==true);
+            EquipmentUI.Instance!.TestSelect(0,118);
+            yield return HeroCampTest.Wait("reopened room art",()=>EquipmentUI.Instance.IconsVisible);
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"reopened-equipment.png"));
+            yield return null;
+            Log.LogInfo("WP4 REOPENED ROOM ART PASS");
+            LeaveRoom();
+            while(LeavingRoom) yield return null;
+        }
         Application.Quit();
     }
 #endif
