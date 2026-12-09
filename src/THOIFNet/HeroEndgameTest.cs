@@ -679,7 +679,7 @@ internal static class HeroEndgameTest
                     {
                         var original=Player.AllStageNoHit;
                         Player.AllStageNoHit=noHit;
-                        var performance=CoopSession.MainBoss!.GetComponentInChildren<BossPerformanceBase>(true);
+                        var performance=Boss.Instance.Performance;
                         var method=AccessTools.Method(typeof(BossPerformanceBase),"InstantiateGo");
                         var task=(Cysharp.Threading.Tasks.UniTask)method.Invoke(performance,null)!;
                         Player.AllStageNoHit=original;
