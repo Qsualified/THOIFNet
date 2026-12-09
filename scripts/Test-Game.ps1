@@ -66,6 +66,9 @@ function Get-GameLogErrors([string]$Log) {
         if($line -match 'ISOLATED TEST START|Starting isolated cooperative|LOADOUTTEST START|HERO CAMP wait pair') {$started=$true}
         if(!$started -and $line -match $nativeMenuSprite) {
             [pscustomobject]@{Category='NativeMenuSprite';Line=$line;Fatal=$false}
+        } elseif($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'warm-fault' -and
+                 $line -match '^\[Error\s*:.*\] Equipment warmup failed: System\.InvalidOperationException: WP1 injected nested equipment preload failure$') {
+            [pscustomobject]@{Category='ExpectedEquipmentFault';Line=$line;Fatal=$false}
         } elseif($line -match 'stage failed:|ExitRoom failed:|Cooperative leave timed out') {
             [pscustomobject]@{Category='StageOrCleanup';Line=$line;Fatal=$true}
         } elseif($line -match '^\[(?:Error|Fatal)\s*:|PATCHFAIL|HarmonyException|Isolated verification aborted|Error loading \[THOIFNet|Failed to load.*THOIFNet|Rejected network packet:|Battle visual was not preloaded') {
@@ -282,6 +285,9 @@ $report=for($i=0;$i -lt $processes.Count;$i++) {
             }
             'HeroCamp' {
                 'HERO CAMP PASS'
+                if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'warm-fault') {
+                    'F02 WARMUP RECOVERY PASS'
+                }
                 if($CampStop -eq 'Compass') {
                     'camp 2 native unequip succeeds without combat alert'
                     'camp 2 native equip succeeds without combat alert'

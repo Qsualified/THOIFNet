@@ -286,13 +286,73 @@ internal sealed class EquipmentLobby
     }
     private IEnumerator Warm()
     {
-        warming=true;var revision=Revision;var resources=WarmResources(Choices.ToArray(),Encounter);
-        while(NetworkSession.Instance==session && !session.InBattle && !Selecting && Ready.All(v=>v) && revision==Revision && resources.MoveNext()) yield return resources.Current;
-        (resources as IDisposable)?.Dispose();warming=false;
+        warming=true;
+        var revision=Revision;
+        var pending=new Stack<IEnumerator>();
+        var completed=false;
+        Exception? failure=null;
+        try
+        {
+            pending.Push(WarmResources(Choices.ToArray(),Encounter));
+            while(NetworkSession.Instance==session && !session.InBattle && !Selecting && Ready.All(v=>v) && revision==Revision)
+            {
+                object? current;
+                try
+                {
+                    var step=pending.Peek();
+                    if(!step.MoveNext())
+                    {
+                        (pending.Pop() as IDisposable)?.Dispose();
+                        if(pending.Count!=0) continue;
+                        completed=true;
+                        break;
+                    }
+                    current=step.Current;
+                    if(current is IEnumerator child && current is not CustomYieldInstruction)
+                    {
+                        pending.Push(child);
+                        continue;
+                    }
+                }
+                catch(Exception exception)
+                {
+                    failure=exception;
+                    break;
+                }
+                yield return current;
+            }
+        }
+        finally
+        {
+            try
+            {
+                while(pending.Count!=0)
+                {
+                    try {(pending.Pop() as IDisposable)?.Dispose();}
+                    catch(Exception exception) {failure=failure==null ? exception : new AggregateException(failure,exception);}
+                }
+            }
+            finally {warming=false;}
+            if(failure!=null) Plugin.Log.LogError("Equipment warmup failed: "+failure);
+        }
         if(NetworkSession.Instance!=session) yield break;
-        if(revision==Revision && !Selecting && Ready.All(v=>v) && !session.InBattle) MarkReady(true,revision);
+        if(failure!=null && revision==Revision && !Selecting && !session.InBattle)
+        {
+            MarkReady(false,0);
+            ReleaseBasePreload();
+            BattleVisuals.Clear();
+            CombatTips.Release();
+            EquipmentVisuals.Clear();
+            Plugin.Instance.Status="装备资源预热失败，请重新准备";
+            DynamicPanel.Instance.ShowTipFrame(Plugin.Instance.Status,()=>{},stayTime:4f);
+            yield break;
+        }
+        if(completed) MarkReady(true,revision);
         EnsureWarm();
     }
+#if THOIFNET_TEST
+    internal bool WarmingForTest=>warming;
+#endif
     private IEnumerator WarmResources(LoadoutSelection[] choices,EncounterSelection encounter)
     {
         if (!CoopSession.CampOverlay) session.World.Clear();

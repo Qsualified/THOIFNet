@@ -131,7 +131,8 @@ internal static class PlayerMarkers
     private static Task<Texture2D?> WarmAtlas(Texture source,Palette color)
     {
         var key=(source,color);
-        if(!tintedAtlases.TryGetValue(key,out var work)) tintedAtlases.Add(key,work=TintAtlas(source,generation,color));
+        if(!tintedAtlases.TryGetValue(key,out var work) || work.IsFaulted || work.IsCanceled)
+            tintedAtlases[key]=work=TintAtlas(source,generation,color);
         return work;
     }
 
@@ -167,7 +168,7 @@ internal static class PlayerMarkers
 
     private static Task<Color32[]> SourcePixels(Texture source)
     {
-        if(sourceAtlases.TryGetValue(source,out var cached)) return cached;
+        if(sourceAtlases.TryGetValue(source,out var cached) && !cached.IsFaulted && !cached.IsCanceled) return cached;
         var linear=!source.isDataSRGB;
         var target=RenderTexture.GetTemporary(source.width,source.height,0,RenderTextureFormat.ARGB32,
             linear?RenderTextureReadWrite.Linear:RenderTextureReadWrite.sRGB);
@@ -185,7 +186,7 @@ internal static class PlayerMarkers
             });
         }
         finally {GL.sRGBWrite=srgbWrite;}
-        sourceAtlases.Add(source,completion.Task);
+        sourceAtlases[source]=completion.Task;
         return completion.Task;
     }
 

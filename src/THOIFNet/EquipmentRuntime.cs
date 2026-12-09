@@ -43,6 +43,9 @@ internal static class EquipmentVisuals
         var work=PreloadAsync(key,path);
         while(!work.IsCompleted) yield return null;
         work.GetAwaiter().GetResult();
+#if THOIFNET_TEST
+        HeroExpeditionTest.InjectEquipmentFault(key);
+#endif
     }
 
     private static async Task PreloadAsync(string key,string path)

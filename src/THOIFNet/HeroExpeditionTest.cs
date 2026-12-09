@@ -14,6 +14,14 @@ internal static class HeroExpeditionTest
 {
     internal static bool Enabled => Plugin.Isolated && Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP") == "Expedition";
     private static string Scenario => Environment.GetEnvironmentVariable("THOIFNET_EXPEDITION_SCENARIO") ?? "rounds";
+    private static bool injectEquipmentFault;
+
+    internal static void InjectEquipmentFault(string key)
+    {
+        if(!injectEquipmentFault || key!="player") return;
+        injectEquipmentFault=false;
+        throw new InvalidOperationException("WP1 injected nested equipment preload failure");
+    }
 
     private static IEnumerator Capture(string name)
     {
@@ -141,7 +149,20 @@ internal static class HeroExpeditionTest
                 "equipment book has no edge status text");
             if (!rounds && scenario[0] == "equipment") break;
             if (i==0 && room.Host) yield return Capture("02b-equip");
+            if (Scenario=="warm-fault" && room.Host) injectEquipmentFault=true;
             room.Lobby.ToggleReady();
+            if (Scenario=="warm-fault")
+            {
+                if (room.Host)
+                {
+                    yield return Wait("injected warmup finishes",()=>!injectEquipmentFault && !room.Lobby.WarmingForTest);
+                    Check(!room.Lobby.Ready[0] && room.Lobby.Warmed[0]==0 && !room.Lobby.BothReady && !room.InBattle &&
+                        !CoopSession.Starting && EquipmentVisuals.HeldResources==0,"F02 failed warmup resets resources and readiness");
+                    Check(Plugin.Instance.Status=="装备资源预热失败，请重新准备","F02 failed warmup tells the player to ready again");
+                    room.Lobby.ToggleReady();
+                    yield return Wait("equipment warmup succeeds after re-ready",()=>room.Lobby.Warmed[0]==room.Lobby.Revision);
+                }
+            }
             if (!rounds && scenario[0] == "loading")
             {
                 yield return Wait("Boss loading",()=>room.InBattle && CoopSession.Starting && LoadingPanel.Instance.gameObject.activeInHierarchy);
@@ -152,6 +173,17 @@ internal static class HeroExpeditionTest
                 (room.Host?room.RemoteReady && CoopSession.MainBoss!=null && CoopSession.NativeBattleControlsOpen:
                     room.World.Hud.Ready && room.World.Hud.BossMax>0),75);
             Check(hero.Suspended && !BaseMonoSingleTon<GameManager>.Instance.HeroMode,"B ordinary Boss scene with retained HeroRun");
+            if (Scenario=="warm-fault")
+            {
+                Mark($"wp1-warm-recovered-{local}");
+                yield return Wait("both peers reach battle only after warmup recovery",()=>Seen($"wp1-warm-recovered-{3-local}"));
+                if (room.Host) Plugin.Instance.LeaveRoom();
+                yield return Wait("equipment warmup regression clean exit",()=>!CoopSession.Active && !Plugin.Instance.LeavingRoom,65);
+                Plugin.Log.LogInfo("F02 WARMUP RECOVERY PASS");
+                Plugin.Log.LogInfo("HERO CAMP PASS Expedition " + Scenario);
+                Application.Quit();
+                yield break;
+            }
             if (!rounds && !returns && !elevator) break;
             Mark($"expedition-combat-{i}-{local}");
             yield return Wait("both peers entered Boss combat",()=>Seen($"expedition-combat-{i}-{3-local}"));
