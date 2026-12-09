@@ -14,7 +14,19 @@ internal static class HeroExpeditionTest
 {
     internal static bool Enabled => Plugin.Isolated && Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP") == "Expedition";
     private static string Scenario => Environment.GetEnvironmentVariable("THOIFNET_EXPEDITION_SCENARIO") ?? "rounds";
+    internal static string? BossReturnFault => Enabled && Scenario.StartsWith("boss-fault-",StringComparison.Ordinal)
+        ? Scenario.Substring("boss-fault-".Length) : null;
     private static bool injectEquipmentFault;
+    private static bool? failedReturnSaveRan;
+
+    [HarmonyLib.HarmonyPatch(typeof(SaveManager),nameof(SaveManager.SavePlayerData))]
+    private static class FailedReturnSaveProbe
+    {
+        private static void Postfix(bool __runOriginal)
+        {
+            if (CoopSession.BossReturnFailed && BossReturnFault!=null) failedReturnSaveRan=__runOriginal;
+        }
+    }
 
     internal static void InjectEquipmentFault(string key)
     {
@@ -107,6 +119,9 @@ internal static class HeroExpeditionTest
         bool elevator=Scenario=="elevator";
         Application.targetFrameRate=elevator && !Wp0MeasurementTest.Enabled?-1:60;
         if(elevator) Screen.SetResolution(1920,1080,FullScreenMode.Windowed);
+        var saves=BaseSingleTon<SaveManager>.Instance;
+        object[] SaveReferences()=>new object[]{saves.Save1,saves.Save2,saves.Save3,saves.Save4};
+        var originalSaves=BossReturnFault!=null ? SaveReferences() : Array.Empty<object>();
         yield return EnterFromRoom(room);
         var panel=DynamicPanel.Instance;
         var hero=CoopSession.Hero!;
@@ -184,9 +199,28 @@ internal static class HeroExpeditionTest
                 Application.Quit();
                 yield break;
             }
-            if (!rounds && !returns && !elevator) break;
+            if (!rounds && !returns && !elevator && BossReturnFault==null) break;
             Mark($"expedition-combat-{i}-{local}");
             yield return Wait("both peers entered Boss combat",()=>Seen($"expedition-combat-{i}-{3-local}"));
+            if (BossReturnFault is string fault)
+            {
+                var head=room.Pair!.Store.Head;
+                if (room.Host) room.Lobby.ReturnSelectionFromBattle();
+                yield return Wait("F03 safe failure and transport closed",()=>Plugin.Instance.LeaveFailed &&
+                    !Plugin.Instance.LeavingRoom && !room.Connected);
+                Check(CoopSession.BossReturnFailed && CoopSession.Active && CoopSession.Starting &&
+                    hero.RestoringCamp && hero.Suspended && Time.timeScale==0 && !Plugin.Instance.LobbyAvailable,
+                    "F03 safe failure keeps scene and room entry locked");
+                Check(!SaveReferences().Zip(originalSaves,ReferenceEquals).Any(same=>same) && room.Pair.Store.Head==head,
+                    "F03 temporary save references retained and pair head unchanged");
+                saves.SavePlayerData(true,true,true);
+                Check(failedReturnSaveRan==false,"F03 native save write blocked");
+                Check(!room.Connected && (!room.Host || !room.Lobby.ReturningFromBattle),"F03 room disconnected and return finished");
+                Plugin.Log.LogInfo($"F03 BOSS RETURN {fault} PASS");
+                Plugin.Log.LogInfo("HERO CAMP PASS Expedition " + Scenario);
+                Application.Quit();
+                yield break;
+            }
             if (i==0 && rounds && room.Host) yield return Capture("03-boss-coop");
             if (i==0 && rounds)
             {

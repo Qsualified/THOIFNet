@@ -158,7 +158,7 @@ internal sealed class EquipmentLobby
         {
             if (CoopSession.Hero is {Suspended:true})
             {
-                yield return CoopSession.ReturnBossToCamp(session);
+                yield return CoopSession.GuardedBossReturn(session);
                 yield break;
             }
             yield return CoopSession.Leave();

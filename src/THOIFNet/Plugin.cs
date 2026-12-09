@@ -921,7 +921,7 @@ public sealed class Plugin : BaseUnityPlugin
         // A failed leave may still own the battle scene and the real save references. Latch it so no
         // later room creation, join or round start runs on top of that half-torn-down state.
         if(battle && CoopSession.Active && !LeaveFailed) RequireRestart();
-        ApplyPauseState(false);
+        if(!CoopSession.BossReturnFailed) ApplyPauseState(false);
         LeavingRoom=false;
         if(notify && !LeaveFailed) Status=CoopText.Get("network.left");
     }
@@ -932,6 +932,10 @@ public sealed class Plugin : BaseUnityPlugin
         if (!battle && !inLobbyPage) MainMenuPanel.Instance.gameObject.SetActive(false);
         EquipmentUI.Hide();EncounterUI.Hide();RoundPresentation.Reset();
         yield return null;
+        // Let the return boundary decide whether the scene and its save bindings are safe.
+        // A failed return disconnects the transport and retains the temporary scene state.
+        while(CoopSession.Hero is {RestoringCamp:true} && !CoopSession.BossReturnFailed) yield return null;
+        if(CoopSession.BossReturnFailed) yield break;
         if(CoopSession.Hero is HeroRun hero && previous.Host)
         {
             if(previous.SaveHeroExit(hero, notify || previous.Connected ? "leave" : "disconnect") && notify)
@@ -1106,6 +1110,7 @@ public sealed class Plugin : BaseUnityPlugin
         Performance.Save();
         Performance.WaitForSaves();
         if(CoopSession.Active && CoopSession.Host) CoopSession.StopActors();
+        if(CoopSession.BossReturnFailed) ActorContexts.Reset();
 #if THOIFNET_TEST
         if(Isolated) Log.LogInfo("ISOLATED TEST QUIT");
 #endif

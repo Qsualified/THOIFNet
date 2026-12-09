@@ -104,7 +104,39 @@ internal static class CoopSession
         run.Resume();
     }
 
-    internal static IEnumerator ReturnBossToCamp(NetworkSession room)
+    internal static bool BossReturnFailed { get; private set; }
+
+    internal static IEnumerator GuardedBossReturn(NetworkSession room)
+    {
+        var body = ReturnBossToCamp(room);
+        try
+        {
+            while (true)
+            {
+                object? current;
+                try
+                {
+                    if (!body.MoveNext()) yield break;
+                    current = body.Current;
+                }
+                catch (Exception exception)
+                {
+                    Plugin.Log.LogError("Boss return to camp failed: " + exception);
+                    BossReturnFailed = true;
+                    sceneBindings = null;
+                    Starting = true;
+                    Time.timeScale = 0;
+                    Plugin.Instance.RequireRestart();
+                    room.DisconnectAfterBossReturnFailure();
+                    yield break;
+                }
+                yield return current;
+            }
+        }
+        finally { (body as IDisposable)?.Dispose(); }
+    }
+
+    private static IEnumerator ReturnBossToCamp(NetworkSession room)
     {
 #if THOIFNET_TEST
         using var wp0=new Wp0MeasurementTest.Segment("Scene.BossToCamp");
@@ -151,19 +183,24 @@ internal static class CoopSession
         BaseSingleTon<FsmManager>.Instance.ChangeState<ChangeScenePrucedure>("GamePrucedure",true,
             BaseSingleTon<ConfigManager>.Instance.cfgLevel[-1]);
         var deadline = Time.realtimeSinceStartup + 45;
+#if THOIFNET_TEST
+        if (HeroExpeditionTest.BossReturnFault=="timeout") deadline=Time.realtimeSinceStartup;
+#endif
         while (!run.CampEntered || !run.CampWork.IsCompleted || LoadingPanel.Instance.gameObject.activeInHierarchy ||
             Host && (!run.Camp.RestoreDispatched || ActorContexts.Actors.Count!=2))
         {
+            if (run.CampWork.IsCompleted && !run.CampWork.IsCompletedSuccessfully)
+                run.CampWork.GetAwaiter().GetResult();
             if (Time.realtimeSinceStartup >= deadline)
                 throw new TimeoutException("Expedition return did not finish loading A999");
             yield return null;
         }
         run.CampWork.GetAwaiter().GetResult();
         if (Host) run.Camp.PlaceRestoredPlayers();
-        run.ReleaseCampCopy();
         run.CheckBindings();
         if (!Plugin.Instance.LeavingRoom) room.CheckExpeditionBasis();
         BindBoss();
+        run.ReleaseCampCopy();
         Time.timeScale = 0;
         Starting = false;
         run.RestoringCamp = false;
@@ -938,12 +975,20 @@ internal static class PlayerDeathPatch
 [HarmonyPatch(typeof(SaveManager), nameof(SaveManager.SavePlayerData))]
 internal static class SessionSaveGuard { private static bool Prefix() => !CoopSession.Active; }
 
+[HarmonyPatch(typeof(BattleManager), "SaveBattleData")]
+internal static class FailedBossReturnSaveGuard
+{
+    // OnApplicationQuit can call this while the old actors are gone and A999 is still loading.
+    private static bool Prefix() => !CoopSession.BossReturnFailed;
+}
+
 [HarmonyPatch(typeof(ChangeScenePrucedure), nameof(ChangeScenePrucedure.OnEnter))]
 internal static class StageCompletionPatch
 {
     private static bool Prefix(object[] args)
     {
         if (!CoopSession.Active) return true;
+        if (CoopSession.BossReturnFailed) return false;
         CoopSession.ApplySceneBindings();
         var row = (RowCfgLevel)args[0];
         if (row.id == -1 && CoopSession.Hero is {RestoringCamp:true}) return true;

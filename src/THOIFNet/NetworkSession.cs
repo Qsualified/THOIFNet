@@ -1562,7 +1562,7 @@ internal sealed partial class NetworkSession : IDisposable
     {
         if(CoopSession.Hero is {Suspended:true})
         {
-            yield return CoopSession.ReturnBossToCamp(this);
+            yield return CoopSession.GuardedBossReturn(this);
             yield break;
         }
         bool hero = CoopSession.InHeroFlow;
@@ -1573,6 +1573,14 @@ internal sealed partial class NetworkSession : IDisposable
         // The destination page is whatever the host already published in the ordered Lobby; this
         // only forces the tick to evaluate it now that the battle scene is gone.
         displayedSelection=null;
+    }
+
+    internal void DisconnectAfterBossReturnFailure()
+    {
+        // Native loading callbacks can still use this room and its temporary save bindings.
+        // Stop the transport immediately and keep scene-owned resources until shutdown.
+        manager.Stop();
+        peer=null;
     }
 
     public void Dispose()
