@@ -16121,5 +16121,1025 @@
       "Neither the Doremy expedition nor the native retry case exercised overflow pool evictions. Unit assertions cover FIFO, node/time cutoffs and progress for one oversized hierarchy.",
       "Destroy scheduling and the surrounding wall frames are recorded separately. A whole-frame maximum also includes native Unity work."
     ]
+  },
+  "Wp5Exit": {
+    "Status": "PASS",
+    "SourceCommit": "be2c114e55612361da657c88de51951de57e8796",
+    "TestModSha256": "133bdb429ff0a1b30ca2fdb1848b33ed9d6e63953912940e7d8c7bfa0eafcb93",
+    "ProductionModSha256": "edf422dad0a5bd6d0dbcb69a06bf4886d8bfad2be09188437cdc8d2875224993",
+    "Commits": {
+      "A01": "daacca0",
+      "A03": "7fa27b8",
+      "A15": "22689c1",
+      "A17": "a0a29eb",
+      "B08": "8ed6834",
+      "B09": "2ff6d33",
+      "B10": "be2c114"
+    },
+    "RevertedItems": [],
+    "Configuration": {
+      "SteamGameVersion": "1.0.91",
+      "SteamGameBuild": 23940636,
+      "GameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+      "Isolation": "Same Windows host, isolated loopback, read-shared formal save locks, fresh per-run evidence roots. No post-21:55 contaminated measurements or erroneous reverts used."
+    },
+    "Builds": [
+      {
+        "Mode": "production",
+        "ModSha256": "edf422dad0a5bd6d0dbcb69a06bf4886d8bfad2be09188437cdc8d2875224993",
+        "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+        "Warnings": 0,
+        "Errors": 0,
+        "Types": 802,
+        "TestTypeCount": 0,
+        "BuildLogSha256": "1cd585e876e09014350048a07c194bd968bf9cf2587ced1f854c6ed739cb1ff2"
+      },
+      {
+        "Mode": "test",
+        "ModSha256": "133bdb429ff0a1b30ca2fdb1848b33ed9d6e63953912940e7d8c7bfa0eafcb93",
+        "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+        "Warnings": 0,
+        "Errors": 0,
+        "Types": 1411,
+        "BuildLogSha256": "37cd7579d9bfe17f23cfc5d5920002081e5b65299ea482fad7d65e9861c66e29"
+      }
+    ],
+    "TestExclusion": {
+      "PortablePdb": {
+        "ProductionPdbSha256": "553569D0E06C7C2B9AEDBC3B71E3D393F0BBDA1563B08556760E095A02DC9BBF",
+        "TestPdbSha256": "1D113E42B6F1DF9B2B75A71570082E22646B5DE3C12504D665524631B6A1F790",
+        "ProductionDocuments": 80,
+        "TestDocuments": 122,
+        "ExpectedTestDocuments": 42,
+        "ProductionTestDocuments": [],
+        "PositiveControlTestDocuments": 42
+      },
+      "TypeAuditSha256": "479d259b7ef78c5a7ec3581d0e05953a97ae3a5cb7ca22575fd916b1a232f962"
+    },
+    "Assertions": {
+      "Debug": {
+        "Count": 4116,
+        "LogSha256": "a67c9631b3bf9e2a96796628f2d29148d673822dce015e282d7b1bb4cb832bc9"
+      },
+      "Release": {
+        "Count": 4116,
+        "LogSha256": "429dbbdab1fb3738145aa64d41d2d0e3b176fbbfa9cbe1b35eb1aa496b5f2529"
+      },
+      "Python": {
+        "Count": 10,
+        "LogSha256": "3189e71246c5e25df64dd662f0b9aab23bf8506c98d970d3b4ccf7469db20877"
+      }
+    },
+    "StartupPatchManifest": {
+      "Rows": 2828,
+      "TargetMethods": 1521,
+      "BeforeSha256": "9a415fcc9be54a043ea6670a3cacff423ccecb2a85466c99b692e60a3ed7ee9a",
+      "AfterSha256": "9a415fcc9be54a043ea6670a3cacff423ccecb2a85466c99b692e60a3ed7ee9a",
+      "ExactDiffExit": 0,
+      "BeforeCommit": "5dcb4fd362faf442dac1c87c8b8803a65e8bf44b",
+      "BeforeTestDllSha256": "077e8b8fcc7a5dc02f43aaae1195acc2f194e8d5af43d9db065c8fe23506989d",
+      "BeforeReportSha256": "ddb7ec4d17a1f28ac497ae7ee8f25ead504c6751e47393d786639555fdc2633d"
+    },
+    "FinalDllFunctionalRuns": {
+      "manifest": {
+        "ReportSha256": "28f21d9387a542cac4c4e0aa09f5504c187232106bcab4114338cdd30db96708",
+        "Roles": {
+          "smoke": {
+            "ExitCode": 0,
+            "UnityLogSha256": "e63831f50bb6694aa5c9b9140076b32be4400d70b29c27c9ea12f8002ec1e533",
+            "Completion": "ISOLATED TEST QUIT"
+          }
+        }
+      },
+      "expedition": {
+        "ReportSha256": "bf15079753b011101b44d91d64533865e09ed9fa2858d36a306b350c74a3c526",
+        "Roles": {
+          "host": {
+            "ExitCode": 0,
+            "UnityLogSha256": "2643b0ede1d1aab40ad9deb8dfda1a4a85ffcd77d777a45f3e6d439e45ddc2e7",
+            "Completion": "HERO CAMP PASS Expedition elevator",
+            "PauseSettingsPngSha256": "db9e8e5e70e873f0e96ae56ae0a8107363e2905a2164f65ff1a2180ea6d5aa4c",
+            "CaptureSha256": "93e966aea778e5ed6c1d9f29c4521f323800b48f763070d71c80e21989b7ff47"
+          },
+          "client": {
+            "ExitCode": 0,
+            "UnityLogSha256": "8da8f2908efabbd7b33c884aa30603e733bbc3a62684dd51c3ec6d6635f26b82",
+            "Completion": "HERO CAMP PASS Expedition elevator",
+            "PauseSettingsPngSha256": "7f74176bb9138358aa65ad98ba1ce2ffe6f60c18cd1af2fd99dcf6cda463dd3c",
+            "CaptureSha256": "6f54cc015184819439ecc4f1b0ba7fab589f033ed60641b0db9c4040a3dd93f9"
+          }
+        }
+      },
+      "polish": {
+        "ReportSha256": "3d73a9595912b23f8616479a51ee9b4b1f59f005eb4e33e70d0e0dfe5b2475e4",
+        "Roles": {
+          "host": {
+            "ExitCode": 0,
+            "UnityLogSha256": "429900d66ec07eb455f87dca83881f7160ab992c97d80e36319dc5fda9fea74a",
+            "Completion": "HERO CAMP PASS Expedition polish"
+          },
+          "client": {
+            "ExitCode": 0,
+            "UnityLogSha256": "fb3941a61e4cfe52e0c5a63a1f6e9962ea98e8cfbd85ee0b45b92cc155ee7805",
+            "Completion": "HERO CAMP PASS Expedition polish"
+          }
+        }
+      },
+      "hud": {
+        "ReportSha256": "72a2625588f309279690961668af59f2c3062f9962cd0cd321f48f40b5fbedfd",
+        "Roles": {
+          "host": {
+            "ExitCode": 0,
+            "UnityLogSha256": "657bc0f6e2fd6156395d852e2858966ecb9e368ba5c22b4c88f006f33c2bb304",
+            "Completion": "CONSOLIDATION COMPLETE host hud"
+          },
+          "client": {
+            "ExitCode": 0,
+            "UnityLogSha256": "7ee8dea0975d00fb924c0ba88f8971d00b42ed8d3390304545ad44fb6a50e79f",
+            "Completion": "CONSOLIDATION COMPLETE guest hud"
+          }
+        }
+      },
+      "playtest": {
+        "ReportSha256": "9e9e7eabd2c3950bbdbd544dbffe3340ea8cdd691754065d02965ff056080f98",
+        "Roles": {
+          "host": {
+            "ExitCode": 0,
+            "UnityLogSha256": "6016a179dae2534ede3adf084d1dbe4c194cbd867570ed3134891f117e33d265",
+            "Completion": "HERO CAMP PASS Playtest pid=16800 head=ef0a27b4d987023b9ebc6f413ad0446ed567fbac15cbe7dcb0fba51dcc1cd89b"
+          },
+          "client": {
+            "ExitCode": 0,
+            "UnityLogSha256": "00b5093ae6a301e6ed4bb8797986cc7981c25a719307793e07d5732806e959e7",
+            "Completion": "HERO CAMP PASS Playtest pid=28032 head=ef0a27b4d987023b9ebc6f413ad0446ed567fbac15cbe7dcb0fba51dcc1cd89b"
+          }
+        }
+      }
+    },
+    "VisualVerification": {
+      "RoomAndPaletteTexturesByteIdentical": true,
+      "RoomAndPaletteComparison": {
+        "Variants": [
+          "wp0probe",
+          "wp4probe",
+          "headprobe"
+        ],
+        "TextureNames": [
+          "paper-slot",
+          "focus-edge",
+          "caramel-button",
+          "polaroid",
+          "portrait",
+          "silhouette",
+          "crystal-p1",
+          "crystal-p2",
+          "palette-sakura",
+          "palette-violet"
+        ]
+      },
+      "GuestDialogueComparison": {
+        "Variants": [
+          "wp0probe",
+          "headpresent"
+        ],
+        "AssetsEqual": true
+      }
+    },
+    "CleanPairedMeasurements": {
+      "Startup_A01": {
+        "Batch": "timing-20261210-011009",
+        "wp0": {
+          "startup-cold": {
+            "host": {
+              "RawCaptureSha256": "0ee94d97e606e5b4622a9dee9246bfc917fc020f6e681cececb34c8169146d3d",
+              "Startup": {
+                "LocalReadyMs": 29451.8752,
+                "WallFrameMs": {
+                  "N": 320,
+                  "P50": 16.7639,
+                  "P95": 109.8372,
+                  "P99": 986.8503,
+                  "Max": 3818.4793
+                }
+              }
+            },
+            "client": {
+              "RawCaptureSha256": "ba17d3dc19ea9ea4427c344b9fed65af778751fe170f392d840d772a4132750f",
+              "Startup": {
+                "LocalReadyMs": 29281.36,
+                "WallFrameMs": {
+                  "N": 324,
+                  "P50": 16.7138,
+                  "P95": 116.7939,
+                  "P99": 961.7916,
+                  "Max": 3788.6453
+                }
+              }
+            }
+          },
+          "startup-warm": {
+            "host": {
+              "RawCaptureSha256": "a5ad86aae4d5a12bf6dd952fccbae780ecd9d97c6f846b41203c70f51b61b433",
+              "Startup": {
+                "LocalReadyMs": 21522.2085,
+                "WallFrameMs": {
+                  "N": 394,
+                  "P50": 16.2473,
+                  "P95": 92.6434,
+                  "P99": 946.7014,
+                  "Max": 3428.981
+                }
+              }
+            },
+            "client": {
+              "RawCaptureSha256": "5b90c243731d01f168bab6c1a16a7391e79991957e10216805a4b5b52b95a09f",
+              "Startup": {
+                "LocalReadyMs": 21349.9975,
+                "WallFrameMs": {
+                  "N": 405,
+                  "P50": 16.1821,
+                  "P95": 88.3591,
+                  "P99": 896.9473,
+                  "Max": 3326.601
+                }
+              }
+            }
+          }
+        },
+        "wp4patch": {
+          "startup-cold": {
+            "host": {
+              "RawCaptureSha256": "6c9600e51d3e948eb4d34431c064624175d048e055a389ab1adf02edf97e686b",
+              "Startup": {
+                "LocalReadyMs": 31517.1037,
+                "WallFrameMs": {
+                  "N": 345,
+                  "P50": 16.9858,
+                  "P95": 120.6519,
+                  "P99": 932.7207,
+                  "Max": 5329.9523
+                }
+              }
+            },
+            "client": {
+              "RawCaptureSha256": "ced6fd26660b1759eb8d359df9770182030ed1ad9dd14d438d1dc55581852b1e",
+              "Startup": {
+                "LocalReadyMs": 31442.1301,
+                "WallFrameMs": {
+                  "N": 345,
+                  "P50": 17.0545,
+                  "P95": 115.5392,
+                  "P99": 924.6724,
+                  "Max": 5388.779
+                }
+              }
+            }
+          },
+          "startup-warm": {
+            "host": {
+              "RawCaptureSha256": "6c9f435bae4423620421b4c17dde42e65742d5ee48a0c54db4773ded55728752",
+              "Startup": {
+                "LocalReadyMs": 21446.8068,
+                "WallFrameMs": {
+                  "N": 395,
+                  "P50": 16.152,
+                  "P95": 74.5295,
+                  "P99": 907.8198,
+                  "Max": 3406.9467
+                }
+              }
+            },
+            "client": {
+              "RawCaptureSha256": "2222b10eeccf737ac438c4d978a0388588c18e5269ba934f0e549e5723d10539",
+              "Startup": {
+                "LocalReadyMs": 21361.588,
+                "WallFrameMs": {
+                  "N": 448,
+                  "P50": 15.2048,
+                  "P95": 59.3742,
+                  "P99": 939.2172,
+                  "Max": 3488.5475
+                }
+              }
+            }
+          }
+        },
+        "final": {
+          "startup-cold": {
+            "host": {
+              "RawCaptureSha256": "ed243980e087d3479cc8d5fe66f88d4656044de139903c9729fdf6e8628d192f",
+              "Startup": {
+                "LocalReadyMs": 29174.6608,
+                "WallFrameMs": {
+                  "N": 392,
+                  "P50": 16.8527,
+                  "P95": 57.4118,
+                  "P99": 750.3819,
+                  "Max": 4889.1541
+                }
+              }
+            },
+            "client": {
+              "RawCaptureSha256": "666d114eb12078df64485dedfe8d1ed201e8ce790d5399629bcc768366d28888",
+              "Startup": {
+                "LocalReadyMs": 29087.2583,
+                "WallFrameMs": {
+                  "N": 391,
+                  "P50": 16.85,
+                  "P95": 61.0999,
+                  "P99": 1036.2887,
+                  "Max": 3527.2739
+                }
+              }
+            }
+          },
+          "startup-warm": {
+            "host": {
+              "RawCaptureSha256": "cde20924fb80515645d813f2a2d2449818678889fe0da10db15737af16ba807b",
+              "Startup": {
+                "LocalReadyMs": 20402.5589,
+                "WallFrameMs": {
+                  "N": 370,
+                  "P50": 16.7386,
+                  "P95": 66.2223,
+                  "P99": 889.0164,
+                  "Max": 3245.9699
+                }
+              }
+            },
+            "client": {
+              "RawCaptureSha256": "a18a36c124c72b502db7e144475031b1cd1b5fede74078237084a0ed497797bd",
+              "Startup": {
+                "LocalReadyMs": 20335.4936,
+                "WallFrameMs": {
+                  "N": 376,
+                  "P50": 16.7302,
+                  "P95": 74.1063,
+                  "P99": 896.3075,
+                  "Max": 3304.6631
+                }
+              }
+            }
+          }
+        }
+      },
+      "RoomAndPalette_A03_B08": {
+        "Batches": [
+          "timing-20261210-005314",
+          "timing-20261210-011633"
+        ],
+        "wp0probe": {
+          "RawCaptureSha256": "075c1c2376a70926ee7fcaf877d47f80f885aea9e5a60f401eb9713e766f803c",
+          "Windows": {
+            "lobby-build": {
+              "LocalReadyMs": 199.3542,
+              "WallFrameMs": {
+                "N": 1,
+                "P50": 210.6887,
+                "P95": 210.6887,
+                "P99": 210.6887,
+                "Max": 210.6887
+              }
+            },
+            "room": {
+              "LocalReadyMs": 25.1462,
+              "WallFrameMs": {
+                "N": 1,
+                "P50": 32.1895,
+                "P95": 32.1895,
+                "P99": 32.1895,
+                "Max": 32.1895
+              }
+            },
+            "lobby-palette": {
+              "LocalReadyMs": 36.5068,
+              "WallFrameMs": {
+                "N": 2,
+                "P50": 32.3127,
+                "P95": 40.2782,
+                "P99": 40.2782,
+                "Max": 40.2782
+              }
+            },
+            "lobby-idle": {
+              "LocalReadyMs": 2005.2624,
+              "WallFrameMs": {
+                "N": 401,
+                "P50": 4.9623,
+                "P95": 5.9029,
+                "P99": 6.4058,
+                "Max": 15.6079
+              }
+            }
+          }
+        },
+        "wp4room_r1": {
+          "RawCaptureSha256": "e8429cd29e0dc6aa147717b2a2cccdf49fcc47eb3dbc34152e3832da97fbe9b5",
+          "Windows": {
+            "lobby-build": {
+              "LocalReadyMs": 201.3168,
+              "WallFrameMs": {
+                "N": 1,
+                "P50": 206.3836,
+                "P95": 206.3836,
+                "P99": 206.3836,
+                "Max": 206.3836
+              }
+            },
+            "room": {
+              "LocalReadyMs": 26.725,
+              "WallFrameMs": {
+                "N": 1,
+                "P50": 32.425,
+                "P95": 32.425,
+                "P99": 32.425,
+                "Max": 32.425
+              }
+            },
+            "lobby-palette": {
+              "LocalReadyMs": 37.1694,
+              "WallFrameMs": {
+                "N": 2,
+                "P50": 33.0425,
+                "P95": 40.6046,
+                "P99": 40.6046,
+                "Max": 40.6046
+              }
+            },
+            "lobby-idle": {
+              "LocalReadyMs": 2004.3132,
+              "WallFrameMs": {
+                "N": 402,
+                "P50": 4.9842,
+                "P95": 5.7652,
+                "P99": 6.2924,
+                "Max": 14.8421
+              }
+            }
+          }
+        },
+        "headroom_r1": {
+          "RawCaptureSha256": "c610e0e5afcc58a85625fbe22f9c64db149658ebeb2805a0c3cac89298b1008a",
+          "Windows": {
+            "lobby-build": {
+              "LocalReadyMs": 232.7925,
+              "WallFrameMs": {
+                "N": 41,
+                "P50": 5.0714,
+                "P95": 12.2427,
+                "P99": 14.8258,
+                "Max": 14.8258
+              }
+            },
+            "room": {
+              "LocalReadyMs": 25.3308,
+              "WallFrameMs": {
+                "N": 1,
+                "P50": 33.2753,
+                "P95": 33.2753,
+                "P99": 33.2753,
+                "Max": 33.2753
+              }
+            },
+            "lobby-palette": {
+              "LocalReadyMs": 41.1012,
+              "WallFrameMs": {
+                "N": 9,
+                "P50": 5.033,
+                "P95": 8.3815,
+                "P99": 8.3815,
+                "Max": 8.3815
+              }
+            },
+            "lobby-idle": {
+              "LocalReadyMs": 2001.9138,
+              "WallFrameMs": {
+                "N": 402,
+                "P50": 4.9719,
+                "P95": 5.7851,
+                "P99": 6.8353,
+                "Max": 12.8754
+              }
+            }
+          }
+        },
+        "wp4room_r2": {
+          "RawCaptureSha256": "7d0dd2dabe4109cb5b6d2101a1c65fa60566b1d169b2cdff747b508e73394dde",
+          "Windows": {
+            "lobby-build": {
+              "LocalReadyMs": 204.0209,
+              "WallFrameMs": {
+                "N": 1,
+                "P50": 216.7367,
+                "P95": 216.7367,
+                "P99": 216.7367,
+                "Max": 216.7367
+              }
+            },
+            "room": {
+              "LocalReadyMs": 36.0864,
+              "WallFrameMs": {
+                "N": 1,
+                "P50": 44.5047,
+                "P95": 44.5047,
+                "P99": 44.5047,
+                "Max": 44.5047
+              }
+            },
+            "lobby-palette": {
+              "LocalReadyMs": 37.3867,
+              "WallFrameMs": {
+                "N": 2,
+                "P50": 32.7825,
+                "P95": 44.4121,
+                "P99": 44.4121,
+                "Max": 44.4121
+              }
+            },
+            "lobby-idle": {
+              "LocalReadyMs": 2003.7548,
+              "WallFrameMs": {
+                "N": 402,
+                "P50": 5.003,
+                "P95": 5.5978,
+                "P99": 6.1449,
+                "Max": 16.0911
+              }
+            }
+          }
+        },
+        "headroom_r2": {
+          "RawCaptureSha256": "581459beeb4aceb9559b37ee05dc20cc9726aab299fc908c41c7a904adc48927",
+          "Windows": {
+            "lobby-build": {
+              "LocalReadyMs": 204.3854,
+              "WallFrameMs": {
+                "N": 36,
+                "P50": 5.1177,
+                "P95": 11.458,
+                "P99": 15.4354,
+                "Max": 15.4354
+              }
+            },
+            "room": {
+              "LocalReadyMs": 25.2591,
+              "WallFrameMs": {
+                "N": 1,
+                "P50": 32.2594,
+                "P95": 32.2594,
+                "P99": 32.2594,
+                "Max": 32.2594
+              }
+            },
+            "lobby-palette": {
+              "LocalReadyMs": 35.6803,
+              "WallFrameMs": {
+                "N": 8,
+                "P50": 5.05,
+                "P95": 7.8586,
+                "P99": 7.8586,
+                "Max": 7.8586
+              }
+            },
+            "lobby-idle": {
+              "LocalReadyMs": 2002.8826,
+              "WallFrameMs": {
+                "N": 402,
+                "P50": 4.9996,
+                "P95": 5.5999,
+                "P99": 5.8599,
+                "Max": 13.6412
+              }
+            }
+          }
+        },
+        "IdleFullPageRefreshes2s": {
+          "Before": 401,
+          "After": 0
+        }
+      },
+      "Expedition_A15_B09_A17": {
+        "Batch": "timing-20261210-013317",
+        "wp0": {
+          "host": {
+            "RawCaptureSha256": "76235375c55aded9868978aa028ce8ab071a864af42321637694c9e56d68c6aa",
+            "Windows": {
+              "room": {
+                "LocalReadyMs": 35.4391,
+                "WallFrameMs": {
+                  "N": 2,
+                  "P50": 13.2993,
+                  "P95": 30.6806,
+                  "P99": 30.6806,
+                  "Max": 30.6806
+                }
+              },
+              "pause-settings": {
+                "LocalReadyMs": 113.715,
+                "WallFrameMs": {
+                  "N": 7,
+                  "P50": 16.7046,
+                  "P95": 28.782,
+                  "P99": 28.782,
+                  "Max": 28.782
+                }
+              },
+              "dense-boss": {
+                "LocalReadyMs": 18001.9762,
+                "WallFrameMs": {
+                  "N": 1081,
+                  "P50": 16.7014,
+                  "P95": 18.3003,
+                  "P99": 19.1535,
+                  "Max": 27.0392
+                }
+              }
+            },
+            "CompositeHudMs": {
+              "Samples": 4553,
+              "Average": 0.0284267738,
+              "P50": 0.0203,
+              "P95": 0.0612,
+              "P99": 0.1333,
+              "Max": 2.4775
+            },
+            "Epoch2HudMs": {
+              "Samples": 1124,
+              "Average": 0.0432531126,
+              "P50": 0.0368,
+              "P95": 0.0674,
+              "P99": 0.1156,
+              "Max": 0.209
+            }
+          },
+          "client": {
+            "RawCaptureSha256": "d42f711bcf1ed153c5dd42a22111fb2854be7532624e5a63a7d07cd5d9d0215e",
+            "Windows": {
+              "room": {
+                "LocalReadyMs": 35.3054,
+                "WallFrameMs": {
+                  "N": 2,
+                  "P50": 13.4597,
+                  "P95": 31.4613,
+                  "P99": 31.4613,
+                  "Max": 31.4613
+                }
+              },
+              "pause-settings": {
+                "LocalReadyMs": 103.4247,
+                "WallFrameMs": {
+                  "N": 7,
+                  "P50": 16.4797,
+                  "P95": 19.3205,
+                  "P99": 19.3205,
+                  "Max": 19.3205
+                }
+              },
+              "dense-boss": {
+                "LocalReadyMs": 18013.0294,
+                "WallFrameMs": {
+                  "N": 1081,
+                  "P50": 16.6442,
+                  "P95": 17.6493,
+                  "P99": 18.1705,
+                  "Max": 20.9342
+                }
+              }
+            },
+            "CompositeHudMs": {
+              "Samples": 4578,
+              "Average": 0.07656813,
+              "P50": 0.0228,
+              "P95": 0.3317,
+              "P99": 0.4012,
+              "Max": 28.4104
+            },
+            "Epoch2HudMs": {
+              "Samples": 1123,
+              "Average": 0.157153785,
+              "P50": 0.0707,
+              "P95": 0.3767,
+              "P99": 0.4387,
+              "Max": 0.7899
+            }
+          }
+        },
+        "wp4ui": {
+          "host": {
+            "RawCaptureSha256": "a27df09e550967f23b7de767ed227441aaf509daa690709782c835aa86462490",
+            "Windows": {
+              "room": {
+                "LocalReadyMs": 35.6749,
+                "WallFrameMs": {
+                  "N": 2,
+                  "P50": 14.6589,
+                  "P95": 30.7554,
+                  "P99": 30.7554,
+                  "Max": 30.7554
+                }
+              },
+              "pause-settings": {
+                "LocalReadyMs": 113.3147,
+                "WallFrameMs": {
+                  "N": 7,
+                  "P50": 16.7183,
+                  "P95": 29.2452,
+                  "P99": 29.2452,
+                  "Max": 29.2452
+                }
+              },
+              "dense-boss": {
+                "LocalReadyMs": 18002.7351,
+                "WallFrameMs": {
+                  "N": 1081,
+                  "P50": 16.6381,
+                  "P95": 18.3628,
+                  "P99": 18.9084,
+                  "Max": 28.829
+                }
+              }
+            },
+            "CompositeHudMs": {
+              "Samples": 4560,
+              "Average": 0.0287055038,
+              "P50": 0.0213,
+              "P95": 0.0569,
+              "P99": 0.1605,
+              "Max": 2.4581
+            },
+            "Epoch2HudMs": {
+              "Samples": 1124,
+              "Average": 0.0407625437,
+              "P50": 0.0349,
+              "P95": 0.062,
+              "P99": 0.1259,
+              "Max": 0.211
+            }
+          },
+          "client": {
+            "RawCaptureSha256": "cae0ab4eb26fa460fc1b78ddcdf94d6001d842f5b8e6f3a968788af927c01061",
+            "Windows": {
+              "room": {
+                "LocalReadyMs": 35.4694,
+                "WallFrameMs": {
+                  "N": 2,
+                  "P50": 14.3892,
+                  "P95": 30.3302,
+                  "P99": 30.3302,
+                  "Max": 30.3302
+                }
+              },
+              "pause-settings": {
+                "LocalReadyMs": 102.6968,
+                "WallFrameMs": {
+                  "N": 7,
+                  "P50": 16.4597,
+                  "P95": 20.2055,
+                  "P99": 20.2055,
+                  "Max": 20.2055
+                }
+              },
+              "dense-boss": {
+                "LocalReadyMs": 18013.0679,
+                "WallFrameMs": {
+                  "N": 1081,
+                  "P50": 16.6524,
+                  "P95": 17.5048,
+                  "P99": 17.8801,
+                  "Max": 20.4208
+                }
+              }
+            },
+            "CompositeHudMs": {
+              "Samples": 4550,
+              "Average": 0.07978169,
+              "P50": 0.0243,
+              "P95": 0.3441,
+              "P99": 0.4098,
+              "Max": 28.9311
+            },
+            "Epoch2HudMs": {
+              "Samples": 1123,
+              "Average": 0.161543012,
+              "P50": 0.0725,
+              "P95": 0.3762,
+              "P99": 0.4382,
+              "Max": 0.7743
+            }
+          }
+        },
+        "final": {
+          "host": {
+            "RawCaptureSha256": "16c95f4660140e3f18094981ead3c907a40549d64066a2d904abf2b4dc4af568",
+            "Windows": {
+              "room": {
+                "LocalReadyMs": 35.3312,
+                "WallFrameMs": {
+                  "N": 2,
+                  "P50": 14.0143,
+                  "P95": 30.8784,
+                  "P99": 30.8784,
+                  "Max": 30.8784
+                }
+              },
+              "pause-settings": {
+                "LocalReadyMs": 124.9924,
+                "WallFrameMs": {
+                  "N": 8,
+                  "P50": 16.5415,
+                  "P95": 19.9074,
+                  "P99": 19.9074,
+                  "Max": 19.9074
+                }
+              },
+              "dense-boss": {
+                "LocalReadyMs": 18007.5114,
+                "WallFrameMs": {
+                  "N": 1081,
+                  "P50": 16.6676,
+                  "P95": 18.1838,
+                  "P99": 19.0099,
+                  "Max": 27.5251
+                }
+              }
+            },
+            "CompositeHudMs": {
+              "Samples": 4407,
+              "Average": 0.0264483318,
+              "P50": 0.0195,
+              "P95": 0.0467,
+              "P99": 0.1279,
+              "Max": 3.4179
+            },
+            "Epoch2HudMs": {
+              "Samples": 1126,
+              "Average": 0.03516412,
+              "P50": 0.0343,
+              "P95": 0.0442,
+              "P99": 0.0998,
+              "Max": 0.1439
+            }
+          },
+          "client": {
+            "RawCaptureSha256": "964b89d5395b91821e29c00d18976203a63cbc6d298a0ea6dd3688c2a1021302",
+            "Windows": {
+              "room": {
+                "LocalReadyMs": 35.0461,
+                "WallFrameMs": {
+                  "N": 2,
+                  "P50": 14.7752,
+                  "P95": 29.9922,
+                  "P99": 29.9922,
+                  "Max": 29.9922
+                }
+              },
+              "pause-settings": {
+                "LocalReadyMs": 103.7089,
+                "WallFrameMs": {
+                  "N": 7,
+                  "P50": 16.661,
+                  "P95": 19.6957,
+                  "P99": 19.6957,
+                  "Max": 19.6957
+                }
+              },
+              "dense-boss": {
+                "LocalReadyMs": 18012.5834,
+                "WallFrameMs": {
+                  "N": 1081,
+                  "P50": 16.6626,
+                  "P95": 17.5189,
+                  "P99": 17.7879,
+                  "Max": 20.6484
+                }
+              }
+            },
+            "CompositeHudMs": {
+              "Samples": 4417,
+              "Average": 0.0772029,
+              "P50": 0.0242,
+              "P95": 0.3142,
+              "P99": 0.3764,
+              "Max": 29.7588
+            },
+            "Epoch2HudMs": {
+              "Samples": 1125,
+              "Average": 0.147850573,
+              "P50": 0.07,
+              "P95": 0.3395,
+              "P99": 0.3819,
+              "Max": 0.8805
+            }
+          }
+        },
+        "A17ScanCounts": {
+          "SpriteGlobalScans": {
+            "host": {
+              "Before": 6,
+              "After": 4
+            },
+            "client": {
+              "Before": 6,
+              "After": 4
+            }
+          },
+          "HazardGlobalScans": {
+            "host": {
+              "Before": 3,
+              "After": 3
+            },
+            "client": {
+              "Before": 4,
+              "After": 3
+            }
+          }
+        }
+      },
+      "Presentation_B10": {
+        "Batch": "timing-20261210-014058",
+        "wp0probe": {
+          "host": {
+            "DialogueVisibleMs": 62062.3678,
+            "DialogueWallFrameMs": {
+              "N": 6665,
+              "P50": 9.2077,
+              "P95": 10.1507,
+              "P99": 10.8754,
+              "Max": 107.3321
+            }
+          },
+          "client": {
+            "DialogueVisibleMs": 62058.541,
+            "DialogueWallFrameMs": {
+              "N": 12393,
+              "P50": 4.9787,
+              "P95": 6.6983,
+              "P99": 7.1949,
+              "Max": 58.2483
+            }
+          }
+        },
+        "wp4present": {
+          "host": {
+            "DialogueVisibleMs": 62084.06250000001,
+            "DialogueWallFrameMs": {
+              "N": 6847,
+              "P50": 8.9503,
+              "P95": 9.8864,
+              "P99": 10.7097,
+              "Max": 115.1498
+            }
+          },
+          "client": {
+            "DialogueVisibleMs": 62063.62350000001,
+            "DialogueWallFrameMs": {
+              "N": 12395,
+              "P50": 5.0043,
+              "P95": 6.6762,
+              "P99": 7.1412,
+              "Max": 55.5128
+            }
+          }
+        },
+        "headpresent": {
+          "host": {
+            "DialogueVisibleMs": 62082.3107,
+            "DialogueWallFrameMs": {
+              "N": 6927,
+              "P50": 8.8622,
+              "P95": 9.7542,
+              "P99": 10.5437,
+              "Max": 104.047
+            }
+          },
+          "client": {
+            "DialogueVisibleMs": 70488.3569,
+            "DialogueWallFrameMs": {
+              "N": 14080,
+              "P50": 5.0027,
+              "P95": 6.6908,
+              "P99": 7.1347,
+              "Max": 54.8733
+            }
+          }
+        }
+      }
+    },
+    "FormalSaves": {
+      "Algorithm": "SHA256",
+      "Unchanged": true,
+      "Before": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "After": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      }
+    }
   }
 }
