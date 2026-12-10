@@ -71,6 +71,10 @@ internal static class PlayerMarkers
         tint=config.Bind("Visuals","P2Tint",false,"Recolor P2 locally");
         showArrows=config.Bind("Visuals","PlayerArrows",(legacy.Value&Markers.Arrow)!=0,"Show the P1 and P2 arrows locally");
         outline=config.Bind("Visuals","PlayerOutline",false,"Outline both players locally");
+#if THOIFNET_TEST
+        if(Plugin.Isolated && Environment.GetEnvironmentVariable("THOIFNET_B15") is string mode)
+            outline.Value=mode!="off";
+#endif
         palette=config.Bind("Visuals","P2Palette",Palette.Sakura,"P2 color for recoloring and outline");
         config.Remove(legacy.Definition);
         tint.SettingChanged+=(_,_)=>ApplyTint();
@@ -90,7 +94,7 @@ internal static class PlayerMarkers
 
     internal static async Task Prewarm(string path)
     {
-        if(!Tint)
+        if(!Tint && !OutlineEnabled)
         {
             if(Arrows) PrepareCrystals();
             return;
@@ -108,7 +112,13 @@ internal static class PlayerMarkers
     internal static async Task Prewarm(GameObject player)
     {
         if(Arrows) PrepareCrystals();
-        if(!Tint) return;
+        bool tintEnabled=Tint,outlineEnabled=OutlineEnabled;
+#if THOIFNET_TEST
+        var mode=Environment.GetEnvironmentVariable("THOIFNET_B15");
+        if(mode=="cold") outlineEnabled=false;
+        if(mode!=null) Plugin.Log.LogInfo($"B15 prewarm outline={outlineEnabled} enabled={OutlineEnabled} cached={masks.Count}");
+#endif
+        if(!tintEnabled && !outlineEnabled) return;
         var actor=player.GetComponentInChildren<Player>(true);
         var skeletons=new[]{actor.NormalAnim,actor.ChickenAnim}
             .Concat(player.GetComponentsInChildren<PlayerSpine>(true).Select(spine=>spine.Anim.skeletonDataAsset));
@@ -119,13 +129,17 @@ internal static class PlayerMarkers
         var work=new List<Task<Texture2D?>>();
         foreach(var source in materials.Select(material=>material.mainTexture).Distinct())
         {
-            work.Add(WarmAtlas(source,color));
+            if(tintEnabled) work.Add(WarmAtlas(source,color));
+            if(outlineEnabled && OutlineEnabled) work.Add(WarmMask(source));
             await Task.Yield();
             if(current!=generation) return;
         }
         await Task.WhenAll(work);
         if(current!=generation) return;
-        foreach(var material in materials) PrepareMaterial(material,color);
+#if THOIFNET_TEST
+        if(mode!=null) Plugin.Log.LogInfo($"B15 prewarm complete ready={masks.Values.Count(mask=>mask.IsCompleted)}");
+#endif
+        if(tintEnabled) foreach(var material in materials) PrepareMaterial(material,color);
     }
 
     private static Task<Texture2D?> WarmAtlas(Texture source,Palette color)
@@ -133,6 +147,12 @@ internal static class PlayerMarkers
         var key=(source,color);
         if(!tintedAtlases.TryGetValue(key,out var work) || work.IsFaulted || work.IsCanceled)
             tintedAtlases[key]=work=TintAtlas(source,generation,color);
+        return work;
+    }
+
+    private static Task<Texture2D?> WarmMask(Texture source)
+    {
+        if(!masks.TryGetValue(source,out var work)) masks.Add(source,work=OutlineAtlas(source,generation));
         return work;
     }
 
@@ -392,6 +412,10 @@ internal static class PlayerMarkers
         private readonly Dictionary<Material,Material> materials=new();
         private readonly MaterialPropertyBlock color=new();
         private Color appliedColor;
+#if THOIFNET_TEST
+        private readonly long created=System.Diagnostics.Stopwatch.GetTimestamp();
+        private bool firstVisible;
+#endif
 
         internal PlayerOutline(SkeletonAnimation rig,MeshRenderer source)
         {
@@ -426,7 +450,7 @@ internal static class PlayerMarkers
                         var atlas=original.mainTexture;
                         foreach(var pair in tintedMaterials)
                             if(pair.Value==original) {atlas=pair.Key.Source.mainTexture;break;}
-                        if(!masks.TryGetValue(atlas,out var work)) masks.Add(atlas,work=OutlineAtlas(atlas,generation));
+                        var work=WarmMask(atlas);
                         if(!work.IsCompleted) {Hide();return;}
                         rim=new Material(original) {mainTexture=work.GetAwaiter().GetResult()};
                         materials.Add(original,rim);
@@ -444,6 +468,13 @@ internal static class PlayerMarkers
                 foreach(var renderer in rims) renderer.SetPropertyBlock(color);
             }
             root.SetActive(true);
+#if THOIFNET_TEST
+            if(!firstVisible && Environment.GetEnvironmentVariable("THOIFNET_B15")!=null)
+            {
+                firstVisible=true;
+                Plugin.Log.LogInfo(FormattableString.Invariant($"B15 first outline ms={(System.Diagnostics.Stopwatch.GetTimestamp()-created)*1000.0/System.Diagnostics.Stopwatch.Frequency:F1}"));
+            }
+#endif
             float width=2*camera.orthographicSize/camera.pixelHeight*3.0f;
             for(int i=0;i<rims.Length;i++)
             {
