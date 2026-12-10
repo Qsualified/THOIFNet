@@ -358,10 +358,10 @@ internal static class CoopLobbyTest
             Mark("disconnect-abort");
             yield return EnterReady();
             yield return Wait("final countdown",()=>session.LobbySeconds==3);
-            var start=Time.realtimeSinceStartupAsDouble;
+            var start=NativeLobbyPage.Field<double>(session,"startAt")-3;
             ScreenCapture.CaptureScreenshot(Path.Combine(run!,role+"-room.png"));
             yield return Wait("automatic start",()=>CoopSession.Hero!=null);
-            Check(Time.realtimeSinceStartupAsDouble-start>=2.8,"host runs the full three-second countdown");
+            Check(session.LobbyEntryStarted-start>=3,"host runs the full three-second countdown");
         }
         else if(role=="guest")
         {
@@ -441,6 +441,8 @@ internal static class CoopLobbyTest
 
         yield return Wait("both entered the original Hero campaign",()=>CoopSession.Hero?.CampEntered==true &&
             !CoopSession.Starting && !LoadingPanel.Instance.gameObject.activeInHierarchy);
+        if(Environment.GetEnvironmentVariable("THOIFNET_A08")!=null)
+            Plugin.Log.LogInfo(FormattableString.Invariant($"A08 {role} entryMs={(Time.realtimeSinceStartupAsDouble-plugin.Room!.LobbyEntryStarted)*1000:F1}"));
         Check(!CoopLobbyPage.IsOpen && CoopSession.Hero!.Level==-1,"room page closes and native camp loads");
         Mark(role+"-entered");
         yield return Wait("both camps loaded",()=>Seen("host-entered") && Seen("guest-entered"));

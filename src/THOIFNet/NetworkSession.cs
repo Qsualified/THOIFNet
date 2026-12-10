@@ -525,7 +525,7 @@ internal sealed partial class NetworkSession : IDisposable
 
     private void EnterHero()
     {
-        ResetLobbyStart();
+        ResetLobbyStart(entering:true);
         CoopLobbyPage.Hide(false);
         EquipmentUI.Hide(); EncounterUI.Hide(); RoundPresentation.Reset();
         RemoteReady = false;
@@ -1651,6 +1651,7 @@ internal sealed partial class NetworkSession : IDisposable
         using var wp0=new Wp0MeasurementTest.Segment("Leave.DisposeNetwork");
 #endif
         disposed=true;
+        ReleaseCampPreload();
         DrainDeferred();
         Lobby.ReleaseBasePreload();
         FlushLatencySensitive();

@@ -9,7 +9,11 @@ using HarmonyLib;
 using LiteNetLib.Utils;
 using Rabi;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.InputSystem;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceLocations;
+using UnityEngine.ResourceManagement.ResourceProviders;
 
 namespace THOIFNet;
 
@@ -87,9 +91,14 @@ internal static class HeroBattleSceneResources
         if(CoopSession.HeroInFlow is not {Leaving:false} run) return;
         if(run.Level>=0 && run.Camp.Phase==CampPhase.Loading && scenePath==ToolFun.Get1K2K4KPath(DataMgr.AssetPathDic[run.Row.sceneId]))
             __result=Task.WhenAll(__result,run.Camp.BattleResources);
-        else if(run.Level==-1 && scenePath==ToolFun.Get1K2K4KPath(
-            BaseSingleTon<ConfigManager>.Instance.cfgScene[EnumScene.A999].path))
-            __result=Task.WhenAll(__result,CombatTips.LoadCampPlayerVisuals(DataMgr.AssetPathDic[run.Row.playerId]),
+        else if(run.Level==-1 && scenePath==ToolFun.Get1K2K4KPath(HeroCampPreload.ScenePath))
+            __result=FinishCampLoad(__result,run,NetworkSession.Instance!.TakeCampPreload());
+    }
+
+    private static async Task FinishCampLoad(Task scene,HeroRun run,HeroCampPreload? preload)
+    {
+        using(preload)
+            await Task.WhenAll(scene,CombatTips.LoadCampPlayerVisuals(DataMgr.AssetPathDic[run.Row.playerId]),
                 CoopSession.Host?WarmCampEncyclopedia():Task.CompletedTask);
     }
 
@@ -99,7 +108,7 @@ internal static class HeroBattleSceneResources
     {
         if(TuJianTongJiPanel.m_Instance) return;
         var kind=PanelEnum.图鉴统计界面;
-        var prefabPath=UIMgr.Instance.获取挂载点和资源路径(kind).Path;
+        var prefabPath=HeroCampPreload.EncyclopediaPath;
         var asset=await BaseSingleTon<AssetManager>.Instance.LoadAssetAsync<GameObject>(prefabPath);
         if(TuJianTongJiPanel.m_Instance) return;
         var parent=UIMgr.Instance.获取挂载点和资源路径(kind).Parent;
@@ -108,6 +117,53 @@ internal static class HeroBattleSceneResources
         panel.Init();
         panel.gameObject.SetActive(false);
         BaseMonoSingleTon<GameManager>.Instance.PanelStateDic[kind]=true;
+    }
+}
+
+// One lobby countdown owns the player prefab, the host's encyclopedia prefab and
+// A999's bundle dependencies. The native scene and UI loaders still own entry.
+internal sealed class HeroCampPreload : IDisposable
+{
+    internal static string ScenePath=>BaseSingleTon<ConfigManager>.Instance.cfgScene[EnumScene.A999].path;
+    internal static string EncyclopediaPath=>UIMgr.Instance.获取挂载点和资源路径(PanelEnum.图鉴统计界面).Path;
+    private readonly AsyncOperationHandle<IList<IResourceLocation>> scene;
+    private readonly List<AsyncOperationHandle> assets=new();
+
+    internal HeroCampPreload(bool host)
+    {
+        var config=BaseSingleTon<ConfigManager>.Instance;
+        assets.Add(EquipmentVisuals.BeginPrefabLoad(DataMgr.AssetPathDic[config.cfgLevel[-1].playerId]));
+        if(host) assets.Add(Addressables.LoadAssetAsync<GameObject>(
+            ToolFun.GetCurLanguagePath(ToolFun.Get1K2K4KPath(EncyclopediaPath))));
+        scene=Addressables.LoadResourceLocationsAsync(ToolFun.GetCurLanguagePath(ToolFun.Get1K2K4KPath(ScenePath)));
+        scene.Completed+=LoadBundles;
+#if THOIFNET_TEST
+        if(Environment.GetEnvironmentVariable("THOIFNET_A08")!=null)
+            Plugin.Log.LogInfo($"A08 preload started prefabs={assets.Count}");
+#endif
+    }
+
+    private void LoadBundles(AsyncOperationHandle<IList<IResourceLocation>> locations)
+    {
+        if(locations.Status!=AsyncOperationStatus.Succeeded)
+        {
+            Plugin.Log.LogWarning("Camp preload could not resolve A999: "+locations.OperationException);
+            return;
+        }
+        foreach(var dependency in locations.Result.SelectMany(location=>location.Dependencies).Distinct())
+            assets.Add(Addressables.ResourceManager.ProvideResource<IAssetBundleResource>(dependency));
+    }
+
+    public void Dispose()
+    {
+#if THOIFNET_TEST
+        if(Environment.GetEnvironmentVariable("THOIFNET_A08")!=null)
+            Plugin.Log.LogInfo($"A08 preload released assets={assets.Count} ready={assets.Count(asset=>asset.IsDone)}");
+#endif
+        scene.Completed-=LoadBundles;
+        Addressables.Release(scene);
+        foreach(var asset in assets) Addressables.Release(asset);
+        assets.Clear();
     }
 }
 
