@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 using UnityEngine;
 
@@ -121,7 +122,7 @@ internal static class ActorContexts
         .Where(f => !f.IsLiteral && !f.IsInitOnly)
         .Concat(new[]{AccessTools.Field(typeof(SpellChange),nameof(SpellChange.QTimes)),AccessTools.Field(typeof(SpellChange),nameof(SpellChange.ETimes)),AccessTools.Field(typeof(SpellChange),nameof(SpellChange.PlayerNormal))}).ToArray();
     private static readonly Dictionary<int, CoopActor> components = new Dictionary<int, CoopActor>();
-    private static readonly Dictionary<Type, FieldInfo?> ownerFields = new Dictionary<Type, FieldInfo?>();
+    private static readonly Dictionary<Type,Func<object,object?>?> ownerFields=new();
     internal static CoopActor Register(Player player, int id)
     {
         var actor = new CoopActor(id, player);
@@ -140,9 +141,9 @@ internal static class ActorContexts
             if(component==null) return null;
             var id=component.GetInstanceID();
             if(component is Bullet && ProjectileOwners.Owners.TryGetValue(id,out var projectileOwner)) return projectileOwner;
-            if(component is Collider2D)
+            if(component is Collider2D collider)
             {
-                var bullet=component.GetComponentInParent<Bullet>();
+                var bullet=ProjectileOwners.FindBullet(collider);
                 if(bullet!=null && ProjectileOwners.Owners.TryGetValue(bullet.GetInstanceID(),out var collisionOwner)) return collisionOwner;
             }
             if(components.TryGetValue(id,out var mapped)) return mapped;
@@ -157,14 +158,28 @@ internal static class ActorContexts
         if(target is BaseBuff buff) return Resolve(buff.Owner.Mono);
         if (target == null) return null;
         var type = target.GetType();
-        if (!ownerFields.TryGetValue(type, out var field))
-            ownerFields[type] = field = type.GetField("<>4__this", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        return field == null ? null : Resolve(field.GetValue(target));
+        if(!ownerFields.TryGetValue(type,out var readOwner))
+            ownerFields[type]=readOwner=CompileOwnerField(type);
+        return readOwner==null?null:Resolve(readOwner(target));
+    }
+    private static Func<object,object?>? CompileOwnerField(Type type)
+    {
+        var field=type.GetField("<>4__this",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic);
+        if(field==null) return null;
+        var declaring=field.DeclaringType!;
+        var method=new DynamicMethod("ReadClosureOwner",typeof(object),new[]{typeof(object)},typeof(ActorContexts).Module,true);
+        var il=method.GetILGenerator();
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(declaring.IsValueType?OpCodes.Unbox:OpCodes.Castclass,declaring);
+        il.Emit(OpCodes.Ldfld,field);
+        if(field.FieldType.IsValueType) il.Emit(OpCodes.Box,field.FieldType);
+        il.Emit(OpCodes.Ret);
+        return (Func<object,object?>)method.CreateDelegate(typeof(Func<object,object?>));
     }
     internal static void Reset()
     {
         ActorEventPatch.Reset();BuffEventPatch.Reset();ActorTweenContext.Owners.Clear();
-        Actors.Clear(); components.Clear(); Current=null; ProjectileOwners.Owners.Clear();
+        Actors.Clear(); components.Clear(); Current=null; ProjectileOwners.Reset();
     }
     private static CoopActor Ambient
     {

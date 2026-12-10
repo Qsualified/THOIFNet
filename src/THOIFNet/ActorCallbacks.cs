@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 
@@ -63,13 +64,74 @@ internal static class ActorTimerPatch
 internal static class ProjectileOwners
 {
     internal static readonly Dictionary<int,CoopActor> Owners = new Dictionary<int,CoopActor>();
+    private static readonly ConditionalWeakTable<Collider2D,Binding> colliders=new();
+    private static readonly ConditionalWeakTable<Bullet,Lifetime> lifetimes=new();
+
+    private sealed class Lifetime { internal bool Reused; }
+    private sealed class Binding
+    {
+        internal readonly Bullet Bullet;
+        private readonly Lifetime lifetime;
+        private readonly List<Transform> parents=new();
+
+        internal Binding(Bullet bullet,Transform collider)
+        {
+            Bullet=bullet;
+            lifetime=lifetimes.GetOrCreateValue(bullet);
+            var root=bullet.transform;
+            for(var node=collider;node!=root;)
+            {
+                node=node.parent;
+                parents.Add(node);
+            }
+        }
+
+        internal bool Matches(Collider2D collider)
+        {
+            if(lifetime.Reused || Bullet==null) return false;
+            if(parents.Count==0) return true;
+            if(!Bullet.gameObject.activeInHierarchy) return false;
+            // Moving an intermediate parent can also change the nearest Bullet.
+            var node=collider.transform;
+            foreach(var parent in parents)
+            {
+                node=node.parent;
+                if(node!=parent) return false;
+            }
+            return true;
+        }
+    }
+
+    internal static Bullet? FindBullet(Collider2D collider)
+    {
+        if(colliders.TryGetValue(collider,out var binding))
+        {
+            if(binding.Matches(collider)) return binding.Bullet;
+            colliders.Remove(collider);
+        }
+        var bullet=collider.GetComponentInParent<Bullet>();
+        if(bullet!=null) colliders.Add(collider,new Binding(bullet,collider.transform));
+        return bullet;
+    }
+
+    internal static void Reuse(Bullet bullet)
+    {
+        Owners.Remove(bullet.GetInstanceID());
+        if(lifetimes.TryGetValue(bullet,out var lifetime))
+        {
+            lifetime.Reused=true;
+            lifetimes.Remove(bullet);
+        }
+    }
+
+    internal static void Reset() {Owners.Clear();colliders.Clear();lifetimes.Clear();}
 }
 
 [HarmonyPatch(typeof(Bullet), nameof(Bullet.OnSpawn))]
 internal static class BulletReusePatch
 {
     [HarmonyPriority(Priority.First)]
-    private static void Prefix(Bullet __instance) => ProjectileOwners.Owners.Remove(__instance.GetInstanceID());
+    private static void Prefix(Bullet __instance) => ProjectileOwners.Reuse(__instance);
 }
 
 [HarmonyPatch(typeof(Bullet), nameof(Bullet.InitFinish))]
