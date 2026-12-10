@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -152,6 +153,13 @@ internal sealed class HeroPairStore
     internal HeroPairCommit? Current { get; private set; }
     internal string Head { get; private set; } = "";
     private readonly HashSet<string> operations = new HashSet<string>(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string,ValidatedLine[]> histories=new(StringComparer.Ordinal);
+    private readonly struct ValidatedLine
+    {
+        internal readonly string Text,Parent,Operation;
+        internal ValidatedLine(string text,string parent,string operation)
+        {Text=text;Parent=parent;Operation=operation;}
+    }
     private const string Journal = "THOIFNet Pair Journal 1";
     private readonly bool background;
     private string segment = "";
@@ -219,12 +227,17 @@ internal sealed class HeroPairStore
         return BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(payload))).Replace("-","").ToLowerInvariant();
     }
 
-    private HeroPairCommit Parse(string line,string previous,int revision)
+    private static string CheckedPayload(string line)
     {
         if (line.Length < 66 || line[64] != ' ') throw new InvalidDataException("配对档提交不完整");
         string payload = line.Substring(65);
         if (Digest(payload) != line.Substring(0,64)) throw new InvalidDataException("配对档校验失败");
-        var item = JsonConvert.DeserializeObject<HeroPairCommit>(payload) ?? throw new InvalidDataException("配对档为空");
+        return payload;
+    }
+
+    private HeroPairCommit Parse(string payload,string previous,int revision)
+    {
+        var item = Deserialize(payload);
         if (item.Format != 1 || item.Rules != Rules || item.Pair != Pair || item.Parent != previous ||
             item.Revision != revision || item.EconomyRevision<0 || item.EconomyRevision>revision || string.IsNullOrEmpty(item.Operation) || item.Players?.Length != 2)
             throw new InvalidDataException("配对档格式、规则、身份或提交链不兼容");
@@ -283,8 +296,15 @@ internal sealed class HeroPairStore
         return item;
     }
 
+    private static HeroPairCommit Deserialize(string payload) =>
+        JsonConvert.DeserializeObject<HeroPairCommit>(payload) ?? throw new InvalidDataException("配对档为空");
+
     private void Load(string path,string parts)
     {
+        var cacheKey=Path.GetFullPath(path);
+        histories.TryGetValue(cacheKey,out var cached);
+        var validated=new List<ValidatedLine>(cached?.Length??0);
+        string? tipPayload=null;
         // The open index remains a consistent snapshot across atomic replacement.
         using var file=new StreamReader(new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read|FileShare.Delete));
         string? header=file.ReadLine();
@@ -317,15 +337,34 @@ internal sealed class HeroPairStore
             if(Lines.Count==0 || Head!=header) throw new InvalidDataException("配对档头与提交链不符："+path);
             legacy=Lines.ToArray();
         }
-    }
+        // Only the tip is needed at runtime. Its object graph belongs to this store.
+        if(tipPayload!=null) Current=Deserialize(tipPayload);
+        histories[cacheKey]=validated.ToArray();
 
-    private void ReadLines(TextReader reader)
-    {
-        for(string? line;(line=reader.ReadLine())!=null;)
+        void ReadLines(TextReader reader)
         {
-            var item=Parse(line,Head,Lines.Count+1);
-            if (!operations.Add(item.Operation)) throw new InvalidDataException("配对档操作重复");
-            Lines.Add(line); Current = item; Head=line.Substring(0,64);
+            for(string? line;(line=reader.ReadLine())!=null;)
+            {
+                var payload=CheckedPayload(line);
+                int index=Lines.Count;
+                ValidatedLine entry;
+                // The exact line was validated for this pair and revision. Check its
+                // parent again against the chain read from disk in this load.
+                if(cached!=null && index<cached.Length && cached[index].Text==line && cached[index].Parent==Head)
+                {
+                    entry=cached[index];
+                    tipPayload=payload;
+                }
+                else
+                {
+                    Current=Parse(payload,Head,index+1);
+                    entry=new ValidatedLine(line,Current.Parent,Current.Operation);
+                    tipPayload=null;
+                }
+                if(!operations.Add(entry.Operation)) throw new InvalidDataException("配对档操作重复");
+                validated.Add(entry);
+                Lines.Add(entry.Text);Head=line.Substring(0,64);
+            }
         }
     }
 
@@ -361,7 +400,7 @@ internal sealed class HeroPairStore
             }
             else
             {
-                tip = Parse(line,previous,index+1);
+                tip = Parse(CheckedPayload(line),previous,index+1);
                 if (operations.Contains(tip.Operation) || !addedIds.Add(tip.Operation)) throw new InvalidDataException("配对档操作重复");
                 additions.Add(line);
             }

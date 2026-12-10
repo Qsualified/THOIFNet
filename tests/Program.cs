@@ -205,6 +205,21 @@ try
     durableStore.Begin(run,a,new[]{new HeroMeta(),new HeroMeta()});
     durableStore.PendingWrite.GetAwaiter().GetResult();
     Check(durableStore.DurableRevision==1 && new HeroPairStore(isolatedRevision.FullName,b,a).DurableRevision==1,"new and reloaded revisions reflect disk");
+    var reloaded=new HeroPairStore(isolatedRevision.FullName,b,a);
+    var cleanCoins=reloaded.Current!.Players[0].Coins;
+    reloaded.Current.Players[0].Coins++;
+    reloaded.Current.Camp.Performances.Add("runtime","edited");
+    var reopened=new HeroPairStore(isolatedRevision.FullName,a,b);
+    Check(reopened.Current!.Players[0].Coins==cleanCoins && reopened.Current.Camp.Performances.Count==0,
+        "A18 cached history keeps runtime changes out of subsequent reads");
+    var part=Directory.GetFiles(reloaded.PartsPath).Single();
+    var originalPart=File.ReadAllText(part);
+    File.WriteAllText(part,originalPart+"corrupt");
+    try
+    {
+        Reject(()=>new HeroPairStore(isolatedRevision.FullName,b,a),"A18 cached history checks the segment on disk again");
+    }
+    finally {File.WriteAllText(part,originalPart);}
     using var held=new FileStream(durableStore.FilePath+".lock",FileMode.Open,FileAccess.ReadWrite,FileShare.None);
     durableStore.Finish(run);
     bool failed=false;
