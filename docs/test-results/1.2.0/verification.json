@@ -32133,5 +32133,3846 @@
         "Extended weak-network matrix for WP7"
       ]
     }
+  },
+  "WP8_WP9": {
+    "VerifiedAtUtc": "2026-12-10T11:54:34+00:00",
+    "BaseCommit": "f2e1aaaf3da01b1a25568f4d1a67afa3edc4a549",
+    "SourceCommit": "bd1ab6c02be3ad25e89b7fe9eb2cbe0d30fce0b9",
+    "Protocol": 26,
+    "Commits": {
+      "A08": "7bd15fc1cd1389573497aa0aa0763cbe084ad6ea",
+      "A16": "7a0753df32f77f5d5d772ea10aa7faa1fa0c1361",
+      "B15": "978bc23d4a05a3dee2403d1f25803495df24f39f",
+      "F05": "bd1ab6c02be3ad25e89b7fe9eb2cbe0d30fce0b9"
+    },
+    "TestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+    "Build": {
+      "test": {
+        "ModSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+        "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+        "AssemblyVersion": "1.2.0.0",
+        "TypeDefinitions": 1445,
+        "TestTypeCount": 494,
+        "Warnings": 0,
+        "Errors": 0,
+        "Log": {
+          "Path": ".cache/wp8-wp9/build-test.log",
+          "Sha256": "0b5e0e4a4589de380361066220904c90dd3ae4d3e78b584de8fa56084d7461c9"
+        }
+      },
+      "production": {
+        "ModSha256": "e2432f3ce916179910e19c689f147053d9657d640024b58d9aca09ddf9366034",
+        "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+        "AssemblyVersion": "1.2.0.0",
+        "TypeDefinitions": 825,
+        "TestTypeCount": 0,
+        "Warnings": 0,
+        "Errors": 0,
+        "Log": {
+          "Path": ".cache/wp8-wp9/build-production.log",
+          "Sha256": "8f76733222df7000e79f34e5714cf7d09400887f6968b6ee94cb29181d2deb43"
+        }
+      }
+    },
+    "Assertions": {
+      "Debug": {
+        "Count": 4134,
+        "Log": {
+          "Path": ".cache/wp8-wp9/full-Debug.log",
+          "Sha256": "a50c3702068ea954a7722ab8685497ee43bc5e97a7828f094349ebcd1f75aa8e"
+        }
+      },
+      "Release": {
+        "Count": 4135,
+        "Log": {
+          "Path": ".cache/wp8-wp9/full-Release.log",
+          "Sha256": "b1acee433f13ed724961ab00891293113cfd5a6116ce0b6a2407d29f76d2d4d0"
+        }
+      },
+      "PureDotNet": {
+        "Debug": 4096,
+        "Release": 4096,
+        "Warnings": 0,
+        "Errors": 0,
+        "Log": {
+          "Path": ".cache/wp8-wp9/ci.log",
+          "Sha256": "42ee55baba419803bde3b96439a94de0e038f5fb8c0e91610641e124aadc6d50"
+        }
+      }
+    },
+    "Python": {
+      "Count": 10,
+      "Passed": true,
+      "Log": {
+        "Path": ".cache/wp8-wp9/python.log",
+        "Sha256": "85c4630c41d7eeed09d80844b2ce100ebc2561ed0bf02d44f81c4c0954db63a8"
+      }
+    },
+    "F05": {
+      "Passed": true,
+      "LocalFreshCheckout": true,
+      "GamePathPropsPresent": false,
+      "GameManagedPresent": false,
+      "DotnetSdk": "10.0.401",
+      "PythonVersion": "3.13.5",
+      "PythonTests": 10,
+      "Workflow": {
+        "Path": ".github/workflows/ci.yml",
+        "Sha256": "6527b776ccf84e68ed719e40d78676d2e073962ff1391c2123c33613f95b3cb8"
+      },
+      "IsolationLog": {
+        "Path": ".cache/wp8-wp9/ci-isolation.log",
+        "Sha256": "d2aea0e9aa96f865173de66dc9098c3a4586f4279d2814cd4516bf320aaca1cc"
+      },
+      "Log": {
+        "Path": ".cache/wp8-wp9/ci.log",
+        "Sha256": "42ee55baba419803bde3b96439a94de0e038f5fb8c0e91610641e124aadc6d50"
+      }
+    },
+    "A08": {
+      "EnterHeroToCampReady": {
+        "off": {
+          "host": {
+            "SamplesMs": [
+              11043.1,
+              11483.8
+            ],
+            "MedianMs": 11263.45
+          },
+          "guest": {
+            "SamplesMs": [
+              10153.1,
+              10009.9
+            ],
+            "MedianMs": 10081.5
+          }
+        },
+        "on": {
+          "host": {
+            "SamplesMs": [
+              7978.8,
+              6646.0,
+              6966.7
+            ],
+            "MedianMs": 6966.7
+          },
+          "guest": {
+            "SamplesMs": [
+              6765.1,
+              5592.5,
+              5393.0
+            ],
+            "MedianMs": 5592.5
+          }
+        }
+      },
+      "Measurement": "EnterHero through CampEntered and loading panel hidden",
+      "Cancellation": "Host unready, guest unready and guest disconnect dropped the countdown resource handles"
+    },
+    "A16": {
+      "CloneCreation": {
+        "preTemplate": {
+          "对话界面": {
+            "SamplesMs": [
+              3.221,
+              3.037,
+              2.979,
+              3.333,
+              2.873,
+              1.644
+            ],
+            "MedianMs": 3.008
+          },
+          "普双右汉语": {
+            "SamplesMs": [
+              0.721,
+              0.772,
+              1.036,
+              1.112,
+              0.77,
+              0.766,
+              1.804,
+              0.711,
+              0.653,
+              0.484,
+              0.649,
+              0.579,
+              0.431,
+              0.49,
+              0.64,
+              0.617,
+              0.506,
+              0.594,
+              0.546,
+              0.636,
+              0.278
+            ],
+            "MedianMs": 0.64
+          },
+          "普单右汉语": {
+            "SamplesMs": [
+              0.606,
+              0.824,
+              0.525,
+              1.142,
+              0.485,
+              0.471,
+              0.573,
+              0.511,
+              0.505,
+              0.477,
+              0.492,
+              0.568
+            ],
+            "MedianMs": 0.518
+          },
+          "勇者模式弹窗A": {
+            "SamplesMs": [
+              0.695
+            ],
+            "MedianMs": 0.695
+          },
+          "勇者模式弹窗A1": {
+            "SamplesMs": [
+              0.458,
+              0.55,
+              0.482
+            ],
+            "MedianMs": 0.482
+          },
+          "热度与难度界面": {
+            "SamplesMs": [
+              37.957,
+              13.701,
+              11.797,
+              11.98
+            ],
+            "MedianMs": 12.841
+          },
+          "勇者模式内容提示": {
+            "SamplesMs": [
+              0.508,
+              0.4,
+              0.489,
+              0.516
+            ],
+            "MedianMs": 0.498
+          },
+          "勇者模式_符卡变化": {
+            "SamplesMs": [
+              0.703,
+              0.677
+            ],
+            "MedianMs": 0.69
+          },
+          "无敌宣言": {
+            "SamplesMs": [
+              0.606,
+              0.876
+            ],
+            "MedianMs": 0.741
+          },
+          "魔理沙宣言": {
+            "SamplesMs": [
+              0.495,
+              0.573
+            ],
+            "MedianMs": 0.534
+          },
+          "勇者模式弹窗B": {
+            "SamplesMs": [
+              0.515
+            ],
+            "MedianMs": 0.515
+          },
+          "房间选择界面": {
+            "SamplesMs": [
+              1.201
+            ],
+            "MedianMs": 1.201
+          },
+          "勇者模式弹窗G": {
+            "SamplesMs": [
+              0.556
+            ],
+            "MedianMs": 0.556
+          }
+        },
+        "template": {
+          "对话界面": {
+            "SamplesMs": [
+              4.489,
+              2.269,
+              4.633,
+              2.779,
+              2.555,
+              4.563,
+              2.72
+            ],
+            "MedianMs": 2.779
+          },
+          "普双右汉语": {
+            "SamplesMs": [
+              1.167,
+              0.765,
+              0.584,
+              0.697,
+              0.614,
+              0.546,
+              0.668,
+              0.823,
+              0.756,
+              0.666,
+              1.252,
+              0.601,
+              0.603,
+              1.043,
+              1.073,
+              0.757,
+              1.025,
+              0.696,
+              0.825,
+              0.503
+            ],
+            "MedianMs": 0.726
+          },
+          "普单右汉语": {
+            "SamplesMs": [
+              0.482,
+              0.81,
+              0.797,
+              0.444,
+              1.086,
+              0.787,
+              1.445,
+              0.936,
+              0.893,
+              0.552,
+              3.189,
+              0.775
+            ],
+            "MedianMs": 0.804
+          },
+          "勇者模式弹窗A": {
+            "SamplesMs": [
+              0.765
+            ],
+            "MedianMs": 0.765
+          },
+          "勇者模式弹窗A1": {
+            "SamplesMs": [
+              0.501,
+              0.674,
+              1.83
+            ],
+            "MedianMs": 0.674
+          },
+          "热度与难度界面": {
+            "SamplesMs": [
+              22.348,
+              9.151,
+              18.157,
+              11.941
+            ],
+            "MedianMs": 15.049
+          },
+          "勇者模式内容提示": {
+            "SamplesMs": [
+              0.791,
+              0.369,
+              0.481,
+              0.425
+            ],
+            "MedianMs": 0.453
+          },
+          "勇者模式_符卡变化": {
+            "SamplesMs": [
+              0.67,
+              0.516
+            ],
+            "MedianMs": 0.593
+          },
+          "无敌宣言": {
+            "SamplesMs": [
+              0.185,
+              0.307
+            ],
+            "MedianMs": 0.246
+          },
+          "皮丝宣言": {
+            "SamplesMs": [
+              0.332,
+              0.327
+            ],
+            "MedianMs": 0.33
+          },
+          "勇者模式弹窗B": {
+            "SamplesMs": [
+              0.497
+            ],
+            "MedianMs": 0.497
+          },
+          "房间选择界面": {
+            "SamplesMs": [
+              1.365
+            ],
+            "MedianMs": 1.365
+          },
+          "勇者模式弹窗G": {
+            "SamplesMs": [
+              0.456
+            ],
+            "MedianMs": 0.456
+          }
+        }
+      },
+      "ComparedViews": "Dialogue, lesson, difficulty and room panels, and declarations",
+      "VisualChecks": [
+        "final-visual",
+        "final-play",
+        "final-stability",
+        "final-seven"
+      ],
+      "SameBuildStabilityComparison": {
+        "Template": "final-stability",
+        "Baseline": "a16-final-off",
+        "FirstDifficultyPanelMs": {
+          "Baseline": 11.98,
+          "Template": 11.941
+        }
+      },
+      "Observation": "Clone time varies by view and run. Screenshots and native selection comparisons verified textures after scene changes."
+    },
+    "B15": {
+      "FirstVisibleOutlineInFirstCamp": {
+        "off": {},
+        "cold": {
+          "host": {
+            "SamplesMs": [
+              420.2,
+              401.2
+            ],
+            "MedianMs": 410.7
+          },
+          "client": {
+            "SamplesMs": [
+              484.9,
+              332.1
+            ],
+            "MedianMs": 408.5
+          }
+        },
+        "on": {
+          "host": {
+            "SamplesMs": [
+              9.9,
+              0.2
+            ],
+            "MedianMs": 5.05
+          },
+          "client": {
+            "SamplesMs": [
+              11.5,
+              0.3
+            ],
+            "MedianMs": 5.9
+          }
+        }
+      },
+      "EnabledReadyMasks": {
+        "host": 3,
+        "client": 2
+      },
+      "DisabledReadyMasks": 0,
+      "Screenshot": "b15-on/client first-camp-guest.png"
+    },
+    "FormalSaves": {
+      "Before": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "After": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "Unchanged": true
+    },
+    "SameMachineMatrix": {
+      "a08-final-off-1": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-final-off-1/report.json",
+          "Sha256": "9598208d0399ddbf85a3ca6651809f02aa8dc30d3563db9d63270cc3062eb084"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "cf06e92308afe01d3ee6b94a16b951a28823e1f4fea017e540fcbeb7ed627f80",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111447-273-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-off-1/host/unity.log",
+              "Sha256": "1fc837259b4773e3138bf9937d98b21da7103167ddb283b65b8a533c4ca3589c"
+            },
+            "Measurements": [
+              "LOBBY PASS guest cancellation aborts countdown",
+              "LOBBY PASS host cancellation aborts countdown",
+              "LOBBY PASS disconnect aborts countdown and host stays listening",
+              "LOBBY PASS host runs the full three-second countdown",
+              "A08 host entryMs=9404.6"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-final-off-1/host/performance.json",
+              "Sha256": "f162cc4a4a96b75f01846b7cfd5ba37d21073a8defbe5b804b010bb2c9612472"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "cf06e92308afe01d3ee6b94a16b951a28823e1f4fea017e540fcbeb7ed627f80",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111447-273-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-off-1/guest/unity.log",
+              "Sha256": "f78070855817639e677817df60bfebfd69dc80c1a995c5413445fb29dbe32e49"
+            },
+            "Measurements": [
+              "A08 guest entryMs=8148.4"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-final-off-1/guest/performance.json",
+              "Sha256": "fc11276f3b3612050463b1341aecca88d62745caa08460e68a495991394aa595"
+            }
+          },
+          "third": {
+            "InstalledTestDllSha256": "cf06e92308afe01d3ee6b94a16b951a28823e1f4fea017e540fcbeb7ed627f80",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111447-273-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-off-1/third/unity.log",
+              "Sha256": "2d7cefca624d7365262e973a96e278042acca492e1bc7c059d7edb77d333d412"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a08-final-off-2": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-final-off-2/report.json",
+          "Sha256": "c9d77c3a0923f2bcfcb0eac602ede5d1f6005f5abbd4737dc0e4b40162331a74"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111911-115-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-off-2/host/unity.log",
+              "Sha256": "f5d3f6d4b4ec0babd570f95fdab5a6e94fed6a5763d9fa6224788796b3f48a7a"
+            },
+            "Measurements": [
+              "LOBBY PASS guest cancellation aborts countdown",
+              "LOBBY PASS host cancellation aborts countdown",
+              "LOBBY PASS disconnect aborts countdown and host stays listening",
+              "LOBBY PASS host runs the full three-second countdown",
+              "A08 host entryMs=11043.1"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-final-off-2/host/performance.json",
+              "Sha256": "38676279a3833c78dfe434ae9604d118bbcc233331714d94c4a41c9f40f6e6cd"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111911-115-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-off-2/guest/unity.log",
+              "Sha256": "69c4721ae331a411636afcf6a7f7f0a1a41cc3f9bf2673831ce21c3eb656339e"
+            },
+            "Measurements": [
+              "A08 guest entryMs=10153.1"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-final-off-2/guest/performance.json",
+              "Sha256": "183b2b70ce9789fc038cbe23fe49a4632fdfdfb709efc1f32e645496662e3dfc"
+            }
+          },
+          "third": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111911-115-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-off-2/third/unity.log",
+              "Sha256": "964e536b91ca0fe9715ddea2785a385dbd132e8a539d238651ddd4fb2302bc4a"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a08-final-off-3": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-final-off-3/report.json",
+          "Sha256": "990d186966b6eb47431f2a7c3a49c504908dfce6742a86089f6491316182076f"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112336-617-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-off-3/host/unity.log",
+              "Sha256": "b23d46abf29e9d29aef536ea4db55bcfd4337daf108cbca3de5eaeeb1f673ad2"
+            },
+            "Measurements": [
+              "LOBBY PASS guest cancellation aborts countdown",
+              "LOBBY PASS host cancellation aborts countdown",
+              "LOBBY PASS disconnect aborts countdown and host stays listening",
+              "LOBBY PASS host runs the full three-second countdown",
+              "A08 host entryMs=11483.8"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-final-off-3/host/performance.json",
+              "Sha256": "aa8049ed16b737321c46bde9c5c763d7f1c771170bd5a19214d5a39fa6f6bd04"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112336-617-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-off-3/guest/unity.log",
+              "Sha256": "b326d735c580a2c3d9ebc0182eba197df408bc42ba276d352e2a03c1b5afd1db"
+            },
+            "Measurements": [
+              "A08 guest entryMs=10009.9"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-final-off-3/guest/performance.json",
+              "Sha256": "2710181c19aae77aeef09590b3ba5d949f156d2a6b12684efe03b79e399669ea"
+            }
+          },
+          "third": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112336-617-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-off-3/third/unity.log",
+              "Sha256": "9d2739779bfe803e0ced66708143192bd588f7141ba3651916e5e01896876f1b"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a08-final-on-1": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-final-on-1/report.json",
+          "Sha256": "14a908d20e69b457f61e2af0dd6b7967874fe2ad613f85df7c60a6a3ecffd44b"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111655-273-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-on-1/host/unity.log",
+              "Sha256": "951837c1d9ad5eb824c61d99c01d62b7d8d782bc9ea48189b722c76f67ad9c8e"
+            },
+            "Measurements": [
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=19",
+              "LOBBY PASS guest cancellation aborts countdown",
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=3",
+              "LOBBY PASS host cancellation aborts countdown",
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=19",
+              "LOBBY PASS disconnect aborts countdown and host stays listening",
+              "A08 preload started prefabs=2",
+              "LOBBY PASS host runs the full three-second countdown",
+              "A08 preload released assets=19 ready=19",
+              "A08 host entryMs=7978.8"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-final-on-1/host/performance.json",
+              "Sha256": "bbd773c33783dd9a2d3d9cccb32a1903ea640e23125dbe9ce0d32ca47b1593d9"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111655-273-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-on-1/guest/unity.log",
+              "Sha256": "c4ee3df4d6072095a92fe88520896d048eadd024d1de79108658090c3fead28d"
+            },
+            "Measurements": [
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=2",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=6",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=16",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=18",
+              "A08 guest entryMs=6765.1"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-final-on-1/guest/performance.json",
+              "Sha256": "8a682bf01600ce38f88ebeab6301a6ac2945339e960b32ea5f683ba9f5c88006"
+            }
+          },
+          "third": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111655-273-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-on-1/third/unity.log",
+              "Sha256": "6351106d6ccce92321d0dfcccde9e16deb7e7ab8cbfeb624735a1690f210d777"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a08-final-on-2": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-final-on-2/report.json",
+          "Sha256": "29ebe5c1c895dc1b14402bae5b48f21ab2225e54c86366fdfd60066790fc037b"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112112-434-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-on-2/host/unity.log",
+              "Sha256": "d2cb089f46e0a5263d7cbe2c52f026658ffac6654863ba02b27b547e3d65cb54"
+            },
+            "Measurements": [
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=19",
+              "LOBBY PASS guest cancellation aborts countdown",
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=3",
+              "LOBBY PASS host cancellation aborts countdown",
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=19",
+              "LOBBY PASS disconnect aborts countdown and host stays listening",
+              "A08 preload started prefabs=2",
+              "LOBBY PASS host runs the full three-second countdown",
+              "A08 preload released assets=19 ready=19",
+              "A08 host entryMs=6646.0"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-final-on-2/host/performance.json",
+              "Sha256": "110dfdad19681aafc9f49725019a137a65dbb27237727af159e2b3aa3ba15178"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112112-434-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-on-2/guest/unity.log",
+              "Sha256": "28dba4cacf3ede925610a8995ac0059f98951d6e3702ccf61cb4284d0aa22a30"
+            },
+            "Measurements": [
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=2",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=17",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=17",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=18",
+              "A08 guest entryMs=5592.5"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-final-on-2/guest/performance.json",
+              "Sha256": "f1a6ce1f38e97f11dd8d2b4a6edae330433225c3f0393ec105aa1a9aed24e51f"
+            }
+          },
+          "third": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112112-434-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-on-2/third/unity.log",
+              "Sha256": "1156c8adc4abee47ae42c61634952a34b0d5a1041edd44e1f418efd9f51f7bc3"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a08-final-on-3": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-final-on-3/report.json",
+          "Sha256": "75c4e71927297eaf30e52f85c543cc94daa66b656dc3fad2ee98ae30c2db990b"
+        },
+        "Passed": false,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: NullReferenceException: Object reference not set to an instance of an object",
+              "NullReferenceException: Object reference not set to an instance of an object"
+            ],
+            "MissingMarkers": [
+              "LOBBY PASS room leave returns to the main menu like pause leave",
+              "LOBBY PASS room page closes and native camp loads",
+              "LOBBY PASS pause settings toggle outlines independently",
+              "LOBBY PASS both clients leave camp safely",
+              "LOBBY PASS failed leave keeps both room entry paths locked"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112547-352-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-on-3/host/unity.log",
+              "Sha256": "1cd2062dab1340d35cdca7b30550bc13e896d76737b700ec1716c8db89b4bef8"
+            },
+            "Measurements": []
+          },
+          "guest": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [],
+            "MissingMarkers": [
+              "LOBBY PASS room page closes and native camp loads",
+              "LOBBY PASS pause settings toggle outlines independently",
+              "LOBBY PASS both clients leave camp safely",
+              "LOBBY PASS failed leave keeps both room entry paths locked",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112547-352-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-on-3/guest/unity.log",
+              "Sha256": "25a67952d100b14cf41721b54fbba288c3590c73a3337b196c5c64b1b84ba99f"
+            },
+            "Measurements": []
+          },
+          "third": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: NullReferenceException: Object reference not set to an instance of an object",
+              "NullReferenceException: Object reference not set to an instance of an object"
+            ],
+            "MissingMarkers": [
+              "LOBBY PASS third connection rejected on a full room"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112547-352-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-on-3/third/unity.log",
+              "Sha256": "d2a0b4b31e91c74e9cac232ae7c47fe032f311c758f384c320cc60538286a7d3"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a08-final-on-3-retest": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-final-on-3-retest/report.json",
+          "Sha256": "abff7151670e98906ab08291b10e52fb34fc9a1c23e21cd9b1c0e8b6d3940b66"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114121-400-34720",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-on-3-retest/host/unity.log",
+              "Sha256": "b6b6f1c3dec63e7b40fab0b02c0519eef4012456294d1ce0accbfeea70c08134"
+            },
+            "Measurements": [
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=19",
+              "LOBBY PASS guest cancellation aborts countdown",
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=3",
+              "LOBBY PASS host cancellation aborts countdown",
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=19",
+              "LOBBY PASS disconnect aborts countdown and host stays listening",
+              "A08 preload started prefabs=2",
+              "LOBBY PASS host runs the full three-second countdown",
+              "A08 preload released assets=19 ready=19",
+              "A08 host entryMs=6966.7"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-final-on-3-retest/host/performance.json",
+              "Sha256": "a798c07b5f598b7b351de969ec8a62c1038c9b999e8636e0263a623c0dab2d75"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114121-400-34720",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-on-3-retest/guest/unity.log",
+              "Sha256": "051d9a82934a6697706c579f148a9eac7350797b56f7e46a653f2e9b47aab634"
+            },
+            "Measurements": [
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=2",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=8",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=17",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=18",
+              "A08 guest entryMs=5393.0"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-final-on-3-retest/guest/performance.json",
+              "Sha256": "0149e4392d5258ce0c86f11fff1e104139e541df1a4119a7a7c7edaea3dc8d3d"
+            }
+          },
+          "third": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114121-400-34720",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-final-on-3-retest/third/unity.log",
+              "Sha256": "649cb2aa587e7782913e31ef83db6099cbe6580433ab0cbd1fca2500f7e70472"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a08-off-1": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-off-1/report.json",
+          "Sha256": "0ac4b77a241887d9dad4c2d50b212bd6c321b656c1b1b19ad6123be667c78dfa"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-110442-784-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-off-1/host/unity.log",
+              "Sha256": "a49c04cc7d8ce9afba621276316a30878c5c9399225b85b57d25e35ca906b6fe"
+            },
+            "Measurements": [
+              "LOBBY PASS guest cancellation aborts countdown",
+              "LOBBY PASS host cancellation aborts countdown",
+              "LOBBY PASS disconnect aborts countdown and host stays listening",
+              "LOBBY PASS host runs the full three-second countdown",
+              "A08 host entryMs=7069.6"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-off-1/host/performance.json",
+              "Sha256": "ec9390bab906182fb70248fe2e7cc75bf00021815709c7cda681e0cb2923f037"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-110442-784-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-off-1/guest/unity.log",
+              "Sha256": "bb734ab4e8d01d906055275e3177f5c50e4529deb3f1a87e7c4e97b6414b22eb"
+            },
+            "Measurements": [
+              "A08 guest entryMs=13480.8"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-off-1/guest/performance.json",
+              "Sha256": "b51708384884d5b0f1dd12cb253db6d7f607d38b9d88c83268e5fb546bf26f8f"
+            }
+          },
+          "third": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-110442-784-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-off-1/third/unity.log",
+              "Sha256": "2b6b4b6d0828c2fec21687e429e605af34b410126dde0039d04a1d357985958d"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a08-off-2": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-off-2/report.json",
+          "Sha256": "d8fc4d048e950bf393011906229af7080873f8d7a317f58686b28922cca8ed96"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-110738-169-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-off-2/host/unity.log",
+              "Sha256": "e0461f65f01bf1dc25258e14714f4f51a356d65913f1e991647dcaa938dccf8c"
+            },
+            "Measurements": [
+              "LOBBY PASS guest cancellation aborts countdown",
+              "LOBBY PASS host cancellation aborts countdown",
+              "LOBBY PASS disconnect aborts countdown and host stays listening",
+              "LOBBY PASS host runs the full three-second countdown",
+              "A08 host entryMs=6821.8"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-off-2/host/performance.json",
+              "Sha256": "0325af23ebf1086420f849435d291eb2bb87325d32d523c0f4f526d885093a04"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-110738-169-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-off-2/guest/unity.log",
+              "Sha256": "084feef5db53203672d74363b0085b23e9b21ba56ebe05233e178864b96b3a65"
+            },
+            "Measurements": [
+              "A08 guest entryMs=13254.4"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-off-2/guest/performance.json",
+              "Sha256": "fb0305d6e353af9e69a467e4a186e7d345ae369dde54ca4fe56aab02ceed099d"
+            }
+          },
+          "third": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-110738-169-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-off-2/third/unity.log",
+              "Sha256": "47f0e281b7fe95af0604d613fbdf7360078751b5bd318d8b630ddc2afa3c982c"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a08-off-3": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-off-3/report.json",
+          "Sha256": "3c16c094f5afc388a31862d596682921ad621d5764b34c18f30e5832e2929a24"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111113-906-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-off-3/host/unity.log",
+              "Sha256": "1f409fe84703c1605104377f766d7579a7d43ed942068072b49fec9461013ddb"
+            },
+            "Measurements": [
+              "LOBBY PASS guest cancellation aborts countdown",
+              "LOBBY PASS host cancellation aborts countdown",
+              "LOBBY PASS disconnect aborts countdown and host stays listening",
+              "LOBBY PASS host runs the full three-second countdown",
+              "A08 host entryMs=12019.0"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-off-3/host/performance.json",
+              "Sha256": "09747d72c1a7e6b9e8498de88749385fab30edc3fb062ee90f390a456dfbf3c6"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111113-906-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-off-3/guest/unity.log",
+              "Sha256": "5fd8a5292870dfabef3eab359d9088c2a8a92ce4f8e0a93a822cda6f0d650608"
+            },
+            "Measurements": [
+              "A08 guest entryMs=18588.6"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-off-3/guest/performance.json",
+              "Sha256": "c56c4591d1e11788d876f499381ad2eeaab36b9658985f66b675ea317fb21ef9"
+            }
+          },
+          "third": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111113-906-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-off-3/third/unity.log",
+              "Sha256": "61177077e414f095d604bb5fbf7e9c1bf985f21d1859251743c0c321fea2ee7b"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a08-on-1": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-on-1/report.json",
+          "Sha256": "5c535b430ccd807eda63cf67eb7bc39cf7067b2d4a6e65be3f3bbd480c5a2f7c"
+        },
+        "Passed": false,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Lobby: host runs the full three-second countdown",
+              "InvalidOperationException: Lobby: host runs the full three-second countdown"
+            ],
+            "MissingMarkers": [
+              "LOBBY PASS room page closes and native camp loads",
+              "LOBBY PASS pause settings toggle outlines independently",
+              "LOBBY PASS both clients leave camp safely",
+              "LOBBY PASS failed leave keeps both room entry paths locked"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-110620-091-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-on-1/host/unity.log",
+              "Sha256": "d37d934394771773cfcd9c0f455f7aef4989c5a226920feff3f648b5aca6a971"
+            },
+            "Measurements": [
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=19",
+              "LOBBY PASS guest cancellation aborts countdown",
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=3",
+              "LOBBY PASS host cancellation aborts countdown",
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=19",
+              "LOBBY PASS disconnect aborts countdown and host stays listening",
+              "A08 preload started prefabs=2"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-on-1/host/performance.json",
+              "Sha256": "a9366dbc58777e76d988b187b5f3bf0d31d6d34e0dd3ae7a521ea2fcadd28420"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [],
+            "MissingMarkers": [
+              "LOBBY PASS room page closes and native camp loads",
+              "LOBBY PASS pause settings toggle outlines independently",
+              "LOBBY PASS both clients leave camp safely",
+              "LOBBY PASS failed leave keeps both room entry paths locked",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-110620-091-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-on-1/guest/unity.log",
+              "Sha256": "48cd8de82665b30fd882c5f830c76b61ff6e03a7e90bdfc689bbcf0ab4e439ea"
+            },
+            "Measurements": [
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=2",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=15",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=12",
+              "A08 preload started prefabs=1"
+            ]
+          },
+          "third": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-110620-091-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-on-1/third/unity.log",
+              "Sha256": "8b1df6b7313f811820315e121b6d7bff4f4964fac7d34fe8f56bf4aa45554ad0"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a08-on-2": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-on-2/report.json",
+          "Sha256": "947ae5f362763925272d4c4aca0d0ac8346b6eecd28a8a5f526f8b46c85da798"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-110916-715-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-on-2/host/unity.log",
+              "Sha256": "a9036d3500a60eb0ea9c8dff23a00581f3ddae219f1d6a01cd478185ddbc5f8f"
+            },
+            "Measurements": [
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=19",
+              "LOBBY PASS guest cancellation aborts countdown",
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=3",
+              "LOBBY PASS host cancellation aborts countdown",
+              "A08 preload started prefabs=2",
+              "A08 preload released assets=19 ready=19",
+              "LOBBY PASS disconnect aborts countdown and host stays listening",
+              "A08 preload started prefabs=2",
+              "LOBBY PASS host runs the full three-second countdown",
+              "A08 preload released assets=19 ready=19",
+              "A08 host entryMs=5720.2"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-on-2/host/performance.json",
+              "Sha256": "abfc1eae2bc2377e6d9b89e73357864b164717afc8f3e7b9a458b46fe65b9d1d"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-110916-715-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-on-2/guest/unity.log",
+              "Sha256": "048179a8b93d078d7a3e46a1568dc44f1c6655adf9d54c8a5ff42483d731f7d3"
+            },
+            "Measurements": [
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=2",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=14",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=9",
+              "A08 preload started prefabs=1",
+              "A08 preload released assets=18 ready=18",
+              "A08 guest entryMs=15201.8"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-on-2/guest/performance.json",
+              "Sha256": "0b68b6c6c822bace58d039f1714675128cab50a676cbe8f34a9402ba80304aa4"
+            }
+          },
+          "third": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-110916-715-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-on-2/third/unity.log",
+              "Sha256": "50dcca3594cd2abe656d1efc40978f0620a9c08143970a0550018361e6164b84"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a08-on-3": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a08-on-3/report.json",
+          "Sha256": "9a9da9085ad554dba51eb0376a65438145cf0eac98324759b9a08bb17de29693"
+        },
+        "Passed": false,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [],
+            "MissingMarkers": [
+              "LOBBY PASS room leave returns to the main menu like pause leave",
+              "LOBBY PASS room page closes and native camp loads",
+              "LOBBY PASS pause settings toggle outlines independently",
+              "LOBBY PASS both clients leave camp safely",
+              "LOBBY PASS failed leave keeps both room entry paths locked",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111307-346-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-on-3/host/unity.log",
+              "Sha256": "764c0726fc0efa1223329423b69b27fb3651e2fc4e6d2c9c45e4b3002ee38226"
+            },
+            "Measurements": [],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a08-on-3/host/performance.json",
+              "Sha256": "fc12af62b2611b973fb13c734167b744517e7ce3b2f2c50962f6dfbb2f8ce656"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [],
+            "MissingMarkers": [
+              "LOBBY PASS room page closes and native camp loads",
+              "LOBBY PASS pause settings toggle outlines independently",
+              "LOBBY PASS both clients leave camp safely",
+              "LOBBY PASS failed leave keeps both room entry paths locked",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111307-346-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-on-3/guest/unity.log",
+              "Sha256": "9dba1561f7da4958dad945405a9b0da33539baa6d99c5a8e702d3241839518f4"
+            },
+            "Measurements": []
+          },
+          "third": {
+            "InstalledTestDllSha256": "40c87409900840646db156d45fa6d381b4bfb8d08bb8090ed1145c887918b931",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Lobby: main menu options",
+              "TimeoutException: Lobby: main menu options"
+            ],
+            "MissingMarkers": [
+              "LOBBY PASS third connection rejected on a full room"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111307-346-36956",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a08-on-3/third/unity.log",
+              "Sha256": "bd96ac16d4593eaeaf20ca04a8b9fc8c69b7ffe3a765c3e82c8a004a5238f7d8"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a16-final-off": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a16-final-off/report.json",
+          "Sha256": "90a54b10c5367e0e74649ef6032b063184b78a6224d6640fdc9229292dde6d90"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114708-847-47616",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a16-final-off/host/unity.log",
+              "Sha256": "ad8a15de9e3ff3fcb0a45cc76707bdcccf99d8bc114429dba818d7cdcb4c657d"
+            },
+            "Measurements": [
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a16-final-off/host/THOIFNet-TestSave/run-204ae010bd15416c90c61c418f996511/performance.json",
+              "Sha256": "841cb2344b35d2bf0e995a2871c75b6ff597e607add0dcb3c562cf73d9403dfa"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114708-847-47616",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a16-final-off/client/unity.log",
+              "Sha256": "8e71fe31bd98e747fca70777836d7679b5de290f00e3c357d5e95de8022ee694"
+            },
+            "Measurements": [
+              "A16 对话界面 reused=False ms=2.873",
+              "A16 普双右汉语 reused=False ms=0.490",
+              "A16 普双右汉语 reused=False ms=0.640",
+              "A16 普单右汉语 reused=False ms=0.505",
+              "A16 普双右汉语 reused=False ms=0.617",
+              "A16 普单右汉语 reused=False ms=0.477",
+              "A16 普双右汉语 reused=False ms=0.506",
+              "A16 普双右汉语 reused=False ms=0.594",
+              "A16 普单右汉语 reused=False ms=0.492",
+              "A16 普双右汉语 reused=False ms=0.546",
+              "A16 普单右汉语 reused=False ms=0.568",
+              "A16 普双右汉语 reused=False ms=0.636",
+              "A16 对话界面 reused=False ms=1.644",
+              "A16 普双右汉语 reused=False ms=0.278",
+              "A16 勇者模式弹窗A1 reused=False ms=0.482",
+              "A16 热度与难度界面(Clone) reused=False ms=11.980",
+              "A16 勇者模式内容提示 reused=False ms=0.489",
+              "A16 勇者模式内容提示 reused=False ms=0.516",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a16-final-off/client/THOIFNet-TestSave/run-8a0d286c846a40dd9bc6787dfd68123b/performance.json",
+              "Sha256": "6e966b6852805b5fdf0d691b151e7060cdcf2f801d9ff188047e3030be0171a7"
+            }
+          }
+        }
+      },
+      "a16-off-play": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a16-off-play/report.json",
+          "Sha256": "b467207cc39775d71a2d3bd3a7ecb9e94dae78b38131d6993088755e5b45943b"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "cf06e92308afe01d3ee6b94a16b951a28823e1f4fea017e540fcbeb7ed627f80",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111214-983-46232",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a16-off-play/host/unity.log",
+              "Sha256": "df7fc02c279a9ad028d5ec9916d352cb15e26f0a08aa69aaeebb629873f5f75e"
+            },
+            "Measurements": [
+              "HERO CAMP PASS Playtest pid=48072 head=0aa66b99c1456ed7e353b7292b7220574db6639a4284327dadf627a245a564de"
+            ],
+            "Screenshots": {
+              "first-camp-host.png": {
+                "Path": ".cache/wp8-wp9/a16-off-play/host/THOIFNet-TestSave/run-56c03d7ffe4841fe94d9dfedde5e55dc/first-camp-host.png",
+                "Sha256": "1064fa77564c4cd8f9edbc5b3021a55d723f19f6f3d44aed4b6a5362b276eacf"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/a16-off-play/host/THOIFNet-TestSave/run-56c03d7ffe4841fe94d9dfedde5e55dc/invincibility-warning.png",
+                "Sha256": "d0554fa5ac3fabaf1847c47b2e3ee8c698219dc704ac631695c529a32fca59b2"
+              },
+              "return-camp-host.png": {
+                "Path": ".cache/wp8-wp9/a16-off-play/host/THOIFNet-TestSave/run-56c03d7ffe4841fe94d9dfedde5e55dc/return-camp-host.png",
+                "Sha256": "2c9b13b49b02131487979d97e3cbd1de214b23dda224af3b0794a68d594851e0"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a16-off-play/host/THOIFNet-TestSave/run-56c03d7ffe4841fe94d9dfedde5e55dc/performance.json",
+              "Sha256": "70fb3d0c6d629ee575fa903aeb94fbd233bbde7138bcfe7030f91dc002cb5c2d"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "cf06e92308afe01d3ee6b94a16b951a28823e1f4fea017e540fcbeb7ed627f80",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111214-983-46232",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a16-off-play/client/unity.log",
+              "Sha256": "e4eef1edec84016fd1846051556bb406dbc0118ec9decba0ab441457f06ecb90"
+            },
+            "Measurements": [
+              "A16 对话界面 reused=False ms=3.221",
+              "A16 普双右汉语 reused=False ms=0.721",
+              "A16 普双右汉语 reused=False ms=0.772",
+              "A16 普单右汉语 reused=False ms=0.606",
+              "A16 普双右汉语 reused=False ms=1.036",
+              "A16 普单右汉语 reused=False ms=0.824",
+              "A16 普双右汉语 reused=False ms=1.112",
+              "A16 普单右汉语 reused=False ms=0.525",
+              "A16 普双右汉语 reused=False ms=0.770",
+              "A16 普单右汉语 reused=False ms=1.142",
+              "A16 普双右汉语 reused=False ms=0.766",
+              "A16 对话界面 reused=False ms=3.037",
+              "A16 普双右汉语 reused=False ms=1.804",
+              "A16 勇者模式弹窗A reused=False ms=0.695",
+              "A16 勇者模式弹窗A1 reused=False ms=0.458",
+              "A16 热度与难度界面(Clone) reused=False ms=37.957",
+              "A16 勇者模式内容提示 reused=False ms=0.508",
+              "A16 勇者模式_符卡变化 reused=False ms=0.703",
+              "A16 无敌宣言 reused=False ms=0.606",
+              "A16 魔理沙宣言 reused=False ms=0.495",
+              "A16 对话界面 reused=False ms=2.979",
+              "A16 勇者模式弹窗B reused=False ms=0.515",
+              "HERO CAMP PASS Playtest pid=46572 head=0aa66b99c1456ed7e353b7292b7220574db6639a4284327dadf627a245a564de"
+            ],
+            "Screenshots": {
+              "first-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/a16-off-play/client/THOIFNet-TestSave/run-bdae29ba652f494991811995625a0a03/first-camp-guest.png",
+                "Sha256": "36ceafabf530d85299dd5834fa8a1cfe084aa6b5e35b76bafdb373706bd8177b"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/a16-off-play/client/THOIFNet-TestSave/run-bdae29ba652f494991811995625a0a03/invincibility-warning.png",
+                "Sha256": "f089c3d4d21c6bebcbd48c115f49a0e810b95f5559bd08414f7b012ff0f686e1"
+              },
+              "return-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/a16-off-play/client/THOIFNet-TestSave/run-bdae29ba652f494991811995625a0a03/return-camp-guest.png",
+                "Sha256": "32ef5c091761b7ca6efa36846a60f26906225b61462995b1d9650a5a10a2878a"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a16-off-play/client/THOIFNet-TestSave/run-bdae29ba652f494991811995625a0a03/performance.json",
+              "Sha256": "f4bfdeeac4738340289a1a39ba754902190b3d1faed98b8280dd16858ac218a6"
+            }
+          }
+        }
+      },
+      "a16-off-visual": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a16-off-visual/report.json",
+          "Sha256": "c2515cf675ff94930c877cd3f0fe771d1f863f09b97b8f23c431af6345f31811"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "cf06e92308afe01d3ee6b94a16b951a28823e1f4fea017e540fcbeb7ed627f80",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111545-668-46232",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a16-off-visual/host/unity.log",
+              "Sha256": "afb3c81fbc2ab21c7788ad70bbd0bb50f6d5125bb960e8da862e044a399cf6e2"
+            },
+            "Measurements": [
+              "HERO CAMP PASS"
+            ],
+            "Screenshots": {
+              "camp-host.png": {
+                "Path": ".cache/wp8-wp9/a16-off-visual/host/THOIFNet-TestSave/run-d975a43b4e004a998746904a0912007d/camp-host.png",
+                "Sha256": "f8d64b46245ce73dd3675d57296d1de0c3dabb45f834abfad44f55e837f49f0b"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/a16-off-visual/host/THOIFNet-TestSave/run-d975a43b4e004a998746904a0912007d/invincibility-warning.png",
+                "Sha256": "7633d0d49027216a0295421c7d76953f2a95e0bf48331b96cd0618a3f41862d2"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a16-off-visual/host/THOIFNet-TestSave/run-d975a43b4e004a998746904a0912007d/performance.json",
+              "Sha256": "112272ac93101a545f56f376db9ca15323f05b3e2827dc606f838bb43004ee6b"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "cf06e92308afe01d3ee6b94a16b951a28823e1f4fea017e540fcbeb7ed627f80",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111545-668-46232",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a16-off-visual/client/unity.log",
+              "Sha256": "0dc8f1fe49b0d904e17457fbed556cd8a49e48b3c330fa221d17e0b1c91fc74e"
+            },
+            "Measurements": [
+              "A16 对话界面 reused=False ms=3.333",
+              "A16 普双右汉语 reused=False ms=0.711",
+              "A16 普双右汉语 reused=False ms=0.653",
+              "A16 普单右汉语 reused=False ms=0.485",
+              "A16 普双右汉语 reused=False ms=0.484",
+              "A16 普单右汉语 reused=False ms=0.471",
+              "A16 普双右汉语 reused=False ms=0.649",
+              "A16 普单右汉语 reused=False ms=0.573",
+              "A16 普双右汉语 reused=False ms=0.579",
+              "A16 普单右汉语 reused=False ms=0.511",
+              "A16 普双右汉语 reused=False ms=0.431",
+              "A16 勇者模式弹窗A1 reused=False ms=0.550",
+              "A16 热度与难度界面(Clone) reused=False ms=13.701",
+              "A16 勇者模式内容提示 reused=False ms=0.400",
+              "A16 房间选择界面(Clone) reused=False ms=1.201",
+              "A16 勇者模式弹窗G reused=False ms=0.556",
+              "A16 热度与难度界面(Clone) reused=False ms=11.797",
+              "A16 勇者模式_符卡变化 reused=False ms=0.677",
+              "A16 无敌宣言 reused=False ms=0.876",
+              "A16 魔理沙宣言 reused=False ms=0.573",
+              "HERO CAMP PASS"
+            ],
+            "Screenshots": {
+              "camp-client.png": {
+                "Path": ".cache/wp8-wp9/a16-off-visual/client/THOIFNet-TestSave/run-f6fdffe4bd1a48cfad77637f2ebe7e25/camp-client.png",
+                "Sha256": "f38eda6ff7cf0ee0fbbdbfc7e27d245a601ae3fa3d13f799c506481f861d009c"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/a16-off-visual/client/THOIFNet-TestSave/run-f6fdffe4bd1a48cfad77637f2ebe7e25/invincibility-warning.png",
+                "Sha256": "029a8f062b18630d879cb2a4d3d4d626d22d5fcb9449a80ced3866d5eb18f0c2"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a16-off-visual/client/THOIFNet-TestSave/run-f6fdffe4bd1a48cfad77637f2ebe7e25/performance.json",
+              "Sha256": "1df59bae9b55563c7b2131d68f85292fc23c78939b80f76ad0c65b3aaaf1da1d"
+            }
+          }
+        }
+      },
+      "a16-on-play": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a16-on-play/report.json",
+          "Sha256": "fc2644e665950bb4c2d725f8431b02c473a059e8be568dab14e4b91338ec2873"
+        },
+        "Passed": false,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a168f8b2c5b46c3688aca7692e5631193e9fc6d4548713c82607d83f5b0b58fe",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [],
+            "MissingMarkers": [
+              "HERO CAMP PASS",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111033-664-46232",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a16-on-play/host/unity.log",
+              "Sha256": "762384ba9b9ac1db6c505e85a5525814dc079d32ed817437f2a36d6e944f863b"
+            },
+            "Measurements": []
+          },
+          "client": {
+            "InstalledTestDllSha256": "a168f8b2c5b46c3688aca7692e5631193e9fc6d4548713c82607d83f5b0b58fe",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: NullReferenceException: Object reference not set to an instance of an object",
+              "NullReferenceException: Object reference not set to an instance of an object"
+            ],
+            "MissingMarkers": [
+              "HERO CAMP PASS",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111033-664-46232",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a16-on-play/client/unity.log",
+              "Sha256": "95195c7add45fb2dc0e25b7346433105e495969a4ad59e5633dfb4bb9563f031"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a16-on-visual": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a16-on-visual/report.json",
+          "Sha256": "ffacd6e800d07160a0ecf1339dfb62c872112c7b974ce653fa3a9d68f5f8ef55"
+        },
+        "Passed": false,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a168f8b2c5b46c3688aca7692e5631193e9fc6d4548713c82607d83f5b0b58fe",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [],
+            "MissingMarkers": [
+              "HERO CAMP PASS",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111122-795-46232",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a16-on-visual/host/unity.log",
+              "Sha256": "378f056bab702c8925f3c23c84134024ce9a822f8a8d4d9f90fc5a1e0d0abc71"
+            },
+            "Measurements": []
+          },
+          "client": {
+            "InstalledTestDllSha256": "a168f8b2c5b46c3688aca7692e5631193e9fc6d4548713c82607d83f5b0b58fe",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: NullReferenceException: Object reference not set to an instance of an object",
+              "NullReferenceException: Object reference not set to an instance of an object"
+            ],
+            "MissingMarkers": [
+              "HERO CAMP PASS",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111122-795-46232",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a16-on-visual/client/unity.log",
+              "Sha256": "f7c67cad4f70a710be138fac41f7d2fd2a4871edf6b5dbe66b19043c9282c3c6"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "a16-retest": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/a16-retest/report.json",
+          "Sha256": "593b1403b8d38e4ed4a4922e8203e3ef56e931b290108459898baef126d54c5e"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "cf06e92308afe01d3ee6b94a16b951a28823e1f4fea017e540fcbeb7ed627f80",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111212-727-33492",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a16-retest/host/unity.log",
+              "Sha256": "55ba3b13ff94389a69f851833974554175b2c814154853d9b0fc9bfba3705a89"
+            },
+            "Measurements": [
+              "HERO CAMP PASS Playtest pid=38148 head=ca6989e1be4e26fa4b16eceb6e2f20a00ea2ddf377386aa9fa5dee0bff064184"
+            ],
+            "Screenshots": {
+              "first-camp-host.png": {
+                "Path": ".cache/wp8-wp9/a16-retest/host/THOIFNet-TestSave/run-04bcff38369e4ba489335a6769e17716/first-camp-host.png",
+                "Sha256": "36958499a2d4efee4cb80862a8154a9f9ae21b7f3b1e05f00be723da4d1cc794"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/a16-retest/host/THOIFNet-TestSave/run-04bcff38369e4ba489335a6769e17716/invincibility-warning.png",
+                "Sha256": "66ad40c87626a890b2a2dd24a96d1db400c90788729ef0f3247c79e3ffc180c6"
+              },
+              "return-camp-host.png": {
+                "Path": ".cache/wp8-wp9/a16-retest/host/THOIFNet-TestSave/run-04bcff38369e4ba489335a6769e17716/return-camp-host.png",
+                "Sha256": "9e3d9b6202fcec3eef2b6fe59af96e5ad6fb601864306ab6d989bc0b2df56f27"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a16-retest/host/THOIFNet-TestSave/run-04bcff38369e4ba489335a6769e17716/performance.json",
+              "Sha256": "cf9de541cc60db70a6bb6e0f4f9bd92d45ec734110b623b00e94359db5513874"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "cf06e92308afe01d3ee6b94a16b951a28823e1f4fea017e540fcbeb7ed627f80",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111212-727-33492",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/a16-retest/client/unity.log",
+              "Sha256": "31c0acb7da6f26a0d52e058ef552b83fca6a041519df485c906a02c370a43870"
+            },
+            "Measurements": [
+              "A16 对话界面 reused=False ms=2.324",
+              "A16 普双右汉语 reused=False ms=0.977",
+              "A16 普单右汉语 reused=False ms=0.963",
+              "A16 普双右汉语 reused=True ms=0.820",
+              "A16 普单右汉语 reused=True ms=0.696",
+              "A16 普双右汉语 reused=True ms=0.847",
+              "A16 普单右汉语 reused=True ms=0.773",
+              "A16 普双右汉语 reused=True ms=0.956",
+              "A16 普单右汉语 reused=True ms=0.774",
+              "A16 普双右汉语 reused=True ms=0.624",
+              "A16 对话界面 reused=True ms=2.327",
+              "A16 普双右汉语 reused=True ms=0.483",
+              "A16 勇者模式弹窗A reused=False ms=1.138",
+              "A16 勇者模式弹窗A1 reused=False ms=0.557",
+              "A16 热度与难度界面 reused=True ms=97.954",
+              "A16 勇者模式内容提示 reused=True ms=0.465",
+              "A16 勇者模式_符卡变化 reused=False ms=0.577",
+              "A16 无敌宣言 reused=False ms=0.175",
+              "A16 魔理沙宣言 reused=False ms=0.293",
+              "A16 对话界面 reused=False ms=2.992",
+              "A16 勇者模式弹窗B reused=False ms=0.475",
+              "HERO CAMP PASS Playtest pid=47296 head=ca6989e1be4e26fa4b16eceb6e2f20a00ea2ddf377386aa9fa5dee0bff064184"
+            ],
+            "Screenshots": {
+              "first-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/a16-retest/client/THOIFNet-TestSave/run-1fae53e8306b4ca6ab94201945442e91/first-camp-guest.png",
+                "Sha256": "4f8387a59ba857f3e520c01760c2f0b4a3475d337e160787a36daba86d2b9091"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/a16-retest/client/THOIFNet-TestSave/run-1fae53e8306b4ca6ab94201945442e91/invincibility-warning.png",
+                "Sha256": "2a90c6bd0439cad86655e8c6d1f4af9efc207dce89df4e2a115fb14d0bbaa675"
+              },
+              "return-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/a16-retest/client/THOIFNet-TestSave/run-1fae53e8306b4ca6ab94201945442e91/return-camp-guest.png",
+                "Sha256": "3057d53f440111d346b6f8b2a22f44eb94252e0fdd41aad135cefb68a2c25ad8"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/a16-retest/client/THOIFNet-TestSave/run-1fae53e8306b4ca6ab94201945442e91/performance.json",
+              "Sha256": "5a921b1a1d4f06653e547c18cf443ba929a1df0be1011a307a05787434ca3ac6"
+            }
+          }
+        }
+      },
+      "b15-cold": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/b15-cold/report.json",
+          "Sha256": "b3e960f37cec0020ca4639a302c577ce11a4debe52b2c61ee0e7dc565ec6687a"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112835-328-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/b15-cold/host/unity.log",
+              "Sha256": "bd8270fce1a2c6e4c8480fed85ac0539fd905b24382436b606b935a1a13bbee7"
+            },
+            "Measurements": [
+              "B15 prewarm outline=False enabled=True cached=0",
+              "B15 first outline ms=420.2",
+              "B15 first outline ms=401.2",
+              "B15 prewarm outline=False enabled=True cached=2",
+              "B15 first outline ms=0.4",
+              "B15 first outline ms=0.3",
+              "B15 prewarm outline=False enabled=True cached=2",
+              "B15 first outline ms=0.5",
+              "B15 first outline ms=0.3",
+              "B15 prewarm outline=False enabled=True cached=2",
+              "B15 first outline ms=0.3",
+              "B15 first outline ms=0.4",
+              "HERO CAMP PASS Playtest pid=40592 head=4c1e9a0fa9760107a5e704660eb0df1f41a744ca8cf5b2a7ecb2bf140043f5ef"
+            ],
+            "Screenshots": {
+              "first-camp-host.png": {
+                "Path": ".cache/wp8-wp9/b15-cold/host/THOIFNet-TestSave/run-b9c1fba031114d9d8b949982e4b16a0e/first-camp-host.png",
+                "Sha256": "ce0e3810ffe84e5e5e99dc168b7361e0d8dd56885ec81b79e2af468e7462e55f"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/b15-cold/host/THOIFNet-TestSave/run-b9c1fba031114d9d8b949982e4b16a0e/invincibility-warning.png",
+                "Sha256": "88c0befa6f7a116a92b1055dd8367f1ca03adac8fe7d0b790eb135e74f372e4d"
+              },
+              "return-camp-host.png": {
+                "Path": ".cache/wp8-wp9/b15-cold/host/THOIFNet-TestSave/run-b9c1fba031114d9d8b949982e4b16a0e/return-camp-host.png",
+                "Sha256": "cdd168533bfb722aa18d8a41571e6c91b3323423b2b04721cd78a67f3549ea86"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/b15-cold/host/THOIFNet-TestSave/run-b9c1fba031114d9d8b949982e4b16a0e/performance.json",
+              "Sha256": "471435dcf421efd4aa4e3d6af4ccaccf8e46889e0999928ec03ed9ae86f2c712"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112835-328-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/b15-cold/client/unity.log",
+              "Sha256": "dffffed616ec6a8276d0c478dfe92ee99efdc90e8f95d9f7e546545f7f1f36d7"
+            },
+            "Measurements": [
+              "B15 prewarm outline=False enabled=True cached=0",
+              "B15 first outline ms=484.9",
+              "B15 first outline ms=332.1",
+              "B15 prewarm outline=False enabled=True cached=2",
+              "B15 first outline ms=493.4",
+              "B15 first outline ms=478.4",
+              "B15 prewarm outline=False enabled=True cached=2",
+              "B15 prewarm outline=False enabled=True cached=2",
+              "B15 first outline ms=54.9",
+              "B15 first outline ms=54.8",
+              "B15 prewarm outline=False enabled=True cached=2",
+              "B15 first outline ms=0.2",
+              "B15 first outline ms=0.2",
+              "HERO CAMP PASS Playtest pid=49920 head=4c1e9a0fa9760107a5e704660eb0df1f41a744ca8cf5b2a7ecb2bf140043f5ef"
+            ],
+            "Screenshots": {
+              "first-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/b15-cold/client/THOIFNet-TestSave/run-3a1abc008b5845f5be3f4be24a1c6f2f/first-camp-guest.png",
+                "Sha256": "5a4f25a4e0398fbcac87a017d023504017e737b998cb168a4f3256a73ffeffd0"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/b15-cold/client/THOIFNet-TestSave/run-3a1abc008b5845f5be3f4be24a1c6f2f/invincibility-warning.png",
+                "Sha256": "bbfe3f1f1fa4e054c18232f24660da70c8ecb9aece38767f7501192dc23be266"
+              },
+              "return-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/b15-cold/client/THOIFNet-TestSave/run-3a1abc008b5845f5be3f4be24a1c6f2f/return-camp-guest.png",
+                "Sha256": "890fc6d5525e69a09d87651bfbd55e2045227358a611a6fe7d985586d82af093"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/b15-cold/client/THOIFNet-TestSave/run-3a1abc008b5845f5be3f4be24a1c6f2f/performance.json",
+              "Sha256": "b0543c4b87b44e14a7282b207f5c696b14149993246365babdf84e8c49730a53"
+            }
+          }
+        }
+      },
+      "b15-off": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/b15-off/report.json",
+          "Sha256": "658a583a41e5539f53aff19f851d95431ad6d887e14e92b889efc6d9b7d64536"
+        },
+        "Passed": false,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Hero camp terminal clears trading and hint overlays 1",
+              "InvalidOperationException: Hero camp terminal clears trading and hint overlays 1"
+            ],
+            "MissingMarkers": [
+              "HERO CAMP PASS"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112653-454-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/b15-off/host/unity.log",
+              "Sha256": "1cabd70d0dc039056096fc4ede3c3cb5b47416cc0e306020bce6450ccadc2c46"
+            },
+            "Measurements": [
+              "B15 prewarm outline=False enabled=False cached=0"
+            ],
+            "Screenshots": {
+              "first-camp-host.png": {
+                "Path": ".cache/wp8-wp9/b15-off/host/THOIFNet-TestSave/run-45bb77501cc848dcaf112a115b77d644/first-camp-host.png",
+                "Sha256": "62c4f580cdd1a931a022d7f3e3e19e478747c94b86584554a8816810e854a757"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/b15-off/host/THOIFNet-TestSave/run-45bb77501cc848dcaf112a115b77d644/performance.json",
+              "Sha256": "4492d46ebd963452fe61ee563f1269ad7e51466abbd53beb46a961ee4e73552b"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [],
+            "MissingMarkers": [
+              "HERO CAMP PASS",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112653-454-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/b15-off/client/unity.log",
+              "Sha256": "859ad46078283ab3942a6d2a54e2718e9b961a80a39419bc047311b9e4d852f7"
+            },
+            "Measurements": [
+              "B15 prewarm outline=False enabled=False cached=0"
+            ],
+            "Screenshots": {
+              "first-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/b15-off/client/THOIFNet-TestSave/run-a86d355bccbe48c397527b06624bcda6/first-camp-guest.png",
+                "Sha256": "fba3628369b6a81b996b794a4911088edbb6e4aeb7f49a3e2926cc806fd0f697"
+              }
+            }
+          }
+        }
+      },
+      "b15-off-retest": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/b15-off-retest/report.json",
+          "Sha256": "63db159838267cb4405c0cd28e57d5def0bb8a8c67316d5e7cde6c5103fb1df4"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113826-505-34720",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/b15-off-retest/host/unity.log",
+              "Sha256": "3745d2ecf80b1212e9395205f4685fbee43177821bfd87e66888010cee077405"
+            },
+            "Measurements": [
+              "B15 prewarm outline=False enabled=False cached=0",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/b15-off-retest/host/THOIFNet-TestSave/run-3f8018e4b936467cb076777652938e17/performance.json",
+              "Sha256": "5cf3de495e0e0a8052a76342b9476a3c10fabef1c526f249b37c64c87b6378ff"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113826-505-34720",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/b15-off-retest/client/unity.log",
+              "Sha256": "61b9f77d8158a0c9a67328a9ed73b2c2204391187235e9a84d83948daf528e57"
+            },
+            "Measurements": [
+              "B15 prewarm outline=False enabled=False cached=0",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/b15-off-retest/client/THOIFNet-TestSave/run-96ebce901f0c432f981817882faf0006/performance.json",
+              "Sha256": "78661da0917418acdbaf4bbf8e8ae3a96f8ee2abacb2afa6338bbd308f7a8f7c"
+            }
+          }
+        }
+      },
+      "b15-on": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/b15-on/report.json",
+          "Sha256": "d43e720311cfd30ad4a4bb143f5977420818310db11a3251ee09bd0948054039"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113206-180-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/b15-on/host/unity.log",
+              "Sha256": "39e9ae499e16d3ef844db36b8349bf1ab5d6073c3419202381c99ed2ada0781a"
+            },
+            "Measurements": [
+              "B15 prewarm outline=True enabled=True cached=0",
+              "B15 prewarm complete ready=3",
+              "B15 first outline ms=9.9",
+              "B15 first outline ms=0.2",
+              "B15 prewarm outline=True enabled=True cached=3",
+              "B15 prewarm complete ready=3",
+              "B15 first outline ms=0.2",
+              "B15 first outline ms=0.2",
+              "B15 prewarm outline=True enabled=True cached=3",
+              "B15 prewarm complete ready=3",
+              "B15 first outline ms=0.6",
+              "B15 first outline ms=0.2",
+              "B15 prewarm outline=True enabled=True cached=3",
+              "B15 prewarm complete ready=3",
+              "B15 first outline ms=0.6",
+              "B15 first outline ms=0.2",
+              "HERO CAMP PASS Playtest pid=35932 head=9a8f2b46be70acac185e68ca1f96383b6a47ea943080471856940b632329c472"
+            ],
+            "Screenshots": {
+              "first-camp-host.png": {
+                "Path": ".cache/wp8-wp9/b15-on/host/THOIFNet-TestSave/run-292180e0fbf2465d84b609ce73692ce9/first-camp-host.png",
+                "Sha256": "20f7471f7f9a5a17595613de02682ab62959915cb9cfa988ffbdd6ed73a4bac7"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/b15-on/host/THOIFNet-TestSave/run-292180e0fbf2465d84b609ce73692ce9/invincibility-warning.png",
+                "Sha256": "1570c33bee58bf291da33eb39b1607fb461da8cd8165d502885042f032a1b82e"
+              },
+              "return-camp-host.png": {
+                "Path": ".cache/wp8-wp9/b15-on/host/THOIFNet-TestSave/run-292180e0fbf2465d84b609ce73692ce9/return-camp-host.png",
+                "Sha256": "da562eca4735f59e3633652be3a147cc1f990b2ffb7014745e2b3b08d2e69279"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/b15-on/host/THOIFNet-TestSave/run-292180e0fbf2465d84b609ce73692ce9/performance.json",
+              "Sha256": "2baa53c4de8dd87fae6bc3057cfd834eb606cb1597e03b2abf174382fab146c0"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113206-180-41540",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/b15-on/client/unity.log",
+              "Sha256": "19d88e71671c4c6ffc2d791dbdae4557e63ebb726325181bcf44e4838c0625e6"
+            },
+            "Measurements": [
+              "B15 prewarm outline=True enabled=True cached=0",
+              "B15 prewarm complete ready=2",
+              "B15 first outline ms=11.5",
+              "B15 first outline ms=0.3",
+              "B15 prewarm outline=True enabled=True cached=2",
+              "B15 prewarm complete ready=2",
+              "B15 first outline ms=29.5",
+              "B15 first outline ms=16.9",
+              "B15 prewarm outline=True enabled=True cached=2",
+              "B15 prewarm complete ready=2",
+              "B15 prewarm outline=True enabled=True cached=2",
+              "B15 prewarm complete ready=2",
+              "B15 first outline ms=54.9",
+              "B15 first outline ms=31.4",
+              "B15 prewarm outline=True enabled=True cached=2",
+              "B15 prewarm complete ready=2",
+              "B15 first outline ms=21.8",
+              "B15 first outline ms=10.2",
+              "HERO CAMP PASS Playtest pid=12824 head=9a8f2b46be70acac185e68ca1f96383b6a47ea943080471856940b632329c472"
+            ],
+            "Screenshots": {
+              "first-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/b15-on/client/THOIFNet-TestSave/run-b974570a9da749ba95d9e611736efeba/first-camp-guest.png",
+                "Sha256": "39f204372649ac7bc4963f9dd81520885ca97aa38b85b1aafe26ea5f7b57c96f"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/b15-on/client/THOIFNet-TestSave/run-b974570a9da749ba95d9e611736efeba/invincibility-warning.png",
+                "Sha256": "91d7bcfb8f8a0953b99abe10fe5efe06e54a060d7d4093c59f6f739e4b4c0729"
+              },
+              "return-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/b15-on/client/THOIFNet-TestSave/run-b974570a9da749ba95d9e611736efeba/return-camp-guest.png",
+                "Sha256": "acfc1fcf4ff32f376f3638fd7ae9d90dbc6f653972b8a44ebafba181312ce19e"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/b15-on/client/THOIFNet-TestSave/run-b974570a9da749ba95d9e611736efeba/performance.json",
+              "Sha256": "5b9bd5158447d267011f4e97e48d75e961dbdcae8b17f18477314363b5bff4b2"
+            }
+          }
+        }
+      },
+      "final-1080": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-1080/report.json",
+          "Sha256": "701e442efb4dd45a701be8616ad3b9dafe20873b44ebf4d0dee6a2882579957c"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112401-522-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-1080/host/unity.log",
+              "Sha256": "e2198314117c11207193b2727e84c170431bcabc04998678cde2b026643cf35f"
+            },
+            "Measurements": [],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-1080/host/THOIFNet-TestSave/run-4ddc0c3deb3148f580ea0e6c7e1fc159/performance.json",
+              "Sha256": "11f171fdd4f6e32f9b129f12964517ea45ffd7c8d7dc62832f676bc598275fd8"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112401-522-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-1080/client/unity.log",
+              "Sha256": "6426589261da654db7407e449ffca800d059e960ef275d603e77c066ec7f0890"
+            },
+            "Measurements": [],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-1080/client/THOIFNet-TestSave/run-c7c27fae178343b6bc2d6e3742711394/performance.json",
+              "Sha256": "14194633b235cec8671a2b2171d24ad93de7cb924ee0ff10e5c20661afd090af"
+            }
+          }
+        }
+      },
+      "final-1440": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-1440/report.json",
+          "Sha256": "1aa22ee03674ed3282e862d24c63469e725c41e7a3930d3f27a8d1ffc53e0293"
+        },
+        "Passed": false,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: FRONTENDTEST failed: guest sprint input resumes once after intro",
+              "InvalidOperationException: FRONTENDTEST failed: guest sprint input resumes once after intro"
+            ],
+            "MissingMarkers": [
+              "FRONTENDTEST PASS",
+              "FRONTENDTEST EXIT READY",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112743-391-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-1440/host/unity.log",
+              "Sha256": "f2e2e144a5cf73fc3988df16d17b9d9a0a150db5319b03897323ca170cbc0cf3"
+            },
+            "Measurements": []
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [],
+            "MissingMarkers": [
+              "FRONTENDTEST PASS",
+              "FRONTENDTEST EXIT READY",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112743-391-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-1440/client/unity.log",
+              "Sha256": "2a4ca10ee766b28e43d8a9a4ecd4ac715afe2fc35eb3e9f5c91033bef2cdba17"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "final-1440-retest": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-1440-retest/report.json",
+          "Sha256": "9d0842170a3a3d96694d95dbb76eca51c828aae41e8a8083d11620607e441bb6"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113510-195-34720",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-1440-retest/host/unity.log",
+              "Sha256": "340d4a9304f7a1086c296e882bc4ee67574d3a4469b72c2aa876fea5b1b659c9"
+            },
+            "Measurements": [],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-1440-retest/host/THOIFNet-TestSave/run-e159b8cf4d9a4c58a683c70c875f42b7/performance.json",
+              "Sha256": "8f99207a9cddde83e20dce5fbca763ba9abbace875a11ba124c30d5f1b0fcc67"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113510-195-34720",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-1440-retest/client/unity.log",
+              "Sha256": "d0726876b86c0793fae7d7ea136821dec2bb83506a286fefbae936cc8476fd5f"
+            },
+            "Measurements": [],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-1440-retest/client/THOIFNet-TestSave/run-b703452321e8447790976119566e3552/performance.json",
+              "Sha256": "31ee296018bd78614c8b60316ac16453d6f441a241e4d416bfe1ab57dd07b850"
+            }
+          }
+        }
+      },
+      "final-720": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-720/report.json",
+          "Sha256": "122f0194a1b5bcc2a7c7a44e11a3eccca530e5d122962b760da1162fe5bfda5a"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112023-925-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-720/host/unity.log",
+              "Sha256": "dc7d09090f16c55936d98f1e67072c51c56127abae02f7b0bf47a20107d5319c"
+            },
+            "Measurements": [],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-720/host/THOIFNet-TestSave/run-53d1772f9f5d466ebdd82683fa0807c0/performance.json",
+              "Sha256": "e27be8d11f6e1d78b3df7d9721dd4e250b64c71c6e18dfbaad502bd6f3edfb51"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112023-925-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-720/client/unity.log",
+              "Sha256": "2dafef9549a57bcc33fe2cff7f6f7fd9447e41cd49023e8635dd75d0ae686dbd"
+            },
+            "Measurements": [],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-720/client/THOIFNet-TestSave/run-6b3363f39ac448c08af6d5e7cf0d00ce/performance.json",
+              "Sha256": "7cd672abdd11106db71b7270458e0be49d30bb6fbbcdf11568b0d64e58bda0b0"
+            }
+          }
+        }
+      },
+      "final-battlecut": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-battlecut/report.json",
+          "Sha256": "f2f8c5efa10e6871570567796d98ca51a2bd49903ef70835661e51bd90169f1b"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-115125-031-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-battlecut/host/unity.log",
+              "Sha256": "9231dc8359537e0163e5598d824882fef2161b73c690073a071bb1b617bc59fa"
+            },
+            "Measurements": [
+              "HERO CAMP PASS EndBattleCut"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-battlecut/host/THOIFNet-TestSave/run-49dd2ab7f4b2423996ac1317eb5a819c/performance.json",
+              "Sha256": "bae1bcfd2cd82f41ce68983866a289e519ccdc31c48f71b77c2b44e7ed452314"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-115125-031-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-battlecut/client/unity.log",
+              "Sha256": "c5340bfb8b49fae959f4677074d12c1b7a0e92220c34fc36107ce87bf919aac3"
+            },
+            "Measurements": [
+              "HERO CAMP PASS EndBattleCut"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-battlecut/client/THOIFNet-TestSave/run-8c0bcb04ce3a4cf0922f308685023f8c/performance.json",
+              "Sha256": "172e63031d97cd7d5df74e10bfa70123fb2f5833ccaa1198301e7be7108aaf40"
+            }
+          }
+        }
+      },
+      "final-bosses": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-bosses/report.json",
+          "Sha256": "ef5c1a6b6f8f37b53afa1245ac09c17c22eabd478b9c72ac0c5818d62b7030d4"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112745-745-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-bosses/host/unity.log",
+              "Sha256": "d309f8eefc74da8aa762334d067311d1a8cc2ee7667899f8ac0eb4ecfa46b615"
+            },
+            "Measurements": [
+              "HERO CAMP PASS Expedition rounds"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-bosses/host/THOIFNet-TestSave/run-090deeca202b4b2aa24320c423ca307d/performance.json",
+              "Sha256": "5bf46d7552c0cb8e2bb6296cc184863581a36e811661140e3d589b3292534e8e"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112745-745-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-bosses/client/unity.log",
+              "Sha256": "f2608871f6dc7313765463c5a492659e7bce89343ab6b44248174fc918c8c0f7"
+            },
+            "Measurements": [
+              "HERO CAMP PASS Expedition rounds"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-bosses/client/THOIFNet-TestSave/run-14cd497e865d4f13a9e8ee3dce145473/performance.json",
+              "Sha256": "c28f8a2065f8633e3d1eac89bfd46814385fb8e9da795ce00a9f793a3e3dd06a"
+            }
+          }
+        }
+      },
+      "final-campcut": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-campcut/report.json",
+          "Sha256": "1cd264fccf9fbaa7953ef90fd966cd8b4b11480218a272dacf8ea3be9f4ac17a"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114742-744-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-campcut/host/unity.log",
+              "Sha256": "ad247976bdb708db4bf8fbb2f34d621d197c1fd3c6735b736cfd1bebb646306f"
+            },
+            "Measurements": [
+              "HERO native spectator select1 LevelSelected 第一层 / 开始探索这座奇怪的兔子酒店吧！ / ",
+              "HERO native spectator select2 RoomSelected — 酒店餐车 — / — 道具礼盒 — | — 酒店餐车 — / — 刨冰机 — | -400/1.15,-400/1.15",
+              "HERO CAMP PASS S4 CampCut"
+            ],
+            "Screenshots": {
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-campcut/host/THOIFNet-TestSave/run-13e80c338c204c24becb557becd9f7f0/invincibility-warning.png",
+                "Sha256": "db92092d843b2e2b1f51c08c763a92130e8df13615f2cab1f7e640e06e4f612c"
+              },
+              "return-camp-host.png": {
+                "Path": ".cache/wp8-wp9/final-campcut/host/THOIFNet-TestSave/run-13e80c338c204c24becb557becd9f7f0/return-camp-host.png",
+                "Sha256": "0346e94ab3f49a81e978985d49c20d55deaaf4659a98724894ab1798e4d01193"
+              },
+              "select1-host.png": {
+                "Path": ".cache/wp8-wp9/final-campcut/host/THOIFNet-TestSave/run-13e80c338c204c24becb557becd9f7f0/select1-host.png",
+                "Sha256": "53c665a4270226c50576b1e4bab50209f1e04d49e5fd181903c8659e5b537024"
+              },
+              "select2-host.png": {
+                "Path": ".cache/wp8-wp9/final-campcut/host/THOIFNet-TestSave/run-13e80c338c204c24becb557becd9f7f0/select2-host.png",
+                "Sha256": "e4f422830b63951775c742d56b025de45cb4707d1280b018dff74c1ebd387f2a"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-campcut/host/THOIFNet-TestSave/run-13e80c338c204c24becb557becd9f7f0/performance.json",
+              "Sha256": "ebef6cdc8ee7875010347c56ea3daf07a42e639585216783e1b507570276eb6c"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114742-744-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-campcut/client/unity.log",
+              "Sha256": "5b6478d46be6c47bcbd5a51adf89724fdd0e25b4ad49d4d7ed096961985fb2d1"
+            },
+            "Measurements": [
+              "HERO native spectator select1 LevelSelected 第一层 / 开始探索这座奇怪的兔子酒店吧！ / ",
+              "HERO native spectator select2 RoomSelected — 酒店餐车 — / — 道具礼盒 — | — 酒店餐车 — / — 刨冰机 — | -400/1.15,-400/1.15",
+              "HERO CAMP PASS S4 CampCut"
+            ],
+            "Screenshots": {
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-campcut/client/THOIFNet-TestSave/run-a8558e201c4d4442aaf1d953eef1119a/invincibility-warning.png",
+                "Sha256": "8ffb71c6445637afc7cdb126b746e8ced2db0b42d654385fb4c01a8fa510de72"
+              },
+              "return-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/final-campcut/client/THOIFNet-TestSave/run-a8558e201c4d4442aaf1d953eef1119a/return-camp-guest.png",
+                "Sha256": "f65da4a711df5c65345ffe1d84fe6d3acb8cf342de15741d57fb94079e899f37"
+              },
+              "select1-guest.png": {
+                "Path": ".cache/wp8-wp9/final-campcut/client/THOIFNet-TestSave/run-a8558e201c4d4442aaf1d953eef1119a/select1-guest.png",
+                "Sha256": "7870436b8a88b10e03210cd2ce758d3b2b36f9841cc69c9d896fbb6cb2a9a89a"
+              },
+              "select2-guest.png": {
+                "Path": ".cache/wp8-wp9/final-campcut/client/THOIFNet-TestSave/run-a8558e201c4d4442aaf1d953eef1119a/select2-guest.png",
+                "Sha256": "e0f7abf9ae90890f8b56fd41778705eb2f7d8ef02b150173b863bbaf42d9d581"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-campcut/client/THOIFNet-TestSave/run-a8558e201c4d4442aaf1d953eef1119a/performance.json",
+              "Sha256": "be29fd4a6e320ef79e1de02c53b26b4bf1720b9fc6af599daf1c4ccf0bdd44b3"
+            }
+          }
+        }
+      },
+      "final-compass": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-compass/report.json",
+          "Sha256": "650afc2275258c01934b246c13036a0759a12a59ac42e2709b76e8f2070c42d4"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114127-164-13932",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-compass/host/unity.log",
+              "Sha256": "9bf9cf145865d933db82fcc26b3a5ea71f476100729f70219884ec7b575c7daa"
+            },
+            "Measurements": [
+              "HERO CAMP PASS Compass M01-M09 + accept"
+            ],
+            "Screenshots": {
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-compass/host/THOIFNet-TestSave/run-3f6fcf2ce71541b1b91398cf96b5b563/invincibility-warning.png",
+                "Sha256": "f385e5e9808f3175730a9bdb7c7b9e98a1783c58bab3f18cf6144b9b6905ead2"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-compass/host/THOIFNet-TestSave/run-3f6fcf2ce71541b1b91398cf96b5b563/performance.json",
+              "Sha256": "16d34dcee3f070efd22462d08c520ee9411dfec09c02c07577963e02f6880570"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114127-164-13932",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-compass/client/unity.log",
+              "Sha256": "35975c4f7df93eb8cfc9d78e63f6638946335836bbf287bb02fdb2d65bd4def9"
+            },
+            "Measurements": [
+              "HERO CAMP PASS Compass M01-M09 + accept"
+            ],
+            "Screenshots": {
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-compass/client/THOIFNet-TestSave/run-ed28a53782464655ab140c19b947451b/invincibility-warning.png",
+                "Sha256": "e3060d067a7eaab673fe08f970771d990981844459ff956b7cb4e71667fa69d7"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-compass/client/THOIFNet-TestSave/run-ed28a53782464655ab140c19b947451b/performance.json",
+              "Sha256": "359995f4e46f92ef8afad3ff4fcfaa825859403bf51b39f204681564dda8abf4"
+            }
+          }
+        }
+      },
+      "final-f02": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-f02/report.json",
+          "Sha256": "7feb6a9cb677bf752c085406f182314e8c3c55985ee0a08179b5269756cd59c0"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113535-064-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-f02/host/unity.log",
+              "Sha256": "dc2b9de0ae9c8b67fc0c0d7d4bbfb43a0a7dd40a76fb81033b54bc8c28899a54"
+            },
+            "Measurements": [
+              "F02 WARMUP RECOVERY PASS",
+              "HERO CAMP PASS Expedition warm-fault"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-f02/host/THOIFNet-TestSave/run-6aef89627c7f4197a299dc418ec37952/performance.json",
+              "Sha256": "2f2f4a13982ec27ecfe8ea61a3203d0133c9da780cc0942abdeb10b30681e0cc"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113535-064-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-f02/client/unity.log",
+              "Sha256": "e3cead4bb3c5eebe0915e0196cf5936e9f2cd88118542367b68633bfb0381e35"
+            },
+            "Measurements": [
+              "F02 WARMUP RECOVERY PASS",
+              "HERO CAMP PASS Expedition warm-fault"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-f02/client/THOIFNet-TestSave/run-cae642e733b44f90a219d30fab110545/performance.json",
+              "Sha256": "9f4a5f6ee51d78be26145cdc1b98338ccf461da2f9ecfcc1c9238505000ac922"
+            }
+          }
+        }
+      },
+      "final-f03-bindings": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-f03-bindings/report.json",
+          "Sha256": "710597c30e0b0c93657af169f98d0f51f161a471e8f32dd8eb4f2597e87ab475"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114131-055-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-f03-bindings/host/unity.log",
+              "Sha256": "03f0c2404d8ce70dcc0ea9b8c46d57d96140c5fbd2be6f858406614ac8586d83"
+            },
+            "Measurements": [
+              "F03 BOSS RETURN bindings PASS",
+              "HERO CAMP PASS Expedition boss-fault-bindings"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-f03-bindings/host/THOIFNet-TestSave/run-62548f0413ca4521a05e78c0226795dd/performance.json",
+              "Sha256": "a2caf6cd21b2d7bb9d10852f3334422f8cc98705089fef845b7c95945d6db8bb"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114131-055-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-f03-bindings/client/unity.log",
+              "Sha256": "a53c3114e3c03a36ad0b1ef08f57cbbc08cce9c14343d7585a9fa46243e71646"
+            },
+            "Measurements": [
+              "F03 BOSS RETURN bindings PASS",
+              "HERO CAMP PASS Expedition boss-fault-bindings"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-f03-bindings/client/THOIFNet-TestSave/run-af076903ac3147fb80ccdd1c247a796d/performance.json",
+              "Sha256": "abe2be96b169bbb6ae28010ff7bb207d749d88fff3680fb884d6df4faef65aa0"
+            }
+          }
+        }
+      },
+      "final-f03-load": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-f03-load/report.json",
+          "Sha256": "434807abd15a90c58d13193b4f5bf6f10cadbb06e489054bfeacce5f6715d555"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113920-934-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-f03-load/host/unity.log",
+              "Sha256": "9028c54ff87d2179af4bfb1cdcd3d4b0363c1bfb550d232e06b77ef55d44634b"
+            },
+            "Measurements": [
+              "F03 BOSS RETURN load PASS",
+              "HERO CAMP PASS Expedition boss-fault-load"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-f03-load/host/THOIFNet-TestSave/run-72aaba9f67504da188ca2b0498bd0ea0/performance.json",
+              "Sha256": "d2d3c68488cd16f6321363f0332c859d652fd1a837e15898ec06b2b3761cbc9f"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113920-934-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-f03-load/client/unity.log",
+              "Sha256": "8e04982cb4100fe9ac0bc0b2b9ae58ac0056ec04966ab3b70b83077a41670917"
+            },
+            "Measurements": [
+              "F03 BOSS RETURN load PASS",
+              "HERO CAMP PASS Expedition boss-fault-load"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-f03-load/client/THOIFNet-TestSave/run-1d2fbc13c39c4f0e88c8c96937251c2b/performance.json",
+              "Sha256": "a9aaa264c88a5f81b3e0cb400352f9b95403af646d254b28abb5c35f4684268f"
+            }
+          }
+        }
+      },
+      "final-f03-timeout": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-f03-timeout/report.json",
+          "Sha256": "b48e1e2be8d4dea0a158bd47aadcfd48eedf1e0db2bf9afe7280ac6d7983e4cb"
+        },
+        "Passed": false,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113728-104-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-f03-timeout/host/unity.log",
+              "Sha256": "c23e8d77a6ed60e4d2096ccce04e14c2bb5e32a0b9938dc68d300a74574b70b6"
+            },
+            "Measurements": [
+              "F03 BOSS RETURN timeout PASS",
+              "HERO CAMP PASS Expedition boss-fault-timeout"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-f03-timeout/host/THOIFNet-TestSave/run-0d0361ad0d894333aad61fa052ed6702/performance.json",
+              "Sha256": "4cea18e01982c527258c832a32a0fe0aaf1bfb8c3aa69d8c8cf86f9b52d8135e"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: NullReferenceException: Object reference not set to an instance of an object.",
+              "NullReferenceException: Object reference not set to an instance of an object."
+            ],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113728-104-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-f03-timeout/client/unity.log",
+              "Sha256": "232a0ddd953dd3d1cdb2653cc7eba3014f97d238db5fcde3cb90597189b132fb"
+            },
+            "Measurements": [
+              "F03 BOSS RETURN timeout PASS",
+              "HERO CAMP PASS Expedition boss-fault-timeout"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-f03-timeout/client/THOIFNet-TestSave/run-75c301911b23416ebf0835e0892fb49d/performance.json",
+              "Sha256": "e768058186c5b4cca8e9041141a9312c02a8e7b2b639725dd99271af97ec4704"
+            }
+          }
+        }
+      },
+      "final-f03-timeout-retest": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-f03-timeout-retest/report.json",
+          "Sha256": "48e2915bc16afc3c7bd76a56d02079f51d4cbca6580f1f7bff3a0a30e10bd91b"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114334-928-41948",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-f03-timeout-retest/host/unity.log",
+              "Sha256": "02f7af4c91f3c40408b0ee6ea6e024f868c3609cc0f536dc6e350cdab2570f44"
+            },
+            "Measurements": [
+              "F03 BOSS RETURN timeout PASS",
+              "HERO CAMP PASS Expedition boss-fault-timeout"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-f03-timeout-retest/host/THOIFNet-TestSave/run-dd2bf6e5c68140c1b9bc6966cf9d2948/performance.json",
+              "Sha256": "8e5333bcf92741e79b6b1ba6ea91ee97d30982aed5dfafd80a5fefb2ee961fac"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114334-928-41948",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-f03-timeout-retest/client/unity.log",
+              "Sha256": "593b2f381149e562bf93eb8e791f8562547b43dac2c1aa83fa912661f31f584f"
+            },
+            "Measurements": [
+              "F03 BOSS RETURN timeout PASS",
+              "HERO CAMP PASS Expedition boss-fault-timeout"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-f03-timeout-retest/client/THOIFNet-TestSave/run-cba6ae2fce854b2094096f729f7f0bd5/performance.json",
+              "Sha256": "aef4a8767405ef76cdabee859c5d7d20532adeb5b6879fdfe87660c5fa4339ae"
+            }
+          }
+        }
+      },
+      "final-flow": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-flow/report.json",
+          "Sha256": "5814e077ccfbbde0730641abdb35623505079cce0608af96dff5a21d6b8ef941"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113227-326-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-flow/host/unity.log",
+              "Sha256": "9a37e94a3ab93dd431aa7b806145a0fa7d19b3d330f9add588205c448fffa383"
+            },
+            "Measurements": [],
+            "Screenshots": {
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-flow/host/THOIFNet-TestSave/run-53faae618943403699f8d435f9807a86/invincibility-warning.png",
+                "Sha256": "0e568e9cfa170b2cb31144ee03183c717a60170894a7ef3425353c8f4cbcab4b"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-flow/host/THOIFNet-TestSave/run-53faae618943403699f8d435f9807a86/performance.json",
+              "Sha256": "11be62d3ad613e3590b65de6a95c20e11746aef6aae3bd62e33b16f282bbf567"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113227-326-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-flow/client/unity.log",
+              "Sha256": "e191a30152a8f60abbb74b91b6ab21cfa76a84964ce0dc7c94ae5bb8d67be4d1"
+            },
+            "Measurements": [],
+            "Screenshots": {
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-flow/client/THOIFNet-TestSave/run-dc10615a9ffb4471b47fa4a91cf869a7/invincibility-warning.png",
+                "Sha256": "e295e818e1d08d9446597b0f94d90b75c87c46c5b2d259bdcf745b51326df640"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-flow/client/THOIFNet-TestSave/run-dc10615a9ffb4471b47fa4a91cf869a7/performance.json",
+              "Sha256": "48c700cb3f9178b3b667e97fcd2be27d2c0816ea977ded2462150b80b305f730"
+            }
+          }
+        }
+      },
+      "final-history-300": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-history-300/report.json",
+          "Sha256": "f8a6148f183484a7a475ce524b878ca7aa525e31935e07f3496af94fdd874978"
+        },
+        "Passed": false,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Hero camp pair history fixture length",
+              "InvalidOperationException: Hero camp pair history fixture length"
+            ],
+            "MissingMarkers": [
+              "HERO CAMP PASS"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112619-595-47876",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-history-300/host/unity.log",
+              "Sha256": "2cefde1e2ca7744355f1b08d2945b7f99c6831526f77d5dbfb748391e7b9512a"
+            },
+            "Measurements": []
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Hero camp pair history fixture length",
+              "InvalidOperationException: Hero camp pair history fixture length"
+            ],
+            "MissingMarkers": [
+              "HERO CAMP PASS"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112619-595-47876",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-history-300/client/unity.log",
+              "Sha256": "c1e1ad8bb027f07bef5f1e337afcadd8ecc5d7e10e7bb3214148daa61abd0ad9"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "final-history-300-retest": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-history-300-retest/report.json",
+          "Sha256": "e9bcfb7b1e99df96cf658ff02341543c787cb2ff81dc6fbda10604d7c249c205"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113023-037-3992",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-history-300-retest/host/unity.log",
+              "Sha256": "f611f4e11f9ccc6ea547ae2d1dceabfd22dc88fc087569144f9801023ac0f1e1"
+            },
+            "Measurements": [
+              "HERO CAMP PASS pair history 300 head=8cd98b6b99148f231715305e761c8c34d43cd1e25f9b16669f17c807313489aa"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-history-300-retest/host/THOIFNet-TestSave/run-a9f09b6743e7487ab1f583c2706aaded/performance.json",
+              "Sha256": "e8244681b6ef74b95eac6eed21dcfb172dd418cb247f528e1b0479809ce4c61d"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113023-037-3992",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-history-300-retest/client/unity.log",
+              "Sha256": "3fc56c2fb67d468a41c9b57e647cd22ca94673f934b540f5b7bc7bd52ed6a428"
+            },
+            "Measurements": [
+              "HERO CAMP PASS pair history 300 head=8cd98b6b99148f231715305e761c8c34d43cd1e25f9b16669f17c807313489aa"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-history-300-retest/client/THOIFNet-TestSave/run-d995fef150964b34abfce54348c81414/performance.json",
+              "Sha256": "b39225ad3a7589be42c8f43fbd10f14d226d125b25757337d78487624059e520"
+            }
+          }
+        }
+      },
+      "final-history-5": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-history-5/report.json",
+          "Sha256": "f81839f7cfe528e62bfc09016b20e449ba388d35fb0c81c1ab28e21d40d147e9"
+        },
+        "Passed": false,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Hero camp pair history fixture length",
+              "InvalidOperationException: Hero camp pair history fixture length"
+            ],
+            "MissingMarkers": [
+              "HERO CAMP PASS",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112516-463-47876",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-history-5/host/unity.log",
+              "Sha256": "43eb085e611d2dfe8aad8236412f7f33cba0f675bbe10bf21dbb65c54edc05e1"
+            },
+            "Measurements": []
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Hero camp pair history fixture length",
+              "InvalidOperationException: Hero camp pair history fixture length"
+            ],
+            "MissingMarkers": [
+              "HERO CAMP PASS"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112516-463-47876",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-history-5/client/unity.log",
+              "Sha256": "7155df2764f4d6fe587a5446f3b7ddc32325fb090f5d111fb9c936ac082b685c"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "final-history-5-retest": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-history-5-retest/report.json",
+          "Sha256": "c31264b188ed98277121c1df1260af8213d665898f3e8b5fd5f687a2fcbf3c2d"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112830-163-3992",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-history-5-retest/host/unity.log",
+              "Sha256": "096ad22fb3f934539339654b165d188e28346452d8920d8882cf0fd337c0008f"
+            },
+            "Measurements": [
+              "HERO CAMP PASS pair history 5 head=f633169305276c1b48eb4f451f0c34e972574a3274699bead8918ffd8a9f67a8"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-history-5-retest/host/THOIFNet-TestSave/run-44ec75dd3fa34881b8f759e0e649b9fc/performance.json",
+              "Sha256": "349ebf1c8a678dac811cfebe654f60a19197fb318214e44f37d6f2d6ce59778b"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112830-163-3992",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-history-5-retest/client/unity.log",
+              "Sha256": "4be586e83fb87f6589d0c17b42e25b678e7ba88b6d681288424646ac9a7f14ce"
+            },
+            "Measurements": [
+              "HERO CAMP PASS pair history 5 head=f633169305276c1b48eb4f451f0c34e972574a3274699bead8918ffd8a9f67a8"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-history-5-retest/client/THOIFNet-TestSave/run-dd57108ac7f64556b68ce5d72e8bedb3/performance.json",
+              "Sha256": "5f0b58338593fde8fc14c79d181432911beb79f0aa9617301936cc23127a716a"
+            }
+          }
+        }
+      },
+      "final-interactions": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-interactions/report.json",
+          "Sha256": "bd91aa7b4895b4a90401846536a0f6ff4da72a1253440dc14f366d7bac95d3bd"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114221-283-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-interactions/host/unity.log",
+              "Sha256": "f9b4249a80a02dc95bcf08ca21a5d8a8ada0445a8a553f793542711b2f2489aa"
+            },
+            "Measurements": [
+              "HERO CAMP PASS Interactions pid=48292 head=3fbcbf40e5cb003bda0ff277f7389414e790597950c6b65554654662d0a25a2a"
+            ],
+            "Screenshots": {
+              "first-camp-host.png": {
+                "Path": ".cache/wp8-wp9/final-interactions/host/THOIFNet-TestSave/run-69b6530df8a64256a0dd5767fddd10e8/first-camp-host.png",
+                "Sha256": "b948eb9241fe2c1e0979331edf93a4941f07208be9c37be1ac68d54895f3cfb8"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-interactions/host/THOIFNet-TestSave/run-69b6530df8a64256a0dd5767fddd10e8/invincibility-warning.png",
+                "Sha256": "efcccb1e61980f5d4d8d50f4de3702ed150cc8651dde4a16ec08ad8329971235"
+              },
+              "return-camp-host.png": {
+                "Path": ".cache/wp8-wp9/final-interactions/host/THOIFNet-TestSave/run-69b6530df8a64256a0dd5767fddd10e8/return-camp-host.png",
+                "Sha256": "040f34e56117b7eef3f46b290d64f4288215a5178930f9b5b746a40d8d5a42d7"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-interactions/host/THOIFNet-TestSave/run-69b6530df8a64256a0dd5767fddd10e8/performance.json",
+              "Sha256": "781bbda19f8e4f645f05a22dbd443ebe1a018fb4a9f73054a19d6baad446e49d"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114221-283-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-interactions/client/unity.log",
+              "Sha256": "77a5b6d0046db0804f8f98fbe039f8f9f3d5dbbd93e08e91cbb8dcc720845a29"
+            },
+            "Measurements": [
+              "HERO CAMP PASS Interactions pid=2508 head=3fbcbf40e5cb003bda0ff277f7389414e790597950c6b65554654662d0a25a2a"
+            ],
+            "Screenshots": {
+              "first-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/final-interactions/client/THOIFNet-TestSave/run-66ad1352575f4383bf99fe75fabdb80a/first-camp-guest.png",
+                "Sha256": "57d278b5bc766ada065dcc4a067fe57412da4b2c76abc29e4fa7317b98187486"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-interactions/client/THOIFNet-TestSave/run-66ad1352575f4383bf99fe75fabdb80a/invincibility-warning.png",
+                "Sha256": "746a236e2d02b867c4f034980d7e3017edf8c1e7e30c41c626342391d862966f"
+              },
+              "return-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/final-interactions/client/THOIFNet-TestSave/run-66ad1352575f4383bf99fe75fabdb80a/return-camp-guest.png",
+                "Sha256": "f7cf4b79c6ddf884f62e0aad9b1b43a06d5d235451864c61492e99f362203679"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-interactions/client/THOIFNet-TestSave/run-66ad1352575f4383bf99fe75fabdb80a/performance.json",
+              "Sha256": "99da623f4aa29cc69217ee4d9170c30fad5e07afe026d3143c2de50242e286a2"
+            }
+          }
+        }
+      },
+      "final-laser": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-laser/report.json",
+          "Sha256": "dfda2764876f5a44c00c6500c7014f4397e80dc8ea952e93dbe49df685296805"
+        },
+        "Passed": false,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Ordinary laser lost actor ownership/attachment for P1",
+              "InvalidOperationException: Ordinary laser lost actor ownership/attachment for P1"
+            ],
+            "MissingMarkers": [
+              "LASERTEST COMPLETE",
+              "NETTEST host cleanup completed",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113006-240-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-laser/host/unity.log",
+              "Sha256": "cae7b0624d49de8cfdd04dd2e476d1201e3c391b754a3e07067666c1ff534c97"
+            },
+            "Measurements": []
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [],
+            "MissingMarkers": [
+              "NETTEST client passed=True",
+              "NETTEST client cleanup completed",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113006-240-41520",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-laser/client/unity.log",
+              "Sha256": "763c6c5b4c716910b59c2c2eabfd1d55401a89cbeea00cecbb55cda68979dec8"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "final-laser-retest": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-laser-retest/report.json",
+          "Sha256": "ee55fb228c54939b1bfa912e85e488e2bb748314b153ce47b7db3c633d49e43f"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113828-687-13932",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-laser-retest/host/unity.log",
+              "Sha256": "40cc67530bb7a12c46954f43ca7d3e7c8c617d288fe2b2763903decddf34267e"
+            },
+            "Measurements": [],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-laser-retest/host/THOIFNet-TestSave/run-961ea50e56b14b2ab4aaa12aae0a2506/performance.json",
+              "Sha256": "b765c8a490f009f6c8495a034a09ee6d13365a8baa9206c86188bb3ab020f2e6"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113828-687-13932",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-laser-retest/client/unity.log",
+              "Sha256": "a7b22a98cf835cdae0de1b97b48397db8bfaeaccac12bec5a1134b3a04a376de"
+            },
+            "Measurements": [],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-laser-retest/client/THOIFNet-TestSave/run-32320294cbb34b40b8774f4221e731d8/performance.json",
+              "Sha256": "e1d0fde2a1dee5a846133ffa632573557e5ad9648ff4b421ce63e9fdee70694c"
+            }
+          }
+        }
+      },
+      "final-loading-exit": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-loading-exit/report.json",
+          "Sha256": "00958c8c854fcbc04e2e905600c6e6e5221bf4b1965344775900314b1f2f9e1b"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114450-550-13932",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-loading-exit/host/unity.log",
+              "Sha256": "5de25fa9bfbfcb3bf1dff623093111860fe45536b1eac509668b93b359e888bc"
+            },
+            "Measurements": [
+              "HERO CAMP PASS EndIntroCut"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-loading-exit/host/THOIFNet-TestSave/run-451bfdf511864790ae59c6bc05913c2e/performance.json",
+              "Sha256": "669170dccf2b02c7adc0cd07e39ff748d1a28889e7a088b57f18c797029c0cf3"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-114450-550-13932",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-loading-exit/client/unity.log",
+              "Sha256": "a9b57370ac908d3cfc14c0e4ae365a0c5f3f54d2d45ed9a41daa4d9543091d36"
+            },
+            "Measurements": [
+              "HERO CAMP PASS EndIntroCut"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-loading-exit/client/THOIFNet-TestSave/run-eea981fa10cb4428b8f4a69e6eb12b73/performance.json",
+              "Sha256": "666f2a11c6ca55d489b6e2de6d8b4d18ddce975453d816a5ffcdb9d4593abd75"
+            }
+          }
+        }
+      },
+      "final-play": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-play/report.json",
+          "Sha256": "bf337a05097bfba77770a68fe9f20c375bfd87d64dba8287d166365ec8b4bb24"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112124-391-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-play/host/unity.log",
+              "Sha256": "f409d987da7ee9f6ab73fc70dc3c30903688389b8dbd59a391b86100c1403151"
+            },
+            "Measurements": [
+              "HERO CAMP PASS Playtest pid=45900 head=769e58a8fa3d3d5c57d61e775e29fe9043d3442d0ae122b9aea0e54013808e0c"
+            ],
+            "Screenshots": {
+              "first-camp-host.png": {
+                "Path": ".cache/wp8-wp9/final-play/host/THOIFNet-TestSave/run-ff5498ee19c645718865eda91eb76ab0/first-camp-host.png",
+                "Sha256": "9cc24df65b32e6d84338fdfafb414f427498d75ab9511b755dc7fc1c4ceada12"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-play/host/THOIFNet-TestSave/run-ff5498ee19c645718865eda91eb76ab0/invincibility-warning.png",
+                "Sha256": "1fe6174d6252e2ae9035b376e2214ba25c9fb2244fdbfab831cc0bac4051b2e9"
+              },
+              "return-camp-host.png": {
+                "Path": ".cache/wp8-wp9/final-play/host/THOIFNet-TestSave/run-ff5498ee19c645718865eda91eb76ab0/return-camp-host.png",
+                "Sha256": "cfab255f142af3d6d0ae893c70233128151e128169f6819bcb553508722b2ad3"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-play/host/THOIFNet-TestSave/run-ff5498ee19c645718865eda91eb76ab0/performance.json",
+              "Sha256": "47c0ec27521396a0b9f23d70e892a823dc79951cb38885315e6db87b1b9023c6"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112124-391-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-play/client/unity.log",
+              "Sha256": "285fe1d4066949ba8cf886a72ee2b5f0034bff7f01ebc49cbb00fb2243e48788"
+            },
+            "Measurements": [
+              "A16 对话界面 reused=False ms=4.489",
+              "A16 普双右汉语 reused=False ms=1.167",
+              "A16 普双右汉语 reused=True ms=0.765",
+              "A16 普单右汉语 reused=False ms=0.482",
+              "A16 普双右汉语 reused=True ms=0.584",
+              "A16 普单右汉语 reused=True ms=0.810",
+              "A16 普双右汉语 reused=True ms=0.697",
+              "A16 普单右汉语 reused=True ms=0.797",
+              "A16 普双右汉语 reused=True ms=0.614",
+              "A16 普单右汉语 reused=True ms=0.444",
+              "A16 普双右汉语 reused=True ms=0.546",
+              "A16 对话界面 reused=True ms=2.269",
+              "A16 普双右汉语 reused=True ms=0.668",
+              "A16 勇者模式弹窗A reused=False ms=0.765",
+              "A16 勇者模式弹窗A1 reused=False ms=0.501",
+              "A16 热度与难度界面 reused=True ms=22.348",
+              "A16 勇者模式内容提示 reused=True ms=0.791",
+              "A16 勇者模式_符卡变化 reused=False ms=0.670",
+              "A16 无敌宣言 reused=False ms=0.185",
+              "A16 皮丝宣言 reused=False ms=0.332",
+              "A16 对话界面 reused=False ms=4.633",
+              "A16 勇者模式弹窗B reused=False ms=0.497",
+              "HERO CAMP PASS Playtest pid=30408 head=769e58a8fa3d3d5c57d61e775e29fe9043d3442d0ae122b9aea0e54013808e0c"
+            ],
+            "Screenshots": {
+              "first-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/final-play/client/THOIFNet-TestSave/run-47283b5cda0c479c9bc067b8c124f67f/first-camp-guest.png",
+                "Sha256": "0904c8e373077adad61bd3c317b73a256551630ef6f56706ce33ba2eb375cf87"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-play/client/THOIFNet-TestSave/run-47283b5cda0c479c9bc067b8c124f67f/invincibility-warning.png",
+                "Sha256": "57eb8d24214790cda7747d23757e140eb821f24d0b59d23eb5258172db7fab4c"
+              },
+              "return-camp-guest.png": {
+                "Path": ".cache/wp8-wp9/final-play/client/THOIFNet-TestSave/run-47283b5cda0c479c9bc067b8c124f67f/return-camp-guest.png",
+                "Sha256": "f118c194db7557fc6b8c65f4609ad8b171f8ad29495d522d855ac8c91702b639"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-play/client/THOIFNet-TestSave/run-47283b5cda0c479c9bc067b8c124f67f/performance.json",
+              "Sha256": "2cb84951a9358f284b90de34d227dd90efc6316873e41268a372a0a7a88ed45c"
+            }
+          }
+        }
+      },
+      "final-seven": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-seven/report.json",
+          "Sha256": "b96d7a9905a3a1a0591268d373d7ff916263dac68b1c7a9b4446f054ebe48d5e"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113313-395-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-seven/host/unity.log",
+              "Sha256": "31c86dcbb7b4aa8f208d049b90d8672862952434df3136719f1fcb25a389a23b"
+            },
+            "Measurements": [
+              "HERO native spectator select-1 LevelSelected 第一层 / 开始探索这座奇怪的兔子酒店吧！ / ",
+              "HERO native spectator select-2 RoomSelected — 酒店餐车 — / — 代币礼盒 — | — 酒店餐车 — / — 幸运转盘 — | -400/1.15,-400/1.15",
+              "HERO CAMP PASS Route fights=7 head=0d17201704f42e3a5bc709df5aa63a027c74b08c24f24590f0fcb0e39725c6bc"
+            ],
+            "Screenshots": {
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-seven/host/THOIFNet-TestSave/run-98bb9983c25f460daa16d39794bc6f57/invincibility-warning.png",
+                "Sha256": "32bbb53e193d1dc77f30bef088a7303d71afc3fc7c832e71918140919e8297ca"
+              },
+              "select-1-host.png": {
+                "Path": ".cache/wp8-wp9/final-seven/host/THOIFNet-TestSave/run-98bb9983c25f460daa16d39794bc6f57/select-1-host.png",
+                "Sha256": "dc4814d49abdf8173d35deacc109bcf5842a737c496bf752ddc561354d24c4c9"
+              },
+              "select-2-host.png": {
+                "Path": ".cache/wp8-wp9/final-seven/host/THOIFNet-TestSave/run-98bb9983c25f460daa16d39794bc6f57/select-2-host.png",
+                "Sha256": "dabba93b46059e9e57dccd3fece478cb1d8114cc809bd9dc1cef6993e4feec4b"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-seven/host/THOIFNet-TestSave/run-98bb9983c25f460daa16d39794bc6f57/performance.json",
+              "Sha256": "a572b7499ab721df5c80ef34606d96526bff34b63a9e68cfa4cef78a43404a2d"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-113313-395-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-seven/client/unity.log",
+              "Sha256": "ce454143888c75029f52b9cba35c0917e63f4138e4e3391e6519124d72f30826"
+            },
+            "Measurements": [
+              "HERO native spectator select-1 LevelSelected 第一层 / 开始探索这座奇怪的兔子酒店吧！ / ",
+              "HERO native spectator select-2 RoomSelected — 酒店餐车 — / — 代币礼盒 — | — 酒店餐车 — / — 幸运转盘 — | -400/1.15,-400/1.15",
+              "HERO CAMP PASS Route fights=7 head=0d17201704f42e3a5bc709df5aa63a027c74b08c24f24590f0fcb0e39725c6bc"
+            ],
+            "Screenshots": {
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-seven/client/THOIFNet-TestSave/run-fd52079dfee24c09a8467b800c8e3e71/invincibility-warning.png",
+                "Sha256": "f2f986451e4ae5f4655ef826c6919e1e3e968ea1c1debceddd8f080cc31a1e07"
+              },
+              "select-1-guest.png": {
+                "Path": ".cache/wp8-wp9/final-seven/client/THOIFNet-TestSave/run-fd52079dfee24c09a8467b800c8e3e71/select-1-guest.png",
+                "Sha256": "326d53ac64c26ffb225d1e0e9d7209131e762916d9c42b9e4e5dd079ca06f098"
+              },
+              "select-2-guest.png": {
+                "Path": ".cache/wp8-wp9/final-seven/client/THOIFNet-TestSave/run-fd52079dfee24c09a8467b800c8e3e71/select-2-guest.png",
+                "Sha256": "a2e0e507e0adc5f112d21e64849948f21c64f9f296da41696362cc8798584ffd"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-seven/client/THOIFNet-TestSave/run-fd52079dfee24c09a8467b800c8e3e71/performance.json",
+              "Sha256": "287e7b7bcd817a4f28a606ea562a804a7808c26a478db998059d607b5fdd39c4"
+            }
+          }
+        }
+      },
+      "final-stability": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-stability/report.json",
+          "Sha256": "44211068d0ca1ae8de4b06f9480f1a167d0d230e89827d4a114f286314605335"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112443-832-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-stability/host/unity.log",
+              "Sha256": "5dff0462caf284456670c2cab2b589838822ac04d550773196c240e835895c45"
+            },
+            "Measurements": [
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-stability/host/THOIFNet-TestSave/run-7976b72eea0c4e94a9bdeef57ca8d5e5/performance.json",
+              "Sha256": "920400b4b9c31ede2f8ebaea2df3532e6a7eb09c6fc9219799fb480ce97eacc6"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112443-832-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-stability/client/unity.log",
+              "Sha256": "3494f6cc2ff6b3eebea9dc5412b8d5c47bf7b0edec92289e8c8bfe960aec562a"
+            },
+            "Measurements": [
+              "A16 对话界面 reused=False ms=4.563",
+              "A16 普双右汉语 reused=False ms=1.043",
+              "A16 普单右汉语 reused=False ms=0.893",
+              "A16 普双右汉语 reused=True ms=1.073",
+              "A16 普单右汉语 reused=True ms=0.552",
+              "A16 普双右汉语 reused=True ms=0.757",
+              "A16 普单右汉语 reused=True ms=3.189",
+              "A16 普双右汉语 reused=True ms=1.025",
+              "A16 普单右汉语 reused=True ms=0.775",
+              "A16 普双右汉语 reused=True ms=0.696",
+              "A16 普双右汉语 reused=True ms=0.825",
+              "A16 对话界面 reused=True ms=2.720",
+              "A16 普双右汉语 reused=True ms=0.503",
+              "A16 勇者模式弹窗A1 reused=False ms=1.830",
+              "A16 热度与难度界面 reused=True ms=11.941",
+              "A16 勇者模式内容提示 reused=True ms=0.481",
+              "A16 勇者模式内容提示 reused=True ms=0.425",
+              "HERO CAMP PASS stability disconnect cleanup"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-stability/client/THOIFNet-TestSave/run-0c69897cfc0047c49d7a8e35ecb6b29b/performance.json",
+              "Sha256": "89752c5c5c1dbcb710557c1910f3c69674def13522f635ab76934b39f8ebaf62"
+            }
+          }
+        }
+      },
+      "final-startup-broken": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-startup-broken/report.json",
+          "Sha256": "3a3e22a4b13acac3df3787de4864b6da561230834c03af12f1405bc383c51847"
+        },
+        "Passed": false,
+        "Roles": {
+          "s": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": -1,
+            "Passed": false,
+            "BlockingErrors": [
+              "[Error  :THOIFNet 双人合作] 勇者配对档需要恢复：配对档分段校验失败：d53e05c13dd1a29acd81137c107606ed24a2060b29788ea9b3565c39e7a5cdbb"
+            ],
+            "MissingMarkers": [
+              "SMOKETEST main menu ready",
+              "ISOLATED TEST QUIT"
+            ],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112506-257-47876",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-startup-broken/smoke/unity.log",
+              "Sha256": "de77cc0c2510c7347f939a1ffb328ef70bfae9823779c10b31aef79dc2f11a1c"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "final-startup-broken-retest": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-startup-broken-retest/report.json",
+          "Sha256": "96854581a4427aafe79baa80670284c5e5e8a4cff02b17f65325fb3c37dfc8a3"
+        },
+        "Passed": true,
+        "Roles": {
+          "s": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112723-976-33964",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-startup-broken-retest/smoke/unity.log",
+              "Sha256": "adb883ea29ba2600498e4db70ec74dc60c6834846621b1038c74081dd8921dce"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "final-startup-long": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-startup-long/report.json",
+          "Sha256": "ec746e96a50e47cf8c08f433b6b8603b29ad9a628aebf8787612e2978cb67aaf"
+        },
+        "Passed": true,
+        "Roles": {
+          "s": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-112404-482-47876",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-startup-long/smoke/unity.log",
+              "Sha256": "0b1b77ab1d8f7d79f498dacef23083eb19ed668c022b350728a1f1303aba0163"
+            },
+            "Measurements": []
+          }
+        }
+      },
+      "final-trade": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-trade/report.json",
+          "Sha256": "036540b141e38d939c42bc6e29fcaf246b4a841fc3ed7a98bd546df52d2eccfb"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-115244-907-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-trade/host/unity.log",
+              "Sha256": "9677f967776b818a1799ce67c31dc788e5c956a7a1e9d59b00ca50853e96865a"
+            },
+            "Measurements": [
+              "HERO CAMP PASS S5 Trade"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-trade/host/THOIFNet-TestSave/run-43a78a21a3f54746b6ee42aa7b974e8d/performance.json",
+              "Sha256": "142fccc17513dd772ac4650b5ded021806cc6dac4b0d2b6b6b968345f1ce6a84"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-115244-907-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-trade/client/unity.log",
+              "Sha256": "a61723591e3cd9dcccbb06b630956776877b4ff6b50749c6dfe9f966e0fed4c4"
+            },
+            "Measurements": [
+              "HERO CAMP PASS S5 Trade"
+            ],
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-trade/client/THOIFNet-TestSave/run-c3934889c7594b6aa9fa805a9d73f274/performance.json",
+              "Sha256": "912c596f2c8369aab87b430154d49a42d24b8481db11190003748903d0c29587"
+            }
+          }
+        }
+      },
+      "final-visual": {
+        "Report": {
+          "Path": ".cache/wp8-wp9/final-visual/report.json",
+          "Sha256": "4846e3b32678a922025e515e085237f3c70a3640e23ea8bc1b9632cca705c6c6"
+        },
+        "Passed": true,
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111710-363-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-visual/host/unity.log",
+              "Sha256": "1319577309b5e0cf593226dcd519598dca5ca38ae55272f7df01d4f6a36ec33d"
+            },
+            "Measurements": [
+              "HERO CAMP PASS"
+            ],
+            "Screenshots": {
+              "camp-host.png": {
+                "Path": ".cache/wp8-wp9/final-visual/host/THOIFNet-TestSave/run-6553acc0d2a949f6b89a54268100be46/camp-host.png",
+                "Sha256": "6a126decca89ad19a0e2bd485ab884b9e8b8ab711bf4a88af1200636380d24c5"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-visual/host/THOIFNet-TestSave/run-6553acc0d2a949f6b89a54268100be46/invincibility-warning.png",
+                "Sha256": "9d76b508a7523e190194bedd7ed3c06dffe15fc6199e523b01ec2113d5c4c9a2"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-visual/host/THOIFNet-TestSave/run-6553acc0d2a949f6b89a54268100be46/performance.json",
+              "Sha256": "7a9adb8b5cda096f1c72accd2ce5455fa4ea0d9d1dd0e190bb661c4cc8c4c474"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "ExitCode": 0,
+            "Passed": true,
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-111710-363-37104",
+            "UnityLog": {
+              "Path": ".cache/wp8-wp9/final-visual/client/unity.log",
+              "Sha256": "9ed90083031d70b741c97bf67d1ae64abd3b208247408da3b42559b1df595641"
+            },
+            "Measurements": [
+              "A16 对话界面 reused=False ms=2.779",
+              "A16 普双右汉语 reused=False ms=0.823",
+              "A16 普单右汉语 reused=False ms=1.086",
+              "A16 普双右汉语 reused=True ms=0.756",
+              "A16 普单右汉语 reused=True ms=0.787",
+              "A16 普双右汉语 reused=True ms=0.666",
+              "A16 普单右汉语 reused=True ms=1.445",
+              "A16 普双右汉语 reused=True ms=1.252",
+              "A16 普单右汉语 reused=True ms=0.936",
+              "A16 普双右汉语 reused=True ms=0.601",
+              "A16 对话界面 reused=True ms=2.555",
+              "A16 普双右汉语 reused=True ms=0.603",
+              "A16 勇者模式弹窗A1 reused=False ms=0.674",
+              "A16 热度与难度界面 reused=True ms=9.151",
+              "A16 勇者模式内容提示 reused=True ms=0.369",
+              "A16 房间选择界面 reused=True ms=1.365",
+              "A16 勇者模式弹窗G reused=False ms=0.456",
+              "A16 热度与难度界面 reused=True ms=18.157",
+              "A16 勇者模式_符卡变化 reused=False ms=0.516",
+              "A16 无敌宣言 reused=False ms=0.307",
+              "A16 皮丝宣言 reused=False ms=0.327",
+              "HERO CAMP PASS"
+            ],
+            "Screenshots": {
+              "camp-client.png": {
+                "Path": ".cache/wp8-wp9/final-visual/client/THOIFNet-TestSave/run-c6623f987f5c4f568a29e4a5824cab9d/camp-client.png",
+                "Sha256": "cd7d065a0831d32a2e756933f34e039a763cd9e69255efe48037b76466f248da"
+              },
+              "invincibility-warning.png": {
+                "Path": ".cache/wp8-wp9/final-visual/client/THOIFNet-TestSave/run-c6623f987f5c4f568a29e4a5824cab9d/invincibility-warning.png",
+                "Sha256": "a85057ae396a3e8da0e85be3da75270b5aaa8a32477d48a00c88c48f7f2f51ee"
+              }
+            },
+            "Performance": {
+              "Path": ".cache/wp8-wp9/final-visual/client/THOIFNet-TestSave/run-c6623f987f5c4f568a29e4a5824cab9d/performance.json",
+              "Sha256": "b0aa9aabf62aeec2f38ac5600782e021b6ea18d24de81e99afc3d1541176e551"
+            }
+          }
+        }
+      }
+    },
+    "ReplicaBudget": {
+      "GuestRuns": 31,
+      "CapacityMismatches": 0,
+      "PeakIdle": 432,
+      "PeakIdleNodes": 1536,
+      "AllWithinBudget": true
+    },
+    "HistoricalPairSaves": {
+      "1.0.0": {
+        "AssemblyVersion": "1.2.0.0",
+        "DllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+        "OriginalHead": "a437ce1b908bdfd558b79bb2672f68d8f8a324d1684db6daa4a92cbfd25297ad",
+        "NextHead": "64c09de9f07657f9f62f6f07a45af26b6be43d971e34fec85e637f293002b96e",
+        "OldRevision": 2,
+        "Coins": [
+          20,
+          27
+        ],
+        "ClosedReason": "abandon",
+        "IndexAndSegmentsPresent": true,
+        "OriginalFormat": null,
+        "Report": {
+          "Path": ".cache/wp8-wp9/historical-pair/1.0.0.json",
+          "Sha256": "7587d786bcc500fb79a816d67157a830c56e99dd782d2ab10873256e9f7b8be8"
+        }
+      },
+      "1.0.1": {
+        "AssemblyVersion": "1.2.0.0",
+        "DllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+        "OriginalHead": "b917b87d6d8bee281c9623c1f38ecd7f521a2c783d067b01466ee7d973e57c02",
+        "NextHead": "9bfb2597b7feecdea0e1d23176e53ea8871a2c995c9b4eba0f2a5977ef6260d6",
+        "OldRevision": 2,
+        "Coins": [
+          20,
+          27
+        ],
+        "ClosedReason": "abandon",
+        "IndexAndSegmentsPresent": true,
+        "OriginalFormat": null,
+        "Report": {
+          "Path": ".cache/wp8-wp9/historical-pair/1.0.1.json",
+          "Sha256": "e84fdbb87ce660b9f0c99c78acc847fbcf906d19b827e8f0f52dd303912e68a1"
+        }
+      },
+      "1.0.2": {
+        "AssemblyVersion": "1.2.0.0",
+        "DllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+        "OriginalHead": "46aff84a9e6091b301a1873052a93b79f3f110204bc0550a506d604ad281b99a",
+        "NextHead": "c4836c9047dad2f7a22b5dba737a6b6ac5c83a01aaf80db5eaa1ef76d34daab0",
+        "OldRevision": 2,
+        "Coins": [
+          20,
+          27
+        ],
+        "ClosedReason": "abandon",
+        "IndexAndSegmentsPresent": true,
+        "OriginalFormat": null,
+        "Report": {
+          "Path": ".cache/wp8-wp9/historical-pair/1.0.2.json",
+          "Sha256": "77a9fd0534ab3208af705175233d8300cd0cc248b509d4764308fc1acdaacab4"
+        }
+      },
+      "1.0.3": {
+        "AssemblyVersion": "1.2.0.0",
+        "DllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+        "OriginalHead": "a6f11c1173a70306541bc20c4640b7e5c48d4f76e4eaa12e36fcc415836be3e5",
+        "NextHead": "b8308d77da46c90fe6f6c3234954453f2259eef38ce533df39f81b474a70fa75",
+        "OldRevision": 2,
+        "Coins": [
+          20,
+          27
+        ],
+        "ClosedReason": "abandon",
+        "IndexAndSegmentsPresent": true,
+        "OriginalFormat": null,
+        "Report": {
+          "Path": ".cache/wp8-wp9/historical-pair/1.0.3.json",
+          "Sha256": "74b9d5e902bb29ad08d5fd488ab9228db11cfb4f70fb822558e5c05eb2f71bd7"
+        }
+      }
+    },
+    "Installer": {
+      "Result": {
+        "Passed": true,
+        "Version": "1.2.0",
+        "ModSha256": "e2432f3ce916179910e19c689f147053d9657d640024b58d9aca09ddf9366034",
+        "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+        "OutsideSteamDiscoveryAndManualInstall": true,
+        "InsideFreshInstall": true,
+        "UpgradeFrom110Release": true,
+        "UninstallPreservedPluginsAndConfig": true,
+        "NonInteractiveInstall": true,
+        "Cancelled": true,
+        "UnsupportedBuildRejected": true,
+        "UnknownWinhttpRejected": true,
+        "IncompatibleLoaderRejected": true,
+        "MissingWinhttpRejected": true,
+        "UnknownAlternateProxyRejected": true,
+        "AlternateDoorstopProxyPreserved": true,
+        "FormalSaveFilesChecked": 4,
+        "FormalSavesUnchanged": true,
+        "PackagedRuntimeStarted": false
+      },
+      "Report": {
+        "Path": ".cache/wp8-wp9/package-stage/.cache/package-check-5d4901d58e494cfeaac610d2cb14c187/report.json",
+        "Sha256": "8e77f533678f74abbc01d4f83d2477b9657d6cc42aefe1d8b5bc5dbd380d80aa"
+      },
+      "Log": {
+        "Path": ".cache/wp8-wp9/installer-final.log",
+        "Sha256": "9b3055ed964cbd1f51ff21402f9143a5265ad6ff7ca8183879d7728a03364d93"
+      }
+    },
+    "Timeline": {
+      "Path": ".cache/wp8-wp9/timeline.log",
+      "Sha256": "7f8cf1083307c113201650b643970ac16bdc8f349a2538433c589abdbcfe0989"
+    },
+    "Acceptance": {
+      "Passed": true,
+      "Pending": [],
+      "Rollbacks": [],
+      "Protocol25And26": "Both rejecting directions and protocol 26 round trips, out-of-order delivery and loss recovery passed in C#.",
+      "SupplementalPending": [
+        "Second physical PC",
+        "Public direct and Sakura Frp",
+        "Low-end client",
+        "60–120 minute session",
+        "Physical controller",
+        "Extended weak-network matrix"
+      ]
+    }
   }
 }
