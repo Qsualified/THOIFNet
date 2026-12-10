@@ -28,7 +28,7 @@ internal sealed partial class NetworkSession : IDisposable
     private (uint Epoch,bool Paused,bool Rejected)? futurePause;
     private readonly Queue<(NetPeer? Source,byte[]? Data,int Length,byte Channel,DeliveryMethod Delivery,long SocketAt,long EventAt,Action? Callback)> deferred=new();
     private bool pollingBeforePhysics;
-    private bool deferredControl;
+    private bool deferredControl,receivingAuthorityBatch;
     private readonly NetDataReader deferredReader=new();
     private readonly long clockOriginTicks=Stopwatch.GetTimestamp();
     private readonly double clockOriginSeconds=Time.realtimeSinceStartupAsDouble;
@@ -861,6 +861,7 @@ internal sealed partial class NetworkSession : IDisposable
             var item=deferred.Dequeue();
             if(item.Data is not byte[] data)
             {
+                Prediction.EndAuthorityBatch();
                 if(!disposed && !Plugin.Instance.LeavingRoom) item.Callback!();
                 continue;
             }
@@ -896,6 +897,9 @@ internal sealed partial class NetworkSession : IDisposable
             Protocol.Require(reader,1);
             var start=reader.Position;
             var type=(Message)reader.GetByte();
+            // Snapshot and HUD samples only update presentation buffers and numeric fields.
+            if(receivingAuthorityBatch && type is not (Message.PlayerState or Message.Snapshot or Message.HudValues))
+                Prediction.EndAuthorityBatch();
             if(source!=peer || !Protocol.ValidDelivery(type,channel,delivery))
                 throw new InvalidDataException("联机消息通道无效");
             if(!released && type is >=Message.Begin and <=Message.TestHudPositions) CountTraffic(type,channel,delivery==DeliveryMethod.ReliableOrdered,reader.AvailableBytes+1,false);
@@ -1358,7 +1362,7 @@ internal sealed partial class NetworkSession : IDisposable
                     throw new InvalidDataException("Invalid player physics state");
                 if(!accept) continue;
                 FireStartup.Capabilities(capabilities);
-                Prediction.Authoritative(position,dead,movable,direction,cd,energy,dashRate,ground,dashEligible,movement);
+                Prediction.Authoritative(position,dead,movable,direction,cd,energy,dashRate,ground,dashEligible,movement,receivingAuthorityBatch);
 #if THOIFNET_TEST
                 ReviveAuditTest.Eligibility(dead,movable,dashEligible,ack);
                 BattleOpeningTest.GuestReady(this,movable);
@@ -1376,9 +1380,18 @@ internal sealed partial class NetworkSession : IDisposable
         // boundary. Sampling the offset in LateUpdate adds variable frame work to every snapshot.
         if(Host) physicsClockOffset=Math.Min(physicsClockOffset,Time.realtimeSinceStartupAsDouble-Time.unscaledTimeAsDouble);
         var pairHealthy=PollPair();
-        DrainDeferred();
-        if(disposed || !pairHealthy || Plugin.Instance.LeavingRoom) return;
-        manager.PollEvents();
+        receivingAuthorityBatch=!Host;
+        try
+        {
+            DrainDeferred();
+            if(disposed || !pairHealthy || Plugin.Instance.LeavingRoom) return;
+            manager.PollEvents();
+        }
+        finally
+        {
+            if(receivingAuthorityBatch) Prediction.EndAuthorityBatch();
+            receivingAuthorityBatch=false;
+        }
         if(disposed || Plugin.Instance.LeavingRoom || !PollPair(sendHistory:true)) return;
         if(CanDeliverBeforePhysics && HasUnsentMovementStep) World.SendMovementStateEarly();
         Pair?.RetryAcknowledgement();
