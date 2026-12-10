@@ -53,6 +53,8 @@ internal sealed class HeroFixedView
     private NetDataWriter state=new(), previous=new();
     private readonly List<TC> tutorials=new();
     private DialoguePanel? dialogue;
+    private readonly GuestViewTemplates templates=new(12);
+    private readonly Dictionary<PanelEnum,AsyncOperationHandle<GameObject>> nativePanels=new();
     private GameObject? frame, caption, tutorialVideo;
     private TC? tutorial;
     private Transform? tutorialBody;
@@ -341,10 +343,9 @@ internal sealed class HeroFixedView
             {
                 var source=DialoguePanel.Instance;
                 foreach(var image in source.GetComponentsInChildren<Image>(true)) SceneEnvironment.RegisterSprite(image.sprite,registerName:false);
-                dialogue=Object.Instantiate(source,source.transform.parent,false);
+                dialogue=CreateTemplate(source.gameObject,source.transform.parent).GetComponent<DialoguePanel>();
                 // Keep the mirrored dialogue under the same native overlays.
                 dialogue.transform.SetSiblingIndex(source.transform.GetSiblingIndex()+1);
-                Inert(dialogue.gameObject);
                 dialogue.gameObject.SetActive(true);
                 toUi=default;
             }
@@ -360,10 +361,9 @@ internal sealed class HeroFixedView
             if(!TryPrefab(tutorialKey,out var prefab)) return false;
             var source=prefab.GetComponent<TC>();
             if(!source) throw new InvalidDataException("未知勇者教学面板");
-            tutorial=Object.Instantiate(source,DynamicPanel.Instance.transform,false);
+            tutorial=CreateTemplate(prefab,DynamicPanel.Instance.transform).GetComponent<TC>();
             tutorial.name=tutorialKey;
             mirroredTutorials.Add(tutorial);
-            Inert(tutorial.gameObject);
             tutorialBody=tutorial.transform.GetChild(0);
             tutorialBackground=tutorial.GetComponent<Image>();
             toUi=default;
@@ -456,6 +456,60 @@ internal sealed class HeroFixedView
     {
         foreach(var key in victories) LoadPrefab(key);
     }
+
+    internal void PrewarmGuestPanels(bool camp)
+    {
+#if THOIFNET_TEST
+        if(Environment.GetEnvironmentVariable("THOIFNET_A16")=="off") return;
+#endif
+        templates.Prepare(DialoguePanel.Instance.gameObject,Inert);
+        if(camp)
+        {
+            WarmNativePanel(PanelEnum.热度与难度界面,HeroSelectionView.Inert);
+            WarmNativePanel(PanelEnum.房间选择界面,HeroSelectionView.Inert);
+        }
+        foreach(var key in camp ? new[]{"勇者模式内容提示弹窗"} : new[]{"勇者模式_战斗重启机会","勇者模式_符卡变化"})
+            if(DataMgr.AssetPathDic.ContainsKey(key))
+                LoadPrefab(key).Completed+=asset=>{
+                    if(prefabs.TryGetValue(key,out var current) && current.Equals(asset) && asset.Result)
+                        templates.Prepare(asset.Result,Inert);
+                };
+    }
+
+    private void WarmNativePanel(PanelEnum kind,Action<GameObject> sanitize)
+    {
+        if(nativePanels.ContainsKey(kind)) return;
+        var location=UIMgr.Instance.获取挂载点和资源路径(kind);
+        var handle=Addressables.LoadAssetAsync<GameObject>(ToolFun.GetCurLanguagePath(ToolFun.Get1K2K4KPath(location.Path)));
+        nativePanels.Add(kind,handle);
+        handle.Completed+=asset=>{
+            if(nativePanels.TryGetValue(kind,out var current) && current.Equals(asset) && asset.Result)
+                templates.Prepare(asset.Result,sanitize,stageCopy:true);
+        };
+    }
+
+    internal GameObject CreateNativePanel(PanelEnum kind,Component source,Action<GameObject> sanitize)
+    {
+#if THOIFNET_TEST
+        if(Environment.GetEnvironmentVariable("THOIFNET_A16")=="off")
+            return templates.Create(source.gameObject,source.transform.parent,sanitize);
+#endif
+        WarmNativePanel(kind,sanitize);
+        var asset=nativePanels[kind];
+        var prefab=asset.IsDone && asset.Result?asset.Result:source.gameObject;
+        var view=templates.Create(prefab,source.transform.parent,sanitize);
+        templates.Prepare(prefab,sanitize);
+        return view;
+    }
+
+    internal GameObject CreateTemplate(GameObject source,Transform parent)
+    {
+        var view=templates.Create(source,parent,Inert);
+        templates.Prepare(source,Inert);
+        return view;
+    }
+
+    internal void InvalidateTemplates()=>templates.Clear();
 
     private byte VictoryTitle(Transform ui)
     {
@@ -618,6 +672,9 @@ internal sealed class HeroFixedView
         publishedRoom=null;publishedTutorial=null;publishedBalloon=null;dialogueLayout.Clear();
         HeroDialogueView.ClearMotion();
         defeatVisible=sceneVisible=selectionVisible=false;
+        InvalidateTemplates();
+        foreach(var handle in nativePanels.Values) Addressables.Release(handle);
+        nativePanels.Clear();
         foreach(var handle in prefabs.Values) Addressables.Release(handle);
         foreach(var handle in sprites.Values) Addressables.Release(handle);
         sprites.Clear();

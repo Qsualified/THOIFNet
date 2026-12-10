@@ -160,9 +160,8 @@ internal static partial class HeroDialogueView
                 throw new InvalidDataException("未知原生对话框 "+key);
             if(!CoopSession.RequireHeroFlow().FixedView.TryPrefab(key,out var prefab)) return false;
             HeroFixedView.Remove(balloon);
-            balloon=UnityEngine.Object.Instantiate(prefab,parent,false);
+            balloon=CoopSession.RequireHeroFlow().FixedView.CreateTemplate(prefab,parent);
             balloon.name=key+"(Clone)";
-            HeroFixedView.Inert(balloon);
         }
         return true;
     }

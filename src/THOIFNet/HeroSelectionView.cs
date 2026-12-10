@@ -98,7 +98,14 @@ internal static class HeroSelectionView
     internal static NewPanelBase Create(int kind)
     {
         var source=kind==1 ? (NewPanelBase)LevelSelected.Instance : RoomSelected.Instance;
-        var copy=Object.Instantiate(source,source.transform.parent,false);
+        var panel=kind==1?PanelEnum.热度与难度界面:PanelEnum.房间选择界面;
+        var copy=CoopSession.RequireHeroFlow().FixedView.CreateNativePanel(panel,source,Inert);
+        copy.SetActive(true);
+        return copy.GetComponent<NewPanelBase>();
+    }
+
+    internal static void Inert(GameObject copy)
+    {
         // The native singleton remains inactive. Never register the copy with UIMgr or InputMgr.
         foreach(var script in copy.GetComponentsInChildren<MonoBehaviour>(true))
             if(script is EventTrigger || script.GetType().Assembly==typeof(Player).Assembly &&
@@ -112,9 +119,9 @@ internal static class HeroSelectionView
         foreach(var graphic in copy.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget=false;
         var group=copy.GetComponent<CanvasGroup>();
         group.blocksRaycasts=false;
+        group.interactable=false;
         group.alpha=0;
-        copy.gameObject.SetActive(true);
-        return copy;
+        foreach(var animator in copy.GetComponentsInChildren<Animator>(true)) animator.fireEvents=false;
     }
 
     internal static void Apply(NewPanelBase copy,int[] state,int[] previous)
