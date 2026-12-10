@@ -29378,5 +29378,2760 @@
         }
       }
     }
+  },
+  "Wp7Exit": {
+    "Passed": true,
+    "VerifiedAtUtc": "2026-12-10T11:01:33+00:00",
+    "BaseCommit": "bb02000ed49a865d203236510a8deefd59ab3539",
+    "SourceCommit": "a1e6aa2bd998908f111afb513e6c2a360efcca54",
+    "TestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+    "Protocol": 26,
+    "Commits": {
+      "D04": "a1e6aa2bd998908f111afb513e6c2a360efcca54",
+      "D03": "763af5b54c0013d631822bf4315137856f0d6de7",
+      "D02": "a3d1988fa3050ce3fb89d3bf9d14b4744bc94090",
+      "B17": "42e3ca154fbff792da5919558527f4aa15fe20ea",
+      "B16": "0a3fa1fdd3c21763d46717ac3dfffd59e27197d2",
+      "B13": "a2b9f487e2ad993abeb5978a66d11f174f0f82e4",
+      "B12": "f8af9ac0a66124591489a4e24036925a85267fac",
+      "B11": "7ddbf8feec815545d3bae1b2c62cc378fa46c620",
+      "B07": "0009efa4649512f457955232f228e47461d9a265",
+      "A18": "187d7c52f56338290e3250c5e73e2ea52c4d182f",
+      "A02": "26d03d8f933da8a7da9cf711515ef61eed8cbc48"
+    },
+    "Build": {
+      "test": {
+        "ModSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+        "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+        "AssemblyVersion": "1.2.0.0",
+        "TypeDefinitions": 1435,
+        "TestTypeCount": 494,
+        "Warnings": 0,
+        "Errors": 0,
+        "Log": {
+          "Path": ".cache/wp7-verification/build-test.log",
+          "Sha256": "ea740a3dfa5b7cff67255db7d875a750cb67eff98e0944bec759841cbb93983a"
+        }
+      },
+      "production": {
+        "ModSha256": "759966b8eaa589311084f1cf1fa1eaa4014a191894c0224f2a0f8824d4f345e8",
+        "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+        "AssemblyVersion": "1.2.0.0",
+        "TypeDefinitions": 815,
+        "TestTypeCount": 0,
+        "Warnings": 0,
+        "Errors": 0,
+        "Log": {
+          "Path": ".cache/wp7-verification/build-production.log",
+          "Sha256": "14eb325ee2ea6638bd87dfff0fc4caa2afc408635858807e4f837f7652e9283a"
+        }
+      }
+    },
+    "Assertions": {
+      "Debug": {
+        "Count": 4133,
+        "Passed": true,
+        "Log": {
+          "Path": ".cache/wp7-verification/csharp-Debug.log",
+          "Sha256": "ea82aa2ece6aa8081ca944e61f7d52185303b9b57afe8ec462ca90780ef4ed5e"
+        }
+      },
+      "Release": {
+        "Count": 4134,
+        "Passed": true,
+        "Log": {
+          "Path": ".cache/wp7-verification/csharp-Release.log",
+          "Sha256": "d19a728d3ba8c8c24af74208f975f3751b8479b87302beb8228915b41d151875"
+        }
+      },
+      "NewChecks": [
+        "A18 runtime edits are isolated across cached reloads",
+        "A18 caches still detect tampered on-disk segments",
+        "B07 changed bucket heads keep global age ordering",
+        "B07 retained buckets keep correct eligibility under node pressure"
+      ]
+    },
+    "Python": {
+      "Path": ".cache/wp7-verification/python.log",
+      "Sha256": "4c65e538cfaa2104ac99af2e8b2adcce4db88f7aa104c10beef4485f38d68583",
+      "Passed": 10
+    },
+    "A02PatchManifest": {
+      "EqualRecordByRecord": true,
+      "Before": {
+        "Path": ".cache/wp7-verification/a02-before/smoke/THOIFNet-TestSave/run-5f60f32a9f3041fe9332d4f79cdf9ba3/startup-patches.txt",
+        "Sha256": "9a415fcc9be54a043ea6670a3cacff423ccecb2a85466c99b692e60a3ed7ee9a",
+        "Records": 2828,
+        "DllSha256": "aa5e600927a0e03969f49590b988cc9acf1ea0c00179f89a0fa54598849dfaf2"
+      },
+      "After": {
+        "Path": ".cache/wp7-verification/a02-after/smoke/THOIFNet-TestSave/run-f952b050ec9b4947a37d8e834bb970ce/startup-patches.txt",
+        "Sha256": "9a415fcc9be54a043ea6670a3cacff423ccecb2a85466c99b692e60a3ed7ee9a",
+        "Records": 2828,
+        "DllSha256": "79e59a0ce42bf2334b074067b1702b759ad585e67ad47e0ebe90921c76f9bf7e"
+      },
+      "Final": {
+        "Path": ".cache/wp7-verification/final-smoke/smoke/THOIFNet-TestSave/run-b026283439284f38ba25ba2c179f398a/startup-patches.txt",
+        "Sha256": "395fbfe64f1babb13ac0b922ccdb82a788c3ef0b3a2ad621be9d01c5ebaf2448",
+        "Records": 2830,
+        "DllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+        "ChangesFromA02": "B16 only",
+        "ReplacedPrefixRows": [
+          "Assembly-CSharp:EventMgr::Void RegisterEvent(System.String, System.Func`2[System.Object[],System.Object])\tprefix\tTHOIFNet:THOIFNet.ActorEventPatch::Void Prefix(System.Func`2[System.Object[],System.Object] ByRef, System.Reflection.MethodBase)\t400\t\t",
+          "Assembly-CSharp:EventMgr::Void UnRegisterEvent(System.String, System.Func`2[System.Object[],System.Object])\tprefix\tTHOIFNet:THOIFNet.ActorEventPatch::Void Prefix(System.Func`2[System.Object[],System.Object] ByRef, System.Reflection.MethodBase)\t400\t\t"
+        ],
+        "AddedRows": [
+          "Assembly-CSharp:EventMgr::Void DelEvent(System.String)\tpostfix\tTHOIFNet:THOIFNet.ActorDeleteEventPatch::Void Postfix(System.String)\t400\t\t",
+          "Assembly-CSharp:EventMgr::Void DelEventAll()\tpostfix\tTHOIFNet:THOIFNet.ActorDeleteAllEventsPatch::Void Postfix()\t400\t\t",
+          "Assembly-CSharp:EventMgr::Void RegisterEvent(System.String, System.Func`2[System.Object[],System.Object])\tprefix\tTHOIFNet:THOIFNet.ActorEventPatch::Void Prefix(System.String, System.Func`2[System.Object[],System.Object] ByRef, System.Reflection.MethodBase)\t400\t\t",
+          "Assembly-CSharp:EventMgr::Void UnRegisterEvent(System.String, System.Func`2[System.Object[],System.Object])\tprefix\tTHOIFNet:THOIFNet.ActorEventPatch::Void Prefix(System.String, System.Func`2[System.Object[],System.Object] ByRef, System.Reflection.MethodBase)\t400\t\t"
+        ]
+      }
+    },
+    "A18WarmReopen": {
+      "base-dll": {
+        "DllSha256": "aa5e600927a0e03969f49590b988cc9acf1ea0c00179f89a0fa54598849dfaf2",
+        "Report": {
+          "Path": ".cache/wp7-verification/a18-base-dll.json",
+          "Sha256": "0d4aab1530e8c82873ed2bdff3f06c4b6f93defe567395a63073dd9f5315f001"
+        },
+        "MedianReopenMilliseconds": 46.43505,
+        "SameHead": [
+          "040194f496bec8e818a6fea05411be1f3091867b4b62a435e13c9b7dbb987e94"
+        ],
+        "Revisions": [
+          299
+        ]
+      },
+      "test": {
+        "DllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+        "Report": {
+          "Path": ".cache/wp7-verification/a18-test.json",
+          "Sha256": "7a26eae0d44a63bf7b891a4001195f0cfdd5213ad695fc938072da6fd6b859e2"
+        },
+        "MedianReopenMilliseconds": 40.073949999999996,
+        "SameHead": [
+          "040194f496bec8e818a6fea05411be1f3091867b4b62a435e13c9b7dbb987e94"
+        ],
+        "Revisions": [
+          299
+        ]
+      }
+    },
+    "B06Lookup": {
+      "Disposition": "Skipped",
+      "Reason": "The measured upper bound, including timer overhead, was 0.3% of guest wall-frame time.",
+      "Scope": "Isolated same-PC HeroCamp Playtest, guest combat-only LateUpdate frames, 8/16 slot histories.",
+      "Method": "Stopwatch timestamps bracket PoseBuffer.Sample interval lookup up to interpolation or extrapolation; frame ticks use consecutive LateUpdates. No timer subtraction.",
+      "OriginalLookupSource": "26d03d8f933da8a7da9cf711515ef61eed8cbc48",
+      "InstrumentedDllSha256": "56d791bb6378f6e69c45429a54db6d9579dd8973236d5709e83513cca50f7e62",
+      "Report": {
+        "Path": ".cache/wp7-verification/b06-measure/client/THOIFNet-TestSave/run-740209323aa64d7f9496cd1670f1fa2c/performance.json",
+        "Sha256": "480173e471eaf0c859a4b6483f5aecceda087ca4d07b22ad4012178e5e26626a"
+      },
+      "HarnessReport": {
+        "Path": ".cache/wp7-verification/b06-measure.json",
+        "Sha256": "c93d13acaa21f693f2d49d2d767138879b86cb23bd191de619d2f941d7a1f699"
+      },
+      "lookupTicks": 895049,
+      "lookupCalls": 1185244,
+      "lookupFrameTicks": 301434812,
+      "lookupFrames": 4795,
+      "Frequency": 10000000,
+      "PercentOfGuestWallFrameTime": 0.2969295397772438,
+      "LookupMillisecondsPerFrame": 0.018666298227320126
+    },
+    "B07CrossCheck": {
+      "Operations": 100000,
+      "Seed": 20261210,
+      "Log": {
+        "Path": ".cache/wp7-verification/b07-crosscheck.log",
+        "Sha256": "c430b62102fe72eb448244439f0135db47c6c76b7035858c9d8146e868a70dc8"
+      }
+    },
+    "D03TestOnlyMembers": {
+      "Evidence": {
+        "Path": ".cache/wp7-verification/d03-members.json",
+        "Sha256": "5e9f3984b63f906dd8a99e950fd48398ed15d9a9777a8d09254efd58ab1fac67"
+      },
+      "Metadata": [
+        {
+          "Mode": "production",
+          "DllSha256": "759966b8eaa589311084f1cf1fa1eaa4014a191894c0224f2a0f8824d4f345e8",
+          "TestOnlyMembers": []
+        },
+        {
+          "Mode": "test",
+          "DllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+          "TestOnlyMembers": [
+            "CoopHud.HealthVisible",
+            "Plugin.LateCalls"
+          ]
+        }
+      ]
+    },
+    "D04Arrows": {
+      "PlayerArrowP1": {
+        "RgbaSha256BeforeAndAfter": "a1be638a1c015b8e91d454871ba37c922c79358999e3d02461abc3153cbf3bda",
+        "Sprite": {
+          "Width": 96,
+          "Height": 56,
+          "PivotX": 48.0,
+          "PivotY": 28.0,
+          "pixelsPerUnit": 100.0,
+          "Format": "RGBA32",
+          "Wrap": "Clamp",
+          "Filter": "Bilinear",
+          "mipmapCount": 1,
+          "isReadable": false
+        },
+        "Baseline": {
+          "Path": ".cache/wp7-verification/d04-before/smoke/THOIFNet-TestSave/run-9682ffb0d3004d3d80216dd93cd30a41/PlayerArrowP1.json",
+          "Sha256": "8f3a08a7f32a715b8c40489a33e978fb3b5e541ec93dce5f79aa8835e5fb5864"
+        },
+        "BaselinePng": {
+          "Path": ".cache/wp7-verification/d04-before/smoke/THOIFNet-TestSave/run-9682ffb0d3004d3d80216dd93cd30a41/PlayerArrowP1.png",
+          "Sha256": "3e4aad428ca80e4fff69c6485bcb2c6f3bd5e0460b5df2d9c0fcfc849ff59509"
+        },
+        "Final": {
+          "Path": ".cache/wp7-verification/final-smoke/smoke/THOIFNet-TestSave/run-b026283439284f38ba25ba2c179f398a/arrow-p1.json",
+          "Sha256": "8f3a08a7f32a715b8c40489a33e978fb3b5e541ec93dce5f79aa8835e5fb5864"
+        },
+        "Embedded": {
+          "Path": "src/THOIFNet/Art/PlayerArrowP1.rgba",
+          "Sha256": "a1be638a1c015b8e91d454871ba37c922c79358999e3d02461abc3153cbf3bda"
+        }
+      },
+      "PlayerArrowP2": {
+        "RgbaSha256BeforeAndAfter": "1dd422f55664cf508a59c816f5659ccea8bc3c8f7b98ae9c3f3703e220b9eee6",
+        "Sprite": {
+          "Width": 96,
+          "Height": 56,
+          "PivotX": 48.0,
+          "PivotY": 28.0,
+          "pixelsPerUnit": 100.0,
+          "Format": "RGBA32",
+          "Wrap": "Clamp",
+          "Filter": "Bilinear",
+          "mipmapCount": 1,
+          "isReadable": false
+        },
+        "Baseline": {
+          "Path": ".cache/wp7-verification/d04-before/smoke/THOIFNet-TestSave/run-9682ffb0d3004d3d80216dd93cd30a41/PlayerArrowP2.json",
+          "Sha256": "8f3a08a7f32a715b8c40489a33e978fb3b5e541ec93dce5f79aa8835e5fb5864"
+        },
+        "BaselinePng": {
+          "Path": ".cache/wp7-verification/d04-before/smoke/THOIFNet-TestSave/run-9682ffb0d3004d3d80216dd93cd30a41/PlayerArrowP2.png",
+          "Sha256": "a1eb392d320fe6230fcaf67b94e8d162289051deafa3a5f74890ea5ff79ecf9a"
+        },
+        "Final": {
+          "Path": ".cache/wp7-verification/final-smoke/smoke/THOIFNet-TestSave/run-b026283439284f38ba25ba2c179f398a/arrow-p2.json",
+          "Sha256": "8f3a08a7f32a715b8c40489a33e978fb3b5e541ec93dce5f79aa8835e5fb5864"
+        },
+        "Embedded": {
+          "Path": "src/THOIFNet/Art/PlayerArrowP2.rgba",
+          "Sha256": "1dd422f55664cf508a59c816f5659ccea8bc3c8f7b98ae9c3f3703e220b9eee6"
+        }
+      }
+    },
+    "SameMachineMatrix": {
+      "final-smoke": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/final-smoke/report.json",
+          "Sha256": "71b7b938a98783d8b58d264317c454071e231f0d6db9e1c06c0fd03991c36425"
+        },
+        "Roles": {
+          "smoke": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-100750-767-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] WP7 D04 PASS: both arrows match the original RGBA and sprite settings"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/final-smoke/smoke/unity.log",
+              "Sha256": "d919944295393bc759e6bda3c6c92fbef88e61a95fe075044223ce9738956cc8"
+            }
+          }
+        }
+      },
+      "core-playtest": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/core-playtest/report.json",
+          "Sha256": "55e2658898b1d2059f1156de2f0795b899f6d8f28903e48953b5604e50f73f3d"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-100821-220-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Playtest pid=41304 head=bc583064764cf02b6710dc8880d0aaedcc40032397ace1dcdf8c15933e4a16aa"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/core-playtest/host/unity.log",
+              "Sha256": "db76c04aaa77299f0178980f35e13f789d9d7810bbdb76b726645f2b2e7a7949"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/core-playtest/host/THOIFNet-TestSave/run-acdaab7bc0b84bdeb92d89b6e3c728ad/performance.json",
+              "Sha256": "7907ca0f1f865cf28c4bc56d3e369a30bf84081829db9301d170a9427a906923"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-100821-220-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Playtest pid=20508 head=bc583064764cf02b6710dc8880d0aaedcc40032397ace1dcdf8c15933e4a16aa"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/core-playtest/client/unity.log",
+              "Sha256": "3dc6ac66f3236b7c3d24140ce00dad2c64bf8ccb6f59327e3ba61a9b92143b2f"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/core-playtest/client/THOIFNet-TestSave/run-3bf4961a057f4486b8b8e36f9cd6d807/performance.json",
+              "Sha256": "e4b3921bc180c6f8f3bfb76ea7dd12a9f70332256249163dadfc28f8f44fe00e"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 189,
+              "PeakIdleNodes": 759,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 236,
+                  "CriticalSlots": 3776,
+                  "OrdinaryNodes": 27,
+                  "OrdinarySlots": 216,
+                  "TotalSlots": 3992,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 116,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "closure-lobby": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-lobby/report.json",
+          "Sha256": "466c431a99b51ab14bc5cf5120a01d036caa6aaccda3866b54c12ae826548287"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-101055-576-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] LOBBY PASS locked local profile sees Hero button",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native menu hidden by room page",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS back restores original menu focus",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native menu hidden by room page",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS no standalone room Back button",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS fresh configuration shows arrows with P2 recolor off",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS default port and digit-only input",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS ASCII address input",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS entry opens with three scrapbook tabs",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS 01-viewA-create text stays within 1920x1080",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS uncached palette change does not flash the original portrait",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS palette, arrows and outline update the portraits",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS both palette directions wrap through the same presets",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS 03-viewA-settings text stays within 1920x1080",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS Q / left trigger opens the previous tab",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS host-join text stays within 1920x1080",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS E / right trigger opens the next tab",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS paste keeps ASCII characters",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS gamepad navigation and Back leave the edited field first",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS lobby.invalidPort shown by DynamicPanel",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS created UDP room",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS host unlock required",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS host-room-1440 text stays within 2560x1440",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS room shows two scrapbook tabs",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS room settings keep the active session",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS 01-lobby-no-back text stays within 1920x1080",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS room settings toggle P2 recolor independently",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS performance report saved before battle",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS room tab restores both seats without leaving",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native kick confirmation",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS room uses the shared leave confirmation",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS cancelling room leave keeps the room",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS room leave returns to the main menu like pause leave",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native menu hidden by room page",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS 04-viewB-room text stays within 1920x1080",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS first Ready shows the native story prompt",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS cancelling the warning leaves player unready",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS the first warning is consumed on cancel",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS guest cancellation aborts countdown",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS host cancellation aborts countdown",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS disconnect aborts countdown and host stays listening",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS host runs the full three-second countdown",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS room page closes and native camp loads",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause uses only the four native rows",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native TransText renders the co-op labels",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS co-op settings open inside native pause",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings toggle outlines independently",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings toggle P2 recolor",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings toggle player arrows",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings palette 1",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings palette 2",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings palette 3",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings palette 4",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings palette 5",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches lobby.savePerformance on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS B returns to the native settings",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS both clients leave camp safely",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS single-player pause list restored",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native menu hidden by room page",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 暗底 has a valid sprite and texture after reopening from camp",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after reopening from camp",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 棕底 has a valid sprite and texture after reopening from camp",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 黄底 has a valid sprite and texture after reopening from camp",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS network.guestLeft shown by DynamicPanel",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS host stays open after guest leaves voluntarily",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 暗底 has a valid sprite and texture after guest leaves voluntarily",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after guest leaves voluntarily",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 棕底 has a valid sprite and texture after guest leaves voluntarily",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 黄底 has a valid sprite and texture after guest leaves voluntarily",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS failed leave locks the lobby while the restart confirmation is open",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS failed leave keeps both room entry paths locked"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-lobby/host/unity.log",
+              "Sha256": "25b1d5c867ffc845d06e543d08b3ab74a141825c91d6755144d88e5c0708eff1"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-lobby/host/performance.json",
+              "Sha256": "25943866eca854153256e1886539922bae004513397cbb35bf8130bb2e53779c"
+            }
+          },
+          "guest": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-101055-576-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] LOBBY PASS locked local profile sees Hero button",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native menu hidden by room page",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS back restores original menu focus",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native menu hidden by room page",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS no standalone room Back button",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS fresh configuration shows arrows with P2 recolor off",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS default port and digit-only input",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS ASCII address input",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS entry opens with three scrapbook tabs",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS guest-entry text stays within 1280x720",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS uncached palette change does not flash the original portrait",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS palette, arrows and outline update the portraits",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS both palette directions wrap through the same presets",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS guest-settings text stays within 1280x720",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS Q / left trigger opens the previous tab",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS E / right trigger opens the next tab",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS join changes to cancel while connecting",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS cancel stops the pending connection",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS network.version shown by DynamicPanel",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS guest sees the host unlock restriction",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS guest-room text stays within 1280x720",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS network.kicked shown by DynamicPanel",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 暗底 has a valid sprite and texture after kick",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after kick",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 棕底 has a valid sprite and texture after kick",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 黄底 has a valid sprite and texture after kick",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS network.kicked shown by DynamicPanel",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS kicked address cannot reconnect to the same room",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS first Ready shows the native story prompt",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS new guest adopts the active lobby epoch",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 暗底 has a valid sprite and texture after disconnect",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after disconnect",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 棕底 has a valid sprite and texture after disconnect",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 黄底 has a valid sprite and texture after disconnect",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS gamepad selects recent endpoint and only fills the fields",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS preview arrows survive room teardown",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS guest-join text stays within 1280x720",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS 02-viewA-join text stays within 1920x1080",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS room page closes and native camp loads",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause uses only the four native rows",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native TransText renders the co-op labels",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS co-op settings open inside native pause",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings toggle outlines independently",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings toggle P2 recolor",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings toggle player arrows",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings palette 1",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings palette 2",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings palette 3",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings palette 4",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause settings palette 5",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches lobby.savePerformance on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS B returns to the native settings",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native TransText renders the co-op labels",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches lobby.leave on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS pause uses the shared leave confirmation",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS cancelling pause leave keeps room and clock",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS mouse ray reaches lobby.leave on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS both clients leave camp safely",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS single-player pause list restored",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native menu hidden by room page",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 暗底 has a valid sprite and texture after reopening from camp",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after reopening from camp",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 棕底 has a valid sprite and texture after reopening from camp",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 黄底 has a valid sprite and texture after reopening from camp",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native menu hidden by room page",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 暗底 has a valid sprite and texture after reopening from voluntary leave",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after reopening from voluntary leave",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 棕底 has a valid sprite and texture after reopening from voluntary leave",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 黄底 has a valid sprite and texture after reopening from voluntary leave",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS network.kicked shown by DynamicPanel",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 暗底 has a valid sprite and texture after post-camp kick",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after post-camp kick",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 棕底 has a valid sprite and texture after post-camp kick",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS scrapbook 黄底 has a valid sprite and texture after post-camp kick",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS Join title and kick footer are visible together",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS kick_fix text stays within 1920x1080",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS failed leave locks the lobby while the restart confirmation is open",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS failed leave keeps both room entry paths locked"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-lobby/guest/unity.log",
+              "Sha256": "407cbf9c1b45b0e69e1bd87ca339c79e8ea0ca39288582038396dfdb706ee07d"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-lobby/guest/performance.json",
+              "Sha256": "c680cd1bbe3bd564bb6acfec253509a969a5a9b5c9cdd13005fad3c7f9509554"
+            }
+          },
+          "third": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-101055-576-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] LOBBY PASS locked local profile sees Hero button",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native menu hidden by room page",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS back restores original menu focus",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS native menu hidden by room page",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS no standalone room Back button",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS fresh configuration shows arrows with P2 recolor off",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS default port and digit-only input",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS ASCII address input",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS entry opens with three scrapbook tabs",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS third-entry text stays within 2560x1440",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS uncached palette change does not flash the original portrait",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS palette, arrows and outline update the portraits",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS both palette directions wrap through the same presets",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS third-settings text stays within 2560x1440",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS Q / left trigger opens the previous tab",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS third-join text stays within 2560x1440",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS E / right trigger opens the next tab",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS network.full shown by DynamicPanel",
+              "[Info   :THOIFNet 双人合作] LOBBY PASS third connection rejected on a full room"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-lobby/third/unity.log",
+              "Sha256": "1c560016fde04e883c4712acf602e3b0d0515375adef775deb6c30edbde4e924"
+            }
+          }
+        }
+      },
+      "closure-720": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-720/report.json",
+          "Sha256": "2fc2c7c473aca5d9cc0648c9df4c28f153df902133383f2e4ee889488ff1935f"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-101234-235-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Warning:THOIFNet 双人合作] PASSTHRU early actors=2",
+              "[Warning:THOIFNet 双人合作] PASSTHRU padcheck page=boss keyboard=False",
+              "[Warning:THOIFNet 双人合作] PASSTHRU padcheck page=equipment keyboard=False",
+              "[Warning:THOIFNet 双人合作] PASSTHRU result beforeX=-7.79 afterX=-11.29 otherX=-10.79 passing=True",
+              "[Info   :THOIFNet 双人合作] PASSTHROUGH sprint crossed the other player",
+              "[Info   :THOIFNet 双人合作] FRONTENDTEST PASS host"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-720/host/unity.log",
+              "Sha256": "44a16e520df58a80ae8cccbda29eb7c37714c5ff6c908746319ae4c000769f96"
+            },
+            "frontend-result.json": {
+              "Path": ".cache/wp7-verification/closure-720/host/THOIFNet-TestSave/run-51ca865efaf04d09b967ab245c893f2a/frontend-result.json",
+              "Sha256": "b3f2945384f29b25ccd7defecf551348eb09e2f98d51ef63b0942193da157e70"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-720/host/THOIFNet-TestSave/run-51ca865efaf04d09b967ab245c893f2a/performance.json",
+              "Sha256": "ac3eda5312309bac6679968b84eb7dcb8b4fa91652e6fabae393d0ff1a6c6934"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-101234-235-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Warning:THOIFNet 双人合作] PASSTHRU padcheck page=boss keyboard=False",
+              "[Warning:THOIFNet 双人合作] PASSTHRU padcheck page=equipment keyboard=False",
+              "[Info   :THOIFNet 双人合作] FRONTENDTEST PASS client"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-720/client/unity.log",
+              "Sha256": "928164e8128505121253c521bc00423c6036c5e38130e0c2743f2ea2f836b2ef"
+            },
+            "frontend-result.json": {
+              "Path": ".cache/wp7-verification/closure-720/client/THOIFNet-TestSave/run-a84d7c91f37a431d984514a74c522bd6/frontend-result.json",
+              "Sha256": "fa7ec819bd043f1f4c5fd56f13f51aa536885eec5dc940ae1d78d96f8aebe125"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-720/client/THOIFNet-TestSave/run-a84d7c91f37a431d984514a74c522bd6/performance.json",
+              "Sha256": "f9c4bec7c08d7e1977819630935c4d98af43dea9028191e1d52bc205ba726091"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 153,
+              "PeakIdleNodes": 614,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 276,
+                  "CriticalSlots": 4416,
+                  "OrdinaryNodes": 367,
+                  "OrdinarySlots": 2936,
+                  "TotalSlots": 7352,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 415,
+                  "OrdinarySlots": 3320,
+                  "TotalSlots": 3320,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 85,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "closure-1080": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-1080/report.json",
+          "Sha256": "6ff4845f35dfe605208033fb3671ed7b6b0a469f9670ba51cc96510e89ce043a"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-101507-285-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Warning:THOIFNet 双人合作] PASSTHRU early actors=2",
+              "[Warning:THOIFNet 双人合作] PASSTHRU padcheck page=boss keyboard=False",
+              "[Warning:THOIFNet 双人合作] PASSTHRU padcheck page=equipment keyboard=False",
+              "[Warning:THOIFNet 双人合作] PASSTHRU result beforeX=-7.79 afterX=-11.29 otherX=-10.79 passing=True",
+              "[Info   :THOIFNet 双人合作] PASSTHROUGH sprint crossed the other player",
+              "[Info   :THOIFNet 双人合作] FRONTENDTEST PASS host"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-1080/host/unity.log",
+              "Sha256": "a12abff1602cd1ccf7ae7d2cbca80990e0500755de5bcf38efa9ac9576f31509"
+            },
+            "frontend-result.json": {
+              "Path": ".cache/wp7-verification/closure-1080/host/THOIFNet-TestSave/run-2563bee36c31468a86dd944d055c21ac/frontend-result.json",
+              "Sha256": "cb4efadd24e0f67704b40ce8841bec6252d1744f242bde652a18a0675ece233c"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-1080/host/THOIFNet-TestSave/run-2563bee36c31468a86dd944d055c21ac/performance.json",
+              "Sha256": "c015c1cd99daccfc07172a288ae7b712dd21f1a4f5f78b0c28145592b8ca1fa7"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-101507-285-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Warning:THOIFNet 双人合作] PASSTHRU padcheck page=boss keyboard=False",
+              "[Warning:THOIFNet 双人合作] PASSTHRU padcheck page=equipment keyboard=False",
+              "[Info   :THOIFNet 双人合作] FRONTENDTEST PASS client"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-1080/client/unity.log",
+              "Sha256": "63778a810b15e3d1c8a7b6574bdec3716f36ad90c18aeecf9c8bb66093effbc0"
+            },
+            "frontend-result.json": {
+              "Path": ".cache/wp7-verification/closure-1080/client/THOIFNet-TestSave/run-15297f1600d9429b857e494fcb96a4e5/frontend-result.json",
+              "Sha256": "ea5abdfd9d6882f12f28b05b8cec1b07dbfd90f71505f6c16cce68bcabd34bc3"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-1080/client/THOIFNet-TestSave/run-15297f1600d9429b857e494fcb96a4e5/performance.json",
+              "Sha256": "ba9ecef9932c5556232fe04a42d7ac695763d77b7eb9ce5dfb88cb9458502f92"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 145,
+              "PeakIdleNodes": 608,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 276,
+                  "CriticalSlots": 4416,
+                  "OrdinaryNodes": 367,
+                  "OrdinarySlots": 2936,
+                  "TotalSlots": 7352,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 407,
+                  "OrdinarySlots": 3256,
+                  "TotalSlots": 3256,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 85,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "closure-1440": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-1440/report.json",
+          "Sha256": "526cb6cd4dbfebcbd1954efddb12fcb02876f767409e5fc882fbdb5ac1931893"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-101734-248-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Warning:THOIFNet 双人合作] PASSTHRU early actors=2",
+              "[Warning:THOIFNet 双人合作] PASSTHRU padcheck page=boss keyboard=False",
+              "[Warning:THOIFNet 双人合作] PASSTHRU padcheck page=equipment keyboard=False",
+              "[Warning:THOIFNet 双人合作] PASSTHRU result beforeX=-7.79 afterX=-11.29 otherX=-10.79 passing=True",
+              "[Info   :THOIFNet 双人合作] PASSTHROUGH sprint crossed the other player",
+              "[Info   :THOIFNet 双人合作] FRONTENDTEST PASS host"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-1440/host/unity.log",
+              "Sha256": "d0727060a8a165e60d74b5e6d59357e7387024a8db7fc39e92ebadb4972c6b49"
+            },
+            "frontend-result.json": {
+              "Path": ".cache/wp7-verification/closure-1440/host/THOIFNet-TestSave/run-b381cebdb9174a73ab04704cb68e6a23/frontend-result.json",
+              "Sha256": "8be4e34ce5d04520ed2951fef1b34125eb8385aab7498476398b04c99350ed19"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-1440/host/THOIFNet-TestSave/run-b381cebdb9174a73ab04704cb68e6a23/performance.json",
+              "Sha256": "3e4285723a2d38306650b273d29c8224d86f0ac603efcea9540237e747b43d6e"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-101734-248-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Warning:THOIFNet 双人合作] PASSTHRU padcheck page=boss keyboard=False",
+              "[Warning:THOIFNet 双人合作] PASSTHRU padcheck page=equipment keyboard=False",
+              "[Info   :THOIFNet 双人合作] FRONTENDTEST PASS client"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-1440/client/unity.log",
+              "Sha256": "efa8bf9637a5a955277405c312bc4c586efdd883c9392a40f37c1105a1c7192b"
+            },
+            "frontend-result.json": {
+              "Path": ".cache/wp7-verification/closure-1440/client/THOIFNet-TestSave/run-448d06c3f2d848d791db4ff356b7267c/frontend-result.json",
+              "Sha256": "f8af531afdf03d579df74360acc6abd99bb155b60684140da86f93a26a9e8468"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-1440/client/THOIFNet-TestSave/run-448d06c3f2d848d791db4ff356b7267c/performance.json",
+              "Sha256": "766af5aca36d48ef865c411c1b3e46e41e6251cc61cb4c1373fc4fbf28a42d62"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 145,
+              "PeakIdleNodes": 606,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 276,
+                  "CriticalSlots": 4416,
+                  "OrdinaryNodes": 367,
+                  "OrdinarySlots": 2936,
+                  "TotalSlots": 7352,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 407,
+                  "OrdinarySlots": 3256,
+                  "TotalSlots": 3256,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 85,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "closure-bosses": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-bosses/report.json",
+          "Sha256": "679261afba374f95076b963cde51d9858445d5886716a4d8425d1f59620ee7a8"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-102013-589-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=1 round=1",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=2 round=2",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=3 round=3",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION RESUME PASS round=4",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=4 round=4",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION RESUME PASS round=5",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=5 round=5",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION RESUME PASS round=6",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=6 round=6",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION RESUME PASS round=7",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=7 round=7",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION RESUME PASS round=8",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=9 round=8",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Expedition rounds"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-bosses/host/unity.log",
+              "Sha256": "aadb3b9e0f2db11b81a29e3ef6217d7876640c2be85cae725f18e5e93b422236"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-bosses/host/THOIFNet-TestSave/run-6e441d26704b43b695e73ae1c805ebc0/performance.json",
+              "Sha256": "7ecfe34328a30f96eeb5595efae38022e23726d1af0836933a77c4d00673bab9"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-102013-589-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=1 round=1",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=2 round=2",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=3 round=3",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION RESUME PASS round=4",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=4 round=4",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION RESUME PASS round=5",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=5 round=5",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION RESUME PASS round=6",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=6 round=6",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION RESUME PASS round=7",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=7 round=7",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION RESUME PASS round=8",
+              "[Info   :THOIFNet 双人合作] HERO EXPEDITION ROUND PASS boss=9 round=8",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Expedition rounds"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-bosses/client/unity.log",
+              "Sha256": "b83f10fc424d36258e62b69ae2527e14a88880ccca236d285cdc33fca8f6bfe2"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-bosses/client/THOIFNet-TestSave/run-bf4bf14daeb9411995b42fea85498f24/performance.json",
+              "Sha256": "3d54c5df3f1937b4b8b6530832785220992772f6c8ef724743bc650fa8e670e5"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 26,
+              "PeakIdleNodes": 300,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 236,
+                  "CriticalSlots": 3776,
+                  "OrdinaryNodes": 11,
+                  "OrdinarySlots": 88,
+                  "TotalSlots": 3864,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 8,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "closure-seven": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-seven/report.json",
+          "Sha256": "c320e5aa90914ac49c4f1ccc58b805f0d6a97917c7f9341a4681f47a26dc582c"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-102402-384-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Route fights=7 head=72811befb18e9a6db27a3510649e16c6aa5184ba1cc5f59a49d8b47baafb3906"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-seven/host/unity.log",
+              "Sha256": "192270bc598739c9c705e6538274c3c6fb70a65e7389df95b70cbfedc165d0df"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-seven/host/THOIFNet-TestSave/run-9e005abfd8614636aff3dddea237c756/performance.json",
+              "Sha256": "6555861f4b81dd51a8264c831b1d01f0e26ddba48253788a59a5fdb1d2c05123"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-102402-384-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Route fights=7 head=72811befb18e9a6db27a3510649e16c6aa5184ba1cc5f59a49d8b47baafb3906"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-seven/client/unity.log",
+              "Sha256": "f572aa85c50888f44a0a675a34240a96742458f85696e5910e804ab50042b8d9"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-seven/client/THOIFNet-TestSave/run-ab035d8434de4b9db14ad4ac4852e8bb/performance.json",
+              "Sha256": "93f706e02c542645779d9f65ba322c8b1bcebc8494e89923f570478eebdb880d"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 333,
+              "PeakIdleNodes": 1536,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 300,
+                  "CriticalSlots": 4800,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 4800,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 1354,
+                  "OrdinarySlots": 10832,
+                  "TotalSlots": 10832,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 120,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "closure-trade": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-trade/report.json",
+          "Sha256": "a021b789de2cf88630df9461641b6e2da1b164d9c2a0d8bb11a375d82dc6245e"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-103209-197-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F02 waiting guest, host paid bank",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F02 host paid shop while P2 waited",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS S5 Trade"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-trade/host/unity.log",
+              "Sha256": "918bb405929565835c5e0077aa7149e52119b18736581a995f2d8510abd33330"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-trade/host/THOIFNet-TestSave/run-012bd648cbe447e4856bcf6482c31a75/performance.json",
+              "Sha256": "731b840ebbe99a98b27e8835a529d996f79b8f5a928194fc326c09af106caab6"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-103209-197-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS S5 Trade"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-trade/client/unity.log",
+              "Sha256": "63ae04ea5580276c610625f0ab471fb415591a753ab79f16296f2eed641ef74a"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-trade/client/THOIFNet-TestSave/run-14661dd2c82e4193a3f24207425c8c28/performance.json",
+              "Sha256": "e591f69071279814eab208a17a494f0352faf43b41d14a15775b8b277baf9321"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 0,
+              "PeakIdleNodes": 0,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 236,
+                  "CriticalSlots": 3776,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 3776,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 0,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "closure-retry": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-retry/report.json",
+          "Sha256": "4306997773445800b981faebad9be08924936f8ee07b60359f14fd9aded9f0b3"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-103350-536-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS EndRetry 94a9265e7dd943da0a90cfaa79e519a0342c68efe10659f7ff2bef1659a1f2dd"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-retry/host/unity.log",
+              "Sha256": "a01a653bed4dc09230213ba88948ea7a6d10d6a97a642081df3bea914f1f427a"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-retry/host/THOIFNet-TestSave/run-e2c213dcbb074839ad556f469aba2207/performance.json",
+              "Sha256": "cce003f1bd1536270f57debf82bd3d775f7e31e48e2324b0eddc6b96e5f422cb"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-103350-536-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS EndRetry 94a9265e7dd943da0a90cfaa79e519a0342c68efe10659f7ff2bef1659a1f2dd"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-retry/client/unity.log",
+              "Sha256": "355a3d211baebf9da50c1e73253dd5e70bf1fa5b2b0ea9c4bc55633218e0bfaf"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-retry/client/THOIFNet-TestSave/run-0f5f8c69b8764c64a0afaea30e254755/performance.json",
+              "Sha256": "0eac61c734f6cc452075376027c486f2fb578cab365456487cf411682b532ed8"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 159,
+              "PeakIdleNodes": 615,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 275,
+                  "CriticalSlots": 4400,
+                  "OrdinaryNodes": 447,
+                  "OrdinarySlots": 3576,
+                  "TotalSlots": 7976,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 148,
+                  "OrdinarySlots": 1184,
+                  "TotalSlots": 1184,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 83,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "closure-campcut": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-campcut/report.json",
+          "Sha256": "bf8af49bcfe351cc638747ed6693c99215afb176be497d12ab88ad057f964518"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-103551-435-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS S4 CampCut"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-campcut/host/unity.log",
+              "Sha256": "c7871bae83ff14c1bdd03d1ecc18d4ae95e7db7350b6fc658b862132d4b599b4"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-campcut/host/THOIFNet-TestSave/run-7b887d86ed2d450dacea109eb36228e4/performance.json",
+              "Sha256": "cc3bac0b91441ace24eacbea8080fe71d9796310712bb3dbcb98a8b7f8419927"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-103551-435-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS S4 CampCut"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-campcut/client/unity.log",
+              "Sha256": "40eabd2c97605d41ac208631b62c43d62160754a80e65db5a397b015b5966717"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-campcut/client/THOIFNet-TestSave/run-3482c77df29644cc8a6cd4b85db894a2/performance.json",
+              "Sha256": "d07626a87ba42513431aa84c1bcd1a76fde4ec4bf0dde0d25d309e0d4b65a968"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 259,
+              "PeakIdleNodes": 1255,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 236,
+                  "CriticalSlots": 3776,
+                  "OrdinaryNodes": 39,
+                  "OrdinarySlots": 312,
+                  "TotalSlots": 4088,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 112,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "closure-battlecut": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-battlecut/report.json",
+          "Sha256": "40dd812a2af4ccd9bb0a0d0ff0db8b4a5cc219e79895001cb036ed51cf3fb13c"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-103929-607-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS EndBattleCut"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-battlecut/host/unity.log",
+              "Sha256": "350436c8760a129a8a525356bff70b72555a29ff919044f768e729088daf7ebc"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-battlecut/host/THOIFNet-TestSave/run-26361f83574946fdbbfa0d2fc7ad3999/performance.json",
+              "Sha256": "0029dd7ebd66dc87e97da6ea44fdc03c61a7f1246f0b99ea2096718184174715"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-103929-607-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS EndBattleCut"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-battlecut/client/unity.log",
+              "Sha256": "3f4ecedf1cc05ee698300dcb9ac3c6e2abb183f53c33c0ca7f4494e4ae3d531c"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-battlecut/client/THOIFNet-TestSave/run-d28e84ed13a2433ebdca565f5d15fc0c/performance.json",
+              "Sha256": "9cde9816d7e4b7f359cff0e1299ea983fa8088267ba698d42c8f1c08b94a9347"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 2,
+              "PeakIdleNodes": 236,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 275,
+                  "CriticalSlots": 4400,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 4400,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 1,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "closure-interact": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-interact/report.json",
+          "Sha256": "966a9ec3149ae61dc9b91eccec12edfdafd13a3c032bdeacfdaad1adca662ca9"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-104103-768-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] ELEVATOR PASS elevator-P1-keyboard",
+              "[Info   :THOIFNet 双人合作] ELEVATOR PASS elevator-P1-gamepad",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Interactions pid=29688 head=2e2cf3bfa39e3e927746f35f673aff79d3043df3b1c31061a8ad3f3d7b9ab9a2"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-interact/host/unity.log",
+              "Sha256": "e94a5b8d48d15fe40842401110f40e8d5ee7c68401fa0fae08d86c266991d22c"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-interact/host/THOIFNet-TestSave/run-2ff5083dddcd44729eeaf40a5187dd6f/performance.json",
+              "Sha256": "c6f8dac317e16394c21f5f08bd5f0d88efc26ce54174cf5acd42789edb0ad321"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-104103-768-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] ELEVATOR PASS elevator-P2-keyboard",
+              "[Info   :THOIFNet 双人合作] ELEVATOR PASS elevator-P2-gamepad",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Interactions pid=35944 head=2e2cf3bfa39e3e927746f35f673aff79d3043df3b1c31061a8ad3f3d7b9ab9a2"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-interact/client/unity.log",
+              "Sha256": "f691a8af87673e6fbebdddb979868c1a2d7da7bf63a68c8d4bed1fefc47ea0eb"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-interact/client/THOIFNet-TestSave/run-b9474d6021bc4ad68bf3b7f4d9c0879c/performance.json",
+              "Sha256": "8152f13b519e6ca328f68fcef520be19060572ff535c9113c8d8cd8365dc256c"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 250,
+              "PeakIdleNodes": 1222,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 236,
+                  "CriticalSlots": 3776,
+                  "OrdinaryNodes": 27,
+                  "OrdinarySlots": 216,
+                  "TotalSlots": 3992,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 120,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "laser": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/laser/report.json",
+          "Sha256": "642a851930941c59d83bc4cb65238c6680b76b5dd1efd4268c6f4f4efdb8ed22"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-104543-582-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] LASERTEST PASS ordinary beam owns P1 scenario=6",
+              "[Info   :THOIFNet 双人合作] LASERTEST PASS ordinary beam owns P1 scenario=7",
+              "[Info   :THOIFNet 双人合作] LASERTEST PASS ordinary beam owns P1 scenario=8",
+              "[Info   :THOIFNet 双人合作] LASERTEST PASS ordinary beam owns P1 scenario=14",
+              "[Info   :THOIFNet 双人合作] LASERTEST PASS ordinary beam owns P2 scenario=6",
+              "[Info   :THOIFNet 双人合作] LASERTEST PASS ordinary beam owns P2 scenario=7",
+              "[Info   :THOIFNet 双人合作] LASERTEST PASS ordinary beam owns P2 scenario=8",
+              "[Info   :THOIFNet 双人合作] LASERTEST PASS ordinary beam owns P2 scenario=14"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/laser/host/unity.log",
+              "Sha256": "df327a17a3dd5c2ebc4903728bef94db5e3ea667aa99d185ee84875782676a69"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/laser/host/THOIFNet-TestSave/run-3192f6c4c1f34ee5962efcbaf6ff4ed5/performance.json",
+              "Sha256": "eb9e7d3c2862b1a580fce7f27f35739f7d3cc9897b5869eed8ec2aa8c2e38a7c"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-104543-582-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] PRESENTATIONTEST PASS native P2 HUD and background; pooled=1470 created=452",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD shows the local player and health icons",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS camera and background interpolation camera=0 background=0",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS unrelated HUD elements stay hidden",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native boss health matches host"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/laser/client/unity.log",
+              "Sha256": "f8b52fc1d09b3a25acbae1e0f136e6f67ba359b465191f47e9b58fbb9eaff708"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/laser/client/THOIFNet-TestSave/run-09f3faebe6c442d8bc6097299ff1cb73/performance.json",
+              "Sha256": "714e80424405d6a479964ea762f02d93e66174ac66182251a9c19f271ad319af"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 244,
+              "PeakIdleNodes": 1030,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 276,
+                  "CriticalSlots": 4416,
+                  "OrdinaryNodes": 1165,
+                  "OrdinarySlots": 9320,
+                  "TotalSlots": 13736,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 54,
+                  "CriticalSlots": 864,
+                  "OrdinaryNodes": 922,
+                  "OrdinarySlots": 7376,
+                  "TotalSlots": 8240,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 93,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "flow": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/flow/report.json",
+          "Sha256": "7ecb4ccb094cef53ca01907e329b77986ed19630c240f8185f0a8ee0d6d704f0"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-104755-005-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] COOP MODE TEST PASS",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS one death leaves teammate alive",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS AI targets living teammate after P1 dies",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS remote P2 still damages boss after P1 dies",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS boss continues after P1 death",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS all dead pauses with defeat",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS retry creates two healthy actors",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS async spell cost stays on P2",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS P2 spell consumes only P2 charge",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS retry replaces old actor contexts",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS host pause",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native time-scale changes cannot cancel room pause",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD shows the local player and health icons",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native invincibility declaration actually visible",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS five native phases reach cooperative victory",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS one initial entity scan per battle round"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/flow/host/unity.log",
+              "Sha256": "cadb20b2c584a2f1c369e8518e0075a857bc1cebfe021d28c25a9a5990365088"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/flow/host/THOIFNet-TestSave/run-1d1ea0d9e63c44918372211633331571/performance.json",
+              "Sha256": "09e423041ec47844ecc84eb62cd873fc21d8e47953bb65f839c999fdea612fa8"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-104755-005-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] COOP MODE TEST PASS",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS dead player HUD shows spectator status",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS music source is paused",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS paused music samples remain stationary",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS music resumes with advancing source samples",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS isolated listener stays silent while music plays",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD shows the local player and health icons",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS camera and background interpolation camera=0 background=0",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS unrelated HUD elements stay hidden",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native boss health matches host",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD shows the local player and health icons",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS camera and background interpolation camera=0 background=0",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS unrelated HUD elements stay hidden",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native boss health matches host",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD shows the local player and health icons",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS camera and background interpolation camera=0 background=0",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS unrelated HUD elements stay hidden",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native boss health matches host",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD shows the local player and health icons",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS camera and background interpolation camera=0 background=0",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS unrelated HUD elements stay hidden",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native boss health matches host",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD shows the local player and health icons",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS camera and background interpolation camera=0 background=0",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS unrelated HUD elements stay hidden",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native boss health matches host",
+              "[Info   :THOIFNet 双人合作] PRESENTATIONTEST PASS native P2 HUD and background; pooled=3976 created=1064",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD shows the local player and health icons",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS camera and background interpolation camera=0 background=0",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS unrelated HUD elements stay hidden",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native boss health matches host",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD shows the local player and health icons",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS camera and background interpolation camera=0 background=0",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS unrelated HUD elements stay hidden",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native boss health matches host",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD shows the local player and health icons",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS camera and background interpolation camera=0 background=0",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS unrelated HUD elements stay hidden",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native boss health matches host",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD shows the local player and health icons",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS camera and background interpolation camera=0 background=0",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS unrelated HUD elements stay hidden",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native boss health matches host"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/flow/client/unity.log",
+              "Sha256": "9473bce2ad6351ea5c334529ed393dd51b0f58e460d11626dc62ff27153d5722"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/flow/client/THOIFNet-TestSave/run-a2e667e0901a4260a5ccabf5d4cb1854/performance.json",
+              "Sha256": "ccf41111035f84564a3cbe9b7f46ff49bd24d8c1ee698bb9edcd4057ee56f75f"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 432,
+              "PeakIdleNodes": 1536,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 276,
+                  "CriticalSlots": 4416,
+                  "OrdinaryNodes": 1707,
+                  "OrdinarySlots": 13656,
+                  "TotalSlots": 18072,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 795,
+                  "OrdinarySlots": 6360,
+                  "TotalSlots": 6360,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 128,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "visual-wp7": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/visual-wp7/report.json",
+          "Sha256": "c230cb1f492de54ebe0deb8eecd0478021fb42aa7d1270110bcb2f1a765272b2"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-102503-627-43004",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/visual-wp7/host/unity.log",
+              "Sha256": "71810188e537f58d536f86f2a26e35bfdcb3321bc98f204771af59a17ff4d7d0"
+            },
+            "visual-result.json": {
+              "Path": ".cache/wp7-verification/visual-wp7/host/THOIFNet-TestSave/run-836fd9f688474202963c9f8674276d96/visual-result.json",
+              "Sha256": "c3800dccf4edd2aaa982882f6886109b4eafec41dd02aeddda36efb1a2958627"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/visual-wp7/host/THOIFNet-TestSave/run-836fd9f688474202963c9f8674276d96/performance.json",
+              "Sha256": "308b83bc8f79add92591a34bdb92f4b75d17216bf8c1608d4c6ff07aac460568"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-102503-627-43004",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] PRESENTATIONTEST PASS native P2 HUD and background; pooled=3969 created=871",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD shows the local player and health icons",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own health",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native HUD binds own energy",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS camera and background interpolation camera=0 background=0",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS unrelated HUD elements stay hidden",
+              "[Info   :THOIFNet 双人合作] FLOWTEST PASS native boss health matches host"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/visual-wp7/client/unity.log",
+              "Sha256": "ab03d1b429b4298d04449ea41dce2781a19bdbc81bc678309c65462f3486be12"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/visual-wp7/client/THOIFNet-TestSave/run-f2dc21a239764e7389aad7e098f100aa/performance.json",
+              "Sha256": "debe75b8ee473f78fc06dae333aebab47a9244ee7bc53136bcc60cb906473c04"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 432,
+              "PeakIdleNodes": 1536,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 276,
+                  "CriticalSlots": 4416,
+                  "OrdinaryNodes": 1591,
+                  "OrdinarySlots": 12728,
+                  "TotalSlots": 17144,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 1036,
+                  "OrdinarySlots": 8288,
+                  "TotalSlots": 8288,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 128,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "f02-warm-recovery": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/f02-warm-recovery/report.json",
+          "Sha256": "eccf323866c55df0c48267cb8ccb8a1a79d78783b5c11f3416625bc55ef90954"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105038-866-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F02 failed warmup resets resources and readiness",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F02 failed warmup tells the player to ready again",
+              "[Info   :THOIFNet 双人合作] Hero expedition P1 SHA256 34342F934D2DA3098C158D4C9DB5B4C8ACD08F7D558954FF026C9F903623ED6A",
+              "[Info   :THOIFNet 双人合作] F02 WARMUP RECOVERY PASS",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Expedition warm-fault"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/f02-warm-recovery/host/unity.log",
+              "Sha256": "fe2718b2b9c8d5f2b5fd1ab539e2737bf587784c46892bbc564da895ce2a8815"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/f02-warm-recovery/host/THOIFNet-TestSave/run-b209889113104619b678e526ae71a95c/performance.json",
+              "Sha256": "65c71cd2953c9411ef0a405c90f510d6ad56460b3d6c8207960f4b0858cf18a4"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105038-866-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] F02 WARMUP RECOVERY PASS",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Expedition warm-fault"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/f02-warm-recovery/client/unity.log",
+              "Sha256": "9a5f2eb81a973597568decbf395a0cc2f9b6796d89d0f0a4b6e41e96bcd20d37"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/f02-warm-recovery/client/THOIFNet-TestSave/run-dc5bcfc3cf644ba380c7e2b5406b2335/performance.json",
+              "Sha256": "67deb9c523dfb78dd3dc721d21b620d602b09ecd381fbe2f4517a24f45ab4bf3"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 9,
+              "PeakIdleNodes": 271,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 276,
+                  "CriticalSlots": 4416,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 4416,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 35,
+                  "OrdinarySlots": 280,
+                  "TotalSlots": 280,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 7,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "f03-return-timeout": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/f03-return-timeout-retest/report.json",
+          "Sha256": "4f779fe864cf0630f2b2abafd89fa8ec0dec5c711da1a7d794332d9020e2491f"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105859-033-36816",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP wait F03 safe failure and transport closed",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 safe failure keeps scene and room entry locked",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 temporary save references retained and pair head unchanged",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 native save write blocked",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 room disconnected and return finished",
+              "[Info   :THOIFNet 双人合作] F03 BOSS RETURN timeout PASS",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Expedition boss-fault-timeout"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/f03-return-timeout-retest/host/unity.log",
+              "Sha256": "a309849cc4fdb942844a60f58a25ba97b9b45b85e483edbd138613f340c11e77"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/f03-return-timeout-retest/host/THOIFNet-TestSave/run-c164da275f394768b79f3e288e8a59e4/performance.json",
+              "Sha256": "625258b350fae1e792d7720f01f40f4662a3cdb67dc8c60807e1a1cd0a3f8f18"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105859-033-36816",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP wait F03 safe failure and transport closed",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 safe failure keeps scene and room entry locked",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 temporary save references retained and pair head unchanged",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 native save write blocked",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 room disconnected and return finished",
+              "[Info   :THOIFNet 双人合作] F03 BOSS RETURN timeout PASS",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Expedition boss-fault-timeout"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/f03-return-timeout-retest/client/unity.log",
+              "Sha256": "2c9a19d94582925dd1683c3dbdcd16db56532444d6d47edbcdb921423e70f364"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/f03-return-timeout-retest/client/THOIFNet-TestSave/run-42de569466254cd8ac0e0300190d1f9f/performance.json",
+              "Sha256": "083528d627ff5eb8eb7b39e317137dd30d95d8973406aed69089b2efb8a0b1f9"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 12,
+              "PeakIdleNodes": 278,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 8,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "f03-return-load": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/f03-return-load/report.json",
+          "Sha256": "c0169ce41a01bcd2c3fd8e5b87f339d22b7960ef741ff159de922d7a205587e8"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105320-214-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP wait F03 safe failure and transport closed",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 safe failure keeps scene and room entry locked",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 temporary save references retained and pair head unchanged",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 native save write blocked",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 room disconnected and return finished",
+              "[Info   :THOIFNet 双人合作] F03 BOSS RETURN load PASS",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Expedition boss-fault-load"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/f03-return-load/host/unity.log",
+              "Sha256": "4f7a3c83ed2acd2f3b32281d30880f717f6db9ee85b211b2325e9105fc968d39"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/f03-return-load/host/THOIFNet-TestSave/run-63fe8941dcca41e1acd2de32ee3ce6a6/performance.json",
+              "Sha256": "986dd3baadd5f1e1389ef05c7416eade52c1ce931d6290aaae65d8db45e6a42b"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105320-214-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP wait F03 safe failure and transport closed",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 safe failure keeps scene and room entry locked",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 temporary save references retained and pair head unchanged",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 native save write blocked",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 room disconnected and return finished",
+              "[Info   :THOIFNet 双人合作] F03 BOSS RETURN load PASS",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Expedition boss-fault-load"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/f03-return-load/client/unity.log",
+              "Sha256": "9814007fb2794ff1a06ac223eb2f5879b0b8a4ed4644d8f0ea1a2c43ca5c9e55"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/f03-return-load/client/THOIFNet-TestSave/run-64aa7e6889a54b1eb0a95e5b333df631/performance.json",
+              "Sha256": "d906309de26d012b7106346ce26d8845f48a1b6c09edd4cf0f99906d541c705d"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 14,
+              "PeakIdleNodes": 280,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 8,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "f03-return-bindings": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/f03-return-bindings/report.json",
+          "Sha256": "709864f1231ae9b928c83dd29a884838cb16b542621d9d5cac06f50f8fd5332f"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105437-933-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP wait F03 safe failure and transport closed",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 safe failure keeps scene and room entry locked",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 temporary save references retained and pair head unchanged",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 native save write blocked",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 room disconnected and return finished",
+              "[Info   :THOIFNet 双人合作] F03 BOSS RETURN bindings PASS",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Expedition boss-fault-bindings"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/f03-return-bindings/host/unity.log",
+              "Sha256": "cdb2ab9ac848893526844d75c8a53b916f1fd088d6bd5d9d9ea14e316dd7c171"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/f03-return-bindings/host/THOIFNet-TestSave/run-cc30e82d148243e9b2b552207b47c75f/performance.json",
+              "Sha256": "38678d882e53e5bfbdeddc03231d783f04fc21569441a4b174e2c36386be9682"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105437-933-33964",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP wait F03 safe failure and transport closed",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 safe failure keeps scene and room entry locked",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 temporary save references retained and pair head unchanged",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 native save write blocked",
+              "[Info   :THOIFNet 双人合作] HERO CAMP checked F03 room disconnected and return finished",
+              "[Info   :THOIFNet 双人合作] F03 BOSS RETURN bindings PASS",
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS Expedition boss-fault-bindings"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/f03-return-bindings/client/unity.log",
+              "Sha256": "34645242b937f7f966ed86e8cf9b5d7d24042022c5dc144b0d2d819dcf3a6ebc"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/f03-return-bindings/client/THOIFNet-TestSave/run-a3c91656c146433585b214dbedc430f8/performance.json",
+              "Sha256": "1107ab8e8fa33458052da0d08ec1f8c74dd743a555c59011b231b560958926ba"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 0,
+              "PeakIdleNodes": 0,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 0,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "startup-long": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/startup-long/report.json",
+          "Sha256": "a91105e19f4e3fceeafc98a4c275492c86fbf4a2c454754a904077bab7518016"
+        },
+        "Roles": {
+          "smoke": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105614-491-28888",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] STARTUP MENU PASS 上局结算待同组核对，预计个人收益 0，尚未计入钱包"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/startup-long/smoke/unity.log",
+              "Sha256": "7e8f66bf83221e69b628bd463fa56fbc8f647685cf881fa80cc1513c724efbe4"
+            }
+          }
+        }
+      },
+      "startup-broken": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/startup-broken-retest/report.json",
+          "Sha256": "5ea61e7a6d3e3484e867b91d7535ff7343902d154372e0d346830abfe4e121a5"
+        },
+        "Roles": {
+          "smoke": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105821-423-37488",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] STARTUP MENU PASS 勇者配对档需要恢复：配对档分段校验失败：d53e05c13dd1a29acd81137c107606ed24a2060b29788ea9b3565c39e7a5cdbb"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/startup-broken-retest/smoke/unity.log",
+              "Sha256": "342d0a25a83e7c808110789b2c119eede10a18c65b28db397a27468d5c8613e5"
+            }
+          }
+        }
+      },
+      "closure-history-5-seeded": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-history-5-seeded/report.json",
+          "Sha256": "f3fc5ab3b63132468f4d6c2495a0e978937f6208852abf7e9e57eec79b811a69"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105648-768-28888",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS pair history 5 head=fd6b9094d11ad5bb27db04c6e9a2064a4161cea7f39af9a0595eb6ef1a4de777"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-history-5-seeded/host/unity.log",
+              "Sha256": "e407613457ce07ff4fea336a322b68897cdcd59346c6d397ef959b3a1f73f7a5"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-history-5-seeded/host/THOIFNet-TestSave/run-e50e7fa924ba4ab8b084090dfe9c6ee1/performance.json",
+              "Sha256": "7f5d60be7de9d71bee229f03ddfafe0b432a746e07ac9e96e613b4a7b3948518"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105648-768-28888",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS pair history 5 head=fd6b9094d11ad5bb27db04c6e9a2064a4161cea7f39af9a0595eb6ef1a4de777"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-history-5-seeded/client/unity.log",
+              "Sha256": "8abe540bc472304217bcdcba00fcbbc25db197022fb416786a307b85beb2ea4b"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-history-5-seeded/client/THOIFNet-TestSave/run-45e691d5872e45078578b9d8a23aa077/performance.json",
+              "Sha256": "0f3230f1851c0e77dbedd9a4143ea7f28a2b319c94d52ef99dcfe9a4a3fcf2c1"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 0,
+              "PeakIdleNodes": 0,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 236,
+                  "CriticalSlots": 3776,
+                  "OrdinaryNodes": 11,
+                  "OrdinarySlots": 88,
+                  "TotalSlots": 3864,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 0,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      },
+      "closure-history-300-seeded": {
+        "Passed": true,
+        "Report": {
+          "Path": ".cache/wp7-verification/closure-history-300-seeded/report.json",
+          "Sha256": "3761b3b3d79f7b1005db41799b031acb9e8b5228f6d6c90105e4a6424a9d3977"
+        },
+        "Roles": {
+          "host": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105753-282-28888",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS pair history 300 head=1b5ec1c5db8d92e7433a5c33eae847b379cb90a747143370d3b343194e7245c0"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-history-300-seeded/host/unity.log",
+              "Sha256": "566cb7218b535492e65a911bc2ea44d9adc87dc0a0fb1de65da39b5147acfab6"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-history-300-seeded/host/THOIFNet-TestSave/run-ccd2922831d24f38a0994532e5c510f4/performance.json",
+              "Sha256": "8b2ab169956d5c1d4d1ab7cef8bd32477a24ae28ac94cd1dde988856167f9962"
+            }
+          },
+          "client": {
+            "InstalledTestDllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+            "ExitCode": 0,
+            "Passed": true,
+            "FormalSaveGuard": ".cache/formal-save-guards/20261210-105753-282-28888",
+            "BlockingErrors": [],
+            "MissingMarkers": [],
+            "Markers": [
+              "[Info   :THOIFNet 双人合作] HERO CAMP PASS pair history 300 head=1b5ec1c5db8d92e7433a5c33eae847b379cb90a747143370d3b343194e7245c0"
+            ],
+            "UnityLog": {
+              "Path": ".cache/wp7-verification/closure-history-300-seeded/client/unity.log",
+              "Sha256": "37ddffddd4ad0d2580fb41934c5ea5344c3fa35cf84a1b70c2e9e6a7afaefe16"
+            },
+            "Performance": {
+              "Path": ".cache/wp7-verification/closure-history-300-seeded/client/THOIFNet-TestSave/run-13089c500f574748b408765523e3fdf4/performance.json",
+              "Sha256": "f9aa445c0669012f48268ff3ffd3eda4c7306bc802f561f9344c2a63be16515e"
+            },
+            "PoseAndPool": {
+              "CapacityMismatches": 0,
+              "PeakIdle": 0,
+              "PeakIdleNodes": 0,
+              "PoseSlots": {
+                "Active": {
+                  "CriticalNodes": 236,
+                  "CriticalSlots": 3776,
+                  "OrdinaryNodes": 11,
+                  "OrdinarySlots": 88,
+                  "TotalSlots": 3864,
+                  "CapacityMismatches": 0
+                },
+                "Idle": {
+                  "CriticalNodes": 0,
+                  "CriticalSlots": 0,
+                  "OrdinaryNodes": 0,
+                  "OrdinarySlots": 0,
+                  "TotalSlots": 0,
+                  "CapacityMismatches": 0
+                },
+                "CameraAndAnchors": {
+                  "Camera": 16,
+                  "Shake": 16,
+                  "Actor1": 16,
+                  "Actor2": 16
+                }
+              },
+              "Budget": {
+                "InstanceLimit": 432,
+                "NodeLimit": 1536,
+                "DestroyBatch": 24,
+                "PeakPerPrefab": 0,
+                "Ordinary": 64,
+                "Frequent": 128,
+                "Critical": 16
+              }
+            }
+          }
+        }
+      }
+    },
+    "ReplicaBudget": {
+      "SuccessfulGuestRunsWithMetrics": 20,
+      "CapacityMismatches": 0,
+      "PeakIdle": 432,
+      "PeakIdleNodes": 1536,
+      "AllWithinBudget": true
+    },
+    "HistoricalPairSaves": {
+      "1.0.0": {
+        "AssemblyVersion": "1.2.0.0",
+        "DllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+        "OriginalHead": "a437ce1b908bdfd558b79bb2672f68d8f8a324d1684db6daa4a92cbfd25297ad",
+        "NextHead": "64c09de9f07657f9f62f6f07a45af26b6be43d971e34fec85e637f293002b96e",
+        "OldRevision": 2,
+        "Coins": [
+          20,
+          27
+        ],
+        "ClosedReason": "abandon",
+        "IndexAndSegmentsPresent": true,
+        "OriginalFormat": "Legacy single file",
+        "ReadBackRevision": 3,
+        "ReadBackParent": "a437ce1b908bdfd558b79bb2672f68d8f8a324d1684db6daa4a92cbfd25297ad",
+        "Report": {
+          "Path": ".cache/wp7-verification/historical-pair/1.0.0.json",
+          "Sha256": "f1be063b8334cd0966e2f520c22d7421390b83be696910016827b8c346ab8a55"
+        }
+      },
+      "1.0.1": {
+        "AssemblyVersion": "1.2.0.0",
+        "DllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+        "OriginalHead": "b917b87d6d8bee281c9623c1f38ecd7f521a2c783d067b01466ee7d973e57c02",
+        "NextHead": "9bfb2597b7feecdea0e1d23176e53ea8871a2c995c9b4eba0f2a5977ef6260d6",
+        "OldRevision": 2,
+        "Coins": [
+          20,
+          27
+        ],
+        "ClosedReason": "abandon",
+        "IndexAndSegmentsPresent": true,
+        "OriginalFormat": "Segmented journal",
+        "ReadBackRevision": 3,
+        "ReadBackParent": "b917b87d6d8bee281c9623c1f38ecd7f521a2c783d067b01466ee7d973e57c02",
+        "Report": {
+          "Path": ".cache/wp7-verification/historical-pair/1.0.1.json",
+          "Sha256": "5c92d9cca4b43e38f2b4b81226f20330d77494f647066167fa0a21526773d0ca"
+        }
+      },
+      "1.0.2": {
+        "AssemblyVersion": "1.2.0.0",
+        "DllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+        "OriginalHead": "46aff84a9e6091b301a1873052a93b79f3f110204bc0550a506d604ad281b99a",
+        "NextHead": "c4836c9047dad2f7a22b5dba737a6b6ac5c83a01aaf80db5eaa1ef76d34daab0",
+        "OldRevision": 2,
+        "Coins": [
+          20,
+          27
+        ],
+        "ClosedReason": "abandon",
+        "IndexAndSegmentsPresent": true,
+        "OriginalFormat": "Segmented journal",
+        "ReadBackRevision": 3,
+        "ReadBackParent": "46aff84a9e6091b301a1873052a93b79f3f110204bc0550a506d604ad281b99a",
+        "Report": {
+          "Path": ".cache/wp7-verification/historical-pair/1.0.2.json",
+          "Sha256": "e124a436d3e13666bcc3a31b577010f64b04c73c71fd350390f25a20d36013ff"
+        }
+      },
+      "1.0.3": {
+        "AssemblyVersion": "1.2.0.0",
+        "DllSha256": "4f423e7a9cd2d5716061ff32629534f1d118ecfa8da5508ede03910a219f488c",
+        "OriginalHead": "a6f11c1173a70306541bc20c4640b7e5c48d4f76e4eaa12e36fcc415836be3e5",
+        "NextHead": "b8308d77da46c90fe6f6c3234954453f2259eef38ce533df39f81b474a70fa75",
+        "OldRevision": 2,
+        "Coins": [
+          20,
+          27
+        ],
+        "ClosedReason": "abandon",
+        "IndexAndSegmentsPresent": true,
+        "OriginalFormat": "Segmented journal",
+        "ReadBackRevision": 3,
+        "ReadBackParent": "a6f11c1173a70306541bc20c4640b7e5c48d4f76e4eaa12e36fcc415836be3e5",
+        "Report": {
+          "Path": ".cache/wp7-verification/historical-pair/1.0.3.json",
+          "Sha256": "b2caf8c4e0029cbce19b336d73d40e400acf0213924b6223c8c107e9d4e4c3c2"
+        }
+      }
+    },
+    "FormalSaves": {
+      "Algorithm": "SHA-256",
+      "Before": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "After": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "Unchanged": true,
+      "PerRunGuards": {
+        "20261210-095833-501-20692": ".cache/formal-save-guards/20261210-095833-501-20692",
+        "20261210-095951-275-30688": ".cache/formal-save-guards/20261210-095951-275-30688",
+        "20261210-100610-612-33864": ".cache/formal-save-guards/20261210-100610-612-33864",
+        "20261210-100120-103-40104": ".cache/formal-save-guards/20261210-100120-103-40104",
+        "20261210-103324-360-33964": ".cache/formal-save-guards/20261210-103324-360-33964",
+        "20261210-100750-767-33964": ".cache/formal-save-guards/20261210-100750-767-33964",
+        "20261210-100821-220-33964": ".cache/formal-save-guards/20261210-100821-220-33964",
+        "20261210-101055-576-33964": ".cache/formal-save-guards/20261210-101055-576-33964",
+        "20261210-101234-235-33964": ".cache/formal-save-guards/20261210-101234-235-33964",
+        "20261210-101507-285-33964": ".cache/formal-save-guards/20261210-101507-285-33964",
+        "20261210-101734-248-33964": ".cache/formal-save-guards/20261210-101734-248-33964",
+        "20261210-102013-589-33964": ".cache/formal-save-guards/20261210-102013-589-33964",
+        "20261210-102402-384-33964": ".cache/formal-save-guards/20261210-102402-384-33964",
+        "20261210-103209-197-33964": ".cache/formal-save-guards/20261210-103209-197-33964",
+        "20261210-103350-536-33964": ".cache/formal-save-guards/20261210-103350-536-33964",
+        "20261210-103551-435-33964": ".cache/formal-save-guards/20261210-103551-435-33964",
+        "20261210-103929-607-33964": ".cache/formal-save-guards/20261210-103929-607-33964",
+        "20261210-104103-768-33964": ".cache/formal-save-guards/20261210-104103-768-33964",
+        "20261210-104543-582-33964": ".cache/formal-save-guards/20261210-104543-582-33964",
+        "20261210-104755-005-33964": ".cache/formal-save-guards/20261210-104755-005-33964",
+        "20261210-102503-627-43004": ".cache/formal-save-guards/20261210-102503-627-43004",
+        "20261210-105038-866-33964": ".cache/formal-save-guards/20261210-105038-866-33964",
+        "20261210-105200-382-33964": ".cache/formal-save-guards/20261210-105200-382-33964",
+        "20261210-105859-033-36816": ".cache/formal-save-guards/20261210-105859-033-36816",
+        "20261210-105320-214-33964": ".cache/formal-save-guards/20261210-105320-214-33964",
+        "20261210-105437-933-33964": ".cache/formal-save-guards/20261210-105437-933-33964",
+        "20261210-105614-491-28888": ".cache/formal-save-guards/20261210-105614-491-28888",
+        "20261210-105643-688-28888": ".cache/formal-save-guards/20261210-105643-688-28888",
+        "20261210-105821-423-37488": ".cache/formal-save-guards/20261210-105821-423-37488",
+        "20261210-105648-768-28888": ".cache/formal-save-guards/20261210-105648-768-28888",
+        "20261210-105753-282-28888": ".cache/formal-save-guards/20261210-105753-282-28888",
+        "package-check-c900747814924551a20701112b624d6b": ".cache/wp7-verification/package-stage/.cache/package-check-c900747814924551a20701112b624d6b"
+      }
+    },
+    "Installer": {
+      "Log": {
+        "Path": ".cache/wp7-verification/installer-final.log",
+        "Sha256": "88126d5e2d5c88e2d4deb4bdef45bfee43fa7345c1a895e4f57824e4c1af3ebb"
+      },
+      "Report": {
+        "Path": ".cache/wp7-verification/package-stage/.cache/package-check-c900747814924551a20701112b624d6b/report.json",
+        "Sha256": "1250428d61527b420a66f9fb56dce074093d2f4fe42412d7c23ffa1e3d351f5b"
+      },
+      "Result": {
+        "Passed": true,
+        "Version": "1.2.0",
+        "ModSha256": "759966b8eaa589311084f1cf1fa1eaa4014a191894c0224f2a0f8824d4f345e8",
+        "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+        "OutsideSteamDiscoveryAndManualInstall": true,
+        "InsideFreshInstall": true,
+        "UpgradeFrom110Release": true,
+        "UninstallPreservedPluginsAndConfig": true,
+        "NonInteractiveInstall": true,
+        "Cancelled": true,
+        "UnsupportedBuildRejected": true,
+        "UnknownWinhttpRejected": true,
+        "IncompatibleLoaderRejected": true,
+        "MissingWinhttpRejected": true,
+        "UnknownAlternateProxyRejected": true,
+        "AlternateDoorstopProxyPreserved": true,
+        "FormalSaveFilesChecked": 4,
+        "FormalSavesUnchanged": true,
+        "PackagedRuntimeStarted": false
+      }
+    },
+    "Timeline": {
+      "Path": ".cache/wp7-verification/timeline.log",
+      "Sha256": "e66565d3247906fd17c8806fe61a21f0f199c74c6c148afb414ec2420da2f76b"
+    },
+    "HarnessAttempts": {
+      "Retested": {
+        "f03-return-timeout": {
+          "OriginalReport": {
+            "Path": ".cache/wp7-verification/f03-return-timeout/report.json",
+            "Sha256": "01ff2fda67d85669d2eb434b6a33e0965b76707940e1a09b2c06c6bd966ea3ba"
+          },
+          "OriginalRoles": [
+            {
+              "Role": "host",
+              "ExitCode": -1,
+              "BattleErrors": [],
+              "MissingMarkers": []
+            },
+            {
+              "Role": "client",
+              "ExitCode": -1,
+              "BattleErrors": [
+                "[Error  :THOIFNet 双人合作] Isolated verification aborted: NullReferenceException: Object reference not set to an instance of an object.",
+                "NullReferenceException: Object reference not set to an instance of an object."
+              ],
+              "MissingMarkers": []
+            }
+          ],
+          "OriginalUnityLogs": {
+            "host": {
+              "Path": ".cache/wp7-verification/f03-return-timeout/host/unity.log",
+              "Sha256": "1c429ad5c406c8df64b35d4bea2661cbf6488e1bc35ecdf10b28ab52b83950d7"
+            },
+            "client": {
+              "Path": ".cache/wp7-verification/f03-return-timeout/client/unity.log",
+              "Sha256": "c0bfbe9be81ec8b761ecaca501ffa1eb7d5250d4fc613f9df3a3dc097b7fef63"
+            }
+          }
+        },
+        "startup-broken": {
+          "OriginalReport": {
+            "Path": ".cache/wp7-verification/startup-broken/report.json",
+            "Sha256": "e708e9bf9db79e92342dc751301f23fb83a9a0c1e60bd084f70eb13ce964b4d6"
+          },
+          "OriginalRoles": [
+            {
+              "Role": "s",
+              "ExitCode": -1,
+              "BattleErrors": [
+                "[Error  :THOIFNet 双人合作] 勇者配对档需要恢复：配对档分段校验失败：d53e05c13dd1a29acd81137c107606ed24a2060b29788ea9b3565c39e7a5cdbb"
+              ],
+              "MissingMarkers": [
+                "SMOKETEST main menu ready",
+                "ISOLATED TEST QUIT"
+              ]
+            }
+          ],
+          "OriginalUnityLogs": {
+            "s": {
+              "Path": ".cache/wp7-verification/startup-broken/smoke/unity.log",
+              "Sha256": "bce8e0f71d29a09f06cd2a0fc9803f977c3ba9d3db87faef0b955b016f550866"
+            }
+          }
+        }
+      },
+      "ExpectedPairDamageHarness": {
+        "Path": ".cache/wp7-verification/Test-ExpectedPairDamage.ps1",
+        "Sha256": "51ee17c4a8886e81d92fdc81bc1a1e0b2a1b8ff4dd489047e9d1425226dadf82"
+      },
+      "UnseededPairHistory": {
+        "Path": ".cache/wp7-verification/closure-history/harness.log",
+        "Sha256": "816b75471d74715d6d3cb7c7fa65bd84fcf3795165ba14826dc819a0eb694d70"
+      },
+      "InstallerWhileUnityRunning": {
+        "Path": ".cache/wp7-verification/installer.log",
+        "Sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "Acceptance": {
+      "Missing": [],
+      "Failed": [],
+      "Protocol25And26": "Both rejecting directions, codec and loss/reorder recovery are asserted by the C# test executable.",
+      "SupplementalPending": [
+        "Second physical PC",
+        "Public direct and Sakura Frp",
+        "Low-end client",
+        "60–120 minute session",
+        "Physical controller",
+        "Extended weak-network matrix for WP7"
+      ]
+    }
   }
 }
