@@ -224,7 +224,8 @@ internal static class BattleVisuals
     {
         if(!CoopSession.Active || !CoopSession.Host || NetworkSession.Instance?.WorldActive!=true || prefab==null || clone==null || !TrySource(prefab,out var key) || clone.transform is RectTransform) return;
         var actor=enemyProjectile?null:ActorContexts.Current;
-        if(FlightTrail(key)) actor=ActorContexts.Resolve(clone.transform)??actor;
+        var flightTrail=FlightTrail(key);
+        if(flightTrail) actor=ActorContexts.Resolve(clone.transform)??actor;
         if(EquipmentVisuals.Known(prefab) && actor!=null) return;
         if(clone.GetComponent<BattleVisualLifetime>()!=null) return;
         if(actor!=null) ActorContexts.Bind(clone,actor);
@@ -247,6 +248,7 @@ internal static class BattleVisuals
         var lifetime=clone.AddComponent<BattleVisualLifetime>();
 #endif
         lifetime.Key=key;lifetime.Actor=(paths[key].Contains("/PlayerSprint/") || paths[key].Contains("/PlayerFly/"))?actor?.Id??0:0;lifetime.Epoch=NetworkSession.Instance!.Epoch;
+        if(flightTrail) clone.AddComponent<BattleVisualTrailDrain>();
         NetworkSession.Instance!.World.SpawnBattleVisual(clone,key,lifetime.Actor,clone.GetComponent<Patrol>()!=null);Spawned++;
         used.TryGetValue(key,out var count);used[key]=count+1;
 #if THOIFNET_TEST
@@ -283,29 +285,6 @@ internal sealed class BattleVisualLifetime : MonoBehaviour
 #endif
 {
     internal string Key="";internal uint Epoch;internal int Actor;
-    private ParticleSystem[] particles=Array.Empty<ParticleSystem>();
-    private TrailRenderer[] trails=Array.Empty<TrailRenderer>();
-    private bool trail,draining;
-    private void Start()
-    {
-        trail=BattleVisuals.FlightTrail(Key);
-        if(!trail) return;
-        particles=GetComponentsInChildren<ParticleSystem>(true);
-        trails=GetComponentsInChildren<TrailRenderer>(true);
-    }
-    private void Update()
-    {
-        if(!trail || transform.parent!=null) return;
-        if(!draining)
-        {
-            draining=true;
-            foreach(var particle in particles) particle.Stop(false,ParticleSystemStopBehavior.StopEmitting);
-            foreach(var renderer in trails) renderer.emitting=false;
-        }
-        foreach(var particle in particles) if(particle.IsAlive(false)) return;
-        foreach(var renderer in trails) if(renderer.positionCount>1) return;
-        Object.Destroy(gameObject);
-    }
     private void OnEnable() {if(Key.Length>0 && NetworkSession.Instance?.Epoch==Epoch) NetworkSession.Instance.World.SpawnBattleVisual(gameObject,Key,Actor);}
     private void OnDisable() {if(Key.Length>0 && NetworkSession.Instance?.Epoch==Epoch) {NetworkSession.Instance.World.Recycled(gameObject);BattleVisuals.Destroyed++;}}
 #if THOIFNET_TEST
@@ -317,6 +296,31 @@ internal sealed class BattleVisualLifetime : MonoBehaviour
 #else
     private void OnDestroy()=>NetworkSession.Instance?.World.Recycled(gameObject);
 #endif
+}
+
+internal sealed class BattleVisualTrailDrain : MonoBehaviour
+{
+    private ParticleSystem[] particles=null!;
+    private TrailRenderer[] trails=null!;
+    private bool draining;
+    private void Start()
+    {
+        particles=GetComponentsInChildren<ParticleSystem>(true);
+        trails=GetComponentsInChildren<TrailRenderer>(true);
+    }
+    private void Update()
+    {
+        if(transform.parent!=null) return;
+        if(!draining)
+        {
+            draining=true;
+            foreach(var particle in particles) particle.Stop(false,ParticleSystemStopBehavior.StopEmitting);
+            foreach(var renderer in trails) renderer.emitting=false;
+        }
+        foreach(var particle in particles) if(particle.IsAlive(false)) return;
+        foreach(var renderer in trails) if(renderer.positionCount>1) return;
+        Object.Destroy(gameObject);
+    }
 }
 [HarmonyPatch]
 internal static class BattleVisualInstantiation
