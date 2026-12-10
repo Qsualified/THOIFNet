@@ -945,8 +945,8 @@ foreach(var (channel,types) in new[]{
         Check(Protocol.ValidDelivery(type,channel,DeliveryMethod.ReliableOrdered),"reliable route "+type);
         Check(!Protocol.ValidDelivery(type,(byte)((channel+1)%Protocol.ChannelsCount),DeliveryMethod.ReliableOrdered),"wrong reliable route "+type);
     }
-Check(Protocol.ValidDelivery(Message.HeroFixedMotion,0,DeliveryMethod.Unreliable) &&
-    !Protocol.ValidDelivery(Message.HeroFixedMotion,0,DeliveryMethod.ReliableOrdered),"fixed animation latest-only route");
+Check(Protocol.ValidDelivery(Message.HeroViewMotion,0,DeliveryMethod.Unreliable) &&
+    !Protocol.ValidDelivery(Message.HeroViewMotion,0,DeliveryMethod.ReliableOrdered),"fixed animation latest-only route");
 Check(!Protocol.ValidDelivery(Message.PairRecord,0,DeliveryMethod.Unreliable) &&
     !Protocol.ValidDelivery(Message.InputEdges,0,DeliveryMethod.Unreliable),"ordered history and edge delivery enforced");
 foreach(var type in new[]{Message.BeginHero,Message.HeroScene,Message.CampState,Message.RewardChoice,Message.TradeState,Message.HeroTerminal})
@@ -999,6 +999,14 @@ Check(Protocol.RegularSnapshotBudget(0,0,1000)==8000 && Protocol.RegularSnapshot
     first.TrackTime=.5f;
     Check(second.TrackTime==0 && ReferenceEquals(first.Animation,second.Animation),"B03 shared animation data keeps playback independent");
 }
+writer.Reset();Protocol.WriteHeroNodeMotion(writer,7,42,-12,1.3f,2,90,147,0x0102ff90);
+Check(writer.Length==Protocol.HeroNodeMotionSize &&
+    Protocol.ReadHeroNodeMotion(new NetDataReader(writer.CopyData()))==(7,42,-12,1.3f,2,90,147,0x0102ff90),
+    "child motion round trips pose and graphic color");
+Check(!Protocol.AcceptHeroNodeMotion(7,8,50,40) && !Protocol.AcceptHeroNodeMotion(9,8,50,40) &&
+    !Protocol.AcceptHeroNodeMotion(8,8,39,40),"child motion rejects old/future layouts and reordered samples");
+Check(Protocol.AcceptHeroNodeMotion(8,8,51,40) && Protocol.AcceptHeroNodeMotion(8,8,51,null),
+    "repeated final child pose restores a lost sample or joins after the baseline");
 writer.Reset();Protocol.WriteHeroMotion(writer,new HeroViewMotion(.5f,192,255,128,1.1f,.4f,64,32));
 var motionBytes=writer.CopyData();var motion=Protocol.ReadHeroMotion(new NetDataReader(motionBytes));
 Check(motionBytes.Length==17 && motion.ParticleRate==.5f && motion.SceneAlpha==255 && motion.SelectionAlpha==128 &&

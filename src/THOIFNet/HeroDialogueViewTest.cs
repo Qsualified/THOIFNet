@@ -37,6 +37,7 @@ internal static partial class HeroDialogueView
             var hostLayout=new Layout();
             var guestLayout=new Layout();
             var assets=new System.Collections.Generic.Dictionary<Image,string>();
+            uint sequence=0;
             int Apply(bool animate=false,bool baseline=true)
             {
                 var bytes=new NetDataWriter();
@@ -44,9 +45,16 @@ internal static partial class HeroDialogueView
                 hostLayout.WriteChanges(bytes,baseline,assets);
                 var reader=new NetDataReader(bytes.CopyData());
                 guestLayout.Refresh(mirror);
-                guestLayout.ReadChanges(reader,animate);
+                guestLayout.ReadChanges(reader);
                 Check(reader.AvailableBytes==0,"layout consumes exactly the native nodes");
-                return bytes.Length;
+                var length=bytes.Length;
+                bytes.Reset();
+                hostLayout.WriteMotion(bytes,0,int.MaxValue,refresh:true);
+                if(!animate)
+                    foreach(var node in mirror.GetComponentsInChildren<RectTransform>(true))
+                        if(nodes.TryGetValue(node,out var view)) view.LastMotion=null;
+                guestLayout.ReadMotion(new NetDataReader(bytes.CopyData()),1,1,++sequence);
+                return length;
             }
 
             Apply();

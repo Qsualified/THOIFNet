@@ -212,7 +212,7 @@ internal static partial class HeroDialogueView
 
         internal void Clear()
         {
-            entries.Clear();root=null;balloon=null;
+            entries.Clear();root=null;balloon=null;lastBalloonMotion=null;balloonMotion=default;
         }
 
         internal void WriteChanges(NetDataWriter w,bool baseline,Dictionary<Image,string> assets)
@@ -222,34 +222,74 @@ internal static partial class HeroDialogueView
                 var (transform,view,_)=entries[i];
                 view.WriteChanges(w,transform,(ushort)i,baseline,assets);
             }
-            if(balloon)
-            {
-                var position=(Vector2)root!.InverseTransformPoint(balloon!.transform.position);
-                if(baseline || !position.Equals(balloonPosition))
-                {
-                    balloonPosition=position;
-                    w.Put(BalloonPosition);w.Put(position.x);w.Put(position.y);
-                }
-            }
         }
 
-        private Vector2 balloonPosition;
+        private (Vector2 Position,int Repeats) balloonMotion;
         private const ushort BalloonPosition=ushort.MaxValue-1;
-        internal void ReadChanges(NetDataReader r,bool animate)
+        internal void ReadChanges(NetDataReader r)
         {
             while(r.AvailableBytes!=0)
             {
                 Protocol.Require(r,2);
                 int index=r.GetUShort();
-                if(index==BalloonPosition && balloon)
+                if(index>=entries.Count) throw new InvalidDataException("未知对话节点");
+                var (transform,view,_)=entries[index];
+                view.ReadChanges(r,transform);
+            }
+        }
+
+        internal int WriteMotion(NetDataWriter w,int start,int limit,bool refresh)
+        {
+            // A chunk boundary has no effect on sampling or ordering of individual nodes.
+            int i=start;
+            for(;i<entries.Count && w.Length+Protocol.HeroNodeMotionSize<=limit;i++)
+            {
+                var (transform,view,_)=entries[i];
+                if(!transform.gameObject.activeInHierarchy || !view.SampleMotion(transform,refresh)) continue;
+                view.WriteMotion(w,(ushort)i);
+            }
+            if(i==entries.Count && balloon)
+            {
+                if(w.Length+Protocol.HeroNodeMotionSize>limit) return i;
+                var position=(Vector2)root!.InverseTransformPoint(balloon!.transform.position);
+                if(!position.Equals(balloonMotion.Position)) balloonMotion=(position,4);
+                if(refresh || balloonMotion.Repeats>0)
                 {
-                    var position=root!.TransformPoint(new Vector3(Protocol.Float(r),Protocol.Float(r),0));
+                    Protocol.WriteHeroNodeMotion(w,BalloonPosition,position.x,position.y,1,1,0,255,0);
+                    if(balloonMotion.Repeats>0) balloonMotion.Repeats--;
+                }
+            }
+            return i==entries.Count?-1:i;
+        }
+
+        private uint? lastBalloonMotion;
+        internal void ReadMotion(NetDataReader r,uint layout,uint appliedLayout,uint sequence)
+        {
+            if(layout!=appliedLayout || appliedLayout==0)
+            {
+                r.SkipBytes(r.AvailableBytes);
+                return;
+            }
+            while(r.AvailableBytes!=0)
+            {
+                var sample=Protocol.ReadHeroNodeMotion(r);
+                if(sample.Index==BalloonPosition && balloon)
+                {
+                    if(!Protocol.AcceptHeroNodeMotion(layout,appliedLayout,sequence,lastBalloonMotion)) continue;
+                    lastBalloonMotion=sequence;
+                    var position=root!.TransformPoint(new Vector3(sample.X,sample.Y,0));
                     if(!balloon!.transform.position.Equals(position)) balloon.transform.position=position;
                     continue;
                 }
-                if(index>=entries.Count) throw new InvalidDataException("未知对话节点");
-                var (transform,view,_)=entries[index];
-                view.ReadChanges(r,transform,animate && (!balloon || transform!=balloon!.transform));
+                if(sample.Index>=entries.Count) throw new InvalidDataException("未知对话动画节点");
+                var (transform,view,_)=entries[sample.Index];
+                if(!Protocol.AcceptHeroNodeMotion(layout,appliedLayout,sequence,view.LastMotion)) continue;
+                bool balloonRoot=balloon && transform==balloon!.transform;
+                bool animate=view.LastMotion!=null && transform.gameObject.activeInHierarchy && !balloonRoot;
+                var anchoredPosition=balloonRoot?transform.anchoredPosition:new Vector2(sample.X,sample.Y);
+                view.LastMotion=sequence;
+                view.ApplyMotion(transform,(anchoredPosition,new Vector3(sample.ScaleX,sample.ScaleY,1),
+                    sample.Angle,sample.Alpha/255f),sample.Color,animate);
             }
         }
     }
@@ -293,14 +333,17 @@ internal static partial class HeroDialogueView
         }
     }
     [Flags]
-    private enum Property : byte { Active=1, Rect=2, Pose=4, Graphic=8, Content=16 }
+    private enum Property : byte { Active=1, Rect=2, Graphic=8, Content=16 }
 
     private sealed partial class PresentationNode
     {
         private bool active,captured;
         private (Vector2 Min,Vector2 Max,Vector2 Pivot,Vector2 Size) rect;
         private Pose pose;
-        private (bool Enabled,Color32 Color) graphic;
+        private bool graphicEnabled;
+        private uint color;
+        private int motionRepeats;
+        internal uint? LastMotion;
         private (string Name,string Texture,string Key) content;
         private Sprite? sprite;
 
@@ -315,14 +358,10 @@ internal static partial class HeroDialogueView
                 captured=true;
                 RefreshComponents();
                 var nextRect=(t.anchorMin,t.anchorMax,t.pivot,t.sizeDelta);
-                Pose nextPose=(t.anchoredPosition,t.localScale,t.localEulerAngles.z,Opacity(Groups)/255f);
                 if(baseline || !rect.Equals(nextRect)) {rect=nextRect;changes|=Property.Rect;}
-                if(baseline || !pose.Equals(nextPose)) {pose=nextPose;changes|=Property.Pose;}
                 if(Graphic is Graphic g)
                 {
-                    var nextGraphic=(g.enabled,(Color32)g.color);
-                    if(baseline || graphic.Enabled!=nextGraphic.enabled || !graphic.Color.Equals(nextGraphic.Item2))
-                    {graphic=nextGraphic;changes|=Property.Graphic;}
+                    if(baseline || graphicEnabled!=g.enabled) {graphicEnabled=g.enabled;changes|=Property.Graphic;}
                     var nextContent=content;
                     if(g is Image img)
                     {
@@ -350,15 +389,7 @@ internal static partial class HeroDialogueView
                 w.Put(rect.Min.x);w.Put(rect.Min.y);w.Put(rect.Max.x);w.Put(rect.Max.y);
                 w.Put(rect.Pivot.x);w.Put(rect.Pivot.y);w.Put(rect.Size.x);w.Put(rect.Size.y);
             }
-            if(changes.HasFlag(Property.Pose))
-            {
-                w.Put(pose.Position.x);w.Put(pose.Position.y);w.Put(pose.Scale.x);w.Put(pose.Scale.y);
-                w.Put(pose.Angle);w.Put((byte)Mathf.RoundToInt(pose.Alpha*255));
-            }
-            if(changes.HasFlag(Property.Graphic))
-            {
-                w.Put(graphic.Enabled);var c=graphic.Color;w.Put(c.r);w.Put(c.g);w.Put(c.b);w.Put(c.a);
-            }
+            if(changes.HasFlag(Property.Graphic)) w.Put(graphicEnabled);
             if(changes.HasFlag(Property.Content))
             {
                 w.Put(content.Name);
@@ -366,13 +397,12 @@ internal static partial class HeroDialogueView
             }
         }
 
-        internal void ReadChanges(NetDataReader r,RectTransform t,bool animate)
+        internal void ReadChanges(NetDataReader r,RectTransform t)
         {
             Protocol.Require(r,1);
             var changes=(Property)r.GetByte();
-            if(changes==0 || (changes&~(Property.Active|Property.Rect|Property.Pose|Property.Graphic|Property.Content))!=0)
+            if(changes==0 || (changes&~(Property.Active|Property.Rect|Property.Graphic|Property.Content))!=0)
                 throw new InvalidDataException("未知对话属性");
-            bool visible=t.gameObject.activeInHierarchy;
             if(changes.HasFlag(Property.Active))
             {
                 Protocol.Require(r,1);
@@ -391,26 +421,41 @@ internal static partial class HeroDialogueView
                 if(!t.pivot.Equals(pivot)) t.pivot=pivot;
                 if(!t.sizeDelta.Equals(size)) t.sizeDelta=size;
             }
-            if(changes.HasFlag(Property.Pose)) ReadPose(r,t,visible && animate);
             if(changes.HasFlag(Property.Graphic))
             {
                 if(Graphic is not Graphic g) throw new InvalidDataException("未知对话图形");
-                Protocol.Require(r,5);
+                Protocol.Require(r,1);
                 bool enabled=r.GetBool();
-                Color color=new Color32(r.GetByte(),r.GetByte(),r.GetByte(),r.GetByte());
                 if(g.enabled!=enabled) g.enabled=enabled;
-                if(!g.color.Equals(color)) g.color=color;
             }
             if(changes.HasFlag(Property.Content)) ReadContent(r);
         }
 
-        internal void ReadPose(NetDataReader r,RectTransform t,bool animate)
+        internal bool SampleMotion(RectTransform t,bool refresh)
         {
-            var position=new Vector2(Protocol.Float(r),Protocol.Float(r));
-            var scale=new Vector3(Protocol.Float(r),Protocol.Float(r),1);
-            float angle=Protocol.Float(r);
-            Protocol.Require(r,1);
-            Pose target=(position,scale,angle,r.GetByte()/255f);
+            Pose next=(t.anchoredPosition,t.localScale,t.localEulerAngles.z,Opacity(Groups)/255f);
+            Color32 c=Graphic is Graphic g?g.color:default;
+            uint nextColor=((uint)c.r<<24)|((uint)c.g<<16)|((uint)c.b<<8)|c.a;
+            if(!pose.Equals(next) || color!=nextColor)
+            {
+                pose=next;color=nextColor;motionRepeats=4;
+            }
+            if(motionRepeats==0) return refresh;
+            motionRepeats--;
+            return true;
+        }
+
+        internal void WriteMotion(NetDataWriter w,ushort index)=>
+            Protocol.WriteHeroNodeMotion(w,index,pose.Position.x,pose.Position.y,pose.Scale.x,pose.Scale.y,pose.Angle,
+                (byte)Mathf.RoundToInt(pose.Alpha*255),color);
+
+        internal void ApplyMotion(RectTransform t,Pose target,uint rgba,bool animate)
+        {
+            if(Graphic is Graphic g)
+            {
+                Color c=new Color32((byte)(rgba>>24),(byte)(rgba>>16),(byte)(rgba>>8),(byte)rgba);
+                if(!g.color.Equals(c)) g.color=c;
+            }
             if(!animate)
             {
                 motions.Remove(t);

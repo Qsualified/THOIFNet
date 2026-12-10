@@ -6,7 +6,7 @@ using LiteNetLib.Utils;
 
 namespace THOIFNet;
 
-internal enum Message : byte { Begin=1, Ready=2, Input=3, Spawn=4, Despawn=5, Snapshot=6, Result=7, Leave=8, Pause=9, Visual=10, Hud=11, Environment=12, InputEdges=13, InputAck=14, Action=15, PlayerState=16, Loadout=17, Lobby=18, EquipmentReady=19, Music=20, Prepare=21, CombatTip=22, EffectState=23, TestCue=24, PlayerBeam=25, EnvironmentSprite=26, PreparationBack=27, Presentation=28, PresentationDone=29, PauseRequest=30, RestartRequest=31, BeginHero=32, HeroReturned=33, EndHero=34, PairHello=35, PairOffer=36, PairFetch=37, PairRecord=38, PairEnd=39, PairAck=40, CampAction=41, CampState=42, HeroScene=43, HeroIntro=46, RewardChoice=47, TradeAction=48, TradeState=49, HeroRetry=50, HeroTerminal=51, HeroEncounterTip=52, HeroTeaching=54, CampSceneNodes=55, HeroFixedMotion=56, ActionResult=57, LobbyReady=58, LobbyState=59, CompassInvite=60, CompassAnswer=61, HeroToBoss=62, BossToHero=63, HeroViewDelta=64 }
+internal enum Message : byte { Begin=1, Ready=2, Input=3, Spawn=4, Despawn=5, Snapshot=6, Result=7, Leave=8, Pause=9, Visual=10, Hud=11, Environment=12, InputEdges=13, InputAck=14, Action=15, PlayerState=16, Loadout=17, Lobby=18, EquipmentReady=19, Music=20, Prepare=21, CombatTip=22, EffectState=23, TestCue=24, PlayerBeam=25, EnvironmentSprite=26, PreparationBack=27, Presentation=28, PresentationDone=29, PauseRequest=30, RestartRequest=31, BeginHero=32, HeroReturned=33, EndHero=34, PairHello=35, PairOffer=36, PairFetch=37, PairRecord=38, PairEnd=39, PairAck=40, CampAction=41, CampState=42, HeroScene=43, HeroIntro=46, RewardChoice=47, TradeAction=48, TradeState=49, HeroRetry=50, HeroTerminal=51, HeroEncounterTip=52, HeroTeaching=54, CampSceneNodes=55, ActionResult=57, LobbyReady=58, LobbyState=59, CompassInvite=60, CompassAnswer=61, HeroToBoss=62, BossToHero=63, HeroViewDelta=64, HeroViewMotion=65 }
 internal enum EntityKind : byte { Player=1, Boss=2, Bullet=3, Effect=4, Hazard=5, Equipment=6, BattleVisual=7, CampObject=8, HeroEncounter=9 }
 
 internal readonly struct InputSample
@@ -58,7 +58,7 @@ internal static class Protocol
         _ => ControlChannel
     };
     internal static bool LatestOnly(Message type) =>
-        type is Message.Input or Message.Snapshot or Message.PlayerState or Message.Hud or Message.HeroFixedMotion;
+        type is Message.Input or Message.Snapshot or Message.PlayerState or Message.Hud or Message.HeroViewMotion;
     internal static bool ValidDelivery(Message type,byte channel,DeliveryMethod delivery) => delivery switch
     {
         DeliveryMethod.ReliableOrdered => !LatestOnly(type) && channel==ReliableChannel(type),
@@ -94,6 +94,8 @@ internal static class Protocol
     }
     internal static int RegularSnapshotBudget(int priorityBytes,int reliableBacklog,int mtu) =>
         Math.Max(0,Math.Min((reliableBacklog>=PairWindow?2:8)*mtu,12*mtu-priorityBytes));
+    internal const int HeroMotionHeaderSize=17, HeroNodeMotionSize=27;
+
     internal static void WriteHeroMotion(NetDataWriter w,HeroViewMotion motion)
     {
         w.Put(motion.ParticleRate);w.Put(motion.DefeatAlpha);w.Put(motion.SceneAlpha);w.Put(motion.SelectionAlpha);
@@ -101,13 +103,28 @@ internal static class Protocol
     }
     internal static HeroViewMotion ReadHeroMotion(NetDataReader r)
     {
-        Require(r,17);
+        Require(r,HeroMotionHeaderSize);
         float rate=Float(r);byte defeat=r.GetByte(),scene=r.GetByte(),selection=r.GetByte();
         float scale=Float(r),background=Float(r);byte tutorial=r.GetByte(),dialogue=r.GetByte();
-        if(rate<0 || rate>100 || r.AvailableBytes!=0)
+        if(rate<0 || rate>100 || r.AvailableBytes%HeroNodeMotionSize!=0)
             throw new InvalidDataException("无效的勇者演出连续状态");
         return new HeroViewMotion(rate,defeat,scene,selection,scale,background,tutorial,dialogue);
     }
+    internal static void WriteHeroNodeMotion(NetDataWriter w,ushort index,float x,float y,float scaleX,float scaleY,
+        float angle,byte alpha,uint color)
+    {
+        w.Put(index);w.Put(x);w.Put(y);w.Put(scaleX);w.Put(scaleY);w.Put(angle);w.Put(alpha);w.Put(color);
+    }
+
+    internal static (ushort Index,float X,float Y,float ScaleX,float ScaleY,float Angle,byte Alpha,uint Color) ReadHeroNodeMotion(NetDataReader r)
+    {
+        Require(r,HeroNodeMotionSize);
+        return (r.GetUShort(),Float(r),Float(r),Float(r),Float(r),Float(r),r.GetByte(),r.GetUInt());
+    }
+
+    internal static bool AcceptHeroNodeMotion(uint layout,uint appliedLayout,uint sequence,uint? previousSequence)=>
+        appliedLayout!=0 && layout==appliedLayout && (previousSequence is not uint previous || Newer(sequence,previous));
+
     internal static uint NextViewRevision(uint revision)=>revision==uint.MaxValue?1:revision+1;
 
     internal static (uint Revision,uint Predecessor) ReadViewRevision(NetDataReader r)

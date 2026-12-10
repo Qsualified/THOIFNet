@@ -27,7 +27,9 @@ internal sealed class HeroFixedView
     private readonly Dictionary<string,AsyncOperationHandle<Sprite>> sprites=new();
     private byte sceneFade;
     private bool defeatVisible,sceneVisible,selectionVisible;
-    private uint viewRevision,motionSequence;
+    private uint viewRevision,layoutRevision,motionSequence;
+    private float refreshMotionAt;
+    private int initialMotion;
     private uint receivedRevision;
     private readonly Queue<byte[]> pendingLayouts=new();
     private int pendingLayoutBytes;
@@ -203,6 +205,7 @@ internal sealed class HeroFixedView
             var predecessor=baseline?0:viewRevision;
             if(control) (previous,state)=(state,previous);
             viewRevision=Protocol.NextViewRevision(viewRevision);
+            if(baseline) {layoutRevision=viewRevision;initialMotion=8;}
             room.Send(Message.HeroViewDelta,w=>{
                 w.Put(room.Epoch);w.Put(viewRevision);w.Put(predecessor);w.Put(control);
                 if(control) w.Put(previous.Data,0,previous.Length);
@@ -215,10 +218,21 @@ internal sealed class HeroFixedView
         var sample=new HeroViewMotion(rate,defeat,fade,(byte)Math.Max(0,selectionAlpha),body?body!.localScale.x:1f,
             tc?tc!.GetComponent<Image>().color.a:0f,body?HeroDialogueView.Opacity(body!):(byte)255,
             speaking?HeroDialogueView.Opacity(native.transform):(byte)255);
-        var motion=room.BeginMessage(Message.HeroFixedMotion);
-        // Repeat even unchanged values so the end of a fade recovers after loss.
-        motion.Put(room.Epoch);motion.Put(viewRevision);motion.Put(++motionSequence);Protocol.WriteHeroMotion(motion,sample);
-        room.SendLatestWritten(Message.HeroFixedMotion);
+        bool refresh=initialMotion>0 || Time.unscaledTime>=refreshMotionAt;
+        if(initialMotion>0) initialMotion--;
+        if(refresh) refreshMotionAt=Time.unscaledTime+1;
+        // Repeat top-level state and refresh node keyframes so a dropped final sample recovers.
+        motionSequence++;
+        int node=0;
+        do
+        {
+            var motion=room.BeginMessage(Message.HeroViewMotion);
+            motion.Put(room.Epoch);motion.Put(layoutRevision);motion.Put(motionSequence);
+            Protocol.WriteHeroMotion(motion,sample);
+            node=speaking?dialogueLayout.WriteMotion(motion,node,room.MaxSnapshotSize,refresh):-1;
+            room.SendLatestWritten(Message.HeroViewMotion);
+        }
+        while(node>=0);
     }
 
     internal Sprite EmbeddedSprite(string name,string texture)
@@ -232,7 +246,7 @@ internal sealed class HeroFixedView
     {
         if(receivedEpoch==epoch) return;
         receivedEpoch=epoch;
-        viewRevision=receivedRevision=0;
+        viewRevision=layoutRevision=receivedRevision=0;
         pendingLayouts.Clear();pendingLayoutBytes=0;
         pendingMotion=null;
     }
@@ -266,10 +280,11 @@ internal sealed class HeroFixedView
         {
             if(baseline && !HeroDialogueView.ReadBalloon(r,dialogue!,ref frame)) return false;
             dialogueLayout.Refresh(dialogue!,frame);
-            dialogueLayout.ReadChanges(r,!baseline);
+            dialogueLayout.ReadChanges(r);
         }
         if(r.AvailableBytes!=0) throw new InvalidDataException("数据包长度不匹配");
         viewRevision=revision;
+        if(baseline) layoutRevision=revision;
         ApplyPendingMotion();
         return true;
     }
@@ -383,15 +398,16 @@ internal sealed class HeroFixedView
         Protocol.Require(r,8);
         uint view=r.GetUInt(),sequence=r.GetUInt();
         var sample=Protocol.ReadHeroMotion(r);
+        dialogueLayout.ReadMotion(r,view,layoutRevision,sequence);
         if(lastMotion is uint last && !Protocol.Newer(sequence,last)) return;
         lastMotion=sequence;
-        if(view==viewRevision || Protocol.Newer(view,viewRevision)) pendingMotion=(view,sample);
+        if(view==layoutRevision || layoutRevision==0 || Protocol.Newer(view,layoutRevision)) pendingMotion=(view,sample);
         ApplyPendingMotion();
     }
 
     private void ApplyPendingMotion()
     {
-        if(pendingMotion is not { } pending || pending.View!=viewRevision) return;
+        if(pendingMotion is not { } pending || pending.View!=layoutRevision) return;
         pendingMotion=null;
         var motion=pending.Sample;
         ParticleRate=motion.ParticleRate;
@@ -591,7 +607,7 @@ internal sealed class HeroFixedView
         if(ownsMask) UIMgr.Instance.DefeatMask.gameObject.SetActive(false);
         // On terminal return the native loader takes over this same black curtain.
         if(SceneFading && !handOffSceneMask) UIMgr.Instance.SceneMask.gameObject.SetActive(false);
-        sceneFade=0;ParticleRate=1;viewRevision=receivedRevision=motionSequence=0;lastMotion=null;pendingMotion=null;
+        sceneFade=0;ParticleRate=1;viewRevision=layoutRevision=receivedRevision=motionSequence=0;lastMotion=null;pendingMotion=null;
         pendingLayouts.Clear();pendingLayoutBytes=0;receivedEpoch=null;loadingLayout=default;animatingUi=false;toUi=default;
         publishedRoom=null;publishedTutorial=null;publishedBalloon=null;dialogueLayout.Clear();
         HeroDialogueView.ClearMotion();
