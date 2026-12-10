@@ -231,7 +231,7 @@ internal sealed partial class NetworkSession : IDisposable
             SendBytesPerSecond=SentBytes/seconds,ReceiveBytesPerSecond=ReceivedBytes/seconds,
             SendPacketsPerSecond=SentPackets/seconds,ReceivePacketsPerSecond=ReceivedPackets/seconds};
     }
-    private const int MessageCount=(int)Message.BossToHero+1;
+    private const int MessageCount=(int)Message.HeroViewDelta+1;
     private readonly TrafficCount[,] traffic=new TrafficCount[Protocol.ChannelsCount+1,MessageCount];
     private readonly TrafficCount[] channelTraffic=new TrafficCount[Protocol.ChannelsCount+1];
 #if THOIFNET_TEST
@@ -898,7 +898,7 @@ internal sealed partial class NetworkSession : IDisposable
             var type=(Message)reader.GetByte();
             if(source!=peer || !Protocol.ValidDelivery(type,channel,delivery))
                 throw new InvalidDataException("联机消息通道无效");
-            if(!released && type is >=Message.Begin and <=Message.BossToHero) CountTraffic(type,channel,delivery==DeliveryMethod.ReliableOrdered,reader.AvailableBytes+1,false);
+            if(!released && type is >=Message.Begin and <=Message.HeroViewDelta) CountTraffic(type,channel,delivery==DeliveryMethod.ReliableOrdered,reader.AvailableBytes+1,false);
             int revision=Protocol.CarriesRevision(type)?Protocol.ReadRequiredRevision(reader):0;
             if(Protocol.CarriesRevision(type) && revision==0 && type is not (Message.Prepare or Message.RestartRequest))
                 throw new InvalidDataException("勇者消息缺少配对档依赖版本");
@@ -935,14 +935,14 @@ internal sealed partial class NetworkSession : IDisposable
                 uint epoch=reader.GetUInt(); int step=reader.GetInt(), choice=reader.GetInt(); bool equip=reader.GetBool();
                 if (epoch==Epoch) CoopSession.HeroInFlow?.Rewards.Choose(2,step,choice,equip);
             }
-            else if (type is Message.HeroFixedView or Message.HeroFixedMotion && !Host)
+            else if (type is Message.HeroViewDelta or Message.HeroFixedMotion && !Host)
             {
                 Protocol.Require(reader,4);
                 uint epoch=reader.GetUInt();
                 if(epoch==Epoch && CoopSession.HeroInFlow is HeroRun run && !run.Leaving)
                 {
-                    if(type==Message.HeroFixedView) run.FixedView.Read(reader);
-                    else run.FixedView.ReadMotion(reader);
+                    if(type==Message.HeroViewDelta) run.FixedView.Read(reader,epoch);
+                    else run.FixedView.ReadMotion(reader,epoch);
                 }
                 else reader.SkipBytes(reader.AvailableBytes);
             }

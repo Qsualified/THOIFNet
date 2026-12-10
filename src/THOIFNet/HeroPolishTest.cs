@@ -32,8 +32,8 @@ internal static class HeroPolishTest
         yield return AccessTools.Method(typeof(AssetManager),nameof(AssetManager.ClearUnused));
         yield return AccessTools.Method(typeof(AssetsMgr),nameof(AssetsMgr.ClearUnused));
         yield return AccessTools.PropertyGetter(typeof(TuJianTongJiPanel),nameof(TuJianTongJiPanel.Instance));
-        yield return AccessTools.Method(typeof(HeroDialogueView),nameof(HeroDialogueView.Write));
-        yield return AccessTools.Method(typeof(HeroDialogueView),nameof(HeroDialogueView.Read));
+        yield return AccessTools.Method(typeof(HeroDialogueView.Layout),nameof(HeroDialogueView.Layout.WriteChanges));
+        yield return AccessTools.Method(typeof(HeroDialogueView.Layout),nameof(HeroDialogueView.Layout.ReadChanges));
         yield return AccessTools.Method(typeof(HeroFixedView),nameof(HeroFixedView.Inert));
         yield return AccessTools.Method(typeof(HeroFixedView),nameof(HeroFixedView.Remove));
         yield return AccessTools.Method(typeof(HeroPairStore),"Commit");

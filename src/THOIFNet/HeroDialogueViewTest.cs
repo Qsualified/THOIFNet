@@ -34,18 +34,31 @@ internal static partial class HeroDialogueView
             left.text="左";left.enabled=false;left.color=new Color32(30,40,50,60);
             right.text="右";clone.text="本地";
 
-            void Apply(bool animate=false)
+            var hostLayout=new Layout();
+            var guestLayout=new Layout();
+            var assets=new System.Collections.Generic.Dictionary<Image,string>();
+            int Apply(bool animate=false,bool baseline=true)
             {
                 var bytes=new NetDataWriter();
-                WriteNode(bytes,source);
+                hostLayout.Refresh(source);
+                hostLayout.WriteChanges(bytes,baseline,assets);
                 var reader=new NetDataReader(bytes.CopyData());
-                ReadNode(reader,mirror,animate);
+                guestLayout.Refresh(mirror);
+                guestLayout.ReadChanges(reader,animate);
                 Check(reader.AvailableBytes==0,"layout consumes exactly the native nodes");
+                return bytes.Length;
             }
 
             Apply();
             Check(first.text=="左" && !first.enabled && first.color.Equals(left.color) &&
                 second.text=="右" && clone.text=="本地","native graphics are mirrored and local clones excluded");
+            Check(Apply(baseline:false)==0,"unchanged dialogue emits no node properties");
+            var original=left.text;
+            left.text="差量";
+            Check(Apply(baseline:false)>0 && first.text==left.text && second.text==right.text,
+                "only the changed text needs a delta");
+            left.text=original;
+            Apply(baseline:false);
             mirror.hasChanged=false;
             Apply();
             Check(!mirror.hasChanged,"unchanged layout does not rewrite the transform");

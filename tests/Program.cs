@@ -244,7 +244,14 @@ writer.Reset();writer.Put("abc");
 var malformed=writer.CopyData();Array.Resize(ref malformed,malformed.Length-1);
 Reject(()=>Protocol.ReadString(new NetDataReader(malformed),32),"truncated string");
 
-Check(Protocol.Version==25,"protocol version 25");
+Check(Protocol.Version==26,"protocol version 26");
+Check((byte)Message.HeroViewDelta==64 && Protocol.CarriesRevision(Message.HeroViewDelta) &&
+    Protocol.ValidDelivery(Message.HeroViewDelta,Protocol.ControlChannel,DeliveryMethod.ReliableOrdered),"dialogue delta uses a new ordered message");
+writer.Reset();writer.Put(8u);writer.Put(7u);
+Check(Protocol.ReadViewRevision(new NetDataReader(writer.CopyData()))==(8u,7u),"dialogue revision round trip");
+Check(!Protocol.AcceptViewRevision(6,8,7) && !Protocol.AcceptViewRevision(8,7,6),"dialogue discards gapped and old deltas");
+Check(Protocol.AcceptViewRevision(6,9,0) && Protocol.AcceptViewRevision(9,10,9) &&
+    !Protocol.AcceptViewRevision(0,10,9),"dialogue baseline restores deltas after loss and reconnect");
 Check(Protocol.ReliableChannel(Message.HeroToBoss)==Protocol.ControlChannel &&
     Protocol.ReliableChannel(Message.BossToHero)==Protocol.ControlChannel &&
     !Protocol.LatestOnly(Message.HeroToBoss) && !Protocol.LatestOnly(Message.BossToHero),
@@ -1298,10 +1305,10 @@ foreach(var simulated in new[]{false,true})
     Check(server.Start(0) && client.Start(),"start UDP");
     if (!simulated)
     {
-        var oldKey="THOIFNet/24/game/mod/"+new string('0',6);
+        var oldKey=Protocol.Key(25,"game","mod");
         DisconnectReason? rejected=null;
         clientEvents.PeerDisconnectedEvent+=(p,info)=>rejected=info.Reason;
-        foreach(var (hostKey,guestKey,versions) in new[]{(key,oldKey,"25 host / 24 guest"),(oldKey,key,"24 host / 25 guest")})
+        foreach(var (hostKey,guestKey,versions) in new[]{(key,oldKey,"26 host / 25 guest"),(oldKey,key,"25 host / 26 guest")})
         {
             listenerKey=hostKey;rejected=null;
             client.Connect("127.0.0.1",server.LocalPort,guestKey);
@@ -1315,7 +1322,7 @@ foreach(var simulated in new[]{false,true})
     client.Connect("127.0.0.1",server.LocalPort,key);
     var clock=Stopwatch.StartNew();
     while((serverPeer==null || clientPeer==null) && clock.ElapsedMilliseconds<8000) {server.PollEvents();client.PollEvents();Thread.Sleep(5);}
-    Check(serverPeer!=null && clientPeer!=null,"25 host / 25 guest connect UDP "+simulated);
+    Check(serverPeer!=null && clientPeer!=null,"26 host / 26 guest connect UDP "+simulated);
     for(uint i=1;i<=120;i++)
     {
         writer.Reset();Protocol.WriteInput(writer,new InputSample(i,64,0,0,0,0,32767,0,0,0));

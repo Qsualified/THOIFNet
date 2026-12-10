@@ -29,7 +29,17 @@ internal sealed class HeroFixedView
     private bool defeatVisible,sceneVisible,selectionVisible;
     private uint viewRevision,motionSequence;
     private uint receivedRevision;
-    private byte[]? pendingLayout;
+    private readonly Queue<byte[]> pendingLayouts=new();
+    private int pendingLayoutBytes;
+    private uint? receivedEpoch;
+    private uint publishedEpoch;
+    private NetworkSession? publishedRoom;
+    private readonly HeroDialogueView.Layout dialogueLayout=new();
+    private readonly NetDataWriter dialogueChanges=new();
+    private GameObject? publishedBalloon;
+    private int publishedSpeaker;
+    private bool publishedSpeaking;
+    private TC? publishedTutorial;
     private AsyncOperationHandle loadingLayout;
     private uint? lastMotion;
     private (uint View,HeroViewMotion Sample)? pendingMotion;
@@ -161,7 +171,7 @@ internal sealed class HeroFixedView
         state.Put(selectionAlpha>=0);
         state.Put(shared && run.Camp.Selecting && run.Shared.难度选择教学 && DynamicPanel.Instance.ExistTeaching);
         state.Put(speaking);
-        if(speaking) HeroDialogueView.Write(state,native);
+
         state.Put(tc ? tutorialKeys.GetValue(tc!,_=>throw new InvalidOperationException("原生教学缺少资源键")) : "");
         if(tc)
         {
@@ -172,11 +182,35 @@ internal sealed class HeroFixedView
             state.Put(tc.LeftArrow && tc.LeftArrow.activeSelf);
             state.Put(tc.RightArrow && tc.RightArrow.activeSelf);
         }
-        if(!previous.Data.AsSpan(0,previous.Length).SequenceEqual(state.Data.AsSpan(0,state.Length)))
+        var (balloon,speaker)=speaking?HeroDialogueView.NativeBalloon(native):(null,-1);
+        bool baseline=publishedRoom!=room || publishedEpoch!=room.Epoch || speaking!=publishedSpeaking ||
+            !ReferenceEquals(balloon,publishedBalloon) || speaker!=publishedSpeaker || !ReferenceEquals(tc,publishedTutorial);
+        dialogueChanges.Reset();
+        if(speaking)
         {
-            (previous,state)=(state,previous);viewRevision++;
-            room.Send(Message.HeroFixedView,w=>{w.Put(room.Epoch);w.Put(viewRevision);w.Put(previous.Data,0,previous.Length);});
+            baseline|=dialogueLayout.Refresh(native,balloon);
+            if(baseline)
+            {
+                dialogueChanges.Put((byte)(speaker+1));
+                if(balloon) dialogueChanges.Put(HeroDialogueView.BalloonKey(balloon!));
+            }
+            dialogueLayout.WriteChanges(dialogueChanges,baseline,DialogueAssets);
         }
+        else dialogueLayout.Clear();
+        bool control=baseline || !previous.Data.AsSpan(0,previous.Length).SequenceEqual(state.Data.AsSpan(0,state.Length));
+        if(control || dialogueChanges.Length!=0)
+        {
+            var predecessor=baseline?0:viewRevision;
+            if(control) (previous,state)=(state,previous);
+            viewRevision=Protocol.NextViewRevision(viewRevision);
+            room.Send(Message.HeroViewDelta,w=>{
+                w.Put(room.Epoch);w.Put(viewRevision);w.Put(predecessor);w.Put(control);
+                if(control) w.Put(previous.Data,0,previous.Length);
+                w.Put(dialogueChanges.Data,0,dialogueChanges.Length);
+            });
+        }
+        publishedRoom=room;publishedEpoch=room.Epoch;publishedSpeaking=speaking;
+        publishedBalloon=balloon;publishedSpeaker=speaker;publishedTutorial=tc;
         var body=tc?tc!.transform.GetChild(0):null;
         var sample=new HeroViewMotion(rate,defeat,fade,(byte)Math.Max(0,selectionAlpha),body?body!.localScale.x:1f,
             tc?tc!.GetComponent<Image>().color.a:0f,body?HeroDialogueView.Opacity(body!):(byte)255,
@@ -194,21 +228,55 @@ internal sealed class HeroFixedView
         throw new InvalidDataException($"未知对话图片 {texture}/{name}");
     }
 
-    internal void Read(NetDataReader r)
+    private void ReceiveEpoch(uint epoch)
     {
-        Protocol.Require(r,14);
-        var start=r.Position;
-        var revision=r.GetUInt();
-        if(!Protocol.Newer(revision,receivedRevision)) throw new InvalidDataException("无效的勇者演出布局版本");
-        receivedRevision=revision;
-        pendingLayout=null;
-        if(ApplyLayout(r,revision)) return;
-        r.SetPosition(start);
-        pendingLayout=r.GetRemainingBytes();
+        if(receivedEpoch==epoch) return;
+        receivedEpoch=epoch;
+        viewRevision=receivedRevision=0;
+        pendingLayouts.Clear();pendingLayoutBytes=0;
+        pendingMotion=null;
     }
 
-    private bool ApplyLayout(NetDataReader r,uint revision)
+    internal void Read(NetDataReader r,uint epoch)
     {
+        ReceiveEpoch(epoch);
+        int start=r.Position;
+        var (revision,predecessor)=Protocol.ReadViewRevision(r);
+        if(!Protocol.AcceptViewRevision(receivedRevision,revision,predecessor))
+        {r.SkipBytes(r.AvailableBytes);return;}
+        receivedRevision=revision;
+        if(predecessor==0)
+        {
+            pendingLayouts.Clear();pendingLayoutBytes=0;
+        }
+        if(pendingLayouts.Count==0 && ApplyLayout(r,revision,predecessor==0)) return;
+        r.SetPosition(start);
+        pendingLayoutBytes+=r.AvailableBytes;
+        if(pendingLayoutBytes>Protocol.PairRecordLimit) throw new InvalidDataException("勇者演出待加载数据超出上限");
+        pendingLayouts.Enqueue(r.GetRemainingBytes());
+    }
+
+    private bool ApplyLayout(NetDataReader r,uint revision,bool baseline)
+    {
+        Protocol.Require(r,1);
+        bool control=r.GetBool();
+        if(baseline && !control) throw new InvalidDataException("勇者演出基线缺少控制状态");
+        if(control && !ApplyControl(r)) return false;
+        if(dialogue)
+        {
+            if(baseline && !HeroDialogueView.ReadBalloon(r,dialogue!,ref frame)) return false;
+            dialogueLayout.Refresh(dialogue!,frame);
+            dialogueLayout.ReadChanges(r,!baseline);
+        }
+        if(r.AvailableBytes!=0) throw new InvalidDataException("数据包长度不匹配");
+        viewRevision=revision;
+        ApplyPendingMotion();
+        return true;
+    }
+
+    private bool ApplyControl(NetDataReader r)
+    {
+        Protocol.Require(r,9);
         CampCameraLocked=r.GetBool(); LiftOrder=r.GetShort();
         HudVisible=r.GetBool(); BossHudVisible=r.GetBool();
         defeatVisible=r.GetBool();byte title=r.GetByte();
@@ -259,13 +327,12 @@ internal sealed class HeroFixedView
                 dialogue.gameObject.SetActive(true);
                 toUi=default;
             }
-            if(!HeroDialogueView.Read(r,dialogue!,ref frame)) return false;
         }
-        else if(dialogue) {Remove(dialogue!.gameObject);dialogue=null;frame=null;}
+        else if(dialogue) {Remove(dialogue!.gameObject);dialogue=null;frame=null;dialogueLayout.Clear();}
         string tutorialKey=Protocol.ReadString(r,128);
         if(tutorial && tutorial!.name!=tutorialKey)
         {Remove(tutorial.gameObject);tutorial=null;tutorialVideo=null;tutorialBody=null;tutorialBackground=null;}
-        if(tutorialKey.Length==0) return FinishLayout(r,revision);
+        if(tutorialKey.Length==0) return true;
         string picture=Protocol.ReadString(r,128), video=Protocol.ReadString(r,128);
         if(!tutorial)
         {
@@ -307,19 +374,12 @@ internal sealed class HeroFixedView
         if(page.CloseBtn) page.CloseBtn.gameObject.SetActive(close);
         if(page.LeftArrow) page.LeftArrow.SetActive(left);
         if(page.RightArrow) page.RightArrow.SetActive(right);
-        return FinishLayout(r,revision);
-    }
-
-    private bool FinishLayout(NetDataReader r,uint revision)
-    {
-        if(r.AvailableBytes!=0) throw new InvalidDataException("数据包长度不匹配");
-        viewRevision=revision;
-        ApplyPendingMotion();
         return true;
     }
 
-    internal void ReadMotion(NetDataReader r)
+    internal void ReadMotion(NetDataReader r,uint epoch)
     {
+        ReceiveEpoch(epoch);
         Protocol.Require(r,8);
         uint view=r.GetUInt(),sequence=r.GetUInt();
         var sample=Protocol.ReadHeroMotion(r);
@@ -478,14 +538,16 @@ internal sealed class HeroFixedView
     }
     internal void PresentSceneMask()
     {
-        if(pendingLayout!=null && loadingLayout.IsDone)
+        while(pendingLayouts.Count!=0 && loadingLayout.IsDone)
         {
-            var layout=pendingLayout;
-            pendingLayout=null;
+            var layout=pendingLayouts.Peek();
             var reader=new NetDataReader(layout);
             try
             {
-                if(!ApplyLayout(reader,reader.GetUInt())) pendingLayout=layout;
+                var (revision,predecessor)=Protocol.ReadViewRevision(reader);
+                if(!ApplyLayout(reader,revision,predecessor==0)) break;
+                pendingLayouts.Dequeue();
+                pendingLayoutBytes-=layout.Length;
             }
             catch(InvalidDataException exception)
             {
@@ -530,7 +592,8 @@ internal sealed class HeroFixedView
         // On terminal return the native loader takes over this same black curtain.
         if(SceneFading && !handOffSceneMask) UIMgr.Instance.SceneMask.gameObject.SetActive(false);
         sceneFade=0;ParticleRate=1;viewRevision=receivedRevision=motionSequence=0;lastMotion=null;pendingMotion=null;
-        pendingLayout=null;loadingLayout=default;animatingUi=false;toUi=default;
+        pendingLayouts.Clear();pendingLayoutBytes=0;receivedEpoch=null;loadingLayout=default;animatingUi=false;toUi=default;
+        publishedRoom=null;publishedTutorial=null;publishedBalloon=null;dialogueLayout.Clear();
         HeroDialogueView.ClearMotion();
         defeatVisible=sceneVisible=selectionVisible=false;
         foreach(var handle in prefabs.Values) Addressables.Release(handle);
