@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([Parameter(Mandatory=$true)][string]$GamePath)
+param([Parameter(Mandatory=$true)][string]$GamePath,[string]$UpgradeFromArchive)
 
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -114,15 +114,24 @@ try {
     }
     Assert-Installed $inside
 
-    # 0.5.4 and 0.5.5 both used this layout and the same BepInEx 5 / Doorstop runtime.
     $upgrade=New-GameFixture 'game 中文 [覆盖升级] & !'
-    foreach($item in Get-ChildItem -LiteralPath (Join-Path $package 'runtime') -Force) {
-        Copy-Item -LiteralPath $item.FullName -Destination $upgrade -Recurse -Force
-    }
     $old=Join-Path $upgrade $pluginPath
-    New-Item -ItemType Directory -Path $old -Force | Out-Null
-    foreach($name in $expected.Keys) {
-        [IO.File]::WriteAllText((Join-Path $old $name),'simulated 0.5.5 '+$name)
+    $priorVersion=$null
+    if($UpgradeFromArchive) {
+        $prior=Join-Path $stage 'prior-release'
+        Expand-Archive -LiteralPath $UpgradeFromArchive -DestinationPath $prior
+        & (Join-Path $prior 'scripts/Install.ps1') -GamePath $upgrade
+        $priorVersion=[Reflection.AssemblyName]::GetAssemblyName((Join-Path $old 'THOIFNet.dll')).Version.ToString(3)
+        if([version]$priorVersion -ge [version]$version) {throw 'The upgrade fixture must contain an older release'}
+    } else {
+        # 0.5.4 and 0.5.5 used this BepInEx 5 / Doorstop layout.
+        foreach($item in Get-ChildItem -LiteralPath (Join-Path $package 'runtime') -Force) {
+            Copy-Item -LiteralPath $item.FullName -Destination $upgrade -Recurse -Force
+        }
+        New-Item -ItemType Directory -Path $old -Force | Out-Null
+        foreach($name in $expected.Keys) {
+            [IO.File]::WriteAllText((Join-Path $old $name),'simulated 0.5.5 '+$name)
+        }
     }
     $keep=[ordered]@{
         'BepInEx/plugins/OtherMod/OtherMod.dll'='third-party plugin'
@@ -224,7 +233,8 @@ try {
 
 $report=[ordered]@{
     Passed=$true; Stage=$stage; Version=$version; ModSha256=$expected['THOIFNet.dll']; LiteNetLibSha256=$expected['LiteNetLib.dll']
-    OutsideSteamDiscoveryAndManualInstall=$true; InsideFreshInstall=$true; UpgradeFrom055Layout=$true
+    OutsideSteamDiscoveryAndManualInstall=$true; InsideFreshInstall=$true
+    UpgradeFrom055Layout=(-not $UpgradeFromArchive); UpgradeFromRelease=$priorVersion
     UninstallPreservedPluginsAndConfig=$true; NonInteractiveInstall=$true; Cancelled=$true
     UnsupportedBuildRejected=$true; UnknownWinhttpRejected=$true; IncompatibleLoaderRejected=$true
     MissingWinhttpRejected=$true; UnknownAlternateProxyRejected=$true; AlternateDoorstopProxyPreserved=$true

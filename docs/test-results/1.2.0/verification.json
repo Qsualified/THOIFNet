@@ -35974,5 +35974,4278 @@
         "Extended weak-network matrix"
       ]
     }
+  },
+  "FinalRelease": {
+    "VerifiedAtUtc": "2026-12-10T13:00:29.049301+00:00",
+    "Version": "1.2.0",
+    "AssemblyVersion": "1.2.0.0",
+    "Protocol": 26,
+    "SourceCommit": "a710360651e89f97a2ca99e3176117428507b158",
+    "ProductionDllSha256": "e2432f3ce916179910e19c689f147053d9657d640024b58d9aca09ddf9366034",
+    "TestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+    "Gates": {
+      "1": {
+        "Passed": true,
+        "Build": [
+          {
+            "Mode": "default",
+            "AssemblyVersion": "1.2.0.0",
+            "FileVersion": "1.2.0.0",
+            "PluginVersion": "1.2.0",
+            "Protocol": 26,
+            "TypeDefinitions": 825,
+            "TestTypeCount": 0,
+            "ModSha256": "e2432f3ce916179910e19c689f147053d9657d640024b58d9aca09ddf9366034",
+            "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+            "Warnings": 0,
+            "Errors": 0,
+            "BuildLogSha256": "c4749f9e73b37dff73e06208fb4f2b8d6de5d016b0cd707e162bd70a6aabaf73"
+          },
+          {
+            "Mode": "test",
+            "AssemblyVersion": "1.2.0.0",
+            "FileVersion": "1.2.0.0",
+            "PluginVersion": "1.2.0",
+            "Protocol": 26,
+            "TypeDefinitions": 1445,
+            "TestTypeCount": 490,
+            "ModSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+            "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+            "Warnings": 0,
+            "Errors": 0,
+            "BuildLogSha256": "c6d788658e0b24a0718cad8f76d3bdd0a9a88c6b8770ef97c99d31f48b772081"
+          }
+        ]
+      },
+      "2": {
+        "Passed": true,
+        "Assertions": {
+          "CSharpDebug": 4134,
+          "CSharpRelease": 4134,
+          "PureDotNetDebug": 4096,
+          "PureDotNetRelease": 4096,
+          "Python": 10,
+          "PureDotNetPython": 10
+        },
+        "CiGameManaged": "",
+        "Logs": {
+          "full-Debug.log": {
+            "Path": ".cache/release-1.2.0/full-Debug.log",
+            "Sha256": "79ebd1a45f2a1b0bcd2961c00711e9fa69547fbe90430cfbd5425239c67bad45"
+          },
+          "production.log": {
+            "Path": ".cache/release-1.2.0/production.log",
+            "Sha256": "c4749f9e73b37dff73e06208fb4f2b8d6de5d016b0cd707e162bd70a6aabaf73"
+          },
+          "test.log": {
+            "Path": ".cache/release-1.2.0/test.log",
+            "Sha256": "c6d788658e0b24a0718cad8f76d3bdd0a9a88c6b8770ef97c99d31f48b772081"
+          },
+          "ci-references.json": {
+            "Path": ".cache/release-1.2.0/ci-references.json",
+            "Sha256": "c921b1097ae71a52a16acb61403d16f548337928d81bb15106ec4ef29f78ff0c"
+          },
+          "ci-Debug.log": {
+            "Path": ".cache/release-1.2.0/ci-Debug.log",
+            "Sha256": "643788cc15899064a85d20e6778f835c8bea2748a2cb22897c896af399f49492"
+          },
+          "ci-Release.log": {
+            "Path": ".cache/release-1.2.0/ci-Release.log",
+            "Sha256": "21247977e4f65701f3af10bc052a54f44c2663947a85a908583e9d61e8b030b1"
+          },
+          "python.log": {
+            "Path": ".cache/release-1.2.0/python.log",
+            "Sha256": "a520c8ca8b25a42f6ed8c5c6066b39500c870ab1c839b04f40498f764a8f379e"
+          },
+          "ci-python.log": {
+            "Path": ".cache/release-1.2.0/ci-python.log",
+            "Sha256": "377cb15d3f4b599fe0151c1d65c4645ae2b899663231a4047f51ea528464adcb"
+          }
+        }
+      },
+      "3": {
+        "Passed": true,
+        "F01": "Full and pure .NET assertions cover fault, cancellation and successful replacement.",
+        "F02": true,
+        "F03": {
+          "timeout": true,
+          "load": true,
+          "bindings": true
+        },
+        "F04": true
+      },
+      "4": {
+        "Passed": true,
+        "ExplicitRejection": [
+          "25 host / 26 guest",
+          "26 host / 25 guest"
+        ],
+        "SameVersionLoopback": true,
+        "CodecRoundTrips": true,
+        "ReorderAndLossRecovery": true
+      },
+      "5": {
+        "Passed": true,
+        "PassedCases": [
+          "battle-disconnect",
+          "battle-leave",
+          "battlecut",
+          "bosses",
+          "campcut",
+          "compass",
+          "compass-disconnect",
+          "compass-leave",
+          "equipment-disconnect",
+          "equipment-leave",
+          "flow",
+          "hero-opening-leave",
+          "interactions",
+          "laser",
+          "layout-1080",
+          "layout-1440",
+          "layout-720",
+          "loading-disconnect",
+          "loading-leave",
+          "lobby",
+          "playtest",
+          "settlement",
+          "seven-normal",
+          "stability",
+          "visual"
+        ],
+        "PendingCases": [],
+        "LayoutProof": {
+          "1920x1080": [
+            {
+              "Role": "host",
+              "Check": "LOBBY PASS 01-viewA-create text stays within 1920x1080"
+            },
+            {
+              "Role": "host",
+              "Check": "LOBBY PASS 03-viewA-settings text stays within 1920x1080"
+            },
+            {
+              "Role": "host",
+              "Check": "LOBBY PASS host-join text stays within 1920x1080"
+            },
+            {
+              "Role": "host",
+              "Check": "LOBBY PASS 01-lobby-no-back text stays within 1920x1080"
+            },
+            {
+              "Role": "host",
+              "Check": "LOBBY PASS 04-viewB-room text stays within 1920x1080"
+            },
+            {
+              "Role": "guest",
+              "Check": "LOBBY PASS 02-viewA-join text stays within 1920x1080"
+            },
+            {
+              "Role": "guest",
+              "Check": "LOBBY PASS kick_fix text stays within 1920x1080"
+            }
+          ],
+          "2560x1440": [
+            {
+              "Role": "host",
+              "Check": "LOBBY PASS host-room-1440 text stays within 2560x1440"
+            },
+            {
+              "Role": "third",
+              "Check": "LOBBY PASS third-entry text stays within 2560x1440"
+            },
+            {
+              "Role": "third",
+              "Check": "LOBBY PASS third-settings text stays within 2560x1440"
+            },
+            {
+              "Role": "third",
+              "Check": "LOBBY PASS third-join text stays within 2560x1440"
+            }
+          ],
+          "1280x720": [
+            {
+              "Role": "guest",
+              "Check": "LOBBY PASS guest-entry text stays within 1280x720"
+            },
+            {
+              "Role": "guest",
+              "Check": "LOBBY PASS guest-settings text stays within 1280x720"
+            },
+            {
+              "Role": "guest",
+              "Check": "LOBBY PASS guest-room text stays within 1280x720"
+            },
+            {
+              "Role": "guest",
+              "Check": "LOBBY PASS guest-join text stays within 1280x720"
+            }
+          ]
+        },
+        "FrontendRuns": "The Frontend driver switches to 1920x1080 and 2560x1440 internally. The Lobby report proves the actual three layout resolutions.",
+        "RetryNotes": {
+          "Interactions": "Initial host overlay-cleanup assertion failed. Valid retest passed on the same final DLL.",
+          "Playtest": "Initial run and first retest failed at terminal overlay or paused-clock checks. Second retest passed on the same final DLL.",
+          "SevenNormal": "Initial 420-second timeout occurred during seventh-battle loading. ReleaseAudit retest with a 900-second limit passed both seven-fight terminal checks.",
+          "Laser": "Initial ordinary laser ownership/attachment assertion failed. Valid retest passed on the same final DLL.",
+          "LoadingExit": "The extra attempt used an unsupported exit suffix. Both the loading-leave and loading-disconnect cases used the explicit supported fixtures and passed."
+        },
+        "Attempts": {
+          "battle-disconnect": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/battle-disconnect/report.json",
+              "Sha256": "8490cfdf4701cd795970b38851f61fceb0e331b55ff3db1d14a9cf051461e5b3"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/battle-disconnect/evidence/host/unity.log",
+                  "Sha256": "45cbbafa69473c7724b95dcfb56ce1e0e0dd57c6b95fda9166196b1e1141dde9"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition battle-disconnect"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/battle-disconnect/evidence/host/performance.json",
+                  "Sha256": "84e784accbb0fd69179b4e31e76ff60c004631013b24d780c84edcd7742bd097"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/battle-disconnect/evidence/client/unity.log",
+                  "Sha256": "18de83896e364d5136016b30e6dd8f7a24d4988a2aac490fbc800c4bb892fc0a"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition battle-disconnect"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/battle-disconnect/evidence/client/performance.json",
+                  "Sha256": "3c471438ea3a1e7b5d25bc1586fe479060f66c5a546d20d7709fe48ef0da0cf1"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 276,
+                      "CriticalSlots": 4416,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 4416,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "battle-leave": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/battle-leave/report.json",
+              "Sha256": "04d67e727dff557841787025c16b9736ba87313636dbdc666e418e0dbe85600c"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/battle-leave/evidence/host/unity.log",
+                  "Sha256": "7f560f42a142bf9d7855c9848ae3277baf568898fea6d6848cfa1527c4da3570"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition battle-leave"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/battle-leave/evidence/host/performance.json",
+                  "Sha256": "e4e36f7f8b3e04e266c7005357ba57e10ec097cbb04ada43a26a4c1c2e508e4f"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/battle-leave/evidence/client/unity.log",
+                  "Sha256": "f54ea94724fba0703980487eefdeb29ae340f6ea587404902fbf36bea02646b9"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition battle-leave"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/battle-leave/evidence/client/performance.json",
+                  "Sha256": "658875f0b5da941e0e978c74da26f048519fdb42f698b52b2083ebfcc453867b"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 6,
+                  "PeakIdleNodes": 256,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 4,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 276,
+                      "CriticalSlots": 4416,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 4416,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 20,
+                      "OrdinarySlots": 160,
+                      "TotalSlots": 160,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "battlecut": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/battlecut/report.json",
+              "Sha256": "c1764a51e4117cbd1e4bc9fcc4575e1d315b794c662b2dc5807ef1f17bbac1e0"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/battlecut/evidence/host/unity.log",
+                  "Sha256": "0c51d006d1c3b70827b91911c22c2400669537cf3a44f7516629741b106860f0"
+                },
+                "Checks": [
+                  "HERO CAMP PASS EndBattleCut"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/battlecut/evidence/host/performance.json",
+                  "Sha256": "34680b2c8af5de7ebc34b0633c2e430d730aa60b482f1ac4c5d695e7f49b7e49"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/battlecut/evidence/client/unity.log",
+                  "Sha256": "31a7c76a55e5e600572ae77e2e09e96071b4a3f0853fa8bf3051a6f0c53b1797"
+                },
+                "Checks": [
+                  "HERO CAMP PASS EndBattleCut"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/battlecut/evidence/client/performance.json",
+                  "Sha256": "50273ad5ca79f8de68174d97dbbbe980e2c774b3955b2a0e2db2d82696d15b5c"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 2,
+                  "PeakIdleNodes": 236,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 1,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 275,
+                      "CriticalSlots": 4400,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 4400,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "bosses": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/bosses/report.json",
+              "Sha256": "1fcc1921f459a0d1fa8f603bd99957ecf2121c8540dc03cf280b8f9eb39dd02a"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/bosses/evidence/host/unity.log",
+                  "Sha256": "fc927e7dcdbe853055be6e950a59a44e2b4ca26a126ec98cd9007650a452356a"
+                },
+                "Checks": [
+                  "HERO EXPEDITION ROUND PASS boss=1 round=1",
+                  "HERO EXPEDITION ROUND PASS boss=2 round=2",
+                  "HERO EXPEDITION ROUND PASS boss=3 round=3",
+                  "HERO EXPEDITION RESUME PASS round=4",
+                  "HERO EXPEDITION ROUND PASS boss=4 round=4",
+                  "HERO EXPEDITION RESUME PASS round=5",
+                  "HERO EXPEDITION ROUND PASS boss=5 round=5",
+                  "HERO EXPEDITION RESUME PASS round=6",
+                  "HERO EXPEDITION ROUND PASS boss=6 round=6",
+                  "HERO EXPEDITION RESUME PASS round=7",
+                  "HERO EXPEDITION ROUND PASS boss=7 round=7",
+                  "HERO EXPEDITION RESUME PASS round=8",
+                  "HERO EXPEDITION ROUND PASS boss=9 round=8",
+                  "HERO CAMP PASS Expedition rounds"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/bosses/evidence/host/performance.json",
+                  "Sha256": "73565898a70f0a438be7109925fb1442c1c5dd8a818d88d76af9c74a474472e7"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/bosses/evidence/client/unity.log",
+                  "Sha256": "6f2bddf2e2837fd2a6ab3d8b4145feb94fde931a04c45529d12abbdb85edb082"
+                },
+                "Checks": [
+                  "HERO EXPEDITION ROUND PASS boss=1 round=1",
+                  "HERO EXPEDITION ROUND PASS boss=2 round=2",
+                  "HERO EXPEDITION ROUND PASS boss=3 round=3",
+                  "HERO EXPEDITION RESUME PASS round=4",
+                  "HERO EXPEDITION ROUND PASS boss=4 round=4",
+                  "HERO EXPEDITION RESUME PASS round=5",
+                  "HERO EXPEDITION ROUND PASS boss=5 round=5",
+                  "HERO EXPEDITION RESUME PASS round=6",
+                  "HERO EXPEDITION ROUND PASS boss=6 round=6",
+                  "HERO EXPEDITION RESUME PASS round=7",
+                  "HERO EXPEDITION ROUND PASS boss=7 round=7",
+                  "HERO EXPEDITION RESUME PASS round=8",
+                  "HERO EXPEDITION ROUND PASS boss=9 round=8",
+                  "HERO CAMP PASS Expedition rounds"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/bosses/evidence/client/performance.json",
+                  "Sha256": "43160431768ba1fc94c0d0c054db852f4cc37a02faf7aa43dee401940edbc8af"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 26,
+                  "PeakIdleNodes": 300,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 8,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "campcut": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/campcut/report.json",
+              "Sha256": "9dbb7f674754443c530b505d6e6a22cd67dc0cb5e2d6eeec97b445d7bb8cc5b6"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/campcut/evidence/host/unity.log",
+                  "Sha256": "c31897dd65f1b0d2540ef1a51f068cd4d59dcbeb5067354d607e0bd8dbf47da6"
+                },
+                "Checks": [
+                  "HERO CAMP PASS S4 CampCut"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/campcut/evidence/host/performance.json",
+                  "Sha256": "8c358dc204dc23540c57f4e5719f7e371a70dedab47744a001a6cdf7a0ee5e88"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/campcut/evidence/client/unity.log",
+                  "Sha256": "b1ccbd8cfaf86480c6690901cd5ff90777dbca6db76f4ed32a8cb853bb90cef2"
+                },
+                "Checks": [
+                  "HERO CAMP PASS S4 CampCut"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/campcut/evidence/client/performance.json",
+                  "Sha256": "b96e1b3fbfc76362fbd74d8f8d5c6d2a584791ee42b601d256145350fa0fec96"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 211,
+                  "PeakIdleNodes": 1077,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 120,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 27,
+                      "OrdinarySlots": 216,
+                      "TotalSlots": 3992,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "compass": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/compass/report.json",
+              "Sha256": "f3362b8d710e33e96a70b9a37c5b83cf4ec91a788d0975132fb1daae3dc30be9"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/compass/evidence/host/unity.log",
+                  "Sha256": "05b703ea6edc3dc508430c95a8b3db142a444c4e0fbe486030e895fa50e84313"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Compass M01-M09 + accept"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/compass/evidence/host/performance.json",
+                  "Sha256": "03fa3d32232ef54546818aebd26f9a81ef2c133ae2247def34dd7a96d7c7b55f"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/compass/evidence/client/unity.log",
+                  "Sha256": "42b5d45efce721f9b135615cd0991e718e4cc5e0359198b650c0cc4e5b471346"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Compass M01-M09 + accept"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/compass/evidence/client/performance.json",
+                  "Sha256": "2219e660e3eb65bf70df1aa69adf14d19738be14d8a336fbabee5ecfaca8273f"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 187,
+                  "PeakIdleNodes": 755,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 118,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 27,
+                      "OrdinarySlots": 216,
+                      "TotalSlots": 3992,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "compass-disconnect": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/compass-disconnect/report.json",
+              "Sha256": "c0bfadf89390cab3f28b10b50b8344057262bcd6d8d5dbae6c9aececf4e9ad63"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/compass-disconnect/evidence/host/unity.log",
+                  "Sha256": "9d217f74c6d24503b1f04446eec09bfcca30b99e902f99ed5d9dd30d8075f3dc"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition compass-disconnect"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/compass-disconnect/evidence/host/performance.json",
+                  "Sha256": "b9da50bae12dd769d735e96b4cc3d96d424019ea96c1213f65f0a69f87a43f1c"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/compass-disconnect/evidence/client/unity.log",
+                  "Sha256": "806f233300c3751c7a0142205d75e1e8efc627e70aa3229bee43cce80774b92e"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition compass-disconnect"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/compass-disconnect/evidence/client/performance.json",
+                  "Sha256": "3fd57969d03c0f12cf259e17e5593f07b0a92840c8253459108cea4c6716b8b3"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "compass-leave": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/compass-leave/report.json",
+              "Sha256": "3eed28a41e3a9481e4c6fd8b354dc575935c3c882be9cd548654782157a69e60"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/compass-leave/evidence/host/unity.log",
+                  "Sha256": "f72128f123700793ff7211193607c29b0a731325477ca1f75d47706a21a50a28"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition compass-leave"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/compass-leave/evidence/host/performance.json",
+                  "Sha256": "d78d0ca14c63ebfa2532f2b85961bb67bec99d4529b47605cd563607e2609ef1"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/compass-leave/evidence/client/unity.log",
+                  "Sha256": "7035e0dcda83b1fd7d49ac4273e1e20caf8df0ebabf03d18d789027c5ee080f0"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition compass-leave"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/compass-leave/evidence/client/performance.json",
+                  "Sha256": "5434889b92d6a35818ece7a4768294fc480b53717e1f5585078ac16b0543b8d4"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "elevator": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/elevator/report.json",
+              "Sha256": "0878160dd86f45a967e9543f35e769294e0effdd67890be539336ce80671129e"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/elevator/evidence/host/unity.log",
+                  "Sha256": "1b7253f6f35629c4e9cc99f606aee0c13977a63d75dfeed2cf806224d4a15a5a"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition elevator"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/elevator/evidence/host/performance.json",
+                  "Sha256": "12b60350527e90da1399e74bd2a4e806b4005849e5ff9b40ef1413d4685e1b68"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/elevator/evidence/client/unity.log",
+                  "Sha256": "04e44bf2cf95d4731180f25d3001b0537c527267f7986ce3156e456decc50c8c"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition elevator"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/elevator/evidence/client/performance.json",
+                  "Sha256": "d9360eba3918d5544a83bebbb8a77f5a7da0f5ca0c960c87eb0350626258c65b"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 13,
+                  "PeakIdleNodes": 236,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 4,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 275,
+                      "CriticalSlots": 4400,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 4400,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "equipment-disconnect": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/equipment-disconnect/report.json",
+              "Sha256": "035fc08ce15f520f07bfee6821719d40ecf591ad335a6084abcc58c8709b05b3"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/equipment-disconnect/evidence/host/unity.log",
+                  "Sha256": "9744d04fd76af13beda2c2f1bd5fa11955614c2466fb0431384a69686a9c3194"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition equipment-disconnect"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/equipment-disconnect/evidence/host/performance.json",
+                  "Sha256": "4ac418f34bb195a28eeef053d07c1fbe84d590b1af417882f05e56f195b1b21e"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/equipment-disconnect/evidence/client/unity.log",
+                  "Sha256": "7a9b976b318e9304559a0f0fe2838965562f9488b8c45a8a1891b8b7f1a7ab4c"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition equipment-disconnect"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/equipment-disconnect/evidence/client/performance.json",
+                  "Sha256": "ce80bf3de660fb9c3564c89e828e7109134648d008ca5bce27f59b99a5ddec44"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "equipment-leave": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/equipment-leave/report.json",
+              "Sha256": "8cebac8eaa50ad5220dfab29e389a51e33bcc46ff12400b171ebee42ccc4560e"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/equipment-leave/evidence/host/unity.log",
+                  "Sha256": "470bf911466cf6f5b7dca544b32ca96c9a793f9ec055c970be3960504150bf72"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition equipment-leave"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/equipment-leave/evidence/host/performance.json",
+                  "Sha256": "69b9537d0fa0aa29a03ca1c8b9c1fa7979e37bed513d2c571160886527b27ad5"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/equipment-leave/evidence/client/unity.log",
+                  "Sha256": "001b94110b09197333d112f697693c90a47b15372e610760f2832558723d2741"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition equipment-leave"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/equipment-leave/evidence/client/performance.json",
+                  "Sha256": "e453f3b19fc34ec336290ac30de3a1014087eae2f49b4b569f511584a5448035"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "f02": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/f02/report.json",
+              "Sha256": "b60dfc21a2f04b6cd7bf925ea928acf71efe2e7ef03baec9214fe6184eee8f57"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/f02/evidence/host/unity.log",
+                  "Sha256": "c91666c5eba4ba05055dcb5f7c662b4926e6c5cd90e0e8a63b096e5e39aab48d"
+                },
+                "Checks": [
+                  "F02 WARMUP RECOVERY PASS",
+                  "HERO CAMP PASS Expedition warm-fault"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/f02/evidence/host/performance.json",
+                  "Sha256": "7c29fe62f2284e593980bf1b58ce1718dbc99d41d4c84d281e53a14b44319b4c"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/f02/evidence/client/unity.log",
+                  "Sha256": "8377d8f780d4ba745461505633315e986103bb929bbbcf2e0fd1868734f9282b"
+                },
+                "Checks": [
+                  "F02 WARMUP RECOVERY PASS",
+                  "HERO CAMP PASS Expedition warm-fault"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/f02/evidence/client/performance.json",
+                  "Sha256": "485d83475a59e06ee3010a134d097cbe54f9509eefc865a9e7304ce83cd20174"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 9,
+                  "PeakIdleNodes": 271,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 7,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 276,
+                      "CriticalSlots": 4416,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 4416,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 35,
+                      "OrdinarySlots": 280,
+                      "TotalSlots": 280,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "f03-bindings": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/f03-bindings/report.json",
+              "Sha256": "ca32df14c34c55a2ae2907990763de4b3347718dfbe1a3ff012c35863fb2c3f4"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/f03-bindings/evidence/host/unity.log",
+                  "Sha256": "eabf37fb08de69d510379dbfe25ff3edf654799c5463ae26516a0d10fba92c3e"
+                },
+                "Checks": [
+                  "F03 BOSS RETURN bindings PASS",
+                  "HERO CAMP PASS Expedition boss-fault-bindings"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/f03-bindings/evidence/host/performance.json",
+                  "Sha256": "b36036504082566c1df106a8f192fc2a017804613600823eff22e31b4c6b4f19"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/f03-bindings/evidence/client/unity.log",
+                  "Sha256": "82c49b7b4c2bef0b0451a4c79d7b1588605a76b08ce5225625d87425e33d7fd8"
+                },
+                "Checks": [
+                  "F03 BOSS RETURN bindings PASS",
+                  "HERO CAMP PASS Expedition boss-fault-bindings"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/f03-bindings/evidence/client/performance.json",
+                  "Sha256": "f416779282c40da26780a95ff34719254786af74a31fc6994639d7a71d357f0a"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 7,
+                  "PeakIdleNodes": 261,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 5,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "f03-load": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/f03-load/report.json",
+              "Sha256": "d1425e02c0279f3774ed4f5d132fcf97b3411f440634df808b7d8b9110df42ab"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/f03-load/evidence/host/unity.log",
+                  "Sha256": "ba0dbd76d5bf6c396cae246486a982132fc91e067eb39c93a7d27b983c47c931"
+                },
+                "Checks": [
+                  "F03 BOSS RETURN load PASS",
+                  "HERO CAMP PASS Expedition boss-fault-load"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/f03-load/evidence/host/performance.json",
+                  "Sha256": "4bd88d1ae4293a4f7de447b380a86f4900f6fbd06b456fc8aaef01c28378e106"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/f03-load/evidence/client/unity.log",
+                  "Sha256": "e770cb460616874b7034764a12e3178cb4706ee25399b84e5646587a027e47ea"
+                },
+                "Checks": [
+                  "F03 BOSS RETURN load PASS",
+                  "HERO CAMP PASS Expedition boss-fault-load"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/f03-load/evidence/client/performance.json",
+                  "Sha256": "0e0b3d81c7f5e3cb6f4e7baaa73716642014a7e311bdea4bfa3aa4bcfac02643"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "f03-timeout": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/f03-timeout/report.json",
+              "Sha256": "9708ea21f798d675ffab4f9be120b9265a372b0b271e868a3f9aa7090c508844"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/f03-timeout/evidence/host/unity.log",
+                  "Sha256": "b1868e59d3117bf96da84e8ae9dad14cc49d4181769bc465b8772874b1362da5"
+                },
+                "Checks": [
+                  "F03 BOSS RETURN timeout PASS",
+                  "HERO CAMP PASS Expedition boss-fault-timeout"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/f03-timeout/evidence/host/performance.json",
+                  "Sha256": "8894076cd2017f4cada9d100d76e080dde10917c150becb74d90659e47f18cc1"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/f03-timeout/evidence/client/unity.log",
+                  "Sha256": "e1bfb4b32ab2d099d654d89ea396931399ef8c970fd03c67685c0608da9efd50"
+                },
+                "Checks": [
+                  "F03 BOSS RETURN timeout PASS",
+                  "HERO CAMP PASS Expedition boss-fault-timeout"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/f03-timeout/evidence/client/performance.json",
+                  "Sha256": "e8f151976a401da3bd09a3830568d2abb54c68ee65cf8fef4f85c5d63fce972d"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "flow": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/flow/report.json",
+              "Sha256": "1eae5b2e80db82f95866193991725edc58de903fd19e8e7c2807f788ddd8ad57"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/flow/evidence/host/unity.log",
+                  "Sha256": "a47999969046e787501b8e3cec1259581b1514009799a0e847d7643e02bb4ffe"
+                },
+                "Checks": [],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/flow/evidence/host/performance.json",
+                  "Sha256": "771d35b11f9ddb17527fb4cd5bf744414187bab5d5c6e2bb3270a477c92aefc4"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/flow/evidence/client/unity.log",
+                  "Sha256": "4680591021b0d07e179a1a9cbdceb80fea1ecf6d58bca0d7e970493b96d48056"
+                },
+                "Checks": [
+                  "NETTEST client passed=True"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/flow/evidence/client/performance.json",
+                  "Sha256": "58c8b390652948b80601eccc639bf8b14c7795197fd5d3997b5f5a37c7ccdedf"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 432,
+                  "PeakIdleNodes": 1536,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 128,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 276,
+                      "CriticalSlots": 4416,
+                      "OrdinaryNodes": 1777,
+                      "OrdinarySlots": 14216,
+                      "TotalSlots": 18632,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 857,
+                      "OrdinarySlots": 6856,
+                      "TotalSlots": 6856,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "hero-opening-leave": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/hero-opening-leave/report.json",
+              "Sha256": "b00162bec9e4f8415da0df765d725b0043fd229c34dd12d6482813a02dd13794"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/hero-opening-leave/evidence/host/unity.log",
+                  "Sha256": "9dc37f53dee199bd6d3537711268d07cc1a4e3c9f66ff341cba7d423507c9577"
+                },
+                "Checks": [
+                  "HERO CAMP PASS EndIntroCut"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/hero-opening-leave/evidence/host/performance.json",
+                  "Sha256": "b81022d90b73a2798b77dcffc0b01ca75e1a5e51227f775aed1de89a971195b4"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/hero-opening-leave/evidence/client/unity.log",
+                  "Sha256": "3e1a4d1a2a335e86fe14e6348997c02312179fa287af276ce4e349ac41c78003"
+                },
+                "Checks": [
+                  "HERO CAMP PASS EndIntroCut"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/hero-opening-leave/evidence/client/performance.json",
+                  "Sha256": "d2128f6c8e2eb799f8119bd94444a9d0c6bda0eec24eb43ec2441226261c8bfe"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 2,
+                  "PeakIdleNodes": 236,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 1,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 3776,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "interactions": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/interactions/report.json",
+              "Sha256": "af98a8cdd6c35b012defb919cec193868b78a284a3bad496ac079ef03cbc3d54"
+            },
+            "Passed": false,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": false,
+                "ExitCode": -1,
+                "MissingMarkers": [
+                  "HERO CAMP PASS"
+                ],
+                "BlockingErrors": [
+                  "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Hero camp terminal clears trading and hint overlays 1",
+                  "InvalidOperationException: Hero camp terminal clears trading and hint overlays 1"
+                ],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/interactions/evidence/host/unity.log",
+                  "Sha256": "8fbda780a3321018b0ee98ddc67dfb7c72a6b6ea7b5cd8a6e4f491c6a9108d8a"
+                },
+                "Checks": [],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/interactions/evidence/host/performance.json",
+                  "Sha256": "bee0ad123a325cb6d0999537c296a9b9a6dcbea7a8b410976989d364d70ac896"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": false,
+                "ExitCode": -1,
+                "MissingMarkers": [
+                  "HERO CAMP PASS",
+                  "ISOLATED TEST QUIT"
+                ],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/interactions/evidence/client/unity.log",
+                  "Sha256": "49a21cd0c08d714ed268082ac06d3ef844de3a154559f2656d0ccfeb997d3ada"
+                },
+                "Checks": [],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/interactions/evidence/client/performance.json",
+                  "Sha256": "0b0f3a61daad2cb97eae470d5891fa20c345d0cdedb2a8020ad1958991f7f2d5"
+                }
+              }
+            }
+          },
+          "interactions-retry-122233": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/interactions-retry-122233/report.json",
+              "Sha256": "0ce752c70d533e50fd9fbbefb36900a0e5fbee6dc7de401f3edfe53ba8d190bf"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/interactions-retry-122233/evidence/host/unity.log",
+                  "Sha256": "959f1e2ededf0fc7827c0fe93d556fcf19d9a3627a43254f41c7c2f6045c6995"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Interactions pid=44236 head=ac8adb852cf982b959d3ee2b0e94bec774b7efe52e086bbb19cf2b31cde7c66c"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/interactions-retry-122233/evidence/host/performance.json",
+                  "Sha256": "754fb3f046937ac2405bf0e664dba855bb496a4bc2b861a1cacbcdfc587e0593"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/interactions-retry-122233/evidence/client/unity.log",
+                  "Sha256": "871e94e309bf7e86ed8cb5552e2bc9ad49b7ff2c3387f91a84b1f40a5c0373a0"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Interactions pid=22336 head=ac8adb852cf982b959d3ee2b0e94bec774b7efe52e086bbb19cf2b31cde7c66c"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/interactions-retry-122233/evidence/client/performance.json",
+                  "Sha256": "ed542f45834779c3bd209b75d95ec90b552f38ca6c9a966011d9c311f7df94e9"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 242,
+                  "PeakIdleNodes": 1176,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 117,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 31,
+                      "OrdinarySlots": 248,
+                      "TotalSlots": 4024,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "laser": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/laser/report.json",
+              "Sha256": "34fa7112a7be554d0754cb3f722c5cb5b9093791ad3ae3517fc9f1132bcae81d"
+            },
+            "Passed": false,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": false,
+                "ExitCode": -1,
+                "MissingMarkers": [
+                  "LASERTEST COMPLETE",
+                  "NETTEST host cleanup completed",
+                  "ISOLATED TEST QUIT"
+                ],
+                "BlockingErrors": [
+                  "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Ordinary laser lost actor ownership/attachment for P1",
+                  "InvalidOperationException: Ordinary laser lost actor ownership/attachment for P1"
+                ],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/laser/evidence/host/unity.log",
+                  "Sha256": "a5ff38e6ac69668fa2878ebbdbf3ebb3d70a1451f1055638452933107bba453a"
+                },
+                "Checks": []
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": false,
+                "ExitCode": -1,
+                "MissingMarkers": [
+                  "NETTEST client passed=True",
+                  "NETTEST client cleanup completed",
+                  "ISOLATED TEST QUIT"
+                ],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/laser/evidence/client/unity.log",
+                  "Sha256": "080e42306304db15e6c409feba5bd67b8f70b03560d58ef7cc2f8c8f94164722"
+                },
+                "Checks": []
+              }
+            }
+          },
+          "laser-retry-124403": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/laser-retry-124403/report.json",
+              "Sha256": "43b86ee474365b8bff7ce8c07d3020824a173efda79166b88084779aad8eab76"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/laser-retry-124403/evidence/host/unity.log",
+                  "Sha256": "c9e94618a02c640f97ce1d9531adfe4581ec04d0439910c864c82d89c26f6c10"
+                },
+                "Checks": [],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/laser-retry-124403/evidence/host/performance.json",
+                  "Sha256": "0a24163420524665c14aa9c489d0ed63e1b2c515c7ba1d42fd3eabdb71c165c6"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/laser-retry-124403/evidence/client/unity.log",
+                  "Sha256": "69f74db84a3760adb2436f85e36609df3665623a751f0d9528b746f49f0f4f97"
+                },
+                "Checks": [
+                  "NETTEST client passed=True"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/laser-retry-124403/evidence/client/performance.json",
+                  "Sha256": "bc06af4aaca6915f86de8759464f3ace3edd408f62eccb353cffc1f753d11d68"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 249,
+                  "PeakIdleNodes": 1059,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 118,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 276,
+                      "CriticalSlots": 4416,
+                      "OrdinaryNodes": 1044,
+                      "OrdinarySlots": 8352,
+                      "TotalSlots": 12768,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 54,
+                      "CriticalSlots": 864,
+                      "OrdinaryNodes": 1005,
+                      "OrdinarySlots": 8040,
+                      "TotalSlots": 8904,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "layout-1080": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/layout-1080/report.json",
+              "Sha256": "fc3a565cbdfc20be763167ec3e65c499a65376398fa9be77886af1ef6085ef10"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/layout-1080/evidence/host/unity.log",
+                  "Sha256": "5dd4cb1042abe0e54952fab9d64ccea04201906b0c4f2a66b8abf3ae691a72cc"
+                },
+                "Checks": [
+                  "FRONTENDTEST PASS host"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/layout-1080/evidence/host/performance.json",
+                  "Sha256": "8c82cd1fea412519ec0c355e90df36bbada9e793013110bc210a40c41de1ec28"
+                },
+                "frontend-cleanup.json": {
+                  "Path": ".cache/release-1.2.0/layout-1080/evidence/host/frontend-cleanup.json",
+                  "Sha256": "3565d33b52ca015b86ee733bd1dc66f9f26f6fd9c2cb9c154fdad42c02b3d1e4"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/layout-1080/evidence/client/unity.log",
+                  "Sha256": "9510f6b1d7e59fc818de3b70d94099afc257e3e8b07ab05de2969acf37f952cc"
+                },
+                "Checks": [
+                  "FRONTENDTEST PASS client"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/layout-1080/evidence/client/performance.json",
+                  "Sha256": "558765e30a2ceeeaedc5663a792e1febf750ec657495eccfeed90d4af7928213"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 146,
+                  "PeakIdleNodes": 608,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 85,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 276,
+                      "CriticalSlots": 4416,
+                      "OrdinaryNodes": 367,
+                      "OrdinarySlots": 2936,
+                      "TotalSlots": 7352,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 407,
+                      "OrdinarySlots": 3256,
+                      "TotalSlots": 3256,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                },
+                "frontend-cleanup.json": {
+                  "Path": ".cache/release-1.2.0/layout-1080/evidence/client/frontend-cleanup.json",
+                  "Sha256": "5d0b1ac654ade9f2dcfc4c63e0bfc899d16b73aab35ca5a6f6167d307fc58ac3"
+                }
+              }
+            }
+          },
+          "layout-1440": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/layout-1440/report.json",
+              "Sha256": "e9419c115469154ec08112b547b227d237550650c4f789f45ca1994757e95293"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/layout-1440/evidence/host/unity.log",
+                  "Sha256": "5fbc8d098186f06b0bff252d73b84e1657d513fc237a11401026ea1842c98787"
+                },
+                "Checks": [
+                  "FRONTENDTEST PASS host"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/layout-1440/evidence/host/performance.json",
+                  "Sha256": "98a19051e25317f4519211179ee8877ffa3e49bf775605e16906c21567164641"
+                },
+                "frontend-cleanup.json": {
+                  "Path": ".cache/release-1.2.0/layout-1440/evidence/host/frontend-cleanup.json",
+                  "Sha256": "3565d33b52ca015b86ee733bd1dc66f9f26f6fd9c2cb9c154fdad42c02b3d1e4"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/layout-1440/evidence/client/unity.log",
+                  "Sha256": "c5d0e02ed4cc387242b67e6e3497ff9e22225602c21136f957baae29c28df9f4"
+                },
+                "Checks": [
+                  "FRONTENDTEST PASS client"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/layout-1440/evidence/client/performance.json",
+                  "Sha256": "266c4b1e7d6dfb68924ea8461a1986e17d0c2d97dc5ae02c44db22b019b812f9"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 148,
+                  "PeakIdleNodes": 612,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 85,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 276,
+                      "CriticalSlots": 4416,
+                      "OrdinaryNodes": 367,
+                      "OrdinarySlots": 2936,
+                      "TotalSlots": 7352,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 409,
+                      "OrdinarySlots": 3272,
+                      "TotalSlots": 3272,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                },
+                "frontend-cleanup.json": {
+                  "Path": ".cache/release-1.2.0/layout-1440/evidence/client/frontend-cleanup.json",
+                  "Sha256": "5d0b1ac654ade9f2dcfc4c63e0bfc899d16b73aab35ca5a6f6167d307fc58ac3"
+                }
+              }
+            }
+          },
+          "layout-720": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/layout-720/report.json",
+              "Sha256": "88ec9b9091a6008615acfb1b38afbfcc91a58218fc576f12bd8086c4a34cbf35"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/layout-720/evidence/host/unity.log",
+                  "Sha256": "c88115b1b643ddc73991cbefa2d321ccb9deea4f7bf235380f5377d2afcad995"
+                },
+                "Checks": [
+                  "FRONTENDTEST PASS host"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/layout-720/evidence/host/performance.json",
+                  "Sha256": "d5932cf52116c6647fd1f0d780c5bb44b85262dfd5946562ed73cd46ccca5090"
+                },
+                "frontend-cleanup.json": {
+                  "Path": ".cache/release-1.2.0/layout-720/evidence/host/frontend-cleanup.json",
+                  "Sha256": "3565d33b52ca015b86ee733bd1dc66f9f26f6fd9c2cb9c154fdad42c02b3d1e4"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/layout-720/evidence/client/unity.log",
+                  "Sha256": "6dd70d59748423f1f97227afc2a9ea5a300792f4bdaaca404445296f38bafad8"
+                },
+                "Checks": [
+                  "FRONTENDTEST PASS client"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/layout-720/evidence/client/performance.json",
+                  "Sha256": "b398c1ae5dfd61e9cba06c6a07a3630a101f07a9ec9fcc3508b9e7185fe8701d"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 153,
+                  "PeakIdleNodes": 614,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 85,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 276,
+                      "CriticalSlots": 4416,
+                      "OrdinaryNodes": 367,
+                      "OrdinarySlots": 2936,
+                      "TotalSlots": 7352,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 415,
+                      "OrdinarySlots": 3320,
+                      "TotalSlots": 3320,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                },
+                "frontend-cleanup.json": {
+                  "Path": ".cache/release-1.2.0/layout-720/evidence/client/frontend-cleanup.json",
+                  "Sha256": "5d0b1ac654ade9f2dcfc4c63e0bfc899d16b73aab35ca5a6f6167d307fc58ac3"
+                }
+              }
+            }
+          },
+          "loading-disconnect": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/loading-disconnect/report.json",
+              "Sha256": "f63289638dedc78bdc9ef53a0165e64d6d63c747e4b255eadb1a6c559e485b7c"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/loading-disconnect/evidence/host/unity.log",
+                  "Sha256": "de0bf3edd86c24f3d8327ba9df109120e61da6bb2f9af806634aa23c6da103cc"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition loading-disconnect"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/loading-disconnect/evidence/host/performance.json",
+                  "Sha256": "0b78add0dab75d391f0e2c724293b1c6ef225d422a3ec40d9bbc4d9f074467e4"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/loading-disconnect/evidence/client/unity.log",
+                  "Sha256": "2082591c839bee93adee6ba8f9e9cd44b14203f42e2cfbc818cfef12bb3e6966"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition loading-disconnect"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/loading-disconnect/evidence/client/performance.json",
+                  "Sha256": "b27831e49a99101d6b88b029970a02a458e99f85fb1ff045d360e649ed3b89d4"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 3,
+                  "PeakIdleNodes": 128,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 2,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 118,
+                      "CriticalSlots": 1888,
+                      "OrdinaryNodes": 10,
+                      "OrdinarySlots": 80,
+                      "TotalSlots": 1968,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "loading-exit": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/loading-exit/report.json",
+              "Sha256": "e8c9c888db8e42a6cbacdac1d406813104897c18e74f2fb42cabb43daba29f45"
+            },
+            "Passed": false,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": false,
+                "ExitCode": -1,
+                "MissingMarkers": [
+                  "HERO CAMP PASS",
+                  "ISOLATED TEST QUIT"
+                ],
+                "BlockingErrors": [
+                  "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Hero camp expedition clean exit phase=Compass ready=0 scene=-1 state=Normal loading=False clock=0 boss=皮丝A(Clone) (Boss) TC=False",
+                  "TimeoutException: Hero camp expedition clean exit phase=Compass ready=0 scene=-1 state=Normal loading=False clock=0 boss=皮丝A(Clone) (Boss) TC=False"
+                ],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/loading-exit/evidence/host/unity.log",
+                  "Sha256": "999164e12ef6ff90a41627a22863c73c13225d17ce2a5630bfecb6b8e15be468"
+                },
+                "Checks": []
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": false,
+                "ExitCode": -1,
+                "MissingMarkers": [
+                  "HERO CAMP PASS"
+                ],
+                "BlockingErrors": [
+                  "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Hero camp expedition clean exit phase=Compass ready=0 scene=-1 state= loading=False clock=0 boss= TC=False",
+                  "TimeoutException: Hero camp expedition clean exit phase=Compass ready=0 scene=-1 state= loading=False clock=0 boss= TC=False"
+                ],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/loading-exit/evidence/client/unity.log",
+                  "Sha256": "3200437bd73b78125b4f19660f474b1294f063ae0c9729135794e57c377f26ff"
+                },
+                "Checks": [],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/loading-exit/evidence/client/performance.json",
+                  "Sha256": "937af19a452b09b0e85c6be00333a10defe5944ac81d2917a08f83ab3a691e87"
+                }
+              }
+            }
+          },
+          "loading-leave": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/loading-leave/report.json",
+              "Sha256": "6342957270b97f4be669773063b9a26721783a5d45754ea33606bc8c68bac889"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/loading-leave/evidence/host/unity.log",
+                  "Sha256": "01fc9f773926f63b182e2657ce3ce01842a6da08010b2f3a2146fcbc2fab940a"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition loading-leave"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/loading-leave/evidence/host/performance.json",
+                  "Sha256": "c7d1e5df78ac5e11ff66aa6262af01583c6897a0f6ce34a546a1032f0877447b"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/loading-leave/evidence/client/unity.log",
+                  "Sha256": "9ce1b29822005308cf1d019745309c6aa89711c801e9fe5ff52ea712e5f1c8c5"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Expedition loading-leave"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/loading-leave/evidence/client/performance.json",
+                  "Sha256": "aafc6a32496db7074d3c15b1df77b8ad24e7c599541cdf5aac9117faf0809ecb"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 7,
+                  "PeakIdleNodes": 261,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 5,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 25,
+                      "OrdinarySlots": 200,
+                      "TotalSlots": 3976,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "lobby": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/lobby/report.json",
+              "Sha256": "07a54766970c381ab74bb3d5f913722e3afdc686b874871e17574f4b88e54814"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/lobby/evidence/host/unity.log",
+                  "Sha256": "637e0e1a23b2408a99d06a1a29d60143a96218510fdd1256af86e712ce840632"
+                },
+                "Checks": [
+                  "LOBBY PASS locked local profile sees Hero button",
+                  "LOBBY PASS native menu hidden by room page",
+                  "LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+                  "LOBBY PASS back restores original menu focus",
+                  "LOBBY PASS native menu hidden by room page",
+                  "LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+                  "LOBBY PASS no standalone room Back button",
+                  "LOBBY PASS fresh configuration shows arrows with P2 recolor off",
+                  "LOBBY PASS default port and digit-only input",
+                  "LOBBY PASS ASCII address input",
+                  "LOBBY PASS entry opens with three scrapbook tabs",
+                  "LOBBY PASS 01-viewA-create text stays within 1920x1080",
+                  "LOBBY PASS uncached palette change does not flash the original portrait",
+                  "LOBBY PASS palette, arrows and outline update the portraits",
+                  "LOBBY PASS both palette directions wrap through the same presets",
+                  "LOBBY PASS 03-viewA-settings text stays within 1920x1080",
+                  "LOBBY PASS Q / left trigger opens the previous tab",
+                  "LOBBY PASS host-join text stays within 1920x1080",
+                  "LOBBY PASS E / right trigger opens the next tab",
+                  "LOBBY PASS paste keeps ASCII characters",
+                  "LOBBY PASS gamepad navigation and Back leave the edited field first",
+                  "LOBBY PASS lobby.invalidPort shown by DynamicPanel",
+                  "LOBBY PASS created UDP room",
+                  "LOBBY PASS host unlock required",
+                  "LOBBY PASS host-room-1440 text stays within 2560x1440",
+                  "LOBBY PASS room shows two scrapbook tabs",
+                  "LOBBY PASS room settings keep the active session",
+                  "LOBBY PASS 01-lobby-no-back text stays within 1920x1080",
+                  "LOBBY PASS room settings toggle P2 recolor independently",
+                  "LOBBY PASS performance report saved before battle",
+                  "LOBBY PASS room tab restores both seats without leaving",
+                  "LOBBY PASS native kick confirmation",
+                  "LOBBY PASS room uses the shared leave confirmation",
+                  "LOBBY PASS cancelling room leave keeps the room",
+                  "LOBBY PASS room leave returns to the main menu like pause leave",
+                  "LOBBY PASS native menu hidden by room page",
+                  "LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+                  "LOBBY PASS 04-viewB-room text stays within 1920x1080",
+                  "LOBBY PASS first Ready shows the native story prompt",
+                  "LOBBY PASS cancelling the warning leaves player unready",
+                  "LOBBY PASS the first warning is consumed on cancel",
+                  "LOBBY PASS guest cancellation aborts countdown",
+                  "LOBBY PASS host cancellation aborts countdown",
+                  "LOBBY PASS disconnect aborts countdown and host stays listening",
+                  "LOBBY PASS host runs the full three-second countdown",
+                  "LOBBY PASS room page closes and native camp loads",
+                  "LOBBY PASS pause uses only the four native rows",
+                  "LOBBY PASS mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
+                  "LOBBY PASS native TransText renders the co-op labels",
+                  "LOBBY PASS co-op settings open inside native pause",
+                  "LOBBY PASS pause settings toggle outlines independently",
+                  "LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+                  "LOBBY PASS pause settings toggle P2 recolor",
+                  "LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+                  "LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+                  "LOBBY PASS pause settings toggle player arrows",
+                  "LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+                  "LOBBY PASS pause settings palette 1",
+                  "LOBBY PASS pause settings palette 2",
+                  "LOBBY PASS pause settings palette 3",
+                  "LOBBY PASS pause settings palette 4",
+                  "LOBBY PASS pause settings palette 5",
+                  "LOBBY PASS mouse ray reaches lobby.savePerformance on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+                  "LOBBY PASS B returns to the native settings",
+                  "LOBBY PASS both clients leave camp safely",
+                  "LOBBY PASS single-player pause list restored",
+                  "LOBBY PASS native menu hidden by room page",
+                  "LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+                  "LOBBY PASS scrapbook 暗底 has a valid sprite and texture after reopening from camp",
+                  "LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after reopening from camp",
+                  "LOBBY PASS scrapbook 棕底 has a valid sprite and texture after reopening from camp",
+                  "LOBBY PASS scrapbook 黄底 has a valid sprite and texture after reopening from camp",
+                  "LOBBY PASS network.guestLeft shown by DynamicPanel",
+                  "LOBBY PASS host stays open after guest leaves voluntarily",
+                  "LOBBY PASS scrapbook 暗底 has a valid sprite and texture after guest leaves voluntarily",
+                  "LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after guest leaves voluntarily",
+                  "LOBBY PASS scrapbook 棕底 has a valid sprite and texture after guest leaves voluntarily",
+                  "LOBBY PASS scrapbook 黄底 has a valid sprite and texture after guest leaves voluntarily",
+                  "LOBBY PASS failed leave locks the lobby while the restart confirmation is open",
+                  "LOBBY PASS failed leave keeps both room entry paths locked"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/lobby/evidence/host/performance.json",
+                  "Sha256": "6537d0e827813743dd8cff5de65bd2d2a9a20bbdbfc55754003298471f0bf2fc"
+                }
+              },
+              "guest": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/lobby/evidence/guest/unity.log",
+                  "Sha256": "1ab2e98ef36ad5c44a6c7280e892d1ff353f05fb64d99c2af85264fa1d9f1707"
+                },
+                "Checks": [
+                  "LOBBY PASS locked local profile sees Hero button",
+                  "LOBBY PASS native menu hidden by room page",
+                  "LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+                  "LOBBY PASS back restores original menu focus",
+                  "LOBBY PASS native menu hidden by room page",
+                  "LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+                  "LOBBY PASS no standalone room Back button",
+                  "LOBBY PASS fresh configuration shows arrows with P2 recolor off",
+                  "LOBBY PASS default port and digit-only input",
+                  "LOBBY PASS ASCII address input",
+                  "LOBBY PASS entry opens with three scrapbook tabs",
+                  "LOBBY PASS guest-entry text stays within 1280x720",
+                  "LOBBY PASS uncached palette change does not flash the original portrait",
+                  "LOBBY PASS palette, arrows and outline update the portraits",
+                  "LOBBY PASS both palette directions wrap through the same presets",
+                  "LOBBY PASS guest-settings text stays within 1280x720",
+                  "LOBBY PASS Q / left trigger opens the previous tab",
+                  "LOBBY PASS E / right trigger opens the next tab",
+                  "LOBBY PASS join changes to cancel while connecting",
+                  "LOBBY PASS cancel stops the pending connection",
+                  "LOBBY PASS network.version shown by DynamicPanel",
+                  "LOBBY PASS guest sees the host unlock restriction",
+                  "LOBBY PASS guest-room text stays within 1280x720",
+                  "LOBBY PASS network.kicked shown by DynamicPanel",
+                  "LOBBY PASS scrapbook 暗底 has a valid sprite and texture after kick",
+                  "LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after kick",
+                  "LOBBY PASS scrapbook 棕底 has a valid sprite and texture after kick",
+                  "LOBBY PASS scrapbook 黄底 has a valid sprite and texture after kick",
+                  "LOBBY PASS network.kicked shown by DynamicPanel",
+                  "LOBBY PASS kicked address cannot reconnect to the same room",
+                  "LOBBY PASS first Ready shows the native story prompt",
+                  "LOBBY PASS new guest adopts the active lobby epoch",
+                  "LOBBY PASS scrapbook 暗底 has a valid sprite and texture after disconnect",
+                  "LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after disconnect",
+                  "LOBBY PASS scrapbook 棕底 has a valid sprite and texture after disconnect",
+                  "LOBBY PASS scrapbook 黄底 has a valid sprite and texture after disconnect",
+                  "LOBBY PASS gamepad selects recent endpoint and only fills the fields",
+                  "LOBBY PASS preview arrows survive room teardown",
+                  "LOBBY PASS guest-join text stays within 1280x720",
+                  "LOBBY PASS 02-viewA-join text stays within 1920x1080",
+                  "LOBBY PASS room page closes and native camp loads",
+                  "LOBBY PASS pause uses only the four native rows",
+                  "LOBBY PASS mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
+                  "LOBBY PASS native TransText renders the co-op labels",
+                  "LOBBY PASS co-op settings open inside native pause",
+                  "LOBBY PASS pause settings toggle outlines independently",
+                  "LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+                  "LOBBY PASS pause settings toggle P2 recolor",
+                  "LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+                  "LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+                  "LOBBY PASS pause settings toggle player arrows",
+                  "LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+                  "LOBBY PASS pause settings palette 1",
+                  "LOBBY PASS pause settings palette 2",
+                  "LOBBY PASS pause settings palette 3",
+                  "LOBBY PASS pause settings palette 4",
+                  "LOBBY PASS pause settings palette 5",
+                  "LOBBY PASS mouse ray reaches lobby.savePerformance on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+                  "LOBBY PASS B returns to the native settings",
+                  "LOBBY PASS mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
+                  "LOBBY PASS native TransText renders the co-op labels",
+                  "LOBBY PASS mouse ray reaches lobby.leave on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+                  "LOBBY PASS pause uses the shared leave confirmation",
+                  "LOBBY PASS cancelling pause leave keeps room and clock",
+                  "LOBBY PASS mouse ray reaches lobby.leave on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+                  "LOBBY PASS both clients leave camp safely",
+                  "LOBBY PASS single-player pause list restored",
+                  "LOBBY PASS native menu hidden by room page",
+                  "LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+                  "LOBBY PASS scrapbook 暗底 has a valid sprite and texture after reopening from camp",
+                  "LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after reopening from camp",
+                  "LOBBY PASS scrapbook 棕底 has a valid sprite and texture after reopening from camp",
+                  "LOBBY PASS scrapbook 黄底 has a valid sprite and texture after reopening from camp",
+                  "LOBBY PASS native menu hidden by room page",
+                  "LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+                  "LOBBY PASS scrapbook 暗底 has a valid sprite and texture after reopening from voluntary leave",
+                  "LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after reopening from voluntary leave",
+                  "LOBBY PASS scrapbook 棕底 has a valid sprite and texture after reopening from voluntary leave",
+                  "LOBBY PASS scrapbook 黄底 has a valid sprite and texture after reopening from voluntary leave",
+                  "LOBBY PASS network.kicked shown by DynamicPanel",
+                  "LOBBY PASS scrapbook 暗底 has a valid sprite and texture after post-camp kick",
+                  "LOBBY PASS scrapbook 照片一角 has a valid sprite and texture after post-camp kick",
+                  "LOBBY PASS scrapbook 棕底 has a valid sprite and texture after post-camp kick",
+                  "LOBBY PASS scrapbook 黄底 has a valid sprite and texture after post-camp kick",
+                  "LOBBY PASS Join title and kick footer are visible together",
+                  "LOBBY PASS kick_fix text stays within 1920x1080",
+                  "LOBBY PASS failed leave locks the lobby while the restart confirmation is open",
+                  "LOBBY PASS failed leave keeps both room entry paths locked"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/lobby/evidence/guest/performance.json",
+                  "Sha256": "4f7a2d9244e1246739e64086c072734e4d327362f5ef6889be37fe883dcf15a9"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              },
+              "third": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/lobby/evidence/third/unity.log",
+                  "Sha256": "cc91973b89c680f561ac5d57ad560f6291797abf464cf8533452cab38721c947"
+                },
+                "Checks": [
+                  "LOBBY PASS locked local profile sees Hero button",
+                  "LOBBY PASS native menu hidden by room page",
+                  "LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+                  "LOBBY PASS back restores original menu focus",
+                  "LOBBY PASS native menu hidden by room page",
+                  "LOBBY PASS idle lobby does not refresh for 16 unchanged frames",
+                  "LOBBY PASS no standalone room Back button",
+                  "LOBBY PASS fresh configuration shows arrows with P2 recolor off",
+                  "LOBBY PASS default port and digit-only input",
+                  "LOBBY PASS ASCII address input",
+                  "LOBBY PASS entry opens with three scrapbook tabs",
+                  "LOBBY PASS third-entry text stays within 2560x1440",
+                  "LOBBY PASS uncached palette change does not flash the original portrait",
+                  "LOBBY PASS palette, arrows and outline update the portraits",
+                  "LOBBY PASS both palette directions wrap through the same presets",
+                  "LOBBY PASS third-settings text stays within 2560x1440",
+                  "LOBBY PASS Q / left trigger opens the previous tab",
+                  "LOBBY PASS third-join text stays within 2560x1440",
+                  "LOBBY PASS E / right trigger opens the next tab",
+                  "LOBBY PASS network.full shown by DynamicPanel",
+                  "LOBBY PASS third connection rejected on a full room"
+                ]
+              }
+            }
+          },
+          "playtest": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/playtest/report.json",
+              "Sha256": "e3150118b09e141e2973703227be9638df8233f5216f6c3ee125a3897c20ed4f"
+            },
+            "Passed": false,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": false,
+                "ExitCode": -1,
+                "MissingMarkers": [
+                  "HERO CAMP PASS"
+                ],
+                "BlockingErrors": [
+                  "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Hero camp terminal clears trading and hint overlays 1",
+                  "InvalidOperationException: Hero camp terminal clears trading and hint overlays 1"
+                ],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/playtest/evidence/host/unity.log",
+                  "Sha256": "42d7400d1ca4efa4ba73fa7080f301f2e7d66dacc1ea6bce32d48873dad862b4"
+                },
+                "Checks": [],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/playtest/evidence/host/performance.json",
+                  "Sha256": "5d96c350932dbe3206546ded62918a6e09d871b2251bc835c9a7618c68a360a0"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": false,
+                "ExitCode": -1,
+                "MissingMarkers": [
+                  "HERO CAMP PASS"
+                ],
+                "BlockingErrors": [
+                  "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Hero camp settlement operable on frozen clock 1",
+                  "InvalidOperationException: Hero camp settlement operable on frozen clock 1"
+                ],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/playtest/evidence/client/unity.log",
+                  "Sha256": "889796b5adba388f652e7d7a765f5c2e231b3a127aa97c246f06d467dad9ad05"
+                },
+                "Checks": [],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/playtest/evidence/client/performance.json",
+                  "Sha256": "9b86b073746092ec3eb6bd2f688e2aeaf57500c3c0189328f05ee2b5cd28e332"
+                }
+              }
+            }
+          },
+          "playtest-retry-123405": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/playtest-retry-123405/report.json",
+              "Sha256": "c30cc77ebe5e370750d948f43ab9678f09e71847f45b7b879f1c714e72b42350"
+            },
+            "Passed": false,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": false,
+                "ExitCode": -1,
+                "MissingMarkers": [
+                  "HERO CAMP PASS"
+                ],
+                "BlockingErrors": [
+                  "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Hero camp terminal clears trading and hint overlays 1",
+                  "InvalidOperationException: Hero camp terminal clears trading and hint overlays 1"
+                ],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/playtest-retry-123405/evidence/host/unity.log",
+                  "Sha256": "332a085e0b85dabdfce50ec7b61d1ac67c5e0655f95dcb44c4b6aa4c5a7a751d"
+                },
+                "Checks": [],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/playtest-retry-123405/evidence/host/performance.json",
+                  "Sha256": "db5b7005f940b2880e307f8fc6c64574152233935cc944605c4e37bcbebc4272"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": false,
+                "ExitCode": -1,
+                "MissingMarkers": [
+                  "HERO CAMP PASS",
+                  "ISOLATED TEST QUIT"
+                ],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/playtest-retry-123405/evidence/client/unity.log",
+                  "Sha256": "1e369b70d6e7e9dd91177941b070a7b46a2141b47177169c5dd5af7b761aaf95"
+                },
+                "Checks": [],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/playtest-retry-123405/evidence/client/performance.json",
+                  "Sha256": "6e5a2ca55574cf86a5166ac7921e15692ccddad0b3395c0965c38773eda49d4c"
+                }
+              }
+            }
+          },
+          "playtest-retry-124052": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/playtest-retry-124052/report.json",
+              "Sha256": "3ebfc513a4a9f9530c0da32d1db003dfef7ed96ccc36ce04de50b203e813c67e"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/playtest-retry-124052/evidence/host/unity.log",
+                  "Sha256": "16022ecb1348c947c576304c1537a6d31fa66b58ced00bfbd6c8ac928127ec03"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Playtest pid=42236 head=8c6e4ae37782706318054d5755338471a9045de1beeeb08d481965ccf064059b"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/playtest-retry-124052/evidence/host/performance.json",
+                  "Sha256": "b2c8c8330588bb906e6a0f00677f680ad70a87c369dfad6a8b73b663edb8dba3"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/playtest-retry-124052/evidence/client/unity.log",
+                  "Sha256": "1a5c805aaf0cf198932a0da0dff8a9f00217a806886e352fc9b2a882e4b1afd8"
+                },
+                "Checks": [
+                  "HERO CAMP PASS Playtest pid=46144 head=8c6e4ae37782706318054d5755338471a9045de1beeeb08d481965ccf064059b"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/playtest-retry-124052/evidence/client/performance.json",
+                  "Sha256": "b89c366efc8eb918f035a2b8ff8dd0bd79d71165c662ad577f3eb6e186fe30f1"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 194,
+                  "PeakIdleNodes": 1024,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 68,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 27,
+                      "OrdinarySlots": 216,
+                      "TotalSlots": 3992,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "settlement": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/settlement/report.json",
+              "Sha256": "5587b15497dbbf5e82ba7a29f05f68bee178a7630aa42650b45e07f1abaa8ddc"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/settlement/evidence/host/unity.log",
+                  "Sha256": "781388fa8f7a1806a8bd2ec855457e38e5446f036f00bfea86c539c93db3da93"
+                },
+                "Checks": [
+                  "HERO CAMP PASS EndWin d7ad915e33cdde2c7124ffc30d37c62db287562ecde43c3e56515b23b3761630"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/settlement/evidence/host/performance.json",
+                  "Sha256": "0cdc975ae2477ac30b569b5a7360cd59dfe92e885712496c519f0795bcf9b5c7"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/settlement/evidence/client/unity.log",
+                  "Sha256": "667f51cc0a0c60f55ef9c1f4f129c2f44e6b7432fe5850a8d5ce0efbfefc624b"
+                },
+                "Checks": [
+                  "HERO CAMP PASS EndWin d7ad915e33cdde2c7124ffc30d37c62db287562ecde43c3e56515b23b3761630"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/settlement/evidence/client/performance.json",
+                  "Sha256": "e0eae43ccc7cfbadcc0e19bc661c4a924d1336ee431507abd2ef6ea502822089"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 2,
+                  "PeakIdleNodes": 236,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 1,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 276,
+                      "CriticalSlots": 4416,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 4416,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "seven": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/seven/report.json",
+              "Sha256": "dba941a66fba10b1f1e72dc40302953a15545a73f099b2c668ce287cedf1974c"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/seven/evidence/host/unity.log",
+                  "Sha256": "de372efde0e19ee69a7f59af35ac4e142d73587e917ebd7191b64f2ccec38788"
+                },
+                "Checks": [
+                  "S7 terminal row=15 fights=1 hiddenClears=0,0",
+                  "HERO CAMP PASS Route fights=1 head=1f00ff9ed8ba8a4f82dc495d8dd9a3f529fade17c1ed10e88544a2619908c09e"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/seven/evidence/host/performance.json",
+                  "Sha256": "03993dcfa814b11e907317482e7a80df2f6f36438d763e6d1af4b0dedb7638f8"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/seven/evidence/client/unity.log",
+                  "Sha256": "a8737435c0300e76e12dbd6a4657ccec7c46f727191c97c88680341388bba736"
+                },
+                "Checks": [
+                  "S7 terminal row=15 fights=1 hiddenClears=0,0",
+                  "HERO CAMP PASS Route fights=1 head=1f00ff9ed8ba8a4f82dc495d8dd9a3f529fade17c1ed10e88544a2619908c09e"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/seven/evidence/client/performance.json",
+                  "Sha256": "a802c2690e273f747bb2de8a2ee02169652ad2c42d59f7c83d949501d4eff1ba"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 360,
+                  "PeakIdleNodes": 1221,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 128,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 285,
+                      "CriticalSlots": 4560,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 4560,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 1221,
+                      "OrdinarySlots": 9768,
+                      "TotalSlots": 9768,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "seven-normal": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/seven-normal/report.json",
+              "Sha256": "023937b7d9dbd930d5ff677bb6c7982301e08e94fe255404fb5b85800d6b5e67"
+            },
+            "Passed": false,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": false,
+                "ExitCode": -1,
+                "MissingMarkers": [
+                  "HERO CAMP PASS",
+                  "ISOLATED TEST QUIT"
+                ],
+                "BlockingErrors": [],
+                "Timeout": true,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/seven-normal/evidence/host/unity.log",
+                  "Sha256": "d1cb383f113e1b7f5f0a418d57472d88ae9dbbfa53b9103795eb4fa2e983ebea"
+                },
+                "Checks": []
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": false,
+                "ExitCode": -1,
+                "MissingMarkers": [
+                  "HERO CAMP PASS",
+                  "ISOLATED TEST QUIT"
+                ],
+                "BlockingErrors": [],
+                "Timeout": true,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/seven-normal/evidence/client/unity.log",
+                  "Sha256": "89e676ba724ab7333be0cbea3e065f82078c9664db4afe99584e4a0a37efbe49"
+                },
+                "Checks": []
+              }
+            }
+          },
+          "seven-normal-retry-122233": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/seven-normal-retry-122233/report.json",
+              "Sha256": "b966293f89f88362f9a6f57ecab2ac19779eb1deaa7707acab73cbcb00504879"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/seven-normal-retry-122233/evidence/host/unity.log",
+                  "Sha256": "38d1e2b9eb4a60fdcb08713fb4b58a5d50b72d9b02e5c84c145e6145f25b9cbc"
+                },
+                "Checks": [
+                  "S7 terminal row=7 fights=7 hiddenClears=0,0",
+                  "HERO CAMP PASS Route fights=7 head=af6128003eacf15a1e64557649677d6bccb6af1092359df20e55751523cffe25"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/seven-normal-retry-122233/evidence/host/performance.json",
+                  "Sha256": "29815738b4b314562063d21842384fa8a4983ba0b17e197692ec212582b5f671"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/seven-normal-retry-122233/evidence/client/unity.log",
+                  "Sha256": "a499caf30f6a2597588874ed87d39ff862be795cb73fabb3cb121c7c9fa0a9d3"
+                },
+                "Checks": [
+                  "S7 terminal row=7 fights=7 hiddenClears=0,0",
+                  "HERO CAMP PASS Route fights=7 head=af6128003eacf15a1e64557649677d6bccb6af1092359df20e55751523cffe25"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/seven-normal-retry-122233/evidence/client/performance.json",
+                  "Sha256": "a08e81a3c5c483a0ed0bbd5f336dfa4b0cb4a37fce3689f03cdebe780d799314"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 333,
+                  "PeakIdleNodes": 1536,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 120,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 300,
+                      "CriticalSlots": 4800,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 4800,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 1354,
+                      "OrdinarySlots": 10832,
+                      "TotalSlots": 10832,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "stability": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/stability/report.json",
+              "Sha256": "dfd5ce183ef25c4b077298f1e9bc79ef4d736fdc6aa0258a1c7d6742eb3d0852"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/stability/evidence/host/unity.log",
+                  "Sha256": "68cc03f0c4124875ace9a354480375f703cff70d034f19a336de8b4b34333507"
+                },
+                "Checks": [
+                  "HERO CAMP PASS stability disconnect cleanup"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/stability/evidence/host/performance.json",
+                  "Sha256": "a86180965a5aca28264388fbb541b9d2e7071cf6072324c01ea00c8134675209"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/stability/evidence/client/unity.log",
+                  "Sha256": "4cb4b4e085e68fbb56b1c9c4340ce9439f7814604703342aeeac98e89fa9145d"
+                },
+                "Checks": [
+                  "HERO CAMP PASS stability disconnect cleanup"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/stability/evidence/client/performance.json",
+                  "Sha256": "ab1f91e41e965533110612e86e8901683518ab10dd9db041250f2182acd85078"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 0,
+                  "PeakIdleNodes": 0,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 0,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 236,
+                      "CriticalSlots": 3776,
+                      "OrdinaryNodes": 11,
+                      "OrdinarySlots": 88,
+                      "TotalSlots": 3864,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 0,
+                      "CriticalSlots": 0,
+                      "OrdinaryNodes": 0,
+                      "OrdinarySlots": 0,
+                      "TotalSlots": 0,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "visual": {
+            "Report": {
+              "Path": ".cache/release-1.2.0/visual/report.json",
+              "Sha256": "58d0848415d4c980cd709a5c59bde21913ebd09efb0464a8809f856baf144b26"
+            },
+            "Passed": true,
+            "Roles": {
+              "host": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/visual/evidence/host/unity.log",
+                  "Sha256": "2bed07816aafee5540e53e30c85db1f8e098755aab0284a694870b6cd4a7fa9a"
+                },
+                "Checks": [
+                  "HERO CAMP PASS"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/visual/evidence/host/performance.json",
+                  "Sha256": "80df2017e148c78c83d15db3841b8da917952cf8dbcb461799775e02092b8cdf"
+                }
+              },
+              "client": {
+                "InstalledTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "Passed": true,
+                "ExitCode": 0,
+                "MissingMarkers": [],
+                "BlockingErrors": [],
+                "Timeout": false,
+                "UnityLog": {
+                  "Path": ".cache/release-1.2.0/visual/evidence/client/unity.log",
+                  "Sha256": "5891d1a82e5fb4bf24b1a0c687ed8755db93b1be19a92bce5f7cd2015850b0a7"
+                },
+                "Checks": [
+                  "HERO CAMP PASS"
+                ],
+                "performance.json": {
+                  "Path": ".cache/release-1.2.0/visual/evidence/client/performance.json",
+                  "Sha256": "a322511b61dbbc811abe34ba6da324a59d981c54a9aced517b4c18ce7203050a"
+                },
+                "ReplicaPool": {
+                  "CapacityMismatches": 0,
+                  "PeakIdle": 432,
+                  "PeakIdleNodes": 1536,
+                  "Budget": {
+                    "InstanceLimit": 432,
+                    "NodeLimit": 1536,
+                    "DestroyBatch": 24,
+                    "PeakPerPrefab": 128,
+                    "Ordinary": 64,
+                    "Frequent": 128,
+                    "Critical": 16
+                  },
+                  "PoseSlots": {
+                    "Active": {
+                      "CriticalNodes": 275,
+                      "CriticalSlots": 4400,
+                      "OrdinaryNodes": 123,
+                      "OrdinarySlots": 984,
+                      "TotalSlots": 5384,
+                      "CapacityMismatches": 0
+                    },
+                    "Idle": {
+                      "CriticalNodes": 16,
+                      "CriticalSlots": 256,
+                      "OrdinaryNodes": 1515,
+                      "OrdinarySlots": 12120,
+                      "TotalSlots": 12376,
+                      "CapacityMismatches": 0
+                    },
+                    "CameraAndAnchors": {
+                      "Camera": 16,
+                      "Shake": 16,
+                      "Actor1": 16,
+                      "Actor2": 16
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "6": {
+        "Passed": true,
+        "FormalSaves": {
+          "Before": {
+            "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+            "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+            "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+            "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+          },
+          "After": {
+            "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+            "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+            "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+            "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+          },
+          "Unchanged": true,
+          "WriteProtection": "Read-share locks held by the Unity and installer harnesses. Hashes compared across the release run."
+        },
+        "HistoricalPairSaves": {
+          "1.0.0": {
+            "AssemblyVersion": "1.2.0.0",
+            "DllSha256": "e2432f3ce916179910e19c689f147053d9657d640024b58d9aca09ddf9366034",
+            "OriginalHead": "a437ce1b908bdfd558b79bb2672f68d8f8a324d1684db6daa4a92cbfd25297ad",
+            "NextHead": "64c09de9f07657f9f62f6f07a45af26b6be43d971e34fec85e637f293002b96e",
+            "OldRevision": 2,
+            "Coins": [
+              20,
+              27
+            ],
+            "ClosedReason": "abandon",
+            "IndexAndSegmentsPresent": true,
+            "OriginalFormat": null,
+            "Report": {
+              "Path": ".cache/release-1.2.0/historical-pair/1.0.0.json",
+              "Sha256": "c08233f93ac21dc652e67e720ef05c24f6fe773017373d5e6a213c48ed33e36c"
+            }
+          },
+          "1.0.1": {
+            "AssemblyVersion": "1.2.0.0",
+            "DllSha256": "e2432f3ce916179910e19c689f147053d9657d640024b58d9aca09ddf9366034",
+            "OriginalHead": "b917b87d6d8bee281c9623c1f38ecd7f521a2c783d067b01466ee7d973e57c02",
+            "NextHead": "9bfb2597b7feecdea0e1d23176e53ea8871a2c995c9b4eba0f2a5977ef6260d6",
+            "OldRevision": 2,
+            "Coins": [
+              20,
+              27
+            ],
+            "ClosedReason": "abandon",
+            "IndexAndSegmentsPresent": true,
+            "OriginalFormat": null,
+            "Report": {
+              "Path": ".cache/release-1.2.0/historical-pair/1.0.1.json",
+              "Sha256": "ba60ddf6eed59fa43d56ff42511ec9ddf0cf9aac4b7ec00eefac7f2849036783"
+            }
+          },
+          "1.0.2": {
+            "AssemblyVersion": "1.2.0.0",
+            "DllSha256": "e2432f3ce916179910e19c689f147053d9657d640024b58d9aca09ddf9366034",
+            "OriginalHead": "46aff84a9e6091b301a1873052a93b79f3f110204bc0550a506d604ad281b99a",
+            "NextHead": "c4836c9047dad2f7a22b5dba737a6b6ac5c83a01aaf80db5eaa1ef76d34daab0",
+            "OldRevision": 2,
+            "Coins": [
+              20,
+              27
+            ],
+            "ClosedReason": "abandon",
+            "IndexAndSegmentsPresent": true,
+            "OriginalFormat": null,
+            "Report": {
+              "Path": ".cache/release-1.2.0/historical-pair/1.0.2.json",
+              "Sha256": "f30c0169afb130940fc81d9ad11485a9350a0f265ae287f6428d4436669a95c7"
+            }
+          },
+          "1.0.3": {
+            "AssemblyVersion": "1.2.0.0",
+            "DllSha256": "e2432f3ce916179910e19c689f147053d9657d640024b58d9aca09ddf9366034",
+            "OriginalHead": "a6f11c1173a70306541bc20c4640b7e5c48d4f76e4eaa12e36fcc415836be3e5",
+            "NextHead": "b8308d77da46c90fe6f6c3234954453f2259eef38ce533df39f81b474a70fa75",
+            "OldRevision": 2,
+            "Coins": [
+              20,
+              27
+            ],
+            "ClosedReason": "abandon",
+            "IndexAndSegmentsPresent": true,
+            "OriginalFormat": null,
+            "Report": {
+              "Path": ".cache/release-1.2.0/historical-pair/1.0.3.json",
+              "Sha256": "dfb65c8af5ac04ed03289e6e7be0a0bf3a471bde1f775d28d1a848cc0b8a1866"
+            }
+          }
+        }
+      },
+      "7": {
+        "Passed": true,
+        "GuestRuns": 31,
+        "CapacityMismatches": 0,
+        "PeakIdle": 432,
+        "PeakIdleNodes": 1536,
+        "Limits": {
+          "Instances": 432,
+          "Nodes": 1536
+        },
+        "CriticalSlots": 16,
+        "OrdinarySlots": 8
+      },
+      "8": {
+        "Passed": false,
+        "Status": "待验证",
+        "FinalTestDllSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+        "Method": "Same-machine 1920×1080 isolated UDP loopback, paired WP0 fixture and fresh final DLL, one run per side. Nearest-rank host P95/P99 inside the dense-combat window. Exclude mismatched native Hero levels.",
+        "FinalVsWp0": {
+          "boss-9": {
+            "Comparable": true,
+            "Measurements": {
+              "baseline": {
+                "Case": "boss-9-baseline",
+                "GameGatePassed": true,
+                "FormalSavesUnchanged": true,
+                "ReportSha256": "df8534845204e64ffdba02a40eb1b3cf1649517ca65a514f4c7bcbf32335f563",
+                "ModSha256": "25cad5ba6fbae18a8eb3902fde5b51051847f89003c70661b4c4696b6cee774b",
+                "HostConfiguration": {
+                  "width": 1920,
+                  "height": 1080,
+                  "targetFrameRate": 60,
+                  "vSyncCount": 0,
+                  "Quality": "Very Low",
+                  "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+                  "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                  "systemMemorySize": 31865,
+                  "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+                },
+                "host": {
+                  "FrameCount": 1080,
+                  "Seconds": 18.0134,
+                  "MetricsSha256": "48e6a69cd622bb28d1d6c3efd8da87747a350a16c5649a7a8a18affcc42a7880",
+                  "WallFrameMs": {
+                    "P95": 19.0346,
+                    "P99": 20.1077,
+                    "Max": 33.6338
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 4.2696,
+                    "P99": 5.237,
+                    "Max": 7.6408
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "Entities": {
+                    "P95": 102,
+                    "P99": 106,
+                    "Max": 108
+                  }
+                },
+                "client": {
+                  "FrameCount": 1079,
+                  "Seconds": 18.0028,
+                  "MetricsSha256": "2e21b7e06e174b723f6fc03655cd6254dc7f0d37dc9eb648299b4b74922e6f19",
+                  "WallFrameMs": {
+                    "P95": 18.0407,
+                    "P99": 18.6093,
+                    "Max": 29.5973
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 2.6914,
+                    "P99": 3.0592,
+                    "Max": 4.4112
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "Entities": {
+                    "P95": 102,
+                    "P99": 106,
+                    "Max": 108
+                  }
+                },
+                "GuestBulletVisibility": {
+                  "Samples": 600,
+                  "Average": 46.849212646484375,
+                  "Max": 49.2095947
+                }
+              },
+              "final": {
+                "Case": "boss-9-final",
+                "GameGatePassed": true,
+                "FormalSavesUnchanged": true,
+                "ReportSha256": "cf3c22f0b5aba5ba43f2a27070be714c0dbc8fe577be7e66d323f048318cba69",
+                "ModSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "HostConfiguration": {
+                  "width": 1920,
+                  "height": 1080,
+                  "targetFrameRate": 60,
+                  "vSyncCount": 0,
+                  "Quality": "Very Low",
+                  "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+                  "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                  "systemMemorySize": 31865,
+                  "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+                },
+                "host": {
+                  "FrameCount": 1079,
+                  "Seconds": 18.013,
+                  "MetricsSha256": "c855397ab01283ca16c3fa05436a3feb579acf8672c219465542234e0bbe1241",
+                  "WallFrameMs": {
+                    "P95": 18.6854,
+                    "P99": 19.8454,
+                    "Max": 44.0412
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 3.4129,
+                    "P99": 4.0135,
+                    "Max": 11.5779
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "Entities": {
+                    "P95": 100,
+                    "P99": 101,
+                    "Max": 105
+                  }
+                },
+                "client": {
+                  "FrameCount": 1080,
+                  "Seconds": 18.0164,
+                  "MetricsSha256": "a7e77275427d0fb8030fde40ab85a75afac1ddfb761571e8d06465e8f5272de5",
+                  "WallFrameMs": {
+                    "P95": 17.8176,
+                    "P99": 18.5473,
+                    "Max": 30.66
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 2.5146,
+                    "P99": 2.9402,
+                    "Max": 3.9805
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "Entities": {
+                    "P95": 100,
+                    "P99": 104,
+                    "Max": 106
+                  }
+                },
+                "GuestBulletVisibility": {
+                  "Samples": 600,
+                  "Average": 38.783582051595054,
+                  "Max": 53.2226563
+                }
+              }
+            },
+            "HostP99DeltaMs": -0.2623
+          },
+          "boss-6": {
+            "Comparable": true,
+            "Measurements": {
+              "baseline": {
+                "Case": "boss-6-baseline",
+                "GameGatePassed": true,
+                "FormalSavesUnchanged": true,
+                "ReportSha256": "55531efb6dcd5c704b9a4d952e2e4c22476e263db859dda6ce8d40c9fc460c42",
+                "ModSha256": "25cad5ba6fbae18a8eb3902fde5b51051847f89003c70661b4c4696b6cee774b",
+                "HostConfiguration": {
+                  "width": 1920,
+                  "height": 1080,
+                  "targetFrameRate": 60,
+                  "vSyncCount": 0,
+                  "Quality": "Very Low",
+                  "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+                  "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                  "systemMemorySize": 31865,
+                  "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+                },
+                "host": {
+                  "FrameCount": 1065,
+                  "Seconds": 18.0154,
+                  "MetricsSha256": "1c5ee7ff15f8554da9158279409b8f304a1a2e2f4f7b1e90f0950dcb330c8fe9",
+                  "WallFrameMs": {
+                    "P95": 21.6948,
+                    "P99": 24.3195,
+                    "Max": 39.09
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 6.9329,
+                    "P99": 8.6173,
+                    "Max": 14.7702
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "Entities": {
+                    "P95": 191,
+                    "P99": 197,
+                    "Max": 199
+                  }
+                },
+                "client": {
+                  "FrameCount": 1080,
+                  "Seconds": 18.0104,
+                  "MetricsSha256": "7a148b586b352eb40942e2747738678b4cc2ed94708213f782646ba69f4d04b3",
+                  "WallFrameMs": {
+                    "P95": 18.7479,
+                    "P99": 19.4255,
+                    "Max": 21.2312
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 4.2789,
+                    "P99": 4.9906,
+                    "Max": 6.3097
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "Entities": {
+                    "P95": 197,
+                    "P99": 201,
+                    "Max": 206
+                  }
+                },
+                "GuestBulletVisibility": {
+                  "Samples": 1579,
+                  "Average": 43.12094168394257,
+                  "Max": 55.7556152
+                }
+              },
+              "final": {
+                "Case": "boss-6-final",
+                "GameGatePassed": true,
+                "FormalSavesUnchanged": true,
+                "ReportSha256": "7e712e52989f87b0c75ce481e2664a5995cfe944c79671a0451a2c6370ec871f",
+                "ModSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "HostConfiguration": {
+                  "width": 1920,
+                  "height": 1080,
+                  "targetFrameRate": 60,
+                  "vSyncCount": 0,
+                  "Quality": "Very Low",
+                  "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+                  "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                  "systemMemorySize": 31865,
+                  "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+                },
+                "host": {
+                  "FrameCount": 1076,
+                  "Seconds": 18.0085,
+                  "MetricsSha256": "fce2ad02624e638520ddde98353282554a97388786a6d1abcfdd113275fde95f",
+                  "WallFrameMs": {
+                    "P95": 21.7745,
+                    "P99": 23.9969,
+                    "Max": 44.2613
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 6.2347,
+                    "P99": 7.5174,
+                    "Max": 23.0087
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "Entities": {
+                    "P95": 188,
+                    "P99": 193,
+                    "Max": 196
+                  }
+                },
+                "client": {
+                  "FrameCount": 1080,
+                  "Seconds": 18.0039,
+                  "MetricsSha256": "1b44d292890f867a65193d2b56efd80e262357ff49b63bb9996a5891c107e771",
+                  "WallFrameMs": {
+                    "P95": 18.3523,
+                    "P99": 19.3408,
+                    "Max": 20.4669
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 4.1692,
+                    "P99": 5.066,
+                    "Max": 6.4485
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "Entities": {
+                    "P95": 193,
+                    "P99": 196,
+                    "Max": 203
+                  }
+                },
+                "GuestBulletVisibility": {
+                  "Samples": 1581,
+                  "Average": 42.29920668966932,
+                  "Max": 55.1300049
+                }
+              }
+            },
+            "HostP99DeltaMs": -0.3226
+          },
+          "hero": {
+            "Comparable": true,
+            "Measurements": {
+              "baseline": {
+                "Case": "hero-baseline",
+                "GameGatePassed": true,
+                "FormalSavesUnchanged": true,
+                "ReportSha256": "8f95b510c3e6ff157e149dbebfeb83a1810ed7c1e81f433883fab66b2c2c1a14",
+                "HeroLevel": 5002,
+                "NativeBoss": "魔理沙A(Clone)",
+                "ModSha256": "25cad5ba6fbae18a8eb3902fde5b51051847f89003c70661b4c4696b6cee774b",
+                "HostConfiguration": {
+                  "width": 1920,
+                  "height": 1080,
+                  "targetFrameRate": 60,
+                  "vSyncCount": 1,
+                  "Quality": "Very Low",
+                  "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+                  "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                  "systemMemorySize": 31865,
+                  "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+                },
+                "host": {
+                  "FrameCount": 2072,
+                  "Seconds": 18.0094,
+                  "MetricsSha256": "15674111b9a7c60a6f2ab37fd04b4e4d5c6118ff7e42267bdd6e6a1228847643",
+                  "WallFrameMs": {
+                    "P95": 12.6867,
+                    "P99": 15.2489,
+                    "Max": 24.2223
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 4.9559,
+                    "P99": 6.4055,
+                    "Max": 8.7326
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "Entities": {
+                    "P95": 184,
+                    "P99": 206,
+                    "Max": 209
+                  }
+                },
+                "client": {
+                  "FrameCount": 2980,
+                  "Seconds": 18.0047,
+                  "MetricsSha256": "2b63163c83f7b4100a46e09bed55155de3ec14cdf88b85cec5db105b9705ccb6",
+                  "WallFrameMs": {
+                    "P95": 8.1344,
+                    "P99": 9.4341,
+                    "Max": 22.7528
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 2.9733,
+                    "P99": 3.4981,
+                    "Max": 5.1469
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "Entities": {
+                    "P95": 194,
+                    "P99": 209,
+                    "Max": 213
+                  }
+                },
+                "GuestBulletVisibility": {
+                  "Samples": 692,
+                  "Average": 38.80308956080089,
+                  "Max": 49.2248535
+                }
+              },
+              "final": {
+                "Case": "hero-final-retry",
+                "GameGatePassed": true,
+                "FormalSavesUnchanged": true,
+                "ReportSha256": "4e9148929df1d44b43d5abd77e11d8914e31a19df5721f75916ab8fb7875f8ff",
+                "HeroLevel": 5002,
+                "NativeBoss": "魔理沙A(Clone)",
+                "ModSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "HostConfiguration": {
+                  "width": 1920,
+                  "height": 1080,
+                  "targetFrameRate": 60,
+                  "vSyncCount": 1,
+                  "Quality": "Very Low",
+                  "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+                  "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                  "systemMemorySize": 31865,
+                  "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+                },
+                "host": {
+                  "FrameCount": 2362,
+                  "Seconds": 18.0059,
+                  "MetricsSha256": "3f86607954b2a713773237b29e85b83ab057bda010c6dc8e9d2aad62bb2f5327",
+                  "WallFrameMs": {
+                    "P95": 10.5362,
+                    "P99": 12.6297,
+                    "Max": 24.557
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 4.286,
+                    "P99": 5.2865,
+                    "Max": 10.2342
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "Entities": {
+                    "P95": 186,
+                    "P99": 207,
+                    "Max": 209
+                  }
+                },
+                "client": {
+                  "FrameCount": 3251,
+                  "Seconds": 18.0046,
+                  "MetricsSha256": "84052e946f22071b8d314a97e89b9c08346e97edea1213f9ece85f408520ddbf",
+                  "WallFrameMs": {
+                    "P95": 7.4501,
+                    "P99": 8.7463,
+                    "Max": 21.398
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 2.7098,
+                    "P99": 3.2565,
+                    "Max": 5.0269
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "Entities": {
+                    "P95": 189,
+                    "P99": 209,
+                    "Max": 213
+                  }
+                },
+                "GuestBulletVisibility": {
+                  "Samples": 700,
+                  "Average": 37.99193246023996,
+                  "Max": 48.1948853
+                }
+              }
+            },
+            "FinalFirstAttempt": {
+              "Case": "hero-final",
+              "GameGatePassed": true,
+              "FormalSavesUnchanged": true,
+              "ReportSha256": "879042127d8ef28cad3a7f35c95860012853bba807646ababbca1e305a72f406",
+              "HeroLevel": 5001,
+              "NativeBoss": "皮丝A(Clone)",
+              "ModSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+              "HostConfiguration": {
+                "width": 1920,
+                "height": 1080,
+                "targetFrameRate": 60,
+                "vSyncCount": 1,
+                "Quality": "Very Low",
+                "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+                "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                "systemMemorySize": 31865,
+                "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+              },
+              "host": {
+                "FrameCount": 2476,
+                "Seconds": 18.0004,
+                "MetricsSha256": "4b231252e661965141a3550670603ccb17059d9470bc478bc6162d3da34f0332",
+                "WallFrameMs": {
+                  "P95": 9.4857,
+                  "P99": 11.1605,
+                  "Max": 21.7882
+                },
+                "ScriptUpdateAndLateUpdateMs": {
+                  "P95": 3.7891,
+                  "P99": 4.3941,
+                  "Max": 10.1273
+                },
+                "MainThreadAllocatedBytesPerSecond": null,
+                "GcCollectionsByGeneration": [
+                  1,
+                  1,
+                  1
+                ],
+                "Entities": {
+                  "P95": 104,
+                  "P99": 104,
+                  "Max": 106
+                }
+              },
+              "client": {
+                "FrameCount": 3286,
+                "Seconds": 18.0011,
+                "MetricsSha256": "89fab896367ae662c91e948c909748acf0777d34f5f38d1bf7bf2c55bc0d18a0",
+                "WallFrameMs": {
+                  "P95": 7.7141,
+                  "P99": 9.6593,
+                  "Max": 20.8331
+                },
+                "ScriptUpdateAndLateUpdateMs": {
+                  "P95": 2.2356,
+                  "P99": 2.7349,
+                  "Max": 5.3674
+                },
+                "MainThreadAllocatedBytesPerSecond": null,
+                "GcCollectionsByGeneration": [
+                  1,
+                  1,
+                  1
+                ],
+                "Entities": {
+                  "P95": 105,
+                  "P99": 108,
+                  "Max": 111
+                }
+              },
+              "GuestBulletVisibility": {
+                "Samples": 190,
+                "Average": 53.128734387849505,
+                "Max": 222.061157
+              }
+            },
+            "FinalRetries": [
+              {
+                "Case": "hero-final-retry",
+                "GameGatePassed": true,
+                "FormalSavesUnchanged": true,
+                "ReportSha256": "4e9148929df1d44b43d5abd77e11d8914e31a19df5721f75916ab8fb7875f8ff",
+                "HeroLevel": 5002,
+                "NativeBoss": "魔理沙A(Clone)",
+                "ModSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+                "HostConfiguration": {
+                  "width": 1920,
+                  "height": 1080,
+                  "targetFrameRate": 60,
+                  "vSyncCount": 1,
+                  "Quality": "Very Low",
+                  "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+                  "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+                  "systemMemorySize": 31865,
+                  "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+                },
+                "host": {
+                  "FrameCount": 2362,
+                  "Seconds": 18.0059,
+                  "MetricsSha256": "3f86607954b2a713773237b29e85b83ab057bda010c6dc8e9d2aad62bb2f5327",
+                  "WallFrameMs": {
+                    "P95": 10.5362,
+                    "P99": 12.6297,
+                    "Max": 24.557
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 4.286,
+                    "P99": 5.2865,
+                    "Max": 10.2342
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "Entities": {
+                    "P95": 186,
+                    "P99": 207,
+                    "Max": 209
+                  }
+                },
+                "client": {
+                  "FrameCount": 3251,
+                  "Seconds": 18.0046,
+                  "MetricsSha256": "84052e946f22071b8d314a97e89b9c08346e97edea1213f9ece85f408520ddbf",
+                  "WallFrameMs": {
+                    "P95": 7.4501,
+                    "P99": 8.7463,
+                    "Max": 21.398
+                  },
+                  "ScriptUpdateAndLateUpdateMs": {
+                    "P95": 2.7098,
+                    "P99": 3.2565,
+                    "Max": 5.0269
+                  },
+                  "MainThreadAllocatedBytesPerSecond": null,
+                  "GcCollectionsByGeneration": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "Entities": {
+                    "P95": 189,
+                    "P99": 209,
+                    "Max": 213
+                  }
+                },
+                "GuestBulletVisibility": {
+                  "Samples": 700,
+                  "Average": 37.99193246023996,
+                  "Max": 48.1948853
+                }
+              }
+            ],
+            "HostP99DeltaMs": -2.6192
+          }
+        },
+        "WorkPackageReview": {
+          "WP0": "电梯离场峰已分段定位。Unity Mono 分配量与原生 GC 停顿时长缺少可用计数。",
+          "WP1": "F01–F04 属于正确性修复，其回归结果见闸门 3 和 9。",
+          "WP2": "A13/A14 移除同步等待并保留本地持久化与 ACK 约束。结算房主最长帧的中位数从 113.21 降到 25.78 ms，客机为 110.82 → 109.07 ms。离房双方就绪中位数从 3116.71 降到 2971.89 ms，但房主／客机最长帧的中位数为 445.32 → 452.43 ms 和 501.12 → 510.58 ms，G2 未达到 50 ms 目标。",
+          "WP3": "B01 元数据复用与 B02 路径缓存已从生产路径移除，保留 B02 注册去重、B03–B05、C01。此前射命丸文改善，哆来咪与勇者场景未取得一致的 P99 改善。",
+          "WP4": "热罗盘往返、装备编辑、Boss 入场与常驻内存有改善。首个冷罗盘打开仍含原版资源加载。配装页进战前释放，以处理回营最大帧劣化。A11 有同 DLL 重试对照，A12 的实机池未触发溢出。",
+          "WP5": "启动、房间读回和分批建页按 WP5 的前后对照保留。房间闲置两秒内完整刷新从 401 次降到 0 次，暂停页、HUD 与对话按功能场景核对。",
+          "WP6": "同场回环对话与 HUD 房主发送量从 2692 降至 2101 B/s，100 ms 中继从 2571 降至 2070 B/s。C05 复用权威重放，保持动作边沿与确认顺序。",
+          "WP7": "A02 补丁清单一致，A18 复用已验证配对历史。B06 查找占比 0.297%，跳过。B07 对照淘汰顺序和预算，D04 箭头像素及 pivot 一致。",
+          "WP8": "A08 同 DLL 首营就绪中位数从 11.26/10.08 秒降到 6.97/5.59 秒（房主／客机）。A16 通过画面复用、返回营地与离房清理验证。B15 首个可见轮廓等待中位数从 410.7/408.5 ms 降到 5.05/5.9 ms。"
+        },
+        "Open": [
+          "保留的 B02 注册去重、B03–B05、C01 缺少逐项隔离收益证据。组合对照无法确认每项均不劣化。",
+          "原版 Mono 主线程托管分配字节计数不可用。不能用 GC 次数推算分配率。",
+          "WP2 的历史 50 ms 目标及部分 WP4 冷启动／切景极值仍需按同条件复测确认。"
+        ]
+      },
+      "9": {
+        "Passed": true,
+        "Stage": ".cache/package-check-8989a1604213462bb1af2e34ec4f8379",
+        "Version": "1.2.0",
+        "ModSha256": "e2432f3ce916179910e19c689f147053d9657d640024b58d9aca09ddf9366034",
+        "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+        "OutsideSteamDiscoveryAndManualInstall": true,
+        "InsideFreshInstall": true,
+        "UpgradeFrom055Layout": false,
+        "UpgradeFromRelease": "1.1.0",
+        "UninstallPreservedPluginsAndConfig": true,
+        "NonInteractiveInstall": true,
+        "Cancelled": true,
+        "UnsupportedBuildRejected": true,
+        "UnknownWinhttpRejected": true,
+        "IncompatibleLoaderRejected": true,
+        "MissingWinhttpRejected": true,
+        "UnknownAlternateProxyRejected": true,
+        "AlternateDoorstopProxyPreserved": true,
+        "FormalSaveFilesChecked": 4,
+        "FormalSavesUnchanged": true,
+        "PackagedRuntimeStarted": false,
+        "TestedAssets": [
+          {
+            "name": "Install-THOIFNet.cmd",
+            "bytes": 2008535,
+            "sha256": "a57dd0892c980056adca1c673e8cbaa7576631a770b6d8d349ea7b5a4988f810"
+          },
+          {
+            "name": "THOIFNet-1.2.0-win64.zip",
+            "bytes": 1480291,
+            "sha256": "4b5dfd0d9301b4bd1f678689d2a3abea566ba1aecf2db9f855304b41ae9e628a"
+          }
+        ],
+        "PriorWin64Sha256": "8e8ad643db5184942b071e048bbc72b94a6ab09deb8a5fcfb7c40040d6782300",
+        "Report": {
+          "Path": ".cache/release-1.2.0/final-installer.json",
+          "Sha256": "83211fcdac3f869901a753816f42be4cf765591f0b66d4d6e0d21f2f209a73b2"
+        },
+        "InstallationLog": {
+          "Path": ".cache/release-1.2.0/final-installer.log",
+          "Sha256": "213638138f570c6ac4526c93fbfcc3afdd3b354e536832470a6e0f2d611dd54e"
+        },
+        "StagedTestedAssets": [
+          {
+            "name": "Install-THOIFNet.cmd",
+            "bytes": 2008535,
+            "sha256": "e8c1278500ecf7490ebf2eab2e4efda1eb919893c3bd09c2829fdf923d4da66c"
+          },
+          {
+            "name": "THOIFNet-1.2.0-win64.zip",
+            "bytes": 1480291,
+            "sha256": "98cdd2a7238f189c304dc040b42d73797f92df1cd852a2a7b7e4357ac765c20d"
+          }
+        ],
+        "PackagingRetest": "ZIP entry timestamps changed its bytes on the final package build. Identical ZIP member payloads were checked and the exact final installer and Win64 ZIP passed the full installer harness again."
+      }
+    },
+    "Elevator": {
+      "Baseline": {
+        "Host": "房主离场回调调用链占回调当帧耗时的 95–97%。原版回调通过 LevelSelected.AAA 或 DataMgr.RealNextLevel 发起推进，首楼样本出现了 P2 首次奖励处理。当前探针包住整条调用链，尚无法细分阶层推进、奖励及同帧 GC 各自的耗时。",
+        "Guest": "五轮客机的离场邻帧均出现 551–573 ms 尖峰，其中 533–557 ms 落在脚本 Update，且每轮均与 GC 次数递增同帧。第 3、4 轮稍后另有更高的加载阶段尖峰。逐帧证据不能把客机 Update 或原生阶段进一步细分到某个函数。",
+        "Excluded": [
+          "Addressables ResourceManager.Update、延迟资源完成派发和被测的 sceneLoaded 回调耗时不足以解释主峰。它们的覆盖范围不包括所有原生资源加载和 Unity 内部卸载。",
+          "房主回调帧的脚本 Update 和 LateUpdate 无法解释其回调相关峰。到达首个可操作帧前后各 60 帧也未复现离场阶段级别的尖峰。"
+        ],
+        "Unresolved": "GC 计数增量说明同帧发生回收，无法用 CollectionCount 得到停顿时长。原生加载、GC 与渲染调度中的未归因部分仍待原生采样。"
+      },
+      "FinalRepeat": {
+        "host": {
+          "Report": {
+            "Path": ".cache/release-1.2.0/elevator/report.json",
+            "Sha256": "0878160dd86f45a967e9543f35e769294e0effdd67890be539336ce80671129e"
+          },
+          "Capture": {
+            "Path": ".cache/release-1.2.0/elevator/host/THOIFNet-TestSave/run-5ddd8a37780045aa8e33a80e6301a189/wp0.json",
+            "Sha256": "9224840dd21068538bfd800f87ba91d467e41358586ffbb9dd43774e4df3d147"
+          },
+          "FirstPlayableWindowFrames": 121,
+          "FirstPlayablePeakWallMs": 21.969,
+          "ExitCallbackMs": 565.41,
+          "ExitCallbackFrameWallMs": 581.351
+        },
+        "client": {
+          "Report": {
+            "Path": ".cache/release-1.2.0/elevator/report.json",
+            "Sha256": "0878160dd86f45a967e9543f35e769294e0effdd67890be539336ce80671129e"
+          },
+          "Capture": {
+            "Path": ".cache/release-1.2.0/elevator/client/THOIFNet-TestSave/run-435f84aa1c3f4b108e85536f05a7efc0/wp0.json",
+            "Sha256": "0a637e5196fbae39bfaeb46dbc74de0e64ad55197416f687366c649d36cfc917"
+          },
+          "FirstPlayableWindowFrames": 121,
+          "FirstPlayablePeakWallMs": 26.079
+        }
+      }
+    },
+    "SupplementalPending": [
+      "Second physical PC",
+      "Public direct",
+      "Sakura Frp",
+      "Low-end client",
+      "60–120 minute session",
+      "Physical controller",
+      "balanced-100ms",
+      "asym-20-100",
+      "asym-100-20",
+      "jitter-30ms"
+    ],
+    "Passed": false
   }
 }

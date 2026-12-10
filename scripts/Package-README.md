@@ -6,14 +6,14 @@
 
 - 仅支持 Windows **Steam 版《东方冰之勇者记》1.0.91（BuildID 23940636）**。
 - 房主与客机必须使用同一版本（**v__VERSION__ · 协议 __PROTOCOL__**，游戏与 Mod DLL 指纹一致）。
-- **v__VERSION__（协议 __PROTOCOL__）与 v1.0.4（协议 24）联机不兼容**，请双方一起升级。
+- **与 1.1.0 及更早版本不互通，双方需同步升级**。
 - 支持本体双人勇者模式全流程与 8 位本体 Boss 合作。
 - 暂不支持：DLC、联机推单人剧情、Boss 编辑器、公开大厅、3 人及以上联机。
 
 ## 安装与卸载
 
 1. **双击 `Install-THOIFNet.cmd`**（放桌面、下载目录或游戏目录均可），核对检测到的游戏目录后按 **Enter** 安装或覆盖升级（`C` 重选，`0` 取消；若游戏运行中，先关闭游戏再按 **Enter** 重试，无需关闭 Steam）。
-2. `v0.5.4–v1.0.4` 可直接覆盖升级，已有勇者配对档可继续使用。升级仅替换两份 Mod DLL，保留已有 BepInEx 5、其他插件、配置、`BepInEx/config/THOIFNet-Hero` 与单人正式存档；检测到不兼容加载器或未知 `winhttp.dll` 时自动中止。
+2. `v0.5.4–v1.1.0` 可直接覆盖升级，已有勇者配对档可继续使用。升级仅替换两份 Mod DLL，保留已有 BepInEx 5、其他插件、配置、`BepInEx/config/THOIFNet-Hero` 与单人正式存档。检测到不兼容加载器、未知 `winhttp.dll` 或缺少有效启动代理时，安装会中止。
 3. 解压 ZIP 后也可用 `scripts/Install.ps1 -GamePath <游戏目录>` 安装，或用 `scripts/Uninstall.ps1 -GamePath <游戏目录>` 卸载（保留共享加载器、其他插件与配置）。
 
 ## 与原版的差异
