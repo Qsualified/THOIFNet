@@ -423,6 +423,7 @@ Check(Math.Abs(poseHistory.Observe(1.31f,1.32f).FrozenMs-50)<.01f,"freeze starts
 poseHistory.Clear();
 Check(!poseHistory.Ready && poseHistory.LatestTime==0 && poseHistory.Observe(2,2).HistorySpanMs==0,"cleared history hides previous life");
 
+#if THOIFNET_GAME_ASSERTIONS
 RenderPose TestPose(float x,string sprite)=>new() {Position=new UnityEngine.Vector3(x,0,0),
     Rotation=UnityEngine.Quaternion.identity,AnimationId=1,AnimationTime=x,Sprite=sprite,
     Active=true,Visible=true,FlipX=x>0,FlipY=x<0,Loop=true,Particles=1};
@@ -522,6 +523,8 @@ foreach(var capacity in new[]{8,16})
     Check(PoseBuffer.PrepareForSpawn(buffers,otherCapacity) && buffers.All(x=>x.Capacity==otherCapacity && !x.Ready) &&
         !ReferenceEquals(previous,buffers[0]),"detect and correct pooled capacity mismatch "+capacity);
 }
+
+#endif
 
 using(var emptyMetric=System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(new FrameHistogram().Report)))
     Check(emptyMetric.RootElement.GetProperty("P99").ValueKind==System.Text.Json.JsonValueKind.Null,"empty frame histogram unavailable");
@@ -938,14 +941,19 @@ foreach(var continuousFirst in new[]{false,true})
 {
     var timeline=new SpriteTimeline();
     timeline.Reset(8,"initial");
+#if THOIFNET_GAME_ASSERTIONS
     var poses=new PoseBuffer();
     poses.Push(9,new RenderPose {Sprite="initial"});
+#endif
     writer.Reset();Protocol.WriteVisual(writer,17,30,0,1,9,"target");
     var visual=Protocol.ReadVisual(new NetDataReader(writer.CopyData()));
     Check(visual==(17u,30u,(ushort)0,1u,9f,"target"),"Visual carries epoch, life, node, revision and host time");
     Check(timeline.Push(visual.Revision,visual.Time,visual.Sprite,12),"late Visual queues without another snapshot");
-    Check(timeline.Sample(8.99f)=="initial" && timeline.Sample(9)=="target" && poses.Sample(9).Sprite=="initial",
+    Check(timeline.Sample(8.99f)=="initial" && timeline.Sample(9)=="target",
         "independent sprite playback switches a stationary entity at the effective time");
+#if THOIFNET_GAME_ASSERTIONS
+    Check(poses.Sample(9).Sprite=="initial","sprite playback leaves the render pose unchanged");
+#endif
     Check(ReplicaPresentation.SpriteReady(true,true,timeline.Sample(9),"target"),"real target remains the first-frame sprite criterion");
     Check(!timeline.Push(1,9,"duplicate",12) && !timeline.Push(0,10,"old",12),"duplicate and old revisions are ignored");
     writer.Reset();Protocol.WriteVisual(writer,17,30,0,2,10,"");
@@ -1011,6 +1019,7 @@ Reject(()=>Protocol.ReadPairChunk(new NetDataReader(new byte[Protocol.MaxDatagra
 Reject(()=>Protocol.ReadPairChunk(new NetDataReader(new byte[]{2,0}),66),"invalid history chunk marker");
 Check(Protocol.RegularSnapshotBudget(0,0,1000)==8000 && Protocol.RegularSnapshotBudget(0,8,1000)==2000 &&
     Protocol.RegularSnapshotBudget(12000,8,1000)==0,"ordinary visual quota yields to backlog and priority bytes");
+#if THOIFNET_GAME_ASSERTIONS
 {
     var skeleton=new Spine.SkeletonData();
     foreach(var name in new[]{"idle","fire"})
@@ -1028,6 +1037,7 @@ Check(Protocol.RegularSnapshotBudget(0,0,1000)==8000 && Protocol.RegularSnapshot
     first.TrackTime=.5f;
     Check(second.TrackTime==0 && ReferenceEquals(first.Animation,second.Animation),"B03 shared animation data keeps playback independent");
 }
+#endif
 Check((byte)Message.HudValues==66 && (byte)Message.HudAppearance==67 &&
     Protocol.ValidDelivery(Message.HudValues,0,DeliveryMethod.Unreliable) &&
     Protocol.ValidDelivery(Message.HudAppearance,0,DeliveryMethod.ReliableOrdered) &&
