@@ -68,6 +68,12 @@ internal sealed class HeroFixedView
     private static readonly HashSet<TC> mirroredTutorials=new();
     private static readonly AccessTools.FieldRef<DynamicPanel,bool> closingTeaching=AccessTools.FieldRefAccess<DynamicPanel,bool>("Closing");
 
+#if THOIFNET_TEST
+    internal (DialoguePanel? Dialogue,TC? Tutorial) EvidenceViews(bool host)=>
+        host?(DialoguePanel.Instance,DynamicPanel.Instance.GetComponentsInChildren<TC>(false).LastOrDefault()):(dialogue,tutorial);
+    internal GameObject? EvidenceBalloon(bool host)=>host?DialogueMgr.Instance.DialogueFrame:frame;
+#endif
+
     [HarmonyPatch]
     private static class FinishTeachingClose
     {

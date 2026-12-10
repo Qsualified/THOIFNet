@@ -44,7 +44,7 @@ def parse_args(argv=None):
     parser.add_argument("--game-path", required=True)
     parser.add_argument("--mode", choices=("Network", "Flow", "Response", "FireStartup", "Equipment", "Input", "HeroCamp"), default="Flow")
     parser.add_argument("--published-plugin")
-    parser.add_argument("--camp-stop", choices=("TwoBattles", "CampCut", "RewardCut", "Trade", "EndBattleCut", "EndWin", "Experience"))
+    parser.add_argument("--camp-stop", choices=("TwoBattles", "CampCut", "RewardCut", "Trade", "EndBattleCut", "EndWin", "Experience", "Playtest", "Expedition"))
     parser.add_argument("--profile", choices=PROFILES, default="legacy",
                         help="balanced-100ms uses 50 ms each way; asymmetric names are uplink-downlink")
     parser.add_argument("--seed", type=int, default=20261110)
@@ -139,7 +139,7 @@ def main():
     timeout_seconds = "900" if args.mode in ("Equipment", "Input") or args.camp_stop else "250"
     command = ["pwsh", "-NoProfile", "-File", str(root / "scripts" / "Test-Game.ps1"),
                "-GamePath", args.game_path, "-Mode", args.mode, "-TimeoutSeconds", timeout_seconds,
-               "-ReportPath", str(game_report)]
+               "-ReportPath", str(game_report), "-RunRoot", str(report_dir / "instances")]
     if args.camp_stop:
         command.extend(("-CampStop", args.camp_stop))
     if args.published_plugin:

@@ -19,7 +19,7 @@ internal static class LaserTest
         if(elapsed<0 || value==10) return default;
         if(value==13) return new GameInput {Right=elapsed<.8f?1:0};
         var session=NetworkSession.Instance!;
-        var origin=(Vector2)(session.Host?ActorContexts.Actors[owner-1].Player.transform.position:session.World.PlayerPositions[1]);
+        var origin=(Vector2)(session.Host?ActorContexts.Actors[owner-1].Player.transform.position:HudPositionTest.Players[1]);
         var target=value==9 || value==12?(Vector2)(session.Host?Boss.Instance.transform.position:session.World.BossPosition):origin+(value==6?Vector2.right*20:value==7 || value==14?new Vector2(12,12):new Vector2(Mathf.Cos(elapsed*1.5f),Mathf.Sin(elapsed*1.5f))*20);
         return new GameInput {MouseAim=!session.Host,MouseWorld=target,Aim=(target-origin).normalized,Right=value==14 && elapsed<.8f?1:0,Left=value==14 && elapsed>=.8f && elapsed<1.5f?1:0,Shoot=value==11?0:1,Sprint=value==11 && elapsed<.025f?1:0,Change=value==12 && elapsed<.06f?1:0};
     }

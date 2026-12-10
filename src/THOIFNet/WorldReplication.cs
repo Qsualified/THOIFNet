@@ -216,7 +216,6 @@ internal sealed class WorldReplication
     internal readonly int[] Levels=new int[2];
     internal readonly float[] Energy=new float[2],MaxEnergy=new float[2],Cooldown=new float[2];
     internal readonly bool[] SkillReady=new bool[2];
-    internal readonly Vector3[] PlayerPositions=new Vector3[2];
     internal int BossStage,BossStageCount;
     internal float BossHealth, BossMaxHealth;
     internal Vector3 BossPosition;
@@ -2279,7 +2278,7 @@ internal sealed class WorldReplication
         CreatedReplicas=0;ReusedReplicas=0;
         Array.Clear(Health,0,Health.Length);Array.Clear(MaxHealth,0,MaxHealth.Length);Array.Clear(Dead,0,Dead.Length);
         Array.Clear(Levels,0,Levels.Length);Array.Clear(Energy,0,Energy.Length);Array.Clear(MaxEnergy,0,MaxEnergy.Length);
-        Array.Clear(Cooldown,0,Cooldown.Length);Array.Clear(SkillReady,0,SkillReady.Length);Array.Clear(PlayerPositions,0,PlayerPositions.Length);
+        Array.Clear(Cooldown,0,Cooldown.Length);Array.Clear(SkillReady,0,SkillReady.Length);
         BossStage=0;BossStageCount=0;BossHealth=0;BossMaxHealth=0;BossPosition=Vector3.zero;
         hazardPrefabs.Clear();sceneHazardsRegistered=false;nextHazardRefresh=0;
         effectIds.Clear();sprites.Clear();if(!retainIdle) prefabs.Clear();else

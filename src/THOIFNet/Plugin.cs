@@ -473,7 +473,7 @@ public sealed class Plugin : BaseUnityPlugin
             yield return new WaitForEndOfFrame();
             IntegrationTest.Presentation(network);
             if(!IntegrationTest.Benchmark) Diagnostics.Capture();
-            Log.LogInfo("NETTEST snapshots="+network.World.ReceivedSnapshots+" HP="+string.Join(",",network.World.Health)+" Boss="+network.World.BossHealth+"/"+network.World.BossMaxHealth+" stage="+network.World.BossStage+"/"+network.World.BossStageCount+" hazards="+network.World.ReceivedHazards+" P1="+network.World.PlayerPositions[0]+" P2="+network.World.PlayerPositions[1]);
+            Log.LogInfo("NETTEST snapshots="+network.World.ReceivedSnapshots+" HP="+string.Join(",",network.World.Health)+" Boss="+network.World.BossHealth+"/"+network.World.BossMaxHealth+" stage="+network.World.BossStage+"/"+network.World.BossStageCount+" hazards="+network.World.ReceivedHazards);
             if(!IntegrationTest.Benchmark) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client.png"));
             yield return new WaitForSecondsRealtime(2);
             if(ResponseTest.Enabled) ResponseTest.Verify(network);

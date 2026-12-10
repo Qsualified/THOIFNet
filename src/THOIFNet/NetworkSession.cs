@@ -231,7 +231,7 @@ internal sealed partial class NetworkSession : IDisposable
             SendBytesPerSecond=SentBytes/seconds,ReceiveBytesPerSecond=ReceivedBytes/seconds,
             SendPacketsPerSecond=SentPackets/seconds,ReceivePacketsPerSecond=ReceivedPackets/seconds};
     }
-    private const int MessageCount=(int)Message.HeroViewMotion+1;
+    private const int MessageCount=(int)Message.TestHudPositions+1;
     private readonly TrafficCount[,] traffic=new TrafficCount[Protocol.ChannelsCount+1,MessageCount];
     private readonly TrafficCount[] channelTraffic=new TrafficCount[Protocol.ChannelsCount+1];
 #if THOIFNET_TEST
@@ -898,7 +898,7 @@ internal sealed partial class NetworkSession : IDisposable
             var type=(Message)reader.GetByte();
             if(source!=peer || !Protocol.ValidDelivery(type,channel,delivery))
                 throw new InvalidDataException("联机消息通道无效");
-            if(!released && type is >=Message.Begin and <=Message.HeroViewMotion) CountTraffic(type,channel,delivery==DeliveryMethod.ReliableOrdered,reader.AvailableBytes+1,false);
+            if(!released && type is >=Message.Begin and <=Message.TestHudPositions) CountTraffic(type,channel,delivery==DeliveryMethod.ReliableOrdered,reader.AvailableBytes+1,false);
             int revision=Protocol.CarriesRevision(type)?Protocol.ReadRequiredRevision(reader):0;
             if(Protocol.CarriesRevision(type) && revision==0 && type is not (Message.Prepare or Message.RestartRequest))
                 throw new InvalidDataException("勇者消息缺少配对档依赖版本");
@@ -1064,10 +1064,12 @@ internal sealed partial class NetworkSession : IDisposable
                     case Message.EffectState: World.ReadEffectState(reader); break;
 #if THOIFNET_TEST
                     case Message.TestCue: VisualTest.Read(reader,this);break;
+                    case Message.TestHudPositions: HudPositionTest.Read(reader,this);break;
 #else
                     case Message.TestCue: throw new InvalidDataException("测试消息不在发布版本中");
 #endif
-                    case Message.Hud: World.Hud.Read(reader,World,Epoch); break;
+                    case Message.HudValues: World.Hud.Read(reader,World,Epoch); break;
+                    case Message.HudAppearance: World.Hud.ReadAppearance(reader,Epoch); break;
                     case Message.Environment: SceneEnvironment.Read(reader,Epoch); break;
                     case Message.EnvironmentSprite: SceneEnvironment.ReadSprite(reader,Epoch);break;
                     case Message.CampSceneNodes: SceneEnvironment.ReadCampNodes(reader,Epoch);break;

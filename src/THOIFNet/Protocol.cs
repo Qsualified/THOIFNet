@@ -6,7 +6,7 @@ using LiteNetLib.Utils;
 
 namespace THOIFNet;
 
-internal enum Message : byte { Begin=1, Ready=2, Input=3, Spawn=4, Despawn=5, Snapshot=6, Result=7, Leave=8, Pause=9, Visual=10, Hud=11, Environment=12, InputEdges=13, InputAck=14, Action=15, PlayerState=16, Loadout=17, Lobby=18, EquipmentReady=19, Music=20, Prepare=21, CombatTip=22, EffectState=23, TestCue=24, PlayerBeam=25, EnvironmentSprite=26, PreparationBack=27, Presentation=28, PresentationDone=29, PauseRequest=30, RestartRequest=31, BeginHero=32, HeroReturned=33, EndHero=34, PairHello=35, PairOffer=36, PairFetch=37, PairRecord=38, PairEnd=39, PairAck=40, CampAction=41, CampState=42, HeroScene=43, HeroIntro=46, RewardChoice=47, TradeAction=48, TradeState=49, HeroRetry=50, HeroTerminal=51, HeroEncounterTip=52, HeroTeaching=54, CampSceneNodes=55, ActionResult=57, LobbyReady=58, LobbyState=59, CompassInvite=60, CompassAnswer=61, HeroToBoss=62, BossToHero=63, HeroViewDelta=64, HeroViewMotion=65 }
+internal enum Message : byte { Begin=1, Ready=2, Input=3, Spawn=4, Despawn=5, Snapshot=6, Result=7, Leave=8, Pause=9, Visual=10, Environment=12, InputEdges=13, InputAck=14, Action=15, PlayerState=16, Loadout=17, Lobby=18, EquipmentReady=19, Music=20, Prepare=21, CombatTip=22, EffectState=23, TestCue=24, PlayerBeam=25, EnvironmentSprite=26, PreparationBack=27, Presentation=28, PresentationDone=29, PauseRequest=30, RestartRequest=31, BeginHero=32, HeroReturned=33, EndHero=34, PairHello=35, PairOffer=36, PairFetch=37, PairRecord=38, PairEnd=39, PairAck=40, CampAction=41, CampState=42, HeroScene=43, HeroIntro=46, RewardChoice=47, TradeAction=48, TradeState=49, HeroRetry=50, HeroTerminal=51, HeroEncounterTip=52, HeroTeaching=54, CampSceneNodes=55, ActionResult=57, LobbyReady=58, LobbyState=59, CompassInvite=60, CompassAnswer=61, HeroToBoss=62, BossToHero=63, HeroViewDelta=64, HeroViewMotion=65, HudValues=66, HudAppearance=67, TestHudPositions=68 }
 internal enum EntityKind : byte { Player=1, Boss=2, Bullet=3, Effect=4, Hazard=5, Equipment=6, BattleVisual=7, CampObject=8, HeroEncounter=9 }
 
 internal readonly struct InputSample
@@ -44,6 +44,23 @@ internal readonly struct HeroViewMotion
         TutorialScale=scale;TutorialBackground=background;TutorialAlpha=tutorial;DialogueAlpha=dialogue;
     }
 }
+internal readonly struct HudAppearance
+{
+    internal readonly uint Epoch,Version;
+    internal readonly (string Name,string Background,string Portrait,string StageName,string StageIcon,string StageCountIcon) Assets;
+
+    internal HudAppearance(uint epoch,uint version,
+        (string Name,string Background,string Portrait,string StageName,string StageIcon,string StageCountIcon) assets)
+    {
+        Epoch=epoch;Version=version;Assets=assets;
+    }
+
+    internal bool NewerThan(uint epoch,HudAppearance previous)=>
+        Epoch==epoch && (previous.Epoch!=epoch || previous.Version==0 || Protocol.Newer(Version,previous.Version));
+
+    internal bool Matches(uint epoch,uint version)=>Epoch==epoch && Version==version && version!=0;
+}
+
 internal static class Protocol
 {
     internal const int Version=26;
@@ -58,8 +75,17 @@ internal static class Protocol
         _ => ControlChannel
     };
     internal static bool LatestOnly(Message type) =>
-        type is Message.Input or Message.Snapshot or Message.PlayerState or Message.Hud or Message.HeroViewMotion;
-    internal static bool ValidDelivery(Message type,byte channel,DeliveryMethod delivery) => delivery switch
+        type is Message.Input or Message.Snapshot or Message.PlayerState or Message.HudValues or Message.HeroViewMotion
+#if THOIFNET_TEST
+            or Message.TestHudPositions
+#endif
+        ;
+    internal static bool ValidDelivery(Message type,byte channel,DeliveryMethod delivery) =>
+        (byte)type is not (11 or 53 or 56)
+#if !THOIFNET_TEST
+        && type!=Message.TestHudPositions
+#endif
+        && delivery switch
     {
         DeliveryMethod.ReliableOrdered => !LatestOnly(type) && channel==ReliableChannel(type),
         DeliveryMethod.Unreliable => channel==0 && (LatestOnly(type) || type is Message.Environment or Message.PlayerBeam),
@@ -138,6 +164,32 @@ internal static class Protocol
 
     internal static bool AcceptViewRevision(uint current,uint revision,uint predecessor)=>
         (current==0 || Newer(revision,current)) && (predecessor==0 || predecessor==current);
+
+    internal static void WriteHudAppearance(NetDataWriter w,HudAppearance appearance)
+    {
+        w.Put(appearance.Epoch);w.Put(appearance.Version);
+        var assets=appearance.Assets;
+        w.Put(assets.Name);w.Put(assets.Background);w.Put(assets.Portrait);w.Put(assets.StageName);
+        w.Put(assets.StageIcon);w.Put(assets.StageCountIcon);
+    }
+
+    internal static HudAppearance ReadHudAppearance(NetDataReader r)
+    {
+        Require(r,8);
+        uint epoch=r.GetUInt(),version=r.GetUInt();
+        if(version==0) throw new InvalidDataException("HUD 外观版本无效");
+        return new HudAppearance(epoch,version,(ReadString(r,128),ReadString(r,128),ReadString(r,128),
+            ReadString(r,128),ReadString(r,128),ReadString(r,128)));
+    }
+
+    internal static (uint Epoch,uint Tick,uint Appearance,byte Phase) ReadHudValuesHeader(NetDataReader r)
+    {
+        Require(r,13);
+        uint epoch=r.GetUInt(),tick=r.GetUInt(),appearance=r.GetUInt();
+        byte phase=r.GetByte();
+        if(phase>5 || appearance==0) throw new InvalidDataException("HUD 数值头无效");
+        return (epoch,tick,appearance,phase);
+    }
 
     internal static string Key(int version,string game,string mod) => $"THOIFNet/{version}/{game}/{mod}";
     internal const int MaxDatagram=1100;

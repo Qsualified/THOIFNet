@@ -166,7 +166,7 @@ internal static class HeroExperienceTest
                     settledAt=Time.realtimeSinceStartup+battle.FadeInTime+.1f;
                 }
                 var slot=room.Host?0:1;
-                Vector2 pos=room.Host ? ActorContexts.Actors[0].Player.transform.position : room.World.PlayerPositions[1];
+                Vector2 pos=room.Host ? ActorContexts.Actors[0].Player.transform.position : HudPositionTest.Players[1];
                 Vector2 boss=room.Host && Boss.Instance ? Boss.Instance.transform.position : room.World.BossPosition;
                 var elapsed=Time.realtimeSinceStartup-start;
                 var view=Camera.main.WorldToViewportPoint(pos);

@@ -999,6 +999,28 @@ Check(Protocol.RegularSnapshotBudget(0,0,1000)==8000 && Protocol.RegularSnapshot
     first.TrackTime=.5f;
     Check(second.TrackTime==0 && ReferenceEquals(first.Animation,second.Animation),"B03 shared animation data keeps playback independent");
 }
+Check((byte)Message.HudValues==66 && (byte)Message.HudAppearance==67 &&
+    Protocol.ValidDelivery(Message.HudValues,0,DeliveryMethod.Unreliable) &&
+    Protocol.ValidDelivery(Message.HudAppearance,0,DeliveryMethod.ReliableOrdered) &&
+    !Protocol.ValidDelivery(Message.TestHudPositions,0,DeliveryMethod.Unreliable),"HUD values, assets and test positions use distinct routes");
+var stageLook=new HudAppearance(4,7,("Boss","Background","Portrait","Spell","Stage","Total"));
+writer.Reset();Protocol.WriteHudAppearance(writer,stageLook);
+var lookReader=new NetDataReader(writer.CopyData());
+var roundTripLook=Protocol.ReadHudAppearance(lookReader);
+Check(roundTripLook.Matches(4,7) && roundTripLook.Assets==stageLook.Assets && lookReader.AvailableBytes==0,
+    "HUD appearance round trips all six strings");
+writer.Reset();writer.Put(4u);writer.Put(88u);writer.Put(7u);writer.Put((byte)3);
+var hudHeader=Protocol.ReadHudValuesHeader(new NetDataReader(writer.CopyData()));
+Check(hudHeader==(4u,88u,7u,(byte)3),"HUD values header decodes without an appearance packet");
+HudAppearance receivedLook=default;
+Check(!receivedLook.Matches(hudHeader.Epoch,hudHeader.Appearance) &&
+    roundTripLook.NewerThan(4,receivedLook),"HUD values advance while appearance is in flight");
+receivedLook=roundTripLook;
+Check(!new HudAppearance(4,6,stageLook.Assets).NewerThan(4,receivedLook) &&
+    !receivedLook.NewerThan(5,default) && receivedLook.Matches(hudHeader.Epoch,hudHeader.Appearance),
+    "HUD accepts the recovered appearance and rejects stale versions and epochs");
+Check(new HudAppearance(4,8,stageLook.Assets).NewerThan(4,receivedLook) && !receivedLook.Matches(4,8) &&
+    receivedLook.Matches(4,7),"HUD appearance and values can arrive in either order");
 writer.Reset();Protocol.WriteHeroNodeMotion(writer,7,42,-12,1.3f,2,90,147,0x0102ff90);
 Check(writer.Length==Protocol.HeroNodeMotionSize &&
     Protocol.ReadHeroNodeMotion(new NetDataReader(writer.CopyData()))==(7,42,-12,1.3f,2,90,147,0x0102ff90),

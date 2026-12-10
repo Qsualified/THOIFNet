@@ -12,7 +12,6 @@ namespace THOIFNet;
 
 internal struct PlayerHud
 {
-    internal Vector3 Position;
     internal float Hp,MaxHp,Energy,MaxEnergy,Experience,CdQ,CdE,FullCdQ,FullCdE;
     internal int Level,Fragments,Q,E,QTimes,ETimes,Coins;
     internal bool Dead,ReadyQ,ReadyE;
@@ -33,7 +32,8 @@ internal sealed class BattleHud
     internal bool IndicatorsVisible,EncounterDark;
     internal byte Directions;
     internal Vector2 Up,Left,Right;
-    private uint epoch,tick,lastTick;
+    private uint epoch,tick,lastTick,appearanceVersion,expectedAppearance;
+    private HudAppearance sentAppearance,receivedAppearance;
     private NetDataWriter sample=new(), lastSent=new();
     private float lastSentAt;
     private GameObject? costRoot;
@@ -45,6 +45,8 @@ internal sealed class BattleHud
     {
         Ready=false;
         lastSent.Reset();
+        sentAppearance=receivedAppearance=default;
+        expectedAppearance=0;
         ClearBoss();
         if(costRoot!=null) UnityEngine.Object.Destroy(costRoot);
         costRoot=null;
@@ -80,7 +82,7 @@ internal sealed class BattleHud
             using(actor.Enter())
             {
                 var p=actor.Player;var normal=p.PlayerNormal;
-                Players[i]=new PlayerHud {Position=p.transform.position,Hp=actor.Dead && CoopSession.InHeroFlow?0:p.CurHP,MaxHp=p.MaxHP,Dead=actor.Dead,Energy=p.Energy,MaxEnergy=p.MaxEnergy,Level=p.CurLevel,Coins=actor.Data.CoinInner,Experience=p.CurLevel>=p.MaxLevel || p.CurLevel>=Player.NeedExp.Count?1:p.CurExp/Player.NeedExp[p.CurLevel],Fragments=actor.Dead && CoopSession.InHeroFlow?0:p.SnowflakeFragment,Q=actor.Data.Q,E=actor.Data.E,QTimes=SpellChange.Instance.QTimes,ETimes=SpellChange.Instance.ETimes,CdQ=normal.FukaCdQ,CdE=normal.FukaCdE,FullCdQ=normal.FullCDQ,FullCdE=normal.FullCDE,ReadyQ=!actor.Dead && normal.SkillReady(),ReadyE=!actor.Dead && normal.SkillReady(1)};
+                Players[i]=new PlayerHud {Hp=actor.Dead && CoopSession.InHeroFlow?0:p.CurHP,MaxHp=p.MaxHP,Dead=actor.Dead,Energy=p.Energy,MaxEnergy=p.MaxEnergy,Level=p.CurLevel,Coins=actor.Data.CoinInner,Experience=p.CurLevel>=p.MaxLevel || p.CurLevel>=Player.NeedExp.Count?1:p.CurExp/Player.NeedExp[p.CurLevel],Fragments=actor.Dead && CoopSession.InHeroFlow?0:p.SnowflakeFragment,Q=actor.Data.Q,E=actor.Data.E,QTimes=SpellChange.Instance.QTimes,ETimes=SpellChange.Instance.ETimes,CdQ=normal.FukaCdQ,CdE=normal.FukaCdE,FullCdQ=normal.FullCDQ,FullCdE=normal.FullCDE,ReadyQ=!actor.Dead && normal.SkillReady(),ReadyE=!actor.Dead && normal.SkillReady(1)};
                 drawCosts(costView);
                 var hud=Players[i];hud.CostQ=costQ(costView)??"";hud.CostE=costE(costView)??"";
                 var rowQ=actor.Data.Q<0?null:(actor.Data.Q==13 || actor.Data.Q==23) && !normal.First?normal.Row:DataMgr.SpellCardDic[actor.Data.Q];
@@ -88,7 +90,6 @@ internal sealed class BattleHud
                 if(rowQ?.costType==1) hud.CostQ=(costView.LD.activeSelf?"100":"")+costView.Numbs[0];
                 if(rowE?.costType==1) hud.CostE=(costView.RD.activeSelf?"100":"")+costView.Numbs[0];
                 hud.MarksQ=Marks(costView.L);hud.MarksE=Marks(costView.R);hud.DangerQ=costView.LD.activeSelf;hud.DangerE=costView.RD.activeSelf;Players[i]=hud;
-                world.PlayerPositions[i]=p.transform.position;
             }
         }
         var boss=Boss.Instance;
@@ -115,56 +116,67 @@ internal sealed class BattleHud
     {
         for(var i=0;i<2;i++)
         {
-            var p=Players[i];world.PlayerPositions[i]=p.Position;world.Health[i]=p.Hp;world.MaxHealth[i]=p.MaxHp;world.Dead[i]=p.Dead;world.Energy[i]=p.Energy;world.MaxEnergy[i]=p.MaxEnergy;world.Levels[i]=p.Level;world.Cooldown[i]=p.CdQ;world.SkillReady[i]=p.ReadyQ;
+            var p=Players[i];world.Health[i]=p.Hp;world.MaxHealth[i]=p.MaxHp;world.Dead[i]=p.Dead;world.Energy[i]=p.Energy;world.MaxEnergy[i]=p.MaxEnergy;world.Levels[i]=p.Level;world.Cooldown[i]=p.CdQ;world.SkillReady[i]=p.ReadyQ;
         }
         world.BossHealth=BossHp;world.BossMaxHealth=BossMax;world.BossStage=Stage;world.BossStageCount=StageCount;
     }
-    internal void Write(NetDataWriter w)
+    private void Write(NetDataWriter w)
     {
-        w.Put(epoch);w.Put(tick);w.Put(Phase);
+        w.Put(epoch);w.Put(tick);w.Put(appearanceVersion);w.Put(Phase);
         foreach(var p in Players)
         {
-            w.Put(p.Position.x);w.Put(p.Position.y);w.Put(p.Position.z);w.Put(p.Hp);w.Put(p.MaxHp);w.Put(p.Energy);w.Put(p.MaxEnergy);w.Put(p.Experience);w.Put(p.CdQ);w.Put(p.CdE);w.Put(p.FullCdQ);w.Put(p.FullCdE);
+            w.Put(p.Hp);w.Put(p.MaxHp);w.Put(p.Energy);w.Put(p.MaxEnergy);w.Put(p.Experience);w.Put(p.CdQ);w.Put(p.CdE);w.Put(p.FullCdQ);w.Put(p.FullCdE);
             w.Put(p.Coins);w.Put(p.Level);w.Put(p.Fragments);w.Put(p.Q);w.Put(p.E);w.Put(p.QTimes);w.Put(p.ETimes);w.Put(p.Dead);w.Put(p.ReadyQ);w.Put(p.ReadyE);
             w.Put(p.CostQ);w.Put(p.CostE);w.Put(p.MarksQ);w.Put(p.MarksE);w.Put(p.DangerQ);w.Put(p.DangerE);
         }
         w.Put(BossHp);w.Put(BossMax);w.Put(Stage);w.Put(StageCount);w.Put(Countdown);w.Put(Invincible);w.Put(CountdownVisible);
-        w.Put(WarningLeft);w.Put(WarningRight);w.Put(BossName);w.Put(BossBackground);w.Put(Portrait);w.Put(StageName);w.Put(StageIcon);w.Put(StageCountIcon);
+        w.Put(WarningLeft);w.Put(WarningRight);
         w.Put(BattleTimeVisible);w.Put(BattleTime);
         w.Put(EncounterDark);w.Put(IndicatorsVisible);w.Put(Directions);w.Put(Up.x);w.Put(Up.y);w.Put(Left.x);w.Put(Left.y);w.Put(Right.x);w.Put(Right.y);
     }
     internal void Send(NetworkSession session,float now)
     {
+        if(!session.Connected) return;
+        var assets=(BossName,BossBackground,Portrait,StageName,StageIcon,StageCountIcon);
+        if(sentAppearance.Version==0 || sentAppearance.Epoch!=epoch || sentAppearance.Assets!=assets)
+        {
+            if(++appearanceVersion==0) appearanceVersion=1;
+            sentAppearance=new HudAppearance(epoch,appearanceVersion,assets);
+            var appearance=session.BeginMessage(Message.HudAppearance);
+            Protocol.WriteHudAppearance(appearance,sentAppearance);
+            session.SendWritten(Message.HudAppearance);
+        }
+#if THOIFNET_TEST
+        HudPositionTest.Send(session,tick);
+#endif
         sample.Reset();
         Write(sample);
         // The epoch and sequence are framing. Compare only what the HUD displays.
         if(now-lastSentAt<.5f && sample.Length==lastSent.Length &&
             sample.Data.AsSpan(8,sample.Length-8).SequenceEqual(lastSent.Data.AsSpan(8,lastSent.Length-8))) return;
-        if(session.Connected)
-        {
-            var w=session.BeginMessage(Message.Hud);
-            w.Put(sample.Data,0,sample.Length);
-            session.SendLatestWritten(Message.Hud);
-        }
+        var w=session.BeginMessage(Message.HudValues);
+        w.Put(sample.Data,0,sample.Length);
+        session.SendLatestWritten(Message.HudValues);
         (sample,lastSent)=(lastSent,sample);
         lastSentAt=now;
     }
     internal void Read(NetDataReader r,WorldReplication world,uint currentEpoch)
     {
-        Protocol.Require(r,181);var incomingEpoch=r.GetUInt();var incomingTick=r.GetUInt();var phase=r.GetByte();
-        if(phase>5) throw new InvalidDataException("Invalid battle phase");
+        var (incomingEpoch,incomingTick,appearance,phase)=Protocol.ReadHudValuesHeader(r);
         var accept=incomingEpoch==currentEpoch && (!Ready || Protocol.Newer(incomingTick,lastTick));
         for(var i=0;i<2;i++)
         {
-            var p=new PlayerHud {Position=new Vector3(Protocol.Float(r),Protocol.Float(r),Protocol.Float(r)),Hp=Protocol.Float(r),MaxHp=Protocol.Float(r),Energy=Protocol.Float(r),MaxEnergy=Protocol.Float(r),Experience=Protocol.Float(r),CdQ=Protocol.Float(r),CdE=Protocol.Float(r),FullCdQ=Protocol.Float(r),FullCdE=Protocol.Float(r)};
+            Protocol.Require(r,67);
+            var p=new PlayerHud {Hp=Protocol.Float(r),MaxHp=Protocol.Float(r),Energy=Protocol.Float(r),MaxEnergy=Protocol.Float(r),Experience=Protocol.Float(r),CdQ=Protocol.Float(r),CdE=Protocol.Float(r),FullCdQ=Protocol.Float(r),FullCdE=Protocol.Float(r)};
             p.Coins=r.GetInt();p.Level=r.GetInt();p.Fragments=r.GetInt();p.Q=r.GetInt();p.E=r.GetInt();p.QTimes=r.GetInt();p.ETimes=r.GetInt();p.Dead=r.GetBool();p.ReadyQ=r.GetBool();p.ReadyE=r.GetBool();
             p.CostQ=Protocol.ReadString(r,128);p.CostE=Protocol.ReadString(r,128);Protocol.Require(r,6);p.MarksQ=r.GetUShort();p.MarksE=r.GetUShort();p.DangerQ=r.GetBool();p.DangerE=r.GetBool();
             if(p.Level<0 || p.Level>100 || p.MaxHp<0 || p.MaxHp>100 || p.MaxEnergy<0 || p.Fragments< -1 || p.Fragments>2) throw new InvalidDataException("HUD 玩家数据无效");
             if(accept) Players[i]=p;
         }
+        Protocol.Require(r,25);
         var hp=Protocol.Float(r);var max=Protocol.Float(r);var stage=r.GetInt();var stages=r.GetInt();var countdown=Protocol.Float(r);var invincible=r.GetBool();var visible=r.GetBool();
-        var warningLeft=r.GetBool();var warningRight=r.GetBool();var name=Protocol.ReadString(r,128);var background=Protocol.ReadString(r,128);var portrait=Protocol.ReadString(r,128);var stageName=Protocol.ReadString(r,128);var stageIcon=Protocol.ReadString(r,128);var stageCountIcon=Protocol.ReadString(r,128);
-        Protocol.Require(r,1);var battleTimeVisible=r.GetBool();var battleTime=Protocol.ReadString(r,128);
+        var warningLeft=r.GetBool();var warningRight=r.GetBool();
+        var battleTimeVisible=r.GetBool();var battleTime=Protocol.ReadString(r,128);
         Protocol.Require(r,27);var dark=r.GetBool();var indicatorsVisible=r.GetBool();var directions=r.GetByte();
         var up=new Vector2(Protocol.Float(r),Protocol.Float(r));var left=new Vector2(Protocol.Float(r),Protocol.Float(r));var right=new Vector2(Protocol.Float(r),Protocol.Float(r));
         if(directions>7) throw new InvalidDataException("HUD 方向指示无效");
@@ -172,9 +184,24 @@ internal sealed class BattleHud
         {
             Phase=phase;
             EncounterDark=dark;IndicatorsVisible=indicatorsVisible;Directions=directions;Up=up;Left=left;Right=right;
-            BattleTimeVisible=battleTimeVisible;BattleTime=battleTime;WarningLeft=warningLeft;WarningRight=warningRight;BossHp=hp;BossMax=max;Stage=stage;StageCount=stages;Countdown=countdown;Invincible=invincible;CountdownVisible=visible;BossName=name;BossBackground=background;Portrait=portrait;StageName=stageName;StageIcon=stageIcon;StageCountIcon=stageCountIcon;lastTick=incomingTick;Ready=true;Copy(world);
+            BattleTimeVisible=battleTimeVisible;BattleTime=battleTime;WarningLeft=warningLeft;WarningRight=warningRight;BossHp=hp;BossMax=max;Stage=stage;StageCount=stages;Countdown=countdown;Invincible=invincible;CountdownVisible=visible;lastTick=incomingTick;Ready=true;expectedAppearance=appearance;ApplyAppearance(currentEpoch);Copy(world);
         }
     }
+
+    internal void ReadAppearance(NetDataReader r,uint currentEpoch)
+    {
+        var appearance=Protocol.ReadHudAppearance(r);
+        if(!appearance.NewerThan(currentEpoch,receivedAppearance)) return;
+        receivedAppearance=appearance;
+        ApplyAppearance(currentEpoch);
+    }
+
+    private void ApplyAppearance(uint currentEpoch)
+    {
+        if(!receivedAppearance.Matches(currentEpoch,expectedAppearance)) return;
+        (BossName,BossBackground,Portrait,StageName,StageIcon,StageCountIcon)=receivedAppearance.Assets;
+    }
+
 }
 internal static class CoopHud
 {
