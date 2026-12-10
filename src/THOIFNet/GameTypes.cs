@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 
 namespace THOIFNet;
 
@@ -11,10 +12,12 @@ namespace THOIFNet;
 internal static class GameTypes
 {
     private static Type[]? all;
-    private static Type[]? valueTypes;
+    private static IReadOnlyList<Type>? valueTypes;
     private static Dictionary<Type, Type[]>? derivedFrom;
     private static Dictionary<Type,Type>? roots;
-    private static readonly Dictionary<MethodBase,bool> instantiateCalls=new();
+    private static readonly Dictionary<MethodBase,HashSet<string>> callsByMethod=new();
+    private static readonly Dictionary<short,OpCode> opcodes=typeof(OpCodes).GetFields(BindingFlags.Public|BindingFlags.Static)
+        .Select(field=>(OpCode)field.GetValue(null)).ToDictionary(opcode=>opcode.Value);
 
     internal static Type[] All(Assembly assembly)
     {
@@ -24,9 +27,9 @@ internal static class GameTypes
     }
 
     // Async state machines are value types; caching the filter avoids rescanning for each patch.
-    internal static Type[] AsyncStateMachines(Assembly assembly)
+    internal static IReadOnlyList<Type> AsyncStateMachines(Assembly assembly)
     {
-        return valueTypes ??= All(assembly).Where(t => t.IsValueType && typeof(System.Runtime.CompilerServices.IAsyncStateMachine).IsAssignableFrom(t)).ToArray();
+        return valueTypes ??= Array.AsReadOnly(All(assembly).Where(t => t.IsValueType && typeof(System.Runtime.CompilerServices.IAsyncStateMachine).IsAssignableFrom(t)).ToArray());
     }
 
     internal static Type Root(Type type)
@@ -39,41 +42,48 @@ internal static class GameTypes
         return root;
     }
 
-    internal static bool CallsInstantiate(MethodBase method)
-    {
-        if(!instantiateCalls.TryGetValue(method,out var calls))
-            instantiateCalls.Add(method,calls=CallsAny(method,"Instantiate"));
-        return calls;
-    }
+    internal static bool CallsInstantiate(MethodBase method) => CallsAny(method,"Instantiate");
 
-    internal static void ReleaseInstantiationScan() {roots=null;instantiateCalls.Clear();}
+    internal static void ReleaseInstantiationScan() {roots=null;callsByMethod.Clear();}
 
     // Harmony transpiles every method it is given, so returning thousands of methods that never
     // call the target costs seconds at startup. This pre-filters by scanning the IL once and only
     // keeps methods that actually reference one of the wanted call targets.
     internal static bool CallsAny(MethodBase method, params string[] callNames)
     {
-        var body = method.GetMethodBody();
-        if (body == null) return false;
-        var il = body.GetILAsByteArray();
-        if (il == null) return false;
+        if(!callsByMethod.TryGetValue(method,out var calls))
+            callsByMethod.Add(method,calls=IndexCalls(method));
+        foreach(var name in callNames)
+            if(calls.Contains(name)) return true;
+        return false;
+    }
+
+    private static HashSet<string> IndexCalls(MethodBase method)
+    {
+        var calls=new HashSet<string>(StringComparer.Ordinal);
+        var il=method.GetMethodBody()?.GetILAsByteArray();
+        if(il==null) return calls;
         var module = method.Module;
         var typeArgs = method.DeclaringType != null && method.DeclaringType.IsGenericType ? method.DeclaringType.GetGenericArguments() : null;
         var methodArgs = method.IsGenericMethod ? method.GetGenericArguments() : null;
-        for (var i = 0; i + 4 < il.Length; i++)
+        for(var offset=0;offset<il.Length;)
         {
-            // call/callvirt/newobj carry a 4-byte metadata token.
-            var op = il[i];
-            if (op != 0x28 && op != 0x6F && op != 0x73) continue;
-            var token = BitConverter.ToInt32(il, i + 1);
-            MethodBase? target;
-            try { target = module.ResolveMethod(token, typeArgs, methodArgs); }
-            catch (ArgumentException) { continue; }
-            if (target == null) continue;
-            foreach (var name in callNames) if (target.Name == name) return true;
-            i += 4;
+            short value=il[offset++];
+            if(value==0xfe) value=unchecked((short)(0xfe00|il[offset++]));
+            var opcode=opcodes[value];
+            if(opcode==OpCodes.Call || opcode==OpCodes.Callvirt || opcode==OpCodes.Newobj)
+                calls.Add(module.ResolveMethod(BitConverter.ToInt32(il,offset),typeArgs,methodArgs).Name);
+            offset+=opcode.OperandType switch
+            {
+                OperandType.InlineNone=>0,
+                OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar=>1,
+                OperandType.InlineVar=>2,
+                OperandType.InlineI8 or OperandType.InlineR=>8,
+                OperandType.InlineSwitch=>4*(1+BitConverter.ToInt32(il,offset)),
+                _=>4
+            };
         }
-        return false;
+        return calls;
     }
 
     // Types deriving from a base, memoised per base type.
