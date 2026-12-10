@@ -13,7 +13,6 @@ internal static class GameTypes
 {
     private static Type[]? all;
     private static IReadOnlyList<Type>? valueTypes;
-    private static Dictionary<Type, Type[]>? derivedFrom;
     private static Dictionary<Type,Type>? roots;
     private static readonly Dictionary<MethodBase,HashSet<string>> callsByMethod=new();
     private static readonly Dictionary<short,OpCode> opcodes=typeof(OpCodes).GetFields(BindingFlags.Public|BindingFlags.Static)
@@ -86,13 +85,4 @@ internal static class GameTypes
         return calls;
     }
 
-    // Types deriving from a base, memoised per base type.
-    internal static Type[] DerivedFrom(Assembly assembly, Type baseType)
-    {
-        derivedFrom ??= new Dictionary<Type, Type[]>();
-        if (derivedFrom.TryGetValue(baseType, out var cached)) return cached;
-        var result = All(assembly).Where(baseType.IsAssignableFrom).ToArray();
-        derivedFrom[baseType] = result;
-        return result;
-    }
 }
