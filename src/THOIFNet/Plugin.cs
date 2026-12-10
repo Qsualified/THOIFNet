@@ -49,8 +49,8 @@ public sealed class Plugin : BaseUnityPlugin
     private bool ready,patchesReady;
     private int connectionRequest;
     private bool connectionPending;
-    internal int LateCalls;
 #if THOIFNET_TEST
+    internal int LateCalls;
     internal bool TestRunning;
     internal static bool IsolatedQuitting {get;private set;}
 #endif
@@ -1098,7 +1098,9 @@ public sealed class Plugin : BaseUnityPlugin
     private void LateUpdate()
     {
         if(LeaveFailed) return;
+#if THOIFNET_TEST
         LateCalls++;
+#endif
         var start=System.Diagnostics.Stopwatch.GetTimestamp();
         Stage(ref worldFailed,"World",()=>{network?.World.Update();BattleMusic.Update();});
         Performance.SyncTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-start;

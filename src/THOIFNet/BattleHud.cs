@@ -262,6 +262,7 @@ internal static class CoopHud
         }
     }
 
+#if THOIFNET_TEST
     internal static bool HealthVisible
     {
         get
@@ -279,6 +280,7 @@ internal static class CoopHud
             return true;
         }
     }
+#endif
     private static void HideOriginalHealth(RectTransform source)
     {
         nativeHealthImages=source.GetComponentsInChildren<Image>(true);nativeHealthEnabled=new bool[nativeHealthImages.Length];
