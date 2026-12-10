@@ -1125,7 +1125,7 @@ public sealed class Plugin : BaseUnityPlugin
         if(network!=null) BattleOpeningTest.Tick(network);
 #endif
         network?.FlushLatencySensitive();
-        GameInput.EndRemoteFrame();Performance.Tick();
+        GameInput.EndRemoteFrame();Performance.Tick(debugOverlay.Value && debugVisible);
     }
     private static void Stage(ref bool failed,string name,Action action)
     {

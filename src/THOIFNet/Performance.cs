@@ -74,7 +74,7 @@ internal static class Performance
         lastFrameTick=Stopwatch.GetTimestamp();
         lastGc0=GC.CollectionCount(0);lastGc1=GC.CollectionCount(1);lastGc2=GC.CollectionCount(2);
     }
-    internal static void Tick()
+    internal static void Tick(bool showDiagnostics)
     {
 #if THOIFNET_TEST
         if(HeroCampStabilityTest.Sampling) HeroCampStabilityTest.MeasureFrame(Ms(SkeletonTicks),Corrections,Correction,Starved);
@@ -120,6 +120,7 @@ internal static class Performance
         var receive=received>=lastReceived?(received-lastReceived)*8.0/Math.Max(seconds,.001)/1000000:0;
         peakSendMbps=Math.Max(peakSendMbps,send);peakReceiveMbps=Math.Max(peakReceiveMbps,receive);
         lastSent=sent;lastReceived=received;lastSummaryTime=Time.realtimeSinceStartup;
+        if(!showDiagnostics) return;
         var take=Math.Min(count,120);double total=0;for(var i=count-take;i<count;i++)total+=samples[i%samples.Length].WallFrameMs;
         Summary=CoopText.Get("debug.stats",take>0?1000/(total/take):1000/wallFrameMs,network?.Ping??0,send,receive);
         if(network is {Host:false})
