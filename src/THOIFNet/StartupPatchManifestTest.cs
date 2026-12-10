@@ -10,6 +10,7 @@ internal static class StartupPatchManifestTest
 {
     internal static void Export(Harmony harmony)
     {
+        if(Plugin.Isolated && Wp7CrystalTest.Enabled) Wp7CrystalTest.Run();
         if(!Plugin.Isolated || Environment.GetEnvironmentVariable("THOIFNET_PATCH_MANIFEST")!="1") return;
         var lines=harmony.GetPatchedMethods().SelectMany(original=>
         {

@@ -5,6 +5,7 @@
 <ItemGroup Condition="'$(THOIFNET_TEST)'!='true'"><Compile Remove="*Test.cs" /></ItemGroup>
 <ItemGroup>
     <EmbeddedResource Include="Art/CoopSettings.png;Art/CoopSettingsSelected.png;Art/CoopSettingsPressed.png" />
+    <EmbeddedResource Include="Art/PlayerArrowP1.rgba;Art/PlayerArrowP2.rgba" />
 </ItemGroup>
 <ItemGroup><ProjectReference Include="../LiteNetLib.Unity/LiteNetLib.Unity.csproj" />
 <Reference Include="$(GameManaged)/*.dll" Exclude="$(GameManaged)/mscorlib.dll;$(GameManaged)/netstandard.dll;$(GameManaged)/System*.dll;$(GameManaged)/I18N*.dll"><Private>false</Private></Reference>

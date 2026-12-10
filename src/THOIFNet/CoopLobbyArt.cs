@@ -32,7 +32,6 @@ internal sealed class CoopLobbyArt
     internal sealed class Prepared
     {
         internal Pixels Photo,Figure;
-        internal (Color32[] P1,Color32[] P2) Crystals;
         internal Color32[] Fill=new Color32[SlotSize*SlotSize],Focus=new Color32[SlotSize*SlotSize],
             Button=new Color32[SlotSize*SlotSize],Silhouette=null!;
     }
@@ -99,7 +98,6 @@ internal sealed class CoopLobbyArt
             photo.Data[index]=Color.Lerp(pixel,paper,weight);
         }
         for(int i=0;i<result.Silhouette.Length;i++) result.Silhouette[i]=new Color32(255,255,255,figure.Data[i].a);
-        result.Crystals=PlayerMarkers.RasterizeCrystals();
         return result;
     }
 
@@ -116,10 +114,10 @@ internal sealed class CoopLobbyArt
             int width=pixels.Figure.Width,height=pixels.Figure.Height;
             portrait=Create(original,width,height,"Cirno");
             silhouette=Create(pixels.Silhouette,width,height,"Cirno silhouette");
-            var p1=PlayerMarkers.UploadCrystal(pixels.Crystals.P1);
+            var p1=PlayerMarkers.LoadCrystal(false);
             owned.Add(p1.texture);
             owned.Add(p1);
-            var p2=PlayerMarkers.UploadCrystal(pixels.Crystals.P2);
+            var p2=PlayerMarkers.LoadCrystal(true);
             owned.Add(p2.texture);
             owned.Add(p2);
             arrows=(p1,p2);

@@ -523,109 +523,26 @@ internal static class PlayerMarkers
     }
 
     private const int CrystalWidth=(int)ArrowWidth*2,CrystalHeight=(int)ArrowHeight*2;
-    private const int Samples=3,SampleWidth=CrystalWidth*Samples;
-
     private static void PrepareCrystals()
     {
         if(crystals[0]) return;
-        (crystals[0],crystals[1])=CreateCrystals();
+        crystals[0]=LoadCrystal(false);
+        crystals[1]=LoadCrystal(true);
     }
 
-    private static (Sprite P1,Sprite P2) CreateCrystals()
+    internal static Sprite LoadCrystal(bool guest)
     {
-        var pixels=RasterizeCrystals();
-        return (UploadCrystal(pixels.P1),UploadCrystal(pixels.P2));
-    }
-
-    internal static (Color32[] P1,Color32[] P2) RasterizeCrystals()
-    {
-        var shape=CrystalShape();
-        return (CrystalPixels(shape,new Color32(18,40,65,255),new Color32(106,216,255,255)),
-            CrystalPixels(shape,new Color32(63,23,59,255),new Color32(255,140,224,255)));
-    }
-
-    // A scanline intersects the outline and the round stroke of each edge in intervals.
-    // Both colors reuse the same 3×3 sample coverage at twice the reference resolution.
-    private static byte[] CrystalShape()
-    {
-        var contour=new[] {new Vector2(24,1),new Vector2(1,23),new Vector2(8,27),new Vector2(24,20),
-            new Vector2(40,27),new Vector2(47,23)};
-        var edges=new (Vector2 Start,Vector2 Delta,float Length)[contour.Length];
-        for(int i=0;i<contour.Length;i++)
-        {
-            var delta=contour[(i+1)%contour.Length]-contour[i];
-            edges[i]=(contour[i],delta,delta.magnitude);
-        }
-        var shape=new byte[SampleWidth*CrystalHeight*Samples];
-        Span<byte> stroke=stackalloc byte[SampleWidth];
-        var crosses=new float[contour.Length];
-        for(int row=0;row<CrystalHeight*Samples;row++)
-        {
-            stroke.Clear();
-            float y=(row+.5f)/6;
-            int count=0;
-            foreach(var (a,d,_) in edges)
-                if((a.y>y)!=(a.y+d.y>y)) crosses[count++]=d.x*(y-a.y)/d.y+a.x;
-            Array.Sort(crosses,0,count);
-            if(count==0) continue;
-            foreach(var (a,d,length) in edges) Stroke(stroke,y,a,d,length,3.8f,3);
-            foreach(var (a,d,length) in edges) Stroke(stroke,y,a,d,length,2.5f,4);
-            for(int i=0;i<count;i+=2)
-            {
-                int start=(int)Math.Ceiling(crosses[i]*6-.5f),end=(int)Math.Ceiling(crosses[i+1]*6-.5f);
-                for(int x=start;x<end;x++)
-                    shape[row*SampleWidth+x]=stroke[x]!=0?stroke[x]:(byte)((x+.5f)/6>24+(y-12)*.12f?2:1);
-            }
-        }
-        return shape;
-    }
-
-    private static void Stroke(Span<byte> row,float y,Vector2 a,Vector2 delta,float length,float radius,byte color)
-    {
-        if(y<=Math.Min(a.y,a.y+delta.y)-radius || y>=Math.Max(a.y,a.y+delta.y)+radius) return;
-        float dy=y-a.y;
-        float center=a.x+delta.x*dy/delta.y;
-        float half=radius*length/Math.Abs(delta.y);
-        float start=a.x-delta.y*dy/delta.x,end=start+length*length/delta.x;
-        FillStroke(row,Math.Max(center-half,Math.Min(start,end)),Math.Min(center+half,Math.Max(start,end)),color);
-        float cap=radius*radius-dy*dy;
-        if(cap>0)
-        {
-            var extent=MathF.Sqrt(cap);
-            FillStroke(row,a.x-extent,a.x+extent,color);
-        }
-    }
-
-    private static void FillStroke(Span<byte> row,float left,float right,byte color)
-    {
-        int start=Math.Max(0,(int)Math.Floor(left*6-.5f)+1);
-        int end=Math.Min(row.Length,(int)Math.Ceiling(right*6-.5f));
-        if(start<end) row.Slice(start,end-start).Fill(color);
-    }
-
-    private static Color32[] CrystalPixels(byte[] shape,Color ink,Color fill)
-    {
-        var palette=new[]{Color.clear,fill,Color.Lerp(fill,ink,.26f),Color.white,ink};
-        var pixels=new Color32[CrystalWidth*CrystalHeight];
-        for(int y=0;y<CrystalHeight;y++)
-        for(int x=0;x<CrystalWidth;x++)
-        {
-            var color=Color.clear;
-            for(int sy=0;sy<Samples;sy++)
-            for(int sx=0;sx<Samples;sx++) color+=palette[shape[(y*Samples+sy)*SampleWidth+x*Samples+sx]];
-            if(color.a>0) pixels[y*CrystalWidth+x]=new Color(color.r/color.a,color.g/color.a,color.b/color.a,color.a/9);
-        }
-        return pixels;
-    }
-
-    internal static Sprite UploadCrystal(Color32[] pixels)
-    {
+        var resource=guest?"THOIFNet.Art.PlayerArrowP2.rgba":"THOIFNet.Art.PlayerArrowP1.rgba";
+        using var bytes=new System.IO.BinaryReader(typeof(PlayerMarkers).Assembly.GetManifestResourceStream(resource)!);
         var texture=new Texture2D(CrystalWidth,CrystalHeight,TextureFormat.RGBA32,false) {
             name="THOIFNet crystal chevron",wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontUnloadUnusedAsset
         };
         try
         {
-            texture.SetPixels32(pixels);
+            texture.LoadRawTextureData(bytes.ReadBytes(CrystalWidth*CrystalHeight*4));
+#if THOIFNET_TEST
+            Wp7CrystalTest.CheckPixels(texture,guest);
+#endif
             texture.Apply(false,true);
             var sprite=Sprite.Create(texture,new Rect(0,0,CrystalWidth,CrystalHeight),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect);
             sprite.hideFlags=HideFlags.DontUnloadUnusedAsset;
