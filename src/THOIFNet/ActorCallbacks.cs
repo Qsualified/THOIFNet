@@ -11,31 +11,82 @@ namespace THOIFNet;
 [HarmonyPatch]
 internal static class ActorEventPatch
 {
-    private static readonly Dictionary<(CoopActor, Delegate), Func<object[], object>> wrappers = new Dictionary<(CoopActor, Delegate), Func<object[], object>>();
+    private sealed class Registration
+    {
+        internal readonly Func<object[],object> Callback;
+        internal int Count;
+        internal Registration(CoopActor owner,Func<object[],object> original)
+        {
+            Callback=args=>{
+                if(owner.Dead || owner.Player==null || (ActorContexts.Current!=null && ActorContexts.Current!=owner)) return null!;
+                using(owner.Enter()) return original(args);
+            };
+        }
+    }
+
+    private static readonly Dictionary<string,Dictionary<(CoopActor Owner,Func<object[],object> Original),Registration>> wrappers=new();
     private static IEnumerable<MethodBase> TargetMethods()
     {
         yield return AccessTools.Method(typeof(EventMgr), nameof(EventMgr.RegisterEvent), new[] { typeof(string), typeof(Func<object[],object>) });
         yield return AccessTools.Method(typeof(EventMgr), nameof(EventMgr.UnRegisterEvent), new[] { typeof(string), typeof(Func<object[],object>) });
     }
-    internal static void Reset()=>wrappers.Clear();
-    private static void Prefix(ref Func<object[], object> __1, MethodBase __originalMethod)
+    internal static void Reset()
     {
-        if (!CoopSession.Active || !CoopSession.Host) return;
-        var owner = ActorContexts.Resolve(__1.Target) ?? ActorContexts.Current;
-        if (owner == null) return;
-        var key=(owner,(Delegate)__1);
-        if (!wrappers.TryGetValue(key,out var wrapper))
-        {
-            if(__originalMethod.Name==nameof(EventMgr.UnRegisterEvent)) return;
-            var original=__1;
-            wrapper=args => {
-                if (owner.Dead || owner.Player==null || (ActorContexts.Current != null && ActorContexts.Current != owner)) return null!;
-                using(owner.Enter()) return original(args);
-            };
-            wrappers.Add(key,wrapper);
-        }
-        __1=wrapper;
+        foreach(var (name,handlers) in wrappers)
+            foreach(var registration in handlers.Values)
+                for(int i=0;i<registration.Count;i++) EventMgr.UnRegisterEvent(name,registration.Callback);
+        wrappers.Clear();
     }
+    internal static void EventDeleted(string name)=>wrappers.Remove(name);
+    internal static void AllEventsDeleted()=>wrappers.Clear();
+
+    private static void Prefix(string __0,ref Func<object[],object> __1,MethodBase __originalMethod)
+    {
+        bool registering=__originalMethod.Name==nameof(EventMgr.RegisterEvent);
+        if(registering && (!CoopSession.Active || !CoopSession.Host)) return;
+        if(!wrappers.TryGetValue(__0,out var handlers) && !registering) return;
+        var owner=ActorContexts.Resolve(__1.Target)??ActorContexts.Current;
+        var key=(Owner:owner!,Original:__1);
+        if(registering)
+        {
+            if(owner==null) return;
+            if(handlers==null) wrappers.Add(__0,handlers=new());
+            if(!handlers.TryGetValue(key,out var registration))
+                handlers.Add(key,registration=new Registration(owner,__1));
+            registration.Count++;
+            __1=registration.Callback;
+        }
+        else
+        {
+            if(!handlers!.TryGetValue(key,out var registration))
+            {
+                // A pooled callback target can have a different owner by the time it unregisters.
+                foreach(var entry in handlers)
+                {
+                    if(entry.Key.Original!=__1) continue;
+                    if(registration!=null) return;
+                    key=entry.Key;registration=entry.Value;
+                }
+                if(registration==null) return;
+            }
+            __1=registration.Callback;
+            if(--registration.Count!=0) return;
+            handlers.Remove(key);
+            if(handlers.Count==0) wrappers.Remove(__0);
+        }
+    }
+}
+
+[HarmonyPatch(typeof(EventMgr),nameof(EventMgr.DelEvent))]
+internal static class ActorDeleteEventPatch
+{
+    private static void Postfix(string __0)=>ActorEventPatch.EventDeleted(__0);
+}
+
+[HarmonyPatch(typeof(EventMgr),nameof(EventMgr.DelEventAll))]
+internal static class ActorDeleteAllEventsPatch
+{
+    private static void Postfix()=>ActorEventPatch.AllEventsDeleted();
 }
 
 [HarmonyPatch]
