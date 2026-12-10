@@ -27,10 +27,10 @@ internal static class PlayerCollision
     {
         if (!passThrough) { if (passingThrough) Restore(); return; }
         if (first.Root == null || second.Root == null) { Restore(); return; }
-        if (passingThrough && PairsStillValid(first, second)) return;
-        Restore();
         first.Root.GetComponentsInChildren(true,left);
         second.Root.GetComponentsInChildren(true,right);
+        if (passingThrough && PairsStillValid()) return;
+        RestorePairs();
         foreach (var a in left)
             foreach (var b in right)
             {
@@ -45,11 +45,9 @@ internal static class PlayerCollision
     // set is still exactly the recorded one. Comparing only the counts was wrong: a form change
     // that swapped colliders one-for-one kept the old pairs "valid", so the new colliders were
     // never told to ignore each other and pass-through silently stopped working.
-    private static bool PairsStillValid(CoopActor first, CoopActor second)
+    private static bool PairsStillValid()
     {
         if (ignored.Count == 0) return false;
-        first.Root.GetComponentsInChildren(true,left);
-        second.Root.GetComponentsInChildren(true,right);
         liveLeft.Clear();liveRight.Clear();seen.Clear();
         foreach (var collider in left) if (collider != null && collider.enabled) liveLeft.Add(collider);
         foreach (var collider in right) if (collider != null && collider.enabled) liveRight.Add(collider);
@@ -59,6 +57,8 @@ internal static class PlayerCollision
             if (a == null || b == null || !a.enabled || !b.enabled) return false;
             if (!liveLeft.Contains(a) || !liveRight.Contains(b)) return false;
             if (!seen.Add((a, b))) return false;
+            if (a.gameObject.activeInHierarchy && b.gameObject.activeInHierarchy && !Physics2D.GetIgnoreCollision(a,b))
+                return false;
         }
         return true;
     }
@@ -67,11 +67,16 @@ internal static class PlayerCollision
     // checked before it is restored instead of assuming the original list is still valid.
     internal static void Restore()
     {
+        RestorePairs();
+        left.Clear();right.Clear();liveLeft.Clear();liveRight.Clear();seen.Clear();
+        passingThrough = false;
+    }
+
+    private static void RestorePairs()
+    {
         foreach (var (a, b) in ignored)
             if (a != null && b != null) Physics2D.IgnoreCollision(a, b, false);
         ignored.Clear();
-        left.Clear();right.Clear();liveLeft.Clear();liveRight.Clear();seen.Clear();
-        passingThrough = false;
     }
 
 }
