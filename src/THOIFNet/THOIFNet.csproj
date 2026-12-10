@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><AssemblyName>THOIFNet</AssemblyName><AllowUnsafeBlocks>true</AllowUnsafeBlocks><BepInExCore>$(MSBuildThisFileDirectory)../../.cache/bepinex/BepInEx/core</BepInExCore></PropertyGroup>
+<PropertyGroup><AssemblyVersion>$(Version).0</AssemblyVersion></PropertyGroup>
 <!-- Test code is compiled only when THOIFNET_TEST is defined (see scripts/Build.ps1 -Test). -->
 <PropertyGroup Condition="'$(THOIFNET_TEST)'=='true'"><DefineConstants>$(DefineConstants);THOIFNET_TEST</DefineConstants></PropertyGroup>
 <ItemGroup Condition="'$(THOIFNET_TEST)'!='true'"><Compile Remove="*Test.cs" /></ItemGroup>
