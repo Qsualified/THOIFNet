@@ -12,13 +12,19 @@ internal sealed class ReplicaPoolBudget<TKey,TReplica> where TKey:notnull
 
     private sealed class Bucket
     {
+        internal readonly TKey Key;
         internal readonly ReplicaPoolPriority Priority;
         internal readonly LinkedList<(TReplica Replica,int Nodes,long Order)> Items=new();
-        internal int Nodes;
-        internal Bucket(ReplicaPoolPriority priority) {Priority=priority;}
+        internal Bucket(TKey key,ReplicaPoolPriority priority) {Key=key;Priority=priority;}
     }
 
     private readonly Dictionary<TKey,Bucket> buckets=new();
+    private readonly SortedSet<Bucket> oldestBuckets=new(Comparer<Bucket>.Create((left,right)=>
+    {
+        int priority=left.Priority.CompareTo(right.Priority);
+        return priority!=0?priority:left.Items.First!.Value.Order.CompareTo(right.Items.First!.Value.Order);
+    }));
+    private readonly (int Instances,int Nodes)[] byPriority=new (int,int)[3];
     private readonly Queue<(TReplica Replica,int Nodes)> evicted=new();
     private readonly Stack<LinkedListNode<(TReplica Replica,int Nodes,long Order)>> freeItems=new();
     private readonly int ordinaryLimit,frequentLimit,criticalLimit;
@@ -67,34 +73,30 @@ internal sealed class ReplicaPoolBudget<TKey,TReplica> where TKey:notnull
         if(Idle==InstanceLimit || Nodes+nodes>NodeLimit)
         {
             int eligibleInstances=0,eligibleNodes=0;
-            foreach(var candidate in buckets.Values)
-                if(candidate.Priority<=priority)
-                {eligibleInstances+=candidate.Items.Count;eligibleNodes+=candidate.Nodes;}
+            for(var index=0;index<=(int)priority;index++)
+            {
+                eligibleInstances+=byPriority[index].Instances;
+                eligibleNodes+=byPriority[index].Nodes;
+            }
             if(Idle-eligibleInstances>=InstanceLimit || Nodes+nodes-eligibleNodes>NodeLimit)
             {Evict(replica,nodes);return 0;}
 
             while(Idle==InstanceLimit || Nodes+nodes>NodeLimit)
             {
-                TKey oldestKey=default!;
-                Bucket? oldest=null;
-                foreach(var entry in buckets)
-                {
-                    var candidate=entry.Value;
-                    if(candidate.Priority<=priority && (oldest==null || candidate.Priority<oldest.Priority ||
-                        candidate.Priority==oldest.Priority && candidate.Items.First!.Value.Order<oldest.Items.First!.Value.Order))
-                    {oldest=candidate;oldestKey=entry.Key;}
-                }
-                var item=oldest!.Items.First!;
+                var oldest=oldestBuckets.Min!;
+                var item=oldest.Items.First!;
                 var itemNodes=item.Value.Nodes;
-                Evict(Remove(oldestKey,oldest,item),itemNodes);
+                Evict(Remove(oldest,item),itemNodes);
             }
         }
 
-        if(!buckets.TryGetValue(key,out bucket)) buckets.Add(key,bucket=new Bucket(priority));
+        if(!buckets.TryGetValue(key,out bucket)) buckets.Add(key,bucket=new Bucket(key,priority));
         var slot=freeItems.Count>0?freeItems.Pop():new LinkedListNode<(TReplica,int,long)>(default);
         slot.Value=(replica,nodes,++order);
         bucket.Items.AddLast(slot);
-        bucket.Nodes+=nodes;Nodes+=nodes;Idle++;
+        if(bucket.Items.Count==1) oldestBuckets.Add(bucket);
+        ref var totals=ref byPriority[(int)bucket.Priority];
+        totals.Instances++;totals.Nodes+=nodes;Nodes+=nodes;Idle++;
         PeakIdle=System.Math.Max(PeakIdle,Idle);
         PeakNodes=System.Math.Max(PeakNodes,Nodes);
         PeakPerPrefab=System.Math.Max(PeakPerPrefab,bucket.Items.Count);
@@ -106,20 +108,24 @@ internal sealed class ReplicaPoolBudget<TKey,TReplica> where TKey:notnull
     {
         if(buckets.TryGetValue(key,out var bucket))
         {
-            replica=Remove(key,bucket,bucket.Items.Last!);
+            replica=Remove(bucket,bucket.Items.Last!);
             return true;
         }
         replica=default!;return false;
     }
 
-    private TReplica Remove(TKey key,Bucket bucket,LinkedListNode<(TReplica Replica,int Nodes,long Order)> item)
+    private TReplica Remove(Bucket bucket,LinkedListNode<(TReplica Replica,int Nodes,long Order)> item)
     {
         var value=item.Value;
+        bool oldest=item==bucket.Items.First;
+        if(oldest) oldestBuckets.Remove(bucket);
         bucket.Items.Remove(item);
         item.Value=default;
         freeItems.Push(item);
-        if(bucket.Items.Count==0) buckets.Remove(key);
-        Idle--;Nodes-=value.Nodes;bucket.Nodes-=value.Nodes;
+        if(bucket.Items.Count==0) buckets.Remove(bucket.Key);
+        else if(oldest) oldestBuckets.Add(bucket);
+        ref var totals=ref byPriority[(int)bucket.Priority];
+        totals.Instances--;totals.Nodes-=value.Nodes;Idle--;Nodes-=value.Nodes;
         return value.Replica;
     }
 
@@ -159,7 +165,7 @@ internal sealed class ReplicaPoolBudget<TKey,TReplica> where TKey:notnull
             for(var item=bucket.Items.First;item!=null;)
             {
                 var next=item.Next;
-                if(!retain(key,item.Value.Replica)) destroy(Remove(key,bucket,item));
+                if(!retain(key,item.Value.Replica)) destroy(Remove(bucket,item));
                 item=next;
             }
         }
@@ -173,7 +179,11 @@ internal sealed class ReplicaPoolBudget<TKey,TReplica> where TKey:notnull
             foreach(var item in bucket.Items) yield return item.Replica;
     }
 
-    internal void Clear() {buckets.Clear();evicted.Clear();freeItems.Clear();Idle=Nodes=DeferredNodes=0;}
+    internal void Clear()
+    {
+        buckets.Clear();oldestBuckets.Clear();System.Array.Clear(byPriority,0,byPriority.Length);
+        evicted.Clear();freeItems.Clear();Idle=Nodes=DeferredNodes=0;
+    }
 }
 
 internal static class ReplicaPresentation

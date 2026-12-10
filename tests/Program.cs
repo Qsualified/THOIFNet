@@ -146,6 +146,20 @@ if(args is not ["--protocol-only"]) PairStoreChecks.Run(Check);
     Check(pool.TryTake("bullet",out var retry) && retry=="also safe" && pool.Nodes==2,
         "retry retention preserves bucket order and charges retained nodes");
 
+    var indexed=new ReplicaPoolBudget<string,string>(3,20,3,3,3,3);
+    indexed.Return("a","a1",1,ordinary);
+    indexed.Return("b","b1",1,ordinary);
+    indexed.Return("a","a2",1,ordinary);
+    indexed.Return("c","c1",1,frequent);
+    indexed.Return("d","d1",1,frequent);
+    Check(indexed.DeferredReplicas().SequenceEqual(new[]{"a1","b1"}),
+        "B07 advancing a bucket head reorders it against other buckets of the same priority");
+    indexed.RetainIdle((_,value)=>value!="a2",_=>{});
+    indexed.Return("e","e1",1,ordinary);
+    indexed.Return("f","f1",20,ordinary);
+    Check(indexed.DeferredReplicas().SequenceEqual(new[]{"f1"}) && indexed.IdleReplicas().Contains("e1"),
+        "B07 retention updates eligibility and rejects an incoming replica without partial eviction");
+
     var burst=new ReplicaPoolBudget<string,int>(432,1536,64,128,16,24);
     for(int i=0;i<344;i++) burst.Return("bullet",i,1,ordinary);
     var retiredBullets=new List<int>();
