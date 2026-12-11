@@ -127,7 +127,13 @@ try {
     if($StartPackagedRuntime) {
         $exe=Get-ChildItem -LiteralPath $inside -File -Filter '*.exe' | Select-Object -First 1
         $runtimeLog=Join-Path $stage 'packaged-runtime.log'
-        $process=Start-Process -FilePath $exe.FullName -WorkingDirectory $inside -WindowStyle Hidden -PassThru -ArgumentList ('-screen-fullscreen 0 -logFile "'+$runtimeLog+'"')
+        $launch=[Diagnostics.ProcessStartInfo]::new()
+        $launch.FileName=$exe.FullName
+        $launch.WorkingDirectory=$inside
+        $launch.UseShellExecute=$false
+        $launch.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
+        $launch.Arguments='-screen-fullscreen 0 -logFile "'+$runtimeLog+'"'
+        $process=[Diagnostics.Process]::Start($launch)
         try {
             $deadline=[DateTime]::UtcNow.AddSeconds(90)
             $loaded='THOIFNet '+$version+' loaded'
