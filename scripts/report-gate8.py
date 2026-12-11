@@ -38,6 +38,9 @@ def summarize(path):
         capture = read(raw)
         if capture["TestModSha256"] != case["DllSha256"]["THOIFNet.dll"]:
             raise ValueError(f"Capture DLL mismatch: {raw}")
+        switches = {name: capture.get(name, False) for name in ("B11aOff", "B11bOff")}
+        if switches != {"B11aOff": case["Variant"] == "b11a-off", "B11bOff": case["Variant"] == "b11b-off"}:
+            raise ValueError(f"Unexpected B11 switches: {raw}")
         marks = {mark["Name"]: mark["Tick"] for mark in capture["Marks"]}
         label = "dense-hero" if case["Scene"] == "hero" else "dense-boss"
         start, end = (marks[f"{label}.{boundary}"] for boundary in ("start", "ready"))
@@ -71,12 +74,14 @@ def summarize(path):
             "FormalSaves": {row["Name"]: row["Sha256"].lower() for row in before},
             "Environment": capture["Environment"],
             "Frequency": capture["Frequency"],
+            "B11Switches": switches,
             "Frames": len(frames),
             "WindowMs": round((end - start) * scale, 4),
             "WallFrameMs": stats(f["Wall"] * scale for f in frames),
             "Entities": stats(f["Entities"] for f in frames),
             "GcCollections": [sum(f[f"Gc{generation}"] for f in frames) for generation in range(3)],
             "Peak": {**peak, "FromWindowStartMs": round((peak["Tick"] - start) * scale, 4),
+                     "SharedQpcTick": peak["Tick"] + capture["SharedClockOffset"],
                      "WallMs": round(peak["Wall"] * scale, 4)},
             "Events": events,
             "CollisionAudit": collision,
