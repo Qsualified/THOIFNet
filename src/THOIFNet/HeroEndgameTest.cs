@@ -13,6 +13,23 @@ namespace THOIFNet;
 internal static class HeroEndgameTest
 {
     private static string Mode=>Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP");
+    private static bool SampleMarisa=>Wp0MeasurementTest.Scenario=="settlement" &&
+        Environment.GetEnvironmentVariable("THOIFNET_WP3_HERO")=="1";
+
+    [HarmonyPatch(typeof(DataMgr),nameof(DataMgr.NextLevel))]
+    private static class PickMarisa
+    {
+        private static void Postfix()
+        {
+            if(!SampleMarisa || !CoopSession.Host || CoopSession.Hero is not {Level:-1} run || run.Shared.Out.Count!=0) return;
+            // The first normal group has a native Marisa route (award 2, task 10001).
+            var award=BaseSingleTon<ConfigManager>.Instance.cfgHeroModeLevelAward[2];
+            var data=run.Shared;
+            data.History[data.History.Count-1]=award.id;
+            data.CurDataIndex=award.id;
+            data.CurTaskID=award.taskID;
+        }
+    }
     [HarmonyPatch(typeof(HeroEndgame),nameof(HeroEndgame.Snapshot))]
     private static class PersonalBattleCoins
     {
@@ -301,7 +318,7 @@ internal static class HeroEndgameTest
             }
             yield return Wait("battle playable",()=>camp.Phase==CampPhase.Fighting && room.World.Hud.Ready && room.World.Hud.BossMax>0,
                 Mode is "EndHidden" or "EndHiddenCut" ? 220 : 100);
-            if(Wp0MeasurementTest.Scenario=="settlement" && Environment.GetEnvironmentVariable("THOIFNET_WP3_HERO")=="1")
+            if(SampleMarisa)
             {
                 if(room.Host)
                 {
