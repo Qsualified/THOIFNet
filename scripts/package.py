@@ -150,6 +150,9 @@ with zipfile.ZipFile(sources, "w", zipfile.ZIP_DEFLATED) as archive:
         "docs/test-results/stability-round/pr4-follow-up.json",
     ):
         archive.write(root / name, name)
+    release_plan = root / f"docs/PLAN-{version}.md"
+    if release_plan.is_file():
+        archive.write(release_plan, release_plan.relative_to(root).as_posix())
     for file in sorted((root / f"docs/test-results/{version}").glob("*.json")):
         archive.write(file, file.relative_to(root).as_posix())
 
