@@ -1,6 +1,7 @@
 {
   "Version": "1.1.0",
   "TargetVersion": "1.2.0",
+  "Pr1FrameRetest": "pr1-frame-retest.json",
   "Protocol": 25,
   "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
   "BaselineSourceCommit": "9bdba91f681dde490a4660f1c6e9901fb99753c4",

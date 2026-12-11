@@ -2,9 +2,9 @@
   "Version": "1.2.0",
   "AssemblyVersion": "1.2.0.0",
   "Protocol": 26,
-  "SourceCommit": "274cec3d18d193cc064252fe9c7c0561c9028a8e",
-  "ModSha256": "4304c069a4c2557f073c1bce2d28236da3d27ca7b4b9506ab304f9b308ef58ff",
-  "TestModSha256": "2da9a67ca3d3355526b0d191c2c61db86ee90d2af2c393590cd37b322b02bb88",
+  "SourceCommit": "4d0c9f51f31654176063c0473dd6fc1b00dcfb52",
+  "ModSha256": "facad838869f32471077d473854305455a99515dec328e6847c66d0d3978b2ea",
+  "TestModSha256": "eeb79bf0c8d67fe10137e68be674b2ceb65094220991c855a628fafeedb214e9",
   "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
   "DotnetSdk": "10.0.401",
   "VerifiedGameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
@@ -21,11 +21,11 @@
       "Protocol": 26,
       "TypeDefinitions": 825,
       "TestTypeCount": 0,
-      "ModSha256": "4304c069a4c2557f073c1bce2d28236da3d27ca7b4b9506ab304f9b308ef58ff",
+      "ModSha256": "facad838869f32471077d473854305455a99515dec328e6847c66d0d3978b2ea",
       "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
       "Warnings": 0,
       "Errors": 0,
-      "BuildLogSha256": "095638b56323a8a5bfb8e7530f1eb5fd297994cd45b26e04d900b4a3582bb9fa"
+      "BuildLogSha256": "2f448d8c57bf4caadb036207f455747a4de267a4d9c730d6176cbe54e692b2e3"
     },
     {
       "Mode": "test",
@@ -35,11 +35,11 @@
       "Protocol": 26,
       "TypeDefinitions": 1448,
       "TestTypeCount": 497,
-      "ModSha256": "2da9a67ca3d3355526b0d191c2c61db86ee90d2af2c393590cd37b322b02bb88",
+      "ModSha256": "eeb79bf0c8d67fe10137e68be674b2ceb65094220991c855a628fafeedb214e9",
       "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
       "Warnings": 0,
       "Errors": 0,
-      "BuildLogSha256": "6cbefb307005724b4e7d3d9f9638725548573d3569a353f8b2448a1d5208e423"
+      "BuildLogSha256": "a2c30dd135d7655168970e3eb89c890b2957a648c63b6c751c7eef482830892a"
     }
   ],
   "Assertions": {
@@ -63,7 +63,7 @@
     "src/THOIFNet/ActionDiagnostics.cs": "45a154a0d5f5f7eb43b7294e031b14c43c7c7ba25030cf8f467982c9781eae4a",
     "src/THOIFNet/ActionResult.cs": "6b38a1efa1c9839cf7a93a53f19c0521aa544b35115a59a6d64a8a3aa8924220",
     "src/THOIFNet/ActorCallbacks.cs": "80bf3fb524088995b6713469fe16665a2913a837ebd16d04b1067f44061caaa8",
-    "src/THOIFNet/ActorContexts.cs": "0f63bc852cfbef823441cf59e9ef79b575384b05bca690da1aa7862184736908",
+    "src/THOIFNet/ActorContexts.cs": "7ef70b42c761487631f06cece009b1d277b65171b311cee10f66c87b3c3a9e23",
     "src/THOIFNet/ActorFields.cs": "af47eb1f7f6b9225544577fff237812139c4858b15d306a1948589d796ad14a4",
     "src/THOIFNet/Art/CoopSettings.png": "994ae4e0d68cf37bb2b366eccfe495ff9d01f45e8808ca06308847061e2ced78",
     "src/THOIFNet/Art/CoopSettingsPressed.png": "5033817ee819015ba2f3bd63c1e8ed362e61c336699ef3614213b69aa47fe773",
@@ -166,8 +166,8 @@
     "src/THOIFNet/PerformanceReportQueue.cs": "95881ddb57f816f2c17eeda634e57d0af773a415d3a7f1bf633d25e1c4f39610",
     "src/THOIFNet/PlayerBeamView.cs": "b62881b19e47a0b8540d598bdea2150725f8a6cfa4546a683d4bdc8a74caac70",
     "src/THOIFNet/PlayerCollision.cs": "e82cdb44f68487db84738f0f2663e2cea85f689683f0a6e654add92d464e86e7",
-    "src/THOIFNet/PlayerMarkers.cs": "4824a40c6339f94db190f390099a2b476f49adc68476aafe6e13986051a49e81",
-    "src/THOIFNet/Plugin.cs": "2e83037a3dcb6174574bedbe3818f4d9c40dc4a2fce99c65d35a001e8461936a",
+    "src/THOIFNet/PlayerMarkers.cs": "e683626f4082705d718c326b32dcd6de246af6a33d9de71b21f924ee063748d8",
+    "src/THOIFNet/Plugin.cs": "3c23518da85914d7564b1ccf6b9b6f906356e574df3c8c459737d5804cade436",
     "src/THOIFNet/PoseHistory.cs": "91ff673f5d7f3db99293096895d662b6f1cb5ac7cfcffe64a87dab471a439117",
     "src/THOIFNet/Protocol.cs": "86daa3495128faf1d06d03b56405c15e8f3174e85f710704b10ebb652f75043e",
     "src/THOIFNet/RenderBuffer.cs": "3f0317ca5225bf8518100dd71ba988c40bcab0e177b863b0c1483dfa0b0abd87",
@@ -184,7 +184,7 @@
     "src/THOIFNet/THOIFNet.csproj": "9903b42579dca91d0a40e420735a961c493cc499aa27ecdaa6241ccd863e88fb",
     "src/THOIFNet/TransitionCoroutine.cs": "0f3f4ec0d10517b88bc49b0a2bc777f475a349c812d975f93873a2cd6a1864e8",
     "src/THOIFNet/VisualTest.cs": "79d0d5588b2f0324d1cc460637f19ac6991bd56edbe4556cc57e541ac7f50173",
-    "src/THOIFNet/WorldReplication.cs": "c8bcd7bff723ff8256270620d5fe54552a7715bd25f2821e346a39ab9305cb94",
+    "src/THOIFNet/WorldReplication.cs": "30d29fdcc3961c029b94acfb3b1ca02f254c7b4c76e255643e1fe119d6a0c33a",
     "src/THOIFNet/Wp0MeasurementTest.cs": "9e87d2a9e41e8a8d6bfbb002c218d2def16aa88e6ad9eb05bd7ea3a7ffc6d528",
     "src/THOIFNet/Wp0ScenarioTest.cs": "c675dc6dd025e1f069d60d24f79da96e794d15a624b5d01a550f25ebcb25effb",
     "src/THOIFNet/Wp3ProjectileTest.cs": "965009384a22efc385f35d80705de7fbcd944a3dca7b844b7a5a174d63a03f2e",
@@ -295,17 +295,17 @@
     }
   },
   "ReviewCheckLogs": {
-    "CSharpDebug": "a97177ae8a828d8dbd6bd85637949d4c559a6c6abe88034f59adf22f5ca42d50",
-    "CSharpRelease": "8b1d5f9897b49e703570022b0cbbf1dc9a5e016e0b7bd3094389aab55c375029",
-    "PureDotNetDebug": "a5ea3e3148a0f57fd58567fcf5073dcdc822db802f573633c2937426901b0ca8",
-    "PureDotNetRelease": "6cd1328a20bcb61022f682da78b76aa945641d4c2a2ed3bd044d49a096c56fcc",
-    "PureDotNetBuildDebug": "ee11ab3b70955812c7c35d4a009caf5c3cfbae4085c3b7b383b2e9c7232f780b",
-    "PureDotNetBuildRelease": "c7024903d058405a1e26b98259b2429c3fa23d27b341d82b47c1a7fc15e500a6",
-    "python": "3e656f6f5bd82e8d8cca18e6ed63673a3ccac6464ac4046900937746e9477469"
+    "CSharpDebug": "c5f0c7e3f81a20b579b0df84e909b72f24537ea6aa9f18f4ab8982236593484a",
+    "CSharpRelease": "8569b72c5a38b95efc334f2a748391d856852caca7c9d75c2da7ee39a7a301dc",
+    "PureDotNetDebug": "b2c27c49f56ccd8b765376c7f9fefebb769aaa474f6f9778fd509c3acc57ea80",
+    "PureDotNetRelease": "de76081fc3a81050d2ee89118e951c3ef18e4a4a23f09f9beb3da123c9933fd8",
+    "PureDotNetBuildDebug": "3136b861846413a54d0fdbdc8f010fae472988f61b3bee9ad96bd99e3991211d",
+    "PureDotNetBuildRelease": "3ec439ddb631eea17ddc3a240c1152c30f383622229e50d32d3d650e67d4365c",
+    "python": "163348413cec4f9a56e64594503d06ad4e809fb0db520cbcef416e56eeb00515"
   },
   "PureDotNetBuildProperties": {
     "PureDotNet": true,
     "GameManaged": ""
   },
-  "TestSourceCommit": "b0e97854017677c50399e0133d2ffef877ffc176"
+  "TestSourceCommit": "4d0c9f51f31654176063c0473dd6fc1b00dcfb52"
 }

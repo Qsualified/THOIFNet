@@ -50,6 +50,11 @@ public sealed class Driver : BaseUnityPlugin
         }
         if(!Environment.GetCommandLineArgs().Contains("--thoifnet-isolated")) throw new InvalidOperationException("Validation driver requires save isolation");
         var harmony=new Harmony("org.dongfang.thoifnet.validation");
+        if(Scenario=="aya-slash")
+        {
+            AyaSlashTrace.Install(harmony);
+            return;
+        }
         harmony.Patch(AccessTools.Method(T("EquipmentCatalog"),"Initialize"),postfix:new HarmonyMethod(typeof(Driver),nameof(Configure)));
         harmony.Patch(AccessTools.Method(T("Performance"),"Tick"),prefix:new HarmonyMethod(typeof(Driver),nameof(Sample)));
         if(Environment.GetEnvironmentVariable("THOIFNET_VALIDATION_COLLISION")=="1") harmony.Patch(AccessTools.Method(typeof(Bullet),"OnTriggerEnter2D"),prefix:new HarmonyMethod(typeof(Driver),nameof(CollisionBefore)),finalizer:new HarmonyMethod(typeof(Driver),nameof(CollisionFailure)));
@@ -261,6 +266,11 @@ public sealed class Driver : BaseUnityPlugin
     }
     private void OnApplicationQuit()
     {
+        if(Scenario=="aya-slash")
+        {
+            AyaSlashTrace.Save((string)AccessTools.Field(T("Plugin"),"SaveDirectory").GetValue(null)!);
+            return;
+        }
         if(count==0) return;
         var rows=frames.Take(count).ToArray();
         object Aggregate(Frame[] values) {var ms=values.Select(v=>v.FrameMs).OrderBy(v=>v).ToArray();var wall=values.Select(v=>v.WallFrameMs).OrderBy(v=>v).ToArray();return new{Frames=ms.Length,WallAverageFps=1000/wall.Average(),WallP95Ms=wall[(int)((wall.Length-1)*.95)],WallP99Ms=wall[(int)((wall.Length-1)*.99)],WallMaxMs=wall.Last(),WallOver50Ms=wall.Count(v=>v>50),AverageFps=1000/ms.Average(),P95Ms=ms[(int)((ms.Length-1)*.95)],P99Ms=ms[(int)((ms.Length-1)*.99)],MaxMs=ms.Last(),Over50Ms=ms.Count(v=>v>50),SyncAverageMs=values.Average(v=>v.SyncMs),ContextAverageMs=values.Average(v=>v.ContextMs),MaxEntities=values.Max(v=>v.Entities),Gc0=values.Last().Gc0-values.First().Gc0};}

@@ -307,6 +307,7 @@ $report=[ordered]@{
     UninstallPreservedPluginsAndConfig=$true; NonInteractiveInstall=$true; Cancelled=$true
     UnsupportedBuildRejected=$true; UnknownWinhttpRejected=$true; IncompatibleLoaderRejected=$true
     MissingWinhttpRejected=$true; UnknownAlternateProxyRejected=$true; AlternateDoorstopProxyPreserved=$true
+    AlternateProxyWithIniCommentPreserved=$true; DisabledLoadersRejected=$true; MissingTargetsRejected=$true
     FormalSaveFilesChecked=$before.Count; FormalSavesUnchanged=$true; PackagedRuntimeStarted=[bool]$runtimeLog
     PackagedRuntimeLogSha256=if($runtimeLog) {(Get-FileHash -LiteralPath $runtimeLog).Hash.ToLowerInvariant()}
     PackagedRuntimeSaveIsolation=if($runtimeLog) {'Validation driver redirected native writes to copies; the installed DLLs were verified unchanged'}

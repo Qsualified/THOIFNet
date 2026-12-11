@@ -8,7 +8,7 @@ param(
     [ValidateSet('Normal','Extra','Hidden','Six','Sources','ExtraEnd','HiddenEnd')][string]$HeroRoute='Normal',
     [switch]$Benchmark,
     [string]$PublishedPlugin,
-    [ValidateSet('default','laser','room')][string]$ValidationScenario='default',
+    [ValidateSet('default','laser','room','aya-slash')][string]$ValidationScenario='default',
     [int]$Width=1920,
     [switch]$Validation,
     [switch]$ValidationCapture,
