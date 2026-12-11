@@ -38,6 +38,16 @@ public sealed class Driver : BaseUnityPlugin
     private static string Scenario=>Environment.GetEnvironmentVariable("THOIFNET_VALIDATION_SCENARIO")??"default";
     private void Awake()
     {
+        if(Environment.GetCommandLineArgs().Contains("--thoifnet-packaged-startup"))
+        {
+            var startup=new Harmony("org.dongfang.thoifnet.validation.startup");
+            startup.Patch(AccessTools.Method(typeof(CrossPlatformFileManager),nameof(CrossPlatformFileManager.GetSaveFilePath)),
+                prefix:new HarmonyMethod(typeof(Driver),nameof(StartupSavePath)));
+            startup.Patch(AccessTools.Method(typeof(BackupManager),"InitializeBackupPath"),
+                prefix:new HarmonyMethod(typeof(Driver),nameof(StartupBackupPath)));
+            StartCoroutine(ObservePackagedMenu());
+            return;
+        }
         if(!Environment.GetCommandLineArgs().Contains("--thoifnet-isolated")) throw new InvalidOperationException("Validation driver requires save isolation");
         var harmony=new Harmony("org.dongfang.thoifnet.validation");
         harmony.Patch(AccessTools.Method(T("EquipmentCatalog"),"Initialize"),postfix:new HarmonyMethod(typeof(Driver),nameof(Configure)));
@@ -48,6 +58,25 @@ public sealed class Driver : BaseUnityPlugin
         if(Environment.GetEnvironmentVariable("THOIFNET_VALIDATION_PAUSE_INPUT")!=null) harmony.Patch(AccessTools.Method(T("ClientInputs"),"Capture"),prefix:new HarmonyMethod(typeof(Driver),nameof(PauseInput)));
         if(Scenario=="room") harmony.Patch(AccessTools.Method(T("Plugin"),"NetworkTest"),prefix:new HarmonyMethod(typeof(Driver),nameof(RoomPrefix)));
         StartCoroutine(Resolution());
+    }
+
+    private static string StartupSaves=>Path.Combine(Paths.GameRootPath,"PackagedStartupSaves");
+
+    private static bool StartupSavePath(string fileName,ref string __result)
+    {
+        __result=Path.GetFullPath(Path.Combine(StartupSaves,fileName));
+        if(!__result.StartsWith(StartupSaves+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Packaged startup save escaped the fixture: "+__result);
+        return false;
+    }
+
+    private static void StartupBackupPath(BackupManager __instance) =>
+        __instance.backupRootPath=Path.Combine(StartupSaves,"Backups");
+
+    private static IEnumerator ObservePackagedMenu()
+    {
+        while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy) yield return null;
+        UnityEngine.Debug.Log("PACKAGED STARTUP main menu ready");
     }
     private static bool pauseSeen;
     private static void PauseInput(object[] __args)

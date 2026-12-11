@@ -125,6 +125,17 @@ try {
     }
     Assert-Installed $inside
     if($StartPackagedRuntime) {
+        # Native startup decrypts saves in place. Launch the installed production
+        # DLL with the companion driver redirecting save access to fixture copies.
+        $copies=Join-Path $inside 'PackagedStartupSaves'
+        New-Item -ItemType Directory -Path $copies | Out-Null
+        foreach($name in $before.Keys) {Copy-Item -LiteralPath (Join-Path $saveRoot $name) -Destination $copies}
+        $driverProject=Join-Path $root 'tools/ValidationDriver/ValidationDriver.csproj'
+        $managed=Join-Path $data.FullName 'Managed'
+        dotnet build $driverProject -c Release --nologo "-p:GameManaged=$managed"
+        if($LASTEXITCODE) {throw 'Could not build the packaged startup save guard'}
+        $driver=Join-Path $root 'tools/ValidationDriver/bin/Release/netstandard2.1/THOIFNet.ValidationDriver.dll'
+        Copy-Item -LiteralPath $driver -Destination (Join-Path $inside 'BepInEx/plugins')
         $exe=Get-ChildItem -LiteralPath $inside -File -Filter '*.exe' | Select-Object -First 1
         $runtimeLog=Join-Path $stage 'packaged-runtime.log'
         $launch=[Diagnostics.ProcessStartInfo]::new()
@@ -132,7 +143,7 @@ try {
         $launch.WorkingDirectory=$inside
         $launch.UseShellExecute=$false
         $launch.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
-        $launch.Arguments='-screen-fullscreen 0 -logFile "'+$runtimeLog+'"'
+        $launch.Arguments='--thoifnet-packaged-startup -screen-fullscreen 0 -logFile "'+$runtimeLog+'"'
         $process=[Diagnostics.Process]::Start($launch)
         try {
             $deadline=[DateTime]::UtcNow.AddSeconds(90)
@@ -143,7 +154,8 @@ try {
                 if($process.HasExited -or $log -match 'PATCHFAIL|Failed to load.*THOIFNet') {
                     throw "Packaged game stopped during startup; see $runtimeLog"
                 }
-                $ready=$log -match [regex]::Escape($loaded) -and $log -match 'Patches applied in' -and $log -match '显示主界面'
+                $ready=$log -match [regex]::Escape($loaded) -and $log -match 'Patches applied in' -and
+                    $log -match 'PACKAGED STARTUP main menu ready'
             } until($ready -or [DateTime]::UtcNow -ge $deadline)
             if(!$ready) {throw "Packaged game did not reach the main menu; see $runtimeLog"}
         } finally {
@@ -281,5 +293,6 @@ $report=[ordered]@{
     MissingWinhttpRejected=$true; UnknownAlternateProxyRejected=$true; AlternateDoorstopProxyPreserved=$true
     FormalSaveFilesChecked=$before.Count; FormalSavesUnchanged=$true; PackagedRuntimeStarted=[bool]$runtimeLog
     PackagedRuntimeLogSha256=if($runtimeLog) {(Get-FileHash -LiteralPath $runtimeLog).Hash.ToLowerInvariant()}
+    PackagedRuntimeSaveIsolation=if($runtimeLog) {'Validation driver redirected native writes to copies; the installed DLLs were verified unchanged'}
 }
 $report | ConvertTo-Json | Tee-Object -FilePath (Join-Path $stage 'report.json')
