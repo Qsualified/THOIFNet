@@ -2,6 +2,7 @@
 
 import argparse
 from bisect import bisect_left
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -15,6 +16,20 @@ def read(path):
 
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def align_clock(data):
+    offset, frequency = data["SharedClockOffset"], data["Frequency"]
+
+    def seconds(tick):
+        return Fraction(tick + offset, frequency)
+
+    data["Started"] = seconds(data["Started"])
+    for rows in ("Marks", "Frames"):
+        for row in data[rows]:
+            row["Tick"] = seconds(row["Tick"])
+    for row in data["Segments"]:
+        row["Start"], row["End"] = seconds(row["Start"]), seconds(row["End"])
 
 
 def distribution(values):
@@ -45,10 +60,10 @@ def window(data, start, end, before_tick, before, after):
     traffic = None
     if after is not None:
         before = before or [0] * len(after)
-        traffic_seconds = (end - before_tick) / frequency
+        traffic_seconds = float(end - before_tick)
         traffic = {
             "Seconds": traffic_seconds,
-            "StartsBeforeOperationMs": (start - before_tick) * 1000 / frequency,
+            "StartsBeforeOperationMs": float(start - before_tick) * 1000,
             "Channels": [
                 {"Delivery": "Unreliable" if i == 0 else "ReliableOrdered",
                  "Channel": max(0, i - 1), "SendBytesPerSecond": (after[2 * i] - before[2 * i]) / traffic_seconds,
@@ -58,7 +73,7 @@ def window(data, start, end, before_tick, before, after):
         }
 
     return {
-        "LocalReadyMs": (end - start) * 1000 / frequency,
+        "LocalReadyMs": float(end - start) * 1000,
         "WallFrameMs": distribution(wall),
         "UnityFrameMs": distribution([row["UnityMs"] for row in frames]),
         "FramesOver16_7Ms": sum(ms > 16.7 for ms in wall),
@@ -72,7 +87,7 @@ def window(data, start, end, before_tick, before, after):
         "ReliableBacklogPeak": max((row["ReliableBacklog"] for row in frames), default=None),
         "Traffic": traffic,
         "Segments": [
-            {"Name": row["Name"], "Frame": row["Frame"], "Ms": (row["End"] - row["Start"]) * 1000 / frequency}
+            {"Name": row["Name"], "Frame": row["Frame"], "Ms": float(row["End"] - row["Start"]) * 1000}
             for row in data["Segments"] if start <= row["Start"] and row["End"] <= end and not row["Name"].startswith("Replica.")
         ],
     }
@@ -89,7 +104,7 @@ def elevator(data, origin, anchor):
         "AnchorFrame": origin,
         "WindowComplete": [row["Offset"] for row in frames] == list(range(-60, 61)),
         "Frames": frames,
-        "Callbacks": [{"Name": row["Name"], "Offset": row["Frame"] - origin, "Ms": (row["End"] - row["Start"]) * 1000 / frequency}
+        "Callbacks": [{"Name": row["Name"], "Offset": row["Frame"] - origin, "Ms": float(row["End"] - row["Start"]) * 1000}
                       for row in data["Segments"] if abs(row["Frame"] - origin) <= 60 and not row["Name"].startswith("Replica.")],
     }
 
@@ -137,6 +152,8 @@ def main():
             if any(run["TestModSha256"].lower() != mod or run["Scenario"] != name for run in data.values()):
                 raise ValueError(f"Capture provenance mismatch: {report}")
             attempt["RawCaptureSha256"] = {role["Role"]: sha256(path) for role, path in zip(roles, raw)}
+            for run in data.values():
+                align_clock(run)
             marks = {role: {mark["Name"]: mark["Tick"] for mark in run["Marks"]} for role, run in data.items()}
             traffic = {role: {mark["Name"]: mark["Traffic"] for mark in run["Traffic"]} for role, run in data.items()}
             for scenario in [*expected, "startup"]:
@@ -151,8 +168,7 @@ def main():
                     continue
                 shared = max(starts.values()) if scenario == "camp" else min(starts.values())
                 ends = {role: role_marks[end_name] for role, role_marks in marks.items()}
-                frequency = data["host"]["Frequency"]
-                pair_ms = (max(ends.values()) - shared) * 1000 / frequency
+                pair_ms = float(max(ends.values()) - shared) * 1000
                 record = {"Round": attempt["Round"], "TestModSha256": mod, "Scenario": scenario,
                           "GameRunPassed": attempt["Passed"], "BothReadyMs": pair_ms, "Roles": {}}
                 if scenario == "startup":
