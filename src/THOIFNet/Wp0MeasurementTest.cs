@@ -21,6 +21,11 @@ internal static class Wp0MeasurementTest
 {
     internal static readonly string? Scenario=Plugin.Isolated ? Environment.GetEnvironmentVariable("THOIFNET_WP0") : null;
     internal static bool Enabled => Scenario!=null;
+    internal static readonly bool B11Audit=Enabled && Environment.GetEnvironmentVariable("THOIFNET_WP0_B11_AUDIT")=="1";
+    internal static readonly bool B11aOff=B11Audit && Environment.GetEnvironmentVariable("THOIFNET_WP0_B11A_OFF")=="1";
+    internal static readonly bool B11bOff=B11Audit && Environment.GetEnvironmentVariable("THOIFNET_WP0_B11B_OFF")=="1";
+    internal static int CollisionQueries,CollisionCacheHits,CollisionBindings,CollisionLifetimes;
+    internal static long CollisionAllocationBytes;
     private static readonly List<Frame> frames=new(20000);
     private static readonly List<(string Name,long Tick,int Frame)> marks=new();
     private static readonly List<(string Name,long Start,long End,int Frame)> segments=new();
@@ -63,6 +68,8 @@ internal static class Wp0MeasurementTest
         public long Tick,Wall,AllocatedBytes,AllocationMarkerBytes,ResidentBytes,Update,LateUpdate,ResourceUpdate,ResourceCallbacks,ReplicaDestroy;
         public long FixedUpdate,Physics2D,PostLateUpdate,PresentAfterDraw,Probe,MonoUsedBytes,MonoHeapBytes;
         public long PreviousGcCollectNs,PreviousGcIncrementalNs,PreviousPresentWaitNs,PreviousTargetFpsWaitNs;
+        public int CollisionQueries,CollisionCacheHits,CollisionBindings,CollisionLifetimes;
+        public long CollisionAllocationBytes;
         public float UnityMs,ReplicaCreateMs;
     }
 
@@ -235,11 +242,15 @@ internal static class Wp0MeasurementTest
             PreviousGcCollectNs=gcCollect.Valid?gcCollect.LastValue:-1,
             PreviousGcIncrementalNs=gcIncremental.Valid?gcIncremental.LastValue:-1,
             PreviousPresentWaitNs=presentWait.Valid?presentWait.LastValue:-1,
-            PreviousTargetFpsWaitNs=targetFpsWait.Valid?targetFpsWait.LastValue:-1};
+            PreviousTargetFpsWaitNs=targetFpsWait.Valid?targetFpsWait.LastValue:-1,
+            CollisionQueries=CollisionQueries,CollisionCacheHits=CollisionCacheHits,CollisionBindings=CollisionBindings,
+            CollisionLifetimes=CollisionLifetimes,CollisionAllocationBytes=lastAllocation<0?-1:CollisionAllocationBytes};
         lastFrame=now;lastGc0=gc0;lastGc1=gc1;lastGc2=gc2;
         update=late=resourceUpdate=resourceCallbacks=destroy=0;
         fixedTicks=physicsTicks=frameEndTicks=presentTicks=0;
         fixedSteps=resourceCallbackCalls=0;creationMs=0;
+        CollisionQueries=CollisionCacheHits=CollisionBindings=CollisionLifetimes=0;
+        CollisionAllocationBytes=0;
         frame.Probe=Stopwatch.GetTimestamp()-now;
         frames.Add(frame);
     }
@@ -257,7 +268,7 @@ internal static class Wp0MeasurementTest
                 Quality=QualitySettings.names[QualitySettings.GetQualityLevel()],SystemInfo.processorType,SystemInfo.graphicsDeviceName,
                 SystemInfo.systemMemorySize,SystemInfo.operatingSystem},
             Marks=marks.Select(m=>new {m.Name,m.Tick,m.Frame}),Segments=segments.Select(s=>new {s.Name,s.Start,s.End,s.Frame}),
-            Traffic=traffic.Select(t=>new {t.Name,t.Traffic}),LoopPhases=loopPhases,Frames=frames};
+            Traffic=traffic.Select(t=>new {t.Name,t.Traffic}),LoopPhases=loopPhases,B11Audit,B11aOff,B11bOff,Frames=frames};
         File.WriteAllText(Path.Combine(Plugin.SaveDirectory,"wp0.json"),JsonConvert.SerializeObject(data));
     }
 }

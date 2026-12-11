@@ -1,0 +1,434 @@
+diff --git a/src/THOIFNet/CombatTips.cs b/src/THOIFNet/CombatTips.cs
+index de6bc68..bdcdaca 100644
+--- a/src/THOIFNet/CombatTips.cs
++++ b/src/THOIFNet/CombatTips.cs
+@@ -158,7 +158,8 @@ internal static class CombatTips
+             if(center.x<0 || center.x>Screen.width || center.y<0 || center.y>Screen.height) continue;
+             tip.Seen=true;VisibleWarnings++;
+ #if THOIFNET_TEST
+-            if(Plugin.Isolated) Plugin.Instance.StartCoroutine(CaptureWarning());
++            if(Plugin.Isolated && IntegrationTest.AutomaticCapture("invincibility-warning",warning:true))
++                Plugin.Instance.StartCoroutine(CaptureWarning());
+ #endif
+             break;
+         }
+@@ -168,6 +169,7 @@ internal static class CombatTips
+     {
+         yield return new WaitForSecondsRealtime(.3f);
+         yield return new WaitForEndOfFrame();
++        using var capture=new Wp0MeasurementTest.Segment("Capture.Warning");
+         ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"invincibility-warning.png"));
+     }
+ #endif
+diff --git a/src/THOIFNet/Diagnostics.cs b/src/THOIFNet/Diagnostics.cs
+index 9a3f120..ff1cbf1 100644
+--- a/src/THOIFNet/Diagnostics.cs
++++ b/src/THOIFNet/Diagnostics.cs
+@@ -19,6 +19,7 @@ internal static class Diagnostics
+     }
+     internal static void Capture(string filename="visual-diagnostics.json")
+     {
++        if(!IntegrationTest.AutomaticCapture(filename)) return;
+         var cameras=Camera.allCameras.Select(c=>new {
+             name=c.name,active=c.isActiveAndEnabled,position=c.transform.position.ToString(),rotation=c.transform.eulerAngles.ToString(),
+             c.orthographicSize,c.orthographic,c.cullingMask,clear=c.clearFlags.ToString(),c.depth,
+diff --git a/src/THOIFNet/HeroCampTest.cs b/src/THOIFNet/HeroCampTest.cs
+index ecd21ab..9b55138 100644
+--- a/src/THOIFNet/HeroCampTest.cs
++++ b/src/THOIFNet/HeroCampTest.cs
+@@ -123,7 +123,10 @@ internal static class HeroCampTest
+             !EquipPanel.Instance.gameObject.activeInHierarchy && !JieSuan_Final.Instance.CantOprate);
+         JieSuan_Final.Instance.Close(1);
+     }
+-    private static void Shot(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,name+".png"));
++    private static void Shot(string name)
++    {
++        if(IntegrationTest.AutomaticCapture(name)) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,name+".png"));
++    }
+     private static IEnumerator Interrupt(NetworkSession room,string boundary)
+     {
+         var pair=room.Pair!;
+diff --git a/src/THOIFNet/HeroEndgameTest.cs b/src/THOIFNet/HeroEndgameTest.cs
+index e697335..1084619 100644
+--- a/src/THOIFNet/HeroEndgameTest.cs
++++ b/src/THOIFNet/HeroEndgameTest.cs
+@@ -301,6 +301,21 @@ internal static class HeroEndgameTest
+             }
+             yield return Wait("battle playable",()=>camp.Phase==CampPhase.Fighting && room.World.Hud.Ready && room.World.Hud.BossMax>0,
+                 Mode is "EndHidden" or "EndHiddenCut" ? 220 : 100);
++            if(Wp0MeasurementTest.Scenario=="settlement" && Environment.GetEnvironmentVariable("THOIFNET_WP3_HERO")=="1")
++            {
++                if(room.Host)
++                {
++                    foreach(var actor in ActorContexts.Actors) using(actor.Enter()) actor.Player.InvincibleTime=99999;
++                    Plugin.Log.LogInfo($"WP3 Hero combat level={run.Level} Boss={Boss.Instance.name}");
++                }
++                Mark("wp3-hero-combat-"+room.Host);
++                yield return Wait("both peers ready for WP3 Hero combat",()=>Seen("wp3-hero-combat-"+!room.Host));
++                Wp0MeasurementTest.Mark("dense-hero.start");
++                yield return new WaitForSecondsRealtime(18);
++                Wp0MeasurementTest.Mark("dense-hero.ready");
++                Mark("wp3-hero-sampled-"+room.Host);
++                yield return Wait("both peers sampled WP3 Hero combat",()=>Seen("wp3-hero-sampled-"+!room.Host));
++            }
+             if(room.Host)
+             {
+                 var hazards=UnityEngine.Object.FindObjectsByType<Collider2D>(FindObjectsInactive.Include,FindObjectsSortMode.None)
+diff --git a/src/THOIFNet/HeroExpeditionTest.cs b/src/THOIFNet/HeroExpeditionTest.cs
+index 0821458..dc81293 100644
+--- a/src/THOIFNet/HeroExpeditionTest.cs
++++ b/src/THOIFNet/HeroExpeditionTest.cs
+@@ -18,7 +18,7 @@ internal static class HeroExpeditionTest
+     private static IEnumerator Capture(string name)
+     {
+         var directory = Environment.GetEnvironmentVariable("THOIFNET_EXPEDITION_SCREENSHOTS");
+-        if (directory == null) yield break;
++        if (directory == null || !IntegrationTest.AutomaticCapture(name)) yield break;
+         yield return new WaitForSecondsRealtime(.65f);
+         yield return new WaitForEndOfFrame();
+         var texture = ScreenCapture.CaptureScreenshotAsTexture();
+@@ -105,6 +105,17 @@ internal static class HeroExpeditionTest
+         if(Wp0MeasurementTest.Scenario=="expedition")
+         {
+             yield return Wp0ScenarioTest.Expedition(room);
++            if(Environment.GetEnvironmentVariable("THOIFNET_WP3_BOSS")!=null)
++            {
++                Mark("wp3-camp-return-"+room.Host);
++                yield return Wait("WP3 both peers returned to camp",()=>Seen("wp3-camp-return-"+!room.Host));
++                if(room.Host) Plugin.Instance.LeaveRoom();
++                yield return Wait("WP3 expedition room cleanup",()=>!CoopSession.Active && !Plugin.Instance.LeavingRoom &&
++                    Plugin.Instance.Room==null && MainMenuPanel.Instance && MainMenuPanel.Instance.gameObject.activeInHierarchy);
++                Plugin.Log.LogInfo("HERO CAMP PASS WP3 projectile expedition");
++                Application.Quit();
++                yield break;
++            }
+             yield return Elevator(room,hero,room.Host?1:2);
+             yield break;
+         }
+diff --git a/src/THOIFNet/HeroPostBattleTest.cs b/src/THOIFNet/HeroPostBattleTest.cs
+index 6b0cada..da9e5e2 100644
+--- a/src/THOIFNet/HeroPostBattleTest.cs
++++ b/src/THOIFNet/HeroPostBattleTest.cs
+@@ -182,6 +182,7 @@ internal static class HeroPostBattleTest
+ 
+     private static void CaptureWaitingFrame(string name)
+     {
++        if(!IntegrationTest.AutomaticCapture(name)) return;
+         var frame=ScreenCapture.CaptureScreenshotAsTexture();
+         try
+         {
+@@ -405,6 +406,7 @@ internal static class HeroPostBattleTest
+ 
+     private static IEnumerator Shot(string name)
+     {
++        if(!IntegrationTest.AutomaticCapture(name)) yield break;
+         yield return new WaitForEndOfFrame();
+         ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Plugin.SaveDirectory,name+".png"));
+     }
+diff --git a/src/THOIFNet/IntegrationTest.cs b/src/THOIFNet/IntegrationTest.cs
+index 55ea394..fde1af2 100644
+--- a/src/THOIFNet/IntegrationTest.cs
++++ b/src/THOIFNet/IntegrationTest.cs
+@@ -13,6 +13,15 @@ internal static class IntegrationTest
+ {
+     internal static readonly bool Benchmark=Environment.GetCommandLineArgs().Contains("--thoifnet-benchmark");
+     internal static readonly bool Flow=Environment.GetCommandLineArgs().Contains("--thoifnet-flowtest");
++    private static readonly bool warningCaptureProbe=Environment.GetEnvironmentVariable("THOIFNET_WP0_WARNING_CAPTURE")=="1";
++
++    internal static bool AutomaticCapture(string name,bool warning=false)
++    {
++        bool allowed=!(Benchmark || Wp0MeasurementTest.Enabled) ||
++            (warning && Wp0MeasurementTest.Enabled && warningCaptureProbe);
++        Wp0MeasurementTest.Event((allowed?"Capture.Scheduled:":"Capture.Suppressed:")+name);
++        return allowed;
++    }
+     private static void Check(bool condition,string message)
+     {
+         if(!condition) throw new InvalidOperationException("FLOWTEST failed: "+message);
+@@ -88,13 +97,13 @@ internal static class IntegrationTest
+                     seen++;
+                     killAt=Time.realtimeSinceStartup+(stage==4?24:10);
+                     Plugin.Log.LogInfo("FLOWTEST stage="+(stage+1)+"/"+boss.Stages.Count);
+-                    if(!Benchmark) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host-stage-"+(stage+1)+".png"));
++                    if(AutomaticCapture("host-stage")) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host-stage-"+(stage+1)+".png"));
+                 }
+                 // Accelerate each phase through the original HP setter; do not bypass phase scripts.
+                 if(Time.realtimeSinceStartup>killAt)
+                 {
+-                    if(!Benchmark) Diagnostics.Capture();
+-                    if(!Benchmark) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host-stage-"+(stage+1)+"-attack.png"));
++                    Diagnostics.Capture();
++                    if(AutomaticCapture("host-stage-attack")) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host-stage-"+(stage+1)+"-attack.png"));
+                     boss.CurHP=0;
+                 }
+             }
+@@ -115,7 +124,7 @@ internal static class IntegrationTest
+             yield return new WaitForEndOfFrame();
+             Presentation(network);
+             Diagnostics.Capture("health-"+width+".json");
+-            ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"health-"+width+".png"));
++            if(AutomaticCapture("health")) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"health-"+width+".png"));
+             yield return null;
+         }
+     }
+diff --git a/src/THOIFNet/WorldReplication.cs b/src/THOIFNet/WorldReplication.cs
+index 339ac1b..db44e22 100644
+--- a/src/THOIFNet/WorldReplication.cs
++++ b/src/THOIFNet/WorldReplication.cs
+@@ -1132,7 +1132,7 @@ internal sealed class WorldReplication
+         var header=true;
+         uint sweep=critical?++criticalSweep:++regularSweep;
+ #if THOIFNET_TEST
+-        if(Plugin.Isolated && CoopSession.InBossFlow && !IntegrationTest.Benchmark && tick==120) {Diagnostics.Capture();ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host.png"));}
++        if(Plugin.Isolated && CoopSession.InBossFlow && tick==120 && IntegrationTest.AutomaticCapture("host")) {Diagnostics.Capture();ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host.png"));}
+ #endif
+         foreach(var entity in critical?(IEnumerable<Entity>)native.Values:ResumeRegularEntities())
+         {
+diff --git a/src/THOIFNet/Wp0MeasurementTest.cs b/src/THOIFNet/Wp0MeasurementTest.cs
+index 757f484..7b43ac2 100644
+--- a/src/THOIFNet/Wp0MeasurementTest.cs
++++ b/src/THOIFNet/Wp0MeasurementTest.cs
+@@ -5,6 +5,7 @@ using System.Diagnostics;
+ using System.IO;
+ using System.Linq;
+ using System.Reflection;
++using System.Runtime.InteropServices;
+ using HarmonyLib;
+ using Newtonsoft.Json;
+ using UnityEngine;
+@@ -20,29 +21,70 @@ internal static class Wp0MeasurementTest
+ {
+     internal static readonly string? Scenario=Plugin.Isolated ? Environment.GetEnvironmentVariable("THOIFNET_WP0") : null;
+     internal static bool Enabled => Scenario!=null;
++    internal static readonly bool B11Audit=Enabled && Environment.GetEnvironmentVariable("THOIFNET_WP0_B11_AUDIT")=="1";
++    internal static readonly bool B11aOff=B11Audit && Environment.GetEnvironmentVariable("THOIFNET_WP0_B11A_OFF")=="1";
++    internal static readonly bool B11bOff=B11Audit && Environment.GetEnvironmentVariable("THOIFNET_WP0_B11B_OFF")=="1";
++    internal static int CollisionQueries,CollisionCacheHits,CollisionBindings,CollisionLifetimes;
++    internal static long CollisionAllocationBytes;
+     private static readonly List<Frame> frames=new(20000);
+     private static readonly List<(string Name,long Tick,int Frame)> marks=new();
+     private static readonly List<(string Name,long Start,long End,int Frame)> segments=new();
+     private static readonly List<(string Name,long[]? Traffic)> traffic=new();
+     private static NetworkSession? lastRoom;
+-    private static Process process=null!;
++    private static long sharedClockOffset;
+     private static long started,lastFrame,lastAllocation=-1,lastMemoryUpdate,rss;
+     private static long updateStart,lateStart,update,late,resourceUpdate,resourceCallbacks,destroy;
+-    private static int resourceCallbackCalls,lastGc0,lastGc1,lastGc2;
++    private static long fixedStart,physicsStart,frameEndStart,presentStart,fixedTicks,physicsTicks,frameEndTicks,presentTicks;
++    private static int resourceCallbackCalls,lastGc0,lastGc1,lastGc2,fixedSteps;
+     private static ProfilerRecorder allocationMarker;
++    private static ProfilerRecorder gcCollect,gcIncremental,presentWait,targetFpsWait;
++    private static string[] loopPhases=Array.Empty<string>();
++
++    [StructLayout(LayoutKind.Sequential)]
++    private struct ProcessMemoryCounters
++    {
++        internal uint Size,PageFaults;
++        internal UIntPtr PeakWorkingSet,WorkingSet,PeakPagedPool,PagedPool,PeakNonPagedPool,NonPagedPool,Pagefile,PeakPagefile;
++    }
++
++    [DllImport("kernel32.dll")]
++    private static extern IntPtr GetCurrentProcess();
++
++    [DllImport("kernel32.dll")]
++    [return: MarshalAs(UnmanagedType.Bool)]
++    private static extern bool QueryPerformanceCounter(out long counter);
++
++    [DllImport("kernel32.dll")]
++    [return: MarshalAs(UnmanagedType.Bool)]
++    private static extern bool QueryPerformanceFrequency(out long frequency);
++
++    [DllImport("psapi.dll",SetLastError=true)]
++    [return: MarshalAs(UnmanagedType.Bool)]
++    private static extern bool GetProcessMemoryInfo(IntPtr process,ref ProcessMemoryCounters counters,uint size);
+ 
+     private struct Frame
+     {
+-        public int Number,Gc0,Gc1,Gc2,Entities,ReliableBacklog,ResourceCallbackCalls;
++        public int Number,Gc0,Gc1,Gc2,Entities,ReliableBacklog,ResourceCallbackCalls,FixedSteps;
+         public long Tick,Wall,AllocatedBytes,AllocationMarkerBytes,ResidentBytes,Update,LateUpdate,ResourceUpdate,ResourceCallbacks,ReplicaDestroy;
++        public long FixedUpdate,Physics2D,PostLateUpdate,PresentAfterDraw,Probe,MonoUsedBytes,MonoHeapBytes;
++        public long PreviousGcCollectNs,PreviousGcIncrementalNs,PreviousPresentWaitNs,PreviousTargetFpsWaitNs;
++        public int CollisionQueries,CollisionCacheHits,CollisionBindings,CollisionLifetimes;
++        public long CollisionAllocationBytes;
+         public float UnityMs,ReplicaCreateMs;
+     }
+ 
+     internal static void Start(Harmony harmony)
+     {
+         if(!Enabled) return;
+-        process=Process.GetCurrentProcess();
++        using var process=Process.GetCurrentProcess();
+         started=Stopwatch.GetTimestamp()-(long)((DateTime.UtcNow-process.StartTime.ToUniversalTime()).TotalSeconds*Stopwatch.Frequency);
++        // Mono's stopwatch origin differs between Unity processes. Export an
++        // offset to the system counter so sub-frame operations can be timed across peers.
++        if(!QueryPerformanceFrequency(out var sharedFrequency)) throw new InvalidOperationException("Windows performance counter unavailable");
++        long before=Stopwatch.GetTimestamp();
++        if(!QueryPerformanceCounter(out var sharedClock)) throw new InvalidOperationException("Windows performance counter unavailable");
++        long after=Stopwatch.GetTimestamp();
++        sharedClockOffset=(long)(sharedClock*(decimal)Stopwatch.Frequency/sharedFrequency)-(before+(after-before)/2);
+         lastGc0=GC.CollectionCount(0);lastGc1=GC.CollectionCount(1);lastGc2=GC.CollectionCount(2);
+         QualitySettings.vSyncCount=0;
+         Application.targetFrameRate=60;
+@@ -52,13 +94,24 @@ internal static class Wp0MeasurementTest
+         Plugin.Log.LogInfo("WP0 profiler allocation markers: "+string.Join(", ",markers.Select(m=>$"{m.Name} ({m.UnitType})")));
+         allocationMarker=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"GC.Alloc",1,
+             ProfilerRecorderOptions.SumAllSamplesInFrame|ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
++        gcCollect=TimingRecorder("GC.Collect");
++        gcIncremental=TimingRecorder("GC.CollectIncremental");
++        presentWait=TimingRecorder("Gfx.WaitForPresentOnGfxThread");
++        targetFpsWait=TimingRecorder("WaitForTargetFPS");
+         var loop=PlayerLoop.GetCurrentPlayerLoop();
++        loopPhases=loop.subSystemList.SelectMany(LoopNames).ToArray();
+         Bracket(ref loop,typeof(Update.ScriptRunBehaviourUpdate),
+             () => updateStart=Stopwatch.GetTimestamp(), () => update=Stopwatch.GetTimestamp()-updateStart);
+         Bracket(ref loop,typeof(PreLateUpdate.ScriptRunBehaviourLateUpdate),
+             () => lateStart=Stopwatch.GetTimestamp(), () => late=Stopwatch.GetTimestamp()-lateStart);
+-        ref var postLate=ref loop.subSystemList[Array.FindIndex(loop.subSystemList,s=>s.type==typeof(PostLateUpdate))];
+-        postLate.subSystemList=postLate.subSystemList.Append(new PlayerLoopSystem {type=typeof(Wp0MeasurementTest),updateDelegate=FrameEnd}).ToArray();
++        Bracket(ref loop,typeof(FixedUpdate),
++            () => fixedStart=Stopwatch.GetTimestamp(), () => {fixedTicks+=Stopwatch.GetTimestamp()-fixedStart;fixedSteps++;});
++        Bracket(ref loop,typeof(FixedUpdate.Physics2DFixedUpdate),
++            () => physicsStart=Stopwatch.GetTimestamp(), () => physicsTicks+=Stopwatch.GetTimestamp()-physicsStart);
++        Bracket(ref loop,typeof(PostLateUpdate.PresentAfterDraw),
++            () => presentStart=Stopwatch.GetTimestamp(), () => presentTicks=Stopwatch.GetTimestamp()-presentStart);
++        Bracket(ref loop,typeof(PostLateUpdate),
++            () => frameEndStart=Stopwatch.GetTimestamp(), () => {frameEndTicks=Stopwatch.GetTimestamp()-frameEndStart;FrameEnd();});
+         PlayerLoop.SetPlayerLoop(loop);
+         foreach(var method in new MethodBase[] {
+             AccessTools.Method(typeof(ResourceManager),"Update",new[]{typeof(float)}),
+@@ -74,6 +127,26 @@ internal static class Wp0MeasurementTest
+             harmony.Patch(method,prefix:new HarmonyMethod(typeof(Wp0MeasurementTest),nameof(TimingPrefix)),
+                 postfix:new HarmonyMethod(typeof(Wp0MeasurementTest),nameof(TimingPostfix)));
+         Application.quitting+=Save;
++
++        ProfilerRecorder TimingRecorder(string name)
++        {
++            foreach(var handle in handles)
++            {
++                var description=ProfilerRecorderHandle.GetDescription(handle);
++                if(description.Name==name && description.UnitType==ProfilerMarkerDataUnit.TimeNanoseconds)
++                    return ProfilerRecorder.StartNew(description.Category,name,1,
++                        ProfilerRecorderOptions.SumAllSamplesInFrame|ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
++            }
++            return default;
++        }
++
++        static IEnumerable<string> LoopNames(PlayerLoopSystem node)
++        {
++            yield return node.type.FullName;
++            if(node.subSystemList!=null)
++                foreach(var child in node.subSystemList)
++                    foreach(var name in LoopNames(child)) yield return name;
++        }
+     }
+ 
+     private static bool Bracket(ref PlayerLoopSystem parent,Type target,PlayerLoopSystem.UpdateFunction before,PlayerLoopSystem.UpdateFunction after)
+@@ -119,6 +192,13 @@ internal static class Wp0MeasurementTest
+         traffic.Add((name,(NetworkSession.Instance??lastRoom)?.Wp0Traffic()));
+     }
+ 
++    internal static void Event(string name)
++    {
++        if(!Enabled) return;
++        long tick=Stopwatch.GetTimestamp();
++        segments.Add((name,tick,tick,Time.frameCount));
++    }
++
+     internal readonly struct Segment : IDisposable
+     {
+         private readonly string name;
+@@ -138,23 +218,41 @@ internal static class Wp0MeasurementTest
+         long now=Stopwatch.GetTimestamp();
+         if(now-lastMemoryUpdate>=Stopwatch.Frequency/2)
+         {
+-            process.Refresh();
+-            rss=process.WorkingSet64;
++            // Unity's Mono Process.WorkingSet64 reported zero in the frozen WP0 captures.
++            uint size=(uint)Marshal.SizeOf<ProcessMemoryCounters>();
++            var counters=new ProcessMemoryCounters {Size=size};
++            if(!GetProcessMemoryInfo(GetCurrentProcess(),ref counters,size))
++                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
++            rss=(long)counters.WorkingSet.ToUInt64();
+             lastMemoryUpdate=now;
+         }
+         var room=NetworkSession.Instance;
+         if(room!=null) lastRoom=room;
+         int gc0=GC.CollectionCount(0),gc1=GC.CollectionCount(1),gc2=GC.CollectionCount(2);
+-        frames.Add(new Frame {Number=Time.frameCount,Tick=now,Wall=lastFrame==0?0:now-lastFrame,
++        var frame=new Frame {Number=Time.frameCount,Tick=now,Wall=lastFrame==0?0:now-lastFrame,
+             UnityMs=Time.unscaledDeltaTime*1000,AllocatedBytes=Performance.Wp0AllocationDelta(ref lastAllocation),
+             AllocationMarkerBytes=allocationMarker.Valid?allocationMarker.LastValue:-1,
+             ResidentBytes=rss,Gc0=gc0-lastGc0,Gc1=gc1-lastGc1,Gc2=gc2-lastGc2,
+             Update=update,LateUpdate=late,ResourceUpdate=resourceUpdate,ResourceCallbacks=resourceCallbacks,
+             ResourceCallbackCalls=resourceCallbackCalls,Entities=room?.World.EntityCount??0,
+-            ReliableBacklog=room?.ReliableBacklog??0,ReplicaCreateMs=creationMs,ReplicaDestroy=destroy});
++            ReliableBacklog=room?.ReliableBacklog??0,ReplicaCreateMs=creationMs,ReplicaDestroy=destroy,
++            FixedSteps=fixedSteps,FixedUpdate=fixedTicks,Physics2D=physicsTicks,PostLateUpdate=frameEndTicks,PresentAfterDraw=presentTicks,
++            MonoUsedBytes=UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(),
++            MonoHeapBytes=UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong(),
++            PreviousGcCollectNs=gcCollect.Valid?gcCollect.LastValue:-1,
++            PreviousGcIncrementalNs=gcIncremental.Valid?gcIncremental.LastValue:-1,
++            PreviousPresentWaitNs=presentWait.Valid?presentWait.LastValue:-1,
++            PreviousTargetFpsWaitNs=targetFpsWait.Valid?targetFpsWait.LastValue:-1,
++            CollisionQueries=CollisionQueries,CollisionCacheHits=CollisionCacheHits,CollisionBindings=CollisionBindings,
++            CollisionLifetimes=CollisionLifetimes,CollisionAllocationBytes=lastAllocation<0?-1:CollisionAllocationBytes};
+         lastFrame=now;lastGc0=gc0;lastGc1=gc1;lastGc2=gc2;
+         update=late=resourceUpdate=resourceCallbacks=destroy=0;
+-        resourceCallbackCalls=0;creationMs=0;
++        fixedTicks=physicsTicks=frameEndTicks=presentTicks=0;
++        fixedSteps=resourceCallbackCalls=0;creationMs=0;
++        CollisionQueries=CollisionCacheHits=CollisionBindings=CollisionLifetimes=0;
++        CollisionAllocationBytes=0;
++        frame.Probe=Stopwatch.GetTimestamp()-now;
++        frames.Add(frame);
+     }
+ 
+     private static float creationMs;
+@@ -165,12 +263,12 @@ internal static class Wp0MeasurementTest
+ 
+     private static void Save()
+     {
+-        var data=new {Scenario,TestModSha256=NetworkSession.ModHash,Started=started,Frequency=Stopwatch.Frequency,
++        var data=new {Scenario,TestModSha256=NetworkSession.ModHash,Started=started,Frequency=Stopwatch.Frequency,SharedClockOffset=sharedClockOffset,
+             Environment=new {Screen.width,Screen.height,Application.targetFrameRate,QualitySettings.vSyncCount,
+                 Quality=QualitySettings.names[QualitySettings.GetQualityLevel()],SystemInfo.processorType,SystemInfo.graphicsDeviceName,
+                 SystemInfo.systemMemorySize,SystemInfo.operatingSystem},
+             Marks=marks.Select(m=>new {m.Name,m.Tick,m.Frame}),Segments=segments.Select(s=>new {s.Name,s.Start,s.End,s.Frame}),
+-            Traffic=traffic.Select(t=>new {t.Name,t.Traffic}),Frames=frames};
++            Traffic=traffic.Select(t=>new {t.Name,t.Traffic}),LoopPhases=loopPhases,B11Audit,B11aOff,B11bOff,Frames=frames};
+         File.WriteAllText(Path.Combine(Plugin.SaveDirectory,"wp0.json"),JsonConvert.SerializeObject(data));
+     }
+ }
+diff --git a/src/THOIFNet/Wp0ScenarioTest.cs b/src/THOIFNet/Wp0ScenarioTest.cs
+index be05955..3b2c9d7 100644
+--- a/src/THOIFNet/Wp0ScenarioTest.cs
++++ b/src/THOIFNet/Wp0ScenarioTest.cs
+@@ -1,4 +1,5 @@
+ #if THOIFNET_TEST
++using System;
+ using System.Collections;
+ using System.Linq;
+ using UnityEngine;
+@@ -43,13 +44,17 @@ internal static class Wp0ScenarioTest
+         var hero=CoopSession.Hero!;
+         yield return Wait("WP0 compass",Compass);
+         yield return Both(room,"initial-compass");
++        var projectileBoss=Environment.GetEnvironmentVariable("THOIFNET_WP3_BOSS");
+         if(host)
+         {
+             // Sample the final available stage of the vanilla Extra boss.
+-            var mode=EncounterCatalog.Definition(new EncounterSelection(9)).Normal;
+-            room.Lobby.SelectEncounter(new EncounterSelection(9,stage:mode.stageIndex.Take(mode.stageNames.Count).Last()));
++            int boss=int.Parse(projectileBoss??"9");
++            var mode=EncounterCatalog.Definition(new EncounterSelection(boss)).Normal;
++            room.Lobby.SelectEncounter(new EncounterSelection(boss,stage:mode.stageIndex.Take(mode.stageNames.Count).Last()));
+         }
+-        for(int i=1;i<=10;i++)
++        // Retain the exact WP0 warm-up for its frozen Doremy comparison.
++        int preparationRounds=projectileBoss==null || projectileBoss=="9"?10:0;
++        for(int i=1;i<=preparationRounds;i++)
+         {
+             if(host) {Probe.Mark("equipment-"+i+".start");room.Lobby.EnterEquipment();}
+             yield return Wait("WP0 equipment "+i,Equipment);

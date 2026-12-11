@@ -155,19 +155,48 @@ internal static class ProjectileOwners
 
     internal static Bullet? FindBullet(Collider2D collider)
     {
+#if THOIFNET_TEST
+        if(Wp0MeasurementTest.B11Audit) Wp0MeasurementTest.CollisionQueries++;
+        if(Wp0MeasurementTest.B11bOff) return collider.GetComponentInParent<Bullet>();
+#endif
         if(colliders.TryGetValue(collider,out var binding))
         {
-            if(binding.Matches(collider)) return binding.Bullet;
+            if(binding.Matches(collider))
+            {
+#if THOIFNET_TEST
+                if(Wp0MeasurementTest.B11Audit) Wp0MeasurementTest.CollisionCacheHits++;
+#endif
+                return binding.Bullet;
+            }
             colliders.Remove(collider);
         }
         var bullet=collider.GetComponentInParent<Bullet>();
-        if(bullet!=null) colliders.Add(collider,new Binding(bullet,collider.transform));
+        if(bullet!=null)
+        {
+#if THOIFNET_TEST
+            long allocation=-1;
+            if(Wp0MeasurementTest.B11Audit)
+            {
+                Wp0MeasurementTest.CollisionBindings++;
+                if(!lifetimes.TryGetValue(bullet,out _)) Wp0MeasurementTest.CollisionLifetimes++;
+                Performance.Wp0AllocationDelta(ref allocation);
+            }
+#endif
+            colliders.Add(collider,new Binding(bullet,collider.transform));
+#if THOIFNET_TEST
+            if(Wp0MeasurementTest.B11Audit)
+                Wp0MeasurementTest.CollisionAllocationBytes+=Math.Max(0,Performance.Wp0AllocationDelta(ref allocation));
+#endif
+        }
         return bullet;
     }
 
     internal static void Reuse(Bullet bullet)
     {
         Owners.Remove(bullet.GetInstanceID());
+#if THOIFNET_TEST
+        if(Wp0MeasurementTest.B11bOff) return;
+#endif
         if(lifetimes.TryGetValue(bullet,out var lifetime))
         {
             lifetime.Reused=true;

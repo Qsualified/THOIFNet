@@ -158,14 +158,28 @@ internal static class ActorContexts
         if(target is BaseBuff buff) return Resolve(buff.Owner.Mono);
         if (target == null) return null;
         var type = target.GetType();
+#if THOIFNET_TEST
+        if(Wp0MeasurementTest.B11aOff)
+        {
+            if(!reflectionOwnerFields.TryGetValue(type,out var field))
+                reflectionOwnerFields[type]=field=type.GetField("<>4__this",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic);
+            return field==null?null:Resolve(field.GetValue(target));
+        }
+#endif
         if(!ownerFields.TryGetValue(type,out var readOwner))
             ownerFields[type]=readOwner=CompileOwnerField(type);
         return readOwner==null?null:Resolve(readOwner(target));
     }
+#if THOIFNET_TEST
+    private static readonly Dictionary<Type,FieldInfo?> reflectionOwnerFields=new();
+#endif
     private static Func<object,object?>? CompileOwnerField(Type type)
     {
         var field=type.GetField("<>4__this",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic);
         if(field==null) return null;
+#if THOIFNET_TEST
+        using var compilation=Wp0MeasurementTest.Enabled?new Wp0MeasurementTest.Segment("B11a.Compile:"+type.FullName):default;
+#endif
         var declaring=field.DeclaringType!;
         var method=new DynamicMethod("ReadClosureOwner",typeof(object),new[]{typeof(object)},typeof(ActorContexts).Module,true);
         var il=method.GetILGenerator();
