@@ -239,10 +239,10 @@ internal static class Wp0MeasurementTest
             FixedSteps=fixedSteps,FixedUpdate=fixedTicks,Physics2D=physicsTicks,PostLateUpdate=frameEndTicks,PresentAfterDraw=presentTicks,
             MonoUsedBytes=UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(),
             MonoHeapBytes=UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong(),
-            PreviousGcCollectNs=gcCollect.Valid?gcCollect.LastValue:-1,
-            PreviousGcIncrementalNs=gcIncremental.Valid?gcIncremental.LastValue:-1,
-            PreviousPresentWaitNs=presentWait.Valid?presentWait.LastValue:-1,
-            PreviousTargetFpsWaitNs=targetFpsWait.Valid?targetFpsWait.LastValue:-1,
+            PreviousGcCollectNs=TakeTimingSample(gcCollect),
+            PreviousGcIncrementalNs=TakeTimingSample(gcIncremental),
+            PreviousPresentWaitNs=TakeTimingSample(presentWait),
+            PreviousTargetFpsWaitNs=TakeTimingSample(targetFpsWait),
             CollisionQueries=CollisionQueries,CollisionCacheHits=CollisionCacheHits,CollisionBindings=CollisionBindings,
             CollisionLifetimes=CollisionLifetimes,CollisionAllocationBytes=lastAllocation<0?-1:CollisionAllocationBytes};
         lastFrame=now;lastGc0=gc0;lastGc1=gc1;lastGc2=gc2;
@@ -253,6 +253,16 @@ internal static class Wp0MeasurementTest
         CollisionAllocationBytes=0;
         frame.Probe=Stopwatch.GetTimestamp()-now;
         frames.Add(frame);
+    }
+
+    private static long TakeTimingSample(ProfilerRecorder recorder)
+    {
+        if(!recorder.Valid) return -1;
+        // A marker that did not run leaves its previous sample in the buffer.
+        if(recorder.Count==0) return 0;
+        long value=recorder.LastValue;
+        recorder.Reset();
+        return value;
     }
 
     private static float creationMs;

@@ -263,7 +263,7 @@ public sealed class Plugin : BaseUnityPlugin
             }
             yield return new WaitForSecondsRealtime(5);
             if(Environment.GetEnvironmentVariable("THOIFNET_VISUAL_PREFABS")=="1") yield return VisualTest.AuditPrefabs();
-            ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"smoke.png"));
+            if(IntegrationTest.AutomaticCapture("smoke")) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"smoke.png"));
             yield return new WaitForSecondsRealtime(2);
             Application.Quit();
         }
@@ -404,7 +404,8 @@ public sealed class Plugin : BaseUnityPlugin
                     {
                         deathCaptured=true;
                         yield return new WaitForEndOfFrame();
-                        if(!IntegrationTest.Benchmark) {Diagnostics.Capture("health-dead.json");ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"health-dead.png"));}
+                        Diagnostics.Capture("health-dead.json");
+                        if(IntegrationTest.AutomaticCapture("health-dead")) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"health-dead.png"));
                         if(!CoopHud.HealthRoot!.GetComponentsInChildren<UnityEngine.UI.Text>().Single().text.Contains("观战")) throw new InvalidOperationException("Dead player HUD lacks spectator status");
                         Log.LogInfo("FLOWTEST PASS dead player HUD shows spectator status");
                     }
@@ -413,15 +414,15 @@ public sealed class Plugin : BaseUnityPlugin
                     {
                         lastStage=network.World.BossStage;
                         captureAt=Time.realtimeSinceStartup+(lastStage==5?18:7);
-                        if(!IntegrationTest.Benchmark) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client-stage-"+lastStage+".png"));
+                        if(IntegrationTest.AutomaticCapture("client-stage")) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client-stage-"+lastStage+".png"));
                         Log.LogInfo("FLOWTEST client stage="+lastStage);
                     }
                     if(Time.realtimeSinceStartup>=captureAt)
                     {
                         yield return new WaitForEndOfFrame();
-                        if(!IntegrationTest.Benchmark) Diagnostics.Capture("client-stage-"+lastStage+".json");
+                        Diagnostics.Capture("client-stage-"+lastStage+".json");
                         IntegrationTest.Presentation(network);
-                        if(!IntegrationTest.Benchmark) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client-stage-"+lastStage+"-attack.png"));
+                        if(IntegrationTest.AutomaticCapture("client-stage-attack")) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client-stage-"+lastStage+"-attack.png"));
                         captureAt=float.PositiveInfinity;
                     }
                     if(network.Epoch==firstBossEpoch+1 && CoopSession.Finished && network.World.BossStage==5) break;
@@ -472,9 +473,9 @@ public sealed class Plugin : BaseUnityPlugin
             Log.LogInfo("PRESENTATIONTEST PASS native P2 HUD and background; pooled="+network.World.ReusedReplicas+" created="+network.World.CreatedReplicas);
             yield return new WaitForEndOfFrame();
             IntegrationTest.Presentation(network);
-            if(!IntegrationTest.Benchmark) Diagnostics.Capture();
+            Diagnostics.Capture();
             Log.LogInfo("NETTEST snapshots="+network.World.ReceivedSnapshots+" HP="+string.Join(",",network.World.Health)+" Boss="+network.World.BossHealth+"/"+network.World.BossMaxHealth+" stage="+network.World.BossStage+"/"+network.World.BossStageCount+" hazards="+network.World.ReceivedHazards);
-            if(!IntegrationTest.Benchmark) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client.png"));
+            if(IntegrationTest.AutomaticCapture("client")) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client.png"));
             yield return new WaitForSecondsRealtime(2);
             if(ResponseTest.Enabled) ResponseTest.Verify(network);
             if(FireStartupTest.Enabled) FireStartupTest.Verify(network);
