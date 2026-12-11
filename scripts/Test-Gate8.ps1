@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)][string]$Candidate,
     [string]$Baseline,
     [Parameter(Mandatory)][string]$RunRoot,
-    [ValidateSet('warning','core','b11a','b11b')][string]$Suite='core',
+    [ValidateSet('warning','core','b11','b11a','b11b')][string]$Suite='core',
     [ValidateSet('boss-6','boss-9','hero')][string[]]$Scenes=@('boss-6','boss-9','hero'),
     [ValidateRange(1,10)][int]$Rounds=3
 )
@@ -24,6 +24,7 @@ try {
         $variants=switch($Suite) {
             core {if($round%2) {'baseline','candidate'} else {'candidate','baseline'}}
             warning {if($round%2) {'warning-on','warning-off'} else {'warning-off','warning-on'}}
+            b11 {'candidate','b11a-off','candidate','b11b-off','candidate'}
             default {'candidate',"$Suite-off",'candidate'}
         }
         foreach($scene in $Scenes) {
@@ -36,7 +37,7 @@ try {
                 $variant=$variants[$index]
                 $plugin=if($variant -eq 'baseline') {$Baseline} else {$Candidate}
                 $env:THOIFNET_WP0_WARNING_CAPTURE=if($variant -eq 'warning-on') {'1'}
-                $env:THOIFNET_WP0_B11_AUDIT=if($Suite -in 'b11a','b11b') {'1'}
+                $env:THOIFNET_WP0_B11_AUDIT=if($Suite -in 'b11','b11a','b11b') {'1'}
                 $env:THOIFNET_WP0_B11A_OFF=if($variant -eq 'b11a-off') {'1'}
                 $env:THOIFNET_WP0_B11B_OFF=if($variant -eq 'b11b-off') {'1'}
                 $passed=$false
