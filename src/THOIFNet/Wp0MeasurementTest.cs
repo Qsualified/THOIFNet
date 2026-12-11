@@ -231,7 +231,7 @@ internal static class Wp0MeasurementTest
         int gc0=GC.CollectionCount(0),gc1=GC.CollectionCount(1),gc2=GC.CollectionCount(2);
         var frame=new Frame {Number=Time.frameCount,Tick=now,Wall=lastFrame==0?0:now-lastFrame,
             UnityMs=Time.unscaledDeltaTime*1000,AllocatedBytes=Performance.Wp0AllocationDelta(ref lastAllocation),
-            AllocationMarkerBytes=allocationMarker.Valid?allocationMarker.LastValue:-1,
+            AllocationMarkerBytes=TakeProfilerSample(allocationMarker),
             ResidentBytes=rss,Gc0=gc0-lastGc0,Gc1=gc1-lastGc1,Gc2=gc2-lastGc2,
             Update=update,LateUpdate=late,ResourceUpdate=resourceUpdate,ResourceCallbacks=resourceCallbacks,
             ResourceCallbackCalls=resourceCallbackCalls,Entities=room?.World.EntityCount??0,
@@ -239,10 +239,10 @@ internal static class Wp0MeasurementTest
             FixedSteps=fixedSteps,FixedUpdate=fixedTicks,Physics2D=physicsTicks,PostLateUpdate=frameEndTicks,PresentAfterDraw=presentTicks,
             MonoUsedBytes=UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(),
             MonoHeapBytes=UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong(),
-            PreviousGcCollectNs=TakeTimingSample(gcCollect),
-            PreviousGcIncrementalNs=TakeTimingSample(gcIncremental),
-            PreviousPresentWaitNs=TakeTimingSample(presentWait),
-            PreviousTargetFpsWaitNs=TakeTimingSample(targetFpsWait),
+            PreviousGcCollectNs=TakeProfilerSample(gcCollect),
+            PreviousGcIncrementalNs=TakeProfilerSample(gcIncremental),
+            PreviousPresentWaitNs=TakeProfilerSample(presentWait),
+            PreviousTargetFpsWaitNs=TakeProfilerSample(targetFpsWait),
             CollisionQueries=CollisionQueries,CollisionCacheHits=CollisionCacheHits,CollisionBindings=CollisionBindings,
             CollisionLifetimes=CollisionLifetimes,CollisionAllocationBytes=lastAllocation<0?-1:CollisionAllocationBytes};
         lastFrame=now;lastGc0=gc0;lastGc1=gc1;lastGc2=gc2;
@@ -255,13 +255,14 @@ internal static class Wp0MeasurementTest
         frames.Add(frame);
     }
 
-    private static long TakeTimingSample(ProfilerRecorder recorder)
+    private static long TakeProfilerSample(ProfilerRecorder recorder)
     {
         if(!recorder.Valid) return -1;
         // A marker that did not run leaves its previous sample in the buffer.
         if(recorder.Count==0) return 0;
         long value=recorder.LastValue;
         recorder.Reset();
+        recorder.Start();
         return value;
     }
 

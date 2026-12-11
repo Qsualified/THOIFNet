@@ -209,7 +209,7 @@ index 339ac1b..db44e22 100644
          foreach(var entity in critical?(IEnumerable<Entity>)native.Values:ResumeRegularEntities())
          {
 diff --git a/src/THOIFNet/Wp0MeasurementTest.cs b/src/THOIFNet/Wp0MeasurementTest.cs
-index 757f484..66d6afa 100644
+index 757f484..245689b 100644
 --- a/src/THOIFNet/Wp0MeasurementTest.cs
 +++ b/src/THOIFNet/Wp0MeasurementTest.cs
 @@ -5,6 +5,7 @@ using System.Diagnostics;
@@ -363,7 +363,7 @@ index 757f484..66d6afa 100644
      internal readonly struct Segment : IDisposable
      {
          private readonly string name;
-@@ -138,23 +218,51 @@ internal static class Wp0MeasurementTest
+@@ -138,23 +218,52 @@ internal static class Wp0MeasurementTest
          long now=Stopwatch.GetTimestamp();
          if(now-lastMemoryUpdate>=Stopwatch.Frequency/2)
          {
@@ -383,7 +383,8 @@ index 757f484..66d6afa 100644
 -        frames.Add(new Frame {Number=Time.frameCount,Tick=now,Wall=lastFrame==0?0:now-lastFrame,
 +        var frame=new Frame {Number=Time.frameCount,Tick=now,Wall=lastFrame==0?0:now-lastFrame,
              UnityMs=Time.unscaledDeltaTime*1000,AllocatedBytes=Performance.Wp0AllocationDelta(ref lastAllocation),
-             AllocationMarkerBytes=allocationMarker.Valid?allocationMarker.LastValue:-1,
+-            AllocationMarkerBytes=allocationMarker.Valid?allocationMarker.LastValue:-1,
++            AllocationMarkerBytes=TakeProfilerSample(allocationMarker),
              ResidentBytes=rss,Gc0=gc0-lastGc0,Gc1=gc1-lastGc1,Gc2=gc2-lastGc2,
              Update=update,LateUpdate=late,ResourceUpdate=resourceUpdate,ResourceCallbacks=resourceCallbacks,
              ResourceCallbackCalls=resourceCallbackCalls,Entities=room?.World.EntityCount??0,
@@ -392,10 +393,10 @@ index 757f484..66d6afa 100644
 +            FixedSteps=fixedSteps,FixedUpdate=fixedTicks,Physics2D=physicsTicks,PostLateUpdate=frameEndTicks,PresentAfterDraw=presentTicks,
 +            MonoUsedBytes=UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(),
 +            MonoHeapBytes=UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong(),
-+            PreviousGcCollectNs=TakeTimingSample(gcCollect),
-+            PreviousGcIncrementalNs=TakeTimingSample(gcIncremental),
-+            PreviousPresentWaitNs=TakeTimingSample(presentWait),
-+            PreviousTargetFpsWaitNs=TakeTimingSample(targetFpsWait),
++            PreviousGcCollectNs=TakeProfilerSample(gcCollect),
++            PreviousGcIncrementalNs=TakeProfilerSample(gcIncremental),
++            PreviousPresentWaitNs=TakeProfilerSample(presentWait),
++            PreviousTargetFpsWaitNs=TakeProfilerSample(targetFpsWait),
 +            CollisionQueries=CollisionQueries,CollisionCacheHits=CollisionCacheHits,CollisionBindings=CollisionBindings,
 +            CollisionLifetimes=CollisionLifetimes,CollisionAllocationBytes=lastAllocation<0?-1:CollisionAllocationBytes};
          lastFrame=now;lastGc0=gc0;lastGc1=gc1;lastGc2=gc2;
@@ -409,18 +410,19 @@ index 757f484..66d6afa 100644
 +        frames.Add(frame);
 +    }
 +
-+    private static long TakeTimingSample(ProfilerRecorder recorder)
++    private static long TakeProfilerSample(ProfilerRecorder recorder)
 +    {
 +        if(!recorder.Valid) return -1;
 +        // A marker that did not run leaves its previous sample in the buffer.
 +        if(recorder.Count==0) return 0;
 +        long value=recorder.LastValue;
 +        recorder.Reset();
++        recorder.Start();
 +        return value;
      }
  
      private static float creationMs;
-@@ -165,12 +273,12 @@ internal static class Wp0MeasurementTest
+@@ -165,12 +274,12 @@ internal static class Wp0MeasurementTest
  
      private static void Save()
      {
