@@ -1060,6 +1060,9 @@ Check(!new HudAppearance(4,6,stageLook.Assets).NewerThan(4,receivedLook) &&
     "HUD accepts the recovered appearance and rejects stale versions and epochs");
 Check(new HudAppearance(4,8,stageLook.Assets).NewerThan(4,receivedLook) && !receivedLook.Matches(4,8) &&
     receivedLook.Matches(4,7),"HUD appearance and values can arrive in either order");
+var nextLook=new HudAppearance(4,8,("Boss","Background","Portrait","Next Spell","Next Stage","Total"));
+Check(receivedLook.ShowBoss(100,4,7) && !receivedLook.ShowBoss(150,4,8) && nextLook.ShowBoss(150,4,8),
+    "HUD hides the boss panel when new health arrives before the matching stage name and icon");
 writer.Reset();Protocol.WriteHeroNodeMotion(writer,7,42,-12,1.3f,2,90,147,0x0102ff90);
 Check(writer.Length==Protocol.HeroNodeMotionSize &&
     Protocol.ReadHeroNodeMotion(new NetDataReader(writer.CopyData()))==(7,42,-12,1.3f,2,90,147,0x0102ff90),

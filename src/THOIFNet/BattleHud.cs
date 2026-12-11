@@ -61,6 +61,7 @@ internal sealed class BattleHud
         Invincible=CountdownVisible=false;
     }
     internal uint Revision=>CoopSession.Host?tick:lastTick;
+    internal bool ShowBoss(bool host)=>host?BossMax>0:receivedAppearance.ShowBoss(BossMax,epoch,expectedAppearance);
     internal void Capture(WorldReplication world)
     {
         epoch=NetworkSession.Instance!.Epoch;tick++;Phase=Performance.Phase;
@@ -182,7 +183,7 @@ internal sealed class BattleHud
         if(directions>7) throw new InvalidDataException("HUD 方向指示无效");
         if(accept)
         {
-            Phase=phase;
+            epoch=currentEpoch;Phase=phase;
             EncounterDark=dark;IndicatorsVisible=indicatorsVisible;Directions=directions;Up=up;Left=left;Right=right;
             BattleTimeVisible=battleTimeVisible;BattleTime=battleTime;WarningLeft=warningLeft;WarningRight=warningRight;BossHp=hp;BossMax=max;Stage=stage;StageCount=stages;Countdown=countdown;Invincible=invincible;CountdownVisible=visible;lastTick=incomingTick;Ready=true;expectedAppearance=appearance;ApplyAppearance(currentEpoch);Copy(world);
         }
@@ -580,7 +581,7 @@ internal static class CoopHud
             for(var i=0;i<spell.R.Count;i++) SetActive(spell.R[i],own.E>=0 && (own.MarksE&(1<<i))!=0);
             SetActive(spell.LD,own.Q>=0 && own.DangerQ);SetActive(spell.RD,own.E>=0 && own.DangerE);
 
-            var hasBoss=hud.BossMax>0 && (hero?.FixedView.BossHudVisible??true);
+            var hasBoss=hud.ShowBoss(host) && (hero?.FixedView.BossHudVisible??true);
             if(panel.BossFade.gameObject.activeSelf!=hasBoss)
             {
                 panel.BossFade.gameObject.SetActive(hasBoss);

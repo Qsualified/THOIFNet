@@ -59,6 +59,7 @@ internal readonly struct HudAppearance
         Epoch==epoch && (previous.Epoch!=epoch || previous.Version==0 || Protocol.Newer(Version,previous.Version));
 
     internal bool Matches(uint epoch,uint version)=>Epoch==epoch && Version==version && version!=0;
+    internal bool ShowBoss(float maxHp,uint epoch,uint version)=>maxHp>0 && Matches(epoch,version);
 }
 
 internal static class Protocol
