@@ -2297,7 +2297,29 @@
       }
     },
     "pointCountCause": "The first native dash starts at (0,6), targets (0,7) and steps forward 4 to 7 units. The native loop tests j < distance(currentPoint, destination)/5.5. The first step overshoots. Once beyond the target, absolute distance increases on every forward step. It continues while cumulative forward travel exceeds 1 + 5.5*j. A random sequence with a positive cumulative excess can grow a 1-unit dash into hundreds of spawn points. Seeded captures use the same reviewed DLL, geometry, native RNG range, four-shot emitters and zero-delay callbacks; the driver seeds just the first dash, then restores the prior RNG state.",
-    "historicalLimit": "The original seed and point positions of the 714.11 ms capture are not recoverable. The exact-DLL seed experiment reproduces the same 490-point opening with default skill data. The original, the unmodified PR 277.85 ms spike and the controlled run show the same stepped entity births."
+    "historicalLimit": "The original seed and point positions of the 714.11 ms capture are not recoverable. The exact-DLL seed experiment reproduces the same 490-point opening with default skill data. The original, the unmodified PR 277.85 ms spike and the controlled run show the same stepped entity births.",
+    "finalDriverReplays": {
+      "1": {
+        "seed": 0,
+        "points": 1,
+        "lastY": 6.0,
+        "maxEntities": 196,
+        "combatMaxMs": 39.6232,
+        "wp0Sha256": "95c0758cabb95e2174c93210d78026cfd00ef92ae4d6d1569cd5c02cf249e807",
+        "traceSha256": "2fe0c7631344ef4bee8e881c888c061dd6f0fd9c9014bfee0ca3c70c751e8227",
+        "driverSha256": "f2d80c2486fe298bfbff5caa3aaeeec01406de5caf423abf18ef22ec08398b96"
+      },
+      "490": {
+        "seed": 35840,
+        "points": 490,
+        "lastY": 2697.68457,
+        "maxEntities": 2503,
+        "combatMaxMs": 565.7227,
+        "wp0Sha256": "902436b12449c51493172cb27787200c39ff4aeff4fe4bc2e29f63cdb4000f44",
+        "traceSha256": "fc418aa3aceb1f5c155bb012023d13dc7d7b6bf0386507552ef0601f85c6bb05",
+        "driverSha256": "f2d80c2486fe298bfbff5caa3aaeeec01406de5caf423abf18ef22ec08398b96"
+      }
+    }
   },
   "leave": {
     "window": "Maximum wall frame overlapping Leave.Total, including RestoreScene; nextSecond is the following 1 s. Inclusive profiler spans may nest. Times in ms.",
@@ -2854,5 +2876,9 @@
       "PackagedRuntimeLogSha256": "8c3ea7054b3d1688e583c1b9e1dfe0875a6dbb18c50ff032fddb404711fd152f",
       "PackagedRuntimeSaveIsolation": "Validation driver redirected native writes to copies; the installed DLLs were verified unchanged"
     }
+  },
+  "targetGame": {
+    "SteamVersion": "1.0.91",
+    "BuildID": 23940636
   }
 }

@@ -9,7 +9,7 @@ using HarmonyLib;
 using Newtonsoft.Json;
 using UnityEngine;
 
-// Trace the original 0.4.1 callback before THOIFNet wraps it with the actor context.
+// Trace the native callback in Steam build 23940636 before THOIFNet wraps it with the actor context.
 internal static class AyaSlashTrace
 {
     private static readonly Type iterator = AccessTools.Inner(typeof(BossPerformance_Aya), "<Slash>d__83");

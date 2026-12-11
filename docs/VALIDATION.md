@@ -22,7 +22,7 @@ python scripts/report-gate8.py .cache/gate8-summary.json .cache/gate8-warning .c
 
 另一次对照使用修复前后 PR 自身的测试 DLL，三场景各三对，逐轮记录包含双方 P95、P99、最长帧及离房峰值。射命丸文与离房实验另列诊断 DLL 的指纹。 [PR #1 逐帧复测](test-results/1.2.0/pr1-frame-retest.json)
 
-在 PR 检出目录复查射命丸文「无双风神」时，可以启用只读验证驱动。它记录每次冲刺的实际起终点、取点间距、点数和定时器延迟，输出到隔离房主存档目录的 `aya-slash-batches.json`。用其中的 `Frame` 对齐同目录的 `wp0.json`。
+在 PR 检出目录或对应源码包中复查射命丸文「无双风神」时，可以启用只读验证驱动。它记录每次冲刺的实际起终点、取点间距、点数和定时器延迟，输出到隔离房主存档目录的 `aya-slash-batches.json`。用其中的 `Frame` 对齐同目录的 `wp0.json`。
 
 ```powershell
 $env:THOIFNET_WP0 = 'expedition'
