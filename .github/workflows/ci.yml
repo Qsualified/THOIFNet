@@ -1,0 +1,37 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  assertions:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      # Unity render history and Spine assertions require the game assemblies.
+      # Run the full C# project locally without PureDotNet using a licensed game install.
+      - name: Build and run pure .NET assertions
+        shell: pwsh
+        run: |
+          dotnet build tests/THOIFNet.Tests.csproj -c Debug -p:PureDotNet=true --nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project tests/THOIFNet.Tests.csproj -c Debug -p:PureDotNet=true --no-build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build tests/THOIFNet.Tests.csproj -c Release -p:PureDotNet=true --nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project tests/THOIFNet.Tests.csproj -c Release -p:PureDotNet=true --no-build
+      - name: Run Python tests including packaging provenance
+        run: python -m unittest discover -s tests -v

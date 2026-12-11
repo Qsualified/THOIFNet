@@ -12,7 +12,6 @@ namespace THOIFNet;
 
 internal struct PlayerHud
 {
-    internal Vector3 Position;
     internal float Hp,MaxHp,Energy,MaxEnergy,Experience,CdQ,CdE,FullCdQ,FullCdE;
     internal int Level,Fragments,Q,E,QTimes,ETimes,Coins;
     internal bool Dead,ReadyQ,ReadyE;
@@ -33,7 +32,8 @@ internal sealed class BattleHud
     internal bool IndicatorsVisible,EncounterDark;
     internal byte Directions;
     internal Vector2 Up,Left,Right;
-    private uint epoch,tick,lastTick;
+    private uint epoch,tick,lastTick,appearanceVersion,expectedAppearance;
+    private HudAppearance sentAppearance,receivedAppearance;
     private NetDataWriter sample=new(), lastSent=new();
     private float lastSentAt;
     private GameObject? costRoot;
@@ -45,6 +45,8 @@ internal sealed class BattleHud
     {
         Ready=false;
         lastSent.Reset();
+        sentAppearance=receivedAppearance=default;
+        expectedAppearance=0;
         ClearBoss();
         if(costRoot!=null) UnityEngine.Object.Destroy(costRoot);
         costRoot=null;
@@ -59,6 +61,7 @@ internal sealed class BattleHud
         Invincible=CountdownVisible=false;
     }
     internal uint Revision=>CoopSession.Host?tick:lastTick;
+    internal bool ShowBoss(bool host)=>host?BossMax>0:receivedAppearance.ShowBoss(BossMax,epoch,expectedAppearance);
     internal void Capture(WorldReplication world)
     {
         epoch=NetworkSession.Instance!.Epoch;tick++;Phase=Performance.Phase;
@@ -80,7 +83,7 @@ internal sealed class BattleHud
             using(actor.Enter())
             {
                 var p=actor.Player;var normal=p.PlayerNormal;
-                Players[i]=new PlayerHud {Position=p.transform.position,Hp=actor.Dead && CoopSession.InHeroFlow?0:p.CurHP,MaxHp=p.MaxHP,Dead=actor.Dead,Energy=p.Energy,MaxEnergy=p.MaxEnergy,Level=p.CurLevel,Coins=actor.Data.CoinInner,Experience=p.CurLevel>=p.MaxLevel || p.CurLevel>=Player.NeedExp.Count?1:p.CurExp/Player.NeedExp[p.CurLevel],Fragments=actor.Dead && CoopSession.InHeroFlow?0:p.SnowflakeFragment,Q=actor.Data.Q,E=actor.Data.E,QTimes=SpellChange.Instance.QTimes,ETimes=SpellChange.Instance.ETimes,CdQ=normal.FukaCdQ,CdE=normal.FukaCdE,FullCdQ=normal.FullCDQ,FullCdE=normal.FullCDE,ReadyQ=!actor.Dead && normal.SkillReady(),ReadyE=!actor.Dead && normal.SkillReady(1)};
+                Players[i]=new PlayerHud {Hp=actor.Dead && CoopSession.InHeroFlow?0:p.CurHP,MaxHp=p.MaxHP,Dead=actor.Dead,Energy=p.Energy,MaxEnergy=p.MaxEnergy,Level=p.CurLevel,Coins=actor.Data.CoinInner,Experience=p.CurLevel>=p.MaxLevel || p.CurLevel>=Player.NeedExp.Count?1:p.CurExp/Player.NeedExp[p.CurLevel],Fragments=actor.Dead && CoopSession.InHeroFlow?0:p.SnowflakeFragment,Q=actor.Data.Q,E=actor.Data.E,QTimes=SpellChange.Instance.QTimes,ETimes=SpellChange.Instance.ETimes,CdQ=normal.FukaCdQ,CdE=normal.FukaCdE,FullCdQ=normal.FullCDQ,FullCdE=normal.FullCDE,ReadyQ=!actor.Dead && normal.SkillReady(),ReadyE=!actor.Dead && normal.SkillReady(1)};
                 drawCosts(costView);
                 var hud=Players[i];hud.CostQ=costQ(costView)??"";hud.CostE=costE(costView)??"";
                 var rowQ=actor.Data.Q<0?null:(actor.Data.Q==13 || actor.Data.Q==23) && !normal.First?normal.Row:DataMgr.SpellCardDic[actor.Data.Q];
@@ -88,7 +91,6 @@ internal sealed class BattleHud
                 if(rowQ?.costType==1) hud.CostQ=(costView.LD.activeSelf?"100":"")+costView.Numbs[0];
                 if(rowE?.costType==1) hud.CostE=(costView.RD.activeSelf?"100":"")+costView.Numbs[0];
                 hud.MarksQ=Marks(costView.L);hud.MarksE=Marks(costView.R);hud.DangerQ=costView.LD.activeSelf;hud.DangerE=costView.RD.activeSelf;Players[i]=hud;
-                world.PlayerPositions[i]=p.transform.position;
             }
         }
         var boss=Boss.Instance;
@@ -115,66 +117,92 @@ internal sealed class BattleHud
     {
         for(var i=0;i<2;i++)
         {
-            var p=Players[i];world.PlayerPositions[i]=p.Position;world.Health[i]=p.Hp;world.MaxHealth[i]=p.MaxHp;world.Dead[i]=p.Dead;world.Energy[i]=p.Energy;world.MaxEnergy[i]=p.MaxEnergy;world.Levels[i]=p.Level;world.Cooldown[i]=p.CdQ;world.SkillReady[i]=p.ReadyQ;
+            var p=Players[i];world.Health[i]=p.Hp;world.MaxHealth[i]=p.MaxHp;world.Dead[i]=p.Dead;world.Energy[i]=p.Energy;world.MaxEnergy[i]=p.MaxEnergy;world.Levels[i]=p.Level;world.Cooldown[i]=p.CdQ;world.SkillReady[i]=p.ReadyQ;
         }
         world.BossHealth=BossHp;world.BossMaxHealth=BossMax;world.BossStage=Stage;world.BossStageCount=StageCount;
     }
-    internal void Write(NetDataWriter w)
+    private void Write(NetDataWriter w)
     {
-        w.Put(epoch);w.Put(tick);w.Put(Phase);
+        w.Put(epoch);w.Put(tick);w.Put(appearanceVersion);w.Put(Phase);
         foreach(var p in Players)
         {
-            w.Put(p.Position.x);w.Put(p.Position.y);w.Put(p.Position.z);w.Put(p.Hp);w.Put(p.MaxHp);w.Put(p.Energy);w.Put(p.MaxEnergy);w.Put(p.Experience);w.Put(p.CdQ);w.Put(p.CdE);w.Put(p.FullCdQ);w.Put(p.FullCdE);
+            w.Put(p.Hp);w.Put(p.MaxHp);w.Put(p.Energy);w.Put(p.MaxEnergy);w.Put(p.Experience);w.Put(p.CdQ);w.Put(p.CdE);w.Put(p.FullCdQ);w.Put(p.FullCdE);
             w.Put(p.Coins);w.Put(p.Level);w.Put(p.Fragments);w.Put(p.Q);w.Put(p.E);w.Put(p.QTimes);w.Put(p.ETimes);w.Put(p.Dead);w.Put(p.ReadyQ);w.Put(p.ReadyE);
             w.Put(p.CostQ);w.Put(p.CostE);w.Put(p.MarksQ);w.Put(p.MarksE);w.Put(p.DangerQ);w.Put(p.DangerE);
         }
         w.Put(BossHp);w.Put(BossMax);w.Put(Stage);w.Put(StageCount);w.Put(Countdown);w.Put(Invincible);w.Put(CountdownVisible);
-        w.Put(WarningLeft);w.Put(WarningRight);w.Put(BossName);w.Put(BossBackground);w.Put(Portrait);w.Put(StageName);w.Put(StageIcon);w.Put(StageCountIcon);
+        w.Put(WarningLeft);w.Put(WarningRight);
         w.Put(BattleTimeVisible);w.Put(BattleTime);
         w.Put(EncounterDark);w.Put(IndicatorsVisible);w.Put(Directions);w.Put(Up.x);w.Put(Up.y);w.Put(Left.x);w.Put(Left.y);w.Put(Right.x);w.Put(Right.y);
     }
     internal void Send(NetworkSession session,float now)
     {
+        if(!session.Connected) return;
+        var assets=(BossName,BossBackground,Portrait,StageName,StageIcon,StageCountIcon);
+        if(sentAppearance.Version==0 || sentAppearance.Epoch!=epoch || sentAppearance.Assets!=assets)
+        {
+            if(++appearanceVersion==0) appearanceVersion=1;
+            sentAppearance=new HudAppearance(epoch,appearanceVersion,assets);
+            var appearance=session.BeginMessage(Message.HudAppearance);
+            Protocol.WriteHudAppearance(appearance,sentAppearance);
+            session.SendWritten(Message.HudAppearance);
+        }
+#if THOIFNET_TEST
+        HudPositionTest.Send(session,tick);
+#endif
         sample.Reset();
         Write(sample);
         // The epoch and sequence are framing. Compare only what the HUD displays.
         if(now-lastSentAt<.5f && sample.Length==lastSent.Length &&
             sample.Data.AsSpan(8,sample.Length-8).SequenceEqual(lastSent.Data.AsSpan(8,lastSent.Length-8))) return;
-        if(session.Connected)
-        {
-            var w=session.BeginMessage(Message.Hud);
-            w.Put(sample.Data,0,sample.Length);
-            session.SendLatestWritten(Message.Hud);
-        }
+        var w=session.BeginMessage(Message.HudValues);
+        w.Put(sample.Data,0,sample.Length);
+        session.SendLatestWritten(Message.HudValues);
         (sample,lastSent)=(lastSent,sample);
         lastSentAt=now;
     }
     internal void Read(NetDataReader r,WorldReplication world,uint currentEpoch)
     {
-        Protocol.Require(r,181);var incomingEpoch=r.GetUInt();var incomingTick=r.GetUInt();var phase=r.GetByte();
-        if(phase>5) throw new InvalidDataException("Invalid battle phase");
+        var (incomingEpoch,incomingTick,appearance,phase)=Protocol.ReadHudValuesHeader(r);
         var accept=incomingEpoch==currentEpoch && (!Ready || Protocol.Newer(incomingTick,lastTick));
         for(var i=0;i<2;i++)
         {
-            var p=new PlayerHud {Position=new Vector3(Protocol.Float(r),Protocol.Float(r),Protocol.Float(r)),Hp=Protocol.Float(r),MaxHp=Protocol.Float(r),Energy=Protocol.Float(r),MaxEnergy=Protocol.Float(r),Experience=Protocol.Float(r),CdQ=Protocol.Float(r),CdE=Protocol.Float(r),FullCdQ=Protocol.Float(r),FullCdE=Protocol.Float(r)};
+            Protocol.Require(r,67);
+            var p=new PlayerHud {Hp=Protocol.Float(r),MaxHp=Protocol.Float(r),Energy=Protocol.Float(r),MaxEnergy=Protocol.Float(r),Experience=Protocol.Float(r),CdQ=Protocol.Float(r),CdE=Protocol.Float(r),FullCdQ=Protocol.Float(r),FullCdE=Protocol.Float(r)};
             p.Coins=r.GetInt();p.Level=r.GetInt();p.Fragments=r.GetInt();p.Q=r.GetInt();p.E=r.GetInt();p.QTimes=r.GetInt();p.ETimes=r.GetInt();p.Dead=r.GetBool();p.ReadyQ=r.GetBool();p.ReadyE=r.GetBool();
             p.CostQ=Protocol.ReadString(r,128);p.CostE=Protocol.ReadString(r,128);Protocol.Require(r,6);p.MarksQ=r.GetUShort();p.MarksE=r.GetUShort();p.DangerQ=r.GetBool();p.DangerE=r.GetBool();
             if(p.Level<0 || p.Level>100 || p.MaxHp<0 || p.MaxHp>100 || p.MaxEnergy<0 || p.Fragments< -1 || p.Fragments>2) throw new InvalidDataException("HUD 玩家数据无效");
             if(accept) Players[i]=p;
         }
+        Protocol.Require(r,25);
         var hp=Protocol.Float(r);var max=Protocol.Float(r);var stage=r.GetInt();var stages=r.GetInt();var countdown=Protocol.Float(r);var invincible=r.GetBool();var visible=r.GetBool();
-        var warningLeft=r.GetBool();var warningRight=r.GetBool();var name=Protocol.ReadString(r,128);var background=Protocol.ReadString(r,128);var portrait=Protocol.ReadString(r,128);var stageName=Protocol.ReadString(r,128);var stageIcon=Protocol.ReadString(r,128);var stageCountIcon=Protocol.ReadString(r,128);
-        Protocol.Require(r,1);var battleTimeVisible=r.GetBool();var battleTime=Protocol.ReadString(r,128);
+        var warningLeft=r.GetBool();var warningRight=r.GetBool();
+        var battleTimeVisible=r.GetBool();var battleTime=Protocol.ReadString(r,128);
         Protocol.Require(r,27);var dark=r.GetBool();var indicatorsVisible=r.GetBool();var directions=r.GetByte();
         var up=new Vector2(Protocol.Float(r),Protocol.Float(r));var left=new Vector2(Protocol.Float(r),Protocol.Float(r));var right=new Vector2(Protocol.Float(r),Protocol.Float(r));
         if(directions>7) throw new InvalidDataException("HUD 方向指示无效");
         if(accept)
         {
-            Phase=phase;
+            epoch=currentEpoch;Phase=phase;
             EncounterDark=dark;IndicatorsVisible=indicatorsVisible;Directions=directions;Up=up;Left=left;Right=right;
-            BattleTimeVisible=battleTimeVisible;BattleTime=battleTime;WarningLeft=warningLeft;WarningRight=warningRight;BossHp=hp;BossMax=max;Stage=stage;StageCount=stages;Countdown=countdown;Invincible=invincible;CountdownVisible=visible;BossName=name;BossBackground=background;Portrait=portrait;StageName=stageName;StageIcon=stageIcon;StageCountIcon=stageCountIcon;lastTick=incomingTick;Ready=true;Copy(world);
+            BattleTimeVisible=battleTimeVisible;BattleTime=battleTime;WarningLeft=warningLeft;WarningRight=warningRight;BossHp=hp;BossMax=max;Stage=stage;StageCount=stages;Countdown=countdown;Invincible=invincible;CountdownVisible=visible;lastTick=incomingTick;Ready=true;expectedAppearance=appearance;ApplyAppearance(currentEpoch);Copy(world);
         }
     }
+
+    internal void ReadAppearance(NetDataReader r,uint currentEpoch)
+    {
+        var appearance=Protocol.ReadHudAppearance(r);
+        if(!appearance.NewerThan(currentEpoch,receivedAppearance)) return;
+        receivedAppearance=appearance;
+        ApplyAppearance(currentEpoch);
+    }
+
+    private void ApplyAppearance(uint currentEpoch)
+    {
+        if(!receivedAppearance.Matches(currentEpoch,expectedAppearance)) return;
+        (BossName,BossBackground,Portrait,StageName,StageIcon,StageCountIcon)=receivedAppearance.Assets;
+    }
+
 }
 internal static class CoopHud
 {
@@ -187,12 +215,55 @@ internal static class CoopHud
     private static GameObject? healthCanvas;
     private static Vector3 nativeHealthScale;
     private static RectTransform? nativeHealthRoot;
-    private static SpellChange? hostSpell;
+    private static SpellChange? boundSpell;
     private static Player? hostPlayer;
     private static (bool Panel,bool Health,bool Wallet,bool Dark,bool WalletWanted) lastHostDisplay;
     private static readonly HashSet<Task<Sprite>> pendingHostSprites=new();
     private static Image[] nativeHealthImages=Array.Empty<Image>();
     private static bool[] nativeHealthEnabled=Array.Empty<bool>();
+    private static readonly List<HealthCell> healthCells=new();
+    private static readonly Vector2 healthCellSize=new(64,70);
+    private static (float Hp,float MaxHp,int Fragments)? lastHealth;
+    private static (bool Dead,int Hp,int MaxHp)? lastHealthStatus;
+    private static bool healthSpritesPending;
+    private static NumericText walletCount,skillCountdown,bossCountdown;
+    private static int? level;
+    private static string levelImageKey="";
+    private static readonly Dictionary<int,string> spellIconPaths=new();
+    private static readonly int expValue=Shader.PropertyToID("Value");
+
+    private readonly struct HealthCell
+    {
+        internal readonly GameObject Root;
+        internal readonly Image Icon;
+        internal readonly RectTransform Rect;
+        internal readonly CanvasRenderer Renderer;
+        internal readonly Tool036? Animation;
+
+        internal HealthCell(Image icon)
+        {
+            Icon=icon;Root=icon.gameObject;Rect=icon.rectTransform;Renderer=icon.canvasRenderer;
+            icon.TryGetComponent<Tool036>(out var animation);Animation=animation;
+        }
+    }
+
+    private struct NumericText
+    {
+        private int? number;
+        private string? formatted;
+
+        internal void Draw(Text text,int? value)
+        {
+            if(formatted==null || number!=value)
+            {
+                number=value;
+                formatted=value?.ToString()??"";
+            }
+            SetText(text,formatted);
+        }
+    }
+
+#if THOIFNET_TEST
     internal static bool HealthVisible
     {
         get
@@ -210,6 +281,7 @@ internal static class CoopHud
             return true;
         }
     }
+#endif
     private static void HideOriginalHealth(RectTransform source)
     {
         nativeHealthImages=source.GetComponentsInChildren<Image>(true);nativeHealthEnabled=new bool[nativeHealthImages.Length];
@@ -224,6 +296,7 @@ internal static class CoopHud
             HealthRoot=UnityEngine.Object.Instantiate(source,source.parent,false);
             healthCanvas=HealthRoot.gameObject;
             foreach(var animation in HealthRoot.GetComponentsInChildren<Tool036>(true)) animation.enabled=false;
+            foreach(Transform child in HealthRoot) healthCells.Add(new HealthCell(child.GetComponent<Image>()));
             HideOriginalHealth(source);
             var native=UIMgr.Instance.TempPlayerUI1;
             var wallet=UnityEngine.Object.Instantiate(native,native.transform.parent,false);
@@ -245,7 +318,8 @@ internal static class CoopHud
         HealthRoot=row.GetComponent<RectTransform>();HealthRoot.anchorMin=HealthRoot.anchorMax=new Vector2(0,1);HealthRoot.pivot=new Vector2(0,1);HealthRoot.anchoredPosition=new Vector2(170,-60);HealthRoot.sizeDelta=new Vector2(660,100);
         var first=new GameObject("Snowflake",typeof(RectTransform),typeof(CanvasRenderer),typeof(Image));first.transform.SetParent(row.transform,false);
         var icon=first.GetComponent<Image>();icon.preserveAspect=true;icon.raycastTarget=false;
-        var rect=first.GetComponent<RectTransform>();rect.anchorMin=rect.anchorMax=new Vector2(0,1);rect.pivot=new Vector2(.5f,.5f);rect.sizeDelta=new Vector2(64,70);rect.anchoredPosition=new Vector2(32,-35);
+        var cell=new HealthCell(icon);var rect=cell.Rect;rect.anchorMin=rect.anchorMax=new Vector2(0,1);rect.pivot=new Vector2(.5f,.5f);rect.sizeDelta=healthCellSize;rect.anchoredPosition=new Vector2(32,-35);
+        healthCells.Add(cell);
 #if THOIFNET_TEST
         if(ResponseTest.Enabled) source.localScale=Vector3.zero; // Visibility must not depend on the animated native branch.
 #endif
@@ -298,23 +372,35 @@ internal static class CoopHud
         var native=panel!.PropItem;
         native.GetComponent<HorizontalLayoutGroup>().spacing=native.Spacing[Mathf.Clamp(propIcons.Count-1,0,native.Spacing.Count-1)];
     }
-    private static void Visible(GameObject go,bool value) {visibility.Add(go,go.activeSelf);go.SetActive(value);}
+    private static void SetActive(GameObject go,bool value) {if(go.activeSelf!=value) go.SetActive(value);}
+    private static void SetEnabled(Behaviour component,bool value) {if(component.enabled!=value) component.enabled=value;}
+    private static void SetText(Text text,string value) {if(text.text!=value) text.text=value;}
+    private static void SetFill(Image image,float value)
+    {
+        value=Mathf.Clamp01(value);
+        if(image.fillAmount!=value) image.fillAmount=value;
+    }
+    private static void SetPosition(RectTransform rect,Vector2 value) {if(!rect.anchoredPosition.Equals(value)) rect.anchoredPosition=value;}
+    private static void Visible(GameObject go,bool value) {visibility.Add(go,go.activeSelf);SetActive(go,value);}
     internal static void Clear()
     {
         if(HeroWallet) UnityEngine.Object.Destroy(HeroWallet!.gameObject);
         HeroWallet=null;
         if(nativeHealthRoot!=null) nativeHealthRoot.localScale=nativeHealthScale;
-        if(panel!=null) {panel.enabled=true;panel.SpellChange.enabled=true;panel.PropItem.enabled=true;}
-        nativeHealthRoot=null;hostPlayer=null;hostSpell=null;pendingHostSprites.Clear();
-        foreach(var pair in visibility) if(pair.Key!=null) pair.Key.SetActive(pair.Value);
+        if(panel!=null) {panel.enabled=true;panel.PropItem.enabled=true;}
+        if(boundSpell!=null) boundSpell.enabled=true;
+        nativeHealthRoot=null;hostPlayer=null;boundSpell=null;pendingHostSprites.Clear();
+        foreach(var pair in visibility) if(pair.Key!=null) SetActive(pair.Key,pair.Value);
         for(var i=0;i<nativeHealthImages.Length;i++) if(nativeHealthImages[i]!=null) nativeHealthImages[i].enabled=nativeHealthEnabled[i];
         nativeHealthImages=Array.Empty<Image>();nativeHealthEnabled=Array.Empty<bool>();
         visibility.Clear();if(healthCanvas!=null) UnityEngine.Object.Destroy(healthCanvas);healthCanvas=null;HealthRoot=null;ownStatus=null;panel=null;sprites.Clear();nextUpdate=0;
+        healthCells.Clear();lastHealth=null;lastHealthStatus=null;healthSpritesPending=false;
+        walletCount=skillCountdown=bossCountdown=default;level=null;levelImageKey="";spellIconPaths.Clear();
         foreach(var icon in propIcons) if(icon.Image!=null) UnityEngine.Object.Destroy(icon.Image.gameObject);propIcons.Clear();
     }
-    private static void Image(Image image,string key,bool full=false)
+    private static bool Image(Image image,string key,bool full=false,bool hideWhileLoading=false)
     {
-        if(key.Length==0) return;
+        if(key.Length==0) return true;
         if(!sprites.TryGetValue(key,out var task))
         {
             var path=full?key:DataMgr.AssetPathDic[key];
@@ -323,14 +409,46 @@ internal static class CoopHud
         if(!task.IsCompleted)
         {
             if(CoopSession.Host) pendingHostSprites.Add(task);
-            if(image==panel!.BossPortrait || image==panel.BossName || image==panel.BossNameBG) image.enabled=false;
-            return;
+            if(hideWhileLoading) SetEnabled(image,false);
+            return false;
         }
-        if(image==panel!.BossPortrait || image==panel.BossName || image==panel.BossNameBG) image.enabled=true;
+        if(hideWhileLoading) SetEnabled(image,true);
         var sprite=task.GetAwaiter().GetResult();
-        if(image.sprite==sprite) return;
+        if(image.sprite==sprite) return true;
         image.sprite=sprite;
         if((image.type==UnityEngine.UI.Image.Type.Simple || image.type==UnityEngine.UI.Image.Type.Filled) && image.rectTransform.anchorMax-image.rectTransform.anchorMin==Vector2.zero) image.SetNativeSize();
+        return true;
+    }
+    private static void DrawOwnHealth(PlayerHud own)
+    {
+        var state=(own.Hp,own.MaxHp,own.Fragments);
+        var custom=ownStatus!=null;var parent=HealthRoot!;
+        // Hero cells retain TransImage; a deferred native load can replace a sprite after our write.
+        if(custom && lastHealth==state && !healthSpritesPending) return;
+        var needed=Mathf.CeilToInt(own.MaxHp);
+        while(healthCells.Count<needed)
+        {
+            var icon=UnityEngine.Object.Instantiate(healthCells[0].Icon,parent);
+            var cell=new HealthCell(icon);
+            cell.Rect.SetSiblingIndex(healthCells.Count);
+            if(custom) cell.Rect.anchoredPosition=new Vector2(32+66*healthCells.Count,-35);
+            healthCells.Add(cell);
+        }
+
+        bool pending=false;
+        for(var i=0;i<healthCells.Count;i++)
+        {
+            var cell=healthCells[i];
+            SetActive(cell.Root,own.Hp>i || (own.Hp==i && own.Fragments>0));
+            if(i>=own.MaxHp) continue;
+            var resource=own.Hp>i?EnumBind.HP3:own.Hp==i && own.Fragments>0?(own.Fragments==1?EnumBind.HP1:EnumBind.HP2):EnumBind.HPNone;
+            if(!cell.Icon.color.Equals(Color.white)) cell.Icon.color=Color.white;
+            if(cell.Renderer.GetAlpha()!=1f) cell.Renderer.SetAlpha(1f);
+            if(!Image(cell.Icon,DataMgr.SpritePathDic[resource],true)) pending=true;
+            if(cell.Animation!=null && cell.Icon.sprite) SetEnabled(cell.Animation,true);
+            if(custom && !cell.Rect.sizeDelta.Equals(healthCellSize)) cell.Rect.sizeDelta=healthCellSize;
+        }
+        lastHealth=state;healthSpritesPending=pending;
     }
     internal static void Update()
     {
@@ -347,8 +465,9 @@ internal static class CoopHud
         if(!CoopSession.Host)
         {
             var ui=UIMgr.Instance;var current=world.Hud;
-            ui.BattleTime.gameObject.SetActive(current.BattleTimeVisible);ui.BattleTime.enabled=current.BattleTimeVisible;ui.BattleTime.text=current.BattleTime;
-            ui.BattleTimeTip.gameObject.SetActive(current.BattleTimeVisible && current.BattleTime.Length>0);ui.BattleTimeTip.enabled=current.BattleTimeVisible && current.BattleTime.Length>0;
+            var visible=current.BattleTimeVisible;var tipVisible=visible && current.BattleTime.Length>0;
+            SetActive(ui.BattleTime.gameObject,visible);SetEnabled(ui.BattleTime,visible);SetText(ui.BattleTime,current.BattleTime);
+            SetActive(ui.BattleTimeTip.gameObject,tipVisible);SetEnabled(ui.BattleTimeTip,tipVisible);
         }
         var host=CoopSession.Host;var hud=world.Hud;var own=hud.Players[host?0:1];
         if(!host)
@@ -360,13 +479,13 @@ internal static class CoopHud
         var currentPanel=BattlePanel.Instance;
         var heroFlow=CoopSession.InHeroFlow;
         var hero=CoopSession.HeroInFlow;
-        if(host && panel!=null && (panel!=currentPanel || nativeHealthRoot!=currentPanel.PlayerHPParent ||
-            hostSpell!=currentPanel.SpellChange || HealthRoot==null ||
+        if(!ReferenceEquals(panel,null) && (panel!=currentPanel || nativeHealthRoot!=currentPanel.PlayerHPParent ||
+            boundSpell!=currentPanel.SpellChange || HealthRoot==null || heroFlow!=(ownStatus==null) ||
             heroFlow && (HeroWallet==null || HealthRoot.parent!=currentPanel.PlayerHPParent.parent))) Clear();
         if(panel==null)
         {
             panel=currentPanel;
-            if(host) hostSpell=panel.SpellChange;
+            boundSpell=panel.SpellChange;
             if(!CoopSession.Host)
             {
                 panel.enabled=false;panel.SpellChange.enabled=false;panel.PropItem.enabled=false;
@@ -413,64 +532,56 @@ internal static class CoopHud
 
         if(heroFlow)
         {
-            healthCanvas!.SetActive(!hud.EncounterDark);
-            if(!host) panel.gameObject.SetActive(!hud.EncounterDark && hero!.FixedView.HudVisible);
+            SetActive(healthCanvas!,!hud.EncounterDark);
+            if(!host) SetActive(panel.gameObject,!hud.EncounterDark && hero!.FixedView.HudVisible);
             if(hud.EncounterDark)
             {
-                HeroWallet!.gameObject.SetActive(false);
+                SetActive(HeroWallet!.gameObject,false);
                 if(host) {hostPlayer=player;lastUpdateRevision=hud.Revision;}
                 return;
             }
         }
-        panel.PlayerEnergyImage.fillAmount=own.MaxEnergy>0?own.Energy/own.MaxEnergy:0;
-        panel.PlayerEnergyDelayImage.fillAmount=panel.PlayerEnergyImage.fillAmount;
-        panel.ExpMaterial.SetFloat("Value",-2.52f+3.82f*Mathf.Clamp01(own.Experience));
-        Image(panel.PlayerLevelNum,"主角等级数字图片"+own.Level);Image(panel.PlayerLevelIcon,"主角等级水晶图片");
-        var parent=HealthRoot!;
-        panel.PlayerHPParent.gameObject.SetActive(false);
-        int statusRows=ownStatus ? 1 : 0;
-        if(ownStatus) ownStatus!.text=own.Dead?"阵亡 · 正在观战":Mathf.CeilToInt(own.Hp)+" / "+Mathf.CeilToInt(own.MaxHp);
+        var energy=own.MaxEnergy>0?own.Energy/own.MaxEnergy:0;
+        SetFill(panel.PlayerEnergyImage,energy);SetFill(panel.PlayerEnergyDelayImage,energy);
+        var experience=-2.52f+3.82f*Mathf.Clamp01(own.Experience);
+        if(panel.ExpMaterial.GetFloat(expValue)!=experience) panel.ExpMaterial.SetFloat(expValue,experience);
+        if(level!=own.Level) {level=own.Level;levelImageKey="主角等级数字图片"+own.Level;}
+        Image(panel.PlayerLevelNum,levelImageKey);Image(panel.PlayerLevelIcon,"主角等级水晶图片");
+        SetActive(panel.PlayerHPParent.gameObject,false);
+        if(ownStatus!=null)
+        {
+            var status=(Dead:own.Dead,Hp:own.Dead?0:Mathf.CeilToInt(own.Hp),MaxHp:own.Dead?0:Mathf.CeilToInt(own.MaxHp));
+            if(lastHealthStatus!=status)
+            {
+                ownStatus.text=status.Dead?"阵亡 · 正在观战":status.Hp+" / "+status.MaxHp;
+                lastHealthStatus=status;
+            }
+        }
         else
         {
-            HeroWallet!.gameObject.SetActive(walletWanted);
-            HeroWallet.Count.text=own.Coins.ToString();
+            SetActive(HeroWallet!.gameObject,walletWanted);
+            walletCount.Draw(HeroWallet.Count,own.Coins);
         }
-        while(parent.childCount-statusRows<Mathf.CeilToInt(own.MaxHp))
-        {
-            var clone=UnityEngine.Object.Instantiate(parent.GetChild(0).gameObject,parent);clone.transform.SetSiblingIndex(parent.childCount-statusRows-1);
-        }
-        for(var i=0;i<parent.childCount-statusRows;i++)
-        {
-            var child=parent.GetChild(i);var cell=child.GetComponent<RectTransform>();if(ownStatus) {cell.anchoredPosition=new Vector2(32+66*i,-35);cell.sizeDelta=new Vector2(64,70);}
-            child.gameObject.SetActive(own.Hp>i || (own.Hp==i && own.Fragments>0));
-            if(i>=own.MaxHp) continue;
-            var resource=own.Hp>i?EnumBind.HP3:own.Hp==i && own.Fragments>0?(own.Fragments==1?EnumBind.HP1:EnumBind.HP2):EnumBind.HPNone;
-            var icon=child.GetComponent<Image>();icon.color=Color.white;icon.canvasRenderer.SetAlpha(1);
-            Image(icon,DataMgr.SpritePathDic[resource],true);
-            if(!ownStatus && icon.sprite && child.TryGetComponent<Tool036>(out var animation)) animation.enabled=true;
-            if(ownStatus) cell.sizeDelta=new Vector2(64,70);
-        }
-        panel.UniqueSkillReady.SetActive(own.ReadyQ);panel.UniqueSkillReady1.SetActive(own.ReadyE);
-        panel.UniqueSkillCountDown.text=own.CdE>0?Mathf.CeilToInt(own.CdE).ToString():"";
+        DrawOwnHealth(own);
+        SetActive(panel.UniqueSkillReady,own.ReadyQ);SetActive(panel.UniqueSkillReady1,own.ReadyE);
+        skillCountdown.Draw(panel.UniqueSkillCountDown,own.CdE>0?Mathf.CeilToInt(own.CdE):null);
         var spell=panel.SpellChange;
         Slot(spell,true,own.Q,own.QTimes,own.CdQ,own.FullCdQ,own.ReadyQ);
         Slot(spell,false,own.E,own.ETimes,own.CdE,own.FullCdE,own.ReadyE);
-        if(!CoopSession.Host)
+        if(!host)
         {
             foreach(var icon in propIcons)
             {
                 Image(icon.Image,icon.Path,true);
-                icon.Image.enabled=icon.Image.sprite!=null;
+                SetEnabled(icon.Image,icon.Image.sprite!=null);
             }
-            spell.CostQ.gameObject.SetActive(own.Q>=0);spell.CostE.gameObject.SetActive(own.E>=0);
+            SetActive(spell.CostQ.gameObject,own.Q>=0);SetActive(spell.CostE.gameObject,own.E>=0);
             if(own.Q>=0) Image(spell.CostQ,own.CostQ);if(own.E>=0) Image(spell.CostE,own.CostE);
-            for(var i=0;i<spell.L.Count;i++) spell.L[i].SetActive(own.Q>=0 && (own.MarksQ&(1<<i))!=0);
-            for(var i=0;i<spell.R.Count;i++) spell.R[i].SetActive(own.E>=0 && (own.MarksE&(1<<i))!=0);
-            spell.LD.SetActive(own.Q>=0 && own.DangerQ);spell.RD.SetActive(own.E>=0 && own.DangerE);
-        }
-        if(!CoopSession.Host)
-        {
-            var hasBoss=hud.BossMax>0 && (CoopSession.HeroInFlow?.FixedView.BossHudVisible??true);
+            for(var i=0;i<spell.L.Count;i++) SetActive(spell.L[i],own.Q>=0 && (own.MarksQ&(1<<i))!=0);
+            for(var i=0;i<spell.R.Count;i++) SetActive(spell.R[i],own.E>=0 && (own.MarksE&(1<<i))!=0);
+            SetActive(spell.LD,own.Q>=0 && own.DangerQ);SetActive(spell.RD,own.E>=0 && own.DangerE);
+
+            var hasBoss=hud.ShowBoss(host) && (hero?.FixedView.BossHudVisible??true);
             if(panel.BossFade.gameObject.activeSelf!=hasBoss)
             {
                 panel.BossFade.gameObject.SetActive(hasBoss);
@@ -478,28 +589,32 @@ internal static class CoopHud
             }
             if(hasBoss)
             {
-                var fill=Mathf.Clamp01(hud.BossHp/hud.BossMax);
-                panel.BossHPImage.fillAmount=fill;panel.BossHPDelayImage.fillAmount=fill;panel.BossHPImage1.fillAmount=fill;panel.BossHPDelayImage1.fillAmount=fill;
-                Image(panel.BossName,hud.BossName);Image(panel.BossNameBG,hud.BossBackground);Image(panel.BossPortrait,hud.Portrait);
+                var fill=hud.BossHp/hud.BossMax;
+                SetFill(panel.BossHPImage,fill);SetFill(panel.BossHPDelayImage,fill);SetFill(panel.BossHPImage1,fill);SetFill(panel.BossHPDelayImage1,fill);
+                Image(panel.BossName,hud.BossName,hideWhileLoading:true);Image(panel.BossNameBG,hud.BossBackground,hideWhileLoading:true);Image(panel.BossPortrait,hud.Portrait,hideWhileLoading:true);
                 if(panel.CurrentStageNum.transId!=hud.StageIcon) panel.CurrentStageNum.UpdateTrans(hud.StageIcon);
                 if(panel.TotalStageNum.transId!=hud.StageCountIcon) panel.TotalStageNum.UpdateTrans(hud.StageCountIcon);
-                panel.StageName.text=hud.StageName;panel.CountDownText.text=Mathf.CeilToInt(hud.Countdown).ToString();panel.CountDownText.gameObject.SetActive(hud.CountdownVisible);
+                SetText(panel.StageName,hud.StageName);bossCountdown.Draw(panel.CountDownText,Mathf.CeilToInt(hud.Countdown));SetActive(panel.CountDownText.gameObject,hud.CountdownVisible);
                 Image(panel.BossHPImage,hud.Invincible?panel.InvincibleHP:panel.NormalHP);
-                panel.Chain.enabled=hud.Invincible;panel.Chain.gameObject.SetActive(hud.Invincible);
+                SetEnabled(panel.Chain,hud.Invincible);SetActive(panel.Chain.gameObject,hud.Invincible);
             }
-            panel.Parent.SetActive(hud.IndicatorsVisible);panel.WarningL.SetActive(hud.WarningLeft);panel.WarningR.SetActive(hud.WarningRight);
-            panel.Up.anchoredPosition=hud.Up;panel.Left.anchoredPosition=hud.Left;panel.Right.anchoredPosition=hud.Right;
-            panel.Up.gameObject.SetActive((hud.Directions&1)!=0);panel.Left.gameObject.SetActive((hud.Directions&2)!=0);panel.Right.gameObject.SetActive((hud.Directions&4)!=0);
+            SetActive(panel.Parent,hud.IndicatorsVisible);SetActive(panel.WarningL,hud.WarningLeft);SetActive(panel.WarningR,hud.WarningRight);
+            SetPosition(panel.Up,hud.Up);SetPosition(panel.Left,hud.Left);SetPosition(panel.Right,hud.Right);
+            SetActive(panel.Up.gameObject,(hud.Directions&1)!=0);SetActive(panel.Left.gameObject,(hud.Directions&2)!=0);SetActive(panel.Right.gameObject,(hud.Directions&4)!=0);
         }
         if(host) {hostPlayer=player;lastUpdateRevision=hud.Revision;}
     }
     private static void Slot(SpellChange spell,bool q,int id,int times,float cd,float full,bool ready)
     {
-        var root=q?spell.Q:spell.E;root.SetActive(id>=0);if(id<0) return;
-        var row=DataMgr.SpellCardDic[id];
-        Image(q?spell.QIcon:spell.EIcon,ToolFun.PathAdd(DataMgr.AssetPathDic[row.iconNormal],"小"),true);
-        var count=q?spell.TimesQ:spell.TimesE;count.gameObject.SetActive(times<10000);Image(count,spell.Numbs1[Mathf.Clamp(times,0,10)]);
-        (q?spell.FillQ:spell.FillE).fillAmount=times==0?1:full>0?Mathf.Clamp01(cd/full):0;
-        (q?spell.QReady:spell.EReady).SetActive(ready);
+        var root=q?spell.Q:spell.E;SetActive(root,id>=0);if(id<0) return;
+        if(!spellIconPaths.TryGetValue(id,out var path))
+        {
+            path=ToolFun.PathAdd(DataMgr.AssetPathDic[DataMgr.SpellCardDic[id].iconNormal],"小");
+            spellIconPaths.Add(id,path);
+        }
+        Image(q?spell.QIcon:spell.EIcon,path,true);
+        var count=q?spell.TimesQ:spell.TimesE;SetActive(count.gameObject,times<10000);Image(count,spell.Numbs1[Mathf.Clamp(times,0,10)]);
+        SetFill(q?spell.FillQ:spell.FillE,times==0?1:full>0?cd/full:0);
+        SetActive(q?spell.QReady:spell.EReady,ready);
     }
 }

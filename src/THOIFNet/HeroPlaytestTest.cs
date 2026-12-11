@@ -242,6 +242,7 @@ internal static class HeroPlaytestTest
 
     internal static IEnumerator Run(NetworkSession room)
     {
+        if(Wp6PresentationTest.Enabled) Plugin.Instance.StartCoroutine(Wp6PresentationTest.Record(room));
         if(HeroInteractionTest.Enabled) yield return HeroInteractionTest.Start();
         var pair=room.Pair!;
         var saves=BaseSingleTon<SaveManager>.Instance;

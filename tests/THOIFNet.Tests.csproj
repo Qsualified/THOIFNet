@@ -1,19 +1,29 @@
 <Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><Nullable>disable</Nullable><AllowUnsafeBlocks>true</AllowUnsafeBlocks><DefineConstants>$(DefineConstants);LITENETLIB_UNSAFE;SIMULATE_NETWORK</DefineConstants><NoWarn>1701;1702;1705;1591</NoWarn></PropertyGroup>
+<PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><Nullable>annotations</Nullable><AllowUnsafeBlocks>true</AllowUnsafeBlocks><DefineConstants>$(DefineConstants);LITENETLIB_UNSAFE;SIMULATE_NETWORK</DefineConstants><NoWarn>1701;1702;1705;1591</NoWarn></PropertyGroup>
 <ItemGroup><Compile Include="../src/THOIFNet/HeroPairStore.cs" Link="HeroPairStore.cs" />
 <Compile Include="../src/THOIFNet/HeroPairStartup.cs" Link="HeroPairStartup.cs" />
 <Reference Include="Newtonsoft.Json" HintPath="$(MSBuildToolsPath)/Newtonsoft.Json.dll" /></ItemGroup>
 <ItemGroup><Compile Include="../src/THOIFNet/NetworkTiming.cs" Link="NetworkTiming.cs" /><Compile Include="../src/THOIFNet/Protocol.cs" Link="Protocol.cs" /><Compile Include="../src/LiteNetLib.Unity/Overrides/*.cs" /><Compile Include="../vendor/LiteNetLib/LiteNetLib/**/*.cs" Exclude="../vendor/LiteNetLib/LiteNetLib/obj/**;../vendor/LiteNetLib/LiteNetLib/bin/**;../vendor/LiteNetLib/LiteNetLib/BaseChannel.cs;../vendor/LiteNetLib/LiteNetLib/LiteNetManager.cs;../vendor/LiteNetLib/LiteNetLib/LiteNetPeer.cs;../vendor/LiteNetLib/LiteNetLib/NetPacket.cs;../vendor/LiteNetLib/LiteNetLib/NetPacketReader.cs;../vendor/LiteNetLib/LiteNetLib/NetPeer.cs;../vendor/LiteNetLib/LiteNetLib/ReliableChannel.cs" /></ItemGroup>
 <ItemGroup>
-    <Compile Include="../src/THOIFNet/RenderBuffer.cs" Link="RenderBuffer.cs" />
+    <Compile Include="../src/THOIFNet/SpriteTimeline.cs" Link="SpriteTimeline.cs" />
+    <Compile Include="../src/THOIFNet/HeroCampWork.cs" Link="HeroCampWork.cs" />
     <Compile Include="../src/THOIFNet/PoseHistory.cs" Link="PoseHistory.cs" />
     <Compile Include="../src/THOIFNet/PerformanceCounters.cs" Link="PerformanceCounters.cs" />
+    <Compile Include="../src/THOIFNet/PerformanceReportQueue.cs" Link="PerformanceReportQueue.cs" />
+    <Compile Include="../src/THOIFNet/TransitionCoroutine.cs" Link="TransitionCoroutine.cs" />
     <Compile Include="../src/THOIFNet/ReplicaPoolBudget.cs" Link="ReplicaPoolBudget.cs" />
     <Compile Include="../src/THOIFNet/InputEdgeDelivery.cs" Link="InputEdgeDelivery.cs" />
     <Compile Include="../src/THOIFNet/ActionResult.cs" Link="ActionResult.cs" />
     <Compile Include="../src/THOIFNet/FireStartupLedger.cs" Link="FireStartupLedger.cs" />
     <Compile Include="../src/THOIFNet/MotionShadow.cs" Link="MotionShadow.cs" />
+</ItemGroup>
+<!-- Keep Unity render history and Spine animation assertions in the full local run. -->
+<PropertyGroup Condition="'$(PureDotNet)'!='true'"><DefineConstants>$(DefineConstants);THOIFNET_GAME_ASSERTIONS</DefineConstants></PropertyGroup>
+<ItemGroup Condition="'$(PureDotNet)'!='true'">
+    <Compile Include="../src/THOIFNet/RenderBuffer.cs" Link="RenderBuffer.cs" />
+    <Compile Include="../src/THOIFNet/SkeletonAnimationIndex.cs" Link="SkeletonAnimationIndex.cs" />
     <Reference Include="UnityEngine.CoreModule" HintPath="$(GameManaged)/UnityEngine.CoreModule.dll" />
+    <Reference Include="spine-csharp" HintPath="$(GameManaged)/spine-csharp.dll" />
 </ItemGroup>
 <Target Name="RunProtocolAssertions" BeforeTargets="VSTest" DependsOnTargets="Build">
     <Exec Command="dotnet &quot;$(TargetPath)&quot;" />

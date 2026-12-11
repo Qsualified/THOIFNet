@@ -24,6 +24,7 @@ internal static class CombatTips
         internal Vector2 Position;internal float Start,End=float.PositiveInfinity;internal bool Sent;
     }
     private static readonly Dictionary<string,GameObject> prefabs=new Dictionary<string,GameObject>();
+    private static readonly GuestViewTemplates templates=new(16);
     private static readonly Dictionary<string,AsyncOperationHandle<GameObject>> heroHandles=new(StringComparer.Ordinal);
     private static uint heroGeneration;
     private static readonly Dictionary<uint,Tip> tips=new Dictionary<uint,Tip>();
@@ -31,7 +32,11 @@ internal static class CombatTips
     private static readonly List<string> history=new List<string>();
     private static uint sequence,lastSequence,nextId;
     internal static int Received,Visible,VisibleWarnings;
-    internal static void Cache(string key,GameObject prefab) {prefabs[key]=prefab;}
+    internal static void Cache(string key,GameObject prefab)
+    {
+        prefabs[key]=prefab;
+        if(!CoopSession.Host) templates.Prepare(prefab,Inert);
+    }
     private static AsyncOperationHandle<GameObject> BeginHeroPrefab(string path)
     {
         if(!heroHandles.TryGetValue(path,out var handle)) heroHandles.Add(path,handle=EquipmentVisuals.BeginPrefabLoad(path));
@@ -137,14 +142,26 @@ internal static class CombatTips
             if(session.Timing.RenderTime<tip.Start) continue;
             var container=new GameObject("THOIFNet-Declaration",typeof(RectTransform));container.SetActive(false);container.transform.SetParent(DynamicPanel.Instance.transform,false);
             var rect=container.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=Vector2.zero;rect.offsetMax=Vector2.zero;
-            var clone=Object.Instantiate(prefabs[tip.Key],container.transform);
-            foreach(var script in clone.GetComponentsInChildren<MonoBehaviour>(true))
-                if(script.GetType().Assembly==typeof(Player).Assembly && !(script is TransImage) && !(script is TransText) && !(script is PanelFade)) Object.DestroyImmediate(script);
-            foreach(var animator in clone.GetComponentsInChildren<Animator>(true)) animator.fireEvents=false;
+            var clone=templates.Create(prefabs[tip.Key],container.transform,Inert);
+            templates.Prepare(prefabs[tip.Key],Inert);
             clone.GetComponent<RectTransform>().anchoredPosition=tip.Position;
             tip.Root=container;container.SetActive(true);Visible++;
             PausePanel.Instance.XuanYan=container;
         }
+    }
+
+    private static void Inert(GameObject clone)
+    {
+        foreach(var script in clone.GetComponentsInChildren<MonoBehaviour>(true))
+            if(script.GetType().Assembly==typeof(Player).Assembly && !(script is TransImage) && !(script is TransText) && !(script is PanelFade)) Object.DestroyImmediate(script);
+        foreach(var animator in clone.GetComponentsInChildren<Animator>(true)) animator.fireEvents=false;
+    }
+
+    internal static void InvalidateTemplates()=>templates.Clear();
+
+    internal static void PrewarmGuest()
+    {
+        foreach(var prefab in prefabs.Values) templates.Prepare(prefab,Inert);
     }
     private static void Inspect(Tip tip)
     {
@@ -158,7 +175,8 @@ internal static class CombatTips
             if(center.x<0 || center.x>Screen.width || center.y<0 || center.y>Screen.height) continue;
             tip.Seen=true;VisibleWarnings++;
 #if THOIFNET_TEST
-            if(Plugin.Isolated) Plugin.Instance.StartCoroutine(CaptureWarning());
+            if(Plugin.Isolated && IntegrationTest.AutomaticCapture("invincibility-warning",warning:true))
+                Plugin.Instance.StartCoroutine(CaptureWarning());
 #endif
             break;
         }
@@ -168,6 +186,7 @@ internal static class CombatTips
     {
         yield return new WaitForSecondsRealtime(.3f);
         yield return new WaitForEndOfFrame();
+        using var capture=new Wp0MeasurementTest.Segment("Capture.Warning");
         ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"invincibility-warning.png"));
     }
 #endif
@@ -179,7 +198,7 @@ internal static class CombatTips
     internal static void ResetCounters() {history.Clear();Received=0;Visible=0;VisibleWarnings=0;}
     internal static void Release()
     {
-        Clear(); prefabs.Clear();heroGeneration++;
+        Clear(); InvalidateTemplates();prefabs.Clear();heroGeneration++;
         foreach(var handle in heroHandles.Values) Addressables.Release(handle);
         heroHandles.Clear();
     }

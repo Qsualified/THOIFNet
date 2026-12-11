@@ -87,6 +87,7 @@ def verify_tree(directory, expected, exclude_git=False):
 
 
 runtime_files = verify_tree(runtime, dependencies["BepInEx"]["files"])
+verify_tree(root / "src/LiteNetLib.Unity/Overrides", dependencies["LiteNetLibOverrides"]["files"])
 doorstop_info = dependencies["UnityDoorstop"]
 doorstop_files = verify_tree(doorstop_root, doorstop_info["files"], exclude_git=True)
 doorstop_name = "UnityDoorstop-" + doorstop_info["version"]
@@ -110,13 +111,14 @@ with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.write(root / "scripts" / name, "scripts/" + name)
     for name in ("THIRD_PARTY.md", "LICENSE"):
         archive.write(root / name, name)
-    archive.writestr("README.md", guide)
+    archive.writestr(zipfile.ZipInfo("README.md"), guide, compress_type=zipfile.ZIP_DEFLATED)
     for name in ("CHANGELOG.md", "docs/NETWORK.md"):
         archive.write(root / name, name)
     for file in sorted((root / "licenses").rglob("*")):
         if file.is_file():
             archive.write(file, file.relative_to(root).as_posix())
-    archive.writestr(f"third-party/{doorstop_name}-source.zip", doorstop.getvalue())
+    archive.writestr(zipfile.ZipInfo(f"third-party/{doorstop_name}-source.zip"), doorstop.getvalue(),
+                     compress_type=zipfile.ZIP_DEFLATED)
 
 with zipfile.ZipFile(sources, "w", zipfile.ZIP_DEFLATED) as archive:
     for name in ("README.md", "CHANGELOG.md", "THIRD_PARTY.md", "LICENSE", ".gitignore", "Directory.Build.props"):
@@ -148,6 +150,9 @@ with zipfile.ZipFile(sources, "w", zipfile.ZIP_DEFLATED) as archive:
         "docs/test-results/stability-round/pr4-follow-up.json",
     ):
         archive.write(root / name, name)
+    release_plan = root / f"docs/PLAN-{version}.md"
+    if release_plan.is_file():
+        archive.write(release_plan, release_plan.relative_to(root).as_posix())
     for file in sorted((root / f"docs/test-results/{version}").glob("*.json")):
         archive.write(file, file.relative_to(root).as_posix())
 

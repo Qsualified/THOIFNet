@@ -13,6 +13,15 @@ internal static class IntegrationTest
 {
     internal static readonly bool Benchmark=Environment.GetCommandLineArgs().Contains("--thoifnet-benchmark");
     internal static readonly bool Flow=Environment.GetCommandLineArgs().Contains("--thoifnet-flowtest");
+    private static readonly bool warningCaptureProbe=Environment.GetEnvironmentVariable("THOIFNET_WP0_WARNING_CAPTURE")=="1";
+
+    internal static bool AutomaticCapture(string name,bool warning=false)
+    {
+        bool allowed=!(Benchmark || Wp0MeasurementTest.Enabled) ||
+            (warning && Wp0MeasurementTest.Enabled && warningCaptureProbe);
+        Wp0MeasurementTest.Event((allowed?"Capture.Scheduled:":"Capture.Suppressed:")+name);
+        return allowed;
+    }
     private static void Check(bool condition,string message)
     {
         if(!condition) throw new InvalidOperationException("FLOWTEST failed: "+message);
@@ -88,13 +97,13 @@ internal static class IntegrationTest
                     seen++;
                     killAt=Time.realtimeSinceStartup+(stage==4?24:10);
                     Plugin.Log.LogInfo("FLOWTEST stage="+(stage+1)+"/"+boss.Stages.Count);
-                    if(!Benchmark) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host-stage-"+(stage+1)+".png"));
+                    if(AutomaticCapture("host-stage")) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host-stage-"+(stage+1)+".png"));
                 }
                 // Accelerate each phase through the original HP setter; do not bypass phase scripts.
                 if(Time.realtimeSinceStartup>killAt)
                 {
-                    if(!Benchmark) Diagnostics.Capture();
-                    if(!Benchmark) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host-stage-"+(stage+1)+"-attack.png"));
+                    Diagnostics.Capture();
+                    if(AutomaticCapture("host-stage-attack")) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host-stage-"+(stage+1)+"-attack.png"));
                     boss.CurHP=0;
                 }
             }
@@ -115,7 +124,7 @@ internal static class IntegrationTest
             yield return new WaitForEndOfFrame();
             Presentation(network);
             Diagnostics.Capture("health-"+width+".json");
-            ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"health-"+width+".png"));
+            if(AutomaticCapture("health")) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"health-"+width+".png"));
             yield return null;
         }
     }

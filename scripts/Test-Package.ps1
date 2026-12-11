@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([Parameter(Mandatory=$true)][string]$GamePath)
+param([Parameter(Mandatory=$true)][string]$GamePath,[string]$UpgradeFromArchive,[switch]$StartPackagedRuntime)
 
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -27,12 +27,21 @@ New-Item -ItemType Directory -Path $package,$downloads,$temp | Out-Null
 $pluginPath='BepInEx/plugins/THOIFNet'
 $newLine=[Environment]::NewLine
 
-function New-GameFixture([string]$Name) {
+function New-GameFixture([string]$Name,[switch]$FullRuntime) {
     $game=Join-Path $stage $Name
-    $managed=Join-Path $game ($data.Name+'/Managed')
-    New-Item -ItemType Directory -Path $managed -Force | Out-Null
+    if($FullRuntime) {
+        New-Item -ItemType Directory -Path $game | Out-Null
+        foreach($folder in @($data.Name,'MonoBleedingEdge','D3D12')) {
+            New-Item -ItemType Junction -Path (Join-Path $game $folder) -Target (Join-Path $source $folder) | Out-Null
+        }
+        $exe=Get-ChildItem -LiteralPath $source -File -Filter '*.exe' | Where-Object Name -NotLike 'Unity*' | Select-Object -First 1
+        Copy-Item -LiteralPath $exe.FullName -Destination $game
+    } else {
+        $managed=Join-Path $game ($data.Name+'/Managed')
+        New-Item -ItemType Directory -Path $managed -Force | Out-Null
+        Copy-Item -LiteralPath $gameAssembly -Destination $managed
+    }
     Copy-Item -LiteralPath (Join-Path $source 'UnityPlayer.dll') -Destination $game
-    Copy-Item -LiteralPath $gameAssembly -Destination $managed
     return $game
 }
 
@@ -83,11 +92,13 @@ function Assert-Installed([string]$Game) {
 
 $locks=@()
 $before=[ordered]@{}
+$runtimeLog=$null
 try {
     foreach($file in Get-ChildItem -LiteralPath $saveRoot -File -Filter 'Save*.xml' | Sort-Object Name) {
         $locks+=[IO.File]::Open($file.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
         $before[$file.Name]=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
     }
+    if(($before.Keys -join ',') -ne 'Save1.xml,Save2.xml,Save3.xml,Save4.xml') {throw 'Expected four formal Save XML files'}
     $before | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'formal-saves-before.json') -Encoding utf8
 
     Expand-Archive -LiteralPath $archive -DestinationPath $package
@@ -105,7 +116,7 @@ try {
     }
     Assert-Installed $outside
 
-    $inside=New-GameFixture 'game 中文 [游戏内安装] & !'
+    $inside=New-GameFixture 'game 中文 [游戏内安装] & !' -FullRuntime:$StartPackagedRuntime
     $insideCmd=Join-Path $inside 'Install-THOIFNet.cmd'
     Copy-Item -LiteralPath $cmd -Destination $insideCmd
     $log=Invoke-OfflineSetup $insideCmd $newLine 'inside-fresh'
@@ -113,16 +124,67 @@ try {
         throw 'The installer did not use the adjacent game directory for a fresh install'
     }
     Assert-Installed $inside
-
-    # 0.5.4 and 0.5.5 both used this layout and the same BepInEx 5 / Doorstop runtime.
-    $upgrade=New-GameFixture 'game 中文 [覆盖升级] & !'
-    foreach($item in Get-ChildItem -LiteralPath (Join-Path $package 'runtime') -Force) {
-        Copy-Item -LiteralPath $item.FullName -Destination $upgrade -Recurse -Force
+    if($StartPackagedRuntime) {
+        # Native startup decrypts saves in place. Launch the installed production
+        # DLL with the companion driver redirecting save access to fixture copies.
+        $copies=Join-Path $inside 'PackagedStartupSaves'
+        New-Item -ItemType Directory -Path $copies | Out-Null
+        foreach($name in $before.Keys) {Copy-Item -LiteralPath (Join-Path $saveRoot $name) -Destination $copies}
+        $driverProject=Join-Path $root 'tools/ValidationDriver/ValidationDriver.csproj'
+        $managed=Join-Path $data.FullName 'Managed'
+        dotnet build $driverProject -c Release --nologo "-p:GameManaged=$managed"
+        if($LASTEXITCODE) {throw 'Could not build the packaged startup save guard'}
+        $driver=Join-Path $root 'tools/ValidationDriver/bin/Release/netstandard2.1/THOIFNet.ValidationDriver.dll'
+        Copy-Item -LiteralPath $driver -Destination (Join-Path $inside 'BepInEx/plugins')
+        $exe=Get-ChildItem -LiteralPath $inside -File -Filter '*.exe' | Select-Object -First 1
+        $runtimeLog=Join-Path $stage 'packaged-runtime.log'
+        $launch=[Diagnostics.ProcessStartInfo]::new()
+        $launch.FileName=$exe.FullName
+        $launch.WorkingDirectory=$inside
+        $launch.UseShellExecute=$false
+        $launch.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
+        $launch.Arguments='--thoifnet-packaged-startup -screen-fullscreen 0 -logFile "'+$runtimeLog+'"'
+        $process=[Diagnostics.Process]::Start($launch)
+        try {
+            $deadline=[DateTime]::UtcNow.AddSeconds(90)
+            $loaded='THOIFNet '+$version+' loaded'
+            do {
+                Start-Sleep -Milliseconds 500
+                $log=if(Test-Path -LiteralPath $runtimeLog) {Get-Content -LiteralPath $runtimeLog -Raw -Encoding utf8}
+                if($process.HasExited -or $log -match 'PATCHFAIL|Failed to load.*THOIFNet|Sharing violation.*Save[1-4]\.xml') {
+                    throw "Packaged game stopped during startup; see $runtimeLog"
+                }
+                $ready=$log -match [regex]::Escape($loaded) -and $log -match 'Patches applied in' -and
+                    $log -match 'PACKAGED STARTUP save isolation ready' -and $log -match '显示主界面'
+            } until($ready -or [DateTime]::UtcNow -ge $deadline)
+            if(!$ready) {throw "Packaged game did not reach the main menu; see $runtimeLog"}
+        } finally {
+            if(!$process.HasExited) {
+                if(!$process.CloseMainWindow() -or !$process.WaitForExit(5000)) {$process.Kill();$process.WaitForExit()}
+            }
+            $process.Dispose()
+        }
+        Assert-Installed $inside
     }
+
+    $upgrade=New-GameFixture 'game 中文 [覆盖升级] & !'
     $old=Join-Path $upgrade $pluginPath
-    New-Item -ItemType Directory -Path $old -Force | Out-Null
-    foreach($name in $expected.Keys) {
-        [IO.File]::WriteAllText((Join-Path $old $name),'simulated 0.5.5 '+$name)
+    $priorVersion=$null
+    if($UpgradeFromArchive) {
+        $prior=Join-Path $stage 'prior-release'
+        Expand-Archive -LiteralPath $UpgradeFromArchive -DestinationPath $prior
+        & (Join-Path $prior 'scripts/Install.ps1') -GamePath $upgrade
+        $priorVersion=[Reflection.AssemblyName]::GetAssemblyName((Join-Path $old 'THOIFNet.dll')).Version.ToString(3)
+        if([version]$priorVersion -ge [version]$version) {throw 'The upgrade fixture must contain an older release'}
+    } else {
+        # 0.5.4 and 0.5.5 used this BepInEx 5 / Doorstop layout.
+        foreach($item in Get-ChildItem -LiteralPath (Join-Path $package 'runtime') -Force) {
+            Copy-Item -LiteralPath $item.FullName -Destination $upgrade -Recurse -Force
+        }
+        New-Item -ItemType Directory -Path $old -Force | Out-Null
+        foreach($name in $expected.Keys) {
+            [IO.File]::WriteAllText((Join-Path $old $name),'simulated 0.5.5 '+$name)
+        }
     }
     $keep=[ordered]@{
         'BepInEx/plugins/OtherMod/OtherMod.dll'='third-party plugin'
@@ -166,20 +228,51 @@ try {
     & $installer -GamePath $upgrade
     Assert-Installed $upgrade
 
+    $alternate=New-GameFixture 'alternate-doorstop-proxy'
+    Copy-Item -LiteralPath (Join-Path $package 'runtime/BepInEx') -Destination $alternate -Recurse
+    Copy-Item -LiteralPath (Join-Path $package 'runtime/doorstop_config.ini') -Destination $alternate
+    Add-Content -LiteralPath (Join-Path $alternate 'doorstop_config.ini') -Value '# local comment'
+    $alternateProxy=Join-Path $alternate 'version.dll'
+    Copy-Item -LiteralPath (Join-Path $package 'runtime/winhttp.dll') -Destination $alternateProxy
+    $alternateHash=(Get-FileHash -LiteralPath $alternateProxy -Algorithm SHA256).Hash
+    & $installer -GamePath $alternate
+    Assert-Installed $alternate
+    if((Test-Path -LiteralPath (Join-Path $alternate 'winhttp.dll')) -or
+       (Get-FileHash -LiteralPath $alternateProxy -Algorithm SHA256).Hash -ne $alternateHash) {
+        throw 'Installer modified the recognized alternate loader'
+    }
+
+    foreach($proxyName in 'winhttp.dll','version.dll') {
+        $fixture=New-GameFixture ('disabled-'+$proxyName)
+        Copy-Item -LiteralPath (Join-Path $package 'runtime/BepInEx') -Destination $fixture -Recurse
+        Copy-Item -LiteralPath (Join-Path $package 'runtime/winhttp.dll') -Destination (Join-Path $fixture $proxyName)
+        $ini=Join-Path $fixture 'doorstop_config.ini'
+        foreach($setting in 'disabled','missing-target') {
+            $enabled=if($setting -eq 'disabled') {'false'} else {'true'}
+            [IO.File]::WriteAllLines($ini,@('[General]',"enabled=$enabled",'target_assembly=missing.dll'))
+            $expectedError=if($setting -eq 'disabled') {'未启用'} else {'不存在'}
+            try {& $installer -GamePath $fixture;throw 'Invalid Doorstop configuration accepted'}
+            catch {if($_.Exception.Message -notmatch $expectedError) {throw}}
+            if(Test-Path -LiteralPath (Join-Path $fixture $pluginPath)) {throw 'Rejected setup wrote the plugin'}
+        }
+    }
+
     $rejectionCases=@(
         @{Name='unsupported-game'; Relative=$data.Name+'/Managed/Assembly-CSharp.dll'; Error='不支持当前游戏版本'},
         @{Name='unknown-winhttp'; Relative='winhttp.dll'; Error='未知的 winhttp.dll'},
-        @{Name='incompatible-loader'; Relative='BepInEx/core/BepInEx.dll'; Error='不兼容的加载器'}
+        @{Name='incompatible-loader'; Relative='BepInEx/core/BepInEx.dll'; Error='不兼容的加载器'},
+        @{Name='missing-winhttp'; Relative='BepInEx/core/BepInEx.dll'; Error='缺少 winhttp.dll'},
+        @{Name='unknown-alternate-proxy'; Relative='version.dll'; Error='无法确认其他有效的启动方式'}
     )
     foreach($case in $rejectionCases) {
         $fixture=New-GameFixture $case.Name
         $target=Join-Path $fixture $case.Relative
-        if($case.Name -in @('incompatible-loader','unknown-winhttp')) {
+        if($case.Name -ne 'unsupported-game') {
             Copy-Item -LiteralPath (Join-Path $package 'runtime/BepInEx') -Destination $fixture -Recurse
         }
         if($case.Name -eq 'incompatible-loader') {
             Copy-Item -LiteralPath (Join-Path $package 'plugin/THOIFNet.dll') -Destination $target -Force
-        } else {[IO.File]::WriteAllText($target,$case.Name)}
+        } elseif($case.Name -ne 'missing-winhttp') {[IO.File]::WriteAllText($target,$case.Name)}
         $hash=(Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
         $rejected=$false
         try {& $installer -GamePath $fixture}
@@ -188,7 +281,9 @@ try {
             $rejected=$true
         }
         if(-not $rejected -or (Test-Path -LiteralPath (Join-Path $fixture $pluginPath)) -or
-           (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $hash) {
+           (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $hash -or
+           ($case.Name -in @('missing-winhttp','unknown-alternate-proxy') -and
+            (Test-Path -LiteralPath (Join-Path $fixture 'winhttp.dll')))) {
             throw ('Installer did not leave rejected fixture untouched: '+$fixture)
         }
     }
@@ -207,9 +302,14 @@ try {
 
 $report=[ordered]@{
     Passed=$true; Stage=$stage; Version=$version; ModSha256=$expected['THOIFNet.dll']; LiteNetLibSha256=$expected['LiteNetLib.dll']
-    OutsideSteamDiscoveryAndManualInstall=$true; InsideFreshInstall=$true; UpgradeFrom055Layout=$true
+    OutsideSteamDiscoveryAndManualInstall=$true; InsideFreshInstall=$true
+    UpgradeFrom055Layout=(-not $UpgradeFromArchive); UpgradeFromRelease=$priorVersion
     UninstallPreservedPluginsAndConfig=$true; NonInteractiveInstall=$true; Cancelled=$true
     UnsupportedBuildRejected=$true; UnknownWinhttpRejected=$true; IncompatibleLoaderRejected=$true
-    FormalSaveFilesChecked=$before.Count; FormalSavesUnchanged=$true; PackagedRuntimeStarted=$false
+    MissingWinhttpRejected=$true; UnknownAlternateProxyRejected=$true; AlternateDoorstopProxyPreserved=$true
+    AlternateProxyWithIniCommentPreserved=$true; DisabledLoadersRejected=$true; MissingTargetsRejected=$true
+    FormalSaveFilesChecked=$before.Count; FormalSavesUnchanged=$true; PackagedRuntimeStarted=[bool]$runtimeLog
+    PackagedRuntimeLogSha256=if($runtimeLog) {(Get-FileHash -LiteralPath $runtimeLog).Hash.ToLowerInvariant()}
+    PackagedRuntimeSaveIsolation=if($runtimeLog) {'Validation driver redirected native writes to copies; the installed DLLs were verified unchanged'}
 }
 $report | ConvertTo-Json | Tee-Object -FilePath (Join-Path $stage 'report.json')

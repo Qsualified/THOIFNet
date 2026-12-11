@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 
@@ -10,31 +11,82 @@ namespace THOIFNet;
 [HarmonyPatch]
 internal static class ActorEventPatch
 {
-    private static readonly Dictionary<(CoopActor, Delegate), Func<object[], object>> wrappers = new Dictionary<(CoopActor, Delegate), Func<object[], object>>();
+    private sealed class Registration
+    {
+        internal readonly Func<object[],object> Callback;
+        internal int Count;
+        internal Registration(CoopActor owner,Func<object[],object> original)
+        {
+            Callback=args=>{
+                if(owner.Dead || owner.Player==null || (ActorContexts.Current!=null && ActorContexts.Current!=owner)) return null!;
+                using(owner.Enter()) return original(args);
+            };
+        }
+    }
+
+    private static readonly Dictionary<string,Dictionary<(CoopActor Owner,Func<object[],object> Original),Registration>> wrappers=new();
     private static IEnumerable<MethodBase> TargetMethods()
     {
         yield return AccessTools.Method(typeof(EventMgr), nameof(EventMgr.RegisterEvent), new[] { typeof(string), typeof(Func<object[],object>) });
         yield return AccessTools.Method(typeof(EventMgr), nameof(EventMgr.UnRegisterEvent), new[] { typeof(string), typeof(Func<object[],object>) });
     }
-    internal static void Reset()=>wrappers.Clear();
-    private static void Prefix(ref Func<object[], object> __1, MethodBase __originalMethod)
+    internal static void Reset()
     {
-        if (!CoopSession.Active || !CoopSession.Host) return;
-        var owner = ActorContexts.Resolve(__1.Target) ?? ActorContexts.Current;
-        if (owner == null) return;
-        var key=(owner,(Delegate)__1);
-        if (!wrappers.TryGetValue(key,out var wrapper))
-        {
-            if(__originalMethod.Name==nameof(EventMgr.UnRegisterEvent)) return;
-            var original=__1;
-            wrapper=args => {
-                if (owner.Dead || owner.Player==null || (ActorContexts.Current != null && ActorContexts.Current != owner)) return null!;
-                using(owner.Enter()) return original(args);
-            };
-            wrappers.Add(key,wrapper);
-        }
-        __1=wrapper;
+        foreach(var (name,handlers) in wrappers)
+            foreach(var registration in handlers.Values)
+                for(int i=0;i<registration.Count;i++) EventMgr.UnRegisterEvent(name,registration.Callback);
+        wrappers.Clear();
     }
+    internal static void EventDeleted(string name)=>wrappers.Remove(name);
+    internal static void AllEventsDeleted()=>wrappers.Clear();
+
+    private static void Prefix(string __0,ref Func<object[],object> __1,MethodBase __originalMethod)
+    {
+        bool registering=__originalMethod.Name==nameof(EventMgr.RegisterEvent);
+        if(registering && (!CoopSession.Active || !CoopSession.Host)) return;
+        if(!wrappers.TryGetValue(__0,out var handlers) && !registering) return;
+        var owner=ActorContexts.Resolve(__1.Target)??ActorContexts.Current;
+        var key=(Owner:owner!,Original:__1);
+        if(registering)
+        {
+            if(owner==null) return;
+            if(handlers==null) wrappers.Add(__0,handlers=new());
+            if(!handlers.TryGetValue(key,out var registration))
+                handlers.Add(key,registration=new Registration(owner,__1));
+            registration.Count++;
+            __1=registration.Callback;
+        }
+        else
+        {
+            if(!handlers!.TryGetValue(key,out var registration))
+            {
+                // A pooled callback target can have a different owner by the time it unregisters.
+                foreach(var entry in handlers)
+                {
+                    if(entry.Key.Original!=__1) continue;
+                    if(registration!=null) return;
+                    key=entry.Key;registration=entry.Value;
+                }
+                if(registration==null) return;
+            }
+            __1=registration.Callback;
+            if(--registration.Count!=0) return;
+            handlers.Remove(key);
+            if(handlers.Count==0) wrappers.Remove(__0);
+        }
+    }
+}
+
+[HarmonyPatch(typeof(EventMgr),nameof(EventMgr.DelEvent))]
+internal static class ActorDeleteEventPatch
+{
+    private static void Postfix(string __0)=>ActorEventPatch.EventDeleted(__0);
+}
+
+[HarmonyPatch(typeof(EventMgr),nameof(EventMgr.DelEventAll))]
+internal static class ActorDeleteAllEventsPatch
+{
+    private static void Postfix()=>ActorEventPatch.AllEventsDeleted();
 }
 
 [HarmonyPatch]
@@ -63,13 +115,103 @@ internal static class ActorTimerPatch
 internal static class ProjectileOwners
 {
     internal static readonly Dictionary<int,CoopActor> Owners = new Dictionary<int,CoopActor>();
+    private static readonly ConditionalWeakTable<Collider2D,Binding> colliders=new();
+    private static readonly ConditionalWeakTable<Bullet,Lifetime> lifetimes=new();
+
+    private sealed class Lifetime { internal bool Reused; }
+    private sealed class Binding
+    {
+        internal readonly Bullet Bullet;
+        private readonly Lifetime lifetime;
+        private readonly List<Transform> parents=new();
+
+        internal Binding(Bullet bullet,Transform collider)
+        {
+            Bullet=bullet;
+            lifetime=lifetimes.GetOrCreateValue(bullet);
+            var root=bullet.transform;
+            for(var node=collider;node!=root;)
+            {
+                node=node.parent;
+                parents.Add(node);
+            }
+        }
+
+        internal bool Matches(Collider2D collider)
+        {
+            if(lifetime.Reused || Bullet==null) return false;
+            if(parents.Count==0) return true;
+            if(!Bullet.gameObject.activeInHierarchy) return false;
+            // Moving an intermediate parent can also change the nearest Bullet.
+            var node=collider.transform;
+            foreach(var parent in parents)
+            {
+                node=node.parent;
+                if(node!=parent) return false;
+            }
+            return true;
+        }
+    }
+
+    internal static Bullet? FindBullet(Collider2D collider)
+    {
+#if THOIFNET_TEST
+        if(Wp0MeasurementTest.B11Audit) Wp0MeasurementTest.CollisionQueries++;
+        if(Wp0MeasurementTest.B11bOff) return collider.GetComponentInParent<Bullet>();
+#endif
+        if(colliders.TryGetValue(collider,out var binding))
+        {
+            if(binding.Matches(collider))
+            {
+#if THOIFNET_TEST
+                if(Wp0MeasurementTest.B11Audit) Wp0MeasurementTest.CollisionCacheHits++;
+#endif
+                return binding.Bullet;
+            }
+            colliders.Remove(collider);
+        }
+        var bullet=collider.GetComponentInParent<Bullet>();
+        if(bullet!=null)
+        {
+#if THOIFNET_TEST
+            long allocation=-1;
+            if(Wp0MeasurementTest.B11Audit)
+            {
+                Wp0MeasurementTest.CollisionBindings++;
+                if(!lifetimes.TryGetValue(bullet,out _)) Wp0MeasurementTest.CollisionLifetimes++;
+                Performance.Wp0AllocationDelta(ref allocation);
+            }
+#endif
+            colliders.Add(collider,new Binding(bullet,collider.transform));
+#if THOIFNET_TEST
+            if(Wp0MeasurementTest.B11Audit)
+                Wp0MeasurementTest.CollisionAllocationBytes+=Math.Max(0,Performance.Wp0AllocationDelta(ref allocation));
+#endif
+        }
+        return bullet;
+    }
+
+    internal static void Reuse(Bullet bullet)
+    {
+        Owners.Remove(bullet.GetInstanceID());
+#if THOIFNET_TEST
+        if(Wp0MeasurementTest.B11bOff) return;
+#endif
+        if(lifetimes.TryGetValue(bullet,out var lifetime))
+        {
+            lifetime.Reused=true;
+            lifetimes.Remove(bullet);
+        }
+    }
+
+    internal static void Reset() {Owners.Clear();colliders.Clear();lifetimes.Clear();}
 }
 
 [HarmonyPatch(typeof(Bullet), nameof(Bullet.OnSpawn))]
 internal static class BulletReusePatch
 {
     [HarmonyPriority(Priority.First)]
-    private static void Prefix(Bullet __instance) => ProjectileOwners.Owners.Remove(__instance.GetInstanceID());
+    private static void Prefix(Bullet __instance) => ProjectileOwners.Reuse(__instance);
 }
 
 [HarmonyPatch(typeof(Bullet), nameof(Bullet.InitFinish))]

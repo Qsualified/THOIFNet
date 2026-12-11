@@ -28,7 +28,7 @@ internal sealed partial class NetworkSession : IDisposable
     private (uint Epoch,bool Paused,bool Rejected)? futurePause;
     private readonly Queue<(NetPeer? Source,byte[]? Data,int Length,byte Channel,DeliveryMethod Delivery,long SocketAt,long EventAt,Action? Callback)> deferred=new();
     private bool pollingBeforePhysics;
-    private bool deferredControl;
+    private bool deferredControl,receivingAuthorityBatch;
     private readonly NetDataReader deferredReader=new();
     private readonly long clockOriginTicks=Stopwatch.GetTimestamp();
     private readonly double clockOriginSeconds=Time.realtimeSinceStartupAsDouble;
@@ -183,7 +183,7 @@ internal sealed partial class NetworkSession : IDisposable
             if(peer!=null)
                 for(byte channel=0;channel<Protocol.ChannelsCount;channel++)
                 {
-                    var stats=peer.GetReliableQueueStats(channel,true);
+                    var stats=peer.GetReliableQueueCounts(channel,true);
                     total+=stats.InFlight+stats.Queued;
                 }
             return total;
@@ -201,7 +201,7 @@ internal sealed partial class NetworkSession : IDisposable
     {
         get
         {
-            var stats=peer!.GetReliableQueueStats(Protocol.PairChannel,true);
+            var stats=peer!.GetReliableQueueCounts(Protocol.PairChannel,true);
             return Protocol.PairFrameBudget(stats.InFlight,stats.Queued,MaxReliableDatagram);
         }
     }
@@ -209,7 +209,7 @@ internal sealed partial class NetworkSession : IDisposable
     {
         get
         {
-            var stats=peer!.GetReliableQueueStats(Protocol.PairChannel,true);
+            var stats=peer!.GetReliableQueueCounts(Protocol.PairChannel,true);
             return stats.InFlight==0 && stats.Queued==0;
         }
     }
@@ -231,9 +231,21 @@ internal sealed partial class NetworkSession : IDisposable
             SendBytesPerSecond=SentBytes/seconds,ReceiveBytesPerSecond=ReceivedBytes/seconds,
             SendPacketsPerSecond=SentPackets/seconds,ReceivePacketsPerSecond=ReceivedPackets/seconds};
     }
-    private const int MessageCount=(int)Message.BossToHero+1;
+    private const int MessageCount=(int)Message.TestHudPositions+1;
     private readonly TrafficCount[,] traffic=new TrafficCount[Protocol.ChannelsCount+1,MessageCount];
     private readonly TrafficCount[] channelTraffic=new TrafficCount[Protocol.ChannelsCount+1];
+#if THOIFNET_TEST
+    internal long[] Wp0Traffic()
+    {
+        var bytes=new long[channelTraffic.Length*2];
+        for(int i=0;i<channelTraffic.Length;i++)
+        {
+            bytes[i*2]=channelTraffic[i].SentBytes;
+            bytes[i*2+1]=channelTraffic[i].ReceivedBytes;
+        }
+        return bytes;
+    }
+#endif
     private void CountTraffic(Message type,byte channel,bool reliable,int bytes,bool send)
     {
         int stream=reliable?channel+1:0;
@@ -393,7 +405,7 @@ internal sealed partial class NetworkSession : IDisposable
             if(!Host) { request.Reject(); return; }
             if(kickedAddresses.Contains(LobbyAddress(request.RemoteEndPoint.Address)))
                 request.Reject(new[]{(byte)LobbyDisconnect.Kicked});
-            else if(peer!=null || InBattle)
+            else if(peer!=null || Pair!=null || InBattle || Plugin.Instance.LeavingRoom)
                 request.Reject(new[]{(byte)LobbyDisconnect.Full});
             else if(!request.Data.GetRemainingBytesSpan().SequenceEqual(NetDataWriter.FromString(Key).AsReadOnlySpan()))
                 request.Reject(new[]{(byte)LobbyDisconnect.Version});
@@ -513,7 +525,7 @@ internal sealed partial class NetworkSession : IDisposable
 
     private void EnterHero()
     {
-        ResetLobbyStart();
+        ResetLobbyStart(entering:true);
         CoopLobbyPage.Hide(false);
         EquipmentUI.Hide(); EncounterUI.Hide(); RoundPresentation.Reset();
         RemoteReady = false;
@@ -521,14 +533,27 @@ internal sealed partial class NetworkSession : IDisposable
         InBattle = true;
     }
 
+    private bool endingHero;
     internal void EndHero()
     {
         if (!CoopSession.InHeroFlow) return;
         if (!Host) { Send(Message.EndHero, w => w.Put(Epoch)); return; }
-        if (!CanTeardown) return;
-        if(!SaveHeroExit(CoopSession.RequireHeroFlow())) return;
-        CommitTeardown();
-        Plugin.Instance.StartCoroutine(Prepare());
+        if (!CanTeardown || endingHero || Plugin.Instance.LeavingRoom) return;
+        Plugin.Instance.StartCoroutine(TransitionCoroutine.Run(EndHeroBody(),FailHeroExit).GetEnumerator());
+    }
+
+    private IEnumerator EndHeroBody()
+    {
+        endingHero=true;
+        try
+        {
+            if(!QueueHeroExit(CoopSession.RequireHeroFlow())) yield break;
+            foreach(var frame in WaitForPairWrites()) yield return frame;
+            if(disposed || Plugin.Instance.LeavingRoom) yield break;
+            CommitTeardown();
+            Plugin.Instance.StartCoroutine(Prepare());
+        }
+        finally {endingHero=false;}
     }
     internal bool CaptureHero(HeroRun run, int? departingLevel=null, string? phase=null, BattleReward[]? rewards=null, string? operation=null, HeroEnding? ending=null, HeroMeta[]? players=null)
     {
@@ -563,36 +588,44 @@ internal sealed partial class NetworkSession : IDisposable
             return false;
         }
     }
-    internal bool SaveHeroExit(HeroRun hero, string? reason = null)
+    internal bool QueueHeroExit(HeroRun hero, string? reason = null)
     {
         if (!hero.Suspended) CoopSession.AssertHeroFlow();
         if (pairSaveFailed) return false;
-        try
+        if (hero.Suspended)
         {
-            if (hero.Suspended)
-            {
-                CheckExpeditionBasis();
-                var store = Pair!.Store;
-                var open = store.Current!.Open!;
-                string phase = CoopSession.Starting ? "loading" : InBattle ? "battle" : Lobby.Selecting ? "compass" : "equipment";
-                store.Finish(open.Run,new ExpeditionExit {Epoch=Epoch,Phase=phase,Reason=reason!});
-                Plugin.Log.LogInfo($"HERO expedition abandon epoch={Epoch} phase={phase} reason={reason} run={open.Run} head={store.Head}");
-                Pair.FlushWrites();
-            }
-            else Pair!.Close(hero);
-            SendDurablePackets();
-            Pair.SendHistory();
-            FlushLatencySensitive();
-            return true;
+            CheckExpeditionBasis();
+            var store = Pair!.Store;
+            var open = store.Current!.Open!;
+            string phase = CoopSession.Starting ? "loading" : InBattle ? "battle" : Lobby.Selecting ? "compass" : "equipment";
+            store.Finish(open.Run,new ExpeditionExit {Epoch=Epoch,Phase=phase,Reason=reason!});
+            Plugin.Log.LogInfo($"HERO expedition abandon epoch={Epoch} phase={phase} reason={reason} run={open.Run} head={store.Head}");
         }
-        catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException)
-        {
-            FailPair(ex);
-            return false;
-        }
+        else Pair!.QueueClose(hero);
+        return true;
     }
 
-    internal IEnumerator SyncHeroExit(float timeoutSeconds=4.5f)
+    internal IEnumerable<object?> WaitForPairWrites()
+    {
+        if(Pair is not { } pair) yield break;
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Pair.WaitForWrites");
+#endif
+        foreach(var frame in pair.WaitForWrites())
+        {
+            if(Plugin.Instance.LeavingRoom)
+            {
+                manager.PollEvents();
+                FlushLatencySensitive();
+            }
+            yield return frame;
+        }
+        SendDurablePackets();
+        pair.SendHistory();
+        FlushLatencySensitive();
+    }
+
+    internal IEnumerable<object?> SyncHeroExit(float timeoutSeconds=4.5f)
     {
         if(!Host || !Connected || pairSaveFailed || disposed || Pair is not {Reconciled:true} pair || pair.Ready)
             yield break;
@@ -629,6 +662,15 @@ internal sealed partial class NetworkSession : IDisposable
         Plugin.Instance.LeaveRoom();
     }
 
+    internal void FailHeroExit(Exception exception)
+    {
+        pairSaveFailed=true;
+        Plugin.Instance.PairNotice="配对档收尾失败，下次同组连接时核对："+exception.Message;
+        Plugin.Log.LogError("Hero exit failed: "+exception);
+        Plugin.Instance.RequireRestart();
+        StopTransport();
+    }
+
     private void SendDurablePackets()
     {
         if(!Connected) return;
@@ -647,7 +689,7 @@ internal sealed partial class NetworkSession : IDisposable
         try
         {
             Pair?.Poll();
-            if(Pair?.PendingWrite.IsFaulted==true) Pair.FlushWrites();
+            if(Pair?.PendingWrite is {IsFaulted:true} failed) failed.GetAwaiter().GetResult();
             SendDurablePackets();
             while(revisionIncoming.TryPeek(out var pending) && pending.Revision<=(Pair?.DurableRevision??0) && Connected && !Plugin.Instance.LeavingRoom)
             {
@@ -819,6 +861,7 @@ internal sealed partial class NetworkSession : IDisposable
             var item=deferred.Dequeue();
             if(item.Data is not byte[] data)
             {
+                Prediction.EndAuthorityBatch();
                 if(!disposed && !Plugin.Instance.LeavingRoom) item.Callback!();
                 continue;
             }
@@ -854,9 +897,12 @@ internal sealed partial class NetworkSession : IDisposable
             Protocol.Require(reader,1);
             var start=reader.Position;
             var type=(Message)reader.GetByte();
+            // Snapshot and HUD samples only update presentation buffers and numeric fields.
+            if(receivingAuthorityBatch && type is not (Message.PlayerState or Message.Snapshot or Message.HudValues))
+                Prediction.EndAuthorityBatch();
             if(source!=peer || !Protocol.ValidDelivery(type,channel,delivery))
                 throw new InvalidDataException("联机消息通道无效");
-            if(!released && type is >=Message.Begin and <=Message.BossToHero) CountTraffic(type,channel,delivery==DeliveryMethod.ReliableOrdered,reader.AvailableBytes+1,false);
+            if(!released && type is >=Message.Begin and <=Message.TestHudPositions) CountTraffic(type,channel,delivery==DeliveryMethod.ReliableOrdered,reader.AvailableBytes+1,false);
             int revision=Protocol.CarriesRevision(type)?Protocol.ReadRequiredRevision(reader):0;
             if(Protocol.CarriesRevision(type) && revision==0 && type is not (Message.Prepare or Message.RestartRequest))
                 throw new InvalidDataException("勇者消息缺少配对档依赖版本");
@@ -893,14 +939,14 @@ internal sealed partial class NetworkSession : IDisposable
                 uint epoch=reader.GetUInt(); int step=reader.GetInt(), choice=reader.GetInt(); bool equip=reader.GetBool();
                 if (epoch==Epoch) CoopSession.HeroInFlow?.Rewards.Choose(2,step,choice,equip);
             }
-            else if (type is Message.HeroFixedView or Message.HeroFixedMotion && !Host)
+            else if (type is Message.HeroViewDelta or Message.HeroViewMotion && !Host)
             {
                 Protocol.Require(reader,4);
                 uint epoch=reader.GetUInt();
                 if(epoch==Epoch && CoopSession.HeroInFlow is HeroRun run && !run.Leaving)
                 {
-                    if(type==Message.HeroFixedView) run.FixedView.Read(reader);
-                    else run.FixedView.ReadMotion(reader);
+                    if(type==Message.HeroViewDelta) run.FixedView.Read(reader,epoch);
+                    else run.FixedView.ReadMotion(reader,epoch);
                 }
                 else reader.SkipBytes(reader.AvailableBytes);
             }
@@ -1022,10 +1068,12 @@ internal sealed partial class NetworkSession : IDisposable
                     case Message.EffectState: World.ReadEffectState(reader); break;
 #if THOIFNET_TEST
                     case Message.TestCue: VisualTest.Read(reader,this);break;
+                    case Message.TestHudPositions: HudPositionTest.Read(reader,this);break;
 #else
                     case Message.TestCue: throw new InvalidDataException("测试消息不在发布版本中");
 #endif
-                    case Message.Hud: World.Hud.Read(reader,World,Epoch); break;
+                    case Message.HudValues: World.Hud.Read(reader,World,Epoch); break;
+                    case Message.HudAppearance: World.Hud.ReadAppearance(reader,Epoch); break;
                     case Message.Environment: SceneEnvironment.Read(reader,Epoch); break;
                     case Message.EnvironmentSprite: SceneEnvironment.ReadSprite(reader,Epoch);break;
                     case Message.CampSceneNodes: SceneEnvironment.ReadCampNodes(reader,Epoch);break;
@@ -1314,7 +1362,7 @@ internal sealed partial class NetworkSession : IDisposable
                     throw new InvalidDataException("Invalid player physics state");
                 if(!accept) continue;
                 FireStartup.Capabilities(capabilities);
-                Prediction.Authoritative(position,dead,movable,direction,cd,energy,dashRate,ground,dashEligible,movement);
+                Prediction.Authoritative(position,dead,movable,direction,cd,energy,dashRate,ground,dashEligible,movement,receivingAuthorityBatch);
 #if THOIFNET_TEST
                 ReviveAuditTest.Eligibility(dead,movable,dashEligible,ack);
                 BattleOpeningTest.GuestReady(this,movable);
@@ -1326,14 +1374,24 @@ internal sealed partial class NetworkSession : IDisposable
 
     internal void Update()
     {
+        if(Plugin.Instance.LeavingRoom) return; // The exit coroutine owns pair and transport polling.
         var perfStart=System.Diagnostics.Stopwatch.GetTimestamp();
         // Translate Unity's fixed clock to the network clock using the earliest observed frame
         // boundary. Sampling the offset in LateUpdate adds variable frame work to every snapshot.
         if(Host) physicsClockOffset=Math.Min(physicsClockOffset,Time.realtimeSinceStartupAsDouble-Time.unscaledTimeAsDouble);
         var pairHealthy=PollPair();
-        DrainDeferred();
-        if(disposed || !pairHealthy || Plugin.Instance.LeavingRoom) return;
-        manager.PollEvents();
+        receivingAuthorityBatch=!Host;
+        try
+        {
+            DrainDeferred();
+            if(disposed || !pairHealthy || Plugin.Instance.LeavingRoom) return;
+            manager.PollEvents();
+        }
+        finally
+        {
+            if(receivingAuthorityBatch) Prediction.EndAuthorityBatch();
+            receivingAuthorityBatch=false;
+        }
         if(disposed || Plugin.Instance.LeavingRoom || !PollPair(sendHistory:true)) return;
         if(CanDeliverBeforePhysics && HasUnsentMovementStep) World.SendMovementStateEarly();
         Pair?.RetryAcknowledgement();
@@ -1550,7 +1608,7 @@ internal sealed partial class NetworkSession : IDisposable
     {
         if(CoopSession.Hero is {Suspended:true})
         {
-            yield return CoopSession.ReturnBossToCamp(this);
+            yield return CoopSession.GuardedBossReturn(this);
             yield break;
         }
         bool hero = CoopSession.InHeroFlow;
@@ -1563,12 +1621,16 @@ internal sealed partial class NetworkSession : IDisposable
         displayedSelection=null;
     }
 
+    internal void StopTransport()
+    {
+        // Keep the scene and temporary save bindings alive until shutdown after a failed transition.
+        manager.Stop();
+        peer=null;
+    }
+
     public void Dispose()
     {
         if(disposed) return;
-        disposed=true;
-        DrainDeferred();
-        Lobby.ReleaseBasePreload();
         try {Pair?.FlushWrites();SendDurablePackets();}
         catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException)
         {
@@ -1579,10 +1641,25 @@ internal sealed partial class NetworkSession : IDisposable
                 Plugin.Log.LogError(Plugin.Instance.PairNotice);
             }
         }
+        DisposeAfterPairWrites();
+    }
+
+    internal void DisposeAfterPairWrites()
+    {
+        if(disposed) return;
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Leave.DisposeNetwork");
+#endif
+        disposed=true;
+        ReleaseCampPreload();
+        DrainDeferred();
+        Lobby.ReleaseBasePreload();
         FlushLatencySensitive();
+#if THOIFNET_TEST
+        using(new Wp0MeasurementTest.Segment("Leave.QueuePerformanceReport"))
+#endif
         Performance.Save();
-        Performance.WaitForSaves();
-        EquipmentUI.Hide();EncounterUI.Hide();Inputs.Dispose();World.Clear();PlayerMarkers.Release();BattleMusic.Clear();CombatTips.Release();BattleVisuals.Clear();EquipmentVisuals.Clear();
+        EquipmentUI.Release();EncounterUI.Release();Inputs.Dispose();World.Clear();PlayerMarkers.Release();BattleMusic.Clear();CombatTips.Release();BattleVisuals.Clear();EquipmentVisuals.Clear();
         RoundPresentation.Reset();manager.Stop();
         if(Instance==this) { CoopSession.CloseBossLobby(); Instance=null; }
     }

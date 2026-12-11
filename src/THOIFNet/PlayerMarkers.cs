@@ -38,7 +38,7 @@ internal static class PlayerMarkers
     internal static Color PaletteColor=>paletteColors[ColorIndex];
     internal static string PaletteName=>CoopText.Get(paletteKeys[ColorIndex]);
     internal static void CyclePalette(int direction)=>ColorIndex=(ColorIndex+direction+paletteKeys.Length)%paletteKeys.Length;
-    internal static void RecolorPortrait(Color32[] pixels)=>Recolor(pixels,false,palette.Value);
+    internal static void RecolorPortrait(Color32[] pixels,int colorIndex)=>Recolor(pixels,false,(Palette)colorIndex);
     internal static readonly string[] SettingKeys={"visual.tint","visual.palette","visual.arrows","visual.outline"};
     internal static string SettingLabel(int index)=>CoopText.Get(SettingKeys[index],CoopText.Get(index switch {
         0=>Tint?"visual.on":"visual.off",
@@ -71,6 +71,10 @@ internal static class PlayerMarkers
         tint=config.Bind("Visuals","P2Tint",false,"Recolor P2 locally");
         showArrows=config.Bind("Visuals","PlayerArrows",(legacy.Value&Markers.Arrow)!=0,"Show the P1 and P2 arrows locally");
         outline=config.Bind("Visuals","PlayerOutline",false,"Outline both players locally");
+#if THOIFNET_TEST
+        if(Plugin.Isolated && Environment.GetEnvironmentVariable("THOIFNET_B15") is string mode)
+            outline.Value=mode!="off";
+#endif
         palette=config.Bind("Visuals","P2Palette",Palette.Sakura,"P2 color for recoloring and outline");
         config.Remove(legacy.Definition);
         tint.SettingChanged+=(_,_)=>ApplyTint();
@@ -90,7 +94,7 @@ internal static class PlayerMarkers
 
     internal static async Task Prewarm(string path)
     {
-        if(!Tint)
+        if(!Tint && !OutlineEnabled)
         {
             if(Arrows) PrepareCrystals();
             return;
@@ -108,7 +112,13 @@ internal static class PlayerMarkers
     internal static async Task Prewarm(GameObject player)
     {
         if(Arrows) PrepareCrystals();
-        if(!Tint) return;
+        bool tintEnabled=Tint,outlineEnabled=OutlineEnabled;
+#if THOIFNET_TEST
+        var mode=Environment.GetEnvironmentVariable("THOIFNET_B15");
+        if(mode=="cold") outlineEnabled=false;
+        if(mode!=null) Plugin.Log.LogInfo($"B15 prewarm outline={outlineEnabled} enabled={OutlineEnabled} cached={masks.Count}");
+#endif
+        if(!tintEnabled && !outlineEnabled) return;
         var actor=player.GetComponentInChildren<Player>(true);
         var skeletons=new[]{actor.NormalAnim,actor.ChickenAnim}
             .Concat(player.GetComponentsInChildren<PlayerSpine>(true).Select(spine=>spine.Anim.skeletonDataAsset));
@@ -119,19 +129,31 @@ internal static class PlayerMarkers
         var work=new List<Task<Texture2D?>>();
         foreach(var source in materials.Select(material=>material.mainTexture).Distinct())
         {
-            work.Add(WarmAtlas(source,color));
+            if(tintEnabled) work.Add(WarmAtlas(source,color));
+            if(outlineEnabled && OutlineEnabled) work.Add(WarmMask(source));
             await Task.Yield();
             if(current!=generation) return;
         }
         await Task.WhenAll(work);
         if(current!=generation) return;
-        foreach(var material in materials) PrepareMaterial(material,color);
+#if THOIFNET_TEST
+        if(mode!=null) Plugin.Log.LogInfo($"B15 prewarm complete ready={masks.Values.Count(mask=>mask.IsCompleted)}");
+#endif
+        if(tintEnabled) foreach(var material in materials) PrepareMaterial(material,color);
     }
 
     private static Task<Texture2D?> WarmAtlas(Texture source,Palette color)
     {
         var key=(source,color);
-        if(!tintedAtlases.TryGetValue(key,out var work)) tintedAtlases.Add(key,work=TintAtlas(source,generation,color));
+        if(!tintedAtlases.TryGetValue(key,out var work) || work.IsFaulted || work.IsCanceled)
+            tintedAtlases[key]=work=TintAtlas(source,generation,color);
+        return work;
+    }
+
+    private static Task<Texture2D?> WarmMask(Texture source)
+    {
+        if(!masks.TryGetValue(source,out var work) || work.IsFaulted || work.IsCanceled)
+            masks[source]=work=OutlineAtlas(source,generation);
         return work;
     }
 
@@ -167,7 +189,7 @@ internal static class PlayerMarkers
 
     private static Task<Color32[]> SourcePixels(Texture source)
     {
-        if(sourceAtlases.TryGetValue(source,out var cached)) return cached;
+        if(sourceAtlases.TryGetValue(source,out var cached) && !cached.IsFaulted && !cached.IsCanceled) return cached;
         var linear=!source.isDataSRGB;
         var target=RenderTexture.GetTemporary(source.width,source.height,0,RenderTextureFormat.ARGB32,
             linear?RenderTextureReadWrite.Linear:RenderTextureReadWrite.sRGB);
@@ -185,7 +207,7 @@ internal static class PlayerMarkers
             });
         }
         finally {GL.sRGBWrite=srgbWrite;}
-        sourceAtlases.Add(source,completion.Task);
+        sourceAtlases[source]=completion.Task;
         return completion.Task;
     }
 
@@ -391,6 +413,10 @@ internal static class PlayerMarkers
         private readonly Dictionary<Material,Material> materials=new();
         private readonly MaterialPropertyBlock color=new();
         private Color appliedColor;
+#if THOIFNET_TEST
+        private readonly long created=System.Diagnostics.Stopwatch.GetTimestamp();
+        private bool firstVisible;
+#endif
 
         internal PlayerOutline(SkeletonAnimation rig,MeshRenderer source)
         {
@@ -425,7 +451,7 @@ internal static class PlayerMarkers
                         var atlas=original.mainTexture;
                         foreach(var pair in tintedMaterials)
                             if(pair.Value==original) {atlas=pair.Key.Source.mainTexture;break;}
-                        if(!masks.TryGetValue(atlas,out var work)) masks.Add(atlas,work=OutlineAtlas(atlas,generation));
+                        var work=WarmMask(atlas);
                         if(!work.IsCompleted) {Hide();return;}
                         rim=new Material(original) {mainTexture=work.GetAwaiter().GetResult()};
                         materials.Add(original,rim);
@@ -443,6 +469,13 @@ internal static class PlayerMarkers
                 foreach(var renderer in rims) renderer.SetPropertyBlock(color);
             }
             root.SetActive(true);
+#if THOIFNET_TEST
+            if(!firstVisible && Environment.GetEnvironmentVariable("THOIFNET_B15")!=null)
+            {
+                firstVisible=true;
+                Plugin.Log.LogInfo(FormattableString.Invariant($"B15 first outline ms={(System.Diagnostics.Stopwatch.GetTimestamp()-created)*1000.0/System.Diagnostics.Stopwatch.Frequency:F1}"));
+            }
+#endif
             float width=2*camera.orthographicSize/camera.pixelHeight*3.0f;
             for(int i=0;i<rims.Length;i++)
             {
@@ -522,99 +555,35 @@ internal static class PlayerMarkers
     }
 
     private const int CrystalWidth=(int)ArrowWidth*2,CrystalHeight=(int)ArrowHeight*2;
-    private const int Samples=3,SampleWidth=CrystalWidth*Samples;
-
     private static void PrepareCrystals()
     {
         if(crystals[0]) return;
-        (crystals[0],crystals[1])=CreateCrystals();
+        crystals[0]=LoadCrystal(false);
+        crystals[1]=LoadCrystal(true);
     }
 
-    internal static (Sprite P1,Sprite P2) CreateCrystals()
+    internal static Sprite LoadCrystal(bool guest)
     {
-        var shape=CrystalShape();
-        return (Crystal(shape,new Color32(18,40,65,255),new Color32(106,216,255,255)),
-            Crystal(shape,new Color32(63,23,59,255),new Color32(255,140,224,255)));
-    }
-
-    // A scanline intersects the outline and the round stroke of each edge in intervals.
-    // Both colors reuse the same 3×3 sample coverage at twice the reference resolution.
-    private static byte[] CrystalShape()
-    {
-        var contour=new[] {new Vector2(24,1),new Vector2(1,23),new Vector2(8,27),new Vector2(24,20),
-            new Vector2(40,27),new Vector2(47,23)};
-        var edges=new (Vector2 Start,Vector2 Delta,float Length)[contour.Length];
-        for(int i=0;i<contour.Length;i++)
-        {
-            var delta=contour[(i+1)%contour.Length]-contour[i];
-            edges[i]=(contour[i],delta,delta.magnitude);
-        }
-        var shape=new byte[SampleWidth*CrystalHeight*Samples];
-        Span<byte> stroke=stackalloc byte[SampleWidth];
-        var crosses=new float[contour.Length];
-        for(int row=0;row<CrystalHeight*Samples;row++)
-        {
-            stroke.Clear();
-            float y=(row+.5f)/6;
-            int count=0;
-            foreach(var (a,d,_) in edges)
-                if((a.y>y)!=(a.y+d.y>y)) crosses[count++]=d.x*(y-a.y)/d.y+a.x;
-            Array.Sort(crosses,0,count);
-            if(count==0) continue;
-            foreach(var (a,d,length) in edges) Stroke(stroke,y,a,d,length,3.8f,3);
-            foreach(var (a,d,length) in edges) Stroke(stroke,y,a,d,length,2.5f,4);
-            for(int i=0;i<count;i+=2)
-            {
-                int start=(int)Math.Ceiling(crosses[i]*6-.5f),end=(int)Math.Ceiling(crosses[i+1]*6-.5f);
-                for(int x=start;x<end;x++)
-                    shape[row*SampleWidth+x]=stroke[x]!=0?stroke[x]:(byte)((x+.5f)/6>24+(y-12)*.12f?2:1);
-            }
-        }
-        return shape;
-    }
-
-    private static void Stroke(Span<byte> row,float y,Vector2 a,Vector2 delta,float length,float radius,byte color)
-    {
-        if(y<=Math.Min(a.y,a.y+delta.y)-radius || y>=Math.Max(a.y,a.y+delta.y)+radius) return;
-        float dy=y-a.y;
-        float center=a.x+delta.x*dy/delta.y;
-        float half=radius*length/Math.Abs(delta.y);
-        float start=a.x-delta.y*dy/delta.x,end=start+length*length/delta.x;
-        FillStroke(row,Math.Max(center-half,Math.Min(start,end)),Math.Min(center+half,Math.Max(start,end)),color);
-        float cap=radius*radius-dy*dy;
-        if(cap>0)
-        {
-            var extent=MathF.Sqrt(cap);
-            FillStroke(row,a.x-extent,a.x+extent,color);
-        }
-    }
-
-    private static void FillStroke(Span<byte> row,float left,float right,byte color)
-    {
-        int start=Math.Max(0,(int)Math.Floor(left*6-.5f)+1);
-        int end=Math.Min(row.Length,(int)Math.Ceiling(right*6-.5f));
-        if(start<end) row.Slice(start,end-start).Fill(color);
-    }
-
-    private static Sprite Crystal(byte[] shape,Color ink,Color fill)
-    {
+        var resource=guest?"THOIFNet.Art.PlayerArrowP2.rgba":"THOIFNet.Art.PlayerArrowP1.rgba";
+        using var bytes=new System.IO.BinaryReader(typeof(PlayerMarkers).Assembly.GetManifestResourceStream(resource)!);
         var texture=new Texture2D(CrystalWidth,CrystalHeight,TextureFormat.RGBA32,false) {
             name="THOIFNet crystal chevron",wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontUnloadUnusedAsset
         };
-        var palette=new[]{Color.clear,fill,Color.Lerp(fill,ink,.26f),Color.white,ink};
-        var pixels=new Color32[CrystalWidth*CrystalHeight];
-        for(int y=0;y<CrystalHeight;y++)
-        for(int x=0;x<CrystalWidth;x++)
+        try
         {
-            var color=Color.clear;
-            for(int sy=0;sy<Samples;sy++)
-            for(int sx=0;sx<Samples;sx++) color+=palette[shape[(y*Samples+sy)*SampleWidth+x*Samples+sx]];
-            if(color.a>0) pixels[y*CrystalWidth+x]=new Color(color.r/color.a,color.g/color.a,color.b/color.a,color.a/9);
+            texture.LoadRawTextureData(bytes.ReadBytes(CrystalWidth*CrystalHeight*4));
+#if THOIFNET_TEST
+            Wp7CrystalTest.CheckPixels(texture,guest);
+#endif
+            texture.Apply(false,true);
+            var sprite=Sprite.Create(texture,new Rect(0,0,CrystalWidth,CrystalHeight),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect);
+            sprite.hideFlags=HideFlags.DontUnloadUnusedAsset;
+            return sprite;
         }
-        texture.SetPixels32(pixels);
-        texture.Apply(false,true);
-        var sprite=Sprite.Create(texture,new Rect(0,0,CrystalWidth,CrystalHeight),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect);
-        sprite.hideFlags=HideFlags.DontUnloadUnusedAsset;
-        return sprite;
+        catch
+        {
+            UnityEngine.Object.Destroy(texture);
+            throw;
+        }
     }
 }

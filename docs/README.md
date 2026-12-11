@@ -13,7 +13,7 @@
 ## 二、长期保留的技术文档
 
 - [DESIGN.md](DESIGN.md)：实现说明与模块边界。
-- [NETWORK.md](NETWORK.md) 说明 **v1.1.0 · 协议 25** 的手账房间、接入方式与首营地图仪。与 v1.0.4 · 协议 24 联机不兼容，双方需一起升级。
+- [NETWORK.md](NETWORK.md) 说明 **v1.2.0 · 协议 26** 的联机变化、手账房间、接入方式与首营地图仪。
 - [NATIVE-REUSE-1.1.0.md](NATIVE-REUSE-1.1.0.md) 记录原版图鉴手账、暂停选项与首营切换，以及早期原型观察。
 - [EQUIPMENT.md](EQUIPMENT.md)：装备与配装实现。
 - [../THIRD_PARTY.md](../THIRD_PARTY.md)：第三方组件与许可。
@@ -22,6 +22,7 @@
 
 当前证据保留本地入口，历史证据使用固定归档链接，只包含文件名、哈希与检查结果，不分发私人存档或反编译的游戏源码。
 
+- v1.2.0（协议 26）最终构建、发布闸门与性能对照。 [构建与溯源](test-results/1.2.0/build.json) · [实机回归与存档核对](test-results/1.2.0/verification.json)
 - v1.1.0（协议 25）发布构建与验证。 [构建与溯源](test-results/1.1.0/build.json) · [实机回归与存档核对](test-results/1.1.0/verification.json)
 - v1.0.4（协议 24）正式发布，开发验证按原构建记录。 [构建与指纹](test-results/1.0.4/build.json) · [隔离双端与离线安装](test-results/1.0.4/verification.json)
 - v1.0.0（协议 20）正式版的[构建与验收](test-results/1.0.0/build.json)，含协议 19 候选包的独立历史记录。 正式发布（历史版本） · 原始证据归档（历史归档）

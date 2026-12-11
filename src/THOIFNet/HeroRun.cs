@@ -296,6 +296,10 @@ internal sealed class HeroRun
 
     internal void CheckBindings()
     {
+#if THOIFNET_TEST
+        if (RestoringCamp && HeroExpeditionTest.BossReturnFault=="bindings")
+            throw new InvalidOperationException("WP1 injected CheckBindings failure");
+#endif
         for (var i=0; i<owners.Length; i++)
         {
             var before = beforeBoss![i];
@@ -495,7 +499,14 @@ internal static class HeroCampLoading
     private static void Postfix(System.Threading.Tasks.Task __result)
     {
         if(CoopSession.CampScene is HeroRun run && (CoopSession.Host || run.RestoringCamp))
-            run.CampWork=run.CampWork.IsCompleted ? __result : System.Threading.Tasks.Task.WhenAll(run.CampWork,__result);
+        {
+            run.CampWork=HeroCampWork.Append(run.CampWork,__result);
+#if THOIFNET_TEST
+            if (run.RestoringCamp && HeroExpeditionTest.BossReturnFault=="load")
+                run.CampWork=HeroCampWork.Append(run.CampWork,System.Threading.Tasks.Task.FromException(
+                    new IOException("WP1 injected asynchronous camp load failure")));
+#endif
+        }
     }
 }
 

@@ -93,9 +93,22 @@ internal sealed class HeroPairSession
 
     internal void FlushWrites()
     {
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Pair.FlushWrites");
+#endif
         if(loading!=null) {loading.GetAwaiter().GetResult();Poll();}
         PendingWrite.GetAwaiter().GetResult();
         if(adopting.HasValue) {Poll();PendingWrite.GetAwaiter().GetResult();}
+    }
+
+    internal IEnumerable<object?> WaitForWrites()
+    {
+        while(loading!=null || adopting.HasValue || !PendingWrite.IsCompletedSuccessfully)
+        {
+            foreach(var frame in TransitionCoroutine.WaitFor((Task?)loading ?? PendingWrite)) yield return frame;
+            // Applying a loaded/adopted batch can queue another write on the host.
+            Poll();
+        }
     }
 
     private void CheckPrefix(int revision,string head)
@@ -407,7 +420,7 @@ internal sealed class HeroPairSession
         RestoreMeta(run.Personal(actor),actor);
     }
 
-    internal void Close(HeroRun run)
+    internal void QueueClose(HeroRun run)
     {
         if(room.Host && Store.Current?.Open is SettlementBasis open)
         {
@@ -418,6 +431,5 @@ internal sealed class HeroPairSession
         {
             Store.SaveFinalTeaching(players);
         }
-        FlushWrites();
     }
 }

@@ -1,0 +1,1225 @@
+{
+  "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+  "Runs": [
+    {
+      "Round": 1,
+      "Flow": "expedition",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "6857679204626fc881971a0e0cea46efc93e2b4a2ea0e1e87ca872ef4e36440c",
+        "client": "46d7153443539deb96d876d0ec552fb8d8a95c9a5f9066d092e8a4bbd175ef85"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 0,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 0,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 1,
+      "Flow": "settlement",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "0f967bd10064f22ad5d311e089dea085af8d66840d7ac922c7feb259e84348fd",
+        "client": "fbebfb467900d3345b8f1fbd5cbe690e8beabb61edf576baf8cbe56607fd1554"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 2,
+      "Flow": "expedition",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "7b1da297f3aa8afba7a006a69d4db128a6408c76f7795e5ff7d674ef71b1392a",
+        "client": "51175188d4b57684ce345b3d9124909633790a56c1e06e8b06c85c337a8a7761"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 0,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 0,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 2,
+      "Flow": "settlement",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "a2060e75c2c4b5ea725a5d0aec3de00e4c05f8b176a7a6f31c6198c6b5f16210",
+        "client": "3e2267c6dee080f1939d5aec995c5508278da7b9f4f6ffea3d0a13dfd394566c"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 3,
+      "Flow": "expedition",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "1a459d50b2a7aa454ea823632a631241162543aebb6d6d432c0f71c336861e22",
+        "client": "9eba5012846f01f25835f44b86a8255d3b88075fac12f190c884d7b9ad8cf614"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 0,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 0,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 3,
+      "Flow": "settlement",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "993cdb374794bf0a6cc0c8e2080783ccebcf44d7fd8fd422b801ecc0ff59220d",
+        "client": "1c3ec372fd30759b9f013374cb06c6e0c2920ad88042b87316352275a0d6231f"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 4,
+      "Flow": "expedition",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "2cb11095416fac31d724129da33c106754af88c3ef391a7aca49bb95b3b29f5a",
+        "client": "3e30e51c5dd12b754a66f031d99a590c8da99f00b05f7aef7ff17d8efed95230"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 0,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 0,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 4,
+      "Flow": "settlement",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "90254f25b7d562f8c1347843db73dcfff46cc498a3501ae63ce0c1d480aaee99",
+        "client": "eb93de7a62dc0fded278b6c89d64faec8e830db3b62dfdc665c53b7760045cd7"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 5,
+      "Flow": "expedition",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "8acb7f06b253319cd90294cfa72a5da1c8a2c1c9c735944c3ee06653353da087",
+        "client": "a7d1d99a99abe0b59ff99123ec446a18bed4e5ceed6f419e135c4a253d674a2a"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 0,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 0,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 5,
+      "Flow": "settlement",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "4d149b3f14b5d8826c2d2cec5a52b2ebb1d9d687478e12d91cd0c163c5fe9b96",
+        "client": "cfb52bad5b55b7adb0c4dda715c052a0086f333d8623c06a7fec73c1ba64d494"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 1,
+      "Flow": "startup-cold",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "171027d1850d88db1b987b3ecea2412c11b8046d7f8161621a55b8e61f4a7893",
+        "client": "d08950f0e03f401fed96b25d2800ef359d6b741347a56b764a0673c7a73528e0"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 1,
+      "Flow": "startup-warm",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "ea090ab7ceca61e5b7b68eac3f2128730438474066285aac0591d77f9a555e94",
+        "client": "198994032323ad6f3576c6f97a13bfc948a035c43d4ee40567caa7e50cbf1ecb"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 2,
+      "Flow": "startup-cold",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "4f8fb6e87d4e62acee26d838b63beff1a37e28827bbf871665a574899c3905bd",
+        "client": "c22d39451698e5af59066b210e59d32a8bdf1d9ac20db6f38e92322400e51222"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 2,
+      "Flow": "startup-warm",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "43657527695ce444a54cf06ab01bde90e77d599443e12fc8fee91147453d7eba",
+        "client": "25d8826909fc1e4015601d2efbbaf98b48dccc5d735481653cd40ae8c68cc422"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 3,
+      "Flow": "startup-cold",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "7432c44bf41daf6f084b1bc43a6895f410b01444130e066c92f9d5350f0afcc9",
+        "client": "0b612b70cf50a39281e074716c5d10df32c2b12bfcfc099332a29b2439dab25f"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 3,
+      "Flow": "startup-warm",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "f2209cf4d6aaca52e2086b2bb6e3dac3878abb410cf09f77ed9955b13780eee5",
+        "client": "17fb0d7712a3a755ce5aa0ee4a1b8914432e223966f109b8f6406911218d302a"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 4,
+      "Flow": "startup-cold",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "adefe417472be4526e736e53866e9d12bcf74b513168298792cef0e70fcfc5f0",
+        "client": "fa80473a33d9d43f16d1eda01160bdbc418420367d8fc3768e6900ecc19156ac"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 4,
+      "Flow": "startup-warm",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "8a812f9ad78cc8dfb3bb8403f5f469b0486373d6c39b97d023bfee7105da473a",
+        "client": "052cedbc94a3602b3bd8cdf59f1ebce72d022f7c140d1676f19fcf3e04b61360"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 5,
+      "Flow": "startup-cold",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "d6e9345a8d7ca10f579c07551189298166c7a57e05368afed4b5c47b4eaa2339",
+        "client": "a2e5d91807ddd1789a705b81d69c00c519838eae794b7140c61e4a3f1f162ee5"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    },
+    {
+      "Round": 5,
+      "Flow": "startup-warm",
+      "TestModSha256": "deed6919823362e0b1b4714f76b7371e523a7da8d049a310dd617ac34a9ee2c0",
+      "FormalSavesUnchanged": true,
+      "Passed": true,
+      "Roles": {
+        "host": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        },
+        "client": {
+          "ExitCode": 0,
+          "Timeout": false,
+          "MissingMarkers": [],
+          "BattleErrors": []
+        }
+      },
+      "FormalSavesBefore": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "FormalSavesAfter": {
+        "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+        "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+        "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+        "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+      },
+      "RawCaptureSha256": {
+        "host": "558eb1926d64993cb82294f2dcd20d0a8ad0f1e13010c517ef294bb4ec79d3c7",
+        "client": "215970c97e5837d7c12fc5ecb32a2bef8c31a9f0a265490e80197937375aa8df"
+      },
+      "Environment": {
+        "host": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        },
+        "client": {
+          "width": 1920,
+          "height": 1080,
+          "targetFrameRate": 60,
+          "vSyncCount": 1,
+          "Quality": "Very Low",
+          "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+          "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "systemMemorySize": 31865,
+          "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+        }
+      }
+    }
+  ]
+}

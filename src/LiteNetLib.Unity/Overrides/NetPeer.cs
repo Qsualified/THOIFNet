@@ -197,6 +197,14 @@ namespace LiteNetLib
                 : 0;
         }
 
+        /// <summary>Returns the number of packets in the send window and queue of a reliable channel.</summary>
+        public (int InFlight, int Queued) GetReliableQueueCounts(byte channelNumber, bool ordered)
+        {
+            int idx = channelNumber * NetConstants.ChannelTypeCount +
+                      (byte)(ordered ? DeliveryMethod.ReliableOrdered : DeliveryMethod.ReliableUnordered);
+            return (_channels?[idx] as ReliableChannel)?.GetQueueCounts() ?? default;
+        }
+
         /// <summary>Returns counts and oldest ages for the send window and queue of a reliable channel.</summary>
         public (int InFlight, int Queued, double OldestUnacknowledgedMs, double OldestQueuedMs) GetReliableQueueStats(byte channelNumber, bool ordered)
         {

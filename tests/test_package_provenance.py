@@ -16,6 +16,7 @@ EVIDENCE = f"docs/test-results/{VERSION}/build.json"
 BUILD = "src/THOIFNet/bin/Release/netstandard2.1"
 DEPENDENCIES = {
     "BepInEx": (".cache/bepinex", {"BepInEx/core/BepInEx.dll": b"BepInEx", "winhttp.dll": b"runtime"}),
+    "LiteNetLibOverrides": ("src/LiteNetLib.Unity/Overrides", {"ReliableChannel.cs": b"counts", "NetPeer.cs": b"peer"}),
     "UnityDoorstop": ("vendor/UnityDoorstop", {"src/main.c": b"source", "xmake.lua": b"build"}),
 }
 
@@ -44,7 +45,7 @@ class PackageProvenanceTest(unittest.TestCase):
             f"| #13 | 1.0.0 | {VERSION} | 依赖验签 | 已通过 | 固定指纹 | [证据](test-results/{VERSION}/build.json) | 待试玩 |",
         )))
         manifest = {"BepInEx": {"version": "5.4.23.6", "archive": "upstream.zip", "archive_sha256": sha256(b"zip")},
-                    "UnityDoorstop": {"version": "4.6.0"}}
+                    "UnityDoorstop": {"version": "4.6.0"}, "LiteNetLibOverrides": {}}
         for dependency, (directory, files) in DEPENDENCIES.items():
             manifest[dependency]["files"] = {name: sha256(data) for name, data in files.items()}
             for name, data in files.items():
@@ -60,6 +61,7 @@ class PackageProvenanceTest(unittest.TestCase):
             "docs/test-results/stability-round/summary.json", "docs/test-results/stability-round/pr4-follow-up.json",
         ):
             self.write(name, "fixture")
+        self.write(f"docs/PLAN-{VERSION}.md", "release plan")
         shutil.copyfile(PACKAGE_SCRIPT, self.root / "scripts/package.py")
 
     def write(self, name, data):
@@ -85,6 +87,7 @@ class PackageProvenanceTest(unittest.TestCase):
                                   for name in doorstop.namelist()}, DEPENDENCIES["UnityDoorstop"][1])
         with ZipFile(self.output / f"THOIFNet-{VERSION}-source.zip") as source:
             self.assertIn("scripts/third-party-manifest.json", source.namelist())
+            self.assertEqual(source.read(f"docs/PLAN-{VERSION}.md"), b"release plan")
             self.assertEqual(source.read("docs/NATIVE-REUSE-1.1.0.md"), b"fixture")
             self.assertEqual({name.removeprefix("vendor/UnityDoorstop/"): source.read(name) for name in source.namelist()
                               if name.startswith("vendor/UnityDoorstop/")}, DEPENDENCIES["UnityDoorstop"][1])

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using LiteNetLib.Utils;
 using Spine.Unity;
@@ -26,9 +27,13 @@ internal sealed class WorldReplication
     {
         internal PrefabNotReadyException(string message):base(message) {}
     }
+    private static class NativePrefabCache
+    {
+        internal static readonly HarmonyLib.AccessTools.FieldRef<AssetManager,Dictionary<string,AsyncOperationHandle>> Handles=
+            HarmonyLib.AccessTools.FieldRefAccess<AssetManager,Dictionary<string,AsyncOperationHandle>>("_cachePath2Handle");
+    }
     private sealed class VisualNode
     {
-        private static readonly Dictionary<string,ushort> NoAnimations=new(StringComparer.Ordinal);
         internal readonly Renderer Renderer;
         internal readonly Transform Transform;
         internal readonly GameObject Object;
@@ -54,12 +59,14 @@ internal sealed class WorldReplication
         internal float RigFrame;
         internal Color RigColor;
         internal readonly MaterialPropertyBlock? AlphaBlock;
+#if THOIFNET_TEST
+        internal readonly Material? CaptureMaterial;
+#endif
         internal Sprite? SpriteAsset;
         internal string SpriteName="",AppliedSprite="";
         internal uint SpriteRevision;
         internal ushort LastLocomotion;internal float LocomotionTime;
-        internal readonly string[] Animations;
-        internal readonly Dictionary<string,ushort> AnimationIds=NoAnimations;
+        internal readonly SkeletonAnimationIndex Animations;
         internal bool FirstMesh=true;
         internal Spine.Bone? FireHand,FireHead;
         internal bool FireAimApplied;
@@ -74,13 +81,16 @@ internal sealed class WorldReplication
                 var started=profile!=null?Stopwatch.GetTimestamp():0;
                 Rig.Initialize(false);
                 profile?.Stage(ReplicaCreationStage.SpineInit,Stopwatch.GetTimestamp()-started);
-                var animations=Rig.Skeleton.Data.Animations;Animations=new string[animations.Count+1];Animations[0]="";
-                AnimationIds=new Dictionary<string,ushort>(animations.Count,StringComparer.Ordinal);
-                for(var i=0;i<animations.Count;i++) {Animations[i+1]=animations.Items[i].Name;AnimationIds.Add(Animations[i+1],(ushort)(i+1));}
             }
-            else Animations=Array.Empty<string>();
-            if(Sprite==null && Rig==null && renderer.sharedMaterial is Material material && material.HasProperty(MainAlpha))
-                AlphaBlock=new MaterialPropertyBlock();
+            Animations=SkeletonAnimationIndex.For(Rig!=null?Rig.Skeleton.Data:null);
+            if(Sprite==null && Rig==null)
+            {
+                var material=renderer.sharedMaterial;
+#if THOIFNET_TEST
+                CaptureMaterial=material;
+#endif
+                if(material!=null && material.HasProperty(MainAlpha)) AlphaBlock=new MaterialPropertyBlock();
+            }
             SpriteAsset=Sprite!=null?Sprite.sprite:null;SpriteName=SpriteAsset!=null?SpriteAsset.name:"";
         }
         internal void BeforeApply(ISkeletonAnimation skeleton)
@@ -108,6 +118,7 @@ internal sealed class WorldReplication
         internal float BirthTime,DeathTime=float.PositiveInfinity;
         internal string Key="";
         internal bool Attached;
+        internal LinkedListNode<Entity>? RegularLink;
         internal bool FlightTrail;
         internal float DetachTime=float.PositiveInfinity;
         internal bool Draining;
@@ -131,7 +142,7 @@ internal sealed class WorldReplication
         internal byte[] QuietFrames=Array.Empty<byte>();
         internal ReplicaCreationProfile Profile=null!;
         internal long ResourceStarted;
-        internal bool Prebuilt;
+        internal bool Prebuilt,RetryIdle;
         internal int PoolNodes=>Nodes.Length+BeamBuffers.Length;
 #if THOIFNET_TEST
         internal uint SpawnEpoch;
@@ -156,7 +167,14 @@ internal sealed class WorldReplication
     private readonly Dictionary<GameObject,(GameObject Root,int Generation,int Scene)> visualTemplates=new();
     private readonly HashSet<GameObject> retryTemplates=new();
     private ReplicaSceneLifetime replicaLifetime;
-    private readonly Dictionary<GameObject,(Renderer Renderer,int Index)[]> prefabNodes=new();
+    private readonly Dictionary<GameObject,(Renderer Renderer,int Index,int[] Path)[]> prefabNodes=new();
+#if THOIFNET_TEST
+    // Aya's dense-stage P99 regressed with reuse enabled. Keep the candidate available for A/B.
+    private ConditionalWeakTable<GameObject,Entity> projectileMetadata=new();
+    private static readonly bool reuseProjectileMetadata=Environment.GetEnvironmentVariable("THOIFNET_B01")=="1";
+    private int reusedProjectileMetadata;
+    internal object ProjectileMetadataAudit=>new {Enabled=reuseProjectileMetadata,Reused=reusedProjectileMetadata};
+#endif
     private readonly List<Renderer> rendererBuffer=new();
     private readonly Dictionary<Renderer,VisualNode> nodesByRenderer=new();
     private readonly Dictionary<GameObject,(string Key,EntityKind Kind,int Variant)> equipmentSpawns=new Dictionary<GameObject,(string,EntityKind,int)>();
@@ -165,12 +183,17 @@ internal sealed class WorldReplication
     private bool scanned;
     private float nextHud,nextEnvironment;
     private readonly Dictionary<int,Entity> native=new Dictionary<int,Entity>();
+    private readonly HashSet<Entity> criticalEntities=new(),beamEntities=new();
+    private readonly List<Entity> attachedEntities=new();
+    private readonly LinkedList<Entity> regularEntities=new();
     private readonly Dictionary<uint,Entity> replicas=new Dictionary<uint,Entity>();
     private readonly NetDataWriter packet=new NetDataWriter(), nodePacket=new NetDataWriter();
     private readonly Dictionary<string,Sprite> sprites=new Dictionary<string,Sprite>(StringComparer.Ordinal);
     // Reported once each, so a prefab mismatch cannot flood the log every frame.
     private readonly HashSet<string> missingSprites=new HashSet<string>(StringComparer.Ordinal);
-    private readonly Dictionary<string,GameObject> hazardPrefabs=new Dictionary<string,GameObject>(StringComparer.Ordinal);
+    private readonly Dictionary<string,(GameObject Prefab,AsyncOperationHandle? Load)> hazardPrefabs=new(StringComparer.Ordinal);
+    private bool sceneHazardsRegistered;
+    private float nextHazardRefresh;
     private readonly Dictionary<string,int> effectIds=new Dictionary<string,int>(StringComparer.Ordinal);
     private GameObject? replicaRoot;
     private GameObject? templateRoot;
@@ -193,7 +216,6 @@ internal sealed class WorldReplication
     internal readonly int[] Levels=new int[2];
     internal readonly float[] Energy=new float[2],MaxEnergy=new float[2],Cooldown=new float[2];
     internal readonly bool[] SkillReady=new bool[2];
-    internal readonly Vector3[] PlayerPositions=new Vector3[2];
     internal int BossStage,BossStageCount;
     internal float BossHealth, BossMaxHealth;
     internal Vector3 BossPosition;
@@ -205,8 +227,12 @@ internal sealed class WorldReplication
     internal bool ReplicaAuditReleased=>replicaRoot==null && templateRoot==null && visualTemplates.Count==0 &&
         prefabLoads.Count==0 && replicas.Count==0 && pool.Idle==0 && pool.Deferred==0 && CreationQueueLength==0;
     internal bool ReplicaAuditOnlyCurrentEpoch=>replicas.Values.All(e=>e.SpawnEpoch==session.Epoch) &&
-        pool.IdleReplicas().All(e=>e.Prebuilt || e.SpawnEpoch==session.Epoch) &&
+        pool.IdleReplicas().All(e=>e.Prebuilt || e.SpawnEpoch==session.Epoch || e.RetryIdle && e.Id==0 && !e.Root.activeSelf &&
+            e.Buffers.All(buffer=>!buffer.Ready) &&
+            e.Root.GetComponentsInChildren<ParticleSystem>(true).All(particle=>particle.particleCount==0) &&
+            e.Root.GetComponentsInChildren<TrailRenderer>(true).All(trail=>trail.positionCount==0)) &&
         pool.DeferredReplicas().All(e=>e.Prebuilt || e.SpawnEpoch==session.Epoch);
+    internal long ReplicaAuditCapacityMismatches=>capacityMismatches;
     internal object ReplicaAudit=>new {session.Epoch,Pool=PoolReport,Creation=CreationReport,Render=RenderReport};
     internal int[] VisibleCampOutlines => replicas.Values.Where(e=>e.Kind==EntityKind.CampObject &&
         e.Nodes.Any(n=>n.CampOutline is not null && n.Renderer.enabled && n.Object.activeInHierarchy))
@@ -240,6 +266,9 @@ internal sealed class WorldReplication
     }
     private long poolHits,poolMisses,coldReplicas,prebuiltReplicas,prebuiltHits,evictionsDestroyed,evictionsCleared;
     private int peakActive,peakActiveNodes;
+    private long destroyMaxTicks;
+    private int destroyMaxNodes;
+    private long retryIdleRetained,retryIdleHits;
     private long retryClears,fullClears,templatesRetained,retryTemplateHits,templatesReleased,epochInstancesCleared,stalePrewarms;
     private int capacityMismatches;
     internal object? RenderReport=>session.Host?null:new {
@@ -280,11 +309,12 @@ internal sealed class WorldReplication
                 counts.ActiveNodes,counts.IdleNodes,counts.Pending,Templates=visualTemplates.Count,
                 PeakActive=peakActive,PeakIdle=pool.PeakIdle,PeakActiveNodes=peakActiveNodes,PeakIdleNodes=pool.PeakNodes,
                 Prebuilt=prebuiltReplicas,PrebuiltHits=prebuiltHits,pool.Evictions,EvictionsDestroyed=evictionsDestroyed,EvictionsCleared=evictionsCleared,
+                DestroyMaxMs=destroyMaxTicks*1000d/Stopwatch.Frequency,DestroyMaxNodes=destroyMaxNodes,
                 DeferredDestroy=pool.Deferred,pool.DeferredNodes,pool.PeakDeferred,pool.PeakResident,pool.PeakResidentNodes,
                 Budget=new {pool.InstanceLimit,pool.NodeLimit,pool.DestroyBatch,pool.PeakPerPrefab,
                     Ordinary=pool.PrefabLimit(ReplicaPoolPriority.Ordinary),Frequent=pool.PrefabLimit(ReplicaPoolPriority.Frequent),
                     Critical=pool.PrefabLimit(ReplicaPoolPriority.Critical)},
-                TemplatesLifecycle=new {RetryClears=retryClears,FullClears=fullClears,Retained=templatesRetained,
+                TemplatesLifecycle=new {RetryIdleRetained=retryIdleRetained,RetryIdleHits=retryIdleHits,RetryClears=retryClears,FullClears=fullClears,Retained=templatesRetained,
                     RetryHits=retryTemplateHits,Released=templatesReleased,EpochInstancesCleared=epochInstancesCleared,
                     StalePrewarms=stalePrewarms,PrefabLoads=prefabLoads.Count},
                 CapacityMismatches=capacityMismatches,
@@ -334,6 +364,11 @@ internal sealed class WorldReplication
     {
         cameraPrepared=false;
         if(!session.WorldActive || !session.Connected) return;
+        if(!sceneHazardsRegistered && !CoopSession.Starting)
+        {
+            RegisterSceneHazards();
+            sceneHazardsRegistered=true;
+        }
         if(session.Host)
         {
             if(!session.RemoteReady || CoopSession.Starting) return;
@@ -352,15 +387,20 @@ internal sealed class WorldReplication
             foreach(var pair in native) if(pair.Value.Root==null || !pair.Value.Root.activeInHierarchy) removals.Add(pair.Key);
             foreach(var id in removals) RemoveNative(id);
             var now=Time.realtimeSinceStartup;
-            foreach(var entity in native.Values)
-                if(entity.Attached && !entity.Root.transform.IsChildOf(ActorContexts.Actors[entity.Variant-1].Root.transform))
+            for(int i=0;i<attachedEntities.Count;)
+            {
+                var entity=attachedEntities[i];
+                if(!entity.Root.transform.IsChildOf(ActorContexts.Actors[entity.Variant-1].Root.transform))
                 {
+                    attachedEntities.RemoveAt(i);
                     entity.Attached=false;entity.DetachTime=now;
                     entity.Draining=entity.FlightTrail;
                     var w=session.BeginMessage(Message.EffectState);
                     w.Put(session.Epoch);w.Put(entity.Id);w.Put(now);w.Put(entity.Draining);
                     session.SendWritten(Message.EffectState);
                 }
+                else i++;
+            }
             var sentEarly=earlyStateFrame==Time.frameCount;
             if(sentEarly || now>=nextCritical)
             {
@@ -392,7 +432,19 @@ internal sealed class WorldReplication
         {
             PrepareCamera();
             if(!scanned) {PreloadSprites();scanned=true;}
-            evictionsDestroyed+=pool.Drain(destroyEvicted);
+#if THOIFNET_TEST
+            using(new Wp0MeasurementTest.Segment("Replica.Drain"))
+#endif
+            {
+                var destroyStart=Stopwatch.GetTimestamp();
+                var deferredNodes=pool.DeferredNodes;
+                evictionsDestroyed+=pool.Drain(destroyEvicted,192,destroyStart+Stopwatch.Frequency/2000);
+                if(deferredNodes!=pool.DeferredNodes)
+                {
+                    destroyMaxNodes=Math.Max(destroyMaxNodes,deferredNodes-pool.DeferredNodes);
+                    destroyMaxTicks=Math.Max(destroyMaxTicks,Stopwatch.GetTimestamp()-destroyStart);
+                }
+            }
             var start=System.Diagnostics.Stopwatch.GetTimestamp();
             // A retry re-enqueues the same id, so the loop is bounded by the number of ids it started
             // with. Draining `creation` until empty would spin forever on a permanently failing entry.
@@ -411,7 +463,7 @@ internal sealed class WorldReplication
                     {
                         var lookupAt=Stopwatch.GetTimestamp();
                         if(e.ResourceStarted==0) e.ResourceStarted=lookupAt;
-                        var prefab=Prefab(e.Kind,e.Variant,e.Key);
+                        var prefab=Prefab(e.Kind,e.Variant,e.Key,lastAttempt:e.CreationAttempts==4);
                         var readyAt=Stopwatch.GetTimestamp();
                         e.Profile.Task(e.Profile.Stage(ReplicaCreationStage.ResourceReady,readyAt-lookupAt));
                         if(prefab!=null && e.ResourceStarted>0)
@@ -423,7 +475,7 @@ internal sealed class WorldReplication
                         if(prefab==null) queue.Enqueue(id);
                         else if(!TryTemplate(prefab,out var template))
                         {
-                            VisualTemplate(prefab,e.Profile);
+                            BuildTemplate(prefab,e.Profile,warm:false,replicaLifetime.EpochGeneration).GetAwaiter().GetResult();
                             queue.Enqueue(id);
                         }
                         else
@@ -451,6 +503,9 @@ internal sealed class WorldReplication
                     }
                 }
             }
+#if THOIFNET_TEST
+            Wp0MeasurementTest.ReplicaCreation(Stopwatch.GetTimestamp()-start);
+#endif
             Performance.CreationTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-start;
             var playback=session.Timing.RenderTime;var frame=Time.frameCount;
             var now=Time.realtimeSinceStartup;var hostNow=session.Timing.HostNow(now);
@@ -558,7 +613,7 @@ internal sealed class WorldReplication
                         else if(!dash && hasP2 && session.Prediction.OwnAction(p2Action.Input) && node.LastLocomotion>0)
                         {pose.AnimationId=node.LastLocomotion;node.LocomotionTime+=Time.unscaledDeltaTime;pose.AnimationTime=node.LocomotionTime;pose.Loop=true;}
                     }
-                    if(dash && node.AnimationIds.TryGetValue(dashAnimation,out var animation))
+                    if(dash && node.Animations.TryGetValue(dashAnimation,out var animation))
                     {pose.Active=true;pose.Visible=true;pose.AnimationId=animation;pose.AnimationTime=session.Prediction.DashElapsed;pose.Loop=true;}
                     if(entity.Draining && playback>=entity.DetachTime && (pose.Particles&1)!=0) pose.Particles=(byte)((pose.Particles&~12)|16);
                     if(entity.FlightTrail && node.Renderer is TrailRenderer trail) trail.emitting=attached && pose.Active && pose.Visible;
@@ -714,7 +769,11 @@ internal sealed class WorldReplication
     }
     internal void PreloadSprites()
     {
-        foreach(var pair in EquipmentVisuals.Sprites) sprites[pair.Key]=pair.Value;
+        foreach(var pair in EquipmentVisuals.Sprites)
+        {
+            sprites[pair.Key]=pair.Value;
+            SceneEnvironment.RegisterSprite(pair.Value,registerName:false);
+        }
     }
     private void Scan()
     {
@@ -763,38 +822,109 @@ internal sealed class WorldReplication
     }
     private void RemoveNative(int key)
     {
-        SendDespawn(native[key].Id);
+        var entity=native[key];
+        SendDespawn(entity.Id);
         native.Remove(key);
+        if(entity.Critical) criticalEntities.Remove(entity);
+        else
+        {
+            var link=entity.RegularLink!;
+            if(regularResume==link)
+            {
+                regularResume=link.Next??regularEntities.First;
+                if(regularResume==link) regularResume=null;
+                regularResumeNode=0;
+            }
+            regularEntities.Remove(link);
+        }
+        if(entity.Attached) attachedEntities.Remove(entity);
+        if(entity.Beam!=null) beamEntities.Remove(entity);
     }
-    private GameObject? Prefab(EntityKind kind,int variant,string key)
+    private GameObject? Prefab(EntityKind kind,int variant,string key,bool lastAttempt=false)
     {
+        // Hazard sources may be released by the native cache. Do not retain a second copy
+        // of the lookup in the general prefab cache, which can survive a same-scene retry.
+        if(kind==EntityKind.Hazard) return HazardPrefab(key,lastAttempt);
         var cacheKey=(kind,variant,key);
         if(prefabs.TryGetValue(cacheKey,out var cached)) return cached;
         var loaded=LoadPrefab(kind,variant,key);
         if(loaded!=null) prefabs.Add(cacheKey,loaded);
         return loaded;
     }
+
+    private void RegisterSceneHazards()
+    {
+        // Native preloads are complete when the scene is ready. Use their existing
+        // handles instead of walking every loaded Unity object or loading anything anew.
+        var visited=new HashSet<GameObject>();
+        foreach(var load in NativePrefabCache.Handles(BaseSingleTon<AssetManager>.Instance).Values)
+        {
+            if(!load.IsValid() || !load.IsDone || load.Status!=AsyncOperationStatus.Succeeded) continue;
+            if(load.Result is GameObject prefab)
+            {
+                if(visited.Add(prefab)) RegisterHazards(prefab,load);
+            }
+            else if(load.Result is IList<GameObject> batch)
+            {
+                foreach(var asset in batch)
+                    if(visited.Add(asset)) RegisterHazards(asset,load);
+            }
+        }
+        foreach(var prefab in BattleVisuals.Prefabs)
+            if(visited.Add(prefab)) RegisterHazards(prefab);
+    }
+
+    private static bool IsHazardSource(GameObject prefab,AsyncOperationHandle? load) =>
+        prefab!=null && !prefab.scene.IsValid() && (!load.HasValue || load.Value.IsValid());
+
+    private void RegisterHazard(Patrol hazard,AsyncOperationHandle? load=null)
+    {
+        var prefab=hazard.gameObject;
+        if(prefab.scene.IsValid()) return;
+        var name=prefab.name;
+        if(!hazardPrefabs.TryGetValue(name,out var previous) || !IsHazardSource(previous.Prefab,previous.Load))
+            hazardPrefabs[name]=(prefab,load);
+    }
+
+    private void RegisterHazards(GameObject prefab,AsyncOperationHandle? load=null)
+    {
+        if(prefab==null || prefab.scene.IsValid()) return;
+        foreach(var hazard in prefab.GetComponentsInChildren<Patrol>(true)) RegisterHazard(hazard,load);
+    }
+
+    private GameObject? HazardPrefab(string key,bool lastAttempt)
+    {
+        if(hazardPrefabs.TryGetValue(key,out var source))
+        {
+            if(IsHazardSource(source.Prefab,source.Load)) return source.Prefab;
+            hazardPrefabs.Remove(key);
+        }
+        // Native loads outside the visual registry can arrive late. Share refreshes on
+        // retrying guests, but check again before giving up. The host needs Spawn now.
+        var now=Time.realtimeSinceStartup;
+        if(session.Host || lastAttempt || now>=nextHazardRefresh)
+        {
+            nextHazardRefresh=now+1f;
+            foreach(var hazard in Resources.FindObjectsOfTypeAll<Patrol>()) RegisterHazard(hazard);
+            if(hazardPrefabs.TryGetValue(key,out source)) return source.Prefab;
+        }
+        // Reisen's opening spawns this original hazard through a host-only performance.
+        if(CoopSession.HeroInFlow?.Level==5202 && key=="铃仙关黑瞳")
+        {
+            const string path="Assets/AddressableAssets/Mix/Emitter/哆来咪相关/分身/铃仙关黑瞳.prefab";
+            var load=session.Host?BaseSingleTon<AssetManager>.Instance.LoadAssetSync<GameObject>(path):BeginPrefabLoad(path);
+            var loaded=FinishPrefabLoad(path,load);
+            if(loaded==null) return null;
+            if(!loaded.TryGetComponent<Patrol>(out _) || loaded.scene.IsValid())
+                throw new InvalidOperationException("危险物预制体无效："+key);
+            hazardPrefabs[key]=(loaded,load);
+            return loaded;
+        }
+        throw new PrefabNotReadyException("危险物预制体未加载："+key);
+    }
+
     private GameObject? LoadPrefab(EntityKind kind,int variant,string key)
     {
-        if(kind==EntityKind.Hazard)
-        {
-            if(!hazardPrefabs.TryGetValue(key,out var source))
-            {
-                var component=Resources.FindObjectsOfTypeAll<Patrol>().FirstOrDefault(p=>!p.gameObject.scene.IsValid() && p.name==key);
-                // Reisen's opening spawns this original hazard through a host-only performance.
-                if(component==null && CoopSession.HeroInFlow?.Level==5202 && key=="铃仙关黑瞳")
-                {
-                    var loaded=LoadAddressablePrefab("Assets/AddressableAssets/Mix/Emitter/哆来咪相关/分身/铃仙关黑瞳.prefab");
-                    if(loaded==null) return null;
-                    component=loaded.GetComponent<Patrol>();
-                }
-                // Distinguishes "the asset the host already has is not in this process yet" from a
-                // descriptor the guest can never satisfy. Only the first is worth waiting for.
-                if(component==null) throw new PrefabNotReadyException("危险物预制体未加载："+key);
-                hazardPrefabs[key]=source=component.gameObject;
-            }
-            return source;
-        }
         string path;
         var config=BaseSingleTon<ConfigManager>.Instance;
         switch(kind)
@@ -849,11 +979,13 @@ internal sealed class WorldReplication
         return load;
     }
 
-    private static GameObject? FinishPrefabLoad(string path,AsyncOperationHandle<GameObject> load)
+    private GameObject? FinishPrefabLoad(string path,AsyncOperationHandle<GameObject> load)
     {
         if(!load.IsDone) return null;
         if(load.Status!=AsyncOperationStatus.Succeeded) throw new InvalidOperationException("Replica prefab load failed: "+path,load.OperationException);
-        return load.Result;
+        var prefab=load.Result;
+        RegisterHazards(prefab,load);
+        return prefab;
     }
 
     internal Task PrewarmCamp()
@@ -914,7 +1046,8 @@ internal sealed class WorldReplication
             profile.ResourceWait(readyAt-requested[i]);
             profile.Task(profile.Stage(ReplicaCreationStage.ResourceReady,Stopwatch.GetTimestamp()-readyAt),warm:true);
             var markers=kind==EntityKind.Player?PlayerMarkers.Prewarm(prefab):Task.CompletedTask;
-            var template=VisualTemplate(prefab,profile,warm:true);
+            var template=await BuildTemplate(prefab,profile,warm:true,generation);
+            if(template==null) {await markers;return;}
             await Task.Yield();
             if(!PrewarmCurrent(generation)) {await markers;return;}
             foreach(var rig in template.GetComponentsInChildren<SkeletonAnimation>(true))
@@ -984,18 +1117,55 @@ internal sealed class WorldReplication
     // branches and describe absent renderers as hidden, keeping the shared prefab layout.
     internal static bool TryCorresponding(Transform source,Transform sourceRoot,Transform targetRoot,out Transform target)
     {
-        var path=new Stack<Transform>();while(source!=sourceRoot) {path.Push(source);source=source.parent;}
+        var path=new Stack<Transform>();
+        for(;source!=sourceRoot;source=source.parent) path.Push(source);
         target=targetRoot;
         while(path.Count>0)
         {
-            var part=path.Pop();var ordinal=0;
-            for(var i=0;i<part.GetSiblingIndex();i++) if(part.parent.GetChild(i).name==part.name) ordinal++;
-            Transform? found=null;
-            foreach(Transform child in target) if(child.name==part.name && ordinal--==0) {found=child;break;}
-            if(found==null) return false;target=found;
+            var part=path.Pop();var name=part.name;
+            if(!TryNamedChild(target,name,SiblingOrdinal(part,name),out target)) return false;
         }
         return true;
     }
+
+    private static int SiblingOrdinal(Transform node,string name)
+    {
+        var ordinal=0;
+        for(var i=0;i<node.GetSiblingIndex();i++) if(node.parent.GetChild(i).name==name) ordinal++;
+        return ordinal;
+    }
+
+    private static bool TryNamedChild(Transform parent,string name,int ordinal,out Transform target)
+    {
+        target=parent;
+        for(var i=0;i<parent.childCount;i++)
+        {
+            var child=parent.GetChild(i);
+            if(child.name==name && ordinal--==0) {target=child;return true;}
+        }
+        return false;
+    }
+
+#if THOIFNET_TEST
+    internal static (string Name,int Ordinal)[] NamedPath(Transform node,Transform root)
+    {
+        var path=new Stack<(string,int)>();
+        for(;node!=root;node=node.parent)
+        {
+            var name=node.name;
+            path.Push((name,SiblingOrdinal(node,name)));
+        }
+        return path.ToArray();
+    }
+
+    internal static bool TryCorresponding((string Name,int Ordinal)[] path,Transform targetRoot,out Transform target)
+    {
+        target=targetRoot;
+        foreach(var (name,ordinal) in path)
+            if(!TryNamedChild(target,name,ordinal,out target)) return false;
+        return true;
+    }
+#endif
 
     private static Transform? FindCampOutline(Transform node,Transform root)
     {
@@ -1011,41 +1181,103 @@ internal sealed class WorldReplication
         if(native.ContainsKey(instanceId)) return;
         var prefab=Prefab(kind,variant,key)!;
         if(kind==EntityKind.Player || kind==EntityKind.Boss || kind==EntityKind.Bullet) BattleVisuals.BindRuntime(prefab,root);
+        var poolKey=(kind,variant,key);
+        Entity? entity=null;
+#if THOIFNET_TEST
+        bool reuse=reuseProjectileMetadata && kind is (EntityKind.Bullet or EntityKind.Effect or EntityKind.BattleVisual);
+        if(reuse && projectileMetadata.TryGetValue(root,out var cached) && cached.PoolKey==poolKey)
+        {
+            entity=cached;
+            reusedProjectileMetadata++;
+        }
+#endif
         if(!prefabNodes.TryGetValue(prefab,out var sourceNodes))
         {
             var renderers=prefab.GetComponentsInChildren<Renderer>(true);
-            sourceNodes=new (Renderer,int)[renderers.Length];
+            sourceNodes=new (Renderer,int,int[])[renderers.Length];
             for(var i=0;i<renderers.Length;i++)
             {
                 var source=renderers[i];source.GetComponents(rendererBuffer);
-                sourceNodes[i]=(source,rendererBuffer.IndexOf(source));
+                var path=Array.Empty<int>();
+#if THOIFNET_TEST
+                if(reuseProjectileMetadata)
+                {
+                    var indices=new Stack<int>();
+                    for(var part=source.transform;part!=prefab.transform;part=part.parent) indices.Push(part.GetSiblingIndex());
+                    path=indices.ToArray();
+                }
+#endif
+                sourceNodes[i]=(source,rendererBuffer.IndexOf(source),path);
             }
             prefabNodes.Add(prefab,sourceNodes);
         }
         var beam=PlayerBeamView.Create(prefab,root,kind,variant);
-        var nodes=new VisualNode[sourceNodes.Length];
+        var nodes=entity?.Nodes??new VisualNode[sourceNodes.Length];
         for(var i=0;i<nodes.Length;i++)
         {
-            var (source,index)=sourceNodes[i];
+            var (source,index,path)=sourceNodes[i];
             Transform target;bool matched;
             if(kind is EntityKind.Hazard or EntityKind.CampObject or EntityKind.HeroEncounter) matched=TryCorresponding(source.transform,prefab.transform,root.transform,out target);
+#if THOIFNET_TEST
+            else if(reuse)
+            {
+                target=root.transform;matched=true;
+                foreach(var child in path)
+                {
+                    if(child>=target.childCount) throw new InvalidOperationException("Visual hierarchy changed: "+prefab.name+" -> "+root.name+" at "+target.name);
+                    target=target.GetChild(child);
+                }
+            }
+#endif
             else {target=Corresponding(source.transform,prefab.transform,root.transform);matched=true;}
             if(matched) target.GetComponents(rendererBuffer);
             if(!matched || index>=rendererBuffer.Count) {nodes[i]=new VisualNode(source) {Missing=true};continue;}
             var renderer=rendererBuffer[index];
             var outline=kind==EntityKind.CampObject?FindCampOutline(renderer.transform,root.transform):null;
-            nodes[i]=new VisualNode(renderer,outline is not null || beam!=null && beam.Local(renderer.transform)) {CampOutline=outline};
+#if THOIFNET_TEST
+            if(entity==null || nodes[i].Missing || nodes[i].Renderer!=renderer || nodes[i].Rig!=null ||
+                nodes[i].Sprite==null && nodes[i].CaptureMaterial!=renderer.sharedMaterial)
+#endif
+                nodes[i]=new VisualNode(renderer,outline is not null || beam!=null && beam.Local(renderer.transform)) {CampOutline=outline};
         }
         rendererBuffer.Clear();
 #if THOIFNET_TEST
         if(Plugin.Isolated && kind==EntityKind.Hazard && nodes.Any(n=>n.Missing)) Plugin.Log.LogInfo("DYNAMIC HAZARD "+root.name+" hidden="+nodes.Count(n=>n.Missing)+"/"+nodes.Length);
 #endif
         if(nodes.Length>512) throw new InvalidOperationException("Prefab contains too many visual nodes: "+root.name);
-        var entity=new Entity {Id=++nextId,Root=root,Kind=kind,Variant=variant,Key=key,Nodes=nodes,Description=new Pose[nodes.Length],Baseline=new SnapshotPose[nodes.Length],Beam=beam,Attached=(kind==EntityKind.BattleVisual || kind==EntityKind.Equipment) && variant>0 && root.transform.IsChildOf(ActorContexts.Actors[variant-1].Root.transform)};
+        if(entity==null)
+        {
+            entity=new Entity {Root=root,Kind=kind,Variant=variant,Key=key,PoolKey=poolKey,Nodes=nodes,Description=new Pose[nodes.Length],Baseline=new SnapshotPose[nodes.Length],QuietFrames=new byte[nodes.Length]};
+#if THOIFNET_TEST
+            if(reuse)
+            {
+                projectileMetadata.Remove(root);
+                projectileMetadata.Add(root,entity);
+            }
+#endif
+        }
+#if THOIFNET_TEST
+        var previousId=entity.Id;
+#endif
+        entity.Id=++nextId;entity.Beam=beam;
+        entity.Attached=(kind==EntityKind.BattleVisual || kind==EntityKind.Equipment) && variant>0 && root.transform.IsChildOf(ActorContexts.Actors[variant-1].Root.transform);
+        entity.DetachTime=float.PositiveInfinity;entity.Draining=false;entity.BeamWasActive=false;
         entity.FlightTrail=kind==EntityKind.BattleVisual && BattleVisuals.FlightTrail(key);
-        entity.QuietFrames=new byte[nodes.Length];
-        for(var i=0;i<nodes.Length;i++) {entity.Description[i]=Capture(nodes[i]);entity.Baseline[i]=Wire(entity.Description[i]);}
+        for(var i=0;i<nodes.Length;i++)
+        {
+            var node=nodes[i];
+            node.SpriteRevision=0;entity.QuietFrames[i]=0;
+            if(!node.Missing) {node.SpriteAsset=null;node.SpriteName="";}
+            entity.Description[i]=Capture(node);entity.Baseline[i]=Wire(entity.Description[i]);
+        }
+#if THOIFNET_TEST
+        if(previousId!=0 && entity.Id<=previousId) throw new InvalidOperationException("Reused projectile must receive a new network ID");
+#endif
         native.Add(instanceId,entity);
+        if(entity.Critical) criticalEntities.Add(entity);
+        else regularEntities.AddLast(entity.RegularLink??=new LinkedListNode<Entity>(entity));
+        if(entity.Attached) attachedEntities.Add(entity);
+        if(entity.Beam!=null) beamEntities.Add(entity);
         if(!session.Connected) return;
         var w=session.BeginMessage(Message.Spawn);
         w.Put(session.Epoch);w.Put(entity.Id);w.Put((byte)kind);w.Put(variant);w.Put(key);w.Put(entity.Attached);w.Put(Time.realtimeSinceStartup);w.Put((ushort)nodes.Length);
@@ -1053,14 +1285,15 @@ internal sealed class WorldReplication
         w.Put((ushort)(beam?.Count??0));
         if(beam!=null) for(var i=0;i<beam.Count;i++) Protocol.WriteBeam(w,beam.Capture(i));
         session.SendWritten(Message.Spawn);
+#if THOIFNET_TEST
+        if(Wp3ProjectileTest.Enabled) Wp3ProjectileTest.Register(session.Epoch,entity.Id,kind,variant,key,nodes.Length,beam?.Count??0);
+#endif
     }
 
     internal void Recycled(GameObject root)
     {
         if(session.Host) equipmentSpawns.Remove(root);
-        if(!session.Host || !native.TryGetValue(root.GetInstanceID(),out var entity)) return;
-        SendDespawn(entity.Id);
-        native.Remove(root.GetInstanceID());
+        if(session.Host && native.ContainsKey(root.GetInstanceID())) RemoveNative(root.GetInstanceID());
     }
 
     private void SendDespawn(uint id)
@@ -1071,13 +1304,35 @@ internal sealed class WorldReplication
         session.SendWritten(Message.Despawn);
     }
 
-    private static Pose Capture(VisualNode node)
+    private static Pose CaptureVisibility(VisualNode node)
     {
-        if(node.Missing) return new Pose {Position=Vector3.zero,Rotation=Quaternion.identity,Scale=Vector3.one,Color=Color.white,Sprite=node.SpriteName,Particles=1};
-        var color=Color.white;
+        if(node.Missing) return new Pose {Sprite=node.SpriteName,Particles=1};
         var sprite=node.Sprite;
         var asset=sprite!=null?sprite.sprite:null;
         if(asset!=node.SpriteAsset) {node.SpriteAsset=asset;node.SpriteName=asset!=null?asset.name:"";}
+        // P1 toggles the native outline subtree. Read visibility outside it so P2
+        // can select an outline whose renderers are nested under that root.
+        bool active=node.CampOutline is Transform outline ? outline.parent.gameObject.activeInHierarchy : node.Object.activeInHierarchy;
+        var particle=node.Particle;
+        return new Pose {Active=active,Sprite=node.SpriteName,
+            Particles=particle!=null?(byte)(1|(particle.isPlaying?2:0)|(particle.isEmitting?4:0)|(particle.main.loop?8:0)|
+                (particle.main.startSize.mode==ParticleSystemCurveMode.Constant && particle.main.startSize.constant==0?16:0)):(byte)0};
+    }
+
+    private static Pose Capture(VisualNode node)=>Capture(node,CaptureVisibility(node));
+
+    private static bool NeedsFullPose(in Pose previous,in Pose current,bool refresh)=>
+        previous.Active || current.Active || previous.Particles!=current.Particles || previous.Sprite!=current.Sprite || refresh;
+
+    private static Pose Capture(VisualNode node,Pose pose)
+    {
+        if(node.Missing)
+        {
+            pose.Rotation=Quaternion.identity;pose.Scale=Vector3.one;pose.Color=Color.white;
+            return pose;
+        }
+        var color=Color.white;
+        var sprite=node.Sprite;
         var rig=node.Rig;
         if(sprite!=null) color=sprite.color;
         if(node.AlphaBlock is MaterialPropertyBlock alpha) {node.Renderer.GetPropertyBlock(alpha);color.a=alpha.HasProperty(MainAlpha)?alpha.GetFloat(MainAlpha):node.Renderer.sharedMaterial.GetFloat(MainAlpha);}
@@ -1085,18 +1340,14 @@ internal sealed class WorldReplication
         var track=rig?.AnimationState?.GetCurrent(0);
         // Spine's empty mixing entry is not a numbered skeleton animation.
         if(track?.Animation?.Name=="<empty>") track=null;
-        // P1 toggles the entire native outline subtree. Read visibility outside it
-        // so that P2 can select an outline whose renderers are nested under that root.
-        bool active=node.CampOutline is Transform outline ? outline.parent.gameObject.activeInHierarchy : node.Object.activeInHierarchy;
-        return new Pose {
-            Position=node.Local?node.Transform.localPosition:node.Transform.position, Rotation=node.Local?node.Transform.localRotation:node.Transform.rotation, Scale=node.Local?node.Transform.localScale:node.Transform.lossyScale,
-            Color=color, Active=active, Visible=node.CampOutline is null && node.Renderer.enabled && active,
-            FlipX=sprite!=null && sprite.flipX, FlipY=sprite!=null && sprite.flipY,
-            Sprite=node.SpriteName,
-            AnimationId=track?.Animation!=null?node.AnimationIds[track.Animation.Name]:(ushort)0, AnimationTime=track?.TrackTime ?? 0,
-            Loop=track?.Loop ?? false,
-            Particles=node.Particle!=null?(byte)(1|(node.Particle.isPlaying?2:0)|(node.Particle.isEmitting?4:0)|(node.Particle.main.loop?8:0)|(node.Particle.main.startSize.mode==ParticleSystemCurveMode.Constant && node.Particle.main.startSize.constant==0?16:0)):(byte)0
-        };
+        pose.Position=node.Local?node.Transform.localPosition:node.Transform.position;
+        pose.Rotation=node.Local?node.Transform.localRotation:node.Transform.rotation;
+        pose.Scale=node.Local?node.Transform.localScale:node.Transform.lossyScale;
+        pose.Color=color;pose.Visible=node.CampOutline is null && node.Renderer.enabled && pose.Active;
+        pose.FlipX=sprite!=null && sprite.flipX;pose.FlipY=sprite!=null && sprite.flipY;
+        pose.AnimationId=track?.Animation!=null?node.Animations[track.Animation.Name]:(ushort)0;
+        pose.AnimationTime=track?.TrackTime??0;pose.Loop=track?.Loop??false;
+        return pose;
     }
 
     private void Header(bool critical,bool hasHeader)
@@ -1106,15 +1357,18 @@ internal sealed class WorldReplication
         if(hasHeader) {var camera=Camera.main;var basis=CameraFollow.Instance.transform.position;PutVector(packet,basis);PutVector(packet,camera.transform.position-basis);packet.Put(camera.orthographicSize);foreach(var actor in ActorContexts.Actors) PutVector(packet,actor.Player.transform.position);}
     }
 
-    private uint regularResumeId;
+    private LinkedListNode<Entity>? regularResume;
     private int regularResumeNode;
-    private readonly List<Entity> regularEntities=new();
     private IEnumerable<Entity> ResumeRegularEntities()
     {
-        regularEntities.Clear();regularEntities.AddRange(native.Values);
-        int start=regularResumeId==0?0:regularEntities.FindIndex(e=>e.Id==regularResumeId);
-        if(start<0) start=0;
-        for(int i=0;i<regularEntities.Count;i++) yield return regularEntities[(start+i)%regularEntities.Count];
+        var start=regularResume??regularEntities.First;
+        if(start==null) yield break;
+        var current=start;
+        do
+        {
+            yield return current.Value;
+            current=current.Next??regularEntities.First!;
+        } while(current!=start);
     }
 
     private void Broadcast(bool critical,float time)
@@ -1126,23 +1380,27 @@ internal sealed class WorldReplication
         var header=true;
         uint sweep=critical?++criticalSweep:++regularSweep;
 #if THOIFNET_TEST
-        if(Plugin.Isolated && CoopSession.InBossFlow && !IntegrationTest.Benchmark && tick==120) {Diagnostics.Capture();ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host.png"));}
-#endif
-        foreach(var entity in critical?(IEnumerable<Entity>)native.Values:ResumeRegularEntities())
+        if(Plugin.Isolated && CoopSession.InBossFlow && tick==120)
         {
-            if(entity.Critical!=critical) continue;
+            Diagnostics.Capture();
+            if(IntegrationTest.AutomaticCapture("host")) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host.png"));
+        }
+#endif
+        foreach(var entity in critical?(IEnumerable<Entity>)criticalEntities:ResumeRegularEntities())
+        {
             int groupCount=0,countPosition=0;
-            for(var i=!critical && entity.Id==regularResumeId?regularResumeNode:0;i<entity.Nodes.Length;i++)
+            for(var i=!critical && entity.RegularLink==regularResume && regularResume!=null?regularResumeNode:0;i<entity.Nodes.Length;i++)
             {
                 var node=entity.Nodes[i];var old=entity.Description[i];
-                var pose=node.Renderer!=null?Capture(node):old;
-                if(node.Renderer==null) {pose.Active=false;pose.Visible=false;pose.Particles=1;}
+                bool hasRenderer=node.Renderer!=null;
+                var pose=hasRenderer?CaptureVisibility(node):old;
+                if(!hasRenderer) {pose.Active=false;pose.Visible=false;pose.Particles=1;}
                 var spriteChanged=old.Sprite!=pose.Sprite;
                 bool refresh=(sweep+entity.Id+(uint)i)%(critical?30u:10u)==0;
                 // A hidden child can inherit its moving parent's transform. Its full
                 // pose will be sent at activation, even if every interim sample is skipped.
-                if(!old.Active && !pose.Active && old.Particles==pose.Particles && !spriteChanged && !refresh)
-                {entity.Description[i]=pose;continue;}
+                if(!NeedsFullPose(old,pose,refresh)) continue;
+                if(hasRenderer) pose=Capture(node,pose);
                 var quiet=entity.QuietFrames[i];
                 bool unchanged=old.Position.Equals(pose.Position) && old.Scale.Equals(pose.Scale) &&
                     old.Rotation.Equals(pose.Rotation) && old.Color.Equals(pose.Color) && old.Active==pose.Active &&
@@ -1158,7 +1416,7 @@ internal sealed class WorldReplication
                 if(packet.Length+nodePacket.Length+(groupCount==0?6:0)>maxPacket)
                 {
                     session.Snapshot(packet,critical);
-                    if(--packetsLeft==0) {regularResumeId=entity.Id;regularResumeNode=i;return;}
+                    if(--packetsLeft==0) {regularResume=entity.RegularLink;regularResumeNode=i;return;}
                     Header(critical,false);groupCount=0;
                 }
                 if(spriteChanged) SendSprite(entity.Id,i,++node.SpriteRevision,time,pose.Sprite);
@@ -1172,7 +1430,7 @@ internal sealed class WorldReplication
         if(header && critical) {Header(true,true);header=false;}
         if(!header) session.Snapshot(packet,critical);
         if(critical) BroadcastBeams();
-        else regularResumeId=0;
+        else regularResume=null;
     }
     private uint criticalSweep,regularSweep;
     private void SendSprite(uint id,int index,uint revision,float time,string name)
@@ -1187,15 +1445,15 @@ internal sealed class WorldReplication
     }
     private void BroadcastBeams()
     {
-        foreach(var entity in native.Values)
+        foreach(var entity in beamEntities)
         {
-            if(entity.Beam==null) continue;
-            var active=entity.Beam.Active;var changed=active!=entity.BeamWasActive;
+            var beam=entity.Beam!;
+            var active=beam.Active;var changed=active!=entity.BeamWasActive;
             if(!active && !changed && tick%30!=0) continue;
             entity.BeamWasActive=active;BeamHeader();
-            for(var i=0;i<entity.Beam.Count;i++)
+            for(var i=0;i<beam.Count;i++)
             {
-                nodePacket.Reset();nodePacket.Put(entity.Id);nodePacket.Put((ushort)i);Protocol.WriteBeam(nodePacket,entity.Beam.Capture(i));
+                nodePacket.Reset();nodePacket.Put(entity.Id);nodePacket.Put((ushort)i);Protocol.WriteBeam(nodePacket,beam.Capture(i));
                 if(packet.Length+nodePacket.Length>session.MaxSnapshotSize) {session.Beam(packet,changed);BeamHeader();}
                 packet.Put(nodePacket.Data,0,nodePacket.Length);
             }
@@ -1217,6 +1475,12 @@ internal sealed class WorldReplication
         {
             ReusedReplicas++;poolHits++;profile.Hits++;
             if(entity.Baseline.Length!=count) throw new InvalidDataException("Prefab node count changed");
+            if(entity.RetryIdle)
+            {
+                entity.RetryIdle=false;retryIdleHits++;
+                foreach(var node in entity.Nodes)
+                    if(node.Rig!=null) node.Rig.BeforeApply+=node.BeforeApply;
+            }
             // A prebuilt replica still has its original prefab state. Reset presentation state
             // only when this object has already drawn a previous entity.
             if(!entity.Prebuilt)
@@ -1275,6 +1539,9 @@ internal sealed class WorldReplication
         for(var i=0;i<beamCount;i++) entity.BeamBuffers[i].Push(time,BeamPose(Protocol.ReadBeam(reader)));
         if(replicas.Count>=4096 || replicas.ContainsKey(id)) throw new InvalidDataException("Invalid entity lifecycle");
         replicas.Add(id,entity);
+#if THOIFNET_TEST
+        if(Wp3ProjectileTest.Enabled) Wp3ProjectileTest.Register(epoch,id,kind,variant,key,count,beamCount);
+#endif
         if(entity.Prebuilt)
         {
             entity.Prebuilt=false;prebuiltHits++;profile.PrebuiltHits++;
@@ -1334,7 +1601,11 @@ internal sealed class WorldReplication
                 var outline=entity.Kind==EntityKind.CampObject?FindCampOutline(renderer.transform,clone.transform):null;
                 var node=new VisualNode(renderer,outline is not null || entity.Beam!=null && entity.Beam.Local(renderer.transform),profile) {CampOutline=outline};
                 nodes[i]=node;nodesByRenderer.TryAdd(renderer,node);
-                if(node.SpriteAsset!=null) sprites[node.SpriteName]=node.SpriteAsset;
+                if(node.SpriteAsset!=null)
+                {
+                    sprites[node.SpriteName]=node.SpriteAsset;
+                    SceneEnvironment.RegisterSprite(node.SpriteAsset,registerName:false);
+                }
             }
             foreach(var node in nodes)
             {
@@ -1407,37 +1678,57 @@ internal sealed class WorldReplication
         PlayerMarkers.Bind(entity.Variant,entity.Nodes[entity.PlayerFacingNode].Rig!);
         if(entity.Variant==2) session.Prediction.Configure(prefab.GetComponentInChildren<Player>(true));
     }
-    private GameObject VisualTemplate(GameObject prefab,ReplicaCreationProfile? profile=null,bool warm=false)
+    private async Task<GameObject?> BuildTemplate(GameObject prefab,ReplicaCreationProfile profile,bool warm,int generation)
     {
-        if(TryTemplate(prefab,out var template)) return template;
+        if(TryTemplate(prefab,out var existing)) return existing;
         var started=Stopwatch.GetTimestamp();
+        var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
         if(templateRoot==null)
         {
             templateRoot=new GameObject("THOIFNet-Templates");
             Object.DontDestroyOnLoad(templateRoot);
             templateRoot.SetActive(false);
         }
-        template=Object.Instantiate(prefab,templateRoot!.transform);
+        var template=Object.Instantiate(prefab,templateRoot!.transform);
+        var published=false;
+        long elapsed=0;
         try
         {
-            foreach(var script in template.GetComponentsInChildren<MonoBehaviour>(true)) if(!(script is SkeletonAnimation)) Object.DestroyImmediate(script);
-            foreach(var collider in template.GetComponentsInChildren<Collider2D>(true)) Object.DestroyImmediate(collider);
-            foreach(var body in template.GetComponentsInChildren<Rigidbody2D>(true)) Object.DestroyImmediate(body);
-            foreach(var animator in template.GetComponentsInChildren<Animator>(true)) animator.enabled=false;
-            foreach(var animation in template.GetComponentsInChildren<UnityEngine.Animation>(true)) animation.enabled=false;
-            foreach(var particle in template.GetComponentsInChildren<ParticleSystem>(true)) {var main=particle.main;main.stopAction=ParticleSystemStopAction.None;}
-            foreach(var trail in template.GetComponentsInChildren<TrailRenderer>(true)) trail.autodestruct=false;
-            foreach(var transform in template.GetComponentsInChildren<Transform>(true)) transform.gameObject.SetActive(true);
-            visualTemplates.Add(prefab,(template,replicaLifetime.SceneGeneration,UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle));
-            if(profile!=null)
+            var components=template.GetComponentsInChildren<Component>(true);
+            // RequireComponent can prevent removal of physics until the dependent scripts are gone.
+            for(var pass=0;pass<2;pass++)
+            foreach(var component in components)
             {
-                var elapsed=Stopwatch.GetTimestamp()-started;
-                profile.Stage(ReplicaCreationStage.TemplateSanitize,elapsed);
-                profile.Task(elapsed,warm);
+                if((component is Collider2D or Rigidbody2D)!=(pass==1)) continue;
+                if(warm && Stopwatch.GetTimestamp()-started>=Stopwatch.Frequency/500)
+                {
+                    var slice=Stopwatch.GetTimestamp()-started;
+                    elapsed+=slice;profile.Task(slice,warm:true);
+                    await Task.Yield();
+                    if(!PrewarmCurrent(generation)) return null;
+                    if(TryTemplate(prefab,out existing)) return existing;
+                    started=Stopwatch.GetTimestamp();
+                }
+                switch(component)
+                {
+                    case Transform transform: transform.gameObject.SetActive(true);break;
+                    case MonoBehaviour script when script is not SkeletonAnimation: Object.DestroyImmediate(script);break;
+                    case Collider2D collider: Object.DestroyImmediate(collider);break;
+                    case Rigidbody2D body: Object.DestroyImmediate(body);break;
+                    case Animator animator: animator.enabled=false;break;
+                    case UnityEngine.Animation animation: animation.enabled=false;break;
+                    case ParticleSystem particle: var main=particle.main;main.stopAction=ParticleSystemStopAction.None;break;
+                    case TrailRenderer trail: trail.autodestruct=false;break;
+                }
             }
+            visualTemplates.Add(prefab,(template,replicaLifetime.SceneGeneration,scene));
+            published=true;
+            var finalSlice=Stopwatch.GetTimestamp()-started;
+            profile.Stage(ReplicaCreationStage.TemplateSanitize,elapsed+finalSlice);
+            profile.Task(finalSlice,warm);
             return template;
         }
-        catch {Object.Destroy(template);throw;}
+        finally {if(!published && template!=null) Object.Destroy(template);}
     }
     private bool TryTemplate(GameObject prefab,out GameObject template)
     {
@@ -1463,6 +1754,9 @@ internal sealed class WorldReplication
     private void ReleaseReplica(uint id)
     {
         var entity=replicas[id];
+#if THOIFNET_TEST
+        if(Wp3ProjectileTest.Enabled) Wp3ProjectileTest.Retired(entity.Root!=null && entity.Root.activeSelf);
+#endif
         if(entity.Root!=null)
         {
             entity.Root.SetActive(false);
@@ -1471,6 +1765,9 @@ internal sealed class WorldReplication
             {
                 if(node.Particle!=null) node.Particle.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
                 if(node.Renderer is TrailRenderer trail) trail.Clear();
+#if THOIFNET_TEST
+                if(Wp3ProjectileTest.Enabled) Wp3ProjectileTest.Released(node.Particle,node.Renderer);
+#endif
                 node.AppliedParticles=255;node.LastRigTime=-1;node.LastLocomotion=0;node.Applied=false;node.TransformFrame=-1;node.FireAimApplied=false;
                 if(node.Rig!=null) {node.Rig.AnimationState.ClearTracks();node.Rig.Skeleton.SetToSetupPose();}
             }
@@ -1498,6 +1795,59 @@ internal sealed class WorldReplication
         foreach(var node in entity.Nodes)
             if(node.Rig!=null) node.Rig.BeforeApply-=node.BeforeApply;
     }
+    private bool ResetRetryReplica((EntityKind,int,string) key,Entity entity)
+    {
+        if(entity.Kind is EntityKind.Player or EntityKind.Boss or EntityKind.CampObject or EntityKind.HeroEncounter ||
+            !prefabs.TryGetValue(key,out var prefab) || !retryTemplates.Contains(prefab)) return false;
+        // Templates contain only presentation components. Actors and scene objects
+        // also own local gameplay bindings and are excluded above.
+        var clone=entity.Root.transform.GetChild(0);
+        var template=visualTemplates[prefab].Root.transform;
+        UnbindReplica(entity);
+        foreach(var node in entity.Nodes)
+        {
+            var original=Corresponding(node.Transform,clone,template);
+            node.Object.SetActive(false);
+            node.Transform.SetLocalPositionAndRotation(original.localPosition,original.localRotation);
+            node.Transform.localScale=original.localScale;
+            node.Renderer.SetPropertyBlock(null);
+            if(node.Sprite!=null) node.Sprite.sprite=null;
+            node.SpriteAsset=null;node.SpriteName=node.AppliedSprite="";node.SpriteRevision=0;
+            if(node.Particle!=null)
+            {
+                var main=node.Particle.main;
+                main.startSize=node.ParticleSize;main.simulationSpeed=node.ParticleSpeed;
+                node.AppliedParticleRate=1;
+            }
+            if(node.Rig!=null)
+            {
+                node.Rig.AnimationState.ClearTracks();
+                node.Rig.Skeleton.SetToSetupPose();
+                node.Rig.ResetLastPositionAndRotation();
+                node.Rig.Skeleton.UpdateWorldTransform(Spine.Skeleton.Physics.Reset);
+            }
+            node.Last=default;node.PresentedTime=0;node.RigCulled=false;node.FirstMesh=true;
+        }
+        foreach(var particle in clone.GetComponentsInChildren<ParticleSystem>(true))
+            particle.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
+        foreach(var trail in clone.GetComponentsInChildren<TrailRenderer>(true))
+        {
+            trail.Clear();
+            trail.emitting=Corresponding(trail.transform,clone,template).GetComponent<TrailRenderer>().emitting;
+        }
+        entity.Id=0;entity.RetryIdle=true;
+#if THOIFNET_TEST
+        entity.SpawnEpoch=0;
+#endif
+        foreach(var buffer in entity.Buffers) buffer.Clear();
+        Array.Clear(entity.Baseline,0,entity.Baseline.Length);
+        Array.Clear(entity.Description,0,entity.Description.Length);
+        Array.Clear(entity.Sprites,0,entity.Sprites.Length);
+        Array.Clear(entity.Ticks,0,entity.Ticks.Length);
+        retryIdleRetained++;
+        return true;
+    }
+
     internal void ReadSnapshot(NetDataReader reader,long socketAt)
     {
         var (epoch,frame,sequence,time,critical,hasHeader)=Protocol.ReadSnapshotHeader(reader);
@@ -1572,7 +1922,7 @@ internal sealed class WorldReplication
             {
                 var visual=entity.Nodes[i];if(visual.Rig!=rig) continue;
                 var track=rig.AnimationState.GetCurrent(0);if(track?.Animation==null) return false;
-                node=(ushort)i;animation=visual.AnimationIds[track.Animation.Name];trackTime=track.TrackTime;loop=track.Loop;return true;
+                node=(ushort)i;animation=visual.Animations[track.Animation.Name];trackTime=track.TrackTime;loop=track.Loop;return true;
             }
             throw new InvalidOperationException("Player main skeleton is not registered");
         }
@@ -1786,8 +2136,69 @@ internal sealed class WorldReplication
         return new SnapshotPose {ScaleX=p.Scale.x,ScaleY=p.Scale.y,ScaleZ=p.Scale.z,Color=(uint)(color.r|color.g<<8|color.b<<16|color.a<<24),X=p.Position.x,Y=p.Position.y,Z=p.Position.z,Qx=p.Rotation.x,Qy=p.Rotation.y,Qz=p.Rotation.z,Qw=p.Rotation.w,Flags=(byte)((p.Visible?1:0)|(p.FlipX?2:0)|(p.FlipY?4:0)|(p.Loop?8:0)|(p.Active?16:0)),Particles=p.Particles,AnimationTime=p.AnimationTime,AnimationId=p.AnimationId};
     }
     private static Pose FromWire(SnapshotPose p)=>new Pose {Scale=new Vector3(p.ScaleX,p.ScaleY,p.ScaleZ),Color=(Color)new Color32((byte)p.Color,(byte)(p.Color>>8),(byte)(p.Color>>16),(byte)(p.Color>>24)),Position=new Vector3(p.X,p.Y,p.Z),Rotation=new Quaternion(p.Qx,p.Qy,p.Qz,p.Qw).normalized,Active=(p.Flags&16)!=0,Visible=(p.Flags&1)!=0,FlipX=(p.Flags&2)!=0,FlipY=(p.Flags&4)!=0,Loop=(p.Flags&8)!=0,Particles=p.Particles,AnimationTime=p.AnimationTime,AnimationId=p.AnimationId,Sprite=""};
+
+#if THOIFNET_TEST
+    internal void CheckProjectileHotPathTest()
+    {
+        var prefab=new GameObject("WP3 projectile preset");
+        var child=new GameObject("renderer");
+        child.transform.SetParent(prefab.transform);
+        child.AddComponent<SpriteRenderer>();
+        var root=Object.Instantiate(prefab);
+        var next=Object.Instantiate(prefab);
+        var last=Object.Instantiate(prefab);
+        var key=(EntityKind.Effect,1,"");
+        prefabs.Add(key,prefab);
+        try
+        {
+            Track(root,key.Item1,key.Item2,key.Item3);
+            var first=native[root.GetInstanceID()];
+            var firstId=first.Id;
+            first.QuietFrames[0]=2;first.Nodes[0].SpriteRevision=3;first.Draining=true;
+            first.DetachTime=1;
+            Recycled(root);
+            root.transform.position=new Vector3(3,4,5);
+            Track(root,key.Item1,key.Item2,key.Item3);
+            var reused=native[root.GetInstanceID()];
+            Wp3ProjectileTest.Check(ReferenceEquals(first,reused)==reuseProjectileMetadata && reused.Id>firstId,"B01 reuse matches switch and issues a new ID");
+            Wp3ProjectileTest.Check(reused.Description[0].Position==root.transform.position && reused.Baseline[0].X==3,"B01 fresh position baseline");
+            Wp3ProjectileTest.Check(reused.QuietFrames[0]==0 && reused.Nodes[0].SpriteRevision==0 && !reused.Draining &&
+                float.IsPositiveInfinity(reused.DetachTime),"B01 new life clears mutable capture state");
+
+            Track(next,key.Item1,key.Item2,key.Item3);
+            Track(last,key.Item1,key.Item2,key.Item3);
+            regularResume=native[next.GetInstanceID()].RegularLink;regularResumeNode=1;
+            Wp3ProjectileTest.Check(ResumeRegularEntities().Select(e=>e.Root).SequenceEqual(new[]{next,last,root}),"B04 regular cursor wraps without copying the index");
+            Recycled(next);
+            Wp3ProjectileTest.Check(regularResumeNode==0 && ResumeRegularEntities().Select(e=>e.Root).SequenceEqual(new[]{last,root}),"B04 recycles the cursor and resumes at its successor");
+            Recycled(last);Recycled(root);
+            Wp3ProjectileTest.Check(!ResumeRegularEntities().Any() && native.Count==0 && regularResume==null,"B04 empty stream has no stale cursor");
+
+            var node=reused.Nodes[0];
+            node.Object.SetActive(false);
+            var hidden=CaptureVisibility(node);
+            Wp3ProjectileTest.Check(!NeedsFullPose(hidden,hidden,false) && NeedsFullPose(hidden,hidden,true),"B05 stable hidden node skips until refresh");
+            var changed=hidden;changed.Particles=1;
+            Wp3ProjectileTest.Check(NeedsFullPose(hidden,changed,false),"B05 hidden particle changes force a sample");
+            changed=hidden;changed.Sprite="new sprite";
+            Wp3ProjectileTest.Check(NeedsFullPose(hidden,changed,false),"B05 hidden sprite changes force a sample");
+            root.transform.position=Vector3.one;node.Object.SetActive(true);
+            var visible=CaptureVisibility(node);
+            Wp3ProjectileTest.Check(NeedsFullPose(hidden,visible,false) && Capture(node,visible).Position==Vector3.one,"B05 reactivation samples current full pose");
+        }
+        finally
+        {
+            Object.DestroyImmediate(root);Object.DestroyImmediate(next);Object.DestroyImmediate(last);Object.DestroyImmediate(prefab);
+        }
+        BattleVisuals.CheckRuntimeBindingsTest();
+    }
+#endif
     internal void Clear(bool sameScene=false)
     {
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Replica.Clear");
+        if(Wp3ProjectileTest.Enabled && (native.Count!=0 || replicas.Count!=0)) Wp3ProjectileTest.Capture(this,session.Host,session.Epoch);
+#endif
         replicaLifetime.Reset(sameScene);
         if(!session.Host)
         {
@@ -1796,18 +2207,6 @@ internal sealed class WorldReplication
             if(sameScene) retryClears++;else fullClears++;
             epochInstancesCleared+=replicas.Count+pool.Idle+pool.Deferred;
         }
-        if(replicaRoot!=null)
-        {
-            replicaRoot.SetActive(false);
-            foreach(var entity in replicas.Values) UnbindReplica(entity);
-            foreach(var entity in pool.IdleReplicas()) UnbindReplica(entity);
-            foreach(var entity in pool.DeferredReplicas()) UnbindReplica(entity);
-            Object.Destroy(replicaRoot);
-            replicaRoot=null;
-        }
-        if(!session.Host) session.FireStartup.ClearedVisual();
-        evictionsCleared+=pool.Deferred;pool.Clear();retired.Clear();
-
         retryTemplates.Clear();
         if(sameScene)
         {
@@ -1830,6 +2229,42 @@ internal sealed class WorldReplication
             if(templateRoot!=null) Object.Destroy(templateRoot);
             templateRoot=null;templatesReleased+=visualTemplates.Count;visualTemplates.Clear();
         }
+        bool retainIdle=sameScene && !session.Host;
+#if THOIFNET_TEST
+        retainIdle &= Environment.GetEnvironmentVariable("THOIFNET_A11_RETRY_POOL")!="0";
+#endif
+        evictionsCleared+=pool.Deferred;
+        if(retainIdle && replicaRoot!=null)
+        {
+            var previousRoot=replicaRoot;
+            previousRoot.SetActive(false);
+            foreach(var entity in replicas.Values) UnbindReplica(entity);
+            pool.RetainIdle(ResetRetryReplica,UnbindReplica);
+            epochInstancesCleared-=pool.Idle;
+            replicaRoot=null;
+            if(pool.Idle>0)
+            {
+                replicaRoot=new GameObject("THOIFNet-Visuals");
+                Object.DontDestroyOnLoad(replicaRoot);
+                foreach(var entity in pool.IdleReplicas()) entity.Root.transform.SetParent(replicaRoot.transform,false);
+            }
+            Object.Destroy(previousRoot);
+        }
+        else
+        {
+            if(replicaRoot!=null)
+            {
+                replicaRoot.SetActive(false);
+                foreach(var entity in replicas.Values) UnbindReplica(entity);
+                foreach(var entity in pool.IdleReplicas()) UnbindReplica(entity);
+                foreach(var entity in pool.DeferredReplicas()) UnbindReplica(entity);
+                Object.Destroy(replicaRoot);
+                replicaRoot=null;
+            }
+            pool.Clear();
+        }
+        if(!session.Host) session.FireStartup.ClearedVisual();
+        retired.Clear();
         foreach(var entry in prefabLoads.ToArray())
         {
             var load=entry.Value;
@@ -1837,7 +2272,10 @@ internal sealed class WorldReplication
             Addressables.Release(load);prefabLoads.Remove(entry.Key);
         }
         prefabNodes.Clear();rendererBuffer.Clear();nodesByRenderer.Clear();
-        regularResumeId=0;regularEntities.Clear();
+#if THOIFNET_TEST
+        projectileMetadata=new();
+#endif
+        regularResume=null;regularResumeNode=0;regularEntities.Clear();criticalEntities.Clear();attachedEntities.Clear();beamEntities.Clear();
         session.ResetInputLatency();
         ActionDiagnostics.ClearSpineCache();
         Array.Clear(BeamActorStatus,0,BeamActorStatus.Length);
@@ -1847,16 +2285,19 @@ internal sealed class WorldReplication
         CreatedReplicas=0;ReusedReplicas=0;
         Array.Clear(Health,0,Health.Length);Array.Clear(MaxHealth,0,MaxHealth.Length);Array.Clear(Dead,0,Dead.Length);
         Array.Clear(Levels,0,Levels.Length);Array.Clear(Energy,0,Energy.Length);Array.Clear(MaxEnergy,0,MaxEnergy.Length);
-        Array.Clear(Cooldown,0,Cooldown.Length);Array.Clear(SkillReady,0,SkillReady.Length);Array.Clear(PlayerPositions,0,PlayerPositions.Length);
+        Array.Clear(Cooldown,0,Cooldown.Length);Array.Clear(SkillReady,0,SkillReady.Length);
         BossStage=0;BossStageCount=0;BossHealth=0;BossMaxHealth=0;BossPosition=Vector3.zero;
-        effectIds.Clear();hazardPrefabs.Clear();sprites.Clear();prefabs.Clear();pending.Clear();scanned=false;nextHud=nextEnvironment=0;Hud.Ready=false;
+        hazardPrefabs.Clear();sceneHazardsRegistered=false;nextHazardRefresh=0;
+        effectIds.Clear();sprites.Clear();if(!retainIdle) prefabs.Clear();else
+            foreach(var entry in prefabs.ToArray()) if(!retryTemplates.Contains(entry.Value)) prefabs.Remove(entry.Key);
+        pending.Clear();scanned=false;nextHud=nextEnvironment=0;Hud.Ready=false;
         cameraPrepared=personalCamera=false;campCameraOffset=0;predictionOffset=Vector3.zero;
         missingSprites.Clear();
-        if(sameScene) SceneEnvironment.Retry();
-        else
+        if(sameScene)
         {
-            CoopSession.HeroInFlow?.FixedView.ClearEmbeddedSprites();
-            SceneEnvironment.Clear();
+            SceneEnvironment.ClearExactSpriteIndex();
+            SceneEnvironment.Retry();
         }
+        else SceneEnvironment.Clear();
     }
 }

@@ -1,4 +1,9 @@
 using System;
+using LobbyRefreshState = (
+    (THOIFNet.NetworkSession? Session, int Page, bool Connecting, bool Leaving, bool LeaveFailed) View,
+    (bool Connected, bool P1Ready, bool P2Ready, bool CanReady, bool CanKick, bool HostUnlocked, bool PairReady, bool PairStoreReady, bool Starting) Room,
+    (int Seconds, int Ping, int LocalPort, int RemotePort, string Status, string Notice) Footer,
+    (bool Tint, bool Arrows, bool Outline, int Palette) Appearance);
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -66,9 +71,13 @@ internal sealed class CoopLobbyPage : MonoBehaviour
     private InputField? editing;
     private IMECompositionMode previousIme;
     private int lastEditFrame=-1,inputFrame;
-    private bool inRoom,modal,confirmation;
+    private bool inRoom,modal,confirmation,released;
     private Page page=Page.Create,entryPage=Page.Create;
     private (bool Tint,bool Arrows,bool Outline,int Palette)? appearance;
+    private LobbyRefreshState? lastRefresh;
+#if THOIFNET_TEST
+    internal int RefreshCount {get;private set;}
+#endif
     private bool occupied;
 
     private sealed class Focus
@@ -114,7 +123,7 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         page.canvas=root.GetComponent<Canvas>();
         page.group=root.AddComponent<CanvasGroup>();
         root.GetComponent<Image>().color=new Color(.105f,.068f,.054f,.85f);
-        Plugin.Instance.StartCoroutine(page.Build());
+        Plugin.Instance.StartCoroutine(page.PrewarmBuild());
     }
 
     internal static void Show(MainMenuPanel owner)
@@ -163,46 +172,57 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         page.canvas.sortingOrder=300;
     }
 
-    private IEnumerator Build()
+    private IEnumerator PrewarmBuild()
+    {
+        using var build=Build().GetEnumerator();
+        while(this && !released)
+        {
+            try
+            {
+                if(!build.MoveNext()) yield break;
+            }
+            catch(Exception ex)
+            {
+                Plugin.Log.LogError("Co-op lobby build failed: "+ex);
+                bool open=Instance==this;
+                if(open) Hide(true);
+                Release();
+                Object.Destroy(gameObject);
+                if(open) Plugin.Instance.RoomError(CoopText.Get("lobby.unavailable"));
+                yield break;
+            }
+            yield return null;
+        }
+        Release();
+    }
+
+    private IEnumerable<object?> Build()
     {
         var path=UIMgr.Instance.获取挂载点和资源路径(PanelEnum.图鉴统计界面).Path;
         // The cached page survives scene changes that clear the game's managed asset cache.
-        var bookLoad=Addressables.LoadAssetAsync<GameObject>(ChangeScenePrucedure.GetPath(path));
+        bookHandle=Addressables.LoadAssetAsync<GameObject>(ChangeScenePrucedure.GetPath(path));
         var portraitLoad=AssetUtil.LoadSpriteAsync(DataMgr.AssetPathDic["图鉴界面_琪露诺立绘1"]);
-        while(!bookLoad.IsDone || !portraitLoad.IsCompleted) yield return null;
-
-        TuJianTongJiPanel book;
-        Sprite portrait;
-        try
-        {
-            if(bookLoad.Status!=AsyncOperationStatus.Succeeded) throw bookLoad.OperationException;
-            book=bookLoad.Result.GetComponent<TuJianTongJiPanel>();
-            portrait=portraitLoad.GetAwaiter().GetResult();
-        }
-        catch(Exception ex)
-        {
-            Addressables.Release(bookLoad);
-            Plugin.Log.LogError("Co-op lobby asset load failed: "+ex);
-            if(Instance==this)
-            {
-                Hide(true);
-                Plugin.Instance.RoomError(CoopText.Get("lobby.unavailable"));
-            }
-            cached=null;
-            Object.Destroy(gameObject);
-            yield break;
-        }
-        bookHandle=bookLoad;
+        while(!bookHandle.IsDone || !portraitLoad.IsCompleted) yield return null;
+        if(bookHandle.Status!=AsyncOperationStatus.Succeeded) throw bookHandle.OperationException;
+        var book=bookHandle.Result.GetComponent<TuJianTongJiPanel>();
+        var portrait=portraitLoad.GetAwaiter().GetResult();
 
         var role=book.Page2Page2.transform;
         bodyFont=book.Page2Page2Info.font;
         displayFont=DynamicPanel.Instance.ComfirmTip.font;
         var photograph=role.Find("立绘框").GetComponent<Image>().sprite;
         var selectedTab=book.MenuBtns[0].transform.Find("选中").GetComponent<Image>().sprite;
-        art=new CoopLobbyArt(photograph,portrait,selectedTab);
+        {
+            var work=CoopLobbyArt.Prepare(photograph,portrait,selectedTab,()=>this && !released);
+            while(!work.IsCompleted) yield return null;
+            art=new CoopLobbyArt(work.GetAwaiter().GetResult());
+        }
+        yield return null;
 
         var common=book.transform.Find("通用");
         var cover=Rect("Book",transform,0,0,1920,1080);
+        // If the lobby is opened during prewarm, keep incomplete content hidden.
+        cover.gameObject.SetActive(false);
         cover.localScale=new Vector3(.85f,.85f,1);
         CopyDecoration(common.Find("暗底"),cover);
         CopyDecoration(common.Find("照片一角"),cover);
@@ -234,12 +254,14 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         CopyHint(book.transform.Find("提示/右上角"),cover,758);
 
         preview=Rect("Preview",transform,-267,12,0,0);
+        preview.gameObject.SetActive(false);
         Photo(preview,1);
         previewPlayers[0]=art.AddPortrait(preview,"P1",-109,-11,228,440,false);
         previewPlayers[1]=art.AddPortrait(preview,"P2",109,-11,228,440,true);
         Label(preview,"lobby.photo",0,-298,419,35,25,ink,true);
 
         letter=Rect("Letter",transform,300,0,0,0);
+        letter.gameObject.SetActive(false);
         Graphic(letter,"Brush",-56,288,425,65,role.Find("名字框").GetComponent<Image>().sprite,Color.white);
         Graphic(letter,"Diamond",-228,288,23,23,role.Find("名字框/小图标").GetComponent<Image>().sprite,Color.white);
         heading=LeftLabel(letter,null,10,288,437,49,34,ink,true);
@@ -247,16 +269,24 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         Graphic(letter,"RuledPaper",0,-20,579,473,role.Find("文本背景").GetComponent<Image>().sprite,Color.white);
 
         for(int i=0;i<pages.Length;i++)
+        {
             pages[i]=Rect(((Page)i).ToString(),transform,i==(int)Page.Room?0:300,0,0,0);
+            pages[i].gameObject.SetActive(false);
+        }
+        yield return null;
         BuildCreate(pages[(int)Page.Create]);
+        yield return null;
         BuildJoin(pages[(int)Page.Join]);
+        yield return null;
         BuildSettings(pages[(int)Page.Settings],role.Find("立绘框/换页按钮/R").GetComponent<Image>().sprite);
+        yield return null;
         BuildRoom(pages[(int)Page.Room]);
         Built=true;
+        cover.gameObject.SetActive(true);
         if(Instance==this)
         {
             recentRooms=Plugin.Instance.RecentConnections;
-            Refresh();
+            RefreshText();
         }
     }
 
@@ -422,7 +452,7 @@ internal sealed class CoopLobbyPage : MonoBehaviour
             AudioMgr.PlaySound(menu.ClickClip);
             action();
         },()=>Select(node));
-        foreach(var label in target.GetComponentsInChildren<Text>()) label.raycastTarget=false;
+        foreach(var label in target.GetComponentsInChildren<Text>(true)) label.raycastTarget=false;
         node=new Focus(target,ring,click.Activate);
         controls.Add(node);
         return node;
@@ -547,7 +577,11 @@ internal sealed class CoopLobbyPage : MonoBehaviour
                 canvas.sortingOrder=300;
             }
         }
-        if(Built) Refresh();
+        if(Built)
+        {
+            if(art.CompletePalette()) appearance=null;
+            Refresh();
+        }
     }
 
     private void Refresh()
@@ -555,7 +589,8 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         var plugin=Plugin.Instance;
         var session=plugin.Room;
         bool connecting=plugin.Connecting;
-        bool roomOpen=session is {Host:true} || session?.Connected==true;
+        bool connected=session?.Connected==true;
+        bool roomOpen=session is {Host:true} || connected;
         if(roomOpen!=inRoom)
         {
             inRoom=roomOpen;
@@ -563,6 +598,18 @@ internal sealed class CoopLobbyPage : MonoBehaviour
             if(!inRoom) recentRooms=plugin.RecentConnections;
             Select(null);
         }
+
+        var visual=(PlayerMarkers.Tint,PlayerMarkers.Arrows,PlayerMarkers.OutlineEnabled,PlayerMarkers.ColorIndex);
+        LobbyRefreshState next=((session,(int)page,connecting,plugin.LeavingRoom,plugin.LeaveFailed),(connected,
+            session?.P1Ready==true,session?.P2Ready==true,session?.CanToggleLobbyReady==true,session?.CanKick==true,
+            session?.LobbyHostUnlocked==true,session?.LobbyPairReady==true,session?.Pair?.Ready==true,session?.StartingLobby==true),
+            (session?.LobbySeconds??0,session?.Ping??0,session?.LocalPort??0,connected && !session!.Host?session.RemotePort:0,
+            plugin.Status,plugin.PairNotice),visual);
+        if(lastRefresh==next && appearance!=null) return;
+        lastRefresh=next;
+#if THOIFNET_TEST
+        RefreshCount++;
+#endif
 
         for(int i=0;i<pages.Length;i++) pages[i].gameObject.SetActive(i==(int)page);
         preview.gameObject.SetActive(page!=Page.Room);
@@ -590,7 +637,6 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         if(inRoom)
         {
             var current=session!;
-            bool connected=current.Connected;
             var localReady=current.Host?current.P1Ready:current.P2Ready;
             UpdateSeat(0,current,true,current.P1Ready);
             UpdateSeat(1,current,connected,current.P2Ready);
@@ -626,7 +672,6 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         status.rectTransform.anchoredPosition=new Vector2(0,footerDetail.Length==0?-454:-441);
         pairNotice.text=footerDetail;
 
-        var visual=(PlayerMarkers.Tint,PlayerMarkers.Arrows,PlayerMarkers.OutlineEnabled,PlayerMarkers.ColorIndex);
         if(appearance!=visual || occupied!=(session?.Connected==true))
         {
             appearance=visual;
@@ -771,6 +816,7 @@ internal sealed class CoopLobbyPage : MonoBehaviour
 
     private void RefreshText()
     {
+        lastRefresh=null;
         foreach(var label in GetComponentsInChildren<Text>(true))
             if(label.name.StartsWith("lobby.",StringComparison.Ordinal)) label.text=Translate(label.name);
         if(Built) Refresh();
@@ -806,9 +852,26 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         InputMgr.VActionLong-=Vertical;
     }
 
-    private void OnDestroy()
+    // The plugin also releases a prewarmed page never activated by Unity.
+    internal static void ReleaseCached()
     {
+        if(cached is not { } page) return;
+        page.Release();
+        if(page) Object.Destroy(page.gameObject);
+    }
+
+    private void OnDestroy()=>Release();
+
+    private void Release()
+    {
+        if(released) return;
+        released=true;
+        Built=false;
+        if(Instance==this) Instance=null;
+        if(cached==this) cached=null;
         art?.Release();
-        AssetManager.ReleaseByHandle(bookHandle);
+        art=null!;
+        if(bookHandle.IsValid()) Addressables.Release(bookHandle);
+        bookHandle=default;
     }
 }

@@ -49,8 +49,8 @@ public sealed class Plugin : BaseUnityPlugin
     private bool ready,patchesReady;
     private int connectionRequest;
     private bool connectionPending;
-    internal int LateCalls;
 #if THOIFNET_TEST
+    internal int LateCalls;
     internal bool TestRunning;
     internal static bool IsolatedQuitting {get;private set;}
 #endif
@@ -87,6 +87,7 @@ public sealed class Plugin : BaseUnityPlugin
         var fingerprints=NetworkSession.Fingerprints;
         var harmony=new Harmony("org.dongfang.thoifnet");
 #if THOIFNET_TEST
+        Wp0MeasurementTest.Start(harmony);
         // Install the test save boundary before any optional/gameplay patch can fail.
         if(Isolated)
         {
@@ -142,33 +143,47 @@ public sealed class Plugin : BaseUnityPlugin
         var budget=TimeSpan.FromMilliseconds(9);
 #if THOIFNET_TEST
         var profile=Environment.GetEnvironmentVariable("THOIFNET_CONTEXT_PROFILE")=="1";
+        var sliceHeavyClasses=Environment.GetEnvironmentVariable("THOIFNET_WP5_WHOLE_PATCHES")!="1";
+#else
+        const bool sliceHeavyClasses=true;
 #endif
         bool failed=false;
+        double worstSliceMs=0;
         foreach(var type in typeof(Plugin).Assembly.GetTypes())
         {
             if(type.GetCustomAttributes(typeof(HarmonyPatch),true).Length==0) continue;
-            if(type==typeof(ActorMethodPatch))
+            bool actorPatch=type==typeof(ActorMethodPatch);
+            if(actorPatch || sliceHeavyClasses && IsHeavyStartupPatch(type))
             {
-                yield return null;
-                sliceStart=sw.Elapsed;
-                var prefix=new HarmonyMethod(type,nameof(ActorMethodPatch.Prefix));
-                var finalizer=new HarmonyMethod(type,nameof(ActorMethodPatch.Finalizer));
+                if(actorPatch) {yield return null;sliceStart=sw.Elapsed;}
+                // These classes declare only TargetMethods and ordinary Harmony hooks;
+                // classes with Prepare/Cleanup/reverse patches stay on ClassProcessor.
+                var prefix=Hook(type,"Prefix");
+                var transpiler=Hook(type,"Transpiler");
+                var finalizer=Hook(type,"Finalizer");
+                var discover=(Func<System.Collections.Generic.IEnumerable<System.Reflection.MethodBase>>)
+                    AccessTools.Method(type,"TargetMethods").CreateDelegate(typeof(Func<System.Collections.Generic.IEnumerable<System.Reflection.MethodBase>>));
                 int count=0;
                 double workMs=0,maxSliceMs=0;
-                foreach(var target in ActorMethodPatch.TargetMethods().Distinct())
+                foreach(var target in discover().Distinct())
                 {
                     var started=sw.Elapsed;
-                    try {harmony.Patch(target,prefix:prefix,finalizer:finalizer);count++;}
+                    try {harmony.Patch(target,prefix:prefix,transpiler:transpiler,finalizer:finalizer);count++;}
                     catch(Exception ex) {failed=true;Log.LogError("PATCHFAIL "+target+": "+ex);}
                     workMs+=(sw.Elapsed-started).TotalMilliseconds;
                     var slice=sw.Elapsed-sliceStart;
                     maxSliceMs=Math.Max(maxSliceMs,slice.TotalMilliseconds);
                     if(slice>=budget) {yield return null;sliceStart=sw.Elapsed;}
                 }
-                Log.LogInfo($"PATCH PROFILE {type.Name} methods={count} ms={workMs:F3} maxSliceMs={maxSliceMs:F3}");
-                continue;
+                worstSliceMs=Math.Max(worstSliceMs,maxSliceMs);
+#if THOIFNET_TEST
+                if(profile || actorPatch)
+#else
+                if(actorPatch)
+#endif
+                    Log.LogInfo($"PATCH PROFILE {type.Name} methods={count} ms={workMs:F3} maxSliceMs={maxSliceMs:F3}");
             }
-            try
+            else try
             {
 #if THOIFNET_TEST
                 var start=sw.Elapsed.TotalMilliseconds;
@@ -181,16 +196,32 @@ public sealed class Plugin : BaseUnityPlugin
 #endif
             }
             catch(Exception ex) {failed=true;Log.LogError("PATCHFAIL "+type.Name+": "+ex);}
+            worstSliceMs=Math.Max(worstSliceMs,(sw.Elapsed-sliceStart).TotalMilliseconds);
             if(sw.Elapsed-sliceStart>=budget)
             {
                 yield return null;
                 sliceStart=sw.Elapsed;
             }
         }
+        ActorContexts.WarmEmitterOwners();
+        GameTypes.ReleaseInstantiationScan();
         patchesReady=!failed;
         if(failed) Status="联机补丁初始化失败，请检查日志并重启。";
-        else Log.LogInfo("Patches applied in "+sw.ElapsedMilliseconds+"ms");
+        else
+        {
+            Log.LogInfo($"Patches applied in {sw.ElapsedMilliseconds}ms; maxSliceMs={worstSliceMs:F3}");
+#if THOIFNET_TEST
+            StartupPatchManifestTest.Export(harmony);
+#endif
+        }
     }
+
+    private static bool IsHeavyStartupPatch(Type type)=>type==typeof(BattleVisualInstantiation) || type==typeof(EquipmentInstantiationPatch) ||
+        type==typeof(AsyncActorContexts) || type==typeof(EncounterFlowScope) || type==typeof(HeroRouteItems) || type==typeof(CoopPauseNativeTimers);
+
+    private static HarmonyMethod? Hook(Type type,string name)=>type.GetMethod(name,
+        System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|
+        System.Reflection.BindingFlags.DeclaredOnly) is { } method?new HarmonyMethod(method):null;
     private IEnumerator Initialize()
     {
         while(UIMgr.Instance==null) yield return null;
@@ -212,6 +243,8 @@ public sealed class Plugin : BaseUnityPlugin
         if(!Isolated) yield break;
         while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy) yield return null;
         Log.LogInfo("ISOLATED TEST START");
+        Wp0MeasurementTest.Mark("startup.ready");
+        Wp3ProjectileTest.Start();
         if(IntegrationTest.Flow) CoopModeTest.Run();
         var args=Environment.GetCommandLineArgs();
         if(CoopLobbyTest.Enabled)
@@ -231,7 +264,7 @@ public sealed class Plugin : BaseUnityPlugin
             }
             yield return new WaitForSecondsRealtime(5);
             if(Environment.GetEnvironmentVariable("THOIFNET_VISUAL_PREFABS")=="1") yield return VisualTest.AuditPrefabs();
-            ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"smoke.png"));
+            if(IntegrationTest.AutomaticCapture("smoke")) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"smoke.png"));
             yield return new WaitForSecondsRealtime(2);
             Application.Quit();
         }
@@ -251,6 +284,7 @@ public sealed class Plugin : BaseUnityPlugin
         if(FireStartupTest.Enabled) {QualitySettings.vSyncCount=0;Application.targetFrameRate=60;}
         yield return new WaitForSecondsRealtime(2);
         var originalSave=BaseSingleTon<SaveManager>.Instance.CurSave1Data;
+        if(Wp0MeasurementTest.Scenario=="expedition") yield return Wp0ScenarioTest.OpenRoomPage();
         if(FrontendTest.Enabled) yield return FrontendTest.Probe();
         var session=new NetworkSession(host);network=session;
         if (HeroCampTest.Enabled) { yield return HeroCampTest.Run(session); yield break; }
@@ -371,7 +405,8 @@ public sealed class Plugin : BaseUnityPlugin
                     {
                         deathCaptured=true;
                         yield return new WaitForEndOfFrame();
-                        if(!IntegrationTest.Benchmark) {Diagnostics.Capture("health-dead.json");ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"health-dead.png"));}
+                        Diagnostics.Capture("health-dead.json");
+                        if(IntegrationTest.AutomaticCapture("health-dead")) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"health-dead.png"));
                         if(!CoopHud.HealthRoot!.GetComponentsInChildren<UnityEngine.UI.Text>().Single().text.Contains("观战")) throw new InvalidOperationException("Dead player HUD lacks spectator status");
                         Log.LogInfo("FLOWTEST PASS dead player HUD shows spectator status");
                     }
@@ -380,15 +415,15 @@ public sealed class Plugin : BaseUnityPlugin
                     {
                         lastStage=network.World.BossStage;
                         captureAt=Time.realtimeSinceStartup+(lastStage==5?18:7);
-                        if(!IntegrationTest.Benchmark) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client-stage-"+lastStage+".png"));
+                        if(IntegrationTest.AutomaticCapture("client-stage")) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client-stage-"+lastStage+".png"));
                         Log.LogInfo("FLOWTEST client stage="+lastStage);
                     }
                     if(Time.realtimeSinceStartup>=captureAt)
                     {
                         yield return new WaitForEndOfFrame();
-                        if(!IntegrationTest.Benchmark) Diagnostics.Capture("client-stage-"+lastStage+".json");
+                        Diagnostics.Capture("client-stage-"+lastStage+".json");
                         IntegrationTest.Presentation(network);
-                        if(!IntegrationTest.Benchmark) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client-stage-"+lastStage+"-attack.png"));
+                        if(IntegrationTest.AutomaticCapture("client-stage-attack")) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client-stage-"+lastStage+"-attack.png"));
                         captureAt=float.PositiveInfinity;
                     }
                     if(network.Epoch==firstBossEpoch+1 && CoopSession.Finished && network.World.BossStage==5) break;
@@ -439,9 +474,9 @@ public sealed class Plugin : BaseUnityPlugin
             Log.LogInfo("PRESENTATIONTEST PASS native P2 HUD and background; pooled="+network.World.ReusedReplicas+" created="+network.World.CreatedReplicas);
             yield return new WaitForEndOfFrame();
             IntegrationTest.Presentation(network);
-            if(!IntegrationTest.Benchmark) Diagnostics.Capture();
-            Log.LogInfo("NETTEST snapshots="+network.World.ReceivedSnapshots+" HP="+string.Join(",",network.World.Health)+" Boss="+network.World.BossHealth+"/"+network.World.BossMaxHealth+" stage="+network.World.BossStage+"/"+network.World.BossStageCount+" hazards="+network.World.ReceivedHazards+" P1="+network.World.PlayerPositions[0]+" P2="+network.World.PlayerPositions[1]);
-            if(!IntegrationTest.Benchmark) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client.png"));
+            Diagnostics.Capture();
+            Log.LogInfo("NETTEST snapshots="+network.World.ReceivedSnapshots+" HP="+string.Join(",",network.World.Health)+" Boss="+network.World.BossHealth+"/"+network.World.BossMaxHealth+" stage="+network.World.BossStage+"/"+network.World.BossStageCount+" hazards="+network.World.ReceivedHazards);
+            if(IntegrationTest.AutomaticCapture("client")) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"client.png"));
             yield return new WaitForSecondsRealtime(2);
             if(ResponseTest.Enabled) ResponseTest.Verify(network);
             if(FireStartupTest.Enabled) FireStartupTest.Verify(network);
@@ -465,6 +500,7 @@ public sealed class Plugin : BaseUnityPlugin
         TestRunning=true;Log.LogInfo("LOADOUTTEST START");
         network=new NetworkSession(true);
         if(!network.Listen(17779)) throw new IOException("UI test port occupied");
+        CoopSession.OpenBossLobby();
         EquipmentUI.Show(network);
         while(EquipmentUI.Instance==null || !EquipmentUI.Instance.Built) yield return null;
         yield return new WaitForSecondsRealtime(3);
@@ -533,6 +569,25 @@ public sealed class Plugin : BaseUnityPlugin
         while(LeavingRoom) yield return null;
         if(EquipmentVisuals.HeldResources!=0) throw new InvalidOperationException("Closing preparation left preload handles");
         if(!MainMenuPanel.Instance.gameObject.activeInHierarchy) throw new InvalidOperationException("Preparation UI did not restore main menu");
+        if(Environment.GetEnvironmentVariable("THOIFNET_WP4_REOPEN")=="1")
+        {
+            yield return null;
+            if(ui || encounter) throw new InvalidOperationException("Previous room retained a preparation page");
+            network=new NetworkSession(true);
+            if(!network.Listen(0)) throw new IOException("Could not reopen the isolated room");
+            CoopSession.OpenBossLobby();
+            EquipmentUI.Show(network);
+            yield return HeroCampTest.Wait("reopened room book",()=>EquipmentUI.Instance?.Built==true);
+            EquipmentUI.Instance!.TestSelect(0,118);
+            yield return HeroCampTest.Wait("reopened room art",()=>EquipmentUI.Instance.IconsVisible);
+            yield return new WaitForSecondsRealtime(1);
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"reopened-equipment.png"));
+            yield return null;
+            Log.LogInfo("WP4 REOPENED ROOM ART PASS");
+            LeaveRoom();
+            while(LeavingRoom) yield return null;
+        }
         Application.Quit();
     }
 #endif
@@ -887,35 +942,22 @@ public sealed class Plugin : BaseUnityPlugin
     }
     private IEnumerator ExitRoom(bool notify)
     {
+#if THOIFNET_TEST
+        using var wp0=new Wp0MeasurementTest.Segment("Leave.Total");
+#endif
         LeavingRoom=true;var previous=network!;var battle=CoopSession.Active;
         // Leaving abandons any open still in flight, so a late native confirmation cannot resurrect a
         // pause in the room that is being torn down.
         ClosePause();
-        // C# forbids yield inside a try that has a catch, so the body runs as its own coroutine and
-        // this wrapper advances it by hand. That keeps every step guarded: a throw used to leave
-        // LeavingRoom set forever, after which LeaveRoom returned immediately, NetworkSession.Update
-        // stopped polling and the session froze with no way back.
-        var body=ExitRoomBody(previous,battle,notify);
-        while(true)
-        {
-            object? current;
-            try
-            {
-                if(!body.MoveNext()) break;
-                current=body.Current;
-            }
-            catch(Exception exception)
-            {
-                Log.LogError("ExitRoom failed: "+exception);
-                RequireRestart();
-                break;
-            }
-            yield return current;
-        }
+        foreach(var frame in TransitionCoroutine.Run(ExitRoomBody(previous,battle,notify),exception=>{
+            Log.LogError("ExitRoom failed: "+exception);
+            RequireRestart();
+            previous.StopTransport();
+        })) yield return frame;
         // A failed leave may still own the battle scene and the real save references. Latch it so no
         // later room creation, join or round start runs on top of that half-torn-down state.
         if(battle && CoopSession.Active && !LeaveFailed) RequireRestart();
-        ApplyPauseState(false);
+        if(!CoopSession.BossReturnFailed) ApplyPauseState(false);
         LeavingRoom=false;
         if(notify && !LeaveFailed) Status=CoopText.Get("network.left");
     }
@@ -926,17 +968,23 @@ public sealed class Plugin : BaseUnityPlugin
         if (!battle && !inLobbyPage) MainMenuPanel.Instance.gameObject.SetActive(false);
         EquipmentUI.Hide();EncounterUI.Hide();RoundPresentation.Reset();
         yield return null;
-        if(CoopSession.Hero is HeroRun hero && previous.Host)
+        // Let the return boundary decide whether the scene and its save bindings are safe.
+        // A failed return disconnects the transport and retains the temporary scene state.
+        while(CoopSession.Hero is {RestoringCamp:true} && !CoopSession.BossReturnFailed) yield return null;
+        if(CoopSession.BossReturnFailed) yield break;
+        bool acknowledge=CoopSession.Hero is HeroRun hero && previous.Host &&
+            previous.QueueHeroExit(hero,notify || previous.Connected ? "leave" : "disconnect") && notify;
+        foreach(var frame in previous.WaitForPairWrites()) yield return frame;
+        if(acknowledge)
         {
-            if(previous.SaveHeroExit(hero, notify || previous.Connected ? "leave" : "disconnect") && notify)
-            {
-                var sync=previous.SyncHeroExit();
-                while(sync.MoveNext()) yield return sync.Current;
-            }
+#if THOIFNET_TEST
+            using var wp0=new Wp0MeasurementTest.Segment("Leave.PeerAcknowledgement");
+#endif
+            foreach(var frame in previous.SyncHeroExit()) yield return frame;
         }
         if(notify) {previous.Send(Message.Leave);previous.FlushLatencySensitive();}
         bool finishingExpedition = CoopSession.Hero is {Suspended:true};
-        if(!finishingExpedition) {previous.Dispose();network=null;}
+        if(!finishingExpedition) {previous.DisposeAfterPairWrites();network=null;}
         if(inLobbyPage)
         {
             if(notify) CoopLobbyPage.Hide(true);
@@ -944,6 +992,9 @@ public sealed class Plugin : BaseUnityPlugin
         }
         if(battle)
         {
+#if THOIFNET_TEST
+            using var wp0=new Wp0MeasurementTest.Segment("Leave.RestoreScene");
+#endif
             // Advance Leave by hand so its exceptions surface from this body's MoveNext, where the
             // ExitRoom wrapper already logs and latches them. `yield return CoopSession.Leave()`
             // handed the nested enumerator to Unity's driver instead, so a throw there escaped.
@@ -952,7 +1003,7 @@ public sealed class Plugin : BaseUnityPlugin
             finally
             {
                 (leave as IDisposable)?.Dispose();
-                if(finishingExpedition) {previous.Dispose();network=null;}
+                if(finishingExpedition) {previous.DisposeAfterPairWrites();network=null;}
             }
             if (CoopSession.Active) yield break;
         }
@@ -1049,7 +1100,9 @@ public sealed class Plugin : BaseUnityPlugin
     private void LateUpdate()
     {
         if(LeaveFailed) return;
+#if THOIFNET_TEST
         LateCalls++;
+#endif
         var start=System.Diagnostics.Stopwatch.GetTimestamp();
         Stage(ref worldFailed,"World",()=>{network?.World.Update();BattleMusic.Update();});
         Performance.SyncTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-start;
@@ -1076,7 +1129,7 @@ public sealed class Plugin : BaseUnityPlugin
         if(network!=null) BattleOpeningTest.Tick(network);
 #endif
         network?.FlushLatencySensitive();
-        GameInput.EndRemoteFrame();Performance.Tick();
+        GameInput.EndRemoteFrame();Performance.Tick(debugOverlay.Value && debugVisible);
     }
     private static void Stage(ref bool failed,string name,Action action)
     {
@@ -1094,11 +1147,12 @@ public sealed class Plugin : BaseUnityPlugin
         Performance.Save();
         Performance.WaitForSaves();
         if(CoopSession.Active && CoopSession.Host) CoopSession.StopActors();
+        if(CoopSession.BossReturnFailed) ActorContexts.Reset();
 #if THOIFNET_TEST
         if(Isolated) Log.LogInfo("ISOLATED TEST QUIT");
 #endif
     }
-    private void OnDestroy() {connectionRequest++;network?.Dispose();Performance.Save();Performance.WaitForSaves();CombatTips.Release();BattleVisuals.Clear();EquipmentVisuals.Clear();Performance.Dispose();UnityEngine.SceneManagement.SceneManager.sceneLoaded-=ClientSceneLogic.Loaded;}
+    private void OnDestroy() {connectionRequest++;network?.Dispose();CoopLobbyPage.ReleaseCached();Performance.Save();Performance.WaitForSaves();CombatTips.Release();BattleVisuals.Clear();EquipmentVisuals.Clear();Performance.Dispose();UnityEngine.SceneManagement.SceneManager.sceneLoaded-=ClientSceneLogic.Loaded;}
     private void OnGUI()
     {
         if(debugOverlay.Value && debugVisible)
@@ -1115,14 +1169,27 @@ public sealed class Plugin : BaseUnityPlugin
         // IMGUI ignores Time.timeScale, so the overlay must be hidden explicitly while paused.
         if(CoopSession.Active && !CoopSession.Starting && !Paused && CoopSession.InBossFlow) DrawHealth();
     }
+    private (int Other,bool Dead,int Hp,int Max,bool English)? teammateVitals;
+    private (string Result,bool English)? endResult;
+    private string teammateLabel="",endResultLabel="";
+
     private void DrawHealth()
     {
         var world=network?.World;if(world==null || !world.Hud.Ready) return;
         var other=CoopSession.Host?1:0;var data=world.Hud.Players[other];
-        GUI.Box(new Rect(Screen.width/2-125,Screen.height-70,250,60),CoopText.Get("boss.teammate",other+1,
-            data.Dead?CoopText.Get("boss.spectating"):Mathf.CeilToInt(data.Hp)+" / "+Mathf.CeilToInt(data.MaxHp)));
-        if(CoopSession.Finished) GUI.Box(new Rect(Screen.width/2-150,Screen.height-142,300,55),
-            CoopSession.Result+"\n"+CoopText.Get("boss.return"));
+        var vitals=(other,data.Dead,Mathf.CeilToInt(data.Hp),Mathf.CeilToInt(data.MaxHp),CoopText.English);
+        if(teammateVitals!=vitals)
+        {
+            teammateVitals=vitals;
+            teammateLabel=CoopText.Get("boss.teammate",other+1,data.Dead?CoopText.Get("boss.spectating"):vitals.Item3+" / "+vitals.Item4);
+        }
+        GUI.Box(new Rect(Screen.width/2-125,Screen.height-70,250,60),teammateLabel);
+        if(CoopSession.Finished)
+        {
+            var result=(CoopSession.Result,CoopText.English);
+            if(endResult!=result) {endResult=result;endResultLabel=result.Result+"\n"+CoopText.Get("boss.return");}
+            GUI.Box(new Rect(Screen.width/2-150,Screen.height-142,300,55),endResultLabel);
+        }
     }
 
 }

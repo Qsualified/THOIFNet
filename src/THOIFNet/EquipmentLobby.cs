@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -86,8 +87,12 @@ internal sealed class EquipmentLobby
     internal bool Selecting=true;
     private readonly uint[] revisions=new uint[2];
     private bool warming;
-    private (uint Epoch,uint Revision,int Level)? preloadFor;
-    private readonly List<AsyncOperationHandle> basePreloads=new();
+    private const int SpeculativeLimit=16;
+    private const long SpeculativeBytes=48L*1024*1024;
+    private readonly Dictionary<string,AsyncOperationHandle<GameObject>> basePreloads=new(StringComparer.Ordinal);
+    private readonly Dictionary<string,long> preloadSizes=new(StringComparer.Ordinal);
+    private string? sceneDependency;
+    private AsyncOperationHandle scenePreload;
     internal bool ConfigurationReceived;
     internal int Local=>session.Host?0:1;
     internal bool BothReady=>!Selecting && Ready[0] && Ready[1] && Warmed[0]==Revision && Warmed[1]==Revision && Choices.All(c=>EquipmentCatalog.Validate(c).Length==0);
@@ -102,8 +107,7 @@ internal sealed class EquipmentLobby
     private void Changed()
     {
         Revision++;Warmed[0]=Warmed[1]=0;
-        ReleaseBasePreload();
-        if(!Selecting) BeginBasePreload();
+        if(!Selecting || sceneDependency!=null) BeginBasePreload();
         Broadcast();EnsureWarm();
     }
     internal void SelectEncounter(EncounterSelection value)
@@ -158,7 +162,7 @@ internal sealed class EquipmentLobby
         {
             if (CoopSession.Hero is {Suspended:true})
             {
-                yield return CoopSession.ReturnBossToCamp(session);
+                yield return CoopSession.GuardedBossReturn(session);
                 yield break;
             }
             yield return CoopSession.Leave();
@@ -182,14 +186,30 @@ internal sealed class EquipmentLobby
     }
     internal void Tick()
     {
-        foreach(var load in basePreloads)
-            if(load.IsDone && load.Status==AsyncOperationStatus.Failed)
+        var sceneFailed=scenePreload.IsValid() && scenePreload.IsDone && scenePreload.Status==AsyncOperationStatus.Failed;
+        var failed=basePreloads.Values.FirstOrDefault(load=>load.IsDone && load.Status==AsyncOperationStatus.Failed);
+        if(sceneFailed || failed.IsValid())
+        {
+            Plugin.Log.LogError("Boss base preload failed: "+(sceneFailed?scenePreload.OperationException:failed.OperationException));
+            Plugin.Instance.Status="关卡基础资源预热失败，请检查日志";
+            ReleaseBasePreload();
+        }
+        else if(basePreloads.Any(entry=>entry.Value.IsDone && !preloadSizes.ContainsKey(entry.Key)))
+        {
+            long remaining=SpeculativeBytes;
+            foreach(var entry in basePreloads.ToArray())
             {
-                Plugin.Log.LogError("Boss base preload failed: "+load.OperationException);
-                Plugin.Instance.Status="关卡基础资源预热失败，请检查日志";
-                ReleaseBasePreload();
-                break;
+                var load=entry.Value;
+                if(!load.IsDone) continue;
+                if(!preloadSizes.TryGetValue(entry.Key,out var bytes))
+                    preloadSizes.Add(entry.Key,bytes=EquipmentVisuals.EstimatePrefabBytes(load.Result));
+                if(bytes<=remaining) remaining-=bytes;
+                else
+                {
+                    Addressables.Release(load);basePreloads.Remove(entry.Key);
+                }
             }
+        }
         EnsureWarm();
         if(session.Host && BothReady && !session.InBattle && RoundPresentation.Enabled) session.Begin();
     }
@@ -210,7 +230,7 @@ internal sealed class EquipmentLobby
         if(session.Host) Changed();
         else
         {
-            ReleaseBasePreload();
+            BeginBasePreload();
             session.Send(Message.Loadout,w=>{w.Put(revisions[1]);value.Write(w);});
         }
     }
@@ -245,8 +265,7 @@ internal sealed class EquipmentLobby
         }
         if(!session.InBattle && (changed || phaseChanged || otherWasReady && !Ready[1-Local]))
         {
-            ReleaseBasePreload();
-            if(!Selecting && (changed || phaseChanged)) BeginBasePreload();
+            if((changed || phaseChanged) && (!Selecting || sceneDependency!=null)) BeginBasePreload();
         }
         CoopSession.OpenBossLobby();
         ConfigurationReceived=true;if(changed && !Selecting) MarkReady(Ready[Local],Warmed[Local]);EnsureWarm();
@@ -255,7 +274,7 @@ internal sealed class EquipmentLobby
     {
         if(session.InBattle && !CoopSession.Finished || Selecting) return;
         if(!ConfigurationReceived) {Plugin.Instance.Status="正在接收房间配置，请稍候";return;}
-        if(Ready[Local]) {ReleaseBasePreload();MarkReady(false,0);return;}
+        if(Ready[Local]) {MarkReady(false,0);return;}
         var error=EquipmentCatalog.Validate(Choices[Local]);if(error.Length>0) {Plugin.Instance.Status=error;return;}
         BeginBasePreload();
         MarkReady(true,0);EnsureWarm();
@@ -264,20 +283,36 @@ internal sealed class EquipmentLobby
     {
         if(session.InBattle || !session.Connected) return;
         var level=BaseSingleTon<ConfigManager>.Instance.cfgLevel[EncounterCatalog.Definition(Encounter).Mode(Encounter.Challenge).level];
-        var key=(session.Epoch,Revision,level.id);
-        if(preloadFor==key) return;
-        ReleaseBasePreload();
-        preloadFor=key;
-        basePreloads.Add(EquipmentVisuals.BeginPrefabLoad(DataMgr.AssetPathDic[level.playerId]));
-        basePreloads.Add(EquipmentVisuals.BeginPrefabLoad(DataMgr.AssetPathDic[level.bossId]));
-        // Warm dependencies without loading or activating a second native scene.
-        basePreloads.Add(Addressables.DownloadDependenciesAsync(ToolFun.Get1K2K4KPath(DataMgr.AssetPathDic[level.sceneId]),false));
+        var paths=new[]{DataMgr.AssetPathDic[level.playerId],DataMgr.AssetPathDic[level.bossId]}
+            .Concat(EquipmentDependencies(Choices).Select(key=>DataMgr.AssetPathDic[key]))
+            .Select(ChangeScenePrucedure.GetPath).Distinct(StringComparer.Ordinal).Take(SpeculativeLimit).ToArray();
+        var wanted=paths.ToHashSet(StringComparer.Ordinal);
+        foreach(var entry in basePreloads.ToArray())
+            if(!wanted.Contains(entry.Key)) {Addressables.Release(entry.Value);basePreloads.Remove(entry.Key);}
+        foreach(var path in preloadSizes.Keys.ToArray())
+            if(!wanted.Contains(path)) preloadSizes.Remove(path);
+        var remaining=SpeculativeBytes-preloadSizes.Where(entry=>basePreloads.ContainsKey(entry.Key)).Sum(entry=>entry.Value);
+        foreach(var path in paths)
+        {
+            if(basePreloads.ContainsKey(path)) continue;
+            if(preloadSizes.TryGetValue(path,out var bytes) && bytes>remaining) continue;
+            basePreloads.Add(path,Addressables.LoadAssetAsync<GameObject>(path));
+            remaining-=bytes;
+        }
+        // The scene operation owns dependencies only. The room revision remains the readiness token.
+        var dependency=ToolFun.Get1K2K4KPath(DataMgr.AssetPathDic[level.sceneId]);
+        if(sceneDependency==dependency) return;
+        if(scenePreload.IsValid()) Addressables.Release(scenePreload);
+        sceneDependency=dependency;
+        scenePreload=Addressables.DownloadDependenciesAsync(dependency,false);
     }
 
     internal void ReleaseBasePreload()
     {
-        foreach(var load in basePreloads) Addressables.Release(load);
-        basePreloads.Clear();preloadFor=null;
+        foreach(var load in basePreloads.Values) Addressables.Release(load);
+        basePreloads.Clear();preloadSizes.Clear();
+        if(scenePreload.IsValid()) Addressables.Release(scenePreload);
+        scenePreload=default;sceneDependency=null;
     }
 
     private void EnsureWarm()
@@ -286,18 +321,96 @@ internal sealed class EquipmentLobby
     }
     private IEnumerator Warm()
     {
-        warming=true;var revision=Revision;var resources=WarmResources(Choices.ToArray(),Encounter);
-        while(NetworkSession.Instance==session && !session.InBattle && !Selecting && Ready.All(v=>v) && revision==Revision && resources.MoveNext()) yield return resources.Current;
-        (resources as IDisposable)?.Dispose();warming=false;
+        warming=true;
+        var revision=Revision;
+        var pending=new Stack<IEnumerator>();
+        var completed=false;
+        Exception? failure=null;
+        try
+        {
+            pending.Push(WarmResources(Choices.ToArray(),Encounter));
+            var slice=Stopwatch.GetTimestamp();
+            while(NetworkSession.Instance==session && !session.InBattle && !Selecting && Ready.All(v=>v) && revision==Revision)
+            {
+                // Already loaded assets can complete several registration steps
+                // synchronously. Preserve their order while yielding between slices.
+                if(Stopwatch.GetTimestamp()-slice>=Stopwatch.Frequency/500)
+                {
+                    yield return null;
+                    slice=Stopwatch.GetTimestamp();
+                    continue;
+                }
+                object? current;
+                try
+                {
+                    var step=pending.Peek();
+                    if(!step.MoveNext())
+                    {
+                        (pending.Pop() as IDisposable)?.Dispose();
+                        if(pending.Count!=0) continue;
+                        completed=true;
+                        break;
+                    }
+                    current=step.Current;
+                    if(current is IEnumerator child && current is not CustomYieldInstruction)
+                    {
+                        pending.Push(child);
+                        continue;
+                    }
+                }
+                catch(Exception exception)
+                {
+                    failure=exception;
+                    break;
+                }
+                yield return current;
+                slice=Stopwatch.GetTimestamp();
+            }
+        }
+        finally
+        {
+            try
+            {
+                while(pending.Count!=0)
+                {
+                    try {(pending.Pop() as IDisposable)?.Dispose();}
+                    catch(Exception exception) {failure=failure==null ? exception : new AggregateException(failure,exception);}
+                }
+            }
+            finally {warming=false;}
+            if(failure!=null) Plugin.Log.LogError("Equipment warmup failed: "+failure);
+        }
         if(NetworkSession.Instance!=session) yield break;
-        if(revision==Revision && !Selecting && Ready.All(v=>v) && !session.InBattle) MarkReady(true,revision);
+        if(failure!=null && revision==Revision && !Selecting && !session.InBattle)
+        {
+            MarkReady(false,0);
+            ReleaseBasePreload();
+            BattleVisuals.Clear();
+            CombatTips.Release();
+            EquipmentVisuals.Clear();
+            Plugin.Instance.Status="装备资源预热失败，请重新准备";
+            DynamicPanel.Instance.ShowTipFrame(Plugin.Instance.Status,()=>{},stayTime:4f);
+            yield break;
+        }
+        if(completed) MarkReady(true,revision);
+        else EquipmentVisuals.FinishPreparation();
         EnsureWarm();
     }
+#if THOIFNET_TEST
+    internal bool WarmingForTest=>warming;
+#endif
     private IEnumerator WarmResources(LoadoutSelection[] choices,EncounterSelection encounter)
     {
         if (!CoopSession.CampOverlay) session.World.Clear();
-        BattleVisuals.Clear();CombatTips.Release();EquipmentVisuals.Clear();
+        BattleVisuals.Clear();CombatTips.Release();EquipmentVisuals.BeginPreparation();
         var config=BaseSingleTon<ConfigManager>.Instance;var level=config.cfgLevel[EncounterCatalog.Definition(encounter).Mode(encounter.Challenge).level];
+        var equipment=EquipmentDependencies(choices);
+        EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic[level.playerId]);
+        EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic[level.bossId]);
+        if(RoundPresentation.Enabled) EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic["决着"]);
+        foreach(var path in BattleVisuals.ConfiguredBulletAssets(level).Distinct(StringComparer.Ordinal).OrderBy(path=>path,StringComparer.Ordinal))
+            EquipmentVisuals.BeginPreload(path);
+        foreach(var key in EquipmentVisuals.Keys.Concat(equipment)) EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic[key]);
         yield return EquipmentVisuals.Preload("player",DataMgr.AssetPathDic[level.playerId]);
         var playerPrefab=EquipmentVisuals.Prefab("player");BattleVisuals.Register("player",playerPrefab);
         var markers=PlayerMarkers.Prewarm(playerPrefab);
@@ -308,7 +421,10 @@ internal sealed class EquipmentLobby
         {
             yield return EquipmentVisuals.Preload(path,path);BattleVisuals.Register(path,EquipmentVisuals.Prefab(path));
         }
-        foreach(var path in BattleVisuals.Prefabs.SelectMany(p=>p.GetComponentsInChildren<BossStageBase>(true)).Select(s=>s.XuanYanPath).Where(p=>!string.IsNullOrEmpty(p)).Distinct().OrderBy(p=>p))
+        var announcements=BattleVisuals.Prefabs.SelectMany(p=>p.GetComponentsInChildren<BossStageBase>(true))
+            .Select(s=>s.XuanYanPath).Where(p=>!string.IsNullOrEmpty(p)).Distinct().OrderBy(p=>p,StringComparer.Ordinal).ToArray();
+        foreach(var path in announcements) EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic[path]);
+        foreach(var path in announcements)
         {
             yield return EquipmentVisuals.Preload("announcement/"+path,DataMgr.AssetPathDic[path]);CombatTips.Cache(path,EquipmentVisuals.Prefab("announcement/"+path));
         }
@@ -319,25 +435,70 @@ internal sealed class EquipmentLobby
         foreach(var key in EquipmentVisuals.Keys) yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);
         while(!markers.IsCompleted) yield return null;
         markers.GetAwaiter().GetResult();
-        var buffs=config.cfgBuff.AllConfigs.ToDictionary(b=>b.id);var visited=new HashSet<int>();var queue=new Queue<int>();
-        foreach(var choice in choices)
+        foreach(var key in equipment) {yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);BattleVisuals.Register("equipment/"+key,EquipmentVisuals.Prefab(key));}
+        var rewards=new HashSet<string>(StringComparer.Ordinal);
+        while(true)
         {
-            foreach(var id in choice.Props.Concat(choice.Spells).Where(id=>id>=0))
+            var batch=EquipmentVisuals.RewardKeys.Where(key=>rewards.Add(key)).OrderBy(key=>key,StringComparer.Ordinal).ToArray();
+            if(batch.Length==0) break;
+            foreach(var key in batch) EquipmentVisuals.BeginPreload(DataMgr.AssetPathDic[key]);
+            foreach(var key in batch) yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);
+        }
+        EquipmentVisuals.FinishPreparation();
+    }
+
+    private static string? buffGraphVersion;
+    private static ConfigManager? buffGraphConfig;
+    private static Dictionary<int,(int[] Buffs,string[] Assets)> buffGraph=new();
+    private static readonly Dictionary<int,string[]> buffClosures=new();
+    private static readonly Regex linkedBuffs=new(@"Buff[，,][^】]*");
+    private static readonly Regex buffNumbers=new(@"\d+");
+    private static readonly Regex effectTokens=new(@"[【】\[\]，,。]");
+
+    private static string[] EquipmentDependencies(IEnumerable<LoadoutSelection> choices)
+    {
+        var config=BaseSingleTon<ConfigManager>.Instance;
+        if(buffGraphConfig!=config || buffGraphVersion!=Application.version)
+        {
+            var rows=config.cfgBuff.AllConfigs.ToDictionary(row=>row.id);
+            buffGraph=rows.ToDictionary(entry=>entry.Key,entry=>
             {
-                var effects=id<30?DataMgr.SpellCardDic[id].lv1Buff.Concat(DataMgr.SpellCardDic[id].lv2Buff).Concat(DataMgr.SpellCardDic[id].lv3Buff):DataMgr.PropsDic[id].effect;
-                foreach(var effect in effects) queue.Enqueue(effect);
-            }
+                var row=entry.Value;
+                var text=row.buffEffect+row.triggerEffect+row.removeEvent+row.timesChangeEffect+row.timesChangeEffect1;
+                var children=linkedBuffs.Matches(text).Cast<Match>().SelectMany(match=>buffNumbers.Matches(match.Value).Cast<Match>())
+                    .Select(number=>int.Parse(number.Value)).Where(rows.ContainsKey).Distinct().ToArray();
+                var assets=effectTokens.Split(text).Where(token=>DataMgr.AssetPathDic.TryGetValue(token,out var path) &&
+                    path.EndsWith(".prefab",StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.Ordinal).ToArray();
+                return (children,assets);
+            });
+            buffClosures.Clear();buffGraphConfig=config;buffGraphVersion=Application.version;
         }
         var keys=new HashSet<string>(StringComparer.Ordinal);
-        while(queue.Count>0)
+        foreach(var id in choices.SelectMany(choice=>choice.Props.Concat(choice.Spells)).Where(id=>id>=0).Distinct())
         {
-            var id=queue.Dequeue();if(!visited.Add(id)) continue;var row=buffs[id];
-            var text=row.buffEffect+row.triggerEffect+row.removeEvent+row.timesChangeEffect+row.timesChangeEffect1;
-            foreach(Match match in Regex.Matches(text,@"Buff[，,][^】]*")) foreach(Match number in Regex.Matches(match.Value,@"\d+")) if(buffs.ContainsKey(int.Parse(number.Value))) queue.Enqueue(int.Parse(number.Value));
-            foreach(var token in Regex.Split(text,@"[【】\[\]，,。]")) if(DataMgr.AssetPathDic.TryGetValue(token,out var path) && path.EndsWith(".prefab",StringComparison.OrdinalIgnoreCase)) keys.Add(token);
+            var effects=id<30?DataMgr.SpellCardDic[id].lv1Buff.Concat(DataMgr.SpellCardDic[id].lv2Buff).Concat(DataMgr.SpellCardDic[id].lv3Buff):DataMgr.PropsDic[id].effect;
+            foreach(var effect in effects)
+            {
+                if(!buffClosures.TryGetValue(effect,out var assets))
+                {
+                    var collected=new HashSet<string>(StringComparer.Ordinal);
+                    var visited=new HashSet<int>();
+                    var pending=new Stack<int>();
+                    pending.Push(effect);
+                    while(pending.Count>0)
+                    {
+                        var next=pending.Pop();
+                        if(!visited.Add(next)) continue;
+                        var node=buffGraph[next];
+                        collected.UnionWith(node.Assets);
+                        foreach(var child in node.Buffs) pending.Push(child);
+                    }
+                    buffClosures.Add(effect,assets=collected.ToArray());
+                }
+                keys.UnionWith(assets);
+            }
         }
-        foreach(var key in keys.OrderBy(k=>k)) {yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);BattleVisuals.Register("equipment/"+key,EquipmentVisuals.Prefab(key));}
-        foreach(var key in EquipmentVisuals.RewardKeys.ToArray()) yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);
+        return keys.OrderBy(key=>key,StringComparer.Ordinal).ToArray();
     }
     private void MarkReady(bool ready,uint warmed)
     {
@@ -350,7 +511,6 @@ internal sealed class EquipmentLobby
         Protocol.Require(r,13);var revision=r.GetUInt();var roomRevision=r.GetUInt();var value=r.GetBool();var warmed=r.GetUInt();
         if(Selecting || revision!=revisions[1] || roomRevision!=Revision || warmed!=0 && warmed!=Revision) return;
         if(value && EquipmentCatalog.Validate(Choices[1]).Length>0) throw new InvalidDataException("Invalid ready loadout");
-        if(!value && Ready[1]) ReleaseBasePreload();
         Ready[1]=value;Warmed[1]=warmed;Broadcast();
     }
     internal void ResetReady() {ReleaseBasePreload();Ready[0]=Ready[1]=false;Warmed[0]=Warmed[1]=0;if(session.Host) Broadcast();}

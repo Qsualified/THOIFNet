@@ -1,0 +1,2884 @@
+{
+  "version": "1.2.0",
+  "protocol": 26,
+  "gameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "before": {
+    "prCommit": "1e05b922cfb0e86f52fb8833ee82753f9dc8d4f8",
+    "testDllSha256": "2da9a67ca3d3355526b0d191c2c61db86ee90d2af2c393590cd37b322b02bb88"
+  },
+  "after": {
+    "sourceCommit": "4d0c9f51f31654176063c0473dd6fc1b00dcfb52",
+    "productionDllSha256": "facad838869f32471077d473854305455a99515dec328e6847c66d0d3978b2ea",
+    "testDllSha256": "eeb79bf0c8d67fe10137e68be674b2ceb65094220991c855a628fafeedb214e9"
+  },
+  "method": "One Windows PC, two isolated game processes, 1920x1080/60, three alternating-order pairs per encounter. Only frames fully within the combat window contribute to wall statistics. Leave includes every overlapping frame. Nested timings are inclusive. Native random choices remain enabled. Scene identity and measurement windows were matched; individual projectile patterns need not be identical.",
+  "environment": {
+    "width": 1920,
+    "height": 1080,
+    "targetFrameRate": 60,
+    "vSyncCount": 0,
+    "Quality": "Very Low",
+    "processorType": "AMD Ryzen AI 7 H 350 w/ Radeon 860M ",
+    "graphicsDeviceName": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "systemMemorySize": 31865,
+    "operatingSystem": "Windows 11  (10.0.26100) 64bit"
+  },
+  "formalSavesBeforeAndAfterSha256": {
+    "Save1.xml": "5b39752bacd71ee683e90cac26491640ed948d46ff165bc5d8a83fd3ddc5d6c0",
+    "Save2.xml": "e50be0e8573e51173e0412a7b86692a6934a639433a5059aa130d2e8eb0b2afb",
+    "Save3.xml": "aeedd0d36b77fa880df4d9cd53ca3622cc383355589beb47afeb5e67bf8fed58",
+    "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+  },
+  "pairedMedianNewMinusOldMs": [
+    {
+      "scene": "boss-6",
+      "role": "host",
+      "P95": 0.3705,
+      "P99": 0.4718,
+      "Max": -0.3156,
+      "roundMaxDeltas": [
+        -0.3156,
+        -5.2517,
+        238.3917
+      ]
+    },
+    {
+      "scene": "boss-6",
+      "role": "client",
+      "P95": -0.1005,
+      "P99": -0.0871,
+      "Max": -0.1378,
+      "roundMaxDeltas": [
+        -0.7017,
+        -0.1378,
+        0.8451
+      ]
+    },
+    {
+      "scene": "boss-9",
+      "role": "host",
+      "P95": 0.4504,
+      "P99": 0.3818,
+      "Max": -0.5582,
+      "roundMaxDeltas": [
+        -0.5582,
+        7.5283,
+        -3.345
+      ]
+    },
+    {
+      "scene": "boss-9",
+      "role": "client",
+      "P95": 0.0103,
+      "P99": 0.0914,
+      "Max": -0.9008,
+      "roundMaxDeltas": [
+        1.3589,
+        -0.9008,
+        -1.348
+      ]
+    },
+    {
+      "scene": "hero",
+      "role": "host",
+      "P95": -0.8013,
+      "P99": -1.2228,
+      "Max": -1.3579,
+      "roundMaxDeltas": [
+        -5.2921,
+        -1.3579,
+        0.9813
+      ]
+    },
+    {
+      "scene": "hero",
+      "role": "client",
+      "P95": -0.2103,
+      "P99": -0.5947,
+      "Max": -2.1429,
+      "roundMaxDeltas": [
+        -4.8297,
+        3.8497,
+        -2.1429
+      ]
+    }
+  ],
+  "pairedRuns": [
+    {
+      "case": "1-boss-6-0-baseline-1",
+      "round": 1,
+      "scene": "boss-6",
+      "variant": "baseline",
+      "host": {
+        "samples": 1078,
+        "wallMs": {
+          "P95": 20.7571,
+          "P99": 22.4872,
+          "Max": 35.8431
+        },
+        "peakEntitiesOnFrame": 182,
+        "windowMaxEntities": 207,
+        "peakGc0": 1,
+        "peakAtMs": 9521.8925,
+        "rawSha256": "9d012052f63ba818c0493b91cb9decf5b6d3dca7d9ccd46e1ed8a0aec667e5d2",
+        "wholeLeaveMaxMs": 328.8323
+      },
+      "client": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 18.1715,
+          "P99": 18.9005,
+          "Max": 20.5604
+        },
+        "peakEntitiesOnFrame": 70,
+        "windowMaxEntities": 212,
+        "peakGc0": 0,
+        "peakAtMs": 3540.1813,
+        "rawSha256": "ddd650e6a2977368af14652e415bf4e580489277889fba91789b52ea958425d3",
+        "wholeLeaveMaxMs": 366.9424
+      }
+    },
+    {
+      "case": "1-boss-6-1-candidate-1",
+      "round": 1,
+      "scene": "boss-6",
+      "variant": "candidate",
+      "host": {
+        "samples": 1078,
+        "wallMs": {
+          "P95": 21.1276,
+          "P99": 22.959,
+          "Max": 35.5275
+        },
+        "peakEntitiesOnFrame": 182,
+        "windowMaxEntities": 201,
+        "peakGc0": 1,
+        "peakAtMs": 9497.1533,
+        "rawSha256": "598e6ed8fc60d48e28decd88a991f88c194ee09a4c5f063db0cb0837c685c190",
+        "wholeLeaveMaxMs": 322.0239
+      },
+      "client": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 18.071,
+          "P99": 19.0508,
+          "Max": 19.8587
+        },
+        "peakEntitiesOnFrame": 28,
+        "windowMaxEntities": 205,
+        "peakGc0": 0,
+        "peakAtMs": 3123.9411,
+        "rawSha256": "4c78625d9b585ed8bd2c8ad769b598f238a08430f12e6a4d15aa000cc3470577",
+        "wholeLeaveMaxMs": 368.575
+      }
+    },
+    {
+      "case": "1-boss-9-0-baseline-1",
+      "round": 1,
+      "scene": "boss-9",
+      "variant": "baseline",
+      "host": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 18.4104,
+          "P99": 19.3515,
+          "Max": 31.6464
+        },
+        "peakEntitiesOnFrame": 12,
+        "windowMaxEntities": 108,
+        "peakGc0": 0,
+        "peakAtMs": 3051.4836,
+        "rawSha256": "6750575726bf7bad7340069021099a87d49108e985082061fd25bc91834bb27b",
+        "wholeLeaveMaxMs": 368.8887,
+        "emitterCompilation": [
+          {
+            "name": "RangeEmitter+<PointShoot>d__8",
+            "atSeconds": 2.1176,
+            "ms": 0.1869
+          },
+          {
+            "name": "BulletEmitter+<>c__DisplayClass2_0",
+            "atSeconds": 3.0432,
+            "ms": 1.0358
+          },
+          {
+            "name": "RangeEmitter+<>c__DisplayClass9_0",
+            "atSeconds": 3.0443,
+            "ms": 0.2578
+          }
+        ]
+      },
+      "client": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 17.8617,
+          "P99": 18.3672,
+          "Max": 21.4603
+        },
+        "peakEntitiesOnFrame": 12,
+        "windowMaxEntities": 108,
+        "peakGc0": 1,
+        "peakAtMs": 2958.0139,
+        "rawSha256": "c39414b452dc5a723fe2a79fce8cf3bac8f1105eb699fe966a8579d70a7ec0c2",
+        "wholeLeaveMaxMs": 363.474
+      }
+    },
+    {
+      "case": "1-boss-9-1-candidate-1",
+      "round": 1,
+      "scene": "boss-9",
+      "variant": "candidate",
+      "host": {
+        "samples": 1080,
+        "wallMs": {
+          "P95": 18.8608,
+          "P99": 19.7333,
+          "Max": 31.0882
+        },
+        "peakEntitiesOnFrame": 12,
+        "windowMaxEntities": 106,
+        "peakGc0": 0,
+        "peakAtMs": 3073.9636,
+        "rawSha256": "c55c3e4ac285b954e37bc4dea199092c2c7c4dada778570218fe0444a7a636cc",
+        "wholeLeaveMaxMs": 351.5796,
+        "emitterCompilation": [
+          {
+            "name": "BulletEmitter+<>c__DisplayClass2_0",
+            "atSeconds": -54.2828,
+            "ms": 0.5585
+          },
+          {
+            "name": "RangeEmitter+<>c__DisplayClass9_0",
+            "atSeconds": -54.2821,
+            "ms": 0.1554
+          },
+          {
+            "name": "RangeEmitter+<PointShoot>d__8",
+            "atSeconds": -54.2819,
+            "ms": 0.1654
+          }
+        ]
+      },
+      "client": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 17.746,
+          "P99": 18.587,
+          "Max": 22.8192
+        },
+        "peakEntitiesOnFrame": 12,
+        "windowMaxEntities": 106,
+        "peakGc0": 1,
+        "peakAtMs": 2943.184,
+        "rawSha256": "8e7e3db8e56ad2f902292500d82aee56648695259ea3546e1026276e0fcf8bbd",
+        "wholeLeaveMaxMs": 384.5822
+      }
+    },
+    {
+      "case": "1-hero-0-baseline-1",
+      "round": 1,
+      "scene": "hero",
+      "variant": "baseline",
+      "host": {
+        "samples": 2184,
+        "wallMs": {
+          "P95": 13.3045,
+          "P99": 17.1618,
+          "Max": 24.9831
+        },
+        "peakEntitiesOnFrame": 5,
+        "windowMaxEntities": 209,
+        "peakGc0": 0,
+        "peakAtMs": 1993.3805,
+        "rawSha256": "2ae6cac48a97178b0c7ac7940a635a66f847535e9dc32d4451b9dd4c208ddfc5"
+      },
+      "client": {
+        "samples": 2971,
+        "wallMs": {
+          "P95": 9.1224,
+          "P99": 13.6196,
+          "Max": 24.1043
+        },
+        "peakEntitiesOnFrame": 159,
+        "windowMaxEntities": 213,
+        "peakGc0": 1,
+        "peakAtMs": 14999.9498,
+        "rawSha256": "5e26ce02b24793db0db7445be026f4addd8edc72862d2849663237c1fced64e6"
+      }
+    },
+    {
+      "case": "1-hero-1-candidate-1",
+      "round": 1,
+      "scene": "hero",
+      "variant": "candidate",
+      "host": {
+        "samples": 2380,
+        "wallMs": {
+          "P95": 10.0028,
+          "P99": 11.462,
+          "Max": 19.691
+        },
+        "peakEntitiesOnFrame": 91,
+        "windowMaxEntities": 210,
+        "peakGc0": 1,
+        "peakAtMs": 6907.4767,
+        "rawSha256": "f8d7a71812181c98697c20f8a80044021a33369921050e4f1680d7d61d331b87"
+      },
+      "client": {
+        "samples": 3444,
+        "wallMs": {
+          "P95": 6.5959,
+          "P99": 8.5929,
+          "Max": 19.2746
+        },
+        "peakEntitiesOnFrame": 208,
+        "windowMaxEntities": 214,
+        "peakGc0": 1,
+        "peakAtMs": 13556.3216,
+        "rawSha256": "de30ed27ae20af692947a8fa3bd27a31bd2f5d504ed123988185f232002722ea"
+      }
+    },
+    {
+      "case": "2-boss-6-0-candidate-1",
+      "round": 2,
+      "scene": "boss-6",
+      "variant": "candidate",
+      "host": {
+        "samples": 1078,
+        "wallMs": {
+          "P95": 19.8324,
+          "P99": 21.7121,
+          "Max": 36.9757
+        },
+        "peakEntitiesOnFrame": 182,
+        "windowMaxEntities": 210,
+        "peakGc0": 1,
+        "peakAtMs": 9718.8964,
+        "rawSha256": "c2b0c86a78e0370eef2aa295a0ec0ea68bd9e98417143dc1b589684279a1731d",
+        "wholeLeaveMaxMs": 321.5799
+      },
+      "client": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 17.943,
+          "P99": 18.4711,
+          "Max": 19.9593
+        },
+        "peakEntitiesOnFrame": 70,
+        "windowMaxEntities": 215,
+        "peakGc0": 0,
+        "peakAtMs": 3540.4771,
+        "rawSha256": "b39230a806b1adc57a3ac1a372085be30d2714e6df1bdb7802722aea29d3e69e",
+        "wholeLeaveMaxMs": 382.3232
+      }
+    },
+    {
+      "case": "2-boss-6-1-baseline-1",
+      "round": 2,
+      "scene": "boss-6",
+      "variant": "baseline",
+      "host": {
+        "samples": 1076,
+        "wallMs": {
+          "P95": 20.4729,
+          "P99": 22.5259,
+          "Max": 42.2274
+        },
+        "peakEntitiesOnFrame": 197,
+        "windowMaxEntities": 207,
+        "peakGc0": 1,
+        "peakAtMs": 9863.589,
+        "rawSha256": "efca1f03a0a3d80e794301ba837fb48e7c474ebcde705a4a29b66e5bb240f2de",
+        "wholeLeaveMaxMs": 328.8377
+      },
+      "client": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 17.9569,
+          "P99": 18.6435,
+          "Max": 20.0971
+        },
+        "peakEntitiesOnFrame": 191,
+        "windowMaxEntities": 216,
+        "peakGc0": 0,
+        "peakAtMs": 9244.0297,
+        "rawSha256": "1977f92fcbb7fc6baa4adf5a6f81c499d6b6ff174a2de63fd0205bd7c1cc3298",
+        "wholeLeaveMaxMs": 373.781
+      }
+    },
+    {
+      "case": "2-boss-9-0-candidate-1",
+      "round": 2,
+      "scene": "boss-9",
+      "variant": "candidate",
+      "host": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 19.1025,
+          "P99": 20.2915,
+          "Max": 36.3521
+        },
+        "peakEntitiesOnFrame": 12,
+        "windowMaxEntities": 106,
+        "peakGc0": 0,
+        "peakAtMs": 3079.4481,
+        "rawSha256": "9f53ce340d2a4d0b2706a5fb8b59d857e65a85bd17651bb67125eb0a90b412f7",
+        "wholeLeaveMaxMs": 334.7972,
+        "emitterCompilation": [
+          {
+            "name": "BulletEmitter+<>c__DisplayClass2_0",
+            "atSeconds": -54.8933,
+            "ms": 0.5514
+          },
+          {
+            "name": "RangeEmitter+<>c__DisplayClass9_0",
+            "atSeconds": -54.8926,
+            "ms": 0.1587
+          },
+          {
+            "name": "RangeEmitter+<PointShoot>d__8",
+            "atSeconds": -54.8924,
+            "ms": 0.1153
+          }
+        ]
+      },
+      "client": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 17.5561,
+          "P99": 17.9348,
+          "Max": 21.987
+        },
+        "peakEntitiesOnFrame": 12,
+        "windowMaxEntities": 106,
+        "peakGc0": 1,
+        "peakAtMs": 2625.1618,
+        "rawSha256": "62ffa055b48b13742012f9bc52abafc94c551e452db925bb197712d3a4042fa6",
+        "wholeLeaveMaxMs": 362.2502
+      }
+    },
+    {
+      "case": "2-boss-9-1-baseline-1",
+      "round": 2,
+      "scene": "boss-9",
+      "variant": "baseline",
+      "host": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 18.1057,
+          "P99": 18.8972,
+          "Max": 28.8238
+        },
+        "peakEntitiesOnFrame": 12,
+        "windowMaxEntities": 105,
+        "peakGc0": 0,
+        "peakAtMs": 3048.2508,
+        "rawSha256": "38bb7df62a67d4d785ae1977341b3239f37e48e4d0be5c7b546a22b252afde41",
+        "wholeLeaveMaxMs": 348.4191,
+        "emitterCompilation": [
+          {
+            "name": "RangeEmitter+<PointShoot>d__8",
+            "atSeconds": 2.1178,
+            "ms": 0.1279
+          },
+          {
+            "name": "BulletEmitter+<>c__DisplayClass2_0",
+            "atSeconds": 3.0408,
+            "ms": 0.9012
+          },
+          {
+            "name": "RangeEmitter+<>c__DisplayClass9_0",
+            "atSeconds": 3.0417,
+            "ms": 0.2312
+          }
+        ]
+      },
+      "client": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 17.5169,
+          "P99": 17.8434,
+          "Max": 22.8878
+        },
+        "peakEntitiesOnFrame": 12,
+        "windowMaxEntities": 106,
+        "peakGc0": 1,
+        "peakAtMs": 2826.87,
+        "rawSha256": "4856bed0612506729d0cf037dfdae45c02049dc81123fff7fa2ff6d5f137e79e",
+        "wholeLeaveMaxMs": 362.0758
+      }
+    },
+    {
+      "case": "2-hero-0-candidate-1",
+      "round": 2,
+      "scene": "hero",
+      "variant": "candidate",
+      "host": {
+        "samples": 2690,
+        "wallMs": {
+          "P95": 8.897,
+          "P99": 10.1678,
+          "Max": 19.8145
+        },
+        "peakEntitiesOnFrame": 70,
+        "windowMaxEntities": 211,
+        "peakGc0": 1,
+        "peakAtMs": 6080.9966,
+        "rawSha256": "b98e38d2e43fcfc88e7c1e5837a89b60e6f8edb1f1e77dc7d4a7d8fd39605dec"
+      },
+      "client": {
+        "samples": 3356,
+        "wallMs": {
+          "P95": 7.1262,
+          "P99": 8.8852,
+          "Max": 21.4348
+        },
+        "peakEntitiesOnFrame": 209,
+        "windowMaxEntities": 214,
+        "peakGc0": 1,
+        "peakAtMs": 13652.797,
+        "rawSha256": "f6e7bdd3e024b6a148585c18606389cee5feda77de3db47156b65685767547d8"
+      }
+    },
+    {
+      "case": "2-hero-1-baseline-1",
+      "round": 2,
+      "scene": "hero",
+      "variant": "baseline",
+      "host": {
+        "samples": 2453,
+        "wallMs": {
+          "P95": 9.6983,
+          "P99": 10.9043,
+          "Max": 21.1724
+        },
+        "peakEntitiesOnFrame": 83,
+        "windowMaxEntities": 210,
+        "peakGc0": 1,
+        "peakAtMs": 6627.2682,
+        "rawSha256": "072861a58405a11b5898f3cf6f40501c8c0a0a30e3262f1a007bf798b7ce3f8e"
+      },
+      "client": {
+        "samples": 3463,
+        "wallMs": {
+          "P95": 6.4047,
+          "P99": 8.4578,
+          "Max": 17.5851
+        },
+        "peakEntitiesOnFrame": 181,
+        "windowMaxEntities": 215,
+        "peakGc0": 1,
+        "peakAtMs": 12393.2664,
+        "rawSha256": "e3d565d4ca593935a3d5dec4c6dbc77f5a1b3a6d3d58a3a28728a0ad0c5b5be9"
+      }
+    },
+    {
+      "case": "3-boss-6-0-baseline-1",
+      "round": 3,
+      "scene": "boss-6",
+      "variant": "baseline",
+      "host": {
+        "samples": 1077,
+        "wallMs": {
+          "P95": 20.9219,
+          "P99": 22.5976,
+          "Max": 39.457
+        },
+        "peakEntitiesOnFrame": 182,
+        "windowMaxEntities": 199,
+        "peakGc0": 1,
+        "peakAtMs": 9617.1619,
+        "rawSha256": "32fbce7ba4a4453cec5fffee2a25c179c974e2e096320b1df8de4a599dffc321",
+        "wholeLeaveMaxMs": 326.3616
+      },
+      "client": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 17.9582,
+          "P99": 18.5603,
+          "Max": 19.5492
+        },
+        "peakEntitiesOnFrame": 166,
+        "windowMaxEntities": 203,
+        "peakGc0": 0,
+        "peakAtMs": 6375.6531,
+        "rawSha256": "ce9469ece32dc09725f5b7c79c10d2a99cfa479ad48f179798442c1847d7f464",
+        "wholeLeaveMaxMs": 347.1773
+      }
+    },
+    {
+      "case": "3-boss-6-1-candidate-1",
+      "round": 3,
+      "scene": "boss-6",
+      "variant": "candidate",
+      "host": {
+        "samples": 1003,
+        "wallMs": {
+          "P95": 23.2873,
+          "P99": 39.4146,
+          "Max": 277.8487
+        },
+        "peakEntitiesOnFrame": 1139,
+        "windowMaxEntities": 1213,
+        "peakGc0": 0,
+        "peakAtMs": 3571.2327,
+        "rawSha256": "dfd6c89816313e555613158661a4ed8b50122f059362d20516349214d550eba2",
+        "wholeLeaveMaxMs": 336.0536
+      },
+      "client": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 17.8142,
+          "P99": 18.4732,
+          "Max": 20.3943
+        },
+        "peakEntitiesOnFrame": 374,
+        "windowMaxEntities": 1221,
+        "peakGc0": 0,
+        "peakAtMs": 3173.6565,
+        "rawSha256": "e1b7544c580511427f0f7f8f40d847b8a90a2686bd175b0107563367cb88e102",
+        "wholeLeaveMaxMs": 358.2199
+      }
+    },
+    {
+      "case": "3-boss-9-0-baseline-1",
+      "round": 3,
+      "scene": "boss-9",
+      "variant": "baseline",
+      "host": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 18.5526,
+          "P99": 19.3067,
+          "Max": 31.844
+        },
+        "peakEntitiesOnFrame": 12,
+        "windowMaxEntities": 105,
+        "peakGc0": 0,
+        "peakAtMs": 3050.5171,
+        "rawSha256": "f766aa2d8c73278c45e2bbf9913bfcf8cc095185e52274f8ca96bbe7f2cf59c1",
+        "wholeLeaveMaxMs": 349.0869,
+        "emitterCompilation": [
+          {
+            "name": "RangeEmitter+<PointShoot>d__8",
+            "atSeconds": 2.1173,
+            "ms": 0.1237
+          },
+          {
+            "name": "BulletEmitter+<>c__DisplayClass2_0",
+            "atSeconds": 3.0434,
+            "ms": 0.1869
+          },
+          {
+            "name": "RangeEmitter+<>c__DisplayClass9_0",
+            "atSeconds": 3.0436,
+            "ms": 0.1355
+          }
+        ]
+      },
+      "client": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 17.5731,
+          "P99": 18.0512,
+          "Max": 21.486
+        },
+        "peakEntitiesOnFrame": 12,
+        "windowMaxEntities": 105,
+        "peakGc0": 1,
+        "peakAtMs": 2841.1786,
+        "rawSha256": "ca2961f05d7e0cc2a5f9a2e5066619879c9d2de7b6fdee05035997f935c33094",
+        "wholeLeaveMaxMs": 369.1069
+      }
+    },
+    {
+      "case": "3-boss-9-1-candidate-1",
+      "round": 3,
+      "scene": "boss-9",
+      "variant": "candidate",
+      "host": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 18.1178,
+          "P99": 18.8269,
+          "Max": 28.499
+        },
+        "peakEntitiesOnFrame": 12,
+        "windowMaxEntities": 106,
+        "peakGc0": 0,
+        "peakAtMs": 3047.2576,
+        "rawSha256": "d5012d01c11824124612e4bafcedc06f7ea7d18bd311b8cce3131c7040f1c3f6",
+        "wholeLeaveMaxMs": 372.7321,
+        "emitterCompilation": [
+          {
+            "name": "BulletEmitter+<>c__DisplayClass2_0",
+            "atSeconds": -55.3723,
+            "ms": 0.8257
+          },
+          {
+            "name": "RangeEmitter+<>c__DisplayClass9_0",
+            "atSeconds": -55.3713,
+            "ms": 0.1812
+          },
+          {
+            "name": "RangeEmitter+<PointShoot>d__8",
+            "atSeconds": -55.3711,
+            "ms": 0.1226
+          }
+        ]
+      },
+      "client": {
+        "samples": 1079,
+        "wallMs": {
+          "P95": 17.5834,
+          "P99": 17.9322,
+          "Max": 20.138
+        },
+        "peakEntitiesOnFrame": 12,
+        "windowMaxEntities": 106,
+        "peakGc0": 1,
+        "peakAtMs": 3007.2471,
+        "rawSha256": "9faabfa3e862031083123e5d2d673a1308c03de4fc00bc6d5cb29efd0364a038",
+        "wholeLeaveMaxMs": 374.1617
+      }
+    },
+    {
+      "case": "3-hero-0-baseline-1",
+      "round": 3,
+      "scene": "hero",
+      "variant": "baseline",
+      "host": {
+        "samples": 2350,
+        "wallMs": {
+          "P95": 10.2511,
+          "P99": 12.2026,
+          "Max": 21.0385
+        },
+        "peakEntitiesOnFrame": 94,
+        "windowMaxEntities": 210,
+        "peakGc0": 1,
+        "peakAtMs": 6910.0197,
+        "rawSha256": "b2012adfb2b5f5fbb7fdd18ef26cb91b02dbbdb8d2f22995d07272169777ee44"
+      },
+      "client": {
+        "samples": 3441,
+        "wallMs": {
+          "P95": 6.654,
+          "P99": 8.6809,
+          "Max": 20.5331
+        },
+        "peakEntitiesOnFrame": 208,
+        "windowMaxEntities": 214,
+        "peakGc0": 1,
+        "peakAtMs": 13492.0153,
+        "rawSha256": "05b2181182b67705008714a495f46f19f6556830b7dfb6277c04d7632c2f82a5"
+      }
+    },
+    {
+      "case": "3-hero-1-candidate-1",
+      "round": 3,
+      "scene": "hero",
+      "variant": "candidate",
+      "host": {
+        "samples": 2482,
+        "wallMs": {
+          "P95": 9.6005,
+          "P99": 10.9798,
+          "Max": 22.0198
+        },
+        "peakEntitiesOnFrame": 81,
+        "windowMaxEntities": 209,
+        "peakGc0": 1,
+        "peakAtMs": 6524.3199,
+        "rawSha256": "3903b6a4550fc6ad0691c57a37461880f169a36504ed49c527bbe98238c563d0"
+      },
+      "client": {
+        "samples": 3482,
+        "wallMs": {
+          "P95": 6.4437,
+          "P99": 8.0862,
+          "Max": 18.3902
+        },
+        "peakEntitiesOnFrame": 203,
+        "windowMaxEntities": 213,
+        "peakGc0": 1,
+        "peakAtMs": 13423.1507,
+        "rawSha256": "684f2c241342aa555267edbd8793b398b0e5f92a9a42010fd5ba22179acf027a"
+      }
+    }
+  ],
+  "rejectedEncounters": [],
+  "historical714": {
+    "testDllSha256": "e97608071fda60ecea741fe33ca512e32a17afd7aaa1677b48e8d9c904af3d20",
+    "rawSha256": "e6add55e14f4ced8ff09913d018bcd9a034bc1e961cc2f6b3467f632a5d1fb31",
+    "frame": 3463,
+    "wallMs": 714.1089,
+    "entities": 2452,
+    "windowMaxEntities": 2502,
+    "delayedFixedLoopPasses": 5,
+    "delayedFixedLoopMs": 552.6515,
+    "nestedPointShootMs": 400.2913,
+    "precedingAndPeakFrames": [
+      {
+        "frame": 3459,
+        "wallMs": 19.8077,
+        "entities": 3
+      },
+      {
+        "frame": 3460,
+        "wallMs": 37.6074,
+        "entities": 493
+      },
+      {
+        "frame": 3461,
+        "wallMs": 246.4436,
+        "entities": 982
+      },
+      {
+        "frame": 3462,
+        "wallMs": 417.5811,
+        "entities": 1472
+      },
+      {
+        "frame": 3463,
+        "wallMs": 714.1089,
+        "entities": 2452
+      }
+    ],
+    "limit": "The original capture recorded live entity counts and timed callbacks. It did not store spawn types, per-dash positions, point counts, timer registration delays or a replay seed."
+  },
+  "ayaBurst": {
+    "nativeHostRun": {
+      "testDllSha256": "2f9a5aeab62157e849d5b5605292cd0c905ea24bccffd10540da28040f6694e0",
+      "traceSha256": "7615f80f14338f0240f896390c40687d8e58a324c00e5ce42dfef9de2e400c42",
+      "wp0Sha256": "f3f5f2e9975d088a913f417edb194f6ff92763ba262dd18b7309d0a091ee761c",
+      "skill": "BossPerformance_Aya.Slash(0)",
+      "cast": {
+        "frame": 3184,
+        "index": 0,
+        "Times": 188,
+        "Speed": 300.0,
+        "TimeInterval": 0.0,
+        "DistanceInterval": 0.0,
+        "Random": true,
+        "Close": true,
+        "Range": "(4.00, 7.00)",
+        "start": "(22.00, 9.00, 0.00),(22.00, 13.00, 0.00),(22.00, 11.00, 0.00)",
+        "end": "(-22.00, 13.00, 0.00),(-22.00, 9.00, 0.00),(-22.00, 11.00, 0.00)",
+        "prefab": "枫叶柱发射器_无双风神",
+        "pos": "(0.00, 6.00, 0.00)"
+      },
+      "timerRegistrations": 407,
+      "zeroDelayRegistrations": 407,
+      "maxRegistrationsInOneFrame": 5,
+      "prefab": "枫叶柱发射器_无双风神",
+      "emitter": {
+        "name": "枫叶柱发射器_无双风神",
+        "subShootPointCount": 1,
+        "bulletCountEachTime": 4,
+        "pointInterval": 0.06,
+        "waveInterval": 1.0,
+        "shootDuration": 1.0,
+        "ids": "A60003"
+      }
+    },
+    "mechanism": "The native random-spacing prefab branch schedules every callback from the same delay-list index. The index advances only inside the later spawn callback. It therefore registers each point at the first delay (zero) in a single dash.",
+    "stressMethod": "Both arms set the first native test dash to one leg, length 44, with constant spacing 44/979. Both scheduled the same 490 native callbacks. Dense keeps native delays; paced schedules index * 1000/60 ms for that batch only. Each emitter retains its original four shots. Counts of native shots below include all active emitters in that frame. Neither treatment runs in the product.",
+    "records": {
+      "historical": {
+        "testDllSha256": "e97608071fda60ecea741fe33ca512e32a17afd7aaa1677b48e8d9c904af3d20",
+        "wp0Sha256": "07adf1c277a32c79404465d7b2aaaf6b363819b6123cc1a09ae404a00e382302",
+        "wholeCombatMaxMs": 35.8574,
+        "maxLiveEntities": 206
+      },
+      "control": {
+        "testDllSha256": "2f9a5aeab62157e849d5b5605292cd0c905ea24bccffd10540da28040f6694e0",
+        "wp0Sha256": "f3f5f2e9975d088a913f417edb194f6ff92763ba262dd18b7309d0a091ee761c",
+        "wholeCombatMaxMs": 37.3849,
+        "maxLiveEntities": 202,
+        "traceSha256": "7615f80f14338f0240f896390c40687d8e58a324c00e5ce42dfef9de2e400c42",
+        "maxPillarBirthsPerFrame": 5,
+        "maxNativeShotsPerFrame": 11,
+        "allPillars": 421,
+        "allNativeShots": 1679
+      },
+      "dense": {
+        "testDllSha256": "f39a00929a967f5943693b15bc963203b8204e12e2b5535a100db39cbae5f91d",
+        "wp0Sha256": "ff2cee4f4cbec4236d4763bb4fc9c3eca150ad17e2a738729d64d95abb2b3378",
+        "wholeCombatMaxMs": 766.4162,
+        "maxLiveEntities": 2266,
+        "traceSha256": "ba778cb273c901cc60bf46865ef80f1e7736770984dc0a3f95263916222a3c24",
+        "maxPillarBirthsPerFrame": 490,
+        "maxNativeShotsPerFrame": 980,
+        "allPillars": 496,
+        "allNativeShots": 1984,
+        "targetedBatchSize": 490,
+        "firstFourFrames": [
+          {
+            "frame": 3331,
+            "wallMs": 36.3715,
+            "pillars": 490,
+            "shots": 0,
+            "entities": 494
+          },
+          {
+            "frame": 3332,
+            "wallMs": 238.9404,
+            "pillars": 0,
+            "shots": 490,
+            "entities": 984
+          },
+          {
+            "frame": 3333,
+            "wallMs": 425.0867,
+            "pillars": 0,
+            "shots": 490,
+            "entities": 1380
+          },
+          {
+            "frame": 3334,
+            "wallMs": 691.9444,
+            "pillars": 0,
+            "shots": 980,
+            "entities": 2266
+          }
+        ]
+      },
+      "paced": {
+        "testDllSha256": "f39a00929a967f5943693b15bc963203b8204e12e2b5535a100db39cbae5f91d",
+        "wp0Sha256": "80f86a072439e8919cf756c0254f3eefc93d189b176499812405e219feec0003",
+        "wholeCombatMaxMs": 70.1882,
+        "maxLiveEntities": 539,
+        "traceSha256": "3fe66aef1c16f6e8ea5a8a79b4379c35f0090b3cd8ab80ca9c7740452a9abc29",
+        "maxPillarBirthsPerFrame": 4,
+        "maxNativeShotsPerFrame": 14,
+        "allPillars": 504,
+        "allNativeShots": 2016,
+        "targetedBatchSize": 490,
+        "firstFourFrames": [
+          {
+            "frame": 3257,
+            "wallMs": 21.8162,
+            "pillars": 1,
+            "shots": 0,
+            "entities": 5
+          },
+          {
+            "frame": 3258,
+            "wallMs": 21.5785,
+            "pillars": 2,
+            "shots": 1,
+            "entities": 8
+          },
+          {
+            "frame": 3259,
+            "wallMs": 12.4998,
+            "pillars": 1,
+            "shots": 2,
+            "entities": 10
+          },
+          {
+            "frame": 3260,
+            "wallMs": 13.7836,
+            "pillars": 1,
+            "shots": 1,
+            "entities": 10
+          }
+        ]
+      }
+    },
+    "archivedHostSurvey": {
+      "scope": "Archived host performance summaries in wp0, wp3, gate8-retest, pr1-rca-1211 and pr1-review that logged the native Aya skill entry; builds and instrumentation differ. These counts are descriptive only.",
+      "sessions": 44,
+      "sessionsOver400MaxEntities": 1,
+      "topThreeSessionMaxEntities": [
+        2502,
+        344,
+        214
+      ],
+      "secondLargest": {
+        "wp0Sha256": "33769eef9986b8c0ccfc3c98a6e478d306f39cf5f262a1772741c28ba1a58200",
+        "modSha256": "a07602d52259bd92825afd45eb04895c0f55690e8ac54d1bad507b7319dd46ad",
+        "openingSequence": [
+          {
+            "frame": 3303,
+            "entities": 3,
+            "wallMs": 19.8134
+          },
+          {
+            "frame": 3304,
+            "entities": 50,
+            "wallMs": 23.2631
+          },
+          {
+            "frame": 3305,
+            "entities": 96,
+            "wallMs": 44.0275
+          },
+          {
+            "frame": 3306,
+            "entities": 98,
+            "wallMs": 14.6719
+          },
+          {
+            "frame": 3307,
+            "entities": 146,
+            "wallMs": 31.5887
+          },
+          {
+            "frame": 3308,
+            "entities": 146,
+            "wallMs": 8.9285
+          },
+          {
+            "frame": 3309,
+            "entities": 193,
+            "wallMs": 39.0911
+          },
+          {
+            "frame": 3310,
+            "entities": 198,
+            "wallMs": 9.6836
+          },
+          {
+            "frame": 3311,
+            "entities": 203,
+            "wallMs": 19.944
+          },
+          {
+            "frame": 3312,
+            "entities": 250,
+            "wallMs": 32.9796
+          },
+          {
+            "frame": 3313,
+            "entities": 250,
+            "wallMs": 8.9343
+          }
+        ]
+      }
+    },
+    "unmodifiedCandidateSpike": {
+      "role": "host",
+      "round": 3,
+      "scene": "boss-6",
+      "testDllSha256": "eeb79bf0c8d67fe10137e68be674b2ceb65094220991c855a628fafeedb214e9",
+      "wp0Sha256": "dfd6c89816313e555613158661a4ed8b50122f059362d20516349214d550eba2",
+      "gc0InPeak": 0,
+      "windowMaxEntities": 1213,
+      "wallMs": 277.8487,
+      "openingFrames": [
+        {
+          "frame": 3254,
+          "entities": 3,
+          "wallMs": 19.0069
+        },
+        {
+          "frame": 3255,
+          "entities": 231,
+          "wallMs": 28.5987
+        },
+        {
+          "frame": 3256,
+          "entities": 458,
+          "wallMs": 115.1003
+        },
+        {
+          "frame": 3257,
+          "entities": 685,
+          "wallMs": 119.6806
+        },
+        {
+          "frame": 3258,
+          "entities": 1139,
+          "wallMs": 277.8487
+        }
+      ]
+    },
+    "perDashObserver": {
+      "dense": {
+        "modSha256": "f39a00929a967f5943693b15bc963203b8204e12e2b5535a100db39cbae5f91d",
+        "driverSha256": "653ec235639e19c340f3c80d6a0eed1cf3f793a1bf75ba18954f1debd0376c70",
+        "rawSha256": "5af8ce5242d3796ee7393cb070f03cf710f7b581df9a234628f975b1be55ee60",
+        "traceSha256": "ffa7b049360bd14acfab79b7f5466098c9504025e020ae26830662f438471d5a",
+        "batches": 1,
+        "registrations": 490,
+        "firstBatch": {
+          "Frame": 3268,
+          "Skill": 4,
+          "Dash": 0,
+          "PointCount": 490,
+          "Scheduled": 490,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            -22.0,
+            11.0
+          ],
+          "Destination": [
+            22.0,
+            11.0
+          ],
+          "LastPoint": [
+            -0.0223502256,
+            11.0
+          ],
+          "Spacing": [
+            0.04494382,
+            0.04494382
+          ],
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "maxBatch": {
+          "Frame": 3268,
+          "Skill": 4,
+          "Dash": 0,
+          "PointCount": 490,
+          "Scheduled": 490,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            -22.0,
+            11.0
+          ],
+          "Destination": [
+            22.0,
+            11.0
+          ],
+          "LastPoint": [
+            -0.0223502256,
+            11.0
+          ],
+          "Spacing": [
+            0.04494382,
+            0.04494382
+          ],
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "wholeCombatMaxMs": 735.491,
+        "maxLiveEntities": 2266
+      },
+      "far": {
+        "modSha256": "29cc399263aeff0739ce6c252a85a3d71372cedd280c0d34c5ca13b707b3b021",
+        "driverSha256": "653ec235639e19c340f3c80d6a0eed1cf3f793a1bf75ba18954f1debd0376c70",
+        "rawSha256": "61b76cd9f42e552d33fd2cadf5fca3aefd683e63bbc67938372d6e947c113324",
+        "traceSha256": "46a1992773b5e867956b68ec9e3bfe02d13a937f219f362e3bc59a4a2c51e45a",
+        "batches": 1,
+        "registrations": 489,
+        "firstBatch": {
+          "Frame": 3281,
+          "Skill": 4,
+          "Dash": 0,
+          "PointCount": 489,
+          "Scheduled": 489,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            5368.0,
+            11.0
+          ],
+          "Destination": [
+            -22.0,
+            11.0
+          ],
+          "LastPoint": [
+            2666.628,
+            11.0
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "maxBatch": {
+          "Frame": 3281,
+          "Skill": 4,
+          "Dash": 0,
+          "PointCount": 489,
+          "Scheduled": 489,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            5368.0,
+            11.0
+          ],
+          "Destination": [
+            -22.0,
+            11.0
+          ],
+          "LastPoint": [
+            2666.628,
+            11.0
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "wholeCombatMaxMs": 671.0117,
+        "maxLiveEntities": 2449
+      },
+      "natural-historical-1": {
+        "modSha256": "e97608071fda60ecea741fe33ca512e32a17afd7aaa1677b48e8d9c904af3d20",
+        "driverSha256": "653ec235639e19c340f3c80d6a0eed1cf3f793a1bf75ba18954f1debd0376c70",
+        "rawSha256": "9eda987f5055cd0179743ee4013399a8e6cf0ab63e9f06e5a4b4348f6238799e",
+        "traceSha256": "4c66a8e40e7dca273c3c3eeffa4ce65ee8d925442f43b383a694e076fefb61c9",
+        "batches": 92,
+        "registrations": 421,
+        "firstBatch": {
+          "Frame": 3288,
+          "Skill": 0,
+          "Dash": 0,
+          "PointCount": 6,
+          "Scheduled": 6,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            0.0,
+            6.0
+          ],
+          "Destination": [
+            0.0,
+            7.0
+          ],
+          "LastPoint": [
+            0.0,
+            34.63029
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "maxBatch": {
+          "Frame": 3288,
+          "Skill": 0,
+          "Dash": 0,
+          "PointCount": 6,
+          "Scheduled": 6,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            0.0,
+            6.0
+          ],
+          "Destination": [
+            0.0,
+            7.0
+          ],
+          "LastPoint": [
+            0.0,
+            34.63029
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "wholeCombatMaxMs": 37.2701,
+        "maxLiveEntities": 201
+      },
+      "natural-historical-2": {
+        "modSha256": "e97608071fda60ecea741fe33ca512e32a17afd7aaa1677b48e8d9c904af3d20",
+        "driverSha256": "653ec235639e19c340f3c80d6a0eed1cf3f793a1bf75ba18954f1debd0376c70",
+        "rawSha256": "54d4b18361a64410028ba1a3e04c6a14e6ef8635139f0fa94f38765410700cce",
+        "traceSha256": "302ad782c3c3d242c6b3b1d9b56fb99554322c3c807e35a0d9c085bedad6df27",
+        "batches": 91,
+        "registrations": 408,
+        "firstBatch": {
+          "Frame": 3283,
+          "Skill": 0,
+          "Dash": 0,
+          "PointCount": 1,
+          "Scheduled": 1,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            0.0,
+            6.0
+          ],
+          "Destination": [
+            0.0,
+            7.0
+          ],
+          "LastPoint": [
+            0.0,
+            6.0
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "maxBatch": {
+          "Frame": 3301,
+          "Skill": 0,
+          "Dash": 3,
+          "PointCount": 5,
+          "Scheduled": 5,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            -22.0,
+            9.0
+          ],
+          "Start": [
+            -22.0,
+            9.0
+          ],
+          "Destination": [
+            22.0,
+            11.0
+          ],
+          "LastPoint": [
+            -1.50272894,
+            9.931694
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "wholeCombatMaxMs": 37.4304,
+        "maxLiveEntities": 201
+      },
+      "natural-pr": {
+        "modSha256": "eeb79bf0c8d67fe10137e68be674b2ceb65094220991c855a628fafeedb214e9",
+        "driverSha256": "653ec235639e19c340f3c80d6a0eed1cf3f793a1bf75ba18954f1debd0376c70",
+        "rawSha256": "7035533c022b1c31d8e43a8db238c62af8ae5c6fd7ea1dc58bd86e767f175585",
+        "traceSha256": "13d2ac4d0dce637ef0cb553bc32f02d4581c5ef6eff50606fd91c2e746291953",
+        "batches": 92,
+        "registrations": 418,
+        "firstBatch": {
+          "Frame": 3367,
+          "Skill": 0,
+          "Dash": 0,
+          "PointCount": 1,
+          "Scheduled": 1,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            0.0,
+            6.0
+          ],
+          "Destination": [
+            0.0,
+            7.0
+          ],
+          "LastPoint": [
+            0.0,
+            6.0
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "maxBatch": {
+          "Frame": 3375,
+          "Skill": 0,
+          "Dash": 2,
+          "PointCount": 5,
+          "Scheduled": 5,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            22.0,
+            9.0
+          ],
+          "Start": [
+            22.0,
+            9.0
+          ],
+          "Destination": [
+            -22.0,
+            9.0
+          ],
+          "LastPoint": [
+            2.316389,
+            9.0
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "wholeCombatMaxMs": 38.5868,
+        "maxLiveEntities": 202
+      },
+      "near": {
+        "modSha256": "29cc399263aeff0739ce6c252a85a3d71372cedd280c0d34c5ca13b707b3b021",
+        "driverSha256": "653ec235639e19c340f3c80d6a0eed1cf3f793a1bf75ba18954f1debd0376c70",
+        "rawSha256": "b8b88dbf6801544c0b1ae53460bd9f154cdb8309e2d022ebfb7600e77b43bef7",
+        "traceSha256": "cb77ea23b5153a6c839568515a7746d642845c5cdc3402c773d7b4431878a7e1",
+        "batches": 1,
+        "registrations": 5,
+        "firstBatch": {
+          "Frame": 3289,
+          "Skill": 4,
+          "Dash": 0,
+          "PointCount": 5,
+          "Scheduled": 5,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            22.0,
+            11.0
+          ],
+          "Destination": [
+            -22.0,
+            11.0
+          ],
+          "LastPoint": [
+            2.05351639,
+            11.0
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "maxBatch": {
+          "Frame": 3289,
+          "Skill": 4,
+          "Dash": 0,
+          "PointCount": 5,
+          "Scheduled": 5,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            22.0,
+            11.0
+          ],
+          "Destination": [
+            -22.0,
+            11.0
+          ],
+          "LastPoint": [
+            2.05351639,
+            11.0
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "wholeCombatMaxMs": 24.9764,
+        "maxLiveEntities": 26
+      }
+    },
+    "additionalUnmodifiedRestarts": [
+      {
+        "case": "repeat-natural-1",
+        "testDllSha256": "eeb79bf0c8d67fe10137e68be674b2ceb65094220991c855a628fafeedb214e9",
+        "driverSha256": "35d6596cb9b20db1aeca81141cb87cced8c2b2315f238d6e2a6a2694bedceab4",
+        "traceSha256": "92e0569301da89915135f98400e6974bc7621970852c0795470646b6071d1dcf",
+        "wp0Sha256": "fd4bc3a1d940eafde8d7ba7fcb19cb496f3fb8f754fd8920967969020e8121a6",
+        "openingBatches": [
+          {
+            "Frame": 3340,
+            "PointCount": 1,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              6.0
+            ]
+          },
+          {
+            "Frame": 4671,
+            "PointCount": 4,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              24.013401
+            ]
+          },
+          {
+            "Frame": 5284,
+            "PointCount": 1,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              6.0
+            ]
+          },
+          {
+            "Frame": 5897,
+            "PointCount": 1,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              6.0
+            ]
+          },
+          {
+            "Frame": 6509,
+            "PointCount": 1,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              6.0
+            ]
+          }
+        ],
+        "batches": 172,
+        "maxBatch": {
+          "Frame": 3378,
+          "Skill": 0,
+          "Dash": 5,
+          "PointCount": 5,
+          "Scheduled": 5,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            -22.0,
+            11.0
+          ],
+          "Start": [
+            -22.0,
+            11.0
+          ],
+          "Destination": [
+            22.0,
+            11.0
+          ],
+          "LastPoint": [
+            -0.638137341,
+            11.0
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "SecondPoint": [
+            -17.4512672,
+            11.0
+          ],
+          "ReplaySeed": null,
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "nearbyFrames": [
+          {
+            "frame": 3377,
+            "entities": 70,
+            "wallMs": 17.6647
+          },
+          {
+            "frame": 3378,
+            "entities": 69,
+            "wallMs": 15.2262
+          },
+          {
+            "frame": 3379,
+            "entities": 74,
+            "wallMs": 17.661
+          },
+          {
+            "frame": 3380,
+            "entities": 79,
+            "wallMs": 16.8457
+          },
+          {
+            "frame": 3381,
+            "entities": 82,
+            "wallMs": 17.1788
+          },
+          {
+            "frame": 3382,
+            "entities": 81,
+            "wallMs": 17.0066
+          },
+          {
+            "frame": 3383,
+            "entities": 86,
+            "wallMs": 16.6624
+          },
+          {
+            "frame": 3384,
+            "entities": 85,
+            "wallMs": 14.8007
+          }
+        ]
+      },
+      {
+        "case": "repeat-natural-2",
+        "testDllSha256": "eeb79bf0c8d67fe10137e68be674b2ceb65094220991c855a628fafeedb214e9",
+        "driverSha256": "35d6596cb9b20db1aeca81141cb87cced8c2b2315f238d6e2a6a2694bedceab4",
+        "traceSha256": "c6d736d8e09f910d24d771e8cbd5bbe8b75a8a7b9517997760149fed03af5fdb",
+        "wp0Sha256": "3b96a3b88e4e27b3934bb571f21d3c22bb3b29fdbaa7e7a379a7f4d7de49f8e9",
+        "openingBatches": [
+          {
+            "Frame": 3300,
+            "PointCount": 1,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              6.0
+            ]
+          },
+          {
+            "Frame": 4631,
+            "PointCount": 1,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              6.0
+            ]
+          },
+          {
+            "Frame": 5245,
+            "PointCount": 1,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              6.0
+            ]
+          },
+          {
+            "Frame": 5858,
+            "PointCount": 1,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              6.0
+            ]
+          },
+          {
+            "Frame": 6471,
+            "PointCount": 2,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              12.8681946
+            ]
+          }
+        ],
+        "batches": 172,
+        "maxBatch": {
+          "Frame": 3307,
+          "Skill": 0,
+          "Dash": 2,
+          "PointCount": 5,
+          "Scheduled": 5,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            22.0,
+            11.0
+          ],
+          "Start": [
+            22.0,
+            11.0
+          ],
+          "Destination": [
+            -22.0,
+            9.0
+          ],
+          "LastPoint": [
+            1.8885355,
+            10.0858431
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "SecondPoint": [
+            15.04281,
+            10.6837645
+          ],
+          "ReplaySeed": null,
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "nearbyFrames": [
+          {
+            "frame": 3306,
+            "entities": 13,
+            "wallMs": 15.7606
+          },
+          {
+            "frame": 3307,
+            "entities": 16,
+            "wallMs": 18.8951
+          },
+          {
+            "frame": 3308,
+            "entities": 22,
+            "wallMs": 16.566
+          },
+          {
+            "frame": 3309,
+            "entities": 27,
+            "wallMs": 17.541
+          },
+          {
+            "frame": 3310,
+            "entities": 26,
+            "wallMs": 17.9788
+          },
+          {
+            "frame": 3311,
+            "entities": 29,
+            "wallMs": 17.2117
+          },
+          {
+            "frame": 3312,
+            "entities": 35,
+            "wallMs": 16.8086
+          },
+          {
+            "frame": 3313,
+            "entities": 34,
+            "wallMs": 12.9386
+          }
+        ]
+      },
+      {
+        "case": "repeat-natural-3",
+        "testDllSha256": "eeb79bf0c8d67fe10137e68be674b2ceb65094220991c855a628fafeedb214e9",
+        "driverSha256": "35d6596cb9b20db1aeca81141cb87cced8c2b2315f238d6e2a6a2694bedceab4",
+        "traceSha256": "b7f1b366c55ed45d7b8a650c0d2e3326df279b29a27ac9c339c06439d5b52744",
+        "wp0Sha256": "0f509fa3ee8e13adc729b872de5e86529948b65c23ef0f45f2376c329233f720",
+        "openingBatches": [
+          {
+            "Frame": 3299,
+            "PointCount": 1,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              6.0
+            ]
+          },
+          {
+            "Frame": 4631,
+            "PointCount": 1,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              6.0
+            ]
+          },
+          {
+            "Frame": 5244,
+            "PointCount": 1,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              6.0
+            ]
+          },
+          {
+            "Frame": 5857,
+            "PointCount": 421,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              2317.404
+            ]
+          },
+          {
+            "Frame": 6318,
+            "PointCount": 2,
+            "Start": [
+              0.0,
+              6.0
+            ],
+            "Destination": [
+              0.0,
+              7.0
+            ],
+            "LastPoint": [
+              0.0,
+              12.5278444
+            ]
+          }
+        ],
+        "batches": 161,
+        "maxBatch": {
+          "Frame": 5857,
+          "Skill": 0,
+          "Dash": 0,
+          "PointCount": 421,
+          "Scheduled": 421,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            0.0,
+            6.0
+          ],
+          "Destination": [
+            0.0,
+            7.0
+          ],
+          "LastPoint": [
+            0.0,
+            2317.404
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "SecondPoint": [
+            0.0,
+            12.8443661
+          ],
+          "ReplaySeed": null,
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "nearbyFrames": [
+          {
+            "frame": 5856,
+            "entities": 3,
+            "wallMs": 16.6949
+          },
+          {
+            "frame": 5857,
+            "entities": 3,
+            "wallMs": 17.2834
+          },
+          {
+            "frame": 5858,
+            "entities": 425,
+            "wallMs": 28.2012
+          },
+          {
+            "frame": 5859,
+            "entities": 846,
+            "wallMs": 129.652
+          },
+          {
+            "frame": 5860,
+            "entities": 1269,
+            "wallMs": 210.4884
+          },
+          {
+            "frame": 5861,
+            "entities": 2114,
+            "wallMs": 466.9505
+          },
+          {
+            "frame": 5862,
+            "entities": 2121,
+            "wallMs": 100.6556
+          },
+          {
+            "frame": 5863,
+            "entities": 2131,
+            "wallMs": 105.5918
+          }
+        ]
+      }
+    ],
+    "naturalLargeBatch": {
+      "case": "repeat-natural-3",
+      "frame": 5857,
+      "points": 421,
+      "secondY": 12.8443661,
+      "lastY": 2317.404,
+      "observedPeak": {
+        "frame": 5861,
+        "entities": 2114,
+        "wallMs": 466.9505
+      }
+    },
+    "stockFirstDashReplays": {
+      "1": {
+        "firstNativeBatch": {
+          "Frame": 3347,
+          "Skill": 0,
+          "Dash": 0,
+          "PointCount": 1,
+          "Scheduled": 1,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            0.0,
+            6.0
+          ],
+          "Destination": [
+            0.0,
+            7.0
+          ],
+          "LastPoint": [
+            0.0,
+            6.0
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "SecondPoint": null,
+          "ReplaySeed": 0,
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "modSha256": "eeb79bf0c8d67fe10137e68be674b2ceb65094220991c855a628fafeedb214e9",
+        "driverSha256": "35d6596cb9b20db1aeca81141cb87cced8c2b2315f238d6e2a6a2694bedceab4",
+        "wp0Sha256": "4c5030c64c9cf629f41bac32c3b0d306617c3244bd30b631d889ec0dbdd875ba",
+        "traceSha256": "9be14bb323df70280e9c0b208e1169aec29532089322e9bb453b51e79a76d5b9",
+        "maxLiveEntities": 210,
+        "combatMaxMs": 41.5168,
+        "openingFrames": [
+          {
+            "frame": 3346,
+            "entities": 3,
+            "wallMs": 17.3701
+          },
+          {
+            "frame": 3347,
+            "entities": 3,
+            "wallMs": 19.8052
+          },
+          {
+            "frame": 3348,
+            "entities": 5,
+            "wallMs": 20.8487
+          },
+          {
+            "frame": 3349,
+            "entities": 6,
+            "wallMs": 24.4611
+          },
+          {
+            "frame": 3350,
+            "entities": 8,
+            "wallMs": 10.1849
+          },
+          {
+            "frame": 3351,
+            "entities": 10,
+            "wallMs": 15.1393
+          },
+          {
+            "frame": 3352,
+            "entities": 10,
+            "wallMs": 13.9159
+          },
+          {
+            "frame": 3353,
+            "entities": 11,
+            "wallMs": 18.9788
+          },
+          {
+            "frame": 3354,
+            "entities": 11,
+            "wallMs": 14.3009
+          }
+        ]
+      },
+      "490": {
+        "firstNativeBatch": {
+          "Frame": 3342,
+          "Skill": 0,
+          "Dash": 0,
+          "PointCount": 490,
+          "Scheduled": 490,
+          "Speed": 300.0,
+          "Prefab": "枫叶柱发射器_无双风神",
+          "CastStart": [
+            0.0,
+            6.0
+          ],
+          "ResumeFrom": [
+            0.0,
+            6.0
+          ],
+          "Start": [
+            0.0,
+            6.0
+          ],
+          "Destination": [
+            0.0,
+            7.0
+          ],
+          "LastPoint": [
+            0.0,
+            2697.68457
+          ],
+          "Spacing": [
+            4.0,
+            7.0
+          ],
+          "SecondPoint": [
+            0.0,
+            12.9937515
+          ],
+          "ReplaySeed": 35840,
+          "MinDelayMs": 0.0,
+          "MaxDelayMs": 0.0
+        },
+        "modSha256": "eeb79bf0c8d67fe10137e68be674b2ceb65094220991c855a628fafeedb214e9",
+        "driverSha256": "35d6596cb9b20db1aeca81141cb87cced8c2b2315f238d6e2a6a2694bedceab4",
+        "wp0Sha256": "74c8753aebbfd395a8f31f90898ad0a4ce8f6d158b7b83d0eb0845073e6622e6",
+        "traceSha256": "fed0c376c7cff61fe24c8fe60a59f746c1b569d33312622dee9af0c1da6d1bd7",
+        "maxLiveEntities": 2497,
+        "combatMaxMs": 603.5199,
+        "openingFrames": [
+          {
+            "frame": 3341,
+            "entities": 3,
+            "wallMs": 17.2637
+          },
+          {
+            "frame": 3342,
+            "entities": 3,
+            "wallMs": 20.1106
+          },
+          {
+            "frame": 3343,
+            "entities": 494,
+            "wallMs": 35.6082
+          },
+          {
+            "frame": 3344,
+            "entities": 984,
+            "wallMs": 233.9008
+          },
+          {
+            "frame": 3345,
+            "entities": 1475,
+            "wallMs": 348.3279
+          },
+          {
+            "frame": 3346,
+            "entities": 2457,
+            "wallMs": 603.5199
+          },
+          {
+            "frame": 3347,
+            "entities": 2463,
+            "wallMs": 119.1258
+          },
+          {
+            "frame": 3348,
+            "entities": 2473,
+            "wallMs": 122.2768
+          },
+          {
+            "frame": 3349,
+            "entities": 2475,
+            "wallMs": 115.6284
+          }
+        ]
+      }
+    },
+    "pointCountCause": "The first native dash starts at (0,6), targets (0,7) and steps forward 4 to 7 units. The native loop tests j < distance(currentPoint, destination)/5.5. The first step overshoots. Once beyond the target, absolute distance increases on every forward step. It continues while cumulative forward travel exceeds 1 + 5.5*j. A random sequence with a positive cumulative excess can grow a 1-unit dash into hundreds of spawn points. Seeded captures use the same reviewed DLL, geometry, native RNG range, four-shot emitters and zero-delay callbacks; the driver seeds just the first dash, then restores the prior RNG state.",
+    "historicalLimit": "The original seed and point positions of the 714.11 ms capture are not recoverable. The exact-DLL seed experiment reproduces the same 490-point opening with default skill data. The original, the unmodified PR 277.85 ms spike and the controlled run show the same stepped entity births.",
+    "finalDriverReplays": {
+      "1": {
+        "seed": 0,
+        "points": 1,
+        "lastY": 6.0,
+        "maxEntities": 196,
+        "combatMaxMs": 39.6232,
+        "wp0Sha256": "95c0758cabb95e2174c93210d78026cfd00ef92ae4d6d1569cd5c02cf249e807",
+        "traceSha256": "2fe0c7631344ef4bee8e881c888c061dd6f0fd9c9014bfee0ca3c70c751e8227",
+        "driverSha256": "f2d80c2486fe298bfbff5caa3aaeeec01406de5caf423abf18ef22ec08398b96"
+      },
+      "490": {
+        "seed": 35840,
+        "points": 490,
+        "lastY": 2697.68457,
+        "maxEntities": 2503,
+        "combatMaxMs": 565.7227,
+        "wp0Sha256": "902436b12449c51493172cb27787200c39ff4aeff4fe4bc2e29f63cdb4000f44",
+        "traceSha256": "fc418aa3aceb1f5c155bb012023d13dc7d7b6bf0386507552ef0601f85c6bb05",
+        "driverSha256": "f2d80c2486fe298bfbff5caa3aaeeec01406de5caf423abf18ef22ec08398b96"
+      }
+    }
+  },
+  "leave": {
+    "window": "Maximum wall frame overlapping Leave.Total, including RestoreScene; nextSecond is the following 1 s. Inclusive profiler spans may nest. Times in ms.",
+    "targetMs": 50,
+    "treatments": {
+      "control": "Native Single switch.",
+      "low": "Single plus low background loading priority while restoring.",
+      "single": "Low priority; skip the explicit ClearUnused once; native Single automatic sweep still runs.",
+      "switch-control": "Unmodified Single switch, same diagnostic DLL as additive.",
+      "additive": "Load MainPanel additively, activate it, unload the prior Addressables scene, execute Resources.UnloadUnusedAssets and GC.Collect and await the resource operation before declaring return complete."
+    },
+    "runs": {
+      "control": {
+        "host": {
+          "testDllSha256": "2f9a5aeab62157e849d5b5605292cd0c905ea24bccffd10540da28040f6694e0",
+          "rawSha256": "f3f5f2e9975d088a913f417edb194f6ff92763ba262dd18b7309d0a091ee761c",
+          "wholeLeaveMax": {
+            "frame": 4568,
+            "wallMs": 337.004,
+            "entities": 0,
+            "gc0": 3,
+            "fromStartMs": 953.539,
+            "topInclusiveMs": [
+              [
+                "EarlyUpdate+UpdatePreloading",
+                200.882
+              ],
+              [
+                "Update+ScriptRunBehaviourUpdate",
+                117.761
+              ],
+              [
+                "ClearUnused",
+                107.126
+              ],
+              [
+                "TimeUpdate+WaitForLastPresentationAndUpdateTime",
+                14.104
+              ],
+              [
+                "PostLateUpdate+FinishFrameRendering",
+                2.573
+              ]
+            ]
+          },
+          "restoreMaxMs": 337.004,
+          "nextSecondMaxMs": 16.273,
+          "skippedClearFrames": [],
+          "unityLogSha256": "8722712d23cb7210a92fa64e5d52561174692951d89b8230d9924916411ace7d",
+          "nativeUnusedAssetsMs": [
+            {
+              "total": 147.1722,
+              "markObjects": 138.0613
+            },
+            {
+              "total": 153.3154,
+              "markObjects": 144.6616
+            }
+          ]
+        },
+        "client": {
+          "testDllSha256": "2f9a5aeab62157e849d5b5605292cd0c905ea24bccffd10540da28040f6694e0",
+          "rawSha256": "8b5945f3531e1851d157b710f102e11ce386694a8bc6fd9b191e3c0c5acac4cf",
+          "wholeLeaveMax": {
+            "frame": 4597,
+            "wallMs": 371.969,
+            "entities": 0,
+            "gc0": 2,
+            "fromStartMs": 948.351,
+            "topInclusiveMs": [
+              [
+                "Update+ScriptRunBehaviourUpdate",
+                178.393
+              ],
+              [
+                "EarlyUpdate+UpdatePreloading",
+                175.636
+              ],
+              [
+                "ClearUnused",
+                106.877
+              ],
+              [
+                "TimeUpdate+WaitForLastPresentationAndUpdateTime",
+                14.133
+              ],
+              [
+                "PostLateUpdate+FinishFrameRendering",
+                2.209
+              ]
+            ]
+          },
+          "restoreMaxMs": 371.969,
+          "nextSecondMaxMs": 16.231,
+          "skippedClearFrames": [],
+          "unityLogSha256": "1b5b32276ece0368dc407a3f0e3abd1e6d64e3ab0950b260e6b60961aab1c310",
+          "nativeUnusedAssetsMs": [
+            {
+              "total": 145.5623,
+              "markObjects": 136.8755
+            },
+            {
+              "total": 134.7333,
+              "markObjects": 126.5653
+            }
+          ]
+        }
+      },
+      "low": {
+        "host": {
+          "testDllSha256": "2f9a5aeab62157e849d5b5605292cd0c905ea24bccffd10540da28040f6694e0",
+          "rawSha256": "57cda69028b43bd7cef983d66b6612fc616b2b87f5a50c0cc796e4240a6b93fb",
+          "wholeLeaveMax": {
+            "frame": 4572,
+            "wallMs": 344.757,
+            "entities": 0,
+            "gc0": 3,
+            "fromStartMs": 948.384,
+            "topInclusiveMs": [
+              [
+                "EarlyUpdate+UpdatePreloading",
+                203.348
+              ],
+              [
+                "Update+ScriptRunBehaviourUpdate",
+                122.504
+              ],
+              [
+                "ClearUnused",
+                109.492
+              ],
+              [
+                "TimeUpdate+WaitForLastPresentationAndUpdateTime",
+                13.79
+              ],
+              [
+                "PostLateUpdate+FinishFrameRendering",
+                3.122
+              ]
+            ]
+          },
+          "restoreMaxMs": 344.757,
+          "nextSecondMaxMs": 16.286,
+          "skippedClearFrames": [],
+          "unityLogSha256": "1acc878965e2d0832c841984243e49853eb1c018711f335b1f9e8a7c21de0154",
+          "nativeUnusedAssetsMs": [
+            {
+              "total": 145.5967,
+              "markObjects": 136.2443
+            },
+            {
+              "total": 157.0056,
+              "markObjects": 147.8653
+            }
+          ]
+        },
+        "client": {
+          "testDllSha256": "2f9a5aeab62157e849d5b5605292cd0c905ea24bccffd10540da28040f6694e0",
+          "rawSha256": "45a527b7d13978ffe9a3c00f394bed3eacdd6d8966504761a7ac1439f9397ba1",
+          "wholeLeaveMax": {
+            "frame": 4606,
+            "wallMs": 406.649,
+            "entities": 0,
+            "gc0": 3,
+            "fromStartMs": 971.73,
+            "topInclusiveMs": [
+              [
+                "EarlyUpdate+UpdatePreloading",
+                202.25
+              ],
+              [
+                "Update+ScriptRunBehaviourUpdate",
+                186.398
+              ],
+              [
+                "ClearUnused",
+                115.859
+              ],
+              [
+                "TimeUpdate+WaitForLastPresentationAndUpdateTime",
+                14.137
+              ],
+              [
+                "PostLateUpdate+FinishFrameRendering",
+                2.324
+              ]
+            ]
+          },
+          "restoreMaxMs": 406.649,
+          "nextSecondMaxMs": 16.307,
+          "skippedClearFrames": [],
+          "unityLogSha256": "7f41e912d2858647bb3e2989e036ba1653409cd09452bb0a4b4e7696f0616154",
+          "nativeUnusedAssetsMs": [
+            {
+              "total": 157.8517,
+              "markObjects": 149.1912
+            },
+            {
+              "total": 137.7449,
+              "markObjects": 129.5431
+            }
+          ]
+        }
+      },
+      "single": {
+        "host": {
+          "testDllSha256": "2f9a5aeab62157e849d5b5605292cd0c905ea24bccffd10540da28040f6694e0",
+          "rawSha256": "1fb6aad55122cc4ac78cdac50509f2b11ab0ee1d4e2f90c686f06a785d6ff3d3",
+          "wholeLeaveMax": {
+            "frame": 4682,
+            "wallMs": 232.327,
+            "entities": 0,
+            "gc0": 2,
+            "fromStartMs": 853.819,
+            "topInclusiveMs": [
+              [
+                "EarlyUpdate+UpdatePreloading",
+                208.062
+              ],
+              [
+                "TimeUpdate+WaitForLastPresentationAndUpdateTime",
+                13.92
+              ],
+              [
+                "Update+ScriptRunBehaviourUpdate",
+                6.939
+              ],
+              [
+                "PostLateUpdate+FinishFrameRendering",
+                1.82
+              ],
+              [
+                "PreLateUpdate+ScriptRunBehaviourLateUpdate",
+                0.712
+              ]
+            ]
+          },
+          "restoreMaxMs": 232.327,
+          "nextSecondMaxMs": 16.813,
+          "skippedClearFrames": [
+            4682
+          ],
+          "unityLogSha256": "307b46666c03d962b242845474fdb427b354b2a4cfd382dac882ae48d0a9b278",
+          "nativeUnusedAssetsMs": [
+            {
+              "total": 145.3701,
+              "markObjects": 136.5866
+            }
+          ]
+        },
+        "client": {
+          "testDllSha256": "2f9a5aeab62157e849d5b5605292cd0c905ea24bccffd10540da28040f6694e0",
+          "rawSha256": "a2d4b0042037889447be0b7e252b1841789f1adca6630d60ea4ab517cc1c2f6f",
+          "wholeLeaveMax": {
+            "frame": 4660,
+            "wallMs": 266.559,
+            "entities": 0,
+            "gc0": 1,
+            "fromStartMs": 886.321,
+            "topInclusiveMs": [
+              [
+                "EarlyUpdate+UpdatePreloading",
+                178.171
+              ],
+              [
+                "Update+ScriptRunBehaviourUpdate",
+                70.688
+              ],
+              [
+                "TimeUpdate+WaitForLastPresentationAndUpdateTime",
+                13.782
+              ],
+              [
+                "PostLateUpdate+FinishFrameRendering",
+                2.293
+              ],
+              [
+                "PreLateUpdate+ScriptRunBehaviourLateUpdate",
+                0.682
+              ]
+            ]
+          },
+          "restoreMaxMs": 266.559,
+          "nextSecondMaxMs": 16.116,
+          "skippedClearFrames": [
+            4660
+          ],
+          "unityLogSha256": "82d9529206d424b20ac58d1b058aca542c9321c70e48e9d968c01c1a8c81fc82",
+          "nativeUnusedAssetsMs": [
+            {
+              "total": 139.2008,
+              "markObjects": 129.0058
+            }
+          ]
+        }
+      },
+      "switch-control": {
+        "host": {
+          "testDllSha256": "61aa58be3b1ef4909feab540bf72a81633d24160c9767e8e45449d62d88e12e0",
+          "rawSha256": "0df9bc01074f22b4cb57a78a848b42345e444ee3cc106b90adfb0d7540f7d4b0",
+          "wholeLeaveMax": {
+            "frame": 4564,
+            "wallMs": 347.678,
+            "entities": 0,
+            "gc0": 3,
+            "fromStartMs": 949.895,
+            "topInclusiveMs": [
+              [
+                "EarlyUpdate+UpdatePreloading",
+                205.246
+              ],
+              [
+                "Update+ScriptRunBehaviourUpdate",
+                123.862
+              ],
+              [
+                "ClearUnused",
+                110.371
+              ],
+              [
+                "TimeUpdate+WaitForLastPresentationAndUpdateTime",
+                14.061
+              ],
+              [
+                "PostLateUpdate+FinishFrameRendering",
+                2.88
+              ]
+            ]
+          },
+          "restoreMaxMs": 347.678,
+          "nextSecondMaxMs": 15.566,
+          "skippedClearFrames": [],
+          "unityLogSha256": "c93aff804837d95836fab4e7fe135a5ed01c73e34732eb6e43e4b810dccf3698",
+          "nativeUnusedAssetsMs": [
+            {
+              "total": 155.3584,
+              "markObjects": 146.8545
+            },
+            {
+              "total": 165.6279,
+              "markObjects": 153.9292
+            }
+          ]
+        },
+        "client": {
+          "testDllSha256": "61aa58be3b1ef4909feab540bf72a81633d24160c9767e8e45449d62d88e12e0",
+          "rawSha256": "0b58b19c2a0b4d1198e4a566b24430d76701016bdd9a96128342c6baf438eec8",
+          "wholeLeaveMax": {
+            "frame": 4591,
+            "wallMs": 376.119,
+            "entities": 0,
+            "gc0": 2,
+            "fromStartMs": 941.001,
+            "topInclusiveMs": [
+              [
+                "Update+ScriptRunBehaviourUpdate",
+                184.046
+              ],
+              [
+                "EarlyUpdate+UpdatePreloading",
+                174.411
+              ],
+              [
+                "ClearUnused",
+                108.728
+              ],
+              [
+                "TimeUpdate+WaitForLastPresentationAndUpdateTime",
+                14.214
+              ],
+              [
+                "PostLateUpdate+FinishFrameRendering",
+                1.985
+              ]
+            ]
+          },
+          "restoreMaxMs": 376.119,
+          "nextSecondMaxMs": 16.591,
+          "skippedClearFrames": [],
+          "unityLogSha256": "22599dba6ea927280f853c270fea66084cc9c93786e4a4f688f12ed4da440719",
+          "nativeUnusedAssetsMs": [
+            {
+              "total": 156.1214,
+              "markObjects": 147.6316
+            },
+            {
+              "total": 146.2006,
+              "markObjects": 138.233
+            }
+          ]
+        }
+      },
+      "additive": {
+        "host": {
+          "testDllSha256": "61aa58be3b1ef4909feab540bf72a81633d24160c9767e8e45449d62d88e12e0",
+          "rawSha256": "5cc1041caecb64c1089bdddeee60b8cce5226a1f7daa19fb0530df50de1d16aa",
+          "wholeLeaveMax": {
+            "frame": 4582,
+            "wallMs": 154.655,
+            "entities": 0,
+            "gc0": 0,
+            "fromStartMs": 978.422,
+            "topInclusiveMs": [
+              [
+                "EarlyUpdate+UpdatePreloading",
+                151.652
+              ],
+              [
+                "PostLateUpdate+FinishFrameRendering",
+                1.297
+              ],
+              [
+                "PreLateUpdate+ScriptRunBehaviourLateUpdate",
+                0.727
+              ]
+            ]
+          },
+          "restoreMaxMs": 154.655,
+          "nextSecondMaxMs": 18.093,
+          "skippedClearFrames": [
+            4581
+          ],
+          "unityLogSha256": "241ec13f813a4407f0f2a20d290d3d24d16f2845b7e2cdd575bdce6b177978c2",
+          "nativeUnusedAssetsMs": [
+            {
+              "total": 151.5983,
+              "markObjects": 142.7702
+            }
+          ],
+          "loaded": "MainPanel",
+          "unloaded": [
+            "Assets/AddressableAssets/Scene/营地/营地.unity"
+          ],
+          "releaseFrame": 4581,
+          "drainFrame": 4690
+        },
+        "client": {
+          "testDllSha256": "61aa58be3b1ef4909feab540bf72a81633d24160c9767e8e45449d62d88e12e0",
+          "rawSha256": "0461ce83981c70927bb48e4a008490cee93c83edc0d1cf5174fb53d01e518e35",
+          "wholeLeaveMax": {
+            "frame": 4595,
+            "wallMs": 194.034,
+            "entities": 0,
+            "gc0": 1,
+            "fromStartMs": 847.261,
+            "topInclusiveMs": [
+              [
+                "EarlyUpdate+UpdatePreloading",
+                191.262
+              ],
+              [
+                "PostLateUpdate+FinishFrameRendering",
+                1.189
+              ],
+              [
+                "PreLateUpdate+ScriptRunBehaviourLateUpdate",
+                0.628
+              ],
+              [
+                "ClearUnused",
+                0.011
+              ]
+            ]
+          },
+          "restoreMaxMs": 194.034,
+          "nextSecondMaxMs": 18.488,
+          "skippedClearFrames": [
+            4595
+          ],
+          "unityLogSha256": "cb0d9d05bfc0d17591eadcfbd86ed5c65a9fb25d3565e49a75eac62e100a2112",
+          "nativeUnusedAssetsMs": [
+            {
+              "total": 140.2051,
+              "markObjects": 129.4895
+            }
+          ],
+          "loaded": "MainPanel",
+          "unloaded": [
+            "Assets/AddressableAssets/Scene/营地/营地.unity"
+          ],
+          "releaseFrame": 4595,
+          "drainFrame": 4701
+        }
+      }
+    }
+  },
+  "targetedFixChecks": {
+    "buildAssertions": {
+      "CSharpDebug": 4138,
+      "CSharpRelease": 4138,
+      "PureDotNetDebug": 4100,
+      "PureDotNetRelease": 4100,
+      "Python": 11,
+      "PythonPackagingProvenance": 4
+    },
+    "unityFixtures": {
+      "host": {
+        "logSha256": "e721313ed2ae402113a09794e27fd6800940c64f7ec28935b4fab0b9ae780f9a",
+        "observed": "template=Transform,SpriteRenderer outline=2x2-after-fault"
+      },
+      "client": {
+        "logSha256": "fb5ecf0d24961b1556751eff70d73ad5e59b442951a4a5d8322230905ff6b030",
+        "observed": "template=Transform,SpriteRenderer outline=2x2-after-fault"
+      }
+    },
+    "gateRunner": {
+      "error": {
+        "attempts": 1,
+        "accepted": 0,
+        "errors": [
+          "injected formal save guard failure"
+        ]
+      },
+      "missing": {
+        "attempts": 1,
+        "accepted": 0,
+        "errors": [
+          "Expected exactly one measured hero encounter"
+        ]
+      },
+      "wrong": {
+        "attempts": 4,
+        "accepted": 2,
+        "errors": []
+      }
+    },
+    "offlineInstaller": {
+      "reportSha256": "c1789afb16a62379bdb06d647c02b7a1cb7ae55caaa507edc47a315907982058",
+      "installerSha256": "001f0155eaf1f8e289dcbae41c04e864eae2fe3fe507977c2cefd5434c8bfb2b",
+      "win64ZipSha256": "8ca7bc533f09f7435e94e391c46a1f61f7edfe5da20d8619d612775e74267a44",
+      "Passed": true,
+      "Version": "1.2.0",
+      "ModSha256": "facad838869f32471077d473854305455a99515dec328e6847c66d0d3978b2ea",
+      "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+      "OutsideSteamDiscoveryAndManualInstall": true,
+      "InsideFreshInstall": true,
+      "UpgradeFrom055Layout": false,
+      "UpgradeFromRelease": "1.1.0",
+      "UninstallPreservedPluginsAndConfig": true,
+      "NonInteractiveInstall": true,
+      "Cancelled": true,
+      "UnsupportedBuildRejected": true,
+      "UnknownWinhttpRejected": true,
+      "IncompatibleLoaderRejected": true,
+      "MissingWinhttpRejected": true,
+      "UnknownAlternateProxyRejected": true,
+      "AlternateDoorstopProxyPreserved": true,
+      "AlternateProxyWithIniCommentPreserved": true,
+      "DisabledLoadersRejected": true,
+      "MissingTargetsRejected": true,
+      "FormalSaveFilesChecked": 4,
+      "FormalSavesUnchanged": true,
+      "PackagedRuntimeStarted": true,
+      "PackagedRuntimeLogSha256": "8c3ea7054b3d1688e583c1b9e1dfe0875a6dbb18c50ff032fddb404711fd152f",
+      "PackagedRuntimeSaveIsolation": "Validation driver redirected native writes to copies; the installed DLLs were verified unchanged"
+    }
+  },
+  "targetGame": {
+    "SteamVersion": "1.0.91",
+    "BuildID": 23940636
+  }
+}

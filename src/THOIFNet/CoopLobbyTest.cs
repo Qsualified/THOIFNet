@@ -117,6 +117,13 @@ internal static class CoopLobbyTest
         Plugin.Log.LogInfo($"LOBBY click-to-render={timer.Elapsed.TotalMilliseconds:F2} ms");
         Check(!menu.gameObject.activeInHierarchy,"native menu hidden by room page");
         yield return null;
+        if(Plugin.Instance.Room==null)
+        {
+            var page=CoopLobbyPage.Instance!;
+            var refresh=page.RefreshCount;
+            for(int i=0;i<16;i++) yield return null;
+            Check(page.RefreshCount==refresh,"idle lobby does not refresh for 16 unchanged frames");
+        }
     }
 
     internal static IEnumerator OpenPauseSettings(PausePanel pause)
@@ -215,18 +222,26 @@ internal static class CoopLobbyTest
         var tintBefore=PlayerMarkers.Tint;
         var arrowsBefore=PlayerMarkers.Arrows;
         var outlineBefore=PlayerMarkers.OutlineEnabled;
+        var p2=preview.Find("P2").GetComponent<Image>();
+        var originalSprite=p2.sprite;
         PlayerMarkers.Tint=true;
         PlayerMarkers.Arrows=true;
         PlayerMarkers.OutlineEnabled=true;
-        yield return null;
-        var p2=preview.Find("P2").GetComponent<Image>();
+        yield return Wait("initial tinted portrait",()=>p2.sprite!=originalSprite);
         var previousSprite=p2.sprite;
         Click("PalettePrevious");
-        yield return null;
-        Check(p2.sprite!=previousSprite && preview.Find("P1Arrow").GetComponent<Image>().enabled &&
+        yield return new WaitForEndOfFrame();
+        bool noUntintedFrame=p2.sprite!=originalSprite;
+        yield return Wait("new tinted portrait",()=>{
+            noUntintedFrame&=p2.sprite!=originalSprite;
+            return p2.sprite!=originalSprite && p2.sprite!=previousSprite;
+        });
+        Check(noUntintedFrame,"uncached palette change does not flash the original portrait");
+        Check(preview.Find("P1Arrow").GetComponent<Image>().enabled &&
             preview.Find("P2Outline").GetComponent<Image>().enabled,"palette, arrows and outline update the portraits");
         Click("PaletteNext");
         Check(PlayerMarkers.ColorIndex==palette,"both palette directions wrap through the same presets");
+        yield return Wait("cached tinted portrait",()=>p2.sprite==previousSprite);
         if(role=="host") yield return Capture("03-viewA-settings");
         else yield return Capture(role+"-settings");
         PlayerMarkers.Tint=tintBefore;
@@ -343,10 +358,10 @@ internal static class CoopLobbyTest
             Mark("disconnect-abort");
             yield return EnterReady();
             yield return Wait("final countdown",()=>session.LobbySeconds==3);
-            var start=Time.realtimeSinceStartupAsDouble;
+            var start=NativeLobbyPage.Field<double>(session,"startAt")-3;
             ScreenCapture.CaptureScreenshot(Path.Combine(run!,role+"-room.png"));
             yield return Wait("automatic start",()=>CoopSession.Hero!=null);
-            Check(Time.realtimeSinceStartupAsDouble-start>=2.8,"host runs the full three-second countdown");
+            Check(session.LobbyEntryStarted-start>=3,"host runs the full three-second countdown");
         }
         else if(role=="guest")
         {
@@ -426,6 +441,8 @@ internal static class CoopLobbyTest
 
         yield return Wait("both entered the original Hero campaign",()=>CoopSession.Hero?.CampEntered==true &&
             !CoopSession.Starting && !LoadingPanel.Instance.gameObject.activeInHierarchy);
+        if(Environment.GetEnvironmentVariable("THOIFNET_A08")!=null)
+            Plugin.Log.LogInfo(FormattableString.Invariant($"A08 {role} entryMs={(Time.realtimeSinceStartupAsDouble-plugin.Room!.LobbyEntryStarted)*1000:F1}"));
         Check(!CoopLobbyPage.IsOpen && CoopSession.Hero!.Level==-1,"room page closes and native camp loads");
         Mark(role+"-entered");
         yield return Wait("both camps loaded",()=>Seen("host-entered") && Seen("guest-entered"));

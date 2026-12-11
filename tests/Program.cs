@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
+using System.Threading.Tasks;
 using LiteNetLib;
 using LiteNetLib.Utils;
 using THOIFNet;
@@ -24,6 +25,80 @@ if(args is ["--pair-startup-fixtures",var fixtureDirectory])
     return;
 }
 if(args is not ["--protocol-only"]) PairStoreChecks.Run(Check);
+{
+    var write=new TaskCompletionSource<bool>();
+    var completed=false;
+    var released=false;
+    Exception failure=null;
+    System.Collections.IEnumerator FinishPairWrite()
+    {
+        try
+        {
+            foreach(var frame in TransitionCoroutine.WaitFor(write.Task)) yield return frame;
+            completed=true;
+        }
+        finally {released=true;}
+    }
+    using(var transition=TransitionCoroutine.Run(FinishPairWrite(),ex=>failure=ex).GetEnumerator())
+    {
+        Check(transition.MoveNext() && transition.Current==null && !completed,
+            "A14 an unfinished pair write gives control back to the frame");
+        Check(transition.MoveNext() && !completed && !released,
+            "A14 continued polling cannot complete the transition ahead of the write");
+        write.SetResult(true);
+        Check(!transition.MoveNext() && completed && released && failure==null,
+            "A14 successful durability allows transition completion");
+    }
+    var writeError=new IOException("pair write failed");
+    write=new TaskCompletionSource<bool>();
+    completed=released=false;
+    using(var transition=TransitionCoroutine.Run(FinishPairWrite(),ex=>failure=ex).GetEnumerator())
+    {
+        Check(transition.MoveNext(),"A14 a delayed fault can arrive while the transition is waiting");
+        write.SetException(writeError);
+        Check(!transition.MoveNext() && !completed && released && failure==writeError,
+            "A14 the guarded transition observes a failed write and releases the iterator");
+    }
+    write=new TaskCompletionSource<bool>();
+    completed=released=false;
+    using(var transition=TransitionCoroutine.Run(FinishPairWrite(),ex=>failure=ex).GetEnumerator())
+    {
+        write.SetCanceled();
+        Check(!transition.MoveNext() && !completed && released && failure is OperationCanceledException,
+            "A14 canceled writes cannot complete the transition");
+    }
+}
+{
+    var queue=new PerformanceReportQueue();
+    using var release=new ManualResetEventSlim();
+    var failure=new IOException("report write failed");
+    var firstFinished=false;
+    var secondSawFirst=false;
+    queue.Enqueue("first.json",false,()=>{
+        release.Wait();
+        firstFinished=true;
+        throw failure;
+    });
+    queue.Enqueue("second.json",true,()=>secondSawFirst=firstFinished);
+    Check(!queue.TryTakeCompleted(out _),"A13 report publication does not wait for an unfinished write");
+    release.Set();
+    queue.Wait();
+    Check(secondSawFirst,"A13 shutdown drains the writes in order even after a failure");
+    Check(queue.TryTakeCompleted(out var first) && first.Path=="first.json" && !first.Manual &&
+        first.Work.Exception?.InnerException==failure,"A13 the failed write is published with its error");
+    Check(queue.TryTakeCompleted(out var second) && second.Path=="second.json" && second.Manual &&
+        second.Work.IsCompletedSuccessfully && !queue.TryTakeCompleted(out _),"A13 the successful write is published once");
+}
+{
+    var failure=new InvalidOperationException("camp load failed");
+    var next=Task.FromResult(1);
+    var failed=HeroCampWork.Append(Task.FromException(failure),next);
+    Check(failed.IsFaulted && failed.Exception!.InnerException==failure,"F01 subsequent success preserves a camp failure");
+    var canceled=HeroCampWork.Append(Task.FromCanceled(new CancellationToken(true)),next);
+    Check(canceled.IsCanceled,"F01 subsequent success preserves camp cancellation");
+    Check(HeroCampWork.Append(Task.CompletedTask,next)==next && next.IsCompletedSuccessfully,
+        "F01 successful camp work is replaced without accumulating tasks");
+}
 {
     var pool=new ReplicaPoolBudget<string,string>(4,9,2,3,2,2);
     var ordinary=ReplicaPoolPriority.Ordinary;
@@ -60,6 +135,31 @@ if(args is not ["--protocol-only"]) PairStoreChecks.Run(Check);
     pool.Clear();
     Check(pool.Idle==0 && pool.Nodes==0 && pool.Deferred==0 && !pool.TryTake("boss",out _),"epoch clear empties all idle and deferred instances");
 
+    pool.Return("bullet","safe",2,ordinary);
+    pool.Return("bullet","also safe",2,ordinary);
+    pool.Return("bullet","deferred",2,ordinary);
+    pool.Return("player","bound player",3,critical);
+    destroyed.Clear();
+    pool.RetainIdle((key,_)=>key=="bullet",destroyed.Add);
+    Check(pool.Idle==2 && pool.Nodes==4 && pool.Deferred==0 && pool.DeferredNodes==0 &&
+        destroyed.SequenceEqual(new[]{"bound player","deferred"}),"retry retains only resettable idle instances");
+    Check(pool.TryTake("bullet",out var retry) && retry=="also safe" && pool.Nodes==2,
+        "retry retention preserves bucket order and charges retained nodes");
+
+    var indexed=new ReplicaPoolBudget<string,string>(3,20,3,3,3,3);
+    indexed.Return("a","a1",1,ordinary);
+    indexed.Return("b","b1",1,ordinary);
+    indexed.Return("a","a2",1,ordinary);
+    indexed.Return("c","c1",1,frequent);
+    indexed.Return("d","d1",1,frequent);
+    Check(indexed.DeferredReplicas().SequenceEqual(new[]{"a1","b1"}),
+        "B07 advancing a bucket head reorders it against other buckets of the same priority");
+    indexed.RetainIdle((_,value)=>value!="a2",_=>{});
+    indexed.Return("e","e1",1,ordinary);
+    indexed.Return("f","f1",20,ordinary);
+    Check(indexed.DeferredReplicas().SequenceEqual(new[]{"f1"}) && indexed.IdleReplicas().Contains("e1"),
+        "B07 retention updates eligibility and rejects an incoming replica without partial eviction");
+
     var burst=new ReplicaPoolBudget<string,int>(432,1536,64,128,16,24);
     for(int i=0;i<344;i++) burst.Return("bullet",i,1,ordinary);
     var retiredBullets=new List<int>();
@@ -75,6 +175,19 @@ if(args is not ["--protocol-only"]) PairStoreChecks.Run(Check);
     Check(burst.Drain(retiredBullets.Add)==24 && retiredBullets.Count==48 && burst.Deferred==232 &&
         burst.CreationAttempts(10,priority:false)==10 && burst.CreationAttempts(3,priority:true)==3,
         "the second destruction batch remains bounded and both queues regain their normal allowance");
+
+    var destruction=new ReplicaPoolBudget<string,int>(1,10,1,1,1,24);
+    destruction.Return("idle",0,1,ordinary);
+    destruction.Return("idle",1,9,ordinary);
+    destruction.Return("idle",2,2,ordinary);
+    destruction.Return("idle",3,2,ordinary);
+    var finished=new List<int>();
+    Check(destruction.Drain(finished.Add,nodeBudget:4)==1 && finished.SequenceEqual(new[]{1}),
+        "destruction budget allows one oversized hierarchy to make progress");
+    Check(destruction.Drain(finished.Add,nodeBudget:4,deadline:0)==1 && destruction.DeferredNodes==2,
+        "expired frame budget stops after the first hierarchy");
+    Check(destruction.Drain(finished.Add,nodeBudget:4)==1 && finished.SequenceEqual(new[]{1,2,3}),
+        "deferred destruction preserves order across node and time budgets");
 
     var life=new ReplicaSceneLifetime();
     var sceneGeneration=life.SceneGeneration;
@@ -106,6 +219,40 @@ try
     durableStore.Begin(run,a,new[]{new HeroMeta(),new HeroMeta()});
     durableStore.PendingWrite.GetAwaiter().GetResult();
     Check(durableStore.DurableRevision==1 && new HeroPairStore(isolatedRevision.FullName,b,a).DurableRevision==1,"new and reloaded revisions reflect disk");
+    var reloaded=new HeroPairStore(isolatedRevision.FullName,b,a);
+    var cleanCoins=reloaded.Current!.Players[0].Coins;
+    reloaded.Current.Players[0].Coins++;
+    reloaded.Current.Camp.Performances.Add("runtime","edited");
+    var reopened=new HeroPairStore(isolatedRevision.FullName,a,b);
+    Check(reopened.Current!.Players[0].Coins==cleanCoins && reopened.Current.Camp.Performances.Count==0,
+        "A18 cached history keeps runtime changes out of subsequent reads");
+    var part=Directory.GetFiles(reloaded.PartsPath).Single();
+    var originalPart=File.ReadAllText(part);
+    File.WriteAllText(part,originalPart+"corrupt");
+    try
+    {
+        Reject(()=>new HeroPairStore(isolatedRevision.FullName,b,a),"A18 cached history checks the segment on disk again");
+    }
+    finally {File.WriteAllText(part,originalPart);}
+    var cachePaths=Enumerable.Range(0,7).Select(i=>Directory.CreateDirectory(Path.Combine(isolatedRevision.FullName,"cache-"+i)).FullName).ToArray();
+    var cacheName=Path.GetFileName(reopened.FilePath);
+    for(int i=0;i<5;i++) File.WriteAllLines(Path.Combine(cachePaths[i],cacheName),new[]{reopened.Head,reopened.Lines[0]});
+    var cachedStores=cachePaths.Take(4).Select(path=>new HeroPairStore(path,a,b)).ToArray();
+    _=new HeroPairStore(cachePaths[0],a,b);
+    _=new HeroPairStore(cachePaths[4],a,b);
+    Check(ReferenceEquals(cachedStores[0].Lines[0],new HeroPairStore(cachePaths[0],a,b).Lines[0]) &&
+        !ReferenceEquals(cachedStores[1].Lines[0],new HeroPairStore(cachePaths[1],a,b).Lines[0]),
+        "A18 history entry limit evicts the least recently loaded pair");
+    var paddedPayload=reopened.Lines[0].Substring(65)+new string(' ',600000);
+    var paddedHead=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(paddedPayload))).ToLowerInvariant();
+    var paddedLine=paddedHead+" "+paddedPayload;
+    foreach(var path in cachePaths.Skip(5)) File.WriteAllLines(Path.Combine(path,cacheName),new[]{paddedHead,paddedLine});
+    var largeHistory=new HeroPairStore(cachePaths[5],a,b);
+    _=new HeroPairStore(cachePaths[6],a,b);
+    Check(!ReferenceEquals(largeHistory.Lines[0],new HeroPairStore(cachePaths[5],a,b).Lines[0]),
+        "A18 total text budget evicts a history even below the entry limit");
+    File.WriteAllLines(Path.Combine(cachePaths[6],cacheName),new[]{paddedHead,paddedLine+"corrupt"});
+    Reject(()=>new HeroPairStore(cachePaths[6],a,b),"A18 evicted histories still verify every line digest");
     using var held=new FileStream(durableStore.FilePath+".lock",FileMode.Open,FileAccess.ReadWrite,FileShare.None);
     durableStore.Finish(run);
     bool failed=false;
@@ -145,7 +292,14 @@ writer.Reset();writer.Put("abc");
 var malformed=writer.CopyData();Array.Resize(ref malformed,malformed.Length-1);
 Reject(()=>Protocol.ReadString(new NetDataReader(malformed),32),"truncated string");
 
-Check(Protocol.Version==25,"protocol version 25");
+Check(Protocol.Version==26,"protocol version 26");
+Check((byte)Message.HeroViewDelta==64 && Protocol.CarriesRevision(Message.HeroViewDelta) &&
+    Protocol.ValidDelivery(Message.HeroViewDelta,Protocol.ControlChannel,DeliveryMethod.ReliableOrdered),"dialogue delta uses a new ordered message");
+writer.Reset();writer.Put(8u);writer.Put(7u);
+Check(Protocol.ReadViewRevision(new NetDataReader(writer.CopyData()))==(8u,7u),"dialogue revision round trip");
+Check(!Protocol.AcceptViewRevision(6,8,7) && !Protocol.AcceptViewRevision(8,7,6),"dialogue discards gapped and old deltas");
+Check(Protocol.AcceptViewRevision(6,9,0) && Protocol.AcceptViewRevision(9,10,9) &&
+    !Protocol.AcceptViewRevision(0,10,9),"dialogue baseline restores deltas after loss and reconnect");
 Check(Protocol.ReliableChannel(Message.HeroToBoss)==Protocol.ControlChannel &&
     Protocol.ReliableChannel(Message.BossToHero)==Protocol.ControlChannel &&
     !Protocol.LatestOnly(Message.HeroToBoss) && !Protocol.LatestOnly(Message.BossToHero),
@@ -288,6 +442,7 @@ Check(Math.Abs(poseHistory.Observe(1.31f,1.32f).FrozenMs-50)<.01f,"freeze starts
 poseHistory.Clear();
 Check(!poseHistory.Ready && poseHistory.LatestTime==0 && poseHistory.Observe(2,2).HistorySpanMs==0,"cleared history hides previous life");
 
+#if THOIFNET_GAME_ASSERTIONS
 RenderPose TestPose(float x,string sprite)=>new() {Position=new UnityEngine.Vector3(x,0,0),
     Rotation=UnityEngine.Quaternion.identity,AnimationId=1,AnimationTime=x,Sprite=sprite,
     Active=true,Visible=true,FlipX=x>0,FlipY=x<0,Loop=true,Particles=1};
@@ -387,6 +542,8 @@ foreach(var capacity in new[]{8,16})
     Check(PoseBuffer.PrepareForSpawn(buffers,otherCapacity) && buffers.All(x=>x.Capacity==otherCapacity && !x.Ready) &&
         !ReferenceEquals(previous,buffers[0]),"detect and correct pooled capacity mismatch "+capacity);
 }
+
+#endif
 
 using(var emptyMetric=System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(new FrameHistogram().Report)))
     Check(emptyMetric.RootElement.GetProperty("P99").ValueKind==System.Text.Json.JsonValueKind.Null,"empty frame histogram unavailable");
@@ -803,14 +960,19 @@ foreach(var continuousFirst in new[]{false,true})
 {
     var timeline=new SpriteTimeline();
     timeline.Reset(8,"initial");
+#if THOIFNET_GAME_ASSERTIONS
     var poses=new PoseBuffer();
     poses.Push(9,new RenderPose {Sprite="initial"});
+#endif
     writer.Reset();Protocol.WriteVisual(writer,17,30,0,1,9,"target");
     var visual=Protocol.ReadVisual(new NetDataReader(writer.CopyData()));
     Check(visual==(17u,30u,(ushort)0,1u,9f,"target"),"Visual carries epoch, life, node, revision and host time");
     Check(timeline.Push(visual.Revision,visual.Time,visual.Sprite,12),"late Visual queues without another snapshot");
-    Check(timeline.Sample(8.99f)=="initial" && timeline.Sample(9)=="target" && poses.Sample(9).Sprite=="initial",
+    Check(timeline.Sample(8.99f)=="initial" && timeline.Sample(9)=="target",
         "independent sprite playback switches a stationary entity at the effective time");
+#if THOIFNET_GAME_ASSERTIONS
+    Check(poses.Sample(9).Sprite=="initial","sprite playback leaves the render pose unchanged");
+#endif
     Check(ReplicaPresentation.SpriteReady(true,true,timeline.Sample(9),"target"),"real target remains the first-frame sprite criterion");
     Check(!timeline.Push(1,9,"duplicate",12) && !timeline.Push(0,10,"old",12),"duplicate and old revisions are ignored");
     writer.Reset();Protocol.WriteVisual(writer,17,30,0,2,10,"");
@@ -839,8 +1001,8 @@ foreach(var (channel,types) in new[]{
         Check(Protocol.ValidDelivery(type,channel,DeliveryMethod.ReliableOrdered),"reliable route "+type);
         Check(!Protocol.ValidDelivery(type,(byte)((channel+1)%Protocol.ChannelsCount),DeliveryMethod.ReliableOrdered),"wrong reliable route "+type);
     }
-Check(Protocol.ValidDelivery(Message.HeroFixedMotion,0,DeliveryMethod.Unreliable) &&
-    !Protocol.ValidDelivery(Message.HeroFixedMotion,0,DeliveryMethod.ReliableOrdered),"fixed animation latest-only route");
+Check(Protocol.ValidDelivery(Message.HeroViewMotion,0,DeliveryMethod.Unreliable) &&
+    !Protocol.ValidDelivery(Message.HeroViewMotion,0,DeliveryMethod.ReliableOrdered),"fixed animation latest-only route");
 Check(!Protocol.ValidDelivery(Message.PairRecord,0,DeliveryMethod.Unreliable) &&
     !Protocol.ValidDelivery(Message.InputEdges,0,DeliveryMethod.Unreliable),"ordered history and edge delivery enforced");
 foreach(var type in new[]{Message.BeginHero,Message.HeroScene,Message.CampState,Message.RewardChoice,Message.TradeState,Message.HeroTerminal})
@@ -876,6 +1038,58 @@ Reject(()=>Protocol.ReadPairChunk(new NetDataReader(new byte[Protocol.MaxDatagra
 Reject(()=>Protocol.ReadPairChunk(new NetDataReader(new byte[]{2,0}),66),"invalid history chunk marker");
 Check(Protocol.RegularSnapshotBudget(0,0,1000)==8000 && Protocol.RegularSnapshotBudget(0,8,1000)==2000 &&
     Protocol.RegularSnapshotBudget(12000,8,1000)==0,"ordinary visual quota yields to backlog and priority bytes");
+#if THOIFNET_GAME_ASSERTIONS
+{
+    var skeleton=new Spine.SkeletonData();
+    foreach(var name in new[]{"idle","fire"})
+        skeleton.Animations.Add(new Spine.Animation(name,new Spine.ExposedList<Spine.Timeline>(),1));
+    var index=SkeletonAnimationIndex.For(skeleton);
+    Check(ReferenceEquals(index,SkeletonAnimationIndex.For(skeleton)) &&
+        !ReferenceEquals(index,SkeletonAnimationIndex.For(new Spine.SkeletonData())),"B03 animation table follows SkeletonData identity");
+    Check(index.Count==2 && index[(ushort)0]=="" && index[(ushort)1]=="idle" && index["fire"]==2,
+        "B03 animation IDs are one-based in source order");
+    Check(ReferenceEquals(SkeletonAnimationIndex.For(null),SkeletonAnimationIndex.For(null)) &&
+        SkeletonAnimationIndex.For(null).Count==0,"B03 non-skeletons share the empty index");
+    var stateData=new Spine.AnimationStateData(skeleton);
+    var first=new Spine.AnimationState(stateData).SetAnimation(0,"idle",true);
+    var second=new Spine.AnimationState(stateData).SetAnimation(0,"idle",true);
+    first.TrackTime=.5f;
+    Check(second.TrackTime==0 && ReferenceEquals(first.Animation,second.Animation),"B03 shared animation data keeps playback independent");
+}
+#endif
+Check((byte)Message.HudValues==66 && (byte)Message.HudAppearance==67 &&
+    Protocol.ValidDelivery(Message.HudValues,0,DeliveryMethod.Unreliable) &&
+    Protocol.ValidDelivery(Message.HudAppearance,0,DeliveryMethod.ReliableOrdered) &&
+    !Protocol.ValidDelivery(Message.TestHudPositions,0,DeliveryMethod.Unreliable),"HUD values, assets and test positions use distinct routes");
+var stageLook=new HudAppearance(4,7,("Boss","Background","Portrait","Spell","Stage","Total"));
+writer.Reset();Protocol.WriteHudAppearance(writer,stageLook);
+var lookReader=new NetDataReader(writer.CopyData());
+var roundTripLook=Protocol.ReadHudAppearance(lookReader);
+Check(roundTripLook.Matches(4,7) && roundTripLook.Assets==stageLook.Assets && lookReader.AvailableBytes==0,
+    "HUD appearance round trips all six strings");
+writer.Reset();writer.Put(4u);writer.Put(88u);writer.Put(7u);writer.Put((byte)3);
+var hudHeader=Protocol.ReadHudValuesHeader(new NetDataReader(writer.CopyData()));
+Check(hudHeader==(4u,88u,7u,(byte)3),"HUD values header decodes without an appearance packet");
+HudAppearance receivedLook=default;
+Check(!receivedLook.Matches(hudHeader.Epoch,hudHeader.Appearance) &&
+    roundTripLook.NewerThan(4,receivedLook),"HUD values advance while appearance is in flight");
+receivedLook=roundTripLook;
+Check(!new HudAppearance(4,6,stageLook.Assets).NewerThan(4,receivedLook) &&
+    !receivedLook.NewerThan(5,default) && receivedLook.Matches(hudHeader.Epoch,hudHeader.Appearance),
+    "HUD accepts the recovered appearance and rejects stale versions and epochs");
+Check(new HudAppearance(4,8,stageLook.Assets).NewerThan(4,receivedLook) && !receivedLook.Matches(4,8) &&
+    receivedLook.Matches(4,7),"HUD appearance and values can arrive in either order");
+var nextLook=new HudAppearance(4,8,("Boss","Background","Portrait","Next Spell","Next Stage","Total"));
+Check(receivedLook.ShowBoss(100,4,7) && !receivedLook.ShowBoss(150,4,8) && nextLook.ShowBoss(150,4,8),
+    "HUD hides the boss panel when new health arrives before the matching stage name and icon");
+writer.Reset();Protocol.WriteHeroNodeMotion(writer,7,42,-12,1.3f,2,90,147,0x0102ff90);
+Check(writer.Length==Protocol.HeroNodeMotionSize &&
+    Protocol.ReadHeroNodeMotion(new NetDataReader(writer.CopyData()))==(7,42,-12,1.3f,2,90,147,0x0102ff90),
+    "child motion round trips pose and graphic color");
+Check(!Protocol.AcceptHeroNodeMotion(7,8,50,40) && !Protocol.AcceptHeroNodeMotion(9,8,50,40) &&
+    !Protocol.AcceptHeroNodeMotion(8,8,39,40),"child motion rejects old/future layouts and reordered samples");
+Check(Protocol.AcceptHeroNodeMotion(8,8,51,40) && Protocol.AcceptHeroNodeMotion(8,8,51,null),
+    "repeated final child pose restores a lost sample or joins after the baseline");
 writer.Reset();Protocol.WriteHeroMotion(writer,new HeroViewMotion(.5f,192,255,128,1.1f,.4f,64,32));
 var motionBytes=writer.CopyData();var motion=Protocol.ReadHeroMotion(new NetDataReader(motionBytes));
 Check(motionBytes.Length==17 && motion.ParticleRate==.5f && motion.SceneAlpha==255 && motion.SelectionAlpha==128 &&
@@ -1182,10 +1396,10 @@ foreach(var simulated in new[]{false,true})
     Check(server.Start(0) && client.Start(),"start UDP");
     if (!simulated)
     {
-        var oldKey="THOIFNet/24/game/mod/"+new string('0',6);
+        var oldKey=Protocol.Key(25,"game","mod");
         DisconnectReason? rejected=null;
         clientEvents.PeerDisconnectedEvent+=(p,info)=>rejected=info.Reason;
-        foreach(var (hostKey,guestKey,versions) in new[]{(key,oldKey,"25 host / 24 guest"),(oldKey,key,"24 host / 25 guest")})
+        foreach(var (hostKey,guestKey,versions) in new[]{(key,oldKey,"26 host / 25 guest"),(oldKey,key,"25 host / 26 guest")})
         {
             listenerKey=hostKey;rejected=null;
             client.Connect("127.0.0.1",server.LocalPort,guestKey);
@@ -1199,7 +1413,7 @@ foreach(var simulated in new[]{false,true})
     client.Connect("127.0.0.1",server.LocalPort,key);
     var clock=Stopwatch.StartNew();
     while((serverPeer==null || clientPeer==null) && clock.ElapsedMilliseconds<8000) {server.PollEvents();client.PollEvents();Thread.Sleep(5);}
-    Check(serverPeer!=null && clientPeer!=null,"25 host / 25 guest connect UDP "+simulated);
+    Check(serverPeer!=null && clientPeer!=null,"26 host / 26 guest connect UDP "+simulated);
     for(uint i=1;i<=120;i++)
     {
         writer.Reset();Protocol.WriteInput(writer,new InputSample(i,64,0,0,0,0,32767,0,0,0));
@@ -1263,7 +1477,7 @@ foreach(var simulated in new[]{false,true})
     clock.Restart();
     while((history<40 || !pause || !action || !ack || waiting==0) && clock.ElapsedMilliseconds<5000)
     {
-        var stats=serverPeer.GetReliableQueueStats(Protocol.PairChannel,true);
+        var stats=serverPeer.GetReliableQueueCounts(Protocol.PairChannel,true);
         int packets=Math.Min(40-sentHistory,Protocol.PairFrameBudget(stats.InFlight,stats.Queued,1000)/1000);
         peakBurst=Math.Max(peakBurst,packets);
         for(int i=0;i<packets;i++) SendStream(Message.PairRecord,w=>{w.Put(true);w.Put(record);});
@@ -1274,6 +1488,9 @@ foreach(var simulated in new[]{false,true})
     Check(pause && action && ack && history==40 && waiting==41 && durable==40,"pause rejection and input ACK arrive while scene revision is held");
     durable=41;
     Check(!Protocol.WaitForRevision(Message.HeroScene,waiting,durable,false),"queued scene can release after disk revision catches up");
+    var drained=SpinWait.SpinUntil(()=>serverPeer.GetReliableQueueCounts(Protocol.PairChannel,true)==(0,0),1000);
+    Check(drained && serverPeer.GetReliableQueueStats(Protocol.PairChannel,true).InFlight==0,
+        "C01 acknowledged history leaves both queue and window empty");
     client.Stop();server.Stop();
 }
 // Model a UDP tunnel with a different public port and a single translated source endpoint.
@@ -1287,6 +1504,7 @@ foreach(var simulated in new[]{false,true})
     serverEvents.ConnectionRequestEvent+=r=>r.AcceptIfKey("udp-forward-test");
     clientEvents.PeerConnectedEvent+=peer=>{
         connected=true;forwardingPeer=peer;
+        Check(peer.GetReliableQueueCounts(2,true)==(0,0),"C01 unused channel has no pending packets");
         var request=new NetDataWriter();request.Put("forward-check");peer.Send(request,2,DeliveryMethod.ReliableOrdered);
     };
     serverEvents.NetworkReceiveEvent+=(peer,data,channel,delivery)=>{
@@ -1314,6 +1532,8 @@ foreach(var simulated in new[]{false,true})
                 if(forwardingPeer!=null && !forwarded)
                 {
                     var stats=forwardingPeer.GetReliableQueueStats(2,true);
+                    if(stats.InFlight==1) Check(forwardingPeer.GetReliableQueueCounts(2,true)==(1,0),
+                        "C01 send-window count includes the unacknowledged packet");
                     observedWindow|=stats.InFlight==1 && stats.Queued==0 && stats.OldestUnacknowledgedMs>=0;
                 }
                 relay.Send(payload,payload.Length,new IPEndPoint(IPAddress.Loopback,server.LocalPort));

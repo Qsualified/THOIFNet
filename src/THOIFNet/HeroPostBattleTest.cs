@@ -182,6 +182,7 @@ internal static class HeroPostBattleTest
 
     private static void CaptureWaitingFrame(string name)
     {
+        if(!IntegrationTest.AutomaticCapture(name)) return;
         var frame=ScreenCapture.CaptureScreenshotAsTexture();
         try
         {
@@ -405,6 +406,7 @@ internal static class HeroPostBattleTest
 
     private static IEnumerator Shot(string name)
     {
+        if(!IntegrationTest.AutomaticCapture(name)) yield break;
         yield return new WaitForEndOfFrame();
         ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Plugin.SaveDirectory,name+".png"));
     }

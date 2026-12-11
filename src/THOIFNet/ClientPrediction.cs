@@ -25,6 +25,9 @@ internal sealed class ClientPrediction
     private float dashStart=float.NegativeInfinity;
     private float schedulingDelay;
     private Movement movement;
+    private float? authorityBatchTime;
+    private (float Time,float X)? authorityReplay;
+    private int authorityReplays,reusedAuthorityReplays;
     private Vector3 lastPosition;
     internal struct Movement
     {
@@ -72,6 +75,8 @@ internal sealed class ClientPrediction
         public int RejectedSprints {get;}
         public int Corrections {get;}
         public float MaxCorrection {get;}
+        public int AuthorityReplays {get;}
+        public int ReusedAuthorityReplays {get;}
         public float FeedbackP95Ms=>FeedbackPercentile(feedback);
         public string FeedbackScope=>"Local predicted sprint input to rendered feedback; authority is recorded in Network.InputResults.";
 
@@ -82,6 +87,8 @@ internal sealed class ClientPrediction
             RejectedSprints=prediction.RejectedSprints;
             Corrections=prediction.Corrections;
             MaxCorrection=prediction.MaxCorrection;
+            AuthorityReplays=prediction.authorityReplays;
+            ReusedAuthorityReplays=prediction.reusedAuthorityReplays;
             feedback=prediction.feedback.AsSpan(0,prediction.feedbackCount).ToArray();
         }
     }
@@ -107,13 +114,36 @@ internal sealed class ClientPrediction
         backWalk=spine.背身移动;backJump=spine.背身移动跳跃;backFloat=spine.背身移动漂浮;backLand=spine.背身落地;
         configured=true;
     }
-    internal void Authoritative(Vector3 position,bool dead,bool movable,int direction,float cd,float currentEnergy,float dashRate,
-        bool onGround,bool eligible,Movement sampled)
+    internal void EndAuthorityBatch()
     {
-        var now=session.Timing.HostNow(Time.realtimeSinceStartup);
+        authorityBatchTime=null;
+        authorityReplay=null;
+    }
+
+    internal void Authoritative(Vector3 position,bool dead,bool movable,int direction,float cd,float currentEnergy,float dashRate,
+        bool onGround,bool eligible,Movement sampled,bool batching)
+    {
+        // A contiguous drain observes one physics scene and one input history.
+        // Evaluate corrections at a single instant while applying every state in order.
+        float localTime=batching?(authorityBatchTime??=Time.realtimeSinceStartup):Time.realtimeSinceStartup;
+        var now=session.Timing.HostNow(localTime);
         var wasReady=Ready;
         var previous=lastPosition;
-        var old=wasReady?Replay(now):position.x;
+        float old=position.x;
+        if(wasReady)
+        {
+            if(authorityReplay is { } cached && cached.Time==now)
+            {
+                old=cached.X;
+                reusedAuthorityReplays++;
+            }
+            else
+            {
+                old=Replay(now);
+                authorityReplays++;
+            }
+        }
+        authorityReplay=null;
         var sent=sentInputs[sampled.Ack%sentInputs.Length];
         if(sampled.Ack!=0 && sampled.Ack!=movement.Ack && sampled.Ack==sent.Sequence)
         {
@@ -133,6 +163,8 @@ internal sealed class ClientPrediction
         else
         {
             predictedX=Replay(now);
+            authorityReplays++;
+            if(batching) authorityReplay=(now,predictedX);
             var change=old-predictedX;
             correction+=change;
             if(Mathf.Abs(change)>.02f)
@@ -140,7 +172,14 @@ internal sealed class ClientPrediction
         }
         int expired=0;
         while(expired<movementInputs.Count && !Protocol.Newer(movementInputs[expired].Sequence,sampled.Ack)) expired++;
-        if(expired>0) movementInputs.RemoveRange(0,expired);
+        if(expired>0)
+        {
+            var lastSentDirection=LastSentDirection;
+            movementInputs.RemoveRange(0,expired);
+            // Replay already skipped acknowledged inputs, but trimming the last entry
+            // can change the direction used to decide whether local intent is pending.
+            if(LastSentDirection!=lastSentDirection) authorityReplay=null;
+        }
     }
     // The local start must not be gated on host-side state. dashEligible, cooldown and energy all
     // come from the PlayerState snapshot, so at the instant of the press they can describe a
@@ -272,6 +311,7 @@ internal sealed class ClientPrediction
     }
     internal void Clear()
     {
+        EndAuthorityBatch();
         movementInputs.Clear();Array.Clear(sentInputs,0,sentInputs.Length);movement=default;schedulingDelay=0;
         localDirection=0;localDirectionTime=0;aimLocked=hasLocalIntent=false;
         ready=false;canMove=false;dashStart=float.NegativeInfinity;held=false;feedbackPending=false;correction=0;dashEdge=0;

@@ -38,8 +38,23 @@ public sealed class Driver : BaseUnityPlugin
     private static string Scenario=>Environment.GetEnvironmentVariable("THOIFNET_VALIDATION_SCENARIO")??"default";
     private void Awake()
     {
+        if(Environment.GetCommandLineArgs().Contains("--thoifnet-packaged-startup"))
+        {
+            var startup=new Harmony("org.dongfang.thoifnet.validation.startup");
+            startup.Patch(AccessTools.Method(typeof(CrossPlatformFileManager),nameof(CrossPlatformFileManager.GetSaveFilePath)),
+                prefix:new HarmonyMethod(typeof(Driver),nameof(StartupSavePath)));
+            startup.Patch(AccessTools.Method(typeof(BackupManager),"InitializeBackupPath"),
+                prefix:new HarmonyMethod(typeof(Driver),nameof(StartupBackupPath)));
+            UnityEngine.Debug.Log("PACKAGED STARTUP save isolation ready");
+            return;
+        }
         if(!Environment.GetCommandLineArgs().Contains("--thoifnet-isolated")) throw new InvalidOperationException("Validation driver requires save isolation");
         var harmony=new Harmony("org.dongfang.thoifnet.validation");
+        if(Scenario=="aya-slash")
+        {
+            AyaSlashTrace.Install(harmony);
+            return;
+        }
         harmony.Patch(AccessTools.Method(T("EquipmentCatalog"),"Initialize"),postfix:new HarmonyMethod(typeof(Driver),nameof(Configure)));
         harmony.Patch(AccessTools.Method(T("Performance"),"Tick"),prefix:new HarmonyMethod(typeof(Driver),nameof(Sample)));
         if(Environment.GetEnvironmentVariable("THOIFNET_VALIDATION_COLLISION")=="1") harmony.Patch(AccessTools.Method(typeof(Bullet),"OnTriggerEnter2D"),prefix:new HarmonyMethod(typeof(Driver),nameof(CollisionBefore)),finalizer:new HarmonyMethod(typeof(Driver),nameof(CollisionFailure)));
@@ -49,6 +64,20 @@ public sealed class Driver : BaseUnityPlugin
         if(Scenario=="room") harmony.Patch(AccessTools.Method(T("Plugin"),"NetworkTest"),prefix:new HarmonyMethod(typeof(Driver),nameof(RoomPrefix)));
         StartCoroutine(Resolution());
     }
+
+    private static string StartupSaves=>Path.Combine(Paths.GameRootPath,"PackagedStartupSaves");
+
+    private static bool StartupSavePath(string fileName,ref string __result)
+    {
+        __result=Path.GetFullPath(Path.Combine(StartupSaves,fileName));
+        if(!__result.StartsWith(StartupSaves+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Packaged startup save escaped the fixture: "+__result);
+        return false;
+    }
+
+    private static void StartupBackupPath(BackupManager __instance) =>
+        __instance.backupRootPath=Path.Combine(StartupSaves,"Backups");
+
     private static bool pauseSeen;
     private static void PauseInput(object[] __args)
     {
@@ -237,6 +266,11 @@ public sealed class Driver : BaseUnityPlugin
     }
     private void OnApplicationQuit()
     {
+        if(Scenario=="aya-slash")
+        {
+            AyaSlashTrace.Save((string)AccessTools.Field(T("Plugin"),"SaveDirectory").GetValue(null)!);
+            return;
+        }
         if(count==0) return;
         var rows=frames.Take(count).ToArray();
         object Aggregate(Frame[] values) {var ms=values.Select(v=>v.FrameMs).OrderBy(v=>v).ToArray();var wall=values.Select(v=>v.WallFrameMs).OrderBy(v=>v).ToArray();return new{Frames=ms.Length,WallAverageFps=1000/wall.Average(),WallP95Ms=wall[(int)((wall.Length-1)*.95)],WallP99Ms=wall[(int)((wall.Length-1)*.99)],WallMaxMs=wall.Last(),WallOver50Ms=wall.Count(v=>v>50),AverageFps=1000/ms.Average(),P95Ms=ms[(int)((ms.Length-1)*.95)],P99Ms=ms[(int)((ms.Length-1)*.99)],MaxMs=ms.Last(),Over50Ms=ms.Count(v=>v>50),SyncAverageMs=values.Average(v=>v.SyncMs),ContextAverageMs=values.Average(v=>v.ContextMs),MaxEntities=values.Max(v=>v.Entities),Gc0=values.Last().Gc0-values.First().Gc0};}

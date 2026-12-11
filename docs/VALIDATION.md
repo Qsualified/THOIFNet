@@ -4,7 +4,43 @@
 
 ## 一、当前验证范围
 
-### v1.1.0 正式发布 · 协议 25
+### v1.2.0 本地发布候选 · 协议 26
+
+**与 1.1.0 及更早版本不互通，双方需同步升级。** 生产与测试程序集均为 `1.2.0.0`。UDP 回环检查协议 25／26 双向拒绝，断言覆盖对话和 HUD 的编解码、乱序及丢包恢复。 [PR #1 构建与断言](test-results/1.2.0/build.json)
+
+PR #1 的复测在同一台 Windows 电脑运行两个隔离进程。运行目录保留日志和逐帧 `wp0.json`，汇总脚本核对安装 DLL 和采集文件指纹。复测前确认同机没有游戏进程在运行。
+
+```powershell
+scripts/Build.ps1 -GamePath $game -Test
+scripts/Build-WP0-Gate8.ps1 -GamePath $game -Worktree .cache/gate8-wp0 -Output .cache/gate8-baseline
+$candidate = 'src/THOIFNet/bin-test'
+scripts/Test-Gate8.ps1 -GamePath $game -Candidate $candidate -Suite warning -Rounds 1 -RunRoot .cache/gate8-warning
+scripts/Test-Gate8.ps1 -GamePath $game -Candidate $candidate -Baseline .cache/gate8-baseline -RunRoot .cache/gate8-core
+scripts/Test-Gate8.ps1 -GamePath $game -Candidate $candidate -Suite b11 -Scenes boss-6,boss-9 -Rounds 1 -RunRoot .cache/gate8-b11
+python scripts/report-gate8.py .cache/gate8-summary.json .cache/gate8-warning .cache/gate8-core .cache/gate8-b11
+```
+
+另一次对照使用修复前后 PR 自身的测试 DLL，三场景各三对，逐轮记录包含双方 P95、P99、最长帧及离房峰值。射命丸文与离房实验另列诊断 DLL 的指纹。 [PR #1 逐帧复测](test-results/1.2.0/pr1-frame-retest.json)
+
+在 PR 检出目录或对应源码包中复查射命丸文「无双风神」时，可以启用只读验证驱动。它记录每次冲刺的实际起终点、取点间距、点数和定时器延迟，输出到隔离房主存档目录的 `aya-slash-batches.json`。用其中的 `Frame` 对齐同目录的 `wp0.json`。
+
+```powershell
+$env:THOIFNET_WP0 = 'expedition'
+$env:THOIFNET_EXPEDITION_SCENARIO = 'elevator'
+$env:THOIFNET_WP3_BOSS = '6'
+scripts/Test-Game.ps1 -GamePath $game -PublishedPlugin $candidate -Mode HeroCamp -CampStop Expedition -Benchmark -Width 1920 -Validation -ValidationScenario aya-slash -RunRoot .cache/aya-slash-trace
+Remove-Item Env:THOIFNET_WP0, Env:THOIFNET_EXPEDITION_SCENARIO, Env:THOIFNET_WP3_BOSS
+```
+
+如需确定性复跑，把环境变量 `THOIFNET_VALIDATION_AYA_SEED` 设为 `0` 或 `35840` 后，用上面的命令分别指定新的 `-RunRoot`。两组保留原生首冲的 (0,6) → (0,7) 路线和 4–7 单位间距，预期分别预约 1 和 490 个取点。驱动只在房主首冲取点时设种子，随后恢复随机状态。自然采样前清除该变量。
+
+此前发布候选的完整玩法矩阵和专项验证按各自 DLL 指纹留档。
+
+- 25 组隔离玩法取得通过记录，含房间与倒计时、8 位 Boss 和 5 次营地恢复、勇者七战及结算、四个阶段的主动退出及断线、手账恢复。房间测试按实际屏幕尺寸核对 720p、1080p、1440p。普通勇者首跑超时，交互、Playtest 和激光的早期断言失败保留，均用同一最终 DLL 重跑。 [玩法矩阵](test-results/1.2.0/verification.json)
+- F01–F03 回归通过。离线安装器通过新装、从实际 v1.1.0 Win64 包覆盖升级、卸载、取消、拒绝非法游戏版本、拒绝不兼容加载器及拒绝缺少有效启动代理。四份正式 Save XML 以只读共享锁保护并核对前后 SHA-256，v1.0.0–v1.0.3 配对夹具在最终生产 DLL 中读回并续链。 [故障注入、安装与存档](test-results/1.2.0/verification.json)
+- 31 组客机采样的关键 16／普通 8 槽零错配。闲置池峰值为 432 实例、1,536 节点。闸门 8 仍待验证，WP3 保留项目缺少逐项收益与不劣化证据，WP2 离房最长帧样本仍超出 50 ms 目标。6.2 的真机双端、远程接入、低配、长局、实体手柄与扩展弱网待验证。 [池预算与性能对照](test-results/1.2.0/verification.json) · [当前状态](PROGRESS.md)
+
+### v1.1.0 正式发布 · 协议 25（历史）
 
 **联机双方须一起升级。** 与 v1.0.4 · 协议 24 双向不兼容。用户已确认 v1.1.0 的实机效果。
 

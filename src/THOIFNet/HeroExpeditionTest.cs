@@ -14,11 +14,31 @@ internal static class HeroExpeditionTest
 {
     internal static bool Enabled => Plugin.Isolated && Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP") == "Expedition";
     private static string Scenario => Environment.GetEnvironmentVariable("THOIFNET_EXPEDITION_SCENARIO") ?? "rounds";
+    internal static string? BossReturnFault => Enabled && Scenario.StartsWith("boss-fault-",StringComparison.Ordinal)
+        ? Scenario.Substring("boss-fault-".Length) : null;
+    private static bool injectEquipmentFault;
+    private static bool? failedReturnSaveRan;
+
+    [HarmonyLib.HarmonyPatch(typeof(SaveManager),nameof(SaveManager.SavePlayerData))]
+    private static class FailedReturnSaveProbe
+    {
+        private static void Postfix(bool __runOriginal)
+        {
+            if (CoopSession.BossReturnFailed && BossReturnFault!=null) failedReturnSaveRan=__runOriginal;
+        }
+    }
+
+    internal static void InjectEquipmentFault(string key)
+    {
+        if(!injectEquipmentFault || key!="player") return;
+        injectEquipmentFault=false;
+        throw new InvalidOperationException("WP1 injected nested equipment preload failure");
+    }
 
     private static IEnumerator Capture(string name)
     {
         var directory = Environment.GetEnvironmentVariable("THOIFNET_EXPEDITION_SCREENSHOTS");
-        if (directory == null) yield break;
+        if (directory == null || !IntegrationTest.AutomaticCapture(name)) yield break;
         yield return new WaitForSecondsRealtime(.65f);
         yield return new WaitForEndOfFrame();
         var texture = ScreenCapture.CaptureScreenshotAsTexture();
@@ -31,6 +51,7 @@ internal static class HeroExpeditionTest
         if (room.Host) BaseSingleTon<SaveManager>.Instance.SettingData.UnlockHeroMode=true;
         var panel=DynamicPanel.Instance;
         yield return Wait("both seats can ready",()=>room.CanToggleLobbyReady && !CoopLobbyPage.NativeModalOpen && panel.BtnClickCD<=0);
+        Wp0MeasurementTest.Mark("camp.start");
         room.ToggleLobbyReady();
         if (panel.ExistFrame)
         {
@@ -38,6 +59,8 @@ internal static class HeroExpeditionTest
             panel.ComfrimYesBtn.onClick.Invoke();
         }
         yield return WaitForCamp(room);
+        Wp0MeasurementTest.Mark("camp.ready");
+        if(Wp0MeasurementTest.Scenario=="expedition") yield return Wp0ScenarioTest.PauseSettings(room);
         yield return Invite(room,key);
         yield return Wait("Boss lobby config",()=>room.Lobby.ConfigurationReceived && CoopSession.CampOverlay);
         room.FirstTestBossEpoch=room.Epoch+1;
@@ -94,11 +117,31 @@ internal static class HeroExpeditionTest
             yield break;
         }
         bool elevator=Scenario=="elevator";
-        Application.targetFrameRate=elevator?-1:60;
+        Application.targetFrameRate=elevator && !Wp0MeasurementTest.Enabled?-1:60;
         if(elevator) Screen.SetResolution(1920,1080,FullScreenMode.Windowed);
+        var saves=BaseSingleTon<SaveManager>.Instance;
+        object[] SaveReferences()=>new object[]{saves.Save1,saves.Save2,saves.Save3,saves.Save4};
+        var originalSaves=BossReturnFault!=null ? SaveReferences() : Array.Empty<object>();
         yield return EnterFromRoom(room);
         var panel=DynamicPanel.Instance;
         var hero=CoopSession.Hero!;
+        if(Wp0MeasurementTest.Scenario=="expedition")
+        {
+            yield return Wp0ScenarioTest.Expedition(room);
+            if(Environment.GetEnvironmentVariable("THOIFNET_WP3_BOSS")!=null)
+            {
+                Mark("wp3-camp-return-"+room.Host);
+                yield return Wait("WP3 both peers returned to camp",()=>Seen("wp3-camp-return-"+!room.Host));
+                if(room.Host) Plugin.Instance.LeaveRoom();
+                yield return Wait("WP3 expedition room cleanup",()=>!CoopSession.Active && !Plugin.Instance.LeavingRoom &&
+                    Plugin.Instance.Room==null && MainMenuPanel.Instance && MainMenuPanel.Instance.gameObject.activeInHierarchy);
+                Plugin.Log.LogInfo("HERO CAMP PASS WP3 projectile expedition");
+                Application.Quit();
+                yield break;
+            }
+            yield return Elevator(room,hero,room.Host?1:2);
+            yield break;
+        }
 
         var visit = hero.Camp.Visit;
         var cycle = hero.Camp.Cycle;
@@ -132,7 +175,20 @@ internal static class HeroExpeditionTest
                 "equipment book has no edge status text");
             if (!rounds && scenario[0] == "equipment") break;
             if (i==0 && room.Host) yield return Capture("02b-equip");
+            if (Scenario=="warm-fault" && room.Host) injectEquipmentFault=true;
             room.Lobby.ToggleReady();
+            if (Scenario=="warm-fault")
+            {
+                if (room.Host)
+                {
+                    yield return Wait("injected warmup finishes",()=>!injectEquipmentFault && !room.Lobby.WarmingForTest);
+                    Check(!room.Lobby.Ready[0] && room.Lobby.Warmed[0]==0 && !room.Lobby.BothReady && !room.InBattle &&
+                        !CoopSession.Starting && EquipmentVisuals.HeldResources==0,"F02 failed warmup resets resources and readiness");
+                    Check(Plugin.Instance.Status=="装备资源预热失败，请重新准备","F02 failed warmup tells the player to ready again");
+                    room.Lobby.ToggleReady();
+                    yield return Wait("equipment warmup succeeds after re-ready",()=>room.Lobby.Warmed[0]==room.Lobby.Revision);
+                }
+            }
             if (!rounds && scenario[0] == "loading")
             {
                 yield return Wait("Boss loading",()=>room.InBattle && CoopSession.Starting && LoadingPanel.Instance.gameObject.activeInHierarchy);
@@ -143,9 +199,39 @@ internal static class HeroExpeditionTest
                 (room.Host?room.RemoteReady && CoopSession.MainBoss!=null && CoopSession.NativeBattleControlsOpen:
                     room.World.Hud.Ready && room.World.Hud.BossMax>0),75);
             Check(hero.Suspended && !BaseMonoSingleTon<GameManager>.Instance.HeroMode,"B ordinary Boss scene with retained HeroRun");
-            if (!rounds && !returns && !elevator) break;
+            if (Scenario=="warm-fault")
+            {
+                Mark($"wp1-warm-recovered-{local}");
+                yield return Wait("both peers reach battle only after warmup recovery",()=>Seen($"wp1-warm-recovered-{3-local}"));
+                if (room.Host) Plugin.Instance.LeaveRoom();
+                yield return Wait("equipment warmup regression clean exit",()=>!CoopSession.Active && !Plugin.Instance.LeavingRoom,65);
+                Plugin.Log.LogInfo("F02 WARMUP RECOVERY PASS");
+                Plugin.Log.LogInfo("HERO CAMP PASS Expedition " + Scenario);
+                Application.Quit();
+                yield break;
+            }
+            if (!rounds && !returns && !elevator && BossReturnFault==null) break;
             Mark($"expedition-combat-{i}-{local}");
             yield return Wait("both peers entered Boss combat",()=>Seen($"expedition-combat-{i}-{3-local}"));
+            if (BossReturnFault is string fault)
+            {
+                var head=room.Pair!.Store.Head;
+                if (room.Host) room.Lobby.ReturnSelectionFromBattle();
+                yield return Wait("F03 safe failure and transport closed",()=>Plugin.Instance.LeaveFailed &&
+                    !Plugin.Instance.LeavingRoom && !room.Connected);
+                Check(CoopSession.BossReturnFailed && CoopSession.Active && CoopSession.Starting &&
+                    hero.RestoringCamp && hero.Suspended && Time.timeScale==0 && !Plugin.Instance.LobbyAvailable,
+                    "F03 safe failure keeps scene and room entry locked");
+                Check(!SaveReferences().Zip(originalSaves,ReferenceEquals).Any(same=>same) && room.Pair.Store.Head==head,
+                    "F03 temporary save references retained and pair head unchanged");
+                saves.SavePlayerData(true,true,true);
+                Check(failedReturnSaveRan==false,"F03 native save write blocked");
+                Check(!room.Connected && (!room.Host || !room.Lobby.ReturningFromBattle),"F03 room disconnected and return finished");
+                Plugin.Log.LogInfo($"F03 BOSS RETURN {fault} PASS");
+                Plugin.Log.LogInfo("HERO CAMP PASS Expedition " + Scenario);
+                Application.Quit();
+                yield break;
+            }
             if (i==0 && rounds && room.Host) yield return Capture("03-boss-coop");
             if (i==0 && rounds)
             {
@@ -298,6 +384,7 @@ internal static class HeroExpeditionTest
             !panel.ExistTeaching && !panel.ExistTC && !panel.ExistFrame));
         if(room.Host)
         {
+            Wp0MeasurementTest.Mark("elevator.start");
             LevelSelected.Instance.Depart();
             if(panel.ExistFrame && camp.Selecting) panel.ComfirmNoBtn.onClick.Invoke();
         }
@@ -307,6 +394,24 @@ internal static class HeroExpeditionTest
             (!UIMgr.Instance.SceneMask.isActiveAndEnabled || UIMgr.Instance.SceneMask.color.a<.01f),65);
         Check(hero.Level>=0 && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name==hero.Row.sceneId &&
             !camp.Blocks(local),"post-Boss elevator reached visible first-floor combat");
+        Wp0MeasurementTest.Mark("elevator.ready");
+        if(Wp0MeasurementTest.Scenario=="expedition")
+        {
+            Mark("wp0-elevator-ready-"+local);
+            yield return Wait("WP0 both saw elevator exit",()=>Seen("wp0-elevator-ready-"+(3-local)));
+            for(int frame=0;frame<61;frame++) yield return null;
+            if(room.Host)
+            {
+                Wp0MeasurementTest.Mark("leave.start");
+                Plugin.Instance.LeaveRoom();
+            }
+            yield return Wait("WP0 leave complete",()=>!CoopSession.Active && !Plugin.Instance.LeavingRoom &&
+                Plugin.Instance.Room==null && MainMenuPanel.Instance && MainMenuPanel.Instance.gameObject.activeInHierarchy);
+            Wp0MeasurementTest.Mark("leave.ready");
+            Plugin.Log.LogInfo("HERO CAMP PASS Expedition elevator");
+            Application.Quit();
+            yield break;
+        }
         if(!room.Host) yield return Capture("01-elevator-after-boss");
         var before=room.Host?ActorContexts.Actors[0].Player.transform.position.x:room.World.CampViewer.x;
         var shots=(int[])ActionDiagnostics.Shots.Clone();

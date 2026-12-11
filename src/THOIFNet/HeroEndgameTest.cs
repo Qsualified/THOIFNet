@@ -13,6 +13,23 @@ namespace THOIFNet;
 internal static class HeroEndgameTest
 {
     private static string Mode=>Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP");
+    private static bool SampleMarisa=>Wp0MeasurementTest.Scenario=="settlement" &&
+        Environment.GetEnvironmentVariable("THOIFNET_WP3_HERO")=="1";
+
+    [HarmonyPatch(typeof(DataMgr),nameof(DataMgr.NextLevel))]
+    private static class PickMarisa
+    {
+        private static void Postfix()
+        {
+            if(!SampleMarisa || !CoopSession.Host || CoopSession.Hero is not {Level:-1} run || run.Shared.Out.Count!=0) return;
+            // The first normal group has a native Marisa route (award 2, task 10001).
+            var award=BaseSingleTon<ConfigManager>.Instance.cfgHeroModeLevelAward[2];
+            var data=run.Shared;
+            data.History[data.History.Count-1]=award.id;
+            data.CurDataIndex=award.id;
+            data.CurTaskID=award.taskID;
+        }
+    }
     [HarmonyPatch(typeof(HeroEndgame),nameof(HeroEndgame.Snapshot))]
     private static class PersonalBattleCoins
     {
@@ -121,7 +138,7 @@ internal static class HeroEndgameTest
         private static bool Prefix(NetworkSession __instance,Message type)
         {
             if(!Enabled || __instance.Pair?.Store?.Current?.Final==null) return true;
-            if(Mode=="EndWin" && !__instance.Host && type==Message.PairAck && !Dropped)
+            if(Mode=="EndWin" && !Wp0MeasurementTest.Enabled && !__instance.Host && type==Message.PairAck && !Dropped)
             {
                 Dropped=true;
                 Plugin.Log.LogInfo("S6 deliberately dropped the guest final acknowledgement");
@@ -301,6 +318,21 @@ internal static class HeroEndgameTest
             }
             yield return Wait("battle playable",()=>camp.Phase==CampPhase.Fighting && room.World.Hud.Ready && room.World.Hud.BossMax>0,
                 Mode is "EndHidden" or "EndHiddenCut" ? 220 : 100);
+            if(SampleMarisa)
+            {
+                if(room.Host)
+                {
+                    foreach(var actor in ActorContexts.Actors) using(actor.Enter()) actor.Player.InvincibleTime=99999;
+                    Plugin.Log.LogInfo($"WP3 Hero combat level={run.Level} Boss={Boss.Instance.name}");
+                }
+                Mark("wp3-hero-combat-"+room.Host);
+                yield return Wait("both peers ready for WP3 Hero combat",()=>Seen("wp3-hero-combat-"+!room.Host));
+                Wp0MeasurementTest.Mark("dense-hero.start");
+                yield return new WaitForSecondsRealtime(18);
+                Wp0MeasurementTest.Mark("dense-hero.ready");
+                Mark("wp3-hero-sampled-"+room.Host);
+                yield return Wait("both peers sampled WP3 Hero combat",()=>Seen("wp3-hero-sampled-"+!room.Host));
+            }
             if(room.Host)
             {
                 var hazards=UnityEngine.Object.FindObjectsByType<Collider2D>(FindObjectsInactive.Include,FindObjectsSortMode.None)
@@ -397,6 +429,7 @@ internal static class HeroEndgameTest
                         run.Endgame.ResolveDown(run);
                         Check(camp.Phase==CampPhase.Fighting && run.Endgame.TeamDown,"same-frame team defeat waits for victory");
                     }
+                    Wp0MeasurementTest.Mark("settlement.start");
                     BaseSingleTon<BattleManager>.Instance.HeroModeBattleAfter();
                 }
                 if(Mode=="EndWin") goto Terminal;
@@ -567,6 +600,7 @@ internal static class HeroEndgameTest
                 yield return Wait("retry just before revival deadline",()=>Time.realtimeSinceStartup>=expires-.45f);
                 Check(first.Dead && first.Revival!=null && Time.realtimeSinceStartup<expires,"old personal revival pending at team retry");
                 second.Player.DieFun();
+                Wp0MeasurementTest.Mark("hero-retry-1.start");
                 room.RequestRestart(); room.RequestRestart();
             }
             else
@@ -582,6 +616,7 @@ internal static class HeroEndgameTest
                 room.Send(Message.RestartRequest,w=>w.Put(epoch));
             }
             yield return Wait("retry playable",()=>room.Epoch==epoch+1 && camp.Phase==CampPhase.Fighting && room.World.Hud.Ready);
+            Wp0MeasurementTest.Mark("hero-retry-1.ready");
             Check(run.Shared.重开次数==(hidden?-1:0),"one shared retry debit");
             if(room.Host)
             {
@@ -623,11 +658,66 @@ internal static class HeroEndgameTest
                 Check(room.World.ReplicaAuditRetryHits>retryHitsBefore,"retry consumes retained replica templates");
                 SaveReplicaAudit(room,"after-retry");
             }
+            if(Mode=="EndRetry" && Environment.GetEnvironmentVariable("THOIFNET_WP4")=="hero-retry")
+            {
+                for(var i=2;i<=5;i++)
+                {
+                    var retryEpoch=room.Epoch;
+                    if(room.Host)
+                        foreach(var actor in ActorContexts.Actors)
+                            using(actor.Enter()) actor.Player.InvincibleTime=99999;
+                    yield return new WaitForSecondsRealtime(6);
+                    if(room.Host)
+                        yield return Wait("native encounter before repeat",()=>
+                            (previousAi=UnityEngine.Object.FindFirstObjectByType<PatrolMoveAI>())!=null);
+                    var label="hero-retry-"+i;
+                    Mark(label+"-"+room.Host);
+                    yield return Wait("both peers ready for "+label,()=>Seen(label+"-"+!room.Host));
+                    if(room.Host)
+                    {
+                        run.Shared.重开次数=1;
+                        Wp0MeasurementTest.Mark(label+".start");
+                        room.RequestRestart();
+                    }
+                    yield return Wait(label,()=>room.Epoch==retryEpoch+1 && camp.Phase==CampPhase.Fighting &&
+                        !CoopSession.Starting && room.World.Hud.Ready);
+                    Wp0MeasurementTest.Mark(label+".ready");
+                    if(!room.Host)
+                    {
+                        Check(room.World.ReplicaAuditOnlyCurrentEpoch && room.World.ReplicaAuditCapacityMismatches==0,
+                            label+" has only current IDs and matching pose slots");
+                        SaveReplicaAudit(room,label);
+                    }
+                }
+                var ui=UIMgr.Instance.transform;
+                foreach(var (name,noHit) in new[]{("决着",0),("完美决着",1)})
+                {
+                    if(room.Host)
+                    {
+                        var original=Player.AllStageNoHit;
+                        Player.AllStageNoHit=noHit;
+                        var performance=Boss.Instance.Performance;
+                        var method=AccessTools.Method(typeof(BossPerformanceBase),"InstantiateGo");
+                        var task=(Cysharp.Threading.Tasks.UniTask)method.Invoke(performance,null)!;
+                        Player.AllStageNoHit=original;
+                        var awaiter=task.GetAwaiter();
+                        while(!awaiter.IsCompleted) yield return null;
+                        awaiter.GetResult();
+                    }
+                    var visibleName=room.Host?name+"(Clone)":name;
+                    yield return Wait("WP4 native victory caption "+name,()=>ui.Find(visibleName) is Transform title && title && title.gameObject.activeInHierarchy);
+                    Mark("wp4-caption-"+name+room.Host);
+                    yield return Wait("both peers saw "+name,()=>Seen("wp4-caption-"+name+!room.Host));
+                    yield return Wait("native victory caption closes "+name,()=>!ui.Find(visibleName));
+                    Plugin.Log.LogInfo("WP4 VICTORY CAPTION PASS "+name);
+                }
+            }
             yield return HeroTwoBattlesTest.Views(room,"retry");
             if(room.Host) foreach(var actor in ActorContexts.Actors) actor.Player.DieFun();
         }
         Terminal:
         yield return Wait("terminal page",()=>JieSuan_Final.m_Instance && JieSuan_Final.Instance.gameObject.activeInHierarchy && JieSuan_Final.Instance.GetComponent<CanvasGroup>().alpha>.95f && pair.Store.Current!.Final!=null);
+        Wp0MeasurementTest.Mark("settlement.ready");
         var final=pair.Store.Current!.Final!;
         Check(Time.timeScale==0,"terminal native clock frozen");
         string head=pair.Store.Head;
@@ -650,7 +740,7 @@ internal static class HeroEndgameTest
         if(Mode=="EndWin")
         {
             var economy=pair.Store.Current!.EconomyRevision;
-            yield return Wait("final acknowledgement retransmission",()=>room.Host?pair.Ready:WithholdFinal.Dropped);
+            yield return Wait("final acknowledgement",()=>room.Host || Wp0MeasurementTest.Enabled?pair.Ready:WithholdFinal.Dropped);
             yield return ConfirmFinal();
             yield return Wait("both dismissed",()=>CoopSession.Hero==null && !CoopSession.Starting && pair.Ready);
             // Dismissing the native tutorial can advance teaching without another payout.

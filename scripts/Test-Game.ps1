@@ -8,7 +8,7 @@ param(
     [ValidateSet('Normal','Extra','Hidden','Six','Sources','ExtraEnd','HiddenEnd')][string]$HeroRoute='Normal',
     [switch]$Benchmark,
     [string]$PublishedPlugin,
-    [ValidateSet('default','laser','room')][string]$ValidationScenario='default',
+    [ValidateSet('default','laser','room','aya-slash')][string]$ValidationScenario='default',
     [int]$Width=1920,
     [switch]$Validation,
     [switch]$ValidationCapture,
@@ -40,6 +40,7 @@ if($Validation) {
     $env:THOIFNET_VALIDATION_CAPTURE=if($ValidationCapture) {'1'} else {'0'}
 }
 $roles=if($Mode -in @('Network','Flow','Equipment','Response','MotionShadow','FireStartup','Input','Visual','Laser','Content','Frontend','HeroLifecycle','HeroPair','HeroCamp')) {@('host','client')} else {@($Mode.ToLowerInvariant())}
+if($Mode -eq 'Smoke' -and $env:THOIFNET_WP0 -in @('startup-cold','startup-warm')) {$roles=@('host','client')}
 $env:THOIFNET_TEST_WIDTH=if($PSBoundParameters.ContainsKey('Width')) { [string]$Width } else { $null }
 $env:THOIFNET_FRONTEND_RUN=[Guid]::NewGuid().ToString("N")
 if($Mode -eq 'Lobby') {
@@ -65,6 +66,12 @@ function Get-GameLogErrors([string]$Log) {
         if($line -match 'ISOLATED TEST START|Starting isolated cooperative|LOADOUTTEST START|HERO CAMP wait pair') {$started=$true}
         if(!$started -and $line -match $nativeMenuSprite) {
             [pscustomobject]@{Category='NativeMenuSprite';Line=$line;Fatal=$false}
+        } elseif($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'warm-fault' -and
+                 $line -match '^\[Error\s*:.*\] Equipment warmup failed: System\.InvalidOperationException: WP1 injected nested equipment preload failure$') {
+            [pscustomobject]@{Category='ExpectedEquipmentFault';Line=$line;Fatal=$false}
+        } elseif($CampStop -eq 'Expedition' -and $bossReturnFault -and
+                 $line -match ('^\[Error\s*:.*\] Boss return to camp failed: '+$bossReturnFault+'$')) {
+            [pscustomobject]@{Category='ExpectedBossReturnFault';Line=$line;Fatal=$false}
         } elseif($line -match 'stage failed:|ExitRoom failed:|Cooperative leave timed out') {
             [pscustomobject]@{Category='StageOrCleanup';Line=$line;Fatal=$true}
         } elseif($line -match '^\[(?:Error|Fatal)\s*:|PATCHFAIL|HarmonyException|Isolated verification aborted|Error loading \[THOIFNet|Failed to load.*THOIFNet|Rejected network packet:|Battle visual was not preloaded') {
@@ -73,6 +80,11 @@ function Get-GameLogErrors([string]$Log) {
             [pscustomobject]@{Category='Exception';Line=$line;Fatal=$true}
         }
     }
+}
+$bossReturnFault=switch($env:THOIFNET_EXPEDITION_SCENARIO) {
+    'boss-fault-timeout' {'System\.TimeoutException: Expedition return did not finish loading A999'}
+    'boss-fault-load' {'System\.IO\.IOException: WP1 injected asynchronous camp load failure'}
+    'boss-fault-bindings' {'System\.InvalidOperationException: WP1 injected CheckBindings failure'}
 }
 $injectedDisconnect=$false
 $injectedKills=@()
@@ -143,6 +155,7 @@ foreach($role in $roles) {
     if($Validation) {Copy-Item -LiteralPath (Join-Path $projectRoot 'tools\ValidationDriver\bin\Release\netstandard2.1\THOIFNet.ValidationDriver.dll') -Destination $driverPath -Force}
     elseif(Test-Path -LiteralPath $driverPath) {Remove-Item -LiteralPath $driverPath}
     $flag=switch($role) {'host' {'--thoifnet-hosttest'} 'client' {'--thoifnet-clienttest'} 'dual' {'--thoifnet-dualtest'} 'smoke' {'--thoifnet-smoke'} 'loadout' {'--thoifnet-loadouttest'}}
+    if($Mode -eq 'Smoke') {$flag='--thoifnet-smoke'}
     $logPath=Join-Path $logRoot 'unity.log'
     [IO.File]::WriteAllText($logPath,'')
     $arguments=@('--thoifnet-isolated','--thoifnet-loopback',$flag,'-screen-fullscreen','0','-screen-width','2560','-screen-height','1440','-logFile',('"'+$logPath+'"'))
@@ -280,6 +293,12 @@ $report=for($i=0;$i -lt $processes.Count;$i++) {
             }
             'HeroCamp' {
                 'HERO CAMP PASS'
+                if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'warm-fault') {
+                    'F02 WARMUP RECOVERY PASS'
+                }
+                if($CampStop -eq 'Expedition' -and $bossReturnFault) {
+                    'F03 BOSS RETURN '+$env:THOIFNET_EXPEDITION_SCENARIO.Substring('boss-fault-'.Length)+' PASS'
+                }
                 if($CampStop -eq 'Compass') {
                     'camp 2 native unequip succeeds without combat alert'
                     'camp 2 native equip succeeds without combat alert'
@@ -289,10 +308,16 @@ $report=for($i=0;$i -lt $processes.Count;$i++) {
                     4..8 | ForEach-Object { "HERO EXPEDITION RESUME PASS round=$_\b" }
                 }
                 if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'elevator') {
-                    'HERO CAMP checked post-Boss elevator reached visible first-floor combat'
-                    'HERO CAMP checked post-Boss elevator accepts local movement'
-                    if($role -eq 'host') {"HERO CAMP checked post-Boss elevator accepts both players' fire"}
-                    'HERO CAMP PASS Expedition elevator'
+                    if($env:THOIFNET_WP0 -eq 'expedition' -and $env:THOIFNET_WP3_BOSS) {
+                        'HERO CAMP PASS WP3 projectile expedition'
+                    } else {
+                        'HERO CAMP checked post-Boss elevator reached visible first-floor combat'
+                        if($env:THOIFNET_WP0 -ne 'expedition') {
+                            'HERO CAMP checked post-Boss elevator accepts local movement'
+                            if($role -eq 'host') {"HERO CAMP checked post-Boss elevator accepts both players' fire"}
+                        }
+                        'HERO CAMP PASS Expedition elevator'
+                    }
                 }
                 if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'polish') {
                     'HERO CAMP PASS Expedition polish'

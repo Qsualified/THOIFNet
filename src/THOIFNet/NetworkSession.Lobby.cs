@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -16,6 +17,10 @@ internal sealed partial class NetworkSession
     private double startAt;
     private uint startToken;
     private bool awaitingStart;
+    private HeroCampPreload? campPreload;
+#if THOIFNET_TEST
+    internal double LobbyEntryStarted {get;private set;}
+#endif
     private (bool P1,bool P2,bool Unlocked,bool PairReady,byte Seconds,uint Commit)? sentLobbyState;
 
     internal bool P1Ready {get;private set;}
@@ -67,6 +72,7 @@ internal sealed partial class NetworkSession
             startAt=0;
             LobbySeconds=0;
             awaitingStart=false;
+            ReleaseCampPreload();
         }
     }
 
@@ -83,6 +89,7 @@ internal sealed partial class NetworkSession
             startAt=0;
             LobbySeconds=0;
             awaitingStart=false;
+            ReleaseCampPreload();
         }
     }
 
@@ -121,6 +128,8 @@ internal sealed partial class NetworkSession
         if(!hostUnlocked || !hostPairReady) P2Ready=false;
         LobbySeconds=P2Ready?seconds:(byte)0;
         awaitingStart=P2Ready && p2!=0 && commit!=0;
+        if(LobbySeconds>0 && P1Ready && p2!=0) StartCampPreload();
+        else if(!awaitingStart) ReleaseCampPreload();
         if(awaitingStart) Send(Message.LobbyState,w=>{w.Put(Epoch);w.Put(commit);});
     }
 
@@ -134,11 +143,16 @@ internal sealed partial class NetworkSession
             startAt=0;
             LobbySeconds=0;
             awaitingStart=false;
+            ReleaseCampPreload();
         }
         else if(!awaitingStart)
         {
             double now=Time.realtimeSinceStartupAsDouble;
-            if(startAt==0) startAt=now+3;
+            if(startAt==0)
+            {
+                startAt=now+3;
+                StartCampPreload();
+            }
             LobbySeconds=(byte)Math.Max(0,Math.Ceiling(startAt-now));
             if(LobbySeconds==0)
             {
@@ -159,8 +173,29 @@ internal sealed partial class NetworkSession
         });
     }
 
-    private void ResetLobbyStart()
+    private void StartCampPreload()
     {
+#if THOIFNET_TEST
+        if(Environment.GetEnvironmentVariable("THOIFNET_A08")=="off") return;
+#endif
+        campPreload??=new HeroCampPreload(Host);
+    }
+
+    internal HeroCampPreload? TakeCampPreload()
+    {
+        var preload=campPreload;
+        campPreload=null;
+        return preload;
+    }
+
+    private void ReleaseCampPreload()=>TakeCampPreload()?.Dispose();
+
+    private void ResetLobbyStart(bool entering=false)
+    {
+#if THOIFNET_TEST
+        if(entering) LobbyEntryStarted=Time.realtimeSinceStartupAsDouble;
+#endif
+        if(!entering) ReleaseCampPreload();
         P1Ready=P2Ready=awaitingStart=hostUnlocked=hostPairReady=false;
         LobbySeconds=0;
         startAt=0;
@@ -179,19 +214,7 @@ internal sealed partial class NetworkSession
         ResetLobbyStart();
         if(Host && LobbyRoomIdle)
         {
-            try { Pair?.FlushWrites(); }
-            catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException)
-            {
-                FailPair(ex);
-                return;
-            }
-            Pair=null;
-            historyIncoming.Clear();
-            revisionIncoming.Clear();
-            revisionOutgoing.Clear();
-            pairIncomingBytes=0;
-            if(kickedAddresses.Contains(LobbyAddress(source.Address))) plugin.Status=CoopText.Get("network.kickedHost");
-            else plugin.RoomError(CoopText.Get("network.guestLeft"));
+            plugin.StartCoroutine(TransitionCoroutine.Run(FinishLobbyPeerLoss(source),FailHeroExit).GetEnumerator());
             return;
         }
 
@@ -215,5 +238,18 @@ internal sealed partial class NetworkSession
         };
         plugin.RoomError(CoopText.Get(key));
         plugin.LeaveRoom(false);
+    }
+
+    private IEnumerator FinishLobbyPeerLoss(NetPeer source)
+    {
+        foreach(var frame in WaitForPairWrites()) yield return frame;
+        if(disposed || Plugin.Instance.LeavingRoom) yield break;
+        Pair=null;
+        historyIncoming.Clear();
+        revisionIncoming.Clear();
+        revisionOutgoing.Clear();
+        pairIncomingBytes=0;
+        if(kickedAddresses.Contains(LobbyAddress(source.Address))) Plugin.Instance.Status=CoopText.Get("network.kickedHost");
+        else Plugin.Instance.RoomError(CoopText.Get("network.guestLeft"));
     }
 }
