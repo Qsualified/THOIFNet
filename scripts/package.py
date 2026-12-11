@@ -111,13 +111,14 @@ with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.write(root / "scripts" / name, "scripts/" + name)
     for name in ("THIRD_PARTY.md", "LICENSE"):
         archive.write(root / name, name)
-    archive.writestr("README.md", guide)
+    archive.writestr(zipfile.ZipInfo("README.md"), guide, compress_type=zipfile.ZIP_DEFLATED)
     for name in ("CHANGELOG.md", "docs/NETWORK.md"):
         archive.write(root / name, name)
     for file in sorted((root / "licenses").rglob("*")):
         if file.is_file():
             archive.write(file, file.relative_to(root).as_posix())
-    archive.writestr(f"third-party/{doorstop_name}-source.zip", doorstop.getvalue())
+    archive.writestr(zipfile.ZipInfo(f"third-party/{doorstop_name}-source.zip"), doorstop.getvalue(),
+                     compress_type=zipfile.ZIP_DEFLATED)
 
 with zipfile.ZipFile(sources, "w", zipfile.ZIP_DEFLATED) as archive:
     for name in ("README.md", "CHANGELOG.md", "THIRD_PARTY.md", "LICENSE", ".gitignore", "Directory.Build.props"):

@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([Parameter(Mandatory=$true)][string]$GamePath,[string]$UpgradeFromArchive)
+param([Parameter(Mandatory=$true)][string]$GamePath,[string]$UpgradeFromArchive,[switch]$StartPackagedRuntime)
 
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -27,12 +27,21 @@ New-Item -ItemType Directory -Path $package,$downloads,$temp | Out-Null
 $pluginPath='BepInEx/plugins/THOIFNet'
 $newLine=[Environment]::NewLine
 
-function New-GameFixture([string]$Name) {
+function New-GameFixture([string]$Name,[switch]$FullRuntime) {
     $game=Join-Path $stage $Name
-    $managed=Join-Path $game ($data.Name+'/Managed')
-    New-Item -ItemType Directory -Path $managed -Force | Out-Null
+    if($FullRuntime) {
+        New-Item -ItemType Directory -Path $game | Out-Null
+        foreach($folder in @($data.Name,'MonoBleedingEdge','D3D12')) {
+            New-Item -ItemType Junction -Path (Join-Path $game $folder) -Target (Join-Path $source $folder) | Out-Null
+        }
+        $exe=Get-ChildItem -LiteralPath $source -File -Filter '*.exe' | Where-Object Name -NotLike 'Unity*' | Select-Object -First 1
+        Copy-Item -LiteralPath $exe.FullName -Destination $game
+    } else {
+        $managed=Join-Path $game ($data.Name+'/Managed')
+        New-Item -ItemType Directory -Path $managed -Force | Out-Null
+        Copy-Item -LiteralPath $gameAssembly -Destination $managed
+    }
     Copy-Item -LiteralPath (Join-Path $source 'UnityPlayer.dll') -Destination $game
-    Copy-Item -LiteralPath $gameAssembly -Destination $managed
     return $game
 }
 
@@ -83,11 +92,13 @@ function Assert-Installed([string]$Game) {
 
 $locks=@()
 $before=[ordered]@{}
+$runtimeLog=$null
 try {
     foreach($file in Get-ChildItem -LiteralPath $saveRoot -File -Filter 'Save*.xml' | Sort-Object Name) {
         $locks+=[IO.File]::Open($file.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
         $before[$file.Name]=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
     }
+    if(($before.Keys -join ',') -ne 'Save1.xml,Save2.xml,Save3.xml,Save4.xml') {throw 'Expected four formal Save XML files'}
     $before | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'formal-saves-before.json') -Encoding utf8
 
     Expand-Archive -LiteralPath $archive -DestinationPath $package
@@ -105,7 +116,7 @@ try {
     }
     Assert-Installed $outside
 
-    $inside=New-GameFixture 'game 中文 [游戏内安装] & !'
+    $inside=New-GameFixture 'game 中文 [游戏内安装] & !' -FullRuntime:$StartPackagedRuntime
     $insideCmd=Join-Path $inside 'Install-THOIFNet.cmd'
     Copy-Item -LiteralPath $cmd -Destination $insideCmd
     $log=Invoke-OfflineSetup $insideCmd $newLine 'inside-fresh'
@@ -113,6 +124,30 @@ try {
         throw 'The installer did not use the adjacent game directory for a fresh install'
     }
     Assert-Installed $inside
+    if($StartPackagedRuntime) {
+        $exe=Get-ChildItem -LiteralPath $inside -File -Filter '*.exe' | Select-Object -First 1
+        $runtimeLog=Join-Path $stage 'packaged-runtime.log'
+        $process=Start-Process -FilePath $exe.FullName -WorkingDirectory $inside -WindowStyle Hidden -PassThru -ArgumentList ('-screen-fullscreen 0 -logFile "'+$runtimeLog+'"')
+        try {
+            $deadline=[DateTime]::UtcNow.AddSeconds(90)
+            $loaded='THOIFNet '+$version+' loaded'
+            do {
+                Start-Sleep -Milliseconds 500
+                $log=if(Test-Path -LiteralPath $runtimeLog) {Get-Content -LiteralPath $runtimeLog -Raw -Encoding utf8}
+                if($process.HasExited -or $log -match 'PATCHFAIL|Failed to load.*THOIFNet') {
+                    throw "Packaged game stopped during startup; see $runtimeLog"
+                }
+                $ready=$log -match [regex]::Escape($loaded) -and $log -match 'Patches applied in' -and $log -match '显示主界面'
+            } until($ready -or [DateTime]::UtcNow -ge $deadline)
+            if(!$ready) {throw "Packaged game did not reach the main menu; see $runtimeLog"}
+        } finally {
+            if(!$process.HasExited) {
+                if(!$process.CloseMainWindow() -or !$process.WaitForExit(5000)) {$process.Kill();$process.WaitForExit()}
+            }
+            $process.Dispose()
+        }
+        Assert-Installed $inside
+    }
 
     $upgrade=New-GameFixture 'game 中文 [覆盖升级] & !'
     $old=Join-Path $upgrade $pluginPath
@@ -238,6 +273,7 @@ $report=[ordered]@{
     UninstallPreservedPluginsAndConfig=$true; NonInteractiveInstall=$true; Cancelled=$true
     UnsupportedBuildRejected=$true; UnknownWinhttpRejected=$true; IncompatibleLoaderRejected=$true
     MissingWinhttpRejected=$true; UnknownAlternateProxyRejected=$true; AlternateDoorstopProxyPreserved=$true
-    FormalSaveFilesChecked=$before.Count; FormalSavesUnchanged=$true; PackagedRuntimeStarted=$false
+    FormalSaveFilesChecked=$before.Count; FormalSavesUnchanged=$true; PackagedRuntimeStarted=[bool]$runtimeLog
+    PackagedRuntimeLogSha256=if($runtimeLog) {(Get-FileHash -LiteralPath $runtimeLog).Hash.ToLowerInvariant()}
 }
 $report | ConvertTo-Json | Tee-Object -FilePath (Join-Path $stage 'report.json')
