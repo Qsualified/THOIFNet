@@ -6,7 +6,21 @@
 
 ### v1.2.0 本地发布候选 · 协议 26
 
-**与 1.1.0 及更早版本不互通，双方需同步升级。** 生产与测试程序集均为 `1.2.0.0`。完整 C# Debug／Release 各 4,134 项，纯 .NET CI Debug／Release 各 4,096 项，Python 10 项（含 4 项打包溯源）。UDP 回环检查协议 25／26 双向拒绝，断言覆盖对话和 HUD 的编解码、乱序及丢包恢复。 [最终构建与断言](test-results/1.2.0/build.json)
+**与 1.1.0 及更早版本不互通，双方需同步升级。** 生产与测试程序集均为 `1.2.0.0`。UDP 回环检查协议 25／26 双向拒绝，断言覆盖对话和 HUD 的编解码、乱序及丢包恢复。 [PR #1 构建与断言](test-results/1.2.0/build.json)
+
+PR #1 的复测在同一台 Windows 电脑运行两个隔离进程。运行目录保留日志和逐帧 `wp0.json`，汇总脚本核对安装 DLL 和采集文件指纹。复测前确认同机没有游戏进程在运行。
+
+```powershell
+scripts/Build.ps1 -GamePath $game -Test
+scripts/Build-WP0-Gate8.ps1 -GamePath $game -Worktree .cache/gate8-wp0 -Output .cache/gate8-baseline
+$candidate = 'src/THOIFNet/bin-test'
+scripts/Test-Gate8.ps1 -GamePath $game -Candidate $candidate -Suite warning -Rounds 1 -RunRoot .cache/gate8-warning
+scripts/Test-Gate8.ps1 -GamePath $game -Candidate $candidate -Baseline .cache/gate8-baseline -RunRoot .cache/gate8-core
+scripts/Test-Gate8.ps1 -GamePath $game -Candidate $candidate -Suite b11 -Scenes boss-6,boss-9 -Rounds 1 -RunRoot .cache/gate8-b11
+python scripts/report-gate8.py .cache/gate8-summary.json .cache/gate8-warning .cache/gate8-core .cache/gate8-b11
+```
+
+此前发布候选的完整玩法矩阵和专项验证按各自 DLL 指纹留档。
 
 - 25 组隔离玩法取得通过记录，含房间与倒计时、8 位 Boss 和 5 次营地恢复、勇者七战及结算、四个阶段的主动退出及断线、手账恢复。房间测试按实际屏幕尺寸核对 720p、1080p、1440p。普通勇者首跑超时，交互、Playtest 和激光的早期断言失败保留，均用同一最终 DLL 重跑。 [玩法矩阵](test-results/1.2.0/verification.json)
 - F01–F03 回归通过。离线安装器通过新装、从实际 v1.1.0 Win64 包覆盖升级、卸载、取消、拒绝非法游戏版本、拒绝不兼容加载器及拒绝缺少有效启动代理。四份正式 Save XML 以只读共享锁保护并核对前后 SHA-256，v1.0.0–v1.0.3 配对夹具在最终生产 DLL 中读回并续链。 [故障注入、安装与存档](test-results/1.2.0/verification.json)
