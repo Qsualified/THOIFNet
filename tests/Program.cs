@@ -234,6 +234,25 @@ try
         Reject(()=>new HeroPairStore(isolatedRevision.FullName,b,a),"A18 cached history checks the segment on disk again");
     }
     finally {File.WriteAllText(part,originalPart);}
+    var cachePaths=Enumerable.Range(0,7).Select(i=>Directory.CreateDirectory(Path.Combine(isolatedRevision.FullName,"cache-"+i)).FullName).ToArray();
+    var cacheName=Path.GetFileName(reopened.FilePath);
+    for(int i=0;i<5;i++) File.WriteAllLines(Path.Combine(cachePaths[i],cacheName),new[]{reopened.Head,reopened.Lines[0]});
+    var cachedStores=cachePaths.Take(4).Select(path=>new HeroPairStore(path,a,b)).ToArray();
+    _=new HeroPairStore(cachePaths[0],a,b);
+    _=new HeroPairStore(cachePaths[4],a,b);
+    Check(ReferenceEquals(cachedStores[0].Lines[0],new HeroPairStore(cachePaths[0],a,b).Lines[0]) &&
+        !ReferenceEquals(cachedStores[1].Lines[0],new HeroPairStore(cachePaths[1],a,b).Lines[0]),
+        "A18 history entry limit evicts the least recently loaded pair");
+    var paddedPayload=reopened.Lines[0].Substring(65)+new string(' ',600000);
+    var paddedHead=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(paddedPayload))).ToLowerInvariant();
+    var paddedLine=paddedHead+" "+paddedPayload;
+    foreach(var path in cachePaths.Skip(5)) File.WriteAllLines(Path.Combine(path,cacheName),new[]{paddedHead,paddedLine});
+    var largeHistory=new HeroPairStore(cachePaths[5],a,b);
+    _=new HeroPairStore(cachePaths[6],a,b);
+    Check(!ReferenceEquals(largeHistory.Lines[0],new HeroPairStore(cachePaths[5],a,b).Lines[0]),
+        "A18 total text budget evicts a history even below the entry limit");
+    File.WriteAllLines(Path.Combine(cachePaths[6],cacheName),new[]{paddedHead,paddedLine+"corrupt"});
+    Reject(()=>new HeroPairStore(cachePaths[6],a,b),"A18 evicted histories still verify every line digest");
     using var held=new FileStream(durableStore.FilePath+".lock",FileMode.Open,FileAccess.ReadWrite,FileShare.None);
     durableStore.Finish(run);
     bool failed=false;

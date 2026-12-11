@@ -1,6 +1,5 @@
 #nullable enable
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -153,7 +152,9 @@ internal sealed class HeroPairStore
     internal HeroPairCommit? Current { get; private set; }
     internal string Head { get; private set; } = "";
     private readonly HashSet<string> operations = new HashSet<string>(StringComparer.Ordinal);
-    private static readonly ConcurrentDictionary<string,ValidatedLine[]> histories=new(StringComparer.Ordinal);
+    private const int HistoryCacheEntries=4,HistoryCacheBytes=2*1024*1024;
+    private static readonly List<(string Path,ValidatedLine[] Lines,long Bytes)> histories=new();
+    private static long historyBytes;
     private readonly struct ValidatedLine
     {
         internal readonly string Text,Parent,Operation;
@@ -302,7 +303,12 @@ internal sealed class HeroPairStore
     private void Load(string path,string parts)
     {
         var cacheKey=Path.GetFullPath(path);
-        histories.TryGetValue(cacheKey,out var cached);
+        ValidatedLine[]? cached;
+        lock(histories)
+        {
+            var index=histories.FindIndex(entry=>entry.Path==cacheKey);
+            cached=index<0?null:histories[index].Lines;
+        }
         var validated=new List<ValidatedLine>(cached?.Length??0);
         string? tipPayload=null;
         // The open index remains a consistent snapshot across atomic replacement.
@@ -339,7 +345,27 @@ internal sealed class HeroPairStore
         }
         // Only the tip is needed at runtime. Its object graph belongs to this store.
         if(tipPayload!=null) Current=Deserialize(tipPayload);
-        histories[cacheKey]=validated.ToArray();
+        // Count the UTF-16 text retained by the process, including validation metadata.
+        long bytes=validated.Sum(line=>2L*(line.Text.Length+line.Parent.Length+line.Operation.Length));
+        lock(histories)
+        {
+            var index=histories.FindIndex(entry=>entry.Path==cacheKey);
+            if(index>=0)
+            {
+                historyBytes-=histories[index].Bytes;
+                histories.RemoveAt(index);
+            }
+            if(bytes<=HistoryCacheBytes)
+            {
+                while(histories.Count>=HistoryCacheEntries || historyBytes+bytes>HistoryCacheBytes)
+                {
+                    historyBytes-=histories[0].Bytes;
+                    histories.RemoveAt(0);
+                }
+                histories.Add((cacheKey,validated.ToArray(),bytes));
+                historyBytes+=bytes;
+            }
+        }
 
         void ReadLines(TextReader reader)
         {
