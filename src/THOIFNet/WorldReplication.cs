@@ -1695,8 +1695,11 @@ internal sealed class WorldReplication
         try
         {
             var components=template.GetComponentsInChildren<Component>(true);
-            for(var i=0;i<components.Length;i++)
+            // RequireComponent can prevent removal of physics until the dependent scripts are gone.
+            for(var pass=0;pass<2;pass++)
+            foreach(var component in components)
             {
+                if((component is Collider2D or Rigidbody2D)!=(pass==1)) continue;
                 if(warm && Stopwatch.GetTimestamp()-started>=Stopwatch.Frequency/500)
                 {
                     var slice=Stopwatch.GetTimestamp()-started;
@@ -1706,7 +1709,7 @@ internal sealed class WorldReplication
                     if(TryTemplate(prefab,out existing)) return existing;
                     started=Stopwatch.GetTimestamp();
                 }
-                switch(components[i])
+                switch(component)
                 {
                     case Transform transform: transform.gameObject.SetActive(true);break;
                     case MonoBehaviour script when script is not SkeletonAnimation: Object.DestroyImmediate(script);break;

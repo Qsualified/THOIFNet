@@ -159,16 +159,29 @@ if(Test-Path -LiteralPath $existing) {
         }
     } else {
         # This UnityPlayer also imports VERSION.dll. The bundled Doorstop exports both proxy APIs.
-        $preloader='BepInEx\core\BepInEx.Preloader.dll'
-        $installedPreloader=Join-Path $gameRoot $preloader
         if(-not (Test-Path -LiteralPath $versionProxy -PathType Leaf) -or
-           (Get-FileHash -LiteralPath $versionProxy -Algorithm SHA256).Hash -ne $proxyHash -or
-           -not (Test-Path -LiteralPath $doorstopConfig -PathType Leaf) -or
-           (Get-FileHash -LiteralPath $doorstopConfig -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath (Join-Path $runtime 'doorstop_config.ini') -Algorithm SHA256).Hash -or
-           -not (Test-Path -LiteralPath $installedPreloader -PathType Leaf) -or
-           (Get-FileHash -LiteralPath $installedPreloader -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath (Join-Path $runtime $preloader) -Algorithm SHA256).Hash) {
+           (Get-FileHash -LiteralPath $versionProxy -Algorithm SHA256).Hash -ne $proxyHash) {
             throw '检测到 BepInEx 5 缺少 winhttp.dll，且无法确认其他有效的启动方式。安装已停止，请先检查现有加载器。'
         }
+    }
+    if(-not (Test-Path -LiteralPath $doorstopConfig -PathType Leaf)) {throw '缺少 Doorstop 配置文件。'}
+    # Read the same section, quoting and defaults as the Windows Doorstop loader.
+    if(-not ('THOIFNet.DoorstopIni' -as [type])) {
+        Add-Type -Namespace THOIFNet -Name DoorstopIni -MemberDefinition @"
+[System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+public static extern uint GetPrivateProfileString(string section, string key, string fallback,
+    System.Text.StringBuilder value, uint size, string path);
+"@
+    }
+    $value=New-Object Text.StringBuilder 32768
+    [void][THOIFNet.DoorstopIni]::GetPrivateProfileString('General','enabled','true',$value,$value.Capacity,$doorstopConfig)
+    if($value.ToString() -ne 'true') {throw 'Doorstop 配置未启用。'}
+    [void][THOIFNet.DoorstopIni]::GetPrivateProfileString('General','target_assembly','Doorstop.dll',$value,$value.Capacity,$doorstopConfig)
+    $preloader=[IO.Path]::Combine($gameRoot,$value.ToString())
+    if(-not (Test-Path -LiteralPath $preloader -PathType Leaf)) {throw 'Doorstop 指定的预加载程序集不存在。'}
+    $preloaderAssembly=[Reflection.AssemblyName]::GetAssemblyName($preloader)
+    if($preloaderAssembly.Name -ne 'BepInEx.Preloader' -or $preloaderAssembly.Version.Major -ne 5) {
+        throw 'Doorstop 的启动目标必须是 BepInEx 5 预加载程序集。'
     }
 } else {
     if(Test-Path -LiteralPath $proxy) {throw '检测到已有的 winhttp.dll。为避免覆盖其他加载器，安装已停止，请先检查现有 Mod。'}

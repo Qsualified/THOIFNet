@@ -41,7 +41,7 @@ try {
                 $env:THOIFNET_WP0_B11A_OFF=if($variant -eq 'b11a-off') {'1'}
                 $env:THOIFNET_WP0_B11B_OFF=if($variant -eq 'b11b-off') {'1'}
                 $passed=$false
-                $limit=if($scene -eq 'hero') {6} else {2}
+                $limit=if($scene -eq 'hero') {6} else {1}
                 for($attempt=1;$attempt -le $limit;$attempt++) {
                     $name="$round-$scene-$index-$variant-$attempt"
                     $folder=Join-Path $RunRoot $name
@@ -57,9 +57,18 @@ try {
                         Width=1920;TimeoutSeconds=310;RunRoot=$folder;ReportPath=$report}
                     try {
                         & (Join-Path $PSScriptRoot 'Test-Game.ps1') @run *> (Join-Path $folder 'harness.log')
-                        $passed=$scene -ne 'hero' -or (Select-String -LiteralPath (Join-Path $folder 'host/unity.log') -Pattern 'WP3 Hero combat level=5002 Boss=魔理沙A\(Clone\)' -Quiet)
+                        $passed=$true
+                        if($scene -eq 'hero') {
+                            $encounter=@(Select-String -LiteralPath (Join-Path $folder 'host/unity.log') -Encoding utf8 -Pattern 'WP3 Hero combat level=(\d+) Boss=(.+)$')
+                            if($encounter.Count -ne 1) {throw 'Expected exactly one measured hero encounter'}
+                            $match=$encounter[0].Matches[0]
+                            $config.Encounter=$match.Value
+                            $passed=$match.Groups[1].Value -eq '5002' -and $match.Groups[2].Value -eq '魔理沙A(Clone)'
+                        }
                     } catch {
                         $config.Error=$_.Exception.Message
+                        $config | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $folder 'case.json') -Encoding utf8
+                        throw
                     }
                     $config.Accepted=$passed
                     $config | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $folder 'case.json') -Encoding utf8

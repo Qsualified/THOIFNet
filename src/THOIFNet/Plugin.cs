@@ -203,6 +203,7 @@ public sealed class Plugin : BaseUnityPlugin
                 sliceStart=sw.Elapsed;
             }
         }
+        ActorContexts.WarmEmitterOwners();
         GameTypes.ReleaseInstantiationScan();
         patchesReady=!failed;
         if(failed) Status="联机补丁初始化失败，请检查日志并重启。";

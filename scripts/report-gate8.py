@@ -44,7 +44,7 @@ def summarize(path):
         marks = {mark["Name"]: mark["Tick"] for mark in capture["Marks"]}
         label = "dense-hero" if case["Scene"] == "hero" else "dense-boss"
         start, end = (marks[f"{label}.{boundary}"] for boundary in ("start", "ready"))
-        frames = [f for f in capture["Frames"] if start <= f["Tick"] < end and f["Wall"] > 0]
+        frames = [f for f in capture["Frames"] if start <= f["Tick"] - f["Wall"] and f["Tick"] < end and f["Wall"] > 0]
         scale = 1000 / capture["Frequency"]
         peak = max(frames, key=lambda row: row["Wall"])
 

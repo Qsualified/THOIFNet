@@ -152,7 +152,8 @@ internal static class PlayerMarkers
 
     private static Task<Texture2D?> WarmMask(Texture source)
     {
-        if(!masks.TryGetValue(source,out var work)) masks.Add(source,work=OutlineAtlas(source,generation));
+        if(!masks.TryGetValue(source,out var work) || work.IsFaulted || work.IsCanceled)
+            masks[source]=work=OutlineAtlas(source,generation);
         return work;
     }
 

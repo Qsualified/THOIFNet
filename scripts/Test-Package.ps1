@@ -231,6 +231,7 @@ try {
     $alternate=New-GameFixture 'alternate-doorstop-proxy'
     Copy-Item -LiteralPath (Join-Path $package 'runtime/BepInEx') -Destination $alternate -Recurse
     Copy-Item -LiteralPath (Join-Path $package 'runtime/doorstop_config.ini') -Destination $alternate
+    Add-Content -LiteralPath (Join-Path $alternate 'doorstop_config.ini') -Value '# local comment'
     $alternateProxy=Join-Path $alternate 'version.dll'
     Copy-Item -LiteralPath (Join-Path $package 'runtime/winhttp.dll') -Destination $alternateProxy
     $alternateHash=(Get-FileHash -LiteralPath $alternateProxy -Algorithm SHA256).Hash
@@ -239,6 +240,21 @@ try {
     if((Test-Path -LiteralPath (Join-Path $alternate 'winhttp.dll')) -or
        (Get-FileHash -LiteralPath $alternateProxy -Algorithm SHA256).Hash -ne $alternateHash) {
         throw 'Installer modified the recognized alternate loader'
+    }
+
+    foreach($proxyName in 'winhttp.dll','version.dll') {
+        $fixture=New-GameFixture ('disabled-'+$proxyName)
+        Copy-Item -LiteralPath (Join-Path $package 'runtime/BepInEx') -Destination $fixture -Recurse
+        Copy-Item -LiteralPath (Join-Path $package 'runtime/winhttp.dll') -Destination (Join-Path $fixture $proxyName)
+        $ini=Join-Path $fixture 'doorstop_config.ini'
+        foreach($setting in 'disabled','missing-target') {
+            $enabled=if($setting -eq 'disabled') {'false'} else {'true'}
+            [IO.File]::WriteAllLines($ini,@('[General]',"enabled=$enabled",'target_assembly=missing.dll'))
+            $expectedError=if($setting -eq 'disabled') {'未启用'} else {'不存在'}
+            try {& $installer -GamePath $fixture;throw 'Invalid Doorstop configuration accepted'}
+            catch {if($_.Exception.Message -notmatch $expectedError) {throw}}
+            if(Test-Path -LiteralPath (Join-Path $fixture $pluginPath)) {throw 'Rejected setup wrote the plugin'}
+        }
     }
 
     $rejectionCases=@(

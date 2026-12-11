@@ -173,6 +173,12 @@ internal static class ActorContexts
 #if THOIFNET_TEST
     private static readonly Dictionary<Type,FieldInfo?> reflectionOwnerFields=new();
 #endif
+    internal static void WarmEmitterOwners()
+    {
+        foreach(var emitter in new[]{typeof(BulletEmitter),typeof(RangeEmitter)})
+            foreach(var type in emitter.GetNestedTypes(BindingFlags.NonPublic))
+                ownerFields[type]=CompileOwnerField(type);
+    }
     private static Func<object,object?>? CompileOwnerField(Type type)
     {
         var field=type.GetField("<>4__this",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic);
