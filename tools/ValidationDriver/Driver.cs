@@ -45,7 +45,7 @@ public sealed class Driver : BaseUnityPlugin
                 prefix:new HarmonyMethod(typeof(Driver),nameof(StartupSavePath)));
             startup.Patch(AccessTools.Method(typeof(BackupManager),"InitializeBackupPath"),
                 prefix:new HarmonyMethod(typeof(Driver),nameof(StartupBackupPath)));
-            StartCoroutine(ObservePackagedMenu());
+            UnityEngine.Debug.Log("PACKAGED STARTUP save isolation ready");
             return;
         }
         if(!Environment.GetCommandLineArgs().Contains("--thoifnet-isolated")) throw new InvalidOperationException("Validation driver requires save isolation");
@@ -73,11 +73,6 @@ public sealed class Driver : BaseUnityPlugin
     private static void StartupBackupPath(BackupManager __instance) =>
         __instance.backupRootPath=Path.Combine(StartupSaves,"Backups");
 
-    private static IEnumerator ObservePackagedMenu()
-    {
-        while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy) yield return null;
-        UnityEngine.Debug.Log("PACKAGED STARTUP main menu ready");
-    }
     private static bool pauseSeen;
     private static void PauseInput(object[] __args)
     {

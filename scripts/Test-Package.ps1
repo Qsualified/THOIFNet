@@ -151,11 +151,11 @@ try {
             do {
                 Start-Sleep -Milliseconds 500
                 $log=if(Test-Path -LiteralPath $runtimeLog) {Get-Content -LiteralPath $runtimeLog -Raw -Encoding utf8}
-                if($process.HasExited -or $log -match 'PATCHFAIL|Failed to load.*THOIFNet') {
+                if($process.HasExited -or $log -match 'PATCHFAIL|Failed to load.*THOIFNet|Sharing violation.*Save[1-4]\.xml') {
                     throw "Packaged game stopped during startup; see $runtimeLog"
                 }
                 $ready=$log -match [regex]::Escape($loaded) -and $log -match 'Patches applied in' -and
-                    $log -match 'PACKAGED STARTUP main menu ready'
+                    $log -match 'PACKAGED STARTUP save isolation ready' -and $log -match '显示主界面'
             } until($ready -or [DateTime]::UtcNow -ge $deadline)
             if(!$ready) {throw "Packaged game did not reach the main menu; see $runtimeLog"}
         } finally {
