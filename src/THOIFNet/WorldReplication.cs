@@ -1380,7 +1380,11 @@ internal sealed class WorldReplication
         var header=true;
         uint sweep=critical?++criticalSweep:++regularSweep;
 #if THOIFNET_TEST
-        if(Plugin.Isolated && CoopSession.InBossFlow && !IntegrationTest.Benchmark && tick==120) {Diagnostics.Capture();ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host.png"));}
+        if(Plugin.Isolated && CoopSession.InBossFlow && tick==120)
+        {
+            Diagnostics.Capture();
+            if(IntegrationTest.AutomaticCapture("host")) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"host.png"));
+        }
 #endif
         foreach(var entity in critical?(IEnumerable<Entity>)criticalEntities:ResumeRegularEntities())
         {

@@ -19,6 +19,7 @@ internal static class Diagnostics
     }
     internal static void Capture(string filename="visual-diagnostics.json")
     {
+        if(!IntegrationTest.AutomaticCapture(filename)) return;
         var cameras=Camera.allCameras.Select(c=>new {
             name=c.name,active=c.isActiveAndEnabled,position=c.transform.position.ToString(),rotation=c.transform.eulerAngles.ToString(),
             c.orthographicSize,c.orthographic,c.cullingMask,clear=c.clearFlags.ToString(),c.depth,

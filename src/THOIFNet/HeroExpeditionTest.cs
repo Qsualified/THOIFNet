@@ -38,7 +38,7 @@ internal static class HeroExpeditionTest
     private static IEnumerator Capture(string name)
     {
         var directory = Environment.GetEnvironmentVariable("THOIFNET_EXPEDITION_SCREENSHOTS");
-        if (directory == null) yield break;
+        if (directory == null || !IntegrationTest.AutomaticCapture(name)) yield break;
         yield return new WaitForSecondsRealtime(.65f);
         yield return new WaitForEndOfFrame();
         var texture = ScreenCapture.CaptureScreenshotAsTexture();

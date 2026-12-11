@@ -175,7 +175,8 @@ internal static class CombatTips
             if(center.x<0 || center.x>Screen.width || center.y<0 || center.y>Screen.height) continue;
             tip.Seen=true;VisibleWarnings++;
 #if THOIFNET_TEST
-            if(Plugin.Isolated) Plugin.Instance.StartCoroutine(CaptureWarning());
+            if(Plugin.Isolated && IntegrationTest.AutomaticCapture("invincibility-warning",warning:true))
+                Plugin.Instance.StartCoroutine(CaptureWarning());
 #endif
             break;
         }
@@ -185,6 +186,7 @@ internal static class CombatTips
     {
         yield return new WaitForSecondsRealtime(.3f);
         yield return new WaitForEndOfFrame();
+        using var capture=new Wp0MeasurementTest.Segment("Capture.Warning");
         ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"invincibility-warning.png"));
     }
 #endif

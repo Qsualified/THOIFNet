@@ -29,8 +29,11 @@ internal static class Wp0MeasurementTest
     private static long sharedClockOffset;
     private static long started,lastFrame,lastAllocation=-1,lastMemoryUpdate,rss;
     private static long updateStart,lateStart,update,late,resourceUpdate,resourceCallbacks,destroy;
-    private static int resourceCallbackCalls,lastGc0,lastGc1,lastGc2;
+    private static long fixedStart,physicsStart,frameEndStart,presentStart,fixedTicks,physicsTicks,frameEndTicks,presentTicks;
+    private static int resourceCallbackCalls,lastGc0,lastGc1,lastGc2,fixedSteps;
     private static ProfilerRecorder allocationMarker;
+    private static ProfilerRecorder gcCollect,gcIncremental,presentWait,targetFpsWait;
+    private static string[] loopPhases=Array.Empty<string>();
 
     [StructLayout(LayoutKind.Sequential)]
     private struct ProcessMemoryCounters
@@ -56,8 +59,10 @@ internal static class Wp0MeasurementTest
 
     private struct Frame
     {
-        public int Number,Gc0,Gc1,Gc2,Entities,ReliableBacklog,ResourceCallbackCalls;
+        public int Number,Gc0,Gc1,Gc2,Entities,ReliableBacklog,ResourceCallbackCalls,FixedSteps;
         public long Tick,Wall,AllocatedBytes,AllocationMarkerBytes,ResidentBytes,Update,LateUpdate,ResourceUpdate,ResourceCallbacks,ReplicaDestroy;
+        public long FixedUpdate,Physics2D,PostLateUpdate,PresentAfterDraw,Probe,MonoUsedBytes,MonoHeapBytes;
+        public long PreviousGcCollectNs,PreviousGcIncrementalNs,PreviousPresentWaitNs,PreviousTargetFpsWaitNs;
         public float UnityMs,ReplicaCreateMs;
     }
 
@@ -82,13 +87,24 @@ internal static class Wp0MeasurementTest
         Plugin.Log.LogInfo("WP0 profiler allocation markers: "+string.Join(", ",markers.Select(m=>$"{m.Name} ({m.UnitType})")));
         allocationMarker=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"GC.Alloc",1,
             ProfilerRecorderOptions.SumAllSamplesInFrame|ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+        gcCollect=TimingRecorder("GC.Collect");
+        gcIncremental=TimingRecorder("GC.CollectIncremental");
+        presentWait=TimingRecorder("Gfx.WaitForPresentOnGfxThread");
+        targetFpsWait=TimingRecorder("WaitForTargetFPS");
         var loop=PlayerLoop.GetCurrentPlayerLoop();
+        loopPhases=loop.subSystemList.SelectMany(LoopNames).ToArray();
         Bracket(ref loop,typeof(Update.ScriptRunBehaviourUpdate),
             () => updateStart=Stopwatch.GetTimestamp(), () => update=Stopwatch.GetTimestamp()-updateStart);
         Bracket(ref loop,typeof(PreLateUpdate.ScriptRunBehaviourLateUpdate),
             () => lateStart=Stopwatch.GetTimestamp(), () => late=Stopwatch.GetTimestamp()-lateStart);
-        ref var postLate=ref loop.subSystemList[Array.FindIndex(loop.subSystemList,s=>s.type==typeof(PostLateUpdate))];
-        postLate.subSystemList=postLate.subSystemList.Append(new PlayerLoopSystem {type=typeof(Wp0MeasurementTest),updateDelegate=FrameEnd}).ToArray();
+        Bracket(ref loop,typeof(FixedUpdate),
+            () => fixedStart=Stopwatch.GetTimestamp(), () => {fixedTicks+=Stopwatch.GetTimestamp()-fixedStart;fixedSteps++;});
+        Bracket(ref loop,typeof(FixedUpdate.Physics2DFixedUpdate),
+            () => physicsStart=Stopwatch.GetTimestamp(), () => physicsTicks+=Stopwatch.GetTimestamp()-physicsStart);
+        Bracket(ref loop,typeof(PostLateUpdate.PresentAfterDraw),
+            () => presentStart=Stopwatch.GetTimestamp(), () => presentTicks=Stopwatch.GetTimestamp()-presentStart);
+        Bracket(ref loop,typeof(PostLateUpdate),
+            () => frameEndStart=Stopwatch.GetTimestamp(), () => {frameEndTicks=Stopwatch.GetTimestamp()-frameEndStart;FrameEnd();});
         PlayerLoop.SetPlayerLoop(loop);
         foreach(var method in new MethodBase[] {
             AccessTools.Method(typeof(ResourceManager),"Update",new[]{typeof(float)}),
@@ -104,6 +120,26 @@ internal static class Wp0MeasurementTest
             harmony.Patch(method,prefix:new HarmonyMethod(typeof(Wp0MeasurementTest),nameof(TimingPrefix)),
                 postfix:new HarmonyMethod(typeof(Wp0MeasurementTest),nameof(TimingPostfix)));
         Application.quitting+=Save;
+
+        ProfilerRecorder TimingRecorder(string name)
+        {
+            foreach(var handle in handles)
+            {
+                var description=ProfilerRecorderHandle.GetDescription(handle);
+                if(description.Name==name && description.UnitType==ProfilerMarkerDataUnit.TimeNanoseconds)
+                    return ProfilerRecorder.StartNew(description.Category,name,1,
+                        ProfilerRecorderOptions.SumAllSamplesInFrame|ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+            }
+            return default;
+        }
+
+        static IEnumerable<string> LoopNames(PlayerLoopSystem node)
+        {
+            yield return node.type.FullName;
+            if(node.subSystemList!=null)
+                foreach(var child in node.subSystemList)
+                    foreach(var name in LoopNames(child)) yield return name;
+        }
     }
 
     private static bool Bracket(ref PlayerLoopSystem parent,Type target,PlayerLoopSystem.UpdateFunction before,PlayerLoopSystem.UpdateFunction after)
@@ -149,6 +185,13 @@ internal static class Wp0MeasurementTest
         traffic.Add((name,(NetworkSession.Instance??lastRoom)?.Wp0Traffic()));
     }
 
+    internal static void Event(string name)
+    {
+        if(!Enabled) return;
+        long tick=Stopwatch.GetTimestamp();
+        segments.Add((name,tick,tick,Time.frameCount));
+    }
+
     internal readonly struct Segment : IDisposable
     {
         private readonly string name;
@@ -179,16 +222,26 @@ internal static class Wp0MeasurementTest
         var room=NetworkSession.Instance;
         if(room!=null) lastRoom=room;
         int gc0=GC.CollectionCount(0),gc1=GC.CollectionCount(1),gc2=GC.CollectionCount(2);
-        frames.Add(new Frame {Number=Time.frameCount,Tick=now,Wall=lastFrame==0?0:now-lastFrame,
+        var frame=new Frame {Number=Time.frameCount,Tick=now,Wall=lastFrame==0?0:now-lastFrame,
             UnityMs=Time.unscaledDeltaTime*1000,AllocatedBytes=Performance.Wp0AllocationDelta(ref lastAllocation),
             AllocationMarkerBytes=allocationMarker.Valid?allocationMarker.LastValue:-1,
             ResidentBytes=rss,Gc0=gc0-lastGc0,Gc1=gc1-lastGc1,Gc2=gc2-lastGc2,
             Update=update,LateUpdate=late,ResourceUpdate=resourceUpdate,ResourceCallbacks=resourceCallbacks,
             ResourceCallbackCalls=resourceCallbackCalls,Entities=room?.World.EntityCount??0,
-            ReliableBacklog=room?.ReliableBacklog??0,ReplicaCreateMs=creationMs,ReplicaDestroy=destroy});
+            ReliableBacklog=room?.ReliableBacklog??0,ReplicaCreateMs=creationMs,ReplicaDestroy=destroy,
+            FixedSteps=fixedSteps,FixedUpdate=fixedTicks,Physics2D=physicsTicks,PostLateUpdate=frameEndTicks,PresentAfterDraw=presentTicks,
+            MonoUsedBytes=UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(),
+            MonoHeapBytes=UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong(),
+            PreviousGcCollectNs=gcCollect.Valid?gcCollect.LastValue:-1,
+            PreviousGcIncrementalNs=gcIncremental.Valid?gcIncremental.LastValue:-1,
+            PreviousPresentWaitNs=presentWait.Valid?presentWait.LastValue:-1,
+            PreviousTargetFpsWaitNs=targetFpsWait.Valid?targetFpsWait.LastValue:-1};
         lastFrame=now;lastGc0=gc0;lastGc1=gc1;lastGc2=gc2;
         update=late=resourceUpdate=resourceCallbacks=destroy=0;
-        resourceCallbackCalls=0;creationMs=0;
+        fixedTicks=physicsTicks=frameEndTicks=presentTicks=0;
+        fixedSteps=resourceCallbackCalls=0;creationMs=0;
+        frame.Probe=Stopwatch.GetTimestamp()-now;
+        frames.Add(frame);
     }
 
     private static float creationMs;
@@ -204,7 +257,7 @@ internal static class Wp0MeasurementTest
                 Quality=QualitySettings.names[QualitySettings.GetQualityLevel()],SystemInfo.processorType,SystemInfo.graphicsDeviceName,
                 SystemInfo.systemMemorySize,SystemInfo.operatingSystem},
             Marks=marks.Select(m=>new {m.Name,m.Tick,m.Frame}),Segments=segments.Select(s=>new {s.Name,s.Start,s.End,s.Frame}),
-            Traffic=traffic.Select(t=>new {t.Name,t.Traffic}),Frames=frames};
+            Traffic=traffic.Select(t=>new {t.Name,t.Traffic}),LoopPhases=loopPhases,Frames=frames};
         File.WriteAllText(Path.Combine(Plugin.SaveDirectory,"wp0.json"),JsonConvert.SerializeObject(data));
     }
 }

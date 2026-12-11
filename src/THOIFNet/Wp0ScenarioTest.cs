@@ -48,7 +48,7 @@ internal static class Wp0ScenarioTest
             yield return Wait("WP5 first palette change",()=>portrait.sprite!=previous && portrait.sprite!=original);
             yield return new WaitForEndOfFrame();
             Probe.Mark("lobby-palette.ready");
-            ScreenCapture.CaptureScreenshot(Path.Combine(resultPath,"lobby-palette.png"));
+            if(IntegrationTest.AutomaticCapture("lobby-palette")) ScreenCapture.CaptureScreenshot(Path.Combine(resultPath,"lobby-palette.png"));
             Probe.Mark("lobby-idle.start");
             yield return new WaitForSecondsRealtime(2);
             Probe.Mark("lobby-idle.ready");
@@ -186,7 +186,7 @@ internal static class Wp0ScenarioTest
         yield return Wait("WP0 pause settings",()=>pause.m_PageIndex==2 && pause.Page2Btns[3].isActiveAndEnabled);
         yield return new WaitForEndOfFrame();
         Probe.Mark("pause-settings.ready");
-        if(Environment.GetEnvironmentVariable("THOIFNET_WP5_UI")=="1")
+        if(Environment.GetEnvironmentVariable("THOIFNET_WP5_UI")=="1" && IntegrationTest.AutomaticCapture("pause-settings"))
             ScreenCapture.CaptureScreenshot(Path.Combine(Path.GetDirectoryName(Application.consoleLogPath)!,"pause-settings.png"));
         if(preparedTab)
             Check(pause.Page2Btns.Single(button=>button.name=="pause.coop").transform==preparedTab &&

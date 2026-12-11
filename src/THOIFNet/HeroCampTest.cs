@@ -123,7 +123,10 @@ internal static class HeroCampTest
             !EquipPanel.Instance.gameObject.activeInHierarchy && !JieSuan_Final.Instance.CantOprate);
         JieSuan_Final.Instance.Close(1);
     }
-    private static void Shot(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,name+".png"));
+    private static void Shot(string name)
+    {
+        if(IntegrationTest.AutomaticCapture(name)) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,name+".png"));
+    }
     private static IEnumerator Interrupt(NetworkSession room,string boundary)
     {
         var pair=room.Pair!;
