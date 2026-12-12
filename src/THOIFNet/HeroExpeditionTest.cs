@@ -51,6 +51,11 @@ internal static class HeroExpeditionTest
         if (room.Host) BaseSingleTon<SaveManager>.Instance.SettingData.UnlockHeroMode=true;
         var panel=DynamicPanel.Instance;
         yield return Wait("both seats can ready",()=>room.CanToggleLobbyReady && !CoopLobbyPage.NativeModalOpen && panel.BtnClickCD<=0);
+        if(Scenario=="practice-return")
+        {
+            if(room.Host) room.ChangeBossHp(2);
+            yield return Wait("practice HP multiplier",()=>room.BossHp==Protocol.DefaultBossHp+2);
+        }
         Wp0MeasurementTest.Mark("camp.start");
         room.ToggleLobbyReady();
         if (panel.ExistFrame)
@@ -250,7 +255,8 @@ internal static class HeroExpeditionTest
                     !CoopSession.Starting && !RoundPresentation.Blocked &&
                     (room.Host?CoopSession.MainBoss!=null && CoopSession.NativeBattleControlsOpen:room.World.Hud.Ready),75);
             }
-            if (returns && room.Host)
+            if(Scenario=="practice-return") yield return PracticeTest.Run(room);
+            else if (returns && room.Host)
             {
                 if (scenario[1]=="return")
                 {
@@ -293,6 +299,44 @@ internal static class HeroExpeditionTest
                     !CoopSession.Starting && (room.Host?room.RemoteReady:room.Prediction.Ready),90);
                 Check(room.Connected && Time.timeScale>0 && EncounterUI.Instance==null && EquipmentUI.Instance==null &&
                     hero.Camp.Phase==CampPhase.Free && hero.Camp.Visit==visit && hero.Camp.Cycle==cycle,"return preserves room and first camp");
+                if(Scenario=="practice-return")
+                {
+                    yield return WaitForCamp(room);
+                    Check(room.BossHp==Protocol.DefaultBossHp+2,"HP retained after retry and guest return");
+                    ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,"free-camp.png"));
+                    Mark("free-camp-"+local);
+                    yield return Wait("both free",()=>Seen("free-camp-"+(3-local)));
+                    if(room.Host)
+                    {
+                        var actors=ActorContexts.Actors;
+                        var origin=actors.Select(a=>a.Player.transform.position.x).ToArray();
+                        using(actors[0].Enter()) GameInput.Apply(new GameInput{Right=1,MouseAim=true});
+                        yield return Wait("both walk after return",()=>actors.Select((a,j)=>
+                            Mathf.Abs(a.Player.transform.position.x-origin[j])>.25f).All(moved=>moved),6);
+                        using(actors[0].Enter()) GameInput.Apply(default);
+                        Mark("walked-after-return");
+                    }
+                    else
+                    {
+                        HeroCampTest.Input=new GameInput{Right=1,MouseAim=true};
+                        yield return Wait("both walked",()=>Seen("walked-after-return"));
+                        HeroCampTest.Input=default;
+                    }
+                    if(room.Host)
+                    {
+                        var merchant=BaseSingleTon<IntermissionManager>.Instance._interactableObjectDict[3000];
+                        HeroPlaytestTest.At(ActorContexts.Actors[0],merchant.transform.position);
+                        hero.Personal(1).局外商店教学=true;
+                        hero.Trade.Request(TradeOp.Open,3000);
+                        Check(hero.Trade.LocalPage==TradePage.Outer,"shop after guest return");
+                        yield return Wait("shop can close",()=>!ShopOut.Instance.CantOprate);
+                        ShopOut.Instance.Hide();
+                        yield return Wait("shop closed",()=>hero.Trade.LocalPage==TradePage.None);
+                    }
+                    yield return Invite(room,"reopen");
+                    yield return Wait("new selection after free camp",()=>EncounterUI.Instance is {Built:true});
+                    yield return PracticeTest.ReturnFromSettings(room);
+                }
                 yield return Capture("04-free-camp");
                 break;
             }

@@ -51,7 +51,7 @@ internal static class CoopLobbyTest
         ExecuteEvents.Execute(button.gameObject,pointer,ExecuteEvents.pointerClickHandler);
     }
 
-    private static void ClickPauseRow(Transform row)
+    internal static void ClickPauseRow(Transform row)
     {
         var rect=(RectTransform)row;
         var canvas=row.GetComponentInParent<Canvas>().rootCanvas;
