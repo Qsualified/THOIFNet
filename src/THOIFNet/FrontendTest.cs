@@ -340,14 +340,16 @@ internal static class FrontendTest
         finally {panel.HideDelay=delay;}
     }
 
-    private static IEnumerator StabilitySelection(bool host,NetworkSession s,string tag,float seconds)
+    private static IEnumerator StabilityCamp(NetworkSession session,string tag)
     {
-        var until=Time.realtimeSinceStartup+seconds;
-        while(!s.Connected) {Deadline(until,tag+": session disconnected");yield return null;}
-        while(!s.Lobby.Selecting || EncounterUI.Instance==null || !EncounterUI.Instance.Built)
-        {Deadline(until,tag+": selection selecting="+s.Lobby.Selecting+" encounter="+(EncounterUI.Instance!=null)+" built="+(EncounterUI.Instance!=null && EncounterUI.Instance.Built)+" inBattle="+s.InBattle+" epoch="+s.Epoch);yield return null;}
-        Check(s.Connected,"stability keeps the session connected through "+tag);
-        Check(!s.InBattle,"stability leaves the battle session on "+tag);
+        var until=Time.realtimeSinceStartup+90;
+        while(!CoopSession.InHeroFlow || CoopSession.Starting || !session.RemoteReady && session.Host ||
+            !session.Host && !session.Prediction.Ready)
+        {
+            Deadline(until,tag+": free camp");
+            yield return null;
+        }
+        Check(session.Connected && EncounterUI.Instance==null && Time.timeScale>0,"free camp after "+tag);
     }
     private static IEnumerator StabilityCase(bool host)
     {
@@ -430,8 +432,7 @@ internal static class FrontendTest
         Step(host,19);yield return WaitStep(host,19,"restart 2 completed");
         yield return CheckEpochParity(host,session,2,secondEpoch);
         yield return AwaitCombat(session,"restart 2");
-        // Real guest battle exit through the native exit button: both peers must return to Boss
-        // selection while the session stays connected, not just the one that clicked.
+        // The pause settings return restores the free camp on both peers.
         if(!host)
         {
             yield return OpenNativePauseMenu(false,role+" battle exit");
@@ -439,12 +440,13 @@ internal static class FrontendTest
             Step(false,20);
         }
         else yield return WaitStep(true,20,"guest battle exit issued");
-        yield return StabilitySelection(host,session,"guest battle exit",90);
+        yield return StabilityCamp(session,"guest battle exit");
         Step(host,21);yield return WaitStep(host,21,"guest battle exit");
         // Re-enter through the native pages. A fresh Begin is the one production path that is
         // expected to increment the round epoch, so this asserts the exact increment on both peers.
         var beforeReenter=session.Epoch;
         var playersBeforeReenter=host?(ActorContexts.Actors.Count>0&&ActorContexts.Actors[0].Player!=null?ActorContexts.Actors[0].Player!.GetInstanceID():0):0;
+        yield return HeroExpeditionTest.Invite(session,"stability-return");
         yield return StabilityBattle(host,session,"re-enter room");
         Step(host,22);yield return WaitStep(host,22,"re-entered battle");
         Check(session.Epoch==beforeReenter+1,"re-enter increments the round epoch exactly once before="+beforeReenter+" after="+session.Epoch);
@@ -463,7 +465,7 @@ internal static class FrontendTest
             Step(true,23);
         }
         else yield return WaitStep(false,23,"host battle exit issued");
-        yield return StabilitySelection(host,session,"host battle exit",90);
+        yield return StabilityCamp(session,"host battle exit");
         Step(host,24);yield return WaitStep(host,24,"host battle exit");
         var leaveUntil=Time.realtimeSinceStartup+120;
         if(host) Plugin.Instance.LeaveRoom();

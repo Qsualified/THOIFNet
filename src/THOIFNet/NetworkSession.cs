@@ -231,7 +231,7 @@ internal sealed partial class NetworkSession : IDisposable
             SendBytesPerSecond=SentBytes/seconds,ReceiveBytesPerSecond=ReceivedBytes/seconds,
             SendPacketsPerSecond=SentPackets/seconds,ReceivePacketsPerSecond=ReceivedPackets/seconds};
     }
-    private const int MessageCount=(int)Message.TestHudPositions+1;
+    private const int MessageCount=(int)Message.Practice+1;
     private readonly TrafficCount[,] traffic=new TrafficCount[Protocol.ChannelsCount+1,MessageCount];
     private readonly TrafficCount[] channelTraffic=new TrafficCount[Protocol.ChannelsCount+1];
 #if THOIFNET_TEST
@@ -904,7 +904,7 @@ internal sealed partial class NetworkSession : IDisposable
                 Prediction.EndAuthorityBatch();
             if(source!=peer || !Protocol.ValidDelivery(type,channel,delivery))
                 throw new InvalidDataException("联机消息通道无效");
-            if(!released && type is >=Message.Begin and <=Message.TestHudPositions) CountTraffic(type,channel,delivery==DeliveryMethod.ReliableOrdered,reader.AvailableBytes+1,false);
+            if(!released && type is >=Message.Begin and <=Message.Practice) CountTraffic(type,channel,delivery==DeliveryMethod.ReliableOrdered,reader.AvailableBytes+1,false);
             int revision=Protocol.CarriesRevision(type)?Protocol.ReadRequiredRevision(reader):0;
             if(Protocol.CarriesRevision(type) && revision==0 && type is not (Message.Prepare or Message.RestartRequest))
                 throw new InvalidDataException("勇者消息缺少配对档依赖版本");
@@ -1420,6 +1420,11 @@ internal sealed partial class NetworkSession : IDisposable
             if(Connected && CoopSession.InBossFlow && Lobby.ConfigurationReceived)
             {
                 CoopLobbyPage.Hide(false);
+                if(returnToFreeCamp)
+                {
+                    if(Host && CoopSession.CampOverlay && !CoopSession.Starting && RemoteReady) RequestCampReturn();
+                    return;
+                }
                 if (!CoopSession.Starting) Lobby.Tick();
                 if(RoundPresentation.Enabled && (!CoopSession.Active ||
                     CoopSession.CampOverlay && !CoopSession.Starting && RemoteReady && (Host || World.CampViewReady)) &&

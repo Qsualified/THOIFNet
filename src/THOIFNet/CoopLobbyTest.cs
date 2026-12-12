@@ -21,7 +21,7 @@ internal static class CoopLobbyTest
         private static bool Prepare()=>Enabled;
         private static void Postfix(ref string __result)
         {
-            if(oldVersion) __result=Protocol.Key(27,"game","mod");
+            if(oldVersion) __result=Protocol.Key(28,"game","mod");
         }
     }
 

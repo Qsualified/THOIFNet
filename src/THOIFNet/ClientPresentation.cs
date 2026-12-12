@@ -600,6 +600,11 @@ internal static class CoopPauseExit
     {
         if(!CoopSession.Active) return true;
         if(__instance.m_PageIndex!=1 || UIMgr.NeedReturn(__instance.gameObject)) return false;
+        if(CoopSession.Mode==CoopMode.BossBattle && CoopSession.Hero is {Suspended:true})
+        {
+            NetworkSession.Instance!.RequestCampReturn();
+            return false;
+        }
         if(__instance.Page1Btns[3].Type==2 && CoopSession.HeroInFlow is HeroRun run)
         {
             __instance.Hide();

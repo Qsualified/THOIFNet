@@ -77,7 +77,7 @@ internal static class HeroExpeditionTest
                 !run.FixedView.CampCameraLocked && room.Prediction.Ready));
     }
 
-    private static IEnumerator Invite(NetworkSession room,string key)
+    internal static IEnumerator Invite(NetworkSession room,string key)
     {
         int local=room.Host?1:2;
         Mark($"expedition-ready-{key}-{local}");
@@ -259,17 +259,8 @@ internal static class HeroExpeditionTest
                     yield return Wait("expedition pause page",()=>pause.gameObject.activeInHierarchy &&
                         !pause.ShowDuration && Plugin.Instance.Paused);
                     yield return Capture("04a-pause");
-                    yield return Wait("native return-to-menu button ready",()=>!UIMgr.NeedReturn(pause.gameObject));
+                    yield return Wait("return to camp button ready",()=>!UIMgr.NeedReturn(pause.gameObject));
                     pause.Page1Btns[3].OnClick();
-                    yield return Wait("native return-to-menu confirms room exit",()=>panel.Comfirm.activeInHierarchy &&
-                        panel.ComfirmTip.text==CoopText.Get("lobby.leaveConfirm"));
-                    panel.ComfirmNoBtn.onClick.Invoke();
-                    yield return Wait("cancel keeps the expedition paused",()=>!CoopLobbyPage.NativeModalOpen &&
-                        panel.BtnClickCD<=0 && Plugin.Instance.Paused && room.Connected);
-                    yield return CoopLobbyTest.OpenPauseSettings(pause);
-                    var settings=CoopLobbyTest.PauseSettings(pause);
-                    yield return Capture("04b-settings");
-                    settings.Find("pause.returnCamp").GetComponent<NativeLobbyClick>().Activate();
                 }
                 else
                 {
@@ -296,12 +287,21 @@ internal static class HeroExpeditionTest
                 }
                 Check(CoopSession.Result==CoopText.Get("boss.win"),"B02 native boss victory");
             }
+            if(returns && scenario[1]=="return")
+            {
+                yield return Wait("direct return to free first camp",()=>CoopSession.InHeroFlow && !hero.Suspended &&
+                    !CoopSession.Starting && (room.Host?room.RemoteReady:room.Prediction.Ready),90);
+                Check(room.Connected && Time.timeScale>0 && EncounterUI.Instance==null && EquipmentUI.Instance==null &&
+                    hero.Camp.Phase==CampPhase.Free && hero.Camp.Visit==visit && hero.Camp.Cycle==cycle,"return preserves room and first camp");
+                yield return Capture("04-free-camp");
+                break;
+            }
             yield return Wait("B04 selection reopens",()=>CoopSession.CampOverlay && EncounterUI.Instance?.Built==true &&
                 hero.CampEntered && !CoopSession.Starting,90);
             Check(hero.Camp.Visit==visit && hero.Camp.Cycle==cycle && hero.Camp.IntroSeen &&
                 CampCompass.FirstCamp(hero),"B04 A999 restored without NewVisit or intro");
             room.CheckExpeditionBasis();
-            if (room.Host && (i==0 && rounds || returns && scenario[1]=="return"))
+            if (room.Host && i==0 && rounds)
                 yield return Capture("04-compass-reopened");
             Mark($"expedition-return-{i}-{local}");
             yield return Wait("both restored A999",()=>Seen($"expedition-return-{i}-{3-local}"));

@@ -302,7 +302,9 @@ writer.Reset();writer.Put("abc");
 var malformed=writer.CopyData();Array.Resize(ref malformed,malformed.Length-1);
 Reject(()=>Protocol.ReadString(new NetDataReader(malformed),32),"truncated string");
 
-Check(Protocol.Version==28,"protocol version 28");
+Check(Protocol.Version==29,"protocol version 29");
+Check(Protocol.ValidDelivery(Message.Practice,Protocol.ControlChannel,DeliveryMethod.ReliableOrdered) &&
+    !Protocol.ValidDelivery(Message.Practice,Protocol.ControlChannel,DeliveryMethod.Unreliable),"practice uses ordered control");
 foreach(byte hp in new byte[]{1,10,11,50})
     Check(Protocol.ReadBossHp(new NetDataReader(new[]{hp}))==hp,"valid room Boss HP "+hp);
 foreach(var badHp in new[]{Array.Empty<byte>(),new byte[]{0},new byte[]{51},new byte[]{10,1}})
@@ -1441,10 +1443,10 @@ foreach(var simulated in new[]{false,true})
     Check(server.Start(0) && client.Start(),"start UDP");
     if (!simulated)
     {
-        var oldKey=Protocol.Key(27,"game","mod");
+        var oldKey=Protocol.Key(28,"game","mod");
         DisconnectReason? rejected=null;
         clientEvents.PeerDisconnectedEvent+=(p,info)=>rejected=info.Reason;
-        foreach(var (hostKey,guestKey,versions) in new[]{(key,oldKey,"28 host / 27 guest"),(oldKey,key,"27 host / 28 guest")})
+        foreach(var (hostKey,guestKey,versions) in new[]{(key,oldKey,"29 host / 28 guest"),(oldKey,key,"28 host / 29 guest")})
         {
             listenerKey=hostKey;rejected=null;
             client.Connect("127.0.0.1",server.LocalPort,guestKey);
@@ -1458,7 +1460,7 @@ foreach(var simulated in new[]{false,true})
     client.Connect("127.0.0.1",server.LocalPort,key);
     var clock=Stopwatch.StartNew();
     while((serverPeer==null || clientPeer==null) && clock.ElapsedMilliseconds<8000) {server.PollEvents();client.PollEvents();Thread.Sleep(5);}
-    Check(serverPeer!=null && clientPeer!=null,"28 host / 28 guest connect UDP "+simulated);
+    Check(serverPeer!=null && clientPeer!=null,"29 host / 29 guest connect UDP "+simulated);
     for(uint i=1;i<=120;i++)
     {
         writer.Reset();Protocol.WriteInput(writer,new InputSample(i,64,0,0,0,0,32767,0,0,0));

@@ -47,12 +47,22 @@ internal sealed partial class NetworkSession
             throw new InvalidOperationException("Boss expedition changed the open Hero pair record");
     }
 
+    // The old epoch carries the requested destination. Once both scenes have loaded,
+    // the normal BossToHero of the new epoch releases the camp without opening the compass.
+    private bool returnToFreeCamp;
+
     internal void RequestCampReturn()
     {
         if (CoopSession.Hero is not {Suspended:true} || CoopSession.Starting || Plugin.Instance.LeavingRoom) return;
         if (CoopSession.Mode == CoopMode.BossBattle)
         {
-            Lobby.ReturnSelectionFromBattle();
+            if(!InBattle || CoopSession.Finished || Lobby.ReturningFromBattle || (Host && !CanTeardown)) return;
+            Send(Message.BossToHero,w=>w.Put(Epoch));
+            if(Host)
+            {
+                returnToFreeCamp=true;
+                Lobby.ReturnSelectionFromBattle();
+            }
             return;
         }
         Send(Message.BossToHero, w => w.Put(Epoch));
@@ -61,6 +71,7 @@ internal sealed partial class NetworkSession
 
     private void ExitExpedition()
     {
+        returnToFreeCamp=false;
         CheckExpeditionBasis();
         EncounterUI.Hide();
         EquipmentUI.Hide();
@@ -85,6 +96,14 @@ internal sealed partial class NetworkSession
         {
             if (CoopSession.HeroInFlow is {Camp.Phase:CampPhase.Compass} run && CampCompass.FirstCamp(run))
                 EnterExpedition();
+        }
+        else if(CoopSession.Mode==CoopMode.BossBattle && CoopSession.Hero is {Suspended:true} && InBattle && !CoopSession.Starting)
+        {
+            if(Host)
+            {
+                if(Plugin.Instance.Paused) RequestCampReturn();
+            }
+            else returnToFreeCamp=true;
         }
         else if (CoopSession.CampOverlay && !CoopSession.Starting)
         {

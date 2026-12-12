@@ -6,7 +6,7 @@ using LiteNetLib.Utils;
 
 namespace THOIFNet;
 
-internal enum Message : byte { Begin=1, Ready=2, Input=3, Spawn=4, Despawn=5, Snapshot=6, Result=7, Leave=8, Pause=9, Visual=10, Environment=12, InputEdges=13, InputAck=14, Action=15, PlayerState=16, Loadout=17, Lobby=18, EquipmentReady=19, Music=20, Prepare=21, CombatTip=22, EffectState=23, TestCue=24, PlayerBeam=25, EnvironmentSprite=26, PreparationBack=27, Presentation=28, PresentationDone=29, PauseRequest=30, RestartRequest=31, BeginHero=32, HeroReturned=33, EndHero=34, PairHello=35, PairOffer=36, PairFetch=37, PairRecord=38, PairEnd=39, PairAck=40, CampAction=41, CampState=42, HeroScene=43, HeroIntro=46, RewardChoice=47, TradeAction=48, TradeState=49, HeroRetry=50, HeroTerminal=51, HeroEncounterTip=52, HeroTeaching=54, CampSceneNodes=55, ActionResult=57, LobbyReady=58, LobbyState=59, CompassInvite=60, CompassAnswer=61, HeroToBoss=62, BossToHero=63, HeroViewDelta=64, HeroViewMotion=65, HudValues=66, HudAppearance=67, TestHudPositions=68 }
+internal enum Message : byte { Begin=1, Ready=2, Input=3, Spawn=4, Despawn=5, Snapshot=6, Result=7, Leave=8, Pause=9, Visual=10, Environment=12, InputEdges=13, InputAck=14, Action=15, PlayerState=16, Loadout=17, Lobby=18, EquipmentReady=19, Music=20, Prepare=21, CombatTip=22, EffectState=23, TestCue=24, PlayerBeam=25, EnvironmentSprite=26, PreparationBack=27, Presentation=28, PresentationDone=29, PauseRequest=30, RestartRequest=31, BeginHero=32, HeroReturned=33, EndHero=34, PairHello=35, PairOffer=36, PairFetch=37, PairRecord=38, PairEnd=39, PairAck=40, CampAction=41, CampState=42, HeroScene=43, HeroIntro=46, RewardChoice=47, TradeAction=48, TradeState=49, HeroRetry=50, HeroTerminal=51, HeroEncounterTip=52, HeroTeaching=54, CampSceneNodes=55, ActionResult=57, LobbyReady=58, LobbyState=59, CompassInvite=60, CompassAnswer=61, HeroToBoss=62, BossToHero=63, HeroViewDelta=64, HeroViewMotion=65, HudValues=66, HudAppearance=67, TestHudPositions=68, Practice=69 }
 internal enum EntityKind : byte { Player=1, Boss=2, Bullet=3, Effect=4, Hazard=5, Equipment=6, BattleVisual=7, CampObject=8, HeroEncounter=9 }
 
 internal readonly struct InputSample
@@ -64,7 +64,7 @@ internal readonly struct HudAppearance
 
 internal static class Protocol
 {
-    internal const int Version=28;
+    internal const int Version=29;
     internal const byte DefaultBossHp=10,MinBossHp=1,MaxBossHp=50;
 
     internal static byte ReadBossHp(NetDataReader reader)

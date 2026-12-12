@@ -433,7 +433,8 @@ internal static class CoopSession
         else
         {
             player.transform.position = ActorContexts.Primary!.Player.transform.position + Vector3.left * 1.5f;
-            Starting = false;
+            // The return coroutine still has to restore bindings and verify the pair record.
+            if(Hero is not {RestoringCamp:true}) Starting = false;
             Plugin.Instance.Status = InHeroFlow ? "勇者初始营地" : "双角色已生成："+EncounterCatalog.Caption(EncounterCatalog.Current);
         }
     }
