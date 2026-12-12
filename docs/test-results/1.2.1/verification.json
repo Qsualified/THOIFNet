@@ -1,129 +1,4703 @@
 {
+  "BeforeSoloCooldown": {
+    "ModSha256": "a7390e2d6747c03ae349c2cb65241a3473d840b1eef1c67d5c7ad5cd4d935438",
+    "TestModSha256": "50497e9a4e921705f0bed2105021d0c1f74cdf9a999cf9418cea03068e92186c",
+    "PreviousLobbyPageSourceSha256": "072fe4244ff4a2bebb701f8d778834bc6c5e53f50324abb2a8b5470185485c4e",
+    "Note": "修正离房确认框冷却时原版剧情提示未能显示的问题。只改联机页，后续以逐场 DLL 指纹为准。"
+  },
+  "BeforeTestInputIsolation": {
+    "ModSha256": "e3f30a69db9df54fcd83e198592496047c2d5257ce9a17b5632ec47d7628243c",
+    "TestModSha256": "54f781f99b59b7ef684512e053d49308fadb615849eb7ff7978e95a188bca090",
+    "PreviousPluginSourceSha256": "acc6d3ef50ee999747f97ddd9ccea78d88cb45d0d2451f7462a794982de2f910",
+    "Note": "后续仅在 THOIFNET_TEST 条件编译区域内隔离大厅和营地测试的标题页按键。源码指纹改变后仍完整重建并复测发布包。"
+  },
+  "BeforeTestSynchronization": {
+    "ProductionModSha256": "1279f80378d3d6251482af6ff8dd2b3c3936c8a44fdeb2259a4c29252acf1210",
+    "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+    "OnlyChangedInput": "src/THOIFNet/HeroTradeTest.cs",
+    "OldInputSha256": "59eb7929bf03a6fdaf584673a264a765e76f590de53d0e8ad1df69d85070bd0c",
+    "Reason": "交易测试退出前增加两端钱包核对完毕的等待，生产构建排除 *Test.cs，重新构建后生产 DLL 与之前逐字节一致。"
+  },
   "Version": "1.2.1",
-  "Protocol": 27,
-  "ProductionModSha256": "99fc554f9d3b9ba9976070159e46c8027c938626077b8b36968e0252230f43a7",
-  "PreVersionBumpChecks": {
-    "Scope": "Development builds reporting 1.2.0, with protocol 27 before the release version bump.",
-    "LaserBenchmarks": [
-      {
-        "Passed": true,
-        "FormalSavesUnchanged": true,
-        "ReportSha256": "a93b381a03ffad98efb5196ba979af4a6e7cee31fa5c182548dcaf1a21e4754c",
-        "Run": 1,
-        "Settings": "1280x720 at 60 FPS",
-        "Peers": {
-          "host": {
-            "P95Ms": 17.9481,
-            "P99Ms": 19.0351,
-            "Over50Ms": 0,
-            "SnapshotAgeMaxMs": 0.0,
-            "ModSha256": "2101c02d719942a5ee102cb3130e2dfb0fe0ea978ad7c36ee23303373710a6a5"
-          },
-          "client": {
-            "P95Ms": 17.4309,
-            "P99Ms": 17.7991,
-            "Over50Ms": 0,
-            "SnapshotAgeMaxMs": 27.9404068,
-            "ModSha256": "2101c02d719942a5ee102cb3130e2dfb0fe0ea978ad7c36ee23303373710a6a5"
+  "Protocol": 28,
+  "ProductionModSha256": "db29911eb1f9432c6fb87ec7c7afe06de8782d583d58ca156b38a05bf283af4e",
+  "ReleaseTestModSha256": "88fa0e5173efbf4b4f60e38ab52fd00c8978eefc60a38279c048c9f4c1a16367",
+  "BeforeCountdown": {
+    "ModSha256": "1279f80378d3d6251482af6ff8dd2b3c3936c8a44fdeb2259a4c29252acf1210",
+    "TestModSha256": "1d1d3c6839399fdb93d720d49763c0029a833fdbc8e3768ed2b82eacb45e5e65",
+    "PreviousInputs": {
+      "src/THOIFNet/CoopLobbyPage.cs": "072fe4244ff4a2bebb701f8d778834bc6c5e53f50324abb2a8b5470185485c4e",
+      "src/THOIFNet/CoopSession.cs": "b78d600d0b0269084e3c5de6ad4d03a7f91eba4702285b0ff828017cfde72759",
+      "src/THOIFNet/HeroCampTest.cs": "2b0220daa48559584464a142dff18f9f5a63220d557e7283694a7f08141f5119",
+      "src/THOIFNet/NetworkSession.Lobby.cs": "3f014bb8d08fa18e1978eae0d43c2d3c2b804a24bbb44210c2c7348ddaf894f7",
+      "src/THOIFNet/Plugin.cs": "acc6d3ef50ee999747f97ddd9ccea78d88cb45d0d2451f7462a794982de2f910"
+    }
+  },
+  "Scope": "本机隔离测试。按每项的 TestModSha256 区分开发过程和最终测试 DLL。安装验证使用生产 DLL。没有外网或真实 Steam 客户端整局结果。",
+  "Assertions": {
+    "Dotnet": 4156,
+    "PythonTests": 11
+  },
+  "VanillaLockedMenu": {
+    "Screenshot": "44204433d3c4c66bed3db962fdc28637f8a53762a9f37d4779c9eb77f86977b0",
+    "Log": "d822d007489dedd324de2e2e4ce54639ca590c750ea36c8834ce944eb1aac1b8",
+    "TestModSha256": "225A7EF645C1FA36690CDDA63BACC65FEE04F532AD26BA2CFCBC689DF5D9ECF5",
+    "FormalSavesUnchanged": true
+  },
+  "FormalSavesBeforeAndAfter": {
+    "Save1.xml": "6b1c2618bcdd0ea3dcfcb05d8f3c28a3fa73566419bc87e5277a7f9e4b2eecac",
+    "Save2.xml": "1e35b13b98b8aef5638e943c8cde902f900269670d6e83a5db100ff57b75da03",
+    "Save3.xml": "a6c914fd4ad353b38d45e9362838897d8e4e452c31d81b48c545f8d34c2f5faa",
+    "Save4.xml": "8ecd4b79517fbe787ffe00d3d474339dc21cf3337316e11a117db5f82d64e412"
+  },
+  "GameTests": [
+    {
+      "Case": "trade8",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "0ba78a577aa32afefa935866baee621f487694d7bb3f0b120c7d17c42ac4969a",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "0b9a56d0ba06ee591ad321417923436bd5d119dd2a3d3bf65f8b9133855a79a0",
+      "Roles": [
+        "host",
+        "client"
+      ]
+    },
+    {
+      "Case": "cut8",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "0ba78a577aa32afefa935866baee621f487694d7bb3f0b120c7d17c42ac4969a",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "b3c16dca3970e54f79f7de612da3a316a0c042f88c63e134cf4c997de6681e76",
+      "Roles": [
+        "host",
+        "client"
+      ]
+    },
+    {
+      "Case": "npc7",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "89dca340027f4a585545beac685b4e965fa263c233fb46644484b10b275af84a",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "ecaf7ba6bd0dfa706ac1cbc6ec0845b1a894929a5ad96e45cff67a429b674759",
+      "Roles": [
+        "host",
+        "client"
+      ]
+    },
+    {
+      "Case": "sources7",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "89dca340027f4a585545beac685b4e965fa263c233fb46644484b10b275af84a",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "6cf49f312b0637b73f386321fad6a57b2618240b8f3aeea6a9547fe1d5b355a5",
+      "Roles": [
+        "host",
+        "client"
+      ]
+    },
+    {
+      "Case": "int7",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "89dca340027f4a585545beac685b4e965fa263c233fb46644484b10b275af84a",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "c69ae0142afc2990f368be13524de6921f8f98ac92401389a76785834d865f02",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "StageHP": [
+        "STAGE HP boss=皮丝A(Clone) stage=0 native=67.32 factor=5 max=336.6 current=336.6",
+        "STAGE HP boss=皮丝A(Clone) stage=1 native=74.8 factor=5 max=374 current=374",
+        "STAGE HP boss=皮丝A(Clone) stage=2 native=93.5 factor=5 max=467.5 current=467.5",
+        "STAGE HP boss=皮丝A(Clone) stage=3 native=74.8 factor=5 max=374 current=374",
+        "STAGE HP boss=皮丝A(Clone) stage=4 native=112.2 factor=5 max=561 current=561",
+        "STAGE HP boss=魔理沙A(Clone) stage=0 native=75.24 factor=5 max=376.2 current=376.2",
+        "STAGE HP boss=魔理沙A(Clone) stage=1 native=95.04 factor=5 max=475.2 current=475.2",
+        "STAGE HP boss=魔理沙A(Clone) stage=2 native=75.24 factor=5 max=376.2 current=376.2",
+        "STAGE HP boss=魔理沙A(Clone) stage=3 native=87.12 factor=5 max=435.6 current=435.6",
+        "STAGE HP boss=魔理沙A(Clone) stage=4 native=114.84 factor=5 max=574.2 current=574.2",
+        "STAGE HP boss=萃香A(Clone) stage=0 native=91.96 factor=5 max=459.8 current=459.8",
+        "STAGE HP boss=萃香A(Clone) stage=1 native=108.68 factor=5 max=543.4 current=543.4",
+        "STAGE HP boss=萃香A(Clone) stage=2 native=108.68 factor=5 max=543.4 current=543.4",
+        "STAGE HP boss=萃香A(Clone) stage=3 native=83.6 factor=5 max=418 current=418",
+        "STAGE HP boss=萃香A(Clone) stage=4 native=112.86 factor=5 max=564.3 current=564.3",
+        "STAGE HP boss=萃香A(Clone) stage=5 native=117.04 factor=5 max=585.2 current=585.2"
+      ]
+    },
+    {
+      "Case": "lobby2",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "17421c8a7c43772e1127254da284bd77ed51e2923f4dc0cc86f6838e36c58157",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "1c4e95c6541fc14a6fdcc537e0ccb98e15a1ba767d983706bfb0e3453d895f13",
+      "Roles": [
+        "host",
+        "guest",
+        "third"
+      ]
+    },
+    {
+      "Case": "aya3",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "0dcb18add800b1250ce3aa49f64af09782b702fbc67c7ed39cac491daf6998db",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "baa6e1999402147b77d45df4d7abb20681f240312c4ed67e750934bd0b519dd9",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "StageHP": [
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=1.1 max=143 current=143",
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=1.1 max=143 current=143"
+      ],
+      "GuestHUD": [
+        "STAGE HUD before retry max=143 room=11",
+        "HERO CAMP checked STAGE HUD retry max=143 room=11"
+      ]
+    },
+    {
+      "Case": "npc-check28",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "1d1d3c6839399fdb93d720d49763c0029a833fdbc8e3768ed2b82eacb45e5e65",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": true,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "74d2b26b0a6bf90faa58558fee7eddcea8d4edaa9ce2342b53807ea3483abb76",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "1281ea5f210fd11862a735b052ace598854d52291d7792bc4fe5fc0deeff93dd",
+          "Checks": [
+            "HERO CAMP PASS S5 TradeNpc"
+          ],
+          "ScreenshotSha256": {
+            "aroma-host.png": "3c88ab033813e02655a860a3db615c93900cd061fa19c99337f3437361bdbadc",
+            "contracts-host.png": "c0218e789e53492e53fd482a7926502d3e5621e5fd34b7e7cd8331a3bcbc0f04",
+            "sales-host.png": "368b7ce4f9cbc5b195798dba742695eed6694790d2b5a2450fa8a78c0cdad1e7"
           }
-        }
-      },
-      {
-        "Passed": true,
-        "FormalSavesUnchanged": true,
-        "ReportSha256": "6e3ba1f134b834303e8524b51151a7d139acaa998bf90c4852601e0fa571faa7",
-        "Run": 2,
-        "Settings": "1280x720 at 60 FPS",
-        "Peers": {
-          "host": {
-            "P95Ms": 17.8708,
-            "P99Ms": 19.7505,
-            "Over50Ms": 1,
-            "SnapshotAgeMaxMs": 0.0,
-            "ModSha256": "2101c02d719942a5ee102cb3130e2dfb0fe0ea978ad7c36ee23303373710a6a5"
-          },
-          "client": {
-            "P95Ms": 17.4224,
-            "P99Ms": 17.8868,
-            "Over50Ms": 0,
-            "SnapshotAgeMaxMs": 34.45365,
-            "ModSha256": "2101c02d719942a5ee102cb3130e2dfb0fe0ea978ad7c36ee23303373710a6a5"
-          }
-        }
-      },
-      {
-        "Passed": true,
-        "FormalSavesUnchanged": true,
-        "ReportSha256": "3f0923bcdb98b8abb729d5e31854f8353039ba18f0b6969ce7cd61d137776370",
-        "Run": 3,
-        "Settings": "1280x720 at 60 FPS",
-        "Peers": {
-          "host": {
-            "P95Ms": 18.078,
-            "P99Ms": 19.3698,
-            "Over50Ms": 0,
-            "SnapshotAgeMaxMs": 0.0,
-            "ModSha256": "2101c02d719942a5ee102cb3130e2dfb0fe0ea978ad7c36ee23303373710a6a5"
-          },
-          "client": {
-            "P95Ms": 17.5328,
-            "P99Ms": 17.9798,
-            "Over50Ms": 1,
-            "SnapshotAgeMaxMs": 44.58626,
-            "ModSha256": "2101c02d719942a5ee102cb3130e2dfb0fe0ea978ad7c36ee23303373710a6a5"
+        },
+        "client": {
+          "UnityLogSha256": "2409918cb37a8bbf245ab8e89a4920013961a2122aa19c48c18a20994c2f436c",
+          "Checks": [
+            "HERO CAMP PASS S5 TradeNpc"
+          ],
+          "ScreenshotSha256": {
+            "aroma-guest.png": "37b38ccfea6ad04b028458629a5e54158679e1ea626dbb59eb940ca609d1011c",
+            "contracts-guest.png": "e8213a12934bab993ddf513b00c2d31e4b40dbb30abe3b642f2aafc549309492",
+            "sales-guest.png": "7fdbf9213c4c9e6e43477995c6b0e876a19635a97c8b12807afb1c39f41e8066"
           }
         }
       }
-    ],
-    "PlayerLaserAndOverlap": {
+    },
+    {
+      "Case": "laser-again28",
       "Passed": true,
       "FormalSavesUnchanged": true,
-      "ReportSha256": "638f7f0551d9c1de4a77cbc66968069eac67744083ce915e3c46f4f238e3ce79"
+      "TestModSha256": "88fa0e5173efbf4b4f60e38ab52fd00c8978eefc60a38279c048c9f4c1a16367",
+      "ReleaseTestBuild": true,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "97cf187eae930e79971e600db6cb44b63e26911f2d6779ba3f86531f3c224f49",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "StageHP": [
+        "STAGE HP boss=皮丝A(Clone) stage=0 native=67.32 factor=1 max=67.32 current=67.32",
+        "STAGE HP boss=皮丝A(Clone) stage=1 native=74.8 factor=1 max=74.8 current=74.8",
+        "STAGE HP boss=皮丝A(Clone) stage=2 native=93.5 factor=1 max=93.5 current=93.5",
+        "STAGE HP boss=皮丝A(Clone) stage=3 native=74.8 factor=1 max=74.8 current=74.8",
+        "STAGE HP boss=皮丝A(Clone) stage=4 native=112.2 factor=1 max=112.2 current=112.2"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "698bbd01d1ba78a46bed4b7247d7e39b8bd102c4d530c4792344bc471818ae3e",
+          "Checks": [
+            "HERO CAMP PASS character overlap presentation",
+            "LASERTEST PASS ordinary beam owns P1 scenario=6",
+            "LASERTEST PASS ordinary beam owns P1 scenario=7",
+            "LASERTEST PASS ordinary beam owns P1 scenario=8",
+            "LASERTEST PASS ordinary beam owns P1 scenario=14",
+            "LASERTEST PASS ordinary beam owns P2 scenario=6",
+            "LASERTEST PASS ordinary beam owns P2 scenario=7",
+            "LASERTEST PASS ordinary beam owns P2 scenario=8",
+            "LASERTEST PASS ordinary beam owns P2 scenario=14",
+            "LASERTEST COMPLETE native input, P1/P2 aim, release, dash and big laser"
+          ],
+          "ScreenshotSha256": {
+            "camp-host.png": "3247b5bd5ca6eba0e35d11850d5c6e3e7453c61fb84141c36db61e78c4109861",
+            "overlap-0.png": "c9f3e765c732b61d6d7e67d510952691e879ac0856d45a3bea4683f3aadc582f",
+            "overlap-1.png": "d30db877922354cd4f28a145d9ce25f90a8e1968b6548b2860c6414323aa528b",
+            "overlap-2.png": "40a6ea74c35900603e9b80dc6f01cab741ee1ab4c2c42347ca7c437fc4281fb6",
+            "overlap-3.png": "5f6de38a30ccba9cb49b63f1cd5767c27446a9407f9c4c24360e4c6df9a11c4d",
+            "overlap-4.png": "586733e9872322e39e5a971cc53325e5d1ef8b7c0c6c13d5d6c6a44c44b31abd"
+          }
+        },
+        "client": {
+          "UnityLogSha256": "a4d3ea8d47408b99006b0f72639368dceae2d234801a4d2b757797bf51c39c80",
+          "Checks": [
+            "HERO CAMP PASS character overlap presentation"
+          ],
+          "ScreenshotSha256": {
+            "camp-client.png": "58771e1786a01420f99fe6265c489a350d3de321e0a63087323215f9c89583cc",
+            "overlap-0.png": "900de5bebe796bb1453eda52021a2737fbdd7e21a5613ce8be1eae4f9ec5e5d7",
+            "overlap-1.png": "7c705426551dc4b916d1b8e8cdf0a9e402a5dd46ebd3925c5704c5b657e1eda0",
+            "overlap-2.png": "9547fb461f9e90dc65a72832fb3b30be8c6a4520c10fbac0ee629b6cd08c0b06",
+            "overlap-3.png": "15aa53f3d34e493f973a0e9f3a36b09775ad5860a9f7377bc0f8d7f0e42f2bd4",
+            "overlap-4.png": "ab8189ba992fd1369ef18caa057cbaa2822d5ac75236590ad9d6461e11393293"
+          }
+        }
+      }
     },
-    "PurchaseAndLoadout": {
+    {
+      "Case": "lobby-extra",
       "Passed": true,
       "FormalSavesUnchanged": true,
-      "ReportSha256": "0cb79e48dc66abe94e99a00804e7566f285c896c183a0116bb74de24347828fa"
+      "TestModSha256": "88fa0e5173efbf4b4f60e38ab52fd00c8978eefc60a38279c048c9f4c1a16367",
+      "ReleaseTestBuild": true,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "e725469aa468e400b8a3030bb43bf594e501592d9bba02ac778e1d5a54d338cb",
+      "Roles": [
+        "host",
+        "guest",
+        "third"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "9bf2da4635005441a36e852bd99efa9762c2917d16c165ec27325939eeabb5f1",
+          "Checks": [
+            "LOBBY PASS locked solo entry",
+            "LOBBY PASS host unlock required",
+            "LOBBY PASS room keeps solo available",
+            "LOBBY PASS room settings keep the active session",
+            "LOBBY PASS cancel solo leaves native bindings",
+            "LOBBY PASS room HP minimum",
+            "LOBBY PASS room HP maximum",
+            "LOBBY PASS host edits room HP before guest arrives",
+            "LOBBY PASS readiness locks room HP",
+            "LOBBY PASS unready host keeps the room HP",
+            "LOBBY PASS solo asks to leave the room",
+            "LOBBY PASS room released before entering solo"
+          ],
+          "ScreenshotSha256": {
+            "04-viewB-room.png": "30a2edbd6fb4b716472e26cf2b36674d1420018a7f0b6c8ac83b6eacf901c1f3",
+            "host-join.png": "94dc27c60e5d65f7df8fd69de76808bf57894f541d3e4082311289fc647805fb",
+            "host-pause-settings.png": "fa0efdd912a9b6d6fbedbd376f62741c858185c22325431c9cccf2c49a27cd02",
+            "host-pause.png": "c0d78db96fc4087e30411bafb3ac0f1638b3af59c7bf2d6e1da9a895918e004e",
+            "host-room-1440.png": "af0ed12e528b2db35a3078d588bee27adb98673138f947a188bd7d9d086a6358",
+            "host-room.png": "0fa57a077beb57508935e4b80dd5ad6921bb4cf3c24c968197bd07ab850c6436"
+          }
+        },
+        "guest": {
+          "UnityLogSha256": "908515fd7974cdde6cf4fb0809de3b858a40f06dfb1da5f18d769a2dfd386bb5",
+          "Checks": [
+            "LOBBY PASS locked solo entry",
+            "LOBBY PASS guest sees the host unlock restriction",
+            "LOBBY PASS network.kicked shown by DynamicPanel",
+            "LOBBY PASS kicked address cannot reconnect to the same room"
+          ],
+          "ScreenshotSha256": {
+            "guest-entry.png": "acbf8c85b78412724738b14afb2c4ec3d04ee9cf8463fd944788d8c61d1cf2d2",
+            "guest-join.png": "4b65cb491e7c3360d575d213c06cb19a130c3e044da378625ae706e2cc08e5e9",
+            "guest-pause-settings.png": "d8d43520b1fd2f09eb563887b37237b002a2fd5027cc6563d7f4f203ae99269a",
+            "guest-pause.png": "3d8025bd8d0bca705cb47ca8ce2bc679f6f9a4aaa47deb9d2aa1a8e6189a8c6c",
+            "guest-room.png": "955270bdeba782909447d00682e1337553f59c16e38dd98985b60f60c03f66b8",
+            "guest-settings.png": "f482aefc640d4affc8be5090913a5df118f1b4856cc18dbb91a393e24de4d833"
+          }
+        },
+        "third": {
+          "UnityLogSha256": "6dcb3da11a036f07a12e1d5fdcbe3aa53b48f49e58dcc1c2f8c16df8eaf51bdb",
+          "Checks": [
+            "LOBBY PASS locked solo entry"
+          ],
+          "ScreenshotSha256": {
+            "third-entry.png": "2d977a44ab62beca82bf5c4e7d2c6a0200c4a12475014548c5de9c7bb9f9c09b",
+            "third-join.png": "be6b4c022298d6eef7c9db286dcf499f1f957851949c9cae59a2e90b8f750dc2",
+            "third-settings.png": "e20379de8947345b53f4ffe347448bf51df73693dfef9bdaa8ed1391bbe51860"
+          }
+        }
+      }
     },
-    "ReconnectWithSwappedRoles": {
+    {
+      "Case": "trade-release",
       "Passed": true,
       "FormalSavesUnchanged": true,
-      "ReportSha256": "0334458c68c66292e3cdf04480ca1a19476c66ed1a8c39ab9153eab168f937cd"
+      "TestModSha256": "54f781f99b59b7ef684512e053d49308fadb615849eb7ff7978e95a188bca090",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": true,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "dce9e8e0e8c17e66db8c6dcf892be9fc1bd7af4fd839fb4f1c49915af82cb09b",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "cfefe6d73c672ec9ab2e4f1609077e67bf0ec610852fd03112c65ec366dfc98f",
+          "Checks": [
+            "HERO CAMP checked outer loadout is saved to the buyer's personal configuration",
+            "HERO CAMP checked rejection names unsaved loadout",
+            "HERO CAMP checked rejected or unchanged loadout keeps previous record without a purchase",
+            "HERO CAMP checked unchanged loadout returns silently",
+            "HERO CAMP checked F02 waiting guest, host paid bank",
+            "HERO CAMP checked bank quota and direct meta",
+            "HERO CAMP checked bank cancel preserves wallet",
+            "HERO CAMP checked simultaneous personal bank deposit and withdrawal",
+            "HERO CAMP checked host rechecks HP after opening",
+            "HERO CAMP checked one HP blocks ice without spending",
+            "HERO CAMP PASS S5 Trade"
+          ],
+          "ScreenshotSha256": {
+            "bank-and-ice-host.png": "08149cccee73e4a2b5765b630e57a2730a6168cad80737682bbd4edfe092dea4",
+            "bank-choices-host.png": "d6e625be2a5856aa22b80330ad0022bb40b8c2a200c26a8e9550a2cd805b234e",
+            "bank-together-host.png": "64d9100b81d6d4a410bcf51b21c447627f9bcdbfee5ea47daf1122bf443611b6"
+          }
+        },
+        "client": {
+          "UnityLogSha256": "b413ce852b82698f43d94bbe532faf7efac7fa4bb8b4355a809c9a2987a3b946",
+          "Checks": [
+            "HERO CAMP checked outer loadout is saved to the buyer's personal configuration",
+            "HERO CAMP checked rejection names unsaved loadout",
+            "HERO CAMP checked rejected or unchanged loadout keeps previous record without a purchase",
+            "HERO CAMP checked unchanged loadout returns silently",
+            "HERO CAMP checked native wallet HUD matches buyer",
+            "HERO CAMP checked bank cancel preserves wallet",
+            "HERO CAMP checked simultaneous personal bank deposit and withdrawal",
+            "HERO CAMP checked one HP blocks ice without spending",
+            "HERO CAMP PASS S5 Trade"
+          ],
+          "ScreenshotSha256": {
+            "bank-and-ice-guest.png": "e58472a7b05ac18c43896c3f45405fc6d960c5330103e0b82468b7d999e49cfe",
+            "bank-choices-guest.png": "1b4004dd27665c29474957316335692819f92d8f55d08b1bfe7ef8d490d5f0b2",
+            "bank-together-guest.png": "2d0105dbdd93fc0f41fff54a2b5a3b4643a0701e836473083849a00b2d786fa4"
+          }
+        }
+      }
     },
-    "DisconnectWhileShopping": {
+    {
+      "Case": "trade28",
       "Passed": true,
       "FormalSavesUnchanged": true,
-      "ReportSha256": "8e17209b7a77765440b658139847e4ee2f098493c99b47648480eef2a6b7ac65"
+      "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": true,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "a7aa4213c772c831195a98e1e7a455332de1db4511520bbc4e3a7d285f20faa2",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "fb264f6c7af215fc96614b3c5a6b40da12631d9aed75511a9ad769668d457167",
+          "Checks": [
+            "HERO CAMP checked outer loadout is saved to the buyer's personal configuration",
+            "HERO CAMP checked rejection names unsaved loadout",
+            "HERO CAMP checked rejected or unchanged loadout keeps previous record without a purchase",
+            "HERO CAMP checked unchanged loadout returns silently",
+            "HERO CAMP checked F02 waiting guest, host paid bank",
+            "HERO CAMP checked bank quota and direct meta",
+            "HERO CAMP checked bank cancel preserves wallet",
+            "HERO CAMP checked simultaneous personal bank deposit and withdrawal",
+            "HERO CAMP checked host rechecks HP after opening",
+            "HERO CAMP checked one HP blocks ice without spending",
+            "HERO CAMP PASS S5 Trade"
+          ],
+          "ScreenshotSha256": {
+            "bank-and-ice-host.png": "be753792c32036e1e6a1df1e1421236c481b206b811c1bbd0b10c1ae49718bbf",
+            "bank-choices-host.png": "5d718302571a2d6c61c83a7903dcb6586f92771e6175b876a77ebcd416df4c8c",
+            "bank-together-host.png": "a3ee5a9302f2c4771e437c03e7e33fda8cf2e516045b2a9e5bbf674f94de7731"
+          }
+        },
+        "client": {
+          "UnityLogSha256": "99d00b098bbce5db0d6ba055a6c5499060811f05655c35558530302bb5e26e33",
+          "Checks": [
+            "HERO CAMP checked outer loadout is saved to the buyer's personal configuration",
+            "HERO CAMP checked rejection names unsaved loadout",
+            "HERO CAMP checked rejected or unchanged loadout keeps previous record without a purchase",
+            "HERO CAMP checked unchanged loadout returns silently",
+            "HERO CAMP checked native wallet HUD matches buyer",
+            "HERO CAMP checked bank cancel preserves wallet",
+            "HERO CAMP checked simultaneous personal bank deposit and withdrawal",
+            "HERO CAMP checked one HP blocks ice without spending",
+            "HERO CAMP PASS S5 Trade"
+          ],
+          "ScreenshotSha256": {
+            "bank-and-ice-guest.png": "666b7305475c3f9b34c66b0663b75d5455c2f785fec7d87877a5464690f64f2b",
+            "bank-choices-guest.png": "ddddaa63f566a9c73fe523679b55fbad14ebc0310d3fb68f30bfc12a166dc4c2",
+            "bank-together-guest.png": "c671af40f2c82c657b6d39f0d48019e606fef573f0289cac73b4236c981b63a7"
+          }
+        }
+      }
     },
-    "HeroRetry": {
+    {
+      "Case": "cut28",
       "Passed": true,
       "FormalSavesUnchanged": true,
-      "ReportSha256": "e3e0a09b7d90806568573821a178993e1b492d5b3821dfc1a3ea8c2b6c12ee45"
+      "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": true,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "4308f366a3c2f109870856cf2bd3fdd73137ac116822ac691e653342f3cace68",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "4889ccf14dc9f184ad10f142d88cc4bff9a1a3f88fe280479cf211b70ab343e9",
+          "Checks": [
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS S5 TradeCut"
+          ],
+          "ScreenshotSha256": {}
+        },
+        "client": {
+          "UnityLogSha256": "2f73d6c635261d53edb7d812a1d15912982736ea6d9066f123e8989ec03fd637",
+          "Checks": [
+            "HERO CAMP checked one item after old request and stale reply",
+            "HERO CAMP checked swapped host adopted same terminal without second payout",
+            "HERO CAMP PASS S5 TradeCut"
+          ],
+          "ScreenshotSha256": {}
+        }
+      }
     },
-    "SuikaFullVisualTest": {
+    {
+      "Case": "sources28",
       "Passed": true,
       "FormalSavesUnchanged": true,
-      "ReportSha256": "8f4b3a5851d0cc8ea62aef769e5fc806d4a237cd755653a7a204cced2437cf27"
+      "TestModSha256": "1d1d3c6839399fdb93d720d49763c0029a833fdbc8e3768ed2b82eacb45e5e65",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": true,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "fa5504427119082d29b46aa6032c85f448561fe5e9bf7158e39d4b8c9f3963f2",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "86f027363d4c405929d606e8f4f9a1e48474050bbc877e227c1f05763bcf0563",
+          "Checks": [
+            "HERO CAMP PASS Sources"
+          ],
+          "ScreenshotSha256": {}
+        },
+        "client": {
+          "UnityLogSha256": "888eac53df026a95b4f0a262656494dbeb7ef9d94934c28759693adb7610cb43",
+          "Checks": [
+            "HERO CAMP PASS Sources"
+          ],
+          "ScreenshotSha256": {}
+        }
+      }
     },
-    "BossVisualAudit": {
-      "Piece": "Warning, start, beam, impact and end observed on both peers.",
-      "Marisa": "Six Master Spark visuals observed on each peer. The first harness run timed out during cleanup.",
-      "Suika": "Warning, start, beam, impact and end observed on both peers."
+    {
+      "Case": "swapped28",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": true,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "f371b2e1d411286e78fc788311b7a9306b8660fb34e7fae855a53be37af6c9a9",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "2268a4085477e41d57a2fa904e02471fafe64829b700395bba5218a5945b2210",
+          "Checks": [
+            "HERO CAMP PASS S5 TradeResume"
+          ],
+          "ScreenshotSha256": {}
+        },
+        "client": {
+          "UnityLogSha256": "9e4da5421775c1e852ac0cec8bfb83e6c0e3250def1518c8ca8830f350e6f80f",
+          "Checks": [
+            "HERO CAMP PASS S5 TradeResume"
+          ],
+          "ScreenshotSha256": {}
+        }
+      }
+    },
+    {
+      "Case": "interaction28",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": true,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "b64ba6b040f0e54feb336234a71940bd2716fe9794781d77d4e86e35b6bc61ea",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "StageHP": [
+        "STAGE HP boss=皮丝A(Clone) stage=0 native=67.32 factor=5 max=336.6 current=336.6",
+        "STAGE HP boss=皮丝A(Clone) stage=1 native=74.8 factor=5 max=374 current=374",
+        "STAGE HP boss=皮丝A(Clone) stage=2 native=93.5 factor=5 max=467.5 current=467.5",
+        "STAGE HP boss=皮丝A(Clone) stage=3 native=74.8 factor=5 max=374 current=374",
+        "STAGE HP boss=皮丝A(Clone) stage=4 native=112.2 factor=5 max=561 current=561",
+        "STAGE HP boss=魔理沙A(Clone) stage=0 native=75.24 factor=5 max=376.2 current=376.2",
+        "STAGE HP boss=魔理沙A(Clone) stage=1 native=95.04 factor=5 max=475.2 current=475.2",
+        "STAGE HP boss=魔理沙A(Clone) stage=2 native=75.24 factor=5 max=376.2 current=376.2",
+        "STAGE HP boss=魔理沙A(Clone) stage=3 native=87.12 factor=5 max=435.6 current=435.6",
+        "STAGE HP boss=魔理沙A(Clone) stage=4 native=114.84 factor=5 max=574.2 current=574.2",
+        "STAGE HP boss=妖梦A(Clone) stage=0 native=83.6 factor=5 max=418 current=418",
+        "STAGE HP boss=妖梦A(Clone) stage=1 native=96.14 factor=5 max=480.7 current=480.7",
+        "STAGE HP boss=妖梦A(Clone) stage=2 native=96.14 factor=5 max=480.7 current=480.7",
+        "STAGE HP boss=妖梦A(Clone) stage=3 native=100.32 factor=5 max=501.6 current=501.6",
+        "STAGE HP boss=妖梦A(Clone) stage=4 native=75.24 factor=5 max=376.2 current=376.2"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "fee76592555703821c5d86222e8bed0cae602f99b58a33f92cbc92170876b42f",
+          "Checks": [
+            "HERO CAMP checked merge sums selected uses, keeps third card and wallet",
+            "HERO CAMP checked bank deposits once",
+            "HERO CAMP PASS Interactions"
+          ],
+          "ScreenshotSha256": {
+            "first-camp-host.png": "a6d05b286c5635c0d8cbbbe32e130ff4258f1c175a8d48a6e4271371257258c5",
+            "return-camp-host.png": "ae5934617355f49e0428b32fe895577a662b92838bd8c2117be38b9d24e0c094",
+            "return-hints-host.png": "3c980823af01b6b86b0c1c24f79bc39180f2d9dd2a7a312276dfa12fd2e05126",
+            "split-hints-host.png": "a60ca1f40275cd4975e9886f297d28666b52cc47307da4ab47cc108e13c78e56"
+          }
+        },
+        "client": {
+          "UnityLogSha256": "e81a35ff1f6d051da3c6ff5cca93c2447889c7a01a1ce885b2a78bf3e1c11ea2",
+          "Checks": [
+            "HERO CAMP checked merge sums selected uses, keeps third card and wallet",
+            "HERO CAMP checked bank deposits once",
+            "HERO CAMP PASS Interactions"
+          ],
+          "ScreenshotSha256": {
+            "first-camp-guest.png": "e218e23ea28484a7795a5f52c0439a4f5a537eb776c822b34b9f9a359f1dbca9",
+            "return-camp-guest.png": "da2a153d8b2497bf985501f063cf82504d470e922e31ff0662f0ba82a853678f",
+            "return-hints-guest.png": "af9c9e91cfbd1c7cad90802283c1f58cf59554e00faa812c4b19b4ec4aa25f6d",
+            "split-hints-guest.png": "22ff94c5de0a7c5152b87a73cac8cb32cd2b908ed7c4f898a6c937c7939039ca"
+          }
+        }
+      }
+    },
+    {
+      "Case": "revive28",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": true,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "f2e7d3c13c5daa29e7fbecba176d5d25588237975995388f6d1a1a73e943ad79",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "StageHP": [
+        "STAGE HP boss=皮丝A(Clone) stage=0 native=90 factor=1 max=90 current=90"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "281545dd61c360ffe330b1f9e2b89d5463d0bae45a2e161fc18c6685b55053cb",
+          "Checks": [
+            "REVIVEAUDIT ownership P2 correct=True nativeReset=False teammateHP=7->7",
+            "REVIVEAUDIT ownership P1 correct=True nativeReset=False teammateHP=9->9",
+            "REVIVEAUDIT HOST COMPLETE"
+          ],
+          "ScreenshotSha256": {}
+        },
+        "client": {
+          "UnityLogSha256": "d24472aa0759d894ecdaf483ea00b13e39bbbc709e9be8d0707cceade0b48a5a",
+          "Checks": [
+            "REVIVEAUDIT guest movement replicaMs=29.356",
+            "REVIVEAUDIT guest sprint renderMs=11.221",
+            "FLOWTEST PASS native boss health matches host"
+          ],
+          "ScreenshotSha256": {}
+        }
+      }
+    },
+    {
+      "Case": "flow28",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": true,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "388a6468df1a5e134b12ca5fc6ce7455a8ac855114057c8fcfa2cdee0b7a1cf3",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "StageHP": [
+        "STAGE HP boss=皮丝A(Clone) stage=0 native=90 factor=1 max=90 current=90",
+        "STAGE HP boss=皮丝A(Clone) stage=0 native=90 factor=1 max=90 current=90",
+        "STAGE HP boss=皮丝A(Clone) stage=1 native=100 factor=1 max=100 current=100",
+        "STAGE HP boss=皮丝A(Clone) stage=2 native=125 factor=1 max=125 current=125",
+        "STAGE HP boss=皮丝A(Clone) stage=3 native=100 factor=1 max=100 current=100",
+        "STAGE HP boss=皮丝A(Clone) stage=4 native=150 factor=1 max=150 current=150"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "afeb05d0e43ba36374a5510ce33c092032dc197d0942ca646eae01761133278d",
+          "Checks": [
+            "FLOWTEST PASS five native phases reach cooperative victory"
+          ],
+          "ScreenshotSha256": {}
+        },
+        "client": {
+          "UnityLogSha256": "3c410fe2baedf7d6f4598cc5b8dd4c137b24fbf89b0aa4a26b78ec1cb36838da",
+          "Checks": [
+            "FLOWTEST PASS native boss health matches host"
+          ],
+          "ScreenshotSha256": {}
+        }
+      }
+    },
+    {
+      "Case": "baseline",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "17c33950ad6b354e7bd831ef9e48e160c38b808f200872fa4884df26869adfbf",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "fa4e752964e7e5c7c31684b5ea5d359f611021b4758a03f8f8f732184f93528b",
+      "Roles": [
+        "host",
+        "client"
+      ]
+    },
+    {
+      "Case": "stamp-run",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "524f6f6aae929d6184970c9bd42e50a8dec89e8f28162a7a50f9036628e2a80c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "4d535a29618c28df6308da5fbfacf3377c9ace335e9e72dfdafd191ea07f0002",
+      "Roles": [
+        "host",
+        "client"
+      ]
+    },
+    {
+      "Case": "camp28",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": true,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "b81fb782e0565321d65b6697c442fb500e6f094158bf6de2956dd1f20169c314",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "91e386f72a13c26d414f7990f3bff1956318e9a591ad819d213a6d389bad411c",
+          "Checks": [
+            "HERO CAMP PASS stability disconnect cleanup"
+          ],
+          "ScreenshotSha256": {}
+        },
+        "client": {
+          "UnityLogSha256": "626dde9fe9db19753aee00492c5e1ae7f47780d3b61389a9b598afc0688dd2b7",
+          "Checks": [
+            "HERO CAMP PASS stability disconnect cleanup"
+          ],
+          "ScreenshotSha256": {}
+        }
+      }
+    },
+    {
+      "Case": "aya28",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": true,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "b0926127fc30eab92fbc1413ad0048546c3dd6b3a36e3532a8899ec9fdaffa1f",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "StageHP": [
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=1.1 max=143 current=143",
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=1.1 max=143 current=143"
+      ],
+      "GuestHUD": [
+        "STAGE HUD before retry max=143 room=11",
+        "HERO CAMP checked STAGE HUD retry max=143 room=11"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "bc2aab44794fa2b7ea3928140f0818b87d9032d14d9edc0b96dd3a33f4578048",
+          "Checks": [
+            "HERO CAMP PASS WP3 projectile expedition"
+          ],
+          "ScreenshotSha256": {}
+        },
+        "client": {
+          "UnityLogSha256": "fc0d376920cdc89ffb31c79510748325ac64779a996a4cd84f1e24259bc811dd",
+          "Checks": [
+            "HERO CAMP PASS WP3 projectile expedition"
+          ],
+          "ScreenshotSha256": {}
+        }
+      }
+    },
+    {
+      "Case": "baseline-repeat",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "17c33950ad6b354e7bd831ef9e48e160c38b808f200872fa4884df26869adfbf",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "8003dfc95440f708bdbe5442d2e2b21b63d9169a06641d3f3e16965ff2dad000",
+      "Roles": [
+        "host",
+        "client"
+      ]
+    },
+    {
+      "Case": "camp28-repeat",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "1d1d3c6839399fdb93d720d49763c0029a833fdbc8e3768ed2b82eacb45e5e65",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": true,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "ecba50c53ffb87950da9b9eb8861b917d1b41db4f90908712229d56991a37b83",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "b3b135ddebc70bbd18a6607eccc714ff2ba8f62fdd67b9cb71f2e05fa7a1f500",
+          "Checks": [
+            "HERO CAMP PASS stability disconnect cleanup"
+          ],
+          "ScreenshotSha256": {}
+        },
+        "client": {
+          "UnityLogSha256": "b95f3e14d6c144bfd915f11206d5513243ea26d004f5fd18d57161d03f94d2a8",
+          "Checks": [
+            "HERO CAMP PASS stability disconnect cleanup"
+          ],
+          "ScreenshotSha256": {}
+        }
+      }
+    },
+    {
+      "Case": "camp-release",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "88fa0e5173efbf4b4f60e38ab52fd00c8978eefc60a38279c048c9f4c1a16367",
+      "ReleaseTestBuild": true,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "28dd310c509da26a357c8d47f738f58005febca3ecedbbc7c89fa91e0e6cccdf",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "33362b28b3ac0cd437f0faa80480a6f0cbf56867a7a31bef696f9f1d662738f1",
+          "Checks": [
+            "HERO CAMP PASS stability disconnect cleanup"
+          ],
+          "ScreenshotSha256": {}
+        },
+        "client": {
+          "UnityLogSha256": "b51ca70758114e8851f26f55beee4b288d51b19b67c1b59b79468bf49f17a3a1",
+          "Checks": [
+            "HERO CAMP PASS stability disconnect cleanup"
+          ],
+          "ScreenshotSha256": {}
+        }
+      }
+    },
+    {
+      "Case": "aya-release",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "88fa0e5173efbf4b4f60e38ab52fd00c8978eefc60a38279c048c9f4c1a16367",
+      "ReleaseTestBuild": true,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "6879d7d396ff5f1f0d350d85d29ecb41ac89ee7ff7308efc61e1845fc1675375",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "StageHP": [
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=1.1 max=143 current=143",
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=1.1 max=143 current=143"
+      ],
+      "GuestHUD": [
+        "STAGE HUD before retry max=143 room=11",
+        "HERO CAMP checked STAGE HUD retry max=143 room=11"
+      ],
+      "Evidence": {
+        "host": {
+          "UnityLogSha256": "0be7acffa95d723cce98a4e534332c1c2110a7ea5f497313922bf53c8f9b32a9",
+          "Checks": [
+            "HERO CAMP PASS WP3 projectile expedition"
+          ],
+          "ScreenshotSha256": {}
+        },
+        "client": {
+          "UnityLogSha256": "359273d73a2c5bf7eede80479c017f0e89d0cb1ae73229934f89ca37dd0c9217",
+          "Checks": [
+            "HERO CAMP PASS WP3 projectile expedition"
+          ],
+          "ScreenshotSha256": {}
+        }
+      }
+    },
+    {
+      "Case": "camp-control",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "17c33950ad6b354e7bd831ef9e48e160c38b808f200872fa4884df26869adfbf",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "63dbcac2cb85b0e9f88d0434d038b3eb0af84278698d2a1357d7c5420e7ca737",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "balanced-100ms",
+      "RelayReportSha256": "baef5a5cf784b7b3aa0a2137d7d12cb92a5f9ac1ea51cd2099f03ed26dec2a4f"
+    },
+    {
+      "Case": "camp-timestamp",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "524f6f6aae929d6184970c9bd42e50a8dec89e8f28162a7a50f9036628e2a80c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "7ed38afeb33c193fa81472094afd419c786b38fd82b20c04b9668ddbadaea4ab",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "balanced-100ms",
+      "RelayReportSha256": "1f9f73a307ceed2b413b6a83f2b6d543ec681017c6ab581a68f19c44fe2e338d"
+    },
+    {
+      "Case": "camp-timing",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "d56f5fc882d175d44383eda562f24f0c3191263506b29be58ac85a6fe1f909bf",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "2e8778706d69d653e51b63c96c4366dfad8c82a785e175a8337de777117366c1",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "balanced-100ms",
+      "RelayReportSha256": "ee2bd92cf286026d61d55753333ce7d3269a2141f2623add77c35371df393fd2"
+    },
+    {
+      "Case": "camp-timing-asym",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "d56f5fc882d175d44383eda562f24f0c3191263506b29be58ac85a6fe1f909bf",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "af7e3d36b6bc5f9612ca4745bfa2cc82739a41ae7f3fadab66e96bf933dd7b47",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "asym-20-100",
+      "RelayReportSha256": "cbd3618dab0f9827888c8f0d1171bcad6cde41672a07bb8e3be8a6f8dc5d87d3"
+    },
+    {
+      "Case": "camp-overlap",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "3b2e9965886dddd7e27c1f3590b6a51c58e89384bdf2245f0479bf3d293cb2e8",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "ccf3f46d832783d992107c183b1821d6d71699d7f2b1176d64381cc4a718b1f5",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "balanced-100ms",
+      "RelayReportSha256": "45d14e1a4c47bfb12750db29fe5ab97073a57df15a48100de893c56945cc3d64"
+    },
+    {
+      "Case": "camp-overlap-asym",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "3b2e9965886dddd7e27c1f3590b6a51c58e89384bdf2245f0479bf3d293cb2e8",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "b5b0d5b618340118d95e195fa3158169443fd16b8a305718e5bb237efb64f7c2",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "asym-20-100",
+      "RelayReportSha256": "0d6c43292ef7debaffb938709de1b0ca3ed5f0072a63a781e3d5a477c19ad722"
+    },
+    {
+      "Case": "aya-control",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "2b7087136effd159f8be91c1be6107838dc2d5c79d6b3a89e16dff375c87b0dc",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "7560f589ee353995bf11b92b3b4e2d062ae0f64574198851666ee51bb71fc917",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "balanced-100ms",
+      "RelayReportSha256": "4157976fd67bd492e1334ae442771c6bac3c7b1076fe26810e6cd7bf260f2cd8",
+      "GuestHUD": [
+        "STAGE HUD before retry max=130 room=10",
+        "HERO CAMP checked STAGE HUD retry max=130 room=10"
+      ]
+    },
+    {
+      "Case": "aya-100",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": true,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "24705d1a1c7b5e541a2326feefe9b8a453211c88b8a99e2d8b8253fc488d1ccf",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "balanced-100ms",
+      "RelayReportSha256": "e4b139eaa81c30c3d03762a1fae2f48bc600911b2c5f6e23a399f13d49d60616",
+      "StageHP": [
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=1 max=130 current=130",
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=1 max=130 current=130"
+      ],
+      "GuestHUD": [
+        "STAGE HUD before retry max=130 room=10",
+        "HERO CAMP checked STAGE HUD retry max=130 room=10"
+      ]
+    },
+    {
+      "Case": "camp-100",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": true,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "89f6e7006f425c3711429b178985e73aac385fdafae16ce8f1a4bd9e86cc4d43",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "balanced-100ms",
+      "RelayReportSha256": "1233705eda5eb41149203b0c879748a42eb8bb8f2025457cd4ff6d240f2a4c69"
+    },
+    {
+      "Case": "aya-asym",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": true,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "2df0e88f0458f286edc7e3f99fa452121b15363249072510f2ebcec2f51aaa4f",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "asym-20-100",
+      "RelayReportSha256": "855ea7d28337e00cd9f7634445e569143332e19e93d9418b1e0ca836de1478d2",
+      "StageHP": [
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=0.1 max=13 current=13",
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=0.1 max=13 current=13"
+      ],
+      "GuestHUD": [
+        "STAGE HUD before retry max=13 room=1",
+        "HERO CAMP checked STAGE HUD retry max=13 room=1"
+      ]
+    },
+    {
+      "Case": "camp-asym",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "c1c0139674eefbd6aee5d5945c25f10329d23013cb5f4c6b547bc607663c342c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": true,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "8e4d427bfc11d7587ae0c34c3e5a74c1caacbc03af1500b5b3d2833d35dd7940",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "asym-20-100",
+      "RelayReportSha256": "cb885a6d82f415765899744ba83e00aba2b5b9634e3276c4e6102423625aecc3"
+    },
+    {
+      "Case": "camp-final100",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "50497e9a4e921705f0bed2105021d0c1f74cdf9a999cf9418cea03068e92186c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": true,
+      "ReportSha256": "4e9e22ae4e6a522b3ec6e86e2c9e8ad3f1674ad331ecc0f3fdecbedcbfe6dee7",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "balanced-100ms",
+      "RelayReportSha256": "3524860d77e611e6c64c77a9afc12a2940bc493891d0e37d7b43f1856e7f9a53"
+    },
+    {
+      "Case": "camp-last100",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "88fa0e5173efbf4b4f60e38ab52fd00c8978eefc60a38279c048c9f4c1a16367",
+      "ReleaseTestBuild": true,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "661dbaf389d109f7d0f6acfb340e136c80794d49e144b3bf0b01ba4b3f37ae9c",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "balanced-100ms",
+      "RelayReportSha256": "6ae58ba453ed26500a10a4303e11b2a7c877776f340ca80294baca4cb6e5fecf"
+    },
+    {
+      "Case": "aya-last100",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "88fa0e5173efbf4b4f60e38ab52fd00c8978eefc60a38279c048c9f4c1a16367",
+      "ReleaseTestBuild": true,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "aac56a79b3f51788668b1887e4101bb046bd39a55a58e00fe201dd0624881ff0",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "balanced-100ms",
+      "RelayReportSha256": "23f40b248584c65c244d2736b55f02cb2987c67732b9e874515e9cfa21cd773c",
+      "StageHP": [
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=1 max=130 current=130",
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=1 max=130 current=130"
+      ],
+      "GuestHUD": [
+        "STAGE HUD before retry max=130 room=10",
+        "HERO CAMP checked STAGE HUD retry max=130 room=10"
+      ]
+    },
+    {
+      "Case": "aya-new100",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "50497e9a4e921705f0bed2105021d0c1f74cdf9a999cf9418cea03068e92186c",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": true,
+      "ReportSha256": "a36b8ae04263731ebc267cb72dcbb78f6ce2f7d984370ad578d8e7eb4ed82411",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "balanced-100ms",
+      "RelayReportSha256": "b0a44dc27ac55721228b8d00b78bf110b4ad4dd9dfef4c4f5195c4960521a6c6",
+      "StageHP": [
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=1 max=130 current=130",
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=1 max=130 current=130"
+      ],
+      "GuestHUD": [
+        "STAGE HUD before retry max=130 room=10",
+        "HERO CAMP checked STAGE HUD retry max=130 room=10"
+      ]
+    },
+    {
+      "Case": "camp-newasym",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "88fa0e5173efbf4b4f60e38ab52fd00c8978eefc60a38279c048c9f4c1a16367",
+      "ReleaseTestBuild": true,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "2f07ca21d631c3b50039bd7d60e72c6efb85fee1368ec544fcdc9ba5a3c06ce7",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "asym-20-100",
+      "RelayReportSha256": "e72fc742884dcb770fba29088605c08c8c23c06caaaaabbcbc78294f3a080bca"
+    },
+    {
+      "Case": "aya-newasym",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "88fa0e5173efbf4b4f60e38ab52fd00c8978eefc60a38279c048c9f4c1a16367",
+      "ReleaseTestBuild": true,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "7327ffd027e00204ca6e7be508b0d6924b1fba54fff5a2fac795117979b46e7b",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "asym-20-100",
+      "RelayReportSha256": "d9a80bc10a93680b8e7342a12572690c2153280d0e6b53734942d2ac6e6067b4",
+      "StageHP": [
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=0.1 max=13 current=13",
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=0.1 max=13 current=13"
+      ],
+      "GuestHUD": [
+        "STAGE HUD before retry max=13 room=1",
+        "HERO CAMP checked STAGE HUD retry max=13 room=1"
+      ]
+    },
+    {
+      "Case": "aya-oldasym",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "2b7087136effd159f8be91c1be6107838dc2d5c79d6b3a89e16dff375c87b0dc",
+      "ReleaseTestBuild": false,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "b46b471a3ac56e19167cb997b04538aadb25e89e4e5f60fea76275df2db520f8",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "asym-20-100",
+      "RelayReportSha256": "e5982d463bb84621d382dba92e1bda1e7a2e88b39d01cd7f3e6e30bc1e0d9840",
+      "GuestHUD": [
+        "STAGE HUD before retry max=130 room=10",
+        "HERO CAMP checked STAGE HUD retry max=130 room=10"
+      ]
+    },
+    {
+      "Case": "aya-repeatasym",
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "TestModSha256": "88fa0e5173efbf4b4f60e38ab52fd00c8978eefc60a38279c048c9f4c1a16367",
+      "ReleaseTestBuild": true,
+      "BeforeTestSynchronization": false,
+      "BeforeCountdown": false,
+      "BeforeTestInputIsolation": false,
+      "BeforeSoloCooldown": false,
+      "ReportSha256": "d13dc3fcd7e731f44cb2792f79c730e747e121ceec97dab710dd4535e700f909",
+      "Roles": [
+        "host",
+        "client"
+      ],
+      "Network": "asym-20-100",
+      "RelayReportSha256": "12ea135ffa71c27e7bd74988a30cb138dfe87ebd6e45d7609c3b6fa3653576ec",
+      "StageHP": [
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=0.1 max=13 current=13",
+        "STAGE HP boss=射命丸文A(Clone) stage=0 native=130 factor=0.1 max=13 current=13"
+      ],
+      "GuestHUD": [
+        "STAGE HUD before retry max=13 room=1",
+        "HERO CAMP checked STAGE HUD retry max=13 room=1"
+      ]
     }
+  ],
+  "Playback": [
+    {
+      "Case": "baseline",
+      "Phase": "camp",
+      "Protocol": 27,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "1600x900",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 0.018571428571428572,
+      "HostWallP99ms": 14.1313,
+      "GuestWallP99ms": 10.5044,
+      "MeanBufferMs": 35.866703,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 38.87844,
+        "P50": 41.9693,
+        "P95": 50.01831,
+        "P99": 50.01831,
+        "Max": 50.1365662
+      },
+      "MovementFrames": 836,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 5,
+      "CorrectionUnits": {
+        "Samples": 5,
+        "Average": 0.357963622,
+        "P50": 0.274826527,
+        "P95": 0.2787559,
+        "P99": 0.2787559,
+        "Max": 0.9000001
+      },
+      "HostReport": "3103c1732d636f6da4f7f24e924897bf747c43f28e9e28472edc8f72565d9dfe",
+      "GuestReport": "8d24a91437ea5d489d2f0720b7a4a447337ed9d53abee59adefc11ffb85070dd"
+    },
+    {
+      "Case": "stamp-run",
+      "Phase": "camp",
+      "Protocol": 27,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "1600x900",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 0.003947693066864051,
+      "HostWallP99ms": 16.8669,
+      "GuestWallP99ms": 11.1822,
+      "MeanBufferMs": 34.61312,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 43.12277,
+        "P50": 41.7976379,
+        "P95": 58.98285,
+        "P99": 58.98285,
+        "Max": 59.3185425
+      },
+      "MovementFrames": 834,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 834,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 834,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 834,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 2,
+      "CorrectionUnits": {
+        "Samples": 2,
+        "Average": 0.6012333,
+        "P50": 0.3024665,
+        "P95": 0.3024665,
+        "P99": 0.3024665,
+        "Max": 0.9000001
+      },
+      "HostReport": "5ff0c9a69a746bedf67150e0b3ae40763d891e9088e99d119b3510a223f7b655",
+      "GuestReport": "aed58cb579f0c2bfc60e8943b69b3fb72f8fd3053b7892da74dabca532a0b587"
+    },
+    {
+      "Case": "camp28",
+      "Phase": "camp",
+      "Protocol": 28,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "1600x900",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 0.22112780103422802,
+      "HostWallP99ms": 22.1483,
+      "GuestWallP99ms": 11.9418,
+      "MeanBufferMs": 38.17143,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 19.2651749,
+        "P50": 17.31491,
+        "P95": 33.2679749,
+        "P99": 33.2679749,
+        "Max": 33.821106
+      },
+      "MovementFrames": 836,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 5,
+      "CorrectionUnits": {
+        "Samples": 5,
+        "Average": 0.343214452,
+        "P50": 0.251930237,
+        "P95": 0.2554686,
+        "P99": 0.2554686,
+        "Max": 0.9000001
+      },
+      "HostReport": "7f644abab15aa868c7260ebaf0833598cabf5e023b286decfb35918af8db7b6f",
+      "GuestReport": "a35a9b067b2b4ab8cd61ada6a00c438067e2ffba65dc50b78220fe669693bbcc"
+    },
+    {
+      "Case": "aya28",
+      "Phase": "combat",
+      "Protocol": 28,
+      "Round": 2,
+      "Level": 6,
+      "Visit": 1,
+      "Stage": 1,
+      "Resolution": "1920x1080",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 60,
+      "RTTms": 0.06084656084656084,
+      "HostWallP99ms": 24.2981,
+      "GuestWallP99ms": 18.8649,
+      "MeanBufferMs": 35.0253563,
+      "DirectionFeedbackMs": {
+        "Samples": 20,
+        "Average": 26.6620636,
+        "P50": 33.4472656,
+        "P95": 34.77478,
+        "P99": 34.77478,
+        "Max": 34.828186
+      },
+      "MovementFrames": 1085,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 1085,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 1085,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 1085,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 1085,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 165,
+          "BeyondLatestPercent": 15.2073732718894,
+          "ExtrapolatedMs": {
+            "Samples": 165,
+            "Average": 96.1724548,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 151,
+            "Average": 225.632156,
+            "P50": 211.203,
+            "P95": 421.6217,
+            "P99": 438.764954,
+            "Max": 452.8183
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 899,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 880,
+          "BeyondLatestPercent": 97.8865406006674,
+          "ExtrapolatedMs": {
+            "Samples": 861,
+            "Average": 65.2734,
+            "P50": 66.3299561,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 565,
+            "Average": 19.9430733,
+            "P50": 15.1824951,
+            "P95": 53.8787842,
+            "P99": 81.199646,
+            "Max": 98.12164
+          }
+        }
+      },
+      "Corrections": 42,
+      "CorrectionUnits": {
+        "Samples": 42,
+        "Average": 2.46739149,
+        "P50": 0.161457062,
+        "P95": 0.3459959,
+        "P99": 0.351437569,
+        "Max": 96.0
+      },
+      "HostReport": "463aa6de157dafa7701d2480d60d28efe5a21c0911bbad391dd9623f0adb4cb2",
+      "GuestReport": "29781bb5e59581e2b0caf4198a388a8086870f6ff7ba1a9827f1ff559184c7d0"
+    },
+    {
+      "Case": "baseline-repeat",
+      "Phase": "camp",
+      "Protocol": 27,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "1600x900",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 0.07703703703703704,
+      "HostWallP99ms": 15.7617,
+      "GuestWallP99ms": 11.2308,
+      "MeanBufferMs": 35.42658,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 28.7423134,
+        "P50": 33.59604,
+        "P95": 41.95404,
+        "P99": 41.95404,
+        "Max": 42.1447754
+      },
+      "MovementFrames": 835,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 835,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 835,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 835,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 1,
+      "CorrectionUnits": {
+        "Samples": 1,
+        "Average": 0.9000001,
+        "P50": 0.9000001,
+        "P95": 0.9000001,
+        "P99": 0.9000001,
+        "Max": 0.9000001
+      },
+      "HostReport": "e75cb7761700d0419c497af782cc1d418ce4e08e4ac5b9c859dd86903c0c5a9b",
+      "GuestReport": "ef2322c6753034042abeb1f182bdc4db144cb44a67bff1c11c21ff3867376e55"
+    },
+    {
+      "Case": "camp28-repeat",
+      "Phase": "camp",
+      "Protocol": 28,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "1600x900",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 0.07295201163354338,
+      "HostWallP99ms": 13.9935,
+      "GuestWallP99ms": 11.7181,
+      "MeanBufferMs": 35.8067055,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 17.270565,
+        "P50": 17.1318054,
+        "P95": 17.64679,
+        "P99": 17.64679,
+        "Max": 17.9977417
+      },
+      "MovementFrames": 834,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 834,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 834,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 834,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 1,
+      "CorrectionUnits": {
+        "Samples": 1,
+        "Average": 0.9000001,
+        "P50": 0.9000001,
+        "P95": 0.9000001,
+        "P99": 0.9000001,
+        "Max": 0.9000001
+      },
+      "HostReport": "d1c8f8e610bcacb9a1bc1377566045192213e8faada58f46d63b5a83fef76ff9",
+      "GuestReport": "bb16aeff178a3857fe704ea6fcd76a7415c8f97ce79b92d387946c061fa2aa92"
+    },
+    {
+      "Case": "camp-release",
+      "Phase": "camp",
+      "Protocol": 28,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "1600x900",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 0.23968175037294878,
+      "HostWallP99ms": 19.6059,
+      "GuestWallP99ms": 12.1392,
+      "MeanBufferMs": 36.1077576,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 17.5356865,
+        "P50": 17.4026489,
+        "P95": 17.7001953,
+        "P99": 17.7001953,
+        "Max": 18.951416
+      },
+      "MovementFrames": 831,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 831,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 831,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 831,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 1,
+      "CorrectionUnits": {
+        "Samples": 1,
+        "Average": 0.9000001,
+        "P50": 0.9000001,
+        "P95": 0.9000001,
+        "P99": 0.9000001,
+        "Max": 0.9000001
+      },
+      "HostReport": "01769bf11f42046ec7302d412bd7bd36e83dcef19245003325396a452a0af76b",
+      "GuestReport": "6fa2f5cb06532bebfa8322d4e303dfa064b926f430ce7310c60fd97934d352a8"
+    },
+    {
+      "Case": "aya-release",
+      "Phase": "combat",
+      "Protocol": 28,
+      "Round": 2,
+      "Level": 6,
+      "Visit": 1,
+      "Stage": 1,
+      "Resolution": "1920x1080",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 60,
+      "RTTms": 0.037037037037037035,
+      "HostWallP99ms": 25.319,
+      "GuestWallP99ms": 19.6673,
+      "MeanBufferMs": 34.8615341,
+      "DirectionFeedbackMs": {
+        "Samples": 20,
+        "Average": 20.142746,
+        "P50": 17.9443359,
+        "P95": 34.7518921,
+        "P99": 34.7518921,
+        "Max": 35.2401733
+      },
+      "MovementFrames": 1087,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 1087,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1,
+          "BeyondLatestPercent": 0.09199632014719411,
+          "ExtrapolatedMs": {
+            "Samples": 1,
+            "Average": 6.78253174,
+            "P50": 6.78253174,
+            "P95": 6.78253174,
+            "P99": 6.78253174,
+            "Max": 6.78253174
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 1087,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1,
+          "BeyondLatestPercent": 0.09199632014719411,
+          "ExtrapolatedMs": {
+            "Samples": 1,
+            "Average": 6.78253174,
+            "P50": 6.78253174,
+            "P95": 6.78253174,
+            "P99": 6.78253174,
+            "Max": 6.78253174
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 1087,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1,
+          "BeyondLatestPercent": 0.09199632014719411,
+          "ExtrapolatedMs": {
+            "Samples": 1,
+            "Average": 6.78253174,
+            "P50": 6.78253174,
+            "P95": 6.78253174,
+            "P99": 6.78253174,
+            "Max": 6.78253174
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 1087,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 167,
+          "BeyondLatestPercent": 15.363385464581416,
+          "ExtrapolatedMs": {
+            "Samples": 167,
+            "Average": 95.71565,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 146,
+            "Average": 199.796585,
+            "P50": 196.981812,
+            "P95": 363.600159,
+            "P99": 364.2105,
+            "Max": 364.6759
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 901,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 874,
+          "BeyondLatestPercent": 97.0033296337403,
+          "ExtrapolatedMs": {
+            "Samples": 859,
+            "Average": 65.78116,
+            "P50": 69.1299438,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 556,
+            "Average": 19.6436138,
+            "P50": 14.6636963,
+            "P95": 55.54962,
+            "P99": 82.24487,
+            "Max": 103.736877
+          }
+        }
+      },
+      "Corrections": 42,
+      "CorrectionUnits": {
+        "Samples": 41,
+        "Average": 2.50447273,
+        "P50": 0.1600151,
+        "P95": 0.346794128,
+        "P99": 0.408803,
+        "Max": 96.0
+      },
+      "HostReport": "bdba18566d3c2799818b89c6dbfe26cc86fafc3b9dfad440a31aece13f08a172",
+      "GuestReport": "b4fee7f501b32369b37cc68561e63b95b908b4ef7f1156129f657c130dc21e53"
+    },
+    {
+      "Case": "camp-control",
+      "Phase": "camp",
+      "Protocol": 27,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "2560x1440",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 107.6957787481805,
+      "HostWallP99ms": 13.512,
+      "GuestWallP99ms": 10.6563,
+      "MeanBufferMs": 48.2953033,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 32.9494476,
+        "P50": 25.592804,
+        "P95": 50.6324768,
+        "P99": 50.6324768,
+        "Max": 58.8340759
+      },
+      "MovementFrames": 802,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 802,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 802,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 802,
+            "Average": 19.061985,
+            "P50": 18.8026428,
+            "P95": 32.2952271,
+            "P99": 36.8347168,
+            "Max": 48.2254028
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 802,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 802,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 802,
+            "Average": 19.061985,
+            "P50": 18.8026428,
+            "P95": 32.2952271,
+            "P99": 36.8347168,
+            "Max": 48.2254028
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 802,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 802,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 802,
+            "Average": 19.061985,
+            "P50": 18.8026428,
+            "P95": 32.2952271,
+            "P99": 36.8347168,
+            "Max": 48.2254028
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 24,
+      "CorrectionUnits": {
+        "Samples": 19,
+        "Average": 0.3188214,
+        "P50": 0.172872543,
+        "P95": 0.5202985,
+        "P99": 0.5202985,
+        "Max": 0.9000001
+      },
+      "HostReport": "427c55b39280514af250379fa5c8cc1dd91c5067ef0411246b3dbc198fc866f3",
+      "GuestReport": "a059bd0876b44967fa1d6430f199a508afe6b4c46572bf4a9515c0edc15039ae"
+    },
+    {
+      "Case": "camp-timestamp",
+      "Phase": "camp",
+      "Protocol": 27,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "2560x1440",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 107.02061611374407,
+      "HostWallP99ms": 14.7541,
+      "GuestWallP99ms": 10.754,
+      "MeanBufferMs": 47.4364738,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 28.9039612,
+        "P50": 25.1808167,
+        "P95": 42.27066,
+        "P99": 42.27066,
+        "Max": 67.31033
+      },
+      "MovementFrames": 835,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 835,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 835,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 835,
+            "Average": 23.9868126,
+            "P50": 23.3268738,
+            "P95": 38.6276245,
+            "P99": 43.1213379,
+            "Max": 50.79651
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 835,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 835,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 835,
+            "Average": 23.9868126,
+            "P50": 23.3268738,
+            "P95": 38.6276245,
+            "P99": 43.1213379,
+            "Max": 50.79651
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 835,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 835,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 835,
+            "Average": 23.9868126,
+            "P50": 23.3268738,
+            "P95": 38.6276245,
+            "P99": 43.1213379,
+            "Max": 50.79651
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 19,
+      "CorrectionUnits": {
+        "Samples": 19,
+        "Average": 0.307577759,
+        "P50": 0.150423527,
+        "P95": 0.5206151,
+        "P99": 0.5206151,
+        "Max": 0.9000001
+      },
+      "HostReport": "f4a634fe1c8fccceb59201c8902ecaedf8c20c28b008fe269c00179eef1b9146",
+      "GuestReport": "22e3f0a1b34a5273e8fe351d76e025776c127930e79dca2ed04a1843d48560d1"
+    },
+    {
+      "Case": "camp-timing",
+      "Phase": "camp",
+      "Protocol": 27,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "2560x1440",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 107.17862232779098,
+      "HostWallP99ms": 13.2635,
+      "GuestWallP99ms": 10.6027,
+      "MeanBufferMs": 98.41651,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 83.24957,
+        "P50": 51.3191223,
+        "P95": 159.0538,
+        "P99": 159.0538,
+        "Max": 159.111023
+      },
+      "MovementFrames": 836,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 21,
+      "CorrectionUnits": {
+        "Samples": 21,
+        "Average": 0.27975893,
+        "P50": 0.150960445,
+        "P95": 0.5238867,
+        "P99": 0.5238867,
+        "Max": 0.9000001
+      },
+      "HostReport": "b99c80acb954227f0279fe3a7782638b23faac08c94ef90d07a275999b99c174",
+      "GuestReport": "e31afafec53531ad2ed9159e55788ab0429762e2cfdc88480bcdced4cf5814a6"
+    },
+    {
+      "Case": "camp-timing-asym",
+      "Phase": "camp",
+      "Protocol": 27,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "2560x1440",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 127.59054929239626,
+      "HostWallP99ms": 14.7098,
+      "GuestWallP99ms": 10.7065,
+      "MeanBufferMs": 109.902687,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 108.253952,
+        "P50": 142.189026,
+        "P95": 150.83313,
+        "P99": 150.83313,
+        "Max": 150.836945
+      },
+      "MovementFrames": 837,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 837,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 837,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 837,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 24,
+      "CorrectionUnits": {
+        "Samples": 24,
+        "Average": 0.2975159,
+        "P50": 0.1280036,
+        "P95": 0.5556803,
+        "P99": 0.5994487,
+        "Max": 0.9000001
+      },
+      "HostReport": "fcf643fa568918e54e185fc6dd030dbf7ab67cec59cee545afdad4c453729265",
+      "GuestReport": "e35ff6a645f0ad822d92acf22c0b5f29b2a1445bf9f57170859a61fe35c73757"
+    },
+    {
+      "Case": "camp-overlap",
+      "Phase": "camp",
+      "Protocol": 27,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "2560x1440",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 107.97470770699117,
+      "HostWallP99ms": 14.0057,
+      "GuestWallP99ms": 10.4814,
+      "MeanBufferMs": 102.208237,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 22.4142075,
+        "P50": 25.2990723,
+        "P95": 25.4364014,
+        "P99": 25.4364014,
+        "Max": 26.5426636
+      },
+      "MovementFrames": 836,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 17,
+      "CorrectionUnits": {
+        "Samples": 16,
+        "Average": 0.3345897,
+        "P50": 0.165884018,
+        "P95": 0.556351662,
+        "P99": 0.556351662,
+        "Max": 0.9000001
+      },
+      "HostReport": "a20f92a657014e2485cff1630042e5df9efdcdf77822de44d4d507332e38ff0d",
+      "GuestReport": "196785dbf847e16e231a87c354791bcd3c354b261fed7beb2a0d965e51e2348a"
+    },
+    {
+      "Case": "camp-overlap-asym",
+      "Phase": "camp",
+      "Protocol": 27,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "2560x1440",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 126.96423562412342,
+      "HostWallP99ms": 16.7059,
+      "GuestWallP99ms": 11.0585,
+      "MeanBufferMs": 110.222069,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 17.5609589,
+        "P50": 17.0784,
+        "P95": 19.9317932,
+        "P99": 19.9317932,
+        "Max": 25.4974365
+      },
+      "MovementFrames": 834,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 834,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 834,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 834,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 56,
+      "CorrectionUnits": {
+        "Samples": 56,
+        "Average": 0.158862725,
+        "P50": 0.0800132751,
+        "P95": 0.5160265,
+        "P99": 0.5919523,
+        "Max": 0.9000001
+      },
+      "HostReport": "f557c8d8df9408b0d7dbf55fe9896ead1f76fab95ae854416f486e38589c8056",
+      "GuestReport": "e92b4c6975d211fde4e72d7abf2a0fe021376eccabec974b408d1b8f76a55c56"
+    },
+    {
+      "Case": "aya-control",
+      "Phase": "combat",
+      "Protocol": 27,
+      "Round": 2,
+      "Level": 6,
+      "Visit": 1,
+      "Stage": 1,
+      "Resolution": "1920x1080",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 60,
+      "RTTms": 105.48157894736842,
+      "HostWallP99ms": 21.5103,
+      "GuestWallP99ms": 18.5725,
+      "MeanBufferMs": 40.9481621,
+      "DirectionFeedbackMs": {
+        "Samples": 20,
+        "Average": 49.1077423,
+        "P50": 50.6210327,
+        "P95": 84.44977,
+        "P99": 84.44977,
+        "Max": 133.705139
+      },
+      "MovementFrames": 1091,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 1091,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1091,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 1091,
+            "Average": 24.8441963,
+            "P50": 27.7862549,
+            "P95": 36.3235474,
+            "P99": 37.651062,
+            "Max": 48.6984253
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 1091,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1091,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 1091,
+            "Average": 24.8441963,
+            "P50": 27.7862549,
+            "P95": 36.3235474,
+            "P99": 37.651062,
+            "Max": 48.6984253
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 1091,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1091,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 1091,
+            "Average": 24.8441963,
+            "P50": 27.7862549,
+            "P95": 36.3235474,
+            "P99": 37.651062,
+            "Max": 48.6984253
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 1091,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1091,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 1091,
+            "Average": 36.93994,
+            "P50": 31.6696167,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 154,
+            "Average": 218.419022,
+            "P50": 214.9414,
+            "P95": 399.801636,
+            "P99": 400.839233,
+            "Max": 401.7929
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 907,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 907,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 907,
+            "Average": 98.03862,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 890,
+            "Average": 279.259216,
+            "P50": 292.326355,
+            "P95": 365.7669,
+            "P99": 415.924072,
+            "Max": 445.510864
+          }
+        }
+      },
+      "Corrections": 67,
+      "CorrectionUnits": {
+        "Samples": 62,
+        "Average": 1.78042853,
+        "P50": 0.160001755,
+        "P95": 0.4960661,
+        "P99": 0.5418072,
+        "Max": 96.0
+      },
+      "HostReport": "1e2103df0305bed80fedb0d57dfc81e824d4974787f6d86d049de38fb85ad60c",
+      "GuestReport": "a795865feb8a57db3e67f733dfd03e5c539cfe544ab6885e3f5e055510aa1489"
+    },
+    {
+      "Case": "aya-100",
+      "Phase": "combat",
+      "Protocol": 28,
+      "Round": 2,
+      "Level": 6,
+      "Visit": 1,
+      "Stage": 1,
+      "Resolution": "1920x1080",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 60,
+      "RTTms": 105.15831134564644,
+      "HostWallP99ms": 22.4731,
+      "GuestWallP99ms": 18.8392,
+      "MeanBufferMs": 99.51845,
+      "DirectionFeedbackMs": {
+        "Samples": 20,
+        "Average": 27.5074,
+        "P50": 33.88977,
+        "P95": 35.8810425,
+        "P99": 35.8810425,
+        "Max": 50.80414
+      },
+      "MovementFrames": 1087,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 1087,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 1087,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 1087,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 1087,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 162,
+          "BeyondLatestPercent": 14.903403863845446,
+          "ExtrapolatedMs": {
+            "Samples": 162,
+            "Average": 95.31344,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 143,
+            "Average": 188.629547,
+            "P50": 177.893066,
+            "P95": 344.732666,
+            "P99": 346.6324,
+            "Max": 347.2885
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 900,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 898,
+          "BeyondLatestPercent": 99.77777777777777,
+          "ExtrapolatedMs": {
+            "Samples": 893,
+            "Average": 97.92989,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 880,
+            "Average": 220.60498,
+            "P50": 228.4607,
+            "P95": 310.812378,
+            "P99": 345.733643,
+            "Max": 378.730774
+          }
+        }
+      },
+      "Corrections": 71,
+      "CorrectionUnits": {
+        "Samples": 69,
+        "Average": 1.62110126,
+        "P50": 0.159953117,
+        "P95": 0.499881744,
+        "P99": 0.524326563,
+        "Max": 96.0
+      },
+      "HostReport": "9003433a31e7bce19f1f296d88fae232d02e14874e26b2d3c2b440d666d29ace",
+      "GuestReport": "bfd661c255361950142824fbaab86602988c5d0e6ee746721f45971bd909a868"
+    },
+    {
+      "Case": "camp-100",
+      "Phase": "camp",
+      "Protocol": 28,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "2560x1440",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 108.07234650166588,
+      "HostWallP99ms": 14.9012,
+      "GuestWallP99ms": 10.7302,
+      "MeanBufferMs": 102.751343,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 14.0452385,
+        "P50": 16.6625977,
+        "P95": 17.250061,
+        "P99": 17.250061,
+        "Max": 18.6958313
+      },
+      "MovementFrames": 836,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 21,
+      "CorrectionUnits": {
+        "Samples": 21,
+        "Average": 0.3365199,
+        "P50": 0.458579063,
+        "P95": 0.5102544,
+        "P99": 0.5102544,
+        "Max": 0.9000001
+      },
+      "HostReport": "3b437190b736ad3ae4b372bbcd3075fce6d6d17ff2fb448bd7f51fb93abcb295",
+      "GuestReport": "e1f1b3e017af5a61b2218a1ccb535a9c1ea32b3fa39594db05e949f65b5f42ef"
+    },
+    {
+      "Case": "aya-asym",
+      "Phase": "combat",
+      "Protocol": 28,
+      "Round": 2,
+      "Level": 6,
+      "Visit": 1,
+      "Stage": 1,
+      "Resolution": "1920x1080",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 60,
+      "RTTms": 125.36140350877193,
+      "HostWallP99ms": 25.5163,
+      "GuestWallP99ms": 18.8742,
+      "MeanBufferMs": 106.723373,
+      "DirectionFeedbackMs": {
+        "Samples": 20,
+        "Average": 25.9250641,
+        "P50": 17.616272,
+        "P95": 35.14862,
+        "P99": 35.14862,
+        "Max": 83.79364
+      },
+      "MovementFrames": 1084,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 1084,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 1084,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 1084,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 1084,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 164,
+          "BeyondLatestPercent": 15.129151291512915,
+          "ExtrapolatedMs": {
+            "Samples": 164,
+            "Average": 94.35174,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 139,
+            "Average": 201.681412,
+            "P50": 210.073853,
+            "P95": 349.028,
+            "P99": 355.9555,
+            "Max": 370.4132
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 897,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 892,
+          "BeyondLatestPercent": 99.44258639910814,
+          "ExtrapolatedMs": {
+            "Samples": 885,
+            "Average": 97.78772,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 876,
+            "Average": 237.902527,
+            "P50": 248.014832,
+            "P95": 325.1648,
+            "P99": 355.857849,
+            "Max": 389.518738
+          }
+        }
+      },
+      "Corrections": 82,
+      "CorrectionUnits": {
+        "Samples": 79,
+        "Average": 1.480714,
+        "P50": 0.159952164,
+        "P95": 0.538919449,
+        "P99": 0.546462536,
+        "Max": 96.0
+      },
+      "HostReport": "db1cc73d7650e485bb1bb8ddbd3e46b8f9c480d8520a6c25ccabcff880070fba",
+      "GuestReport": "974c7ccd6c6494945a7d04fedc40b0a4b3cd522fe1ea91423a3c66256e96ff1b"
+    },
+    {
+      "Case": "camp-asym",
+      "Phase": "camp",
+      "Protocol": 28,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "2560x1440",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 127.96974206349206,
+      "HostWallP99ms": 18.4197,
+      "GuestWallP99ms": 11.6625,
+      "MeanBufferMs": 112.65818,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 24.6639252,
+        "P50": 25.390625,
+        "P95": 26.6723633,
+        "P99": 26.6723633,
+        "Max": 42.3851
+      },
+      "MovementFrames": 835,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 835,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 835,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 835,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 25,
+      "CorrectionUnits": {
+        "Samples": 24,
+        "Average": 0.347341061,
+        "P50": 0.476156235,
+        "P95": 0.565512657,
+        "P99": 0.567588568,
+        "Max": 0.9000001
+      },
+      "HostReport": "d1ed236ef71dc1a14243321904103dfd4d4ba5960608e1bcb575ea8ea346a6d6",
+      "GuestReport": "bc943707b92d6f0d692138ccff3649b47a20d017242fbce94312443835feee11"
+    },
+    {
+      "Case": "camp-final100",
+      "Phase": "camp",
+      "Protocol": 28,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "2560x1440",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 106.73300613496933,
+      "HostWallP99ms": 17.5302,
+      "GuestWallP99ms": 11.7325,
+      "MeanBufferMs": 99.38865,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 10.6005669,
+        "P50": 9.315491,
+        "P95": 9.475708,
+        "P99": 9.475708,
+        "Max": 20.3018188
+      },
+      "MovementFrames": 832,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 832,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 832,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 832,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 25,
+      "CorrectionUnits": {
+        "Samples": 25,
+        "Average": 0.336395681,
+        "P50": 0.463997841,
+        "P95": 0.5102024,
+        "P99": 0.5197611,
+        "Max": 0.9000001
+      },
+      "HostReport": "b2fe4cbe244b7c6db97dadb7a9624459f6e2e48127d5c24317e9c98506dda0e1",
+      "GuestReport": "39641a076087845504f2040aaf8deefa8faba87e3abb849dd62fd928f018a5ca"
+    },
+    {
+      "Case": "camp-last100",
+      "Phase": "camp",
+      "Protocol": 28,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "2560x1440",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 106.18558736426456,
+      "HostWallP99ms": 17.0487,
+      "GuestWallP99ms": 11.1046,
+      "MeanBufferMs": 98.22364,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 25.60711,
+        "P50": 25.4325867,
+        "P95": 25.9399414,
+        "P99": 25.9399414,
+        "Max": 26.5655518
+      },
+      "MovementFrames": 836,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 836,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 19,
+      "CorrectionUnits": {
+        "Samples": 19,
+        "Average": 0.288464338,
+        "P50": 0.1382041,
+        "P95": 0.4883399,
+        "P99": 0.4883399,
+        "Max": 0.9000001
+      },
+      "HostReport": "7fbb13c42fd8f6b3533546555036e7a3c772b83a7dbcb4cc17bce2830db98404",
+      "GuestReport": "6433c9eab6277985cc5bcb5f64f9267c4650031d263cf116fbf23d76d0747d3f"
+    },
+    {
+      "Case": "aya-last100",
+      "Phase": "combat",
+      "Protocol": 28,
+      "Round": 2,
+      "Level": 6,
+      "Visit": 1,
+      "Stage": 1,
+      "Resolution": "1920x1080",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 60,
+      "RTTms": 104.66637401229148,
+      "HostWallP99ms": 25.1624,
+      "GuestWallP99ms": 19.0737,
+      "MeanBufferMs": 96.7812958,
+      "DirectionFeedbackMs": {
+        "Samples": 20,
+        "Average": 26.6906738,
+        "P50": 17.50946,
+        "P95": 84.2514,
+        "P99": 84.2514,
+        "Max": 134.750366
+      },
+      "MovementFrames": 1085,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 1085,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1,
+          "BeyondLatestPercent": 0.09216589861751152,
+          "ExtrapolatedMs": {
+            "Samples": 1,
+            "Average": 2.494812,
+            "P50": 2.494812,
+            "P95": 2.494812,
+            "P99": 2.494812,
+            "Max": 2.494812
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 1085,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1,
+          "BeyondLatestPercent": 0.09216589861751152,
+          "ExtrapolatedMs": {
+            "Samples": 1,
+            "Average": 2.494812,
+            "P50": 2.494812,
+            "P95": 2.494812,
+            "P99": 2.494812,
+            "Max": 2.494812
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 1085,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1,
+          "BeyondLatestPercent": 0.09216589861751152,
+          "ExtrapolatedMs": {
+            "Samples": 1,
+            "Average": 2.494812,
+            "P50": 2.494812,
+            "P95": 2.494812,
+            "P99": 2.494812,
+            "Max": 2.494812
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 1085,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 164,
+          "BeyondLatestPercent": 15.11520737327189,
+          "ExtrapolatedMs": {
+            "Samples": 164,
+            "Average": 93.3339844,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 137,
+            "Average": 199.316467,
+            "P50": 210.10437,
+            "P95": 345.327759,
+            "P99": 361.235046,
+            "Max": 364.4928
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 900,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 895,
+          "BeyondLatestPercent": 99.44444444444444,
+          "ExtrapolatedMs": {
+            "Samples": 884,
+            "Average": 97.96422,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 873,
+            "Average": 228.3734,
+            "P50": 235.762024,
+            "P95": 321.75293,
+            "P99": 363.288879,
+            "Max": 409.660339
+          }
+        }
+      },
+      "Corrections": 75,
+      "CorrectionUnits": {
+        "Samples": 71,
+        "Average": 1.576768,
+        "P50": 0.158548355,
+        "P95": 0.501876354,
+        "P99": 0.5481305,
+        "Max": 96.0
+      },
+      "HostReport": "5134038f68a095c5cdb84986aaec577cefc74fc9d536a5755668640aea7c34a3",
+      "GuestReport": "31a9acdc74f4c580dd80937ce3e8e3542cfc3cde9c1a594298d3264bc5dc5817"
+    },
+    {
+      "Case": "aya-new100",
+      "Phase": "combat",
+      "Protocol": 28,
+      "Round": 2,
+      "Level": 6,
+      "Visit": 1,
+      "Stage": 1,
+      "Resolution": "1920x1080",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 60,
+      "RTTms": 105.62269129287598,
+      "HostWallP99ms": 31.3931,
+      "GuestWallP99ms": 19.4605,
+      "MeanBufferMs": 98.21246,
+      "DirectionFeedbackMs": {
+        "Samples": 20,
+        "Average": 27.668,
+        "P50": 33.7371826,
+        "P95": 50.91858,
+        "P99": 50.91858,
+        "Max": 51.01776
+      },
+      "MovementFrames": 1085,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 1085,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 1085,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 1085,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 1085,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 164,
+          "BeyondLatestPercent": 15.11520737327189,
+          "ExtrapolatedMs": {
+            "Samples": 164,
+            "Average": 95.5318451,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 146,
+            "Average": 191.320648,
+            "P50": 188.3606,
+            "P95": 354.299927,
+            "P99": 365.438843,
+            "Max": 365.927124
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 899,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 896,
+          "BeyondLatestPercent": 99.6662958843159,
+          "ExtrapolatedMs": {
+            "Samples": 890,
+            "Average": 96.96883,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 870,
+            "Average": 224.416412,
+            "P50": 234.182739,
+            "P95": 317.573547,
+            "P99": 365.776062,
+            "Max": 434.783936
+          }
+        }
+      },
+      "Corrections": 66,
+      "CorrectionUnits": {
+        "Samples": 66,
+        "Average": 1.67305517,
+        "P50": 0.151946068,
+        "P95": 0.5113735,
+        "P99": 0.522843361,
+        "Max": 96.0
+      },
+      "HostReport": "5deb18508d4d5c856a109dfe47df0663c287ba4593d7e38bd3aa15269201ae2d",
+      "GuestReport": "6f5a608d6bac28b56eb0eb2d52aabbbf9384f8a6666cbad7ef94bcca411b7dc0"
+    },
+    {
+      "Case": "camp-newasym",
+      "Phase": "camp",
+      "Protocol": 28,
+      "Round": 1,
+      "Level": -1,
+      "Visit": 1,
+      "Stage": 0,
+      "Resolution": "2560x1440",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 120,
+      "RTTms": 126.613619356448,
+      "HostWallP99ms": 16.2257,
+      "GuestWallP99ms": 11.6018,
+      "MeanBufferMs": 109.487076,
+      "DirectionFeedbackMs": {
+        "Samples": 8,
+        "Average": 18.19563,
+        "P50": 17.1127319,
+        "P95": 18.371582,
+        "P99": 18.371582,
+        "Max": 25.1503
+      },
+      "MovementFrames": 833,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 833,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 833,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 833,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 0,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": null,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        }
+      },
+      "Corrections": 25,
+      "CorrectionUnits": {
+        "Samples": 24,
+        "Average": 0.271865577,
+        "P50": 0.1280036,
+        "P95": 0.5379734,
+        "P99": 0.557847,
+        "Max": 0.9000001
+      },
+      "HostReport": "280a72b6b6e416cccd459b20bfa310df81ff05f66d1e8e95c9cf89348aafd11f",
+      "GuestReport": "7da8e3ad1378c5a3c7a65e7f499eab9456a80b2d480737d3d759ac276286087a"
+    },
+    {
+      "Case": "aya-newasym",
+      "Phase": "combat",
+      "Protocol": 28,
+      "Round": 2,
+      "Level": 6,
+      "Visit": 1,
+      "Stage": 1,
+      "Resolution": "1920x1080",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 60,
+      "RTTms": 124.90280210157619,
+      "HostWallP99ms": 24.6852,
+      "GuestWallP99ms": 19.397,
+      "MeanBufferMs": 107.29274,
+      "DirectionFeedbackMs": {
+        "Samples": 20,
+        "Average": 71.72699,
+        "P50": 33.9508057,
+        "P95": 167.770386,
+        "P99": 167.770386,
+        "Max": 167.831421
+      },
+      "MovementFrames": 1087,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 1087,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 1087,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 1087,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 0,
+          "BeyondLatestPercent": 0.0,
+          "ExtrapolatedMs": {
+            "Samples": 0
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 1087,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 163,
+          "BeyondLatestPercent": 14.99540018399264,
+          "ExtrapolatedMs": {
+            "Samples": 163,
+            "Average": 92.38088,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 136,
+            "Average": 196.654648,
+            "P50": 195.959473,
+            "P95": 349.012756,
+            "P99": 363.287354,
+            "Max": 364.9353
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 902,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 895,
+          "BeyondLatestPercent": 99.22394678492239,
+          "ExtrapolatedMs": {
+            "Samples": 888,
+            "Average": 97.72913,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 874,
+            "Average": 237.058426,
+            "P50": 246.47522,
+            "P95": 328.208923,
+            "P99": 361.122131,
+            "Max": 400.192261
+          }
+        }
+      },
+      "Corrections": 77,
+      "CorrectionUnits": {
+        "Samples": 75,
+        "Average": 1.52998984,
+        "P50": 0.153598785,
+        "P95": 0.538169861,
+        "P99": 0.5551672,
+        "Max": 96.0
+      },
+      "HostReport": "1be155ad1b6cb70ed004872d13488ba9d73af833f5b6d9d692430b4caf24196e",
+      "GuestReport": "f8e440db94168859091ec218d9851546ccfbc2b41c3167aa137a16dbaddd890a"
+    },
+    {
+      "Case": "aya-oldasym",
+      "Phase": "combat",
+      "Protocol": 27,
+      "Round": 2,
+      "Level": 6,
+      "Visit": 1,
+      "Stage": 1,
+      "Resolution": "1920x1080",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 60,
+      "RTTms": 124.8482456140351,
+      "HostWallP99ms": 24.1452,
+      "GuestWallP99ms": 19.3767,
+      "MeanBufferMs": 42.4602737,
+      "DirectionFeedbackMs": {
+        "Samples": 20,
+        "Average": 42.98439,
+        "P50": 17.6544189,
+        "P95": 117.919922,
+        "P99": 117.919922,
+        "Max": 234.832764
+      },
+      "MovementFrames": 1082,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 1082,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1082,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 1082,
+            "Average": 33.6378326,
+            "P50": 33.1802368,
+            "P95": 46.88263,
+            "P99": 52.7420044,
+            "Max": 68.00842
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 1082,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1082,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 1082,
+            "Average": 33.6378326,
+            "P50": 33.1802368,
+            "P95": 46.88263,
+            "P99": 52.7420044,
+            "Max": 68.00842
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 1082,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1082,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 1082,
+            "Average": 33.6378326,
+            "P50": 33.1802368,
+            "P95": 46.88263,
+            "P99": 52.7420044,
+            "Max": 68.00842
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 1082,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1082,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 1082,
+            "Average": 43.9328041,
+            "P50": 36.6210938,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 161,
+            "Average": 238.705124,
+            "P50": 231.771851,
+            "P95": 415.1596,
+            "P99": 428.305054,
+            "Max": 433.2718
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 899,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 899,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 899,
+            "Average": 98.745285,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 890,
+            "Average": 295.4194,
+            "P50": 305.487061,
+            "P95": 398.376465,
+            "P99": 439.9109,
+            "Max": 497.840881
+          }
+        }
+      },
+      "Corrections": 91,
+      "CorrectionUnits": {
+        "Samples": 88,
+        "Average": 1.3115989,
+        "P50": 0.139287949,
+        "P95": 0.546153069,
+        "P99": 0.671604156,
+        "Max": 96.0
+      },
+      "HostReport": "312efe64a10ea92e07949d2f6d4b112e9fe843de20ac6cdf70f6c0992ee26477",
+      "GuestReport": "1b576549be9e1e849427c83d99eb006922ca03b780fbe0f1679f61047f23e533"
+    },
+    {
+      "Case": "aya-repeatasym",
+      "Phase": "combat",
+      "Protocol": 28,
+      "Round": 2,
+      "Level": 6,
+      "Visit": 1,
+      "Stage": 1,
+      "Resolution": "1920x1080",
+      "VSync": 0,
+      "Quality": "Very Low",
+      "FPSLimit": 60,
+      "RTTms": 125.5122591943958,
+      "HostWallP99ms": 24.4384,
+      "GuestWallP99ms": 19.0894,
+      "MeanBufferMs": 106.444115,
+      "DirectionFeedbackMs": {
+        "Samples": 20,
+        "Average": 32.76596,
+        "P50": 18.3563232,
+        "P95": 68.0999756,
+        "P99": 68.0999756,
+        "Max": 83.480835
+      },
+      "MovementFrames": 1084,
+      "Excluded": 0,
+      "Playback": {
+        "Camera": {
+          "ValidFrames": 1084,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1,
+          "BeyondLatestPercent": 0.09225092250922509,
+          "ExtrapolatedMs": {
+            "Samples": 1,
+            "Average": 3.64685059,
+            "P50": 3.64685059,
+            "P95": 3.64685059,
+            "P99": 3.64685059,
+            "Max": 3.64685059
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P1": {
+          "ValidFrames": 1084,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1,
+          "BeyondLatestPercent": 0.09225092250922509,
+          "ExtrapolatedMs": {
+            "Samples": 1,
+            "Average": 3.64685059,
+            "P50": 3.64685059,
+            "P95": 3.64685059,
+            "P99": 3.64685059,
+            "Max": 3.64685059
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "P2": {
+          "ValidFrames": 1084,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 1,
+          "BeyondLatestPercent": 0.09225092250922509,
+          "ExtrapolatedMs": {
+            "Samples": 1,
+            "Average": 3.64685059,
+            "P50": 3.64685059,
+            "P95": 3.64685059,
+            "P99": 3.64685059,
+            "Max": 3.64685059
+          },
+          "FrozenMs": {
+            "Samples": 0
+          }
+        },
+        "Boss": {
+          "ValidFrames": 1084,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 165,
+          "BeyondLatestPercent": 15.22140221402214,
+          "ExtrapolatedMs": {
+            "Samples": 165,
+            "Average": 94.23439,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 144,
+            "Average": 184.862518,
+            "P50": 178.427124,
+            "P95": 342.5354,
+            "P99": 359.571838,
+            "Max": 360.8612
+          }
+        },
+        "Bullets": {
+          "ValidFrames": 895,
+          "MissingSamples": 0,
+          "BeyondLatestFrames": 895,
+          "BeyondLatestPercent": 100.0,
+          "ExtrapolatedMs": {
+            "Samples": 895,
+            "Average": 99.3177261,
+            "P50": 100.0,
+            "P95": 100.0,
+            "P99": 100.0,
+            "Max": 100.0
+          },
+          "FrozenMs": {
+            "Samples": 894,
+            "Average": 239.005936,
+            "P50": 245.184326,
+            "P95": 321.577454,
+            "P99": 346.044922,
+            "Max": 363.1897
+          }
+        }
+      },
+      "Corrections": 87,
+      "CorrectionUnits": {
+        "Samples": 85,
+        "Average": 1.38667631,
+        "P50": 0.1600151,
+        "P95": 0.5373883,
+        "P99": 0.5547228,
+        "Max": 96.0
+      },
+      "HostReport": "674176a171e03db3782c89b27e10c9fd23cb4c48f4b237f30f72a1f9a93dbb24",
+      "GuestReport": "95065f50d26dfcd435acd11fb636f0bbce50d3d24df1bd850ae1cf731a206a9f"
+    }
+  ],
+  "Pending": [
+    "异地双机真实网络整局，角色、弹幕和镜头逐场目视验收",
+    "真实 Steam 客户端、原版单人完整进入并返回联机、成就",
+    "全设施原版逐行截图及两人键鼠、实体手柄组合",
+    "等待写盘时断开连接、同号回执与新请求竞态、配装离房及写盘出错前端",
+    "全部 Boss 分支与两端各阶段 HUD",
+    "全部低帧率、突发抖动、真实卡盘和动画异常注入场景"
+  ],
+  "CaseNotes": {
+    "camp": "首营，约 7 秒，每 0.9 秒反向。baseline / stamp-run 是直连对照。camp-control / timestamp / timing / overlap 依次测原始采样对照、采集时间、相机缓冲和重叠预测调整。",
+    "aya": "射命丸文最后一项练习「无双风神」，单阶段练习的 Stage 为 0，关卡为 6。18 秒，每 0.9 秒反向。aya-control 在协议 27 源码上加入采样和相同练习路线。",
+    "release": "camp28 / aya28 为本机直连。-100 为双向各 50 ms，-asym 为上行 20 ms 下行 100 ms。其余无 Network 字段的场景均走本机。",
+    "trade": "Trade 测购买、配装、银行及刨冰，TradeCut 测购买提交后丢回执和重连。TradeNpc 测原生面板，Sources 测宝箱、问答及奖励。",
+    "menu": "lobby2 使用旧的强制加载参数。协议 28 最终大厅测试设置 SteamClientLaunch=1，不加 --thoifnet-force。VanillaLockedMenu 为隔离的原版未解锁菜单对照。",
+    "ReleaseRetests": "camp-release / aya-release 本机直连，camp-last100 / aya-last100 双向各 50 ms，camp-newasym / aya-newasym 上行 20 下行 100 ms。aya-oldasym 是原采样对照，aya-repeatasym 复测同一条路线。查看 DirectionFeedbackMs 的样本分布，不能由相机外推率推断全部输入延迟。",
+    "Artifacts": "活动阶段按每个角色的日志和截图摘要索引，先前未通过的尝试列于 Retests。仅使用游戏副本、隔离档和本机网络。正式配置和存档不写入报告正文，仅核对摘要。"
   },
-  "ReleaseVersionChecks": {
-    "PairedTradeDisconnectAndReconcile": {
-      "Passed": true,
-      "TestModSha256": "4c7bc13292551a9e6a5089ab635d1a8db7e860b6c98053f97da6ee5c3435a9ee",
+  "Retests": [
+    {
+      "Case": "lobby5",
+      "ReportSha256": "8736ad44881ace9a1442c75fa0959375a8b981573f382c4212e14166a878e670",
+      "Passed": false,
+      "Issues": [
+        {
+          "Role": "host",
+          "Timeout": false,
+          "Reason": []
+        },
+        {
+          "Role": "guest",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Lobby: gamepad selects recent endpoint and only fills the fields"
+          ]
+        }
+      ],
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Case": "lobby7",
+      "ReportSha256": "aa20b5ca4227a6836328f18356446da768f986c5762575bff71445d3ccaf9386",
+      "Passed": false,
+      "Issues": [
+        {
+          "Role": "host",
+          "Timeout": false,
+          "Reason": []
+        },
+        {
+          "Role": "guest",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Lobby: co-op settings sheet"
+          ]
+        }
+      ],
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Case": "lobby28",
+      "ReportSha256": "abb9c93febdbc5f49c1a27eda591c8008de168f9c35f7867c9c1edd05d30ea08",
+      "Passed": false,
+      "Issues": [
+        {
+          "Role": "host",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Lobby: room settings keep the active session"
+          ]
+        },
+        {
+          "Role": "guest",
+          "Timeout": false,
+          "Reason": []
+        },
+        {
+          "Role": "third",
+          "Timeout": false,
+          "Reason": []
+        }
+      ],
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Case": "lobby-clean28",
+      "ReportSha256": "20c64679839e322a40d76ab13a3a2626ccd397e1ba95ffab8c4a0d155e796417",
+      "Passed": false,
+      "Issues": [
+        {
+          "Role": "host",
+          "Timeout": false,
+          "Reason": []
+        },
+        {
+          "Role": "guest",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Lobby: main menu ready"
+          ]
+        },
+        {
+          "Role": "third",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Lobby: main menu ready"
+          ]
+        }
+      ],
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Case": "lobby-final28",
+      "ReportSha256": "88dd2f4316afa3d87f85e3709614668fb092b541e756b8b83ea9fd04a3510fc1",
+      "Passed": false,
+      "Issues": [
+        {
+          "Role": "host",
+          "Timeout": false,
+          "Reason": []
+        },
+        {
+          "Role": "guest",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Rejected network packet: 房间状态数据无效。"
+          ]
+        }
+      ],
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Case": "lobby-release",
+      "ReportSha256": "9be6d75307c076e8c05c2884272ae74b7876bb50556d94c7df5be7e1eb02f9b6",
+      "Passed": false,
+      "Issues": [
+        {
+          "Role": "host",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Lobby: main menu ready"
+          ]
+        },
+        {
+          "Role": "guest",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Lobby: main menu ready"
+          ]
+        },
+        {
+          "Role": "third",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Lobby: main menu ready"
+          ]
+        }
+      ],
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Case": "lobby-isolated",
+      "ReportSha256": "0dd7724e5478a02969b0fbeb27b610cd71965d579aa4fdec54064d2ab1f352c1",
+      "Passed": false,
+      "Issues": [
+        {
+          "Role": "host",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Lobby: native solo prompt after room cleanup"
+          ]
+        }
+      ],
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Case": "lobby-retry",
+      "ReportSha256": "9bdf9c5b317c4780d678d4ca3c7651c1740e1cc40ff133f1db34eb45b6e166e4",
+      "Passed": false,
+      "Issues": [
+        {
+          "Role": "host",
+          "Timeout": false,
+          "Reason": []
+        },
+        {
+          "Role": "guest",
+          "Timeout": false,
+          "Reason": []
+        },
+        {
+          "Role": "third",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Lobby: idle lobby does not refresh for 16 unchanged frames"
+          ]
+        }
+      ],
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Case": "laser-release",
+      "ReportSha256": "0b72be86fa4d0d240f7065c0d0639a8671057c45cc57338d215894ee8c29f518",
+      "Passed": false,
+      "Issues": [
+        {
+          "Role": "host",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: InvalidOperationException: Ordinary laser lost actor ownership/attachment for P1"
+          ]
+        },
+        {
+          "Role": "client",
+          "Timeout": false,
+          "Reason": []
+        }
+      ],
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Case": "npc28",
+      "ReportSha256": "c3bc5c9c99ac7c63548bdcd0ca095e50b61195c2a416ece1fa7d62bf986f0ac0",
+      "Passed": false,
+      "Issues": [
+        {
+          "Role": "host",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: NullReferenceException: Object reference not set to an instance of an object"
+          ]
+        },
+        {
+          "Role": "client",
+          "Timeout": false,
+          "Reason": []
+        }
+      ],
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Case": "laser28",
+      "ReportSha256": "07b9b19d512774cde5b7a752c16a5364f09424422c519dd7a0d5079bee189f87",
+      "Passed": false,
+      "Issues": [
+        {
+          "Role": "host",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Hero camp guest captured overlap-1 phase=Free ready=0 scene=-1 state=Normal loading=False clock=1 boss= TC=False"
+          ]
+        },
+        {
+          "Role": "client",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Hero camp paired model positions overlap-1 phase=Free ready=0 scene=-1 state= loading=False clock=1 boss= TC=False"
+          ]
+        }
+      ],
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Case": "laser-clean28",
+      "ReportSha256": "cd397723a2a52d15b7a623c21a88d8f176e0938f4798334effd47c4c17ffdbac",
+      "Passed": false,
+      "Issues": [
+        {
+          "Role": "host",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Hero camp guest captured overlap-1 phase=Free ready=0 scene=-1 state=Normal loading=False clock=1 boss= TC=False"
+          ]
+        },
+        {
+          "Role": "client",
+          "Timeout": false,
+          "Reason": [
+            "[Error  :THOIFNet 双人合作] Isolated verification aborted: TimeoutException: Hero camp paired model positions overlap-1 phase=Free ready=0 scene=-1 state= loading=False clock=1 boss= TC=False"
+          ]
+        }
+      ],
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Case": "camp-new100",
+      "Passed": false,
+      "Reason": "两端在测试接管之前已进入开场漫画，未发生网络流量，结束隔离实例后复测。",
       "FormalSavesUnchanged": true,
-      "BothPeersLoadedVersion": "1.2.1",
-      "ReportSha256": "3543e2171e9c865aa67dad714b6ce8b9bf211372dac26febbe9b9c3ab85789e0"
+      "ReportSha256": "3040d44e8deb691abb24f06110055642b236dc032685342e3020a1cee8483ca5"
+    }
+  ],
+  "RepeatedCases": {
+    "npc28": "客机结束后，房主测试在读取已释放的会话时失败。npc-check28 增加两端核验钱包的退出同步。",
+    "lobby-retry": "第三个实例打开房间页时，16 帧内刷新计数有变化。该轮在进入房间前中止。",
+    "lobby-isolated": "重连、倒计时及从营地返回已通过。退出房间后原版剧情提示受上个弹窗的按钮冷却影响，修正后见后续大厅复测。",
+    "lobby-release": "原版菜单初始状态等待超时。后续隔离测试在驱动接管前阻止按键提前进入游戏。",
+    "laser-release": "P1 旋转瞄准时普通激光归属检查失败。laser-again28 独立复测通过，未确认首轮失败根因。",
+    "lobby5": "客机手柄选历史地址断言未通过。",
+    "lobby7": "客机等待暂停设置页超时。",
+    "lobby28": "房主切换设置时断言未通过。",
+    "lobby-clean28": "主菜单就绪等待超时，房主已进入开场漫画。",
+    "laser28": "客机等待站位 -0.2 超时。",
+    "laser-clean28": "独立复测仍在 -0.2 处超时。",
+    "lobby-final28": "重连倒计时收到无效房间状态。首帧时间有浮点取整为 4 秒的边界，改为固定发送 3 秒。",
+    "camp-new100": "启动时两端提前进入原版开场漫画。后续在测试驱动接管之前屏蔽自动测试标题页按键。"
+  },
+  "OverlapChecks": {
+    "Source": "overlap-probe",
+    "InitialHorizontalSeparation": 0.2,
+    "HostAndGuestAfterCollision": 0.575,
+    "GuestPredictionOffset": 0,
+    "ProbeLogs": {
+      "host": "769937ff24c3730b1fe266a4d68eac62620d5d649df37499ce224c1740fac910",
+      "client": "8e90cab4e639731dc1b161176bf244212f125589c7b9a0ea5ad6c65cdd244111"
+    },
+    "Repeat": "laser-release",
+    "Offsets": [
+      -2,
+      -0.2,
+      0,
+      0.2,
+      2
+    ],
+    "PassedBothRoles": true,
+    "CollisionRestored": true,
+    "Scope": "复用冲刺穿越规则暂时保持摆位。仅报告重叠子项，该轮后续激光断言失败。",
+    "Screenshots": {
+      "host": {
+        "overlap-0.png": "cce2a94effe92e54b813f1a03d18df69410043f31f9258f72069810cb6397fe6",
+        "overlap-1.png": "e22e2faaf9f6657231db1ee1179ce273a9b2ecc7cd2f28bd64ddce802a3c6ef7",
+        "overlap-2.png": "c870ca7aa73ca16f8304a3487bb909996269f3fe211c480a3059fe324f325e6e",
+        "overlap-3.png": "6369260d886907b609fdd2aaddfa301d450eac78bc5a6bf6c95739b8a41fb2e3",
+        "overlap-4.png": "fa339943ef20bc8060c539e66b9701bbcecaa83395fc77e55c7cfced0ee86eda"
+      },
+      "client": {
+        "overlap-0.png": "738cd864841c89bd9ae0d5290f1ae97aaeba83dedf2bf062be2c85f2fe1c6a50",
+        "overlap-1.png": "55316c356cc5a36f6d899bc3bf06c4d5fa3183d43f1e8a81d5538f4e4ec26005",
+        "overlap-2.png": "332354c319b6cd5685345b24a5ca25ea7d13d3fcc77f878cd9847364df761f43",
+        "overlap-3.png": "8b4e82bca1ca751018fe5b51751cdd3e0326f4ad00a96b36733bc6124bab094c",
+        "overlap-4.png": "84efebb2bb11ad1bd1bbb4b7df773e4df77fadd6ffb5ca44c69017dfa9fc1923"
+      }
     }
   },
   "PackagedInstall": {
     "Passed": true,
     "Version": "1.2.1",
-    "ModSha256": "99fc554f9d3b9ba9976070159e46c8027c938626077b8b36968e0252230f43a7",
+    "ModSha256": "db29911eb1f9432c6fb87ec7c7afe06de8782d583d58ca156b38a05bf283af4e",
     "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
     "OutsideSteamDiscoveryAndManualInstall": true,
     "InsideFreshInstall": true,
@@ -144,11 +4718,60 @@
     "FormalSaveFilesChecked": 4,
     "FormalSavesUnchanged": true,
     "PackagedRuntimeStarted": true,
-    "PackagedRuntimeLogSha256": "dae99cfbdc288a409fc69f6fe31e8eafd0581f905cdc9029f5a2c2655721b875",
-    "PackagedRuntimeSaveIsolation": "Validation driver redirected native writes to copies; the installed DLLs were verified unchanged",
-    "ArtifactsSha256": {
-      "Install-THOIFNet.cmd": "244b44d4fedf688d3a5cedb07c0612ba9cd3e1e4d1bebca9b3a68a55b850502f",
-      "THOIFNet-1.2.1-win64.zip": "494e72b991f57086b296d11930d976486afe0b55a527b254990e06f879803eaa"
+    "PackagedRuntimeLogSha256": "4bec737efe10ecba48bb803aabef0fac0f07d77d3e6aa98479a54897e371f8a9",
+    "PackagedRuntimeSaveIsolation": "Validation driver redirected native writes to copies; the installed DLLs were verified unchanged"
+  },
+  "PackageSHA256": {
+    "Install-THOIFNet.cmd": "a09699b328d8ec95b0ac81a883851cf27eb99acbadfc5bad141b1a90f5862f9f",
+    "THOIFNet-1.2.1-win64.zip": "6f89b560507fd2369ba072462ac96318c3fd589d0c2742aeaaca6fb7d9ef8c10"
+  },
+  "LaserRetest": {
+    "Case": "laser-again28",
+    "ResultSHA256": "ab21bddf2ba321a60942a0229920728a3b1bb1874d4255dfc5203e0d4f274069",
+    "BothRoles": {
+      "host": {
+        "both-beams.json": "d46da685866522581dccb7bab510e58dee14ef69009c115a6ebb0e135adad4f5",
+        "camera-follow-movement.json": "67ddd83439014d5e935a111aac546273245eba767685b351c857c801805a22a2",
+        "laser-paused.json": "c2f8876e90decab1fef35c5240edc6afe5cb80033ada99e4761afd4f693ff8dd",
+        "p1-beam-8.json": "cc4c97909b73e4baca64ed7b85313b900e6b459a58d1bc499158b0baed211644",
+        "p2-beam-8.json": "25dc8d3627035d497840d98d2cb85e2195e211feca64ef9a6be33113878fe427"
+      },
+      "client": {
+        "both-beams.json": "f39a05135263746e5dbdf9bb75ea33a120197236a033b2f324439587af08aa4a",
+        "camera-follow-movement.json": "466e1f2e5f4c1719e47d71cbf35c0b74965ac2d4dc1890a26110e9fbe00fe87f",
+        "laser-paused.json": "cb87e103d50092f700bf2f534f9526caccadbf3b01cb136fb1c6f1a214298b5e",
+        "p1-beam-8.json": "5eae51e329f3b6e56aad8582e2390ae9e69026dcfd1c8fb975bf1f290372e01b",
+        "p2-beam-8.json": "7adf9289746650e32ec94ad1430390c2597e50557477c6378341aa627e21e991"
+      }
+    }
+  },
+  "Installed": {
+    "UpgradedFromProtocol": 27,
+    "ModSha256": "db29911eb1f9432c6fb87ec7c7afe06de8782d583d58ca156b38a05bf283af4e",
+    "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+    "InstallerSha256": "a09699b328d8ec95b0ac81a883851cf27eb99acbadfc5bad141b1a90f5862f9f",
+    "FormalSavesUnchanged": true,
+    "BepInExConfigUnchanged": true,
+    "ConfigFilesCompared": 622
+  },
+  "Modules": {
+    "BaseAndCodeCommits": [
+      "898bbfc5cae88ba3ec7894363f20906a1d8b1d1d",
+      "658161eacb2f8b7ef48048661e547d6de3240041",
+      "7c0329a7d671f57fcff6ccb4c362b4442e909354",
+      "ee2475bbb546b3cad7a5571c6021398e881a9cfe",
+      "2470b7d86409ff94d3491634bfc5ec7e99b82d34",
+      "488e74c5c877ad2c0489c302d09bfd6183c4b160"
+    ],
+    "BuildLogsSha256": {
+      "0-tests.log": "293a915684c827b47be94211a37f6914dbbe9911435d9948cf165455974d1f09",
+      "0-THOIFNet.log": "74dc8d4b400a9aa0774ed76005cccfa6bc7d72909fba7d9883f7258a29457941",
+      "1-tests.log": "4a99a33c8d59a232f6ef9d903ac8a719bba22905bd09c08ca7e0fb5d44506f4c",
+      "1-THOIFNet.log": "8e8f27c5794e728a28013ba93eeb7bd6730557d4482b70e14ef5bfc206574c01",
+      "2-tests.log": "130ca992f83673c8d62be830b1262d8ddb71467acc726bd32ee612f0e0993f38",
+      "2-THOIFNet.log": "46a957109f87fcfca9876b4c14cc1b5218be5f4bf6e78359c1b0457567bbdcf9",
+      "3-THOIFNet.log": "47d0c8d07db1c8ba8d40c7e710ab3965508baa99277a8dcb1f6f9ba8a7c5d017",
+      "4-THOIFNet.log": "cbb4135e2a13beca1917e704eb219cc7cbbc1e933f8e56a19ea3845800b311c5"
     }
   }
 }
