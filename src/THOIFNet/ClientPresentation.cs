@@ -56,7 +56,7 @@ internal static class CoopGuestPause
         held=true;
         if(CoopSession.Starting || CoopSession.Finished || RoundPresentation.Blocked) return;
         // Only during a live battle: the Boss/equipment pages must keep ignoring ESC.
-        if(NetworkSession.Instance==null || !NetworkSession.Instance.InBattle) return;
+        if(NetworkSession.Instance is not {InBattle:true,Editing:false}) return;
         var plugin=Plugin.Instance;
         if(plugin.GuestWantsPause)
         {
@@ -309,7 +309,7 @@ internal static class CoopPausePanel
     private static bool Prefix(PausePanel __instance, Action hideEvent)
     {
         if(!CoopSession.Active) return true;
-        if(CoopSession.CampOverlay) return false;
+        if(CoopSession.CampOverlay || NetworkSession.Instance is {Editing:true} || CoopPractice.Active && !NetworkSession.Instance!.InBattle) return false;
         // A background window ignores ESC, except in the two-process test, whose windows are not
         // focused and which drives this path explicitly to cover the real chain.
         // A focus check exists to ignore local ESC on a background window; a peer-requested pause is
@@ -506,7 +506,9 @@ internal static class CoopPauseSettingsTip
             hidden.enabled=true;
         }
         if(!CoopSession.Active || key!="0" || panel==null ||
-            !__instance.transform.IsChildOf(panel.transform) || !Matches(__instance)) return true;
+            !__instance.transform.IsChildOf(panel.transform)) return true;
+        // Pause practice has controller-only hints with no keyboard binding.
+        if(!Matches(__instance) && !(CoopPractice.Active && __instance.transform.IsChildOf(panel.PracticePageAnim.transform))) return true;
         var image=__instance.GetComponent<TransImage>();
         if(image.enabled)
         {
@@ -547,12 +549,13 @@ internal static class CoopPauseRestartButton
     {
         if(!CoopSession.Active || NetworkSession.Instance==null || !NetworkSession.Instance.InBattle) return;
         if(!__instance.gameObject.activeInHierarchy) return;
-        // InitPracticePage turns the give-up ribbon off, but the native Update() runs afterwards and
-        // rebuilds Depart.raycastTarget from m_TempTex whenever !m_Hide, so the practice-only control
-        // became clickable again after a restart - the exit path then found a live ribbon. Co-op never
-        // uses give-up, so the native non-interactive state (and its own Grey tint) is restored here,
-        // after Update, without touching the restart or exit rows.
-        if(__instance.Depart!=null && __instance.Depart.raycastTarget)
+        if(CoopPractice.Active)
+        {
+            __instance.背包.SetActive(__instance.m_PageIndex==1);
+            __instance.Depart.raycastTarget=CoopSession.Host && __instance.m_PageIndex==1;
+            __instance.Depart.color=__instance.Depart.raycastTarget?Color.white:__instance.Grey;
+        }
+        else if(__instance.Depart!=null && __instance.Depart.raycastTarget)
         {
             __instance.Depart.raycastTarget=false;
             __instance.Depart.color=__instance.Grey;

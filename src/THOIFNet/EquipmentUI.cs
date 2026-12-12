@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -27,7 +29,7 @@ internal sealed class EquipmentUI : MonoBehaviour
     private uint revision;
     private int focus;
     private EquipmentCard? hovered;
-    private bool subscribed,propsPage=true,lastReady;
+    private bool subscribed,propsPage=true,lastReady,modal;
     private static bool loading;
     private int footer=-1;
     private NativeLobbyClick confirmButton=null!;
@@ -35,7 +37,7 @@ internal sealed class EquipmentUI : MonoBehaviour
     internal bool HelpOpen=>help!=null;
     private TransImage confirmImage=null!;
     private Text cancelLabel=null!;
-    internal bool ReadOnly=>session.Lobby.Ready[session.Lobby.Local];
+    internal bool ReadOnly=>session.Editing?session.Submitted:session.Lobby.Ready[session.Lobby.Local];
     internal bool Built;
     internal static void Show(NetworkSession network)
     {
@@ -85,6 +87,7 @@ internal sealed class EquipmentUI : MonoBehaviour
     private void Open()
     {
         gameObject.SetActive(true);
+        cancelLabel.text=session.Editing?"等待队友":"取消确认";
         if(hovered!=null && hovered.Slot<0)
         {
             var old=hovered.Id;
@@ -106,12 +109,15 @@ internal sealed class EquipmentUI : MonoBehaviour
         var location=UIMgr.Instance.获取挂载点和资源路径(PanelEnum.符卡配置界面);
         var load=EquipmentVisuals.BeginPrefabLoad(location.Path);
         while(token==generation && !load.IsDone) yield return null;
-        if(token!=generation || network.InBattle || NetworkSession.Instance!=network)
+        if(token!=generation || network.InBattle && !network.Editing || NetworkSession.Instance!=network)
         {Addressables.Release(load);Abort(token);yield break;}
         if(load.Status!=AsyncOperationStatus.Succeeded)
         {
             Plugin.Log.LogError("Equipment page asset failed: "+load.OperationException);
-            Addressables.Release(load);Abort(token);yield break;
+            Addressables.Release(load);
+            Abort(token);
+            if(network.Editing) network.CancelBattleBook();
+            yield break;
         }
         var prefab=load.Result;
         var root=NativeLobbyPage.Root("THOIFNet-Equipment",location.Parent);
@@ -126,6 +132,16 @@ internal sealed class EquipmentUI : MonoBehaviour
         AccessTools.Field(typeof(FuKaDaoJuPanel),"m_StartPosY").SetValue(controller.book,NativeLobbyPage.Field<RectTransform>(controller.book,"m_NormalKnapsackParant").anchoredPosition.y);
         AccessTools.Field(typeof(FuKaDaoJuPanel),"m_StartPosY1").SetValue(controller.book,NativeLobbyPage.Field<RectTransform>(controller.book,"m_BadgeKnapsackParant").anchoredPosition.y);
         initialize(controller.book);
+        // Fit twelve native markers into the space occupied by the original ten.
+        foreach(var field in new[]{"m_MaxStrengthParent","m_CurrentStrengthParent"})
+        {
+            var row=NativeLobbyPage.Field<RectTransform>(controller.book,field);
+            float scale=(float)row.childCount/EquipmentCatalog.StrengthLimit;
+            row.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,row.rect.width/scale);
+            row.localScale*=scale;
+            while(row.childCount<EquipmentCatalog.StrengthLimit)
+                Object.Instantiate(row.GetChild(0),row);
+        }
         var propContent=NativeLobbyPage.Field<RectTransform>(controller.book,"m_DaoJuRect");var spellContent=NativeLobbyPage.Field<RectTransform>(controller.book,"m_FukaRect");
         propContent.sizeDelta=new Vector2(propContent.sizeDelta.x,(Mathf.CeilToInt(EquipmentCatalog.Weapons.Length/4f)+Mathf.CeilToInt(EquipmentCatalog.Items.Length/4f))*controller.book.Line+controller.book.Offset111);
         spellContent.sizeDelta=new Vector2(spellContent.sizeDelta.x,(Mathf.CeilToInt(EquipmentCatalog.Spells.Length/4f)+Mathf.CeilToInt(EquipmentCatalog.Badges.Length/4f))*controller.book.Line+controller.book.Offset111);
@@ -152,7 +168,7 @@ internal sealed class EquipmentUI : MonoBehaviour
 #endif
     private void SetData()
     {
-        EquipmentCatalog.Apply(Data,session.Lobby.Choices[session.Lobby.Local],session.Lobby.Local+1);
+        EquipmentCatalog.Apply(Data,session.Lobby.LocalChoice,session.Lobby.Local+1);
         var owned=EquipmentCatalog.Weapons.Concat(EquipmentCatalog.Items).Concat(EquipmentCatalog.Badges).Select(r=>r.id).Concat(EquipmentCatalog.Spells.Select(r=>r.id));
         Data.m_PropsAndSpellCardsMain=owned.Select((id,i)=>new Prop(id,-50000-i)).ToList();
         if(CoopSession.CampOverlay)
@@ -184,7 +200,7 @@ internal sealed class EquipmentUI : MonoBehaviour
         confirmButton=NativeLobbyPage.Bind(confirm,Confirm,()=>FocusFooter(0));
         confirmImage=confirm.GetComponent<TransImage>();
         var cancel=new GameObject("CancelConfirmation",typeof(RectTransform),typeof(Text),typeof(Outline));cancel.transform.SetParent(confirm.transform,false);
-        cancelLabel=cancel.GetComponent<Text>();cancelLabel.text="取消确认";cancelLabel.font=NativeLobbyPage.Field<TransText>(book,"m_EffectIntroduce").font;cancelLabel.fontSize=72;cancelLabel.alignment=TextAnchor.MiddleCenter;cancelLabel.color=new Color(.08f,.19f,.30f);cancelLabel.raycastTarget=false;
+        cancelLabel=cancel.GetComponent<Text>();cancelLabel.font=NativeLobbyPage.Field<TransText>(book,"m_EffectIntroduce").font;cancelLabel.fontSize=72;cancelLabel.alignment=TextAnchor.MiddleCenter;cancelLabel.color=new Color(.08f,.19f,.30f);cancelLabel.raycastTarget=false;
         var labelRect=cancelLabel.rectTransform;labelRect.anchorMin=Vector2.zero;labelRect.anchorMax=Vector2.one;labelRect.offsetMin=labelRect.offsetMax=Vector2.zero;
         var outline=cancel.GetComponent<Outline>();outline.effectColor=Color.white;outline.effectDistance=new Vector2(5,-5);cancel.SetActive(false);
         var teaching=book.transform.Find("教学");
@@ -199,8 +215,22 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     private void Page(bool props) {propsPage=props;book.Prop.gameObject.SetActive(true);book.SpellCard.gameObject.SetActive(true);book.Order(props?1:0);book.ChangeRightPage(props,false);ApplyPage();}
     private void ApplyPage() {book.transform.Find("右侧页面/右侧UI道具页").gameObject.SetActive(propsPage);book.transform.Find("右侧页面/右侧UI符卡页").gameObject.SetActive(!propsPage);}
-    private void Confirm() {if(HelpOpen) {CloseHelp();return;}AudioMgr.PlaySoundGP(book.ClickClip);session.Lobby.ToggleReady();FocusFooter(0);RefreshReady();}
-    private void BackToBoss() {if(HelpOpen) {CloseHelp();return;}AudioMgr.PlaySoundGP(book.ClickClip);session.Lobby.ReturnSelection();}
+    private void Confirm()
+    {
+        if(HelpOpen) {CloseHelp();return;}
+        if(session.Submitted || CoopLobbyPage.NativeModalOpen) return;
+        AudioMgr.PlaySoundGP(book.ClickClip);
+        if(session.Editing) session.SubmitBattleBook();
+        else session.Lobby.ToggleReady();
+        if(Built) {FocusFooter(0);RefreshReady();}
+    }
+    private void BackToBoss()
+    {
+        if(HelpOpen) {CloseHelp();return;}
+        if(session.Editing) {Confirm();return;}
+        AudioMgr.PlaySoundGP(book.ClickClip);
+        session.Lobby.ReturnSelection();
+    }
     private void RefreshReady()
     {
         var value=ReadOnly;if(value!=lastReady) {lastReady=value;confirmImage.color=value?Color.clear:Color.white;cancelLabel.gameObject.SetActive(value);}
@@ -289,10 +319,10 @@ internal sealed class EquipmentUI : MonoBehaviour
         NativeLobbyPage.Field<TransImage>(book,"m_Type").UpdateTrans(NativeLobbyPage.Field<string>(book,spell?"m_Fuka":id<100?"m_Baji":"m_DaoJu"));
         var cost=NativeLobbyPage.Field<Transform>(book,"m_Cost");var strength=spell?row!.strength:prop!.strength;
         for(var i=0;i<cost.childCount;i++) cost.GetChild(i).gameObject.SetActive(i==strength);
-        book.选中元素(strength,session.Lobby.Choices[session.Lobby.Local].Props.Concat(session.Lobby.Choices[session.Lobby.Local].Spells).Contains(id),id);
+        book.选中元素(strength,session.Lobby.LocalChoice.Props.Concat(session.Lobby.LocalChoice.Spells).Contains(id),id);
         if(card.Slot<0) card.GetComponentInChildren<TransImage>().SetSpriteAsync(ToolFun.PathAdd(DataMgr.AssetPathDic[spell?row!.iconNormal:prop!.iconNormal],"大1"),true);
     }
-    private int Id(EquipmentCard card)=>card.Slot<0?card.Id:card.Slot>=10?session.Lobby.Choices[session.Lobby.Local].Props[card.Slot-10]:session.Lobby.Choices[session.Lobby.Local].Spells[card.Slot];
+    private int Id(EquipmentCard card)=>card.Slot<0?card.Id:card.Slot>=10?session.Lobby.LocalChoice.Props[card.Slot-10]:session.Lobby.LocalChoice.Spells[card.Slot];
     internal void Click(EquipmentCard card)
     {
         if(HelpOpen || ReadOnly) return;
@@ -301,7 +331,7 @@ internal sealed class EquipmentUI : MonoBehaviour
     internal void Remove(EquipmentCard card)
     {
         if(HelpOpen || ReadOnly) return;
-        var value=session.Lobby.Choices[session.Lobby.Local];var id=Id(card);if(id<0) return;AudioMgr.PlaySound(book.UnloadClip);
+        var value=session.Lobby.LocalChoice;var id=Id(card);if(id<0) return;AudioMgr.PlaySound(book.UnloadClip);
         if(card.Slot>=0) value=value.With(card.Slot,-1);
         else
         {
@@ -312,7 +342,7 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     internal void Put(int id,int target,int source)
     {
-        if(HelpOpen || ReadOnly || id<0) return;var value=session.Lobby.Choices[session.Lobby.Local];var isProp=id>=100;var badge=id>=30 && id<100;
+        if(HelpOpen || ReadOnly || id<0) return;var value=session.Lobby.LocalChoice;var isProp=id>=100;var badge=id>=30 && id<100;
         if(target<0)
         {
             if(value.Props.Concat(value.Spells).Contains(id)) return;
@@ -353,15 +383,25 @@ internal sealed class EquipmentUI : MonoBehaviour
     private void Refresh()
     {
         revision=session.Lobby.Revision;SetData();book.ShowLeftPropAndSpellCard();book.CalcCurStrength();book.SetLevelPropCountTip();
-        var own=session.Lobby.Choices[session.Lobby.Local];
+        var own=session.Lobby.LocalChoice;
         for(var i=0;i<4;i++) book.m_Line1[i].SetActive(true);
         for(var i=0;i<5;i++) book.m_Line2[i].SetActive(i<EquipmentCatalog.PropSlots || own.Props[i]>=0);
         var max=NativeLobbyPage.Field<Transform>(book,"m_MaxStrengthParent");for(var i=0;i<max.childCount;i++) max.GetChild(i).gameObject.SetActive(i<EquipmentCatalog.StrengthLimit);
     }
     private void Update()
     {
-        if(session.InBattle || NetworkSession.Instance!=session) {Hide();return;}
-        if(Built) {RefreshReady();if(revision!=session.Lobby.Revision) Refresh();}
+        if(session.InBattle && !session.Editing || NetworkSession.Instance!=session) {Hide();return;}
+        if(!Built) return;
+        if(modal!=CoopLobbyPage.NativeModalOpen)
+        {
+            modal=CoopLobbyPage.NativeModalOpen;
+            NativeLobbyPage.SetModalLayer(GetComponent<Canvas>(),modal);
+            GetComponent<GraphicRaycaster>().enabled=!modal;
+            if(modal) Unsubscribe();
+            else Subscribe();
+        }
+        RefreshReady();
+        if(revision!=session.Lobby.Revision) Refresh();
     }
     private void LateUpdate() {if(Built) ApplyPage();}
     internal void TestSelect(int slot,int id)
@@ -370,6 +410,33 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     internal bool IconsVisible=>book.m_Line1.Concat(book.m_Line2).Where(g=>g.activeInHierarchy && g.transform.GetChild(1).gameObject.activeSelf).All(g=>g.transform.GetChild(1).GetChild(0).GetComponent<Image>().sprite!=null);
 }
+// Both the native counter and its delayed hover animation wrap at ten.
+// Only the co-op book has twelve markers. Keep the original animations.
+[HarmonyPatch]
+internal static class EquipmentStrengthDisplay
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(FuKaDaoJuPanel),nameof(FuKaDaoJuPanel.CalcCurStrength));
+        yield return typeof(FuKaDaoJuPanel).GetNestedTypes(BindingFlags.NonPublic)
+            .SelectMany(t=>AccessTools.GetDeclaredMethods(t)).Single(m=>m.Name=="<选中元素>b__0");
+    }
+
+    private static int Capacity()=>EquipmentUI.Instance!=null?EquipmentCatalog.StrengthLimit:10;
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        foreach(var instruction in instructions)
+        {
+            if(instruction.LoadsConstant(10))
+            {
+                instruction.opcode=OpCodes.Call;
+                instruction.operand=AccessTools.Method(typeof(EquipmentStrengthDisplay),nameof(Capacity));
+            }
+            yield return instruction;
+        }
+    }
+}
+
 internal sealed class EquipmentCard : MonoBehaviour,IPointerEnterHandler,IPointerClickHandler,IBeginDragHandler,IDragHandler,IEndDragHandler,IDropHandler
 {
     internal EquipmentUI UI=null!;
@@ -382,7 +449,7 @@ internal sealed class EquipmentCard : MonoBehaviour,IPointerEnterHandler,IPointe
     public void OnDrag(PointerEventData e) {if(dragging==this) UI.Drag(this,e,true);}
     public void OnDrop(PointerEventData e)
     {
-        if(UI.HelpOpen || UI.ReadOnly || dragging==null || Slot<0) return;var value=NetworkSession.Instance!.Lobby.Choices[NetworkSession.Instance.Lobby.Local];
+        if(UI.HelpOpen || UI.ReadOnly || dragging==null || Slot<0) return;var value=NetworkSession.Instance!.Lobby.LocalChoice;
         var id=dragging.Slot<0?dragging.Id:dragging.Slot>=10?value.Props[dragging.Slot-10]:value.Spells[dragging.Slot];
         UI.Put(id,Slot,dragging.Slot);dropped=true;
     }

@@ -56,7 +56,7 @@ internal sealed partial class NetworkSession
         if (CoopSession.Hero is not {Suspended:true} || CoopSession.Starting || Plugin.Instance.LeavingRoom) return;
         if (CoopSession.Mode == CoopMode.BossBattle)
         {
-            if(!InBattle || CoopSession.Finished || Lobby.ReturningFromBattle || (Host && !CanTeardown)) return;
+            if(Editing || !InBattle || CoopSession.Finished || Lobby.ReturningFromBattle || (Host && !CanTeardown)) return;
             Send(Message.BossToHero,w=>w.Put(Epoch));
             if(Host)
             {

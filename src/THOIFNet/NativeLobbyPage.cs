@@ -21,6 +21,21 @@ internal static class NativeLobbyPage
         var rect=(RectTransform)root.transform;rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
         root.GetComponent<Image>().color=Color.clear;var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=300;var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;return root;
     }
+    internal static void SetModalLayer(Canvas canvas,bool modal)
+    {
+        if(modal)
+        {
+            var native=DynamicPanel.Instance.GetComponentInParent<Canvas>().rootCanvas;
+            canvas.renderMode=native.renderMode;
+            canvas.worldCamera=native.worldCamera;
+            canvas.sortingOrder=native.sortingOrder-1;
+        }
+        else
+        {
+            canvas.renderMode=RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder=300;
+        }
+    }
     internal static void Strip(GameObject root)
     {
         foreach(var button in root.GetComponentsInChildren<Button>(true)) {button.onClick=new Button.ButtonClickedEvent();button.enabled=false;}

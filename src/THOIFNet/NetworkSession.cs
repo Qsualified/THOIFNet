@@ -955,6 +955,7 @@ internal sealed partial class NetworkSession : IDisposable
             else if (type is Message.CampState or Message.CampAction or Message.HeroScene or Message.HeroIntro or Message.HeroEncounterTip or
                 Message.CompassInvite or Message.CompassAnswer)
                 HeroCamp.Receive(this, type, reader);
+            else if(type==Message.Practice) ReadPractice(reader);
             else if (type is Message.HeroToBoss or Message.BossToHero) ReadExpedition(type,reader);
             else if(type==Message.LobbyReady && Host) ReadLobbyReady(reader);
             else if(type==Message.LobbyState) ReadLobbyState(reader);
@@ -989,7 +990,7 @@ internal sealed partial class NetworkSession : IDisposable
                 else if(type==Message.RestartRequest)
                 {
                     Protocol.Require(reader,4);
-                    if(reader.GetUInt()!=Epoch || !InBattle || CoopSession.Starting) Plugin.Log.LogWarning("Ignored restart request outside the current round");
+                    if(reader.GetUInt()!=Epoch || !InBattle || CoopSession.Starting || CoopSession.Finished || Editing) Plugin.Log.LogWarning("Ignored restart request outside the current round");
                     else RequestRestart();
                 }
                 else if(type==Message.EndHero)
@@ -1148,7 +1149,7 @@ internal sealed partial class NetworkSession : IDisposable
     // teardown, a finished round is already frozen, and before RemoteReady the guest is not in the
     // round the host is starting.
     private bool MustRejectGuestPause() =>
-        !InBattle || CoopSession.Starting || CoopSession.Finished || !RemoteReady ||
+        Editing || !InBattle || CoopSession.Starting || CoopSession.Finished || !RemoteReady ||
         Plugin.Instance.LeavingRoom || Plugin.Instance.LeaveFailed || RoundPresentation.Blocked;
 
     private void ResetRemoteInput()
@@ -1579,7 +1580,7 @@ internal sealed partial class NetworkSession : IDisposable
     // simply forwards the request.
     internal void RequestRestart()
     {
-        if(!CoopSession.Active) return;
+        if(!CoopSession.Active || Editing) return;
         if(!Host) Send(Message.RestartRequest,w=>w.Put(Epoch));
         else if(CoopSession.InHeroFlow)
         {

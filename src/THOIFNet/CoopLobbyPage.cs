@@ -584,18 +584,7 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         {
             modal=modalOpen;
             group.blocksRaycasts=!modal;
-            if(modal)
-            {
-                var native=DynamicPanel.Instance.GetComponentInParent<Canvas>().rootCanvas;
-                canvas.renderMode=native.renderMode;
-                canvas.worldCamera=native.worldCamera;
-                canvas.sortingOrder=native.sortingOrder-1;
-            }
-            else
-            {
-                canvas.renderMode=RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder=300;
-            }
+            NativeLobbyPage.SetModalLayer(canvas,modal);
         }
         if(Built)
         {

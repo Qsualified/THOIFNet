@@ -553,6 +553,28 @@ public sealed class Plugin : BaseUnityPlugin
         UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(mouse.pointerCurrentRaycast.gameObject,mouse,UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
         if(network.Lobby.Choices[0].Weapon!=-1) throw new InvalidOperationException("Native right click did not unload");
         InputMgr.HAction?.Invoke(1);InputMgr.SouthD?.Invoke(1);
+        network.Lobby.SetLocal(costs[max].First());
+        yield return new WaitForSecondsRealtime(.5f);
+        var strengthRow=NativeLobbyPage.Field<Transform>(NativeLobbyPage.Field<FuKaDaoJuPanel>(ui,"book"),"m_CurrentStrengthParent");
+        if(strengthRow.childCount!=12 || strengthRow.Cast<Transform>().Count(t=>t.GetComponent<Animator>().GetCurrentAnimatorStateInfo(0).IsName("过载"))!=max-12)
+            throw new InvalidOperationException("Overload display does not match the maximum");
+        ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"overload.png"));
+        yield return new WaitForEndOfFrame();
+        var over=costs[max+1].First(c=>c.Props[0]>=0);
+        var previous=over.With(10,-1);
+        network.Lobby.SetLocal(previous);
+        yield return null;
+        ui.Put(over.Props[0],10,-1);
+        yield return new WaitForSecondsRealtime(.5f);
+        var alert=DynamicPanel.Instance;
+        if(!alert.Alert.activeInHierarchy || !previous.SameEquipment(network.Lobby.LocalChoice))
+            throw new InvalidOperationException("Overflow did not keep the previous equipment and show the native alert");
+        ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"overflow.png"));
+        yield return new WaitForEndOfFrame();
+        Pointer(alert.AlertYesBtn.gameObject);
+        alert.AlertYesBtn.onClick.Invoke();
+        yield return new WaitForSecondsRealtime(.5f);
+        network.Lobby.SetLocal(value);
         Log.LogInfo("LOADOUTTEST PASS original book, raycast mouse clicks, drag/drop, right-click removal, controller callbacks, slots and strength checks");
         EquipmentUI.Hide();EncounterUI.Show(network);
         while(EncounterUI.Instance==null || !EncounterUI.Instance.Built) yield return null;
@@ -671,6 +693,7 @@ public sealed class Plugin : BaseUnityPlugin
             }
         }
         guestPauseRequest=null;
+        if(session.Editing) return;
         if(pause) CoopPausePanel.Open(PausePanel.Instance,null);
         else HidePausePanelIfOpen();
     }
@@ -799,7 +822,7 @@ public sealed class Plugin : BaseUnityPlugin
     // Leaving the menu must resume the clock the same way it was suspended.
     internal void ClosePause()
     {
-        if(SuppressPauseBroadcast) return;
+        if(SuppressPauseBroadcast || network is {Editing:true}) return;
         // An open that has not been confirmed yet is abandoned here: closing the menu while the
         // native path is still pending must not let its late DelayShow confirm a pause nobody wants.
         // This runs even when the session is no longer active, so a pending open cannot outlive the
@@ -974,6 +997,7 @@ public sealed class Plugin : BaseUnityPlugin
     }
     private IEnumerator ExitRoomBody(NetworkSession previous,bool battle,bool notify)
     {
+        previous.ResetBattleBook();
         bool inLobbyPage=!battle && CoopLobbyPage.IsOpen && previous.LobbyRoomIdle;
         joining=null;
         if (!battle && !inLobbyPage) MainMenuPanel.Instance.gameObject.SetActive(false);

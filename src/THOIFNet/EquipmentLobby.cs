@@ -24,6 +24,8 @@ internal readonly struct LoadoutSelection
         Props=(int[])EquipmentCatalog.BaseProps.Clone();Spells=new[]{q,e,-1,-1};
         var slot=Array.FindIndex(Props,id=>id>=0 && DataMgr.PropsDic[id].type==1);Props[slot<0?0:slot]=weapon;
     }
+    internal bool SameEquipment(LoadoutSelection other) =>
+        Spells.SequenceEqual(other.Spells) && Props.OrderBy(id=>id).SequenceEqual(other.Props.OrderBy(id=>id));
     internal LoadoutSelection With(int slot,int id)
     {
         var props=(int[])Props.Clone();var spells=(int[])Spells.Clone();
@@ -219,10 +221,28 @@ internal sealed class EquipmentLobby
         Warmed[0] = Warmed[1] = 0;
         ReleaseBasePreload();
     }
+    internal void PreparePractice(EncounterSelection target,LoadoutSelection first,LoadoutSelection second)
+    {
+        Encounter=target;
+        Choices[0]=first;
+        Choices[1]=second;
+        Revision++;
+        Ready[0]=Ready[1]=true;
+        Warmed[0]=Warmed[1]=0;
+        BeginBasePreload();
+        EnsureWarm();
+    }
+
+    internal LoadoutSelection LocalChoice=>session.Draft??Choices[Local];
     internal void SetLocal(LoadoutSelection value)
     {
-        if(session.InBattle && !CoopSession.Finished) throw new InvalidOperationException("Loadout is locked during battle");
+        if(session.InBattle && !session.Editing && !CoopSession.Finished) throw new InvalidOperationException("Loadout is locked during battle");
         var error=EquipmentCatalog.Validate(value);if(error.Length>0) {Plugin.Instance.Status=error;return;}
+        if(session.Editing)
+        {
+            if(!session.Submitted) session.Draft=value;
+            return;
+        }
         if(value.Props.SequenceEqual(Choices[Local].Props) && value.Spells.SequenceEqual(Choices[Local].Spells)) return;
         Choices[Local]=value;revisions[Local]++;Ready[Local]=false;Warmed[Local]=0;
         if(session.Host) Changed();
@@ -386,6 +406,12 @@ internal sealed class EquipmentLobby
             BattleVisuals.Clear();
             CombatTips.Release();
             EquipmentVisuals.Clear();
+            if(CoopSession.Mode==CoopMode.BossBattle)
+            {
+                Plugin.Instance.RoomError("练习资源预热失败，正在退出房间");
+                Plugin.Instance.LeaveRoom();
+                yield break;
+            }
             Plugin.Instance.Status="装备资源预热失败，请重新准备";
             DynamicPanel.Instance.ShowTipFrame(Plugin.Instance.Status,()=>{},stayTime:4f);
             yield break;
