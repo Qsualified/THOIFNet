@@ -44,7 +44,7 @@ def parse_args(argv=None):
     parser.add_argument("--game-path", required=True)
     parser.add_argument("--mode", choices=("Network", "Flow", "Response", "FireStartup", "Equipment", "Input", "HeroCamp"), default="Flow")
     parser.add_argument("--published-plugin")
-    parser.add_argument("--camp-stop", choices=("TwoBattles", "CampCut", "RewardCut", "Trade", "EndBattleCut", "EndWin", "Experience", "Playtest", "Expedition"))
+    parser.add_argument("--camp-stop", choices=("TwoBattles", "CampCut", "RewardCut", "Trade", "EndBattleCut", "EndWin", "Experience", "Playtest", "Expedition", "Stability"))
     parser.add_argument("--profile", choices=PROFILES, default="legacy",
                         help="balanced-100ms uses 50 ms each way; asymmetric names are uplink-downlink")
     parser.add_argument("--seed", type=int, default=20261110)

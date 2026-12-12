@@ -27,6 +27,18 @@ internal sealed class PerformanceReportQueue
         return false;
     }
 
-    // At shutdown, wait for the entire chain. The game thread publishes each job's result.
-    internal void Wait() => ((IAsyncResult)tail).AsyncWaitHandle.WaitOne();
+    private System.Diagnostics.Stopwatch? shutdown;
+    internal bool Wait(int budgetMs)
+    {
+        shutdown ??= System.Diagnostics.Stopwatch.StartNew();
+        if(!pending.TryPeek(out var report)) return false;
+        var remaining=(int)Math.Max(0,budgetMs-shutdown.ElapsedMilliseconds);
+        return report.Work.IsCompleted || ((IAsyncResult)report.Work).AsyncWaitHandle.WaitOne(remaining);
+    }
+
+    internal IEnumerable<string> Unfinished()
+    {
+        foreach(var report in pending)
+            if(!report.Work.IsCompleted) yield return report.Path;
+    }
 }

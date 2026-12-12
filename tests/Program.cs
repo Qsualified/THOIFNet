@@ -82,12 +82,22 @@ if(args is not ["--protocol-only"]) PairStoreChecks.Run(Check);
     queue.Enqueue("second.json",true,()=>secondSawFirst=firstFinished);
     Check(!queue.TryTakeCompleted(out _),"A13 report publication does not wait for an unfinished write");
     release.Set();
-    queue.Wait();
-    Check(secondSawFirst,"A13 shutdown drains the writes in order even after a failure");
+    Check(queue.Wait(5000),"A13 completed first report available at shutdown");
     Check(queue.TryTakeCompleted(out var first) && first.Path=="first.json" && !first.Manual &&
         first.Work.Exception?.InnerException==failure,"A13 the failed write is published with its error");
+    Check(queue.Wait(5000) && secondSawFirst,"A13 second report finishes after a failure in the same budget");
     Check(queue.TryTakeCompleted(out var second) && second.Path=="second.json" && second.Manual &&
         second.Work.IsCompletedSuccessfully && !queue.TryTakeCompleted(out _),"A13 the successful write is published once");
+    var stalled=new PerformanceReportQueue();
+    release.Reset();
+    stalled.Enqueue("stalled.json",true,()=>release.Wait());
+    Check(!stalled.Wait(250) && !stalled.TryTakeCompleted(out _) && stalled.Unfinished().Single()=="stalled.json",
+        "A13 timed out report is never published as saved");
+    var secondExit=Stopwatch.StartNew();
+    Check(!stalled.Wait(250) && secondExit.ElapsedMilliseconds<100,"A13 destroy reuses the expired quit deadline");
+    release.Set();
+    Check(SpinWait.SpinUntil(()=>stalled.TryTakeCompleted(out _),5000) && !stalled.TryTakeCompleted(out _),
+        "A13 late completion is taken only once");
 }
 {
     var failure=new InvalidOperationException("camp load failed");

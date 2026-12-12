@@ -19,6 +19,20 @@ internal struct Metric
     internal object Report=>new {Samples=count,Average=count==0?(double?)null:sum/count,Max=count==0?(float?)null:max};
 }
 
+// Count a frame once per category, even when several renderers share the same pose.
+internal struct PlaybackFrame
+{
+    internal int Samples,Missing;
+    internal float ExtrapolatedMs,FrozenMs;
+    internal void Record(PoseBufferObservation sample)
+    {
+        if(!sample.Ready || sample.BeforeOldest) {Missing++;return;}
+        Samples++;
+        ExtrapolatedMs=Math.Max(ExtrapolatedMs,sample.ExtrapolatedMs);
+        FrozenMs=Math.Max(FrozenMs,sample.FrozenMs);
+    }
+}
+
 internal struct RenderMetrics
 {
     private long samples,beforeOldest,underflow;

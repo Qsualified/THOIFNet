@@ -18,7 +18,11 @@ internal static class Performance
         public int ReliableQueue;
         public long Allocated;
         public int Entities,Stage,Rtt,Switches;
-        public uint Round;
+        public uint Round,Visit;
+        public int Level;
+        public bool Moving,Eligible;
+        public PlaybackFrame Camera,P1,P2,Boss,Bullets;
+        public float? DirectionFeedbackMs;
         public byte Phase;
         public bool Legacy;
         public float DecodeMs,CreationMs,PoseMs,SkeletonMs,ParticleMs,BackgroundMs,HudMs,QueueWaitMs,ExtrapolationMs,Correction;
@@ -44,6 +48,8 @@ internal static class Performance
     internal static long DecodeTicks,CreationTicks,PoseTicks,SkeletonTicks,ParticleTicks,BackgroundTicks,HudTicks;
     internal static float QueueWaitMs,ExtrapolationMs,Correction;
     internal static int Starved,Corrections;
+    internal static PlaybackFrame CameraFrame,P1Frame,P2Frame,BossFrame,BulletFrame;
+    internal static float? DirectionFeedbackMs;
     private static int lastGc0,lastGc1,lastGc2;
     internal static byte Phase
     {
@@ -96,7 +102,17 @@ internal static class Performance
             var stage=CoopSession.Host ? (Boss.Instance!=null?Boss.Instance.CurrentStageIndex+1:0) : network!.World.BossStage;
             var basis=CameraFollow.Instance!=null?CameraFollow.Instance.transform.position:Vector3.zero;
             var shake=Camera.main!=null?Camera.main.transform.position-basis:Vector3.zero;
-            samples[count%samples.Length]=new Sample {Round=network.Epoch,Phase=Phase,Legacy=!CoopSession.Starting && !CoopSession.Finished && Time.timeScale>0,
+            var hero=CoopSession.CampScene ?? CoopSession.HeroInFlow;
+            byte phase=Phase;
+            if(hero?.Level==-1 && phase is not (0 or 4 or 5))
+                phase=hero.Camp.Phase==CampPhase.Free?(byte)6:(byte)3;
+            samples[count%samples.Length]=new Sample {Round=network.Epoch,Phase=phase,
+                Visit=CoopSession.Hero?.Camp.Visit??0,Level=hero?.Level??EncounterCatalog.Level.id,
+                Moving=!network.Host && (network.Prediction.Moving || network.Prediction.Dashing),
+                Eligible=(phase==2 || phase==6) && !Plugin.Instance.Paused && !Plugin.Instance.GuestPausePreview &&
+                    !RoundPresentation.Blocked && CameraFrame.Samples>0,
+                Camera=CameraFrame,P1=P1Frame,P2=P2Frame,Boss=BossFrame,Bullets=BulletFrame,DirectionFeedbackMs=DirectionFeedbackMs,
+                Legacy=!CoopSession.Starting && !CoopSession.Finished && Time.timeScale>0,
                 CpuMs=cpu.Valid && cpu.LastValue>0?cpu.LastValue/1000000f:-1,GpuMs=gpu.Valid && gpu.LastValue>0?gpu.LastValue/1000000f:-1,
                 DecodeMs=Ms(DecodeTicks),CreationMs=Ms(CreationTicks),PoseMs=Ms(PoseTicks),SkeletonMs=Ms(SkeletonTicks),ParticleMs=Ms(ParticleTicks),BackgroundMs=Ms(BackgroundTicks),HudMs=Ms(HudTicks),QueueWaitMs=QueueWaitMs,QueueLength=network.World.CreationQueueLength,ExtrapolationMs=ExtrapolationMs,Starved=Starved,Correction=Correction,Corrections=Corrections,Gc0=gc0-lastGc0,Gc1=gc1-lastGc1,Gc2=gc2-lastGc2,CameraX=basis.x,CameraY=basis.y,ShakeX=shake.x,ShakeY=shake.y,ShakeTasks=CameraDiagnostics.TaskCount,LastHit=CameraDiagnostics.LastHit,
                 SnapshotAgeMs=network.Timing.SnapshotAge*1000,JitterMs=network.Timing.JitterSeconds*1000,BufferMs=network.Timing.BufferSeconds*1000,ReliableQueue=network.ReliableBacklog,Time=UnityEngine.Time.realtimeSinceStartup,Rtt=network.Ping,Switches=ContextSwitches,MainThreadMs=mainThread.Valid?mainThread.LastValue/1000000f:-1,FrameMs=frameMs,WallFrameMs=wallFrameMs,ContextMs=Ms(ContextTicks),SyncMs=Ms(SyncTicks),Allocated=gc.Valid?gc.LastValue:allocated!=null?currentAllocated-lastAllocated:-1,Entities=network.World.EntityCount,Stage=stage};
@@ -105,6 +121,8 @@ internal static class Performance
         lastAllocated=currentAllocated;
         lastGc0=gc0;lastGc1=gc1;lastGc2=gc2;
         ContextTicks=0;SyncTicks=0;ContextSwitches=0;
+        CameraFrame=P1Frame=P2Frame=BossFrame=BulletFrame=default;
+        DirectionFeedbackMs=null;
         DecodeTicks=0;CreationTicks=0;PoseTicks=0;SkeletonTicks=0;ParticleTicks=0;BackgroundTicks=0;HudTicks=0;QueueWaitMs=0;ExtrapolationMs=0;Correction=0;Corrections=0;Starved=0;
         if(network!=null && Time.realtimeSinceStartup>=nextBaselineSample)
         {
@@ -220,20 +238,42 @@ internal static class Performance
             var frames=values.Select(s=>s.FrameMs).OrderBy(v=>v).ToArray();
             return new {Frames=values.Length,WallFrameMs=Distribution(values.Select(s=>s.WallFrameMs)),WallAverageFps=1000/values.Average(s=>s.WallFrameMs),WallOver50Ms=values.Count(s=>s.WallFrameMs>50),AverageFps=1000/frames.Average(),P50Ms=frames[(int)((frames.Length-1)*.50)],P95Ms=frames[(int)((frames.Length-1)*.95)],P99Ms=frames[(int)((frames.Length-1)*.99)],MaxMs=frames.Last(),Over16_7Ms=frames.Count(f=>f>16.7f),Over33_3Ms=frames.Count(f=>f>33.3f),Over50Ms=frames.Count(f=>f>50),Over100Ms=frames.Count(f=>f>100),ContextAverageMs=values.Average(s=>s.ContextMs),SyncAverageMs=values.Average(s=>s.SyncMs),GcCounterAvailable=hasGc,AllocationCounterAvailable=hasAllocation,AllocatedAverageBytes=values.Where(s=>s.Allocated>=0).Select(s=>(double?)s.Allocated).Average(),MaxEntities=values.Max(s=>s.Entities),AverageRttMs=values.Average(s=>s.Rtt),MaxRttMs=values.Max(s=>s.Rtt),ContextSwitchesPerFrame=values.Average(s=>s.Switches),MainThreadCounterAvailable=hasMainThread,MainThreadAverageMs=values.Where(s=>s.MainThreadMs>=0).Select(s=>(float?)s.MainThreadMs).Average(),SnapshotAgeAverageMs=values.Average(s=>s.SnapshotAgeMs),SnapshotAgeMaxMs=values.Max(s=>s.SnapshotAgeMs),JitterAverageMs=values.Average(s=>s.JitterMs),BufferAverageMs=values.Average(s=>s.BufferMs),ReliableQueueMax=values.Max(s=>s.ReliableQueue)};
         }
-        string PhaseName(byte phase)=>new[]{"loading","entry","combat","transition","paused","finished"}[phase];
+        string PhaseName(byte phase)=>new[]{"loading","entry","combat","transition","paused","finished","camp"}[phase];
+        object Playback(PlaybackFrame[] frames)
+        {
+            var valid=frames.Count(f=>f.Samples>0);
+            var beyond=frames.Count(f=>f.ExtrapolatedMs>0 || f.FrozenMs>0);
+            return new {ValidFrames=valid,MissingSamples=frames.Sum(f=>f.Missing),Samples=frames.Sum(f=>f.Samples),
+                BeyondLatestFrames=beyond,BeyondLatestPercent=valid==0?(double?)null:100.0*beyond/valid,
+                ExtrapolatedMs=Distribution(frames.Where(f=>f.ExtrapolatedMs>0).Select(f=>f.ExtrapolatedMs)),
+                FrozenMs=Distribution(frames.Where(f=>f.FrozenMs>0).Select(f=>f.FrozenMs))};
+        }
+        object Movement(Sample[] values)
+        {
+            var moving=values.Where(s=>s.Moving && s.Eligible).ToArray();
+            return new {InputFrames=values.Count(s=>s.Moving),ExcludedFrames=values.Count(s=>s.Moving && !s.Eligible),
+                Camera=Playback(moving.Select(s=>s.Camera).ToArray()),P1=Playback(moving.Select(s=>s.P1).ToArray()),
+                P2=Playback(moving.Select(s=>s.P2).ToArray()),Boss=Playback(moving.Select(s=>s.Boss).ToArray()),
+                Bullets=Playback(moving.Select(s=>s.Bullets).ToArray()),WallFrameMs=Distribution(moving.Select(s=>s.WallFrameMs)),
+                DirectionFeedbackMs=Distribution(moving.Where(s=>s.DirectionFeedbackMs.HasValue).Select(s=>s.DirectionFeedbackMs!.Value))};
+        }
         object Detail(Sample[] values)=>values.Length==0?new {Frames=0}:new {
             Frames=values.Length,WallFrameMs=Distribution(values.Select(s=>s.WallFrameMs)),CpuFrameMs=values.Any(s=>s.CpuMs>=0)?Distribution(values.Where(s=>s.CpuMs>=0).Select(s=>s.CpuMs)):null,GpuFrameMs=values.Any(s=>s.GpuMs>=0)?Distribution(values.Where(s=>s.GpuMs>=0).Select(s=>s.GpuMs)):null,DecodeMs=Distribution(values.Select(s=>s.DecodeMs)),CreationMs=Distribution(values.Select(s=>s.CreationMs)),PoseMs=Distribution(values.Select(s=>s.PoseMs)),SkeletonMs=Distribution(values.Select(s=>s.SkeletonMs)),ParticleMs=Distribution(values.Select(s=>s.ParticleMs)),BackgroundMs=Distribution(values.Select(s=>s.BackgroundMs)),HudMs=Distribution(values.Select(s=>s.HudMs)),
+            Movement=Movement(values),
+            Camera=Playback(values.Select(s=>s.Camera).ToArray()),P1=Playback(values.Select(s=>s.P1).ToArray()),
+            P2=Playback(values.Select(s=>s.P2).ToArray()),Boss=Playback(values.Select(s=>s.Boss).ToArray()),
+            Bullets=Playback(values.Select(s=>s.Bullets).ToArray()),
             CreationFramesOver16_7Ms=values.Count(s=>s.CreationMs>16.7f),
             QueueWaitMs=Distribution(values.Where(s=>s.QueueWaitMs>0).Select(s=>s.QueueWaitMs)),QueueLengthMax=values.Max(s=>s.QueueLength),InterpolationStarvedFrames=values.Count(s=>s.Starved>0),ExtrapolationMs=Distribution(values.Where(s=>s.ExtrapolationMs>0).Select(s=>s.ExtrapolationMs)),CorrectionUnits=Distribution(values.Where(s=>s.Corrections>0).Select(s=>s.Correction)),Corrections=values.Sum(s=>s.Corrections),
             Gc0=values.Sum(s=>s.Gc0),Gc1=values.Sum(s=>s.Gc1),Gc2=values.Sum(s=>s.Gc2),GcFrames=values.Count(s=>s.Gc0+s.Gc1+s.Gc2>0),FrameBins=new {UpTo8=values.Count(s=>s.FrameMs<=8),From8To16_67=values.Count(s=>s.FrameMs>8 && s.FrameMs<=16.67f),From16_67To25=values.Count(s=>s.FrameMs>16.67f && s.FrameMs<=25),From25To50=values.Count(s=>s.FrameMs>25 && s.FrameMs<=50),From50To100=values.Count(s=>s.FrameMs>50 && s.FrameMs<=100),Over100=values.Count(s=>s.FrameMs>100)}
         };
         var round=rows.Length==0?0u:rows[rows.Length-1].Round;
         var current=rows.Where(s=>s.Legacy && s.Round==round).ToArray();
-        var rounds=rows.GroupBy(s=>s.Round).Select(g=>new {Round=g.Key,Statistics=Aggregate(g.Where(s=>s.Legacy).ToArray()),Phases=g.GroupBy(s=>new {s.Phase,s.Stage}).Select(p=>new{Phase=PhaseName(p.Key.Phase),p.Key.Stage,Statistics=Aggregate(p.ToArray()),Details=Detail(p.ToArray())}).ToArray()}).ToArray();
+        var rounds=rows.GroupBy(s=>s.Round).Select(g=>new {Round=g.Key,Statistics=Aggregate(g.Where(s=>s.Legacy).ToArray()),Phases=g.GroupBy(s=>new {s.Phase,s.Stage,s.Level,s.Visit}).Select(p=>new{Phase=PhaseName(p.Key.Phase),p.Key.Stage,p.Key.Level,p.Key.Visit,Statistics=Aggregate(p.ToArray()),Details=Detail(p.ToArray())}).ToArray()}).ToArray();
         var report=JObject.FromObject(metadata);
         var details=JObject.FromObject(new {Round=round,Counters=new {FrameMs="legacy Unity Time.unscaledDeltaTime; preserved for comparison",WallFrameMs="Stopwatch interval between consecutive LateUpdate samples; diagnostics FPS uses this clock",GpuFrameMs=rows.Any(s=>s.GpuMs>=0)?"GPU Frame Time":"unavailable (no valid positive counter samples)",CpuFrameMs=rows.Any(s=>s.CpuMs>=0)?"CPU Total Frame Time":"unavailable (no valid positive counter samples); Main Thread is separate",AllocatedBytes=hasGc?"GC Allocated In Frame":hasAllocation?"GetAllocatedBytesForCurrentThread":"unavailable",GcCollections="GC.CollectionCount deltas"},Rounds=rounds,Details=Detail(rows),
             Summary=Aggregate(current),Stages=current.GroupBy(s=>s.Stage).Select(g=>new{Stage=g.Key,Statistics=Aggregate(g.ToArray())}).ToArray(),
-            Hitches=rows.Where(s=>s.FrameMs>50 || s.WallFrameMs>50).Select(s=>new{s.Round,Phase=PhaseName(s.Phase),s.Time,s.Stage,s.FrameMs,s.WallFrameMs,s.ContextMs,s.SyncMs,s.DecodeMs,s.CreationMs,s.PoseMs,s.SkeletonMs,s.ParticleMs,s.BackgroundMs,s.HudMs,s.Gc0,s.Gc1,s.Gc2,s.SnapshotAgeMs,s.ExtrapolationMs,s.ReliableQueue,s.CameraX,s.CameraY,s.ShakeX,s.ShakeY,s.ShakeTasks,s.LastHit}).ToArray()});
+            Hitches=rows.Where(s=>s.FrameMs>50 || s.WallFrameMs>50).Select(s=>new{s.Round,s.Level,s.Visit,s.Moving,Phase=PhaseName(s.Phase),s.Time,s.Stage,s.FrameMs,s.WallFrameMs,s.ContextMs,s.SyncMs,s.DecodeMs,s.CreationMs,s.PoseMs,s.SkeletonMs,s.ParticleMs,s.BackgroundMs,s.HudMs,s.Gc0,s.Gc1,s.Gc2,s.SnapshotAgeMs,s.ExtrapolationMs,s.ReliableQueue,s.CameraX,s.CameraY,s.ShakeX,s.ShakeY,s.ShakeTasks,s.LastHit}).ToArray()});
         report.Merge(details);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path,report.ToString(Formatting.Indented));
@@ -266,8 +306,10 @@ internal static class Performance
 
     internal static void WaitForSaves()
     {
-        saves.Wait();
-        PublishSaves();
+        // Quit and Destroy share a single budget, including earlier successful writes.
+        while(saves.Wait(5000)) PublishSaves();
+        foreach(var path in saves.Unfinished())
+            Plugin.Log.LogWarning("Performance report still pending at shutdown: "+path);
     }
     internal static void Dispose() {gc.Dispose();mainThread.Dispose();memory.Dispose();cpu.Dispose();gpu.Dispose();}
 }

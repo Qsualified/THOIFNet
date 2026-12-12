@@ -42,6 +42,20 @@ internal sealed class ClientPrediction
     private float localDirectionTime;
     private bool aimLocked,hasLocalIntent;
     private int LastSentDirection=>movementInputs.Count==0?movement.Direction:movementInputs[movementInputs.Count-1].Direction;
+    internal bool Moving {get;private set;}
+    private float? directionChanged;
+    private float previousX;
+
+    internal void Presented(float x)
+    {
+        if(directionChanged is float start && (x-previousX)*localDirection>0)
+        {
+            Performance.DirectionFeedbackMs=(Time.realtimeSinceStartup-start)*1000;
+            directionChanged=null;
+        }
+        previousX=x;
+    }
+
     internal int LocalFacing=>Ready && movement.Walking && !aimLocked && !Dashing &&
         Time.timeScale>0 && !CoopSession.Finished && !CoopSession.Starting && !RoundPresentation.Blocked &&
         !Plugin.Instance.Paused && !Plugin.Instance.GuestPausePreview && !CoopSession.HeroBlocksInput(2)
@@ -205,7 +219,10 @@ internal sealed class ClientPrediction
     {
         aimLocked=input.Shoot>InputMgr.Shoot || input.Aim.sqrMagnitude>InputMgr.Shoot*InputMgr.Shoot;
         int direction=Direction(input,localDirection);
+        Moving=direction!=0 || input.Jump>.1f || input.Up>.1f || Mathf.Abs(input.MoveStick.y)>InputMgr.Sensitivity2 ||
+            Mathf.Abs(input.MoveDpad.y)>InputMgr.Sensitivity2 || input.Sprint>.1f;
         if(hasLocalIntent && direction==localDirection) return;
+        directionChanged=direction!=0 && Ready?localTime:null;
         hasLocalIntent=true;
         localDirection=direction;
         localDirectionTime=session.Timing.HostNow(localTime);
@@ -313,6 +330,7 @@ internal sealed class ClientPrediction
     {
         EndAuthorityBatch();
         movementInputs.Clear();Array.Clear(sentInputs,0,sentInputs.Length);movement=default;schedulingDelay=0;
+        Moving=false;directionChanged=null;
         localDirection=0;localDirectionTime=0;aimLocked=hasLocalIntent=false;
         ready=false;canMove=false;dashStart=float.NegativeInfinity;held=false;feedbackPending=false;correction=0;dashEdge=0;
     }

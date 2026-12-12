@@ -509,7 +509,11 @@ internal sealed class WorldReplication
             Performance.CreationTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-start;
             var playback=session.Timing.RenderTime;var frame=Time.frameCount;
             var now=Time.realtimeSinceStartup;var hostNow=session.Timing.HostNow(now);
-            renderMetrics[1,0].Record(cameraBuffer.Observe(playback,hostNow));
+            var cameraSample=cameraBuffer.Observe(playback,hostNow);
+            renderMetrics[1,0].Record(cameraSample);
+            if(cameraPrepared) Performance.CameraFrame.Record(cameraSample);
+            Performance.P1Frame.Record(actorAnchors[0].Observe(playback,hostNow));
+            Performance.P2Frame.Record(actorAnchors[1].Observe(playback,hostNow));
             renderMetrics[1,(int)EntityKind.Player].Record(actorAnchors[0].Observe(playback,hostNow));
             renderMetrics[1,(int)EntityKind.Player].Record(actorAnchors[1].Observe(playback,hostNow));
             var (p1Direction,p1Dead,p1Movable)=BeamActorStatus[0];
@@ -523,6 +527,7 @@ internal sealed class WorldReplication
             var prediction=session.Prediction.Ready && actorAnchors[1].Ready
                 ? Vector3.right*((session.Prediction.X-p2Position.x)*predictionWeight) : Vector3.zero;
             predictionOffset=prediction;
+            if(actorAnchors[1].Ready) session.Prediction.Presented(CampViewer.x);
             var hasP1=session.Actions.TrySample(1,playback,out var p1Action);
             var hasP2=session.Actions.TrySample(2,playback,out var p2Action);
             retired.Clear();
@@ -577,7 +582,10 @@ internal sealed class WorldReplication
                     for(var i=0;i<entity.BeamBuffers.Length;i++)
                     {
                         var buffer=entity.BeamBuffers[i];
-                        metrics.Record(buffer.Observe(playback,hostNow));
+                        var observation=buffer.Observe(playback,hostNow);
+                    metrics.Record(observation);
+                    if(entity.Kind==EntityKind.Boss) Performance.BossFrame.Record(observation);
+                    if(entity.Kind==EntityKind.Bullet) Performance.BulletFrame.Record(observation);
                         entity.Beam.Apply(i,buffer.Sample(playback),offset,anchor);
                     }
                 }
@@ -592,7 +600,10 @@ internal sealed class WorldReplication
                     var sprite=entity.Sprites[i].Sample(playback);
                     if(node.CampOutline is null && node.Applied && !node.Last.Active && !buffer.Latest.Active && buffer.LatestTime<=playback &&
                         node.AppliedParticles==buffer.Latest.Particles && node.Last.Sprite==sprite) continue;
-                    metrics.Record(buffer.Observe(playback,hostNow));
+                    var observation=buffer.Observe(playback,hostNow);
+                    metrics.Record(observation);
+                    if(entity.Kind==EntityKind.Boss) Performance.BossFrame.Record(observation);
+                    if(entity.Kind==EntityKind.Bullet) Performance.BulletFrame.Record(observation);
                     var pose=buffer.Sample(playback);
                     pose.Sprite=sprite;
                     if(node.CampOutline is not null)

@@ -5,7 +5,7 @@ namespace THOIFNet;
 internal readonly struct PoseBufferObservation
 {
     internal readonly bool Ready,BeforeOldest,Underflow;
-    internal readonly float HistorySpanMs,FrozenMs,StateAgeMs;
+    internal readonly float HistorySpanMs,FrozenMs,StateAgeMs,ExtrapolatedMs;
 
     internal PoseBufferObservation(float playback,float hostNow,float oldest,float latest,int count)
     {
@@ -14,6 +14,7 @@ internal readonly struct PoseBufferObservation
         Underflow=!Ready || playback>latest;
         HistorySpanMs=(latest-oldest)*1000;
         FrozenMs=Ready?Math.Max(0,playback-latest-(count>1?PoseHistory.ExtrapolationLimit:0))*1000:0;
+        ExtrapolatedMs=Ready?Math.Max(0,(playback-latest)*1000-FrozenMs):0;
         StateAgeMs=Ready?Math.Max(0,hostNow-latest)*1000:0;
     }
 }
