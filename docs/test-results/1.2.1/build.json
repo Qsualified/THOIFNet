@@ -2,31 +2,31 @@
   "Version": "1.2.1",
   "AssemblyVersion": "1.2.1.0",
   "Protocol": 29,
-  "BuildSource": "Local protocol 29 implementation and regression tests. Sources identify the exact inputs.",
-  "BaseCommit": "ec9f87d89ec7fb19fb486316edea62e7fc3eac54",
-  "ModSha256": "f3220f03a907e26c832037d8fa83e898722d957d4ece64808941558a86c6c90f",
+  "BuildSource": "Local 1.2.1 protocol 29 revision for equipment drag, first-camp inventory and Aya. Instrumented comparison flags removed before both builds.",
+  "BaseCommit": "e3eb81880f9ef34a6c898a6820ebec8a97fdcbdd",
+  "ModSha256": "0d19b42455428712911309c8a37e7e3ad47fccfda282babff3609156252f6398",
   "VerifiedGameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
   "DotnetSdk": "10.0.401",
   "Build": [
     {
       "Mode": "default",
-      "ModSha256": "f3220f03a907e26c832037d8fa83e898722d957d4ece64808941558a86c6c90f",
+      "ModSha256": "0d19b42455428712911309c8a37e7e3ad47fccfda282babff3609156252f6398",
       "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
-      "BuildLogSha256": "f181d329ba032ec26f21473dc7e0a097e709fb60acfbb4da68629cc8640d965e",
+      "BuildLogSha256": "20b142b617a24a7c2418630b84b19db85e85d89cd4d13424668213ceacbd245a",
       "Warnings": 0,
       "Errors": 0
     },
     {
       "Mode": "test",
-      "ModSha256": "308f6509a521418310ee8605421c6630f82f02f507e289982a286f81ca6221d8",
+      "ModSha256": "3df32fdac1af918a3d0c165650f83387ab1ba035bcec6172b268a64a2b757509",
       "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
-      "BuildLogSha256": "056cf40ff9dd377ea897262e72b76c71333d6aaba56b9cee622810fc64044483",
+      "BuildLogSha256": "b6122afe2aa8c8e693bffed6c0c93ab9f154ebdcc2de24ab168f4c1e32e03485",
       "Warnings": 0,
       "Errors": 0
     }
   ],
   "Assertions": {
-    "Dotnet": 4157,
+    "Dotnet": 4160,
     "PythonTests": 11
   },
   "Sources": {
@@ -79,7 +79,7 @@
     "src/THOIFNet/EquipmentLobby.cs": "020818ec5ed9429f0d7818d0af58e5311bab9f9401dfac5eec2d687b08991c57",
     "src/THOIFNet/EquipmentRuntime.cs": "aecf666559035414e0c5cc20cb20f762beace5a2f836722abc69992f937f41aa",
     "src/THOIFNet/EquipmentTest.cs": "66fd083772a95eaedb01e9a2a7b0fd4f64465680e1d3898f3b3a8d0e23a2c6a1",
-    "src/THOIFNet/EquipmentUI.cs": "00125610c1dc54daaf684df9331786308be10ea59fc8aa5211312e6e6ae3d137",
+    "src/THOIFNet/EquipmentUI.cs": "4db68a3dffed4db2cba5f0251f6b1aec8041cd085ea8b742e65c2afc75e1ef63",
     "src/THOIFNet/FireStartupFeedback.cs": "83173729a14d7d97323b668c3f20d168b4d18d531b9b00f9901ebd4acce9bd52",
     "src/THOIFNet/FireStartupLedger.cs": "f345b86d9ac6ef8fd38a96530a5fde94213b59f7cd66ea6c4d7408c29820dfd5",
     "src/THOIFNet/FireStartupTest.cs": "815631b79929fc60cf43218ef305921785c07086de5d9c0471730342c2fc0fb4",
@@ -90,7 +90,7 @@
     "src/THOIFNet/HeroBattleRewards.cs": "8d41ebcab40f9690ba1f805dc2beb3b8617a991b705868b9e4fc60c955679e18",
     "src/THOIFNet/HeroBattleSaveTest.cs": "b1070c7dcd87a61716ce70c18ff3a9c06e9a5f3b415ccd4a41fe78b64f86a7ca",
     "src/THOIFNet/HeroCamp.Compass.cs": "d6c0043f97076d8f0d2435e9cd619902d8e2ff684c153643926a2fd520b05f6c",
-    "src/THOIFNet/HeroCamp.cs": "556e75986c8cb8c0724446e38f860eea3a8f0dcd34d8a438dddfc82f099cd6d2",
+    "src/THOIFNet/HeroCamp.cs": "3b2ab454c36643b65132455c31b28dd6e955af0882c8b654dec0e50d59564c66",
     "src/THOIFNet/HeroCampStabilityTest.cs": "25bcc19e667b5014801c0ed911b5ee250c6848f427903abcedc40a1287faecc7",
     "src/THOIFNet/HeroCampTest.cs": "8f318b07de670f3e95765461cdc9d95ade40269ee848440454fc66aebf1effa3",
     "src/THOIFNet/HeroCampWork.cs": "14d8911820237fcd82e87b244223576ba350566055f47f015492a41c6d2b07e3",
@@ -104,7 +104,7 @@
     "src/THOIFNet/HeroExpeditionTest.cs": "d5134384580711ec06e79da055f7fd0d96405bf860c6c91f9b8742a82825409d",
     "src/THOIFNet/HeroExperienceTest.cs": "66df9a077a2bf2e6cfaf238cb1d1961f724c84b431cee0d291fc033dca5c2862",
     "src/THOIFNet/HeroFixedView.cs": "db49340c7a443ebc74528cd1d9f3dff203e28642a392e579598a1f43eb114da6",
-    "src/THOIFNet/HeroInteractionTest.cs": "fb9afe01ed01b0fb5682589579664b9fb4ee3c84a618ffd2a1ffb65cf5b086b5",
+    "src/THOIFNet/HeroInteractionTest.cs": "90dcfdd13e98060e95769003488bf1460657bd498ec14425a6e0c0c87fe16af9",
     "src/THOIFNet/HeroLifecycleTest.cs": "a657aab965e3d367ac1a73c9c61a0397ebde4a319fe484c21a521d16a287514b",
     "src/THOIFNet/HeroLifeline.cs": "312e4149b1fe689154df78d28f0519a66a2bbac8b32279529beec964d7f8132a",
     "src/THOIFNet/HeroModeFlowTest.cs": "1defe75e57d8a028a920978e5f0b370dc95870c5809b9dad7768a196aec29ed3",
@@ -122,9 +122,9 @@
     "src/THOIFNet/HeroSelectionView.cs": "9f2fdd450a850f680d12f1e38bcc156089e72996ad57a5cfdb04848ac57b2abb",
     "src/THOIFNet/HeroServices.cs": "28f448244632861c0a9571ea3d629058145a2c7301e3e67ce68c8e7ae085a993",
     "src/THOIFNet/HeroTerminalView.cs": "d6f46f4759175ad6e71b67b058ba6276204f8a3661bfc635aa9649258431ec2d",
-    "src/THOIFNet/HeroTrade.cs": "fe2806d17f923dbf99359a007c8077df7b32f061bc90f6ad38bbf1ab9e551794",
+    "src/THOIFNet/HeroTrade.cs": "4284ba47660689bde1bdd26bd6d77ace9e0ec585d53a5d4052e3015a111ee384",
     "src/THOIFNet/HeroTradePanels.cs": "43791fe8aeebcc44e63ccef354a33601c5416a12916743b99dddb95fc96dd130",
-    "src/THOIFNet/HeroTradeTest.cs": "f4716511897ceb7359908d4227cf8f2c7fa84e14c8de2c43633c975402f14785",
+    "src/THOIFNet/HeroTradeTest.cs": "6cd097a53a89caf0c12e01d71874ff8e92b25cf3a9d051cfaf00cc9cf446b1d1",
     "src/THOIFNet/HeroTwoBattlesTest.cs": "b31cd165675883602d9fc4fbdbcff09f9b23e912bb2469f4a15a2c6649bf71bf",
     "src/THOIFNet/HudPositionTest.cs": "3f369afa4d2575095c833b281534dcd066396f408d0f9aa5ceb6c83eae1ec044",
     "src/THOIFNet/InputChannel.cs": "4a391fe667f0664dec989669c280666964c354a5c0b0b733be03f5b1ca47ed21",
@@ -148,11 +148,11 @@
     "src/THOIFNet/PlayerBeamView.cs": "b62881b19e47a0b8540d598bdea2150725f8a6cfa4546a683d4bdc8a74caac70",
     "src/THOIFNet/PlayerCollision.cs": "e82cdb44f68487db84738f0f2663e2cea85f689683f0a6e654add92d464e86e7",
     "src/THOIFNet/PlayerMarkers.cs": "9cdb3eb738673cef310a010a69cc613a39a2de9b1388f0dcacba30b4aac49d28",
-    "src/THOIFNet/Plugin.cs": "5a4a88bce5b83ad82a3df4014add5a3ce4a3b8ae7720146fa2b39be084ee579c",
+    "src/THOIFNet/Plugin.cs": "faa02e13423719b4b58a665f92845c75a98f0260ae4e1eee5a936e747dde0866",
     "src/THOIFNet/PoseHistory.cs": "ec24f0c6c8697770101ddfd89377e1c749d5e64abd4eb30706b9fd5fca76026b",
     "src/THOIFNet/PracticeTest.cs": "aa255790620c30f1b327dbee8369a920fed3892da41991b8b29b7fa4e6ea11a0",
     "src/THOIFNet/Protocol.cs": "1a265c0d9f237c6a9b02425df6adf72b2b5e45f2b466b66c9232acfc6eb37232",
-    "src/THOIFNet/RenderBuffer.cs": "9ff9da59f777aa6dd125440ccc0ccf77ad65e6f285d78dec913201dfd5221c0e",
+    "src/THOIFNet/RenderBuffer.cs": "3cb631e3e6497fece91d15a52516657d980161c0f9218e1672211bc38bc18378",
     "src/THOIFNet/ReplicaCreationProfile.cs": "f9e2f21f0d479d263148608a3060cebf615efc9e3d83206345025058a7b4d0cb",
     "src/THOIFNet/ReplicaPoolBudget.cs": "0360ba2f546797941e951d7a9e77626a9a79316f4c15474c4c488aad13e8aded",
     "src/THOIFNet/ResponseTest.cs": "a757165beff7edc4da773103f5d142abf8f26ccbdfef2fc804fb70143324bdec",
@@ -166,7 +166,7 @@
     "src/THOIFNet/THOIFNet.csproj": "9903b42579dca91d0a40e420735a961c493cc499aa27ecdaa6241ccd863e88fb",
     "src/THOIFNet/TransitionCoroutine.cs": "0f3f4ec0d10517b88bc49b0a2bc777f475a349c812d975f93873a2cd6a1864e8",
     "src/THOIFNet/VisualTest.cs": "0876d94d7c59fbcdde1e4a0d149d430e4b394212fd8683f07d76449d06b55c44",
-    "src/THOIFNet/WorldReplication.cs": "32778302ebeedc807d592c9315481ad3ab41c93acc31fa207ec7673d70b4b5cf",
+    "src/THOIFNet/WorldReplication.cs": "431ca9a19e0491a2e0c21efcd0420a208b40ba6a1482c26e9a4b30e87414d3db",
     "src/THOIFNet/Wp0MeasurementTest.cs": "9e87d2a9e41e8a8d6bfbb002c218d2def16aa88e6ad9eb05bd7ea3a7ffc6d528",
     "src/THOIFNet/Wp0ScenarioTest.cs": "88b159e55783bd8b0af61f6cba01427e3a2638565a3070ffd0b838f5a4513c3b",
     "src/THOIFNet/Wp3ProjectileTest.cs": "965009384a22efc385f35d80705de7fbcd944a3dca7b844b7a5a174d63a03f2e",
@@ -174,8 +174,8 @@
     "src/THOIFNet/Wp7CrystalTest.cs": "0d590d0f1e946c42b3110571267679ec3ccd9ab6cad52523eb26db3c82159888"
   },
   "Checksums": {
-    "test": "056cf40ff9dd377ea897262e72b76c71333d6aaba56b9cee622810fc64044483",
-    "release": "f181d329ba032ec26f21473dc7e0a097e709fb60acfbb4da68629cc8640d965e",
-    "pytest": "f9e686105a47b0da69c0126a4539503841b5216f875f58c12c3dabb54e20937d"
+    "test": "b6122afe2aa8c8e693bffed6c0c93ab9f154ebdcc2de24ab168f4c1e32e03485",
+    "release": "20b142b617a24a7c2418630b84b19db85e85d89cd4d13424668213ceacbd245a",
+    "pytest": "bce04adac98f0fda0dae033741ff2093d9a496dc138b2985dc496723b9e74a78"
   }
 }

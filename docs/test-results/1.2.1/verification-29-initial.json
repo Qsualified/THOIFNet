@@ -1,0 +1,618 @@
+{
+  "Version": "1.2.1",
+  "Protocol": 29,
+  "Date": "2026-12-12",
+  "ProductionSha256": "f3220f03a907e26c832037d8fa83e898722d957d4ece64808941558a86c6c90f",
+  "TestSha256": "308f6509a521418310ee8605421c6630f82f02f507e289982a286f81ca6221d8",
+  "BuildReportSha256": "9dc64179098c6f47fe1e76af17d6f5fb4f480ac2963acd2b049f97714712e97c",
+  "FormalSaveFilesUnchanged": 4,
+  "ConfigFilesUnchanged": 630,
+  "Games": {
+    "direct": {
+      "ReportSha256": "b2ff5e32d6481b217e356f466bb57b80f80b55d37f0100932370f5d8fc739055",
+      "Peers": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "ExitCode": 0,
+          "ReleaseTestBuild": true,
+          "FormalSavesUnchanged": true,
+          "NonBattleMessages": {
+            "NativeMenuSprite": 8
+          },
+          "BattleErrors": 0,
+          "LogSha256": "845a549e45fbdd5cb3a486c309f5ce9a279f5ffd17d16ada8c8c2aa10880afe5",
+          "Checks": [
+            "listen",
+            "first Ready opens the story prompt",
+            "expedition invitation started",
+            "compass has no edge status text",
+            "B compass is over frozen A999",
+            "B compass blocks the native pause page",
+            "equipment book has no edge status text",
+            "B ordinary Boss scene with retained HeroRun",
+            "practice panel and permissions whole",
+            "preview keeps current battle",
+            "independent draft 0",
+            "unchanged or discarded draft 0",
+            "independent draft 1",
+            "unchanged or discarded draft 1",
+            "independent draft 2",
+            "unchanged or discarded draft 2",
+            "independent draft 3",
+            "host applied both drafts to original encounter",
+            "practice panel and permissions restarted",
+            "stage starts with both loadouts",
+            "practice panel and permissions paused-wind",
+            "smoke visible in pause",
+            "paused smoke clock",
+            "defeat shown alone",
+            "retry belongs to host",
+            "retry cleared old smoke",
+            "defeat shown alone",
+            "retry belongs to host",
+            "challenge battle ready",
+            "practice panel and permissions guest-return",
+            "return preserves room and first camp",
+            "HP retained after retry and guest return",
+            "shop after guest return",
+            "expedition invitation started",
+            "practice panel and permissions host-settings",
+            "settings kept the room and HP",
+            "S03 expedition exit settled as an empty first camp"
+          ],
+          "Screenshots": {
+            "apply.png": "e7222ff3a1013324439802745fa1d6456904231b96ddfdb605241f0671721af4",
+            "aya-selection.png": "456e41f6a8a3494693184b9ac2dacc4d01b0c8a7df885671ae7ed8851121aff8",
+            "back-0.png": "2c98e2de0b005595a3bda1d3139a06cd71bd8a7ff4a6fe01dea296e586d3e10a",
+            "back-1.png": "2c98e2de0b005595a3bda1d3139a06cd71bd8a7ff4a6fe01dea296e586d3e10a",
+            "back-2.png": "2c98e2de0b005595a3bda1d3139a06cd71bd8a7ff4a6fe01dea296e586d3e10a",
+            "camp-again.png": "0b16fbcb4d1e2607fe638928ecb3c495f0b45ab0766c99370a0ef7ba880ea7d1",
+            "challenge.png": "8d10e52bce52d24002c8d2b6b32d65e52100d97e56dfb7766b667be4d4adc04c",
+            "defeat-0.png": "da5181401f940bf67e3567dadf5f5a4953b7e0673b9a0a8624c6ddb32c41e145",
+            "defeat-1.png": "8b7ff0d904567afc2504af3b3c8c9bd7e62d13104177aef8d0b0f2108d65d505",
+            "editing.png": "4ce4aad084e7f57cd8be18aa7ed6dac17cd14bf5e1f192e34fea31e97c0f50ea",
+            "free-camp.png": "a543766643d8ade23243c6e20754755cb5368f0e4b4b66b133825ebbfe2ecf76",
+            "guest-return.png": "ba1073c328e17930eca0df7fcfddcda072235a91479cd52794975a0ddef1691c",
+            "host-settings.png": "0427ade97a1a6ba33a08fb2b0ec5a4d285a043608609d0d8a8609dbbf523ce3e",
+            "paused-wind.png": "d1da4b08369065180ee00669d28c1497730afaa63e3ece128e44dd8c0c12488d",
+            "repeated-wind.png": "efe348cca2863843816312307e0a4f2c994a0576f2bb36180ff74c8e8b957a15",
+            "restarted.png": "135781e8e4c57455cfdd85bd36bbe5ff3981d1298bce49eddb084311137a730a",
+            "resumed-wind.png": "6ee95b32948e823520251b9b13ea7568f5dac6dd8bd62905fee83d67fddbafd2",
+            "retry-0.png": "a100d0f9838ee2b898417867ca4bb293374227426968aaa178b8b7819db4157d",
+            "retry-1.png": "99218fd8a1585db28338c87d6e774b6ed34b72ca3d630fa8db91e7968966ae0a",
+            "return-camp.png": "74e30b5fadb73d2bca7d8e9d9ea382816b2abd318f02fabac34e32916f03d690",
+            "whole.png": "fa5128396c70c5f1c66970380dee8668c423a9577f7d4d5fb7cdec45ae8e8fec",
+            "wind-0.png": "2807e1431ce74a61e75f9eff86203d9c7fd73cff7747113445c71b2b52426a95",
+            "wind-1.png": "69d0d2c17f37b85504f3e1f8ea723e7c99782d349a7d85af12dd60fcbc62e882"
+          }
+        },
+        {
+          "Role": "client",
+          "Passed": true,
+          "ExitCode": 0,
+          "ReleaseTestBuild": true,
+          "FormalSavesUnchanged": true,
+          "NonBattleMessages": {
+            "NativeMenuSprite": 8
+          },
+          "BattleErrors": 0,
+          "LogSha256": "f785c33fdbf0f1408b8f4b1f9a9bf3b3aeed16a96762837fdcd5e2062b2b7912",
+          "Checks": [
+            "connect",
+            "first Ready opens the story prompt",
+            "compass has no edge status text",
+            "B compass is over frozen A999",
+            "B compass blocks the native pause page",
+            "equipment book has no edge status text",
+            "B ordinary Boss scene with retained HeroRun",
+            "practice panel and permissions whole",
+            "guest cannot change preview",
+            "preview keeps current battle",
+            "independent draft 0",
+            "unchanged or discarded draft 0",
+            "independent draft 1",
+            "unchanged or discarded draft 1",
+            "independent draft 2",
+            "unchanged or discarded draft 2",
+            "independent draft 3",
+            "host applied both drafts to original encounter",
+            "practice panel and permissions restarted",
+            "stage starts with both loadouts",
+            "practice panel and permissions paused-wind",
+            "smoke visible in pause",
+            "paused smoke clock",
+            "defeat shown alone",
+            "retry belongs to host",
+            "retry cleared old smoke",
+            "defeat shown alone",
+            "retry belongs to host",
+            "challenge battle ready",
+            "practice panel and permissions guest-return",
+            "return preserves room and first camp",
+            "HP retained after retry and guest return",
+            "practice panel and permissions host-settings",
+            "settings kept the room and HP"
+          ],
+          "Screenshots": {
+            "aya-selection.png": "d418fa452ea5010084898808a8bae87df752c37870c9ec8a6f0afbb09f5d5a6a",
+            "back-0.png": "46d844a3ca4fb6097ddb81cddd0b686f6680032c9b81e411c67e6ebcb4dc3efe",
+            "back-1.png": "46d844a3ca4fb6097ddb81cddd0b686f6680032c9b81e411c67e6ebcb4dc3efe",
+            "back-2.png": "46d844a3ca4fb6097ddb81cddd0b686f6680032c9b81e411c67e6ebcb4dc3efe",
+            "camp-again.png": "9fc2707bada063e2692e86c896efb4b0f74f20d46b011b9d80d8dd57008784be",
+            "challenge.png": "ac1e0ee228ba3c7eb2444f158bd5b32d3ba3476aee2efefd0a3fa0a14e920209",
+            "defeat-0.png": "645a8890beca142a1928f8cce3905db22cc8857c20c75dafac2d87e5d39bdcf0",
+            "defeat-1.png": "78088ce05253bcfc4153109a3a77b242be283c8d6974e05375625f51188f8b3e",
+            "editing.png": "3f652669c8c6b4abe140bc5f2994c3a6e1b2350c6e43573682aa2380f53d49bf",
+            "free-camp.png": "904008862e3ab29a573383dd5d5830956653e7396031ee94ecb5778dbd47812d",
+            "guest-return.png": "49975ce030423f2d1cd1af89e1c89febf6a5e763557f51bd39de58dbbc5d3d58",
+            "host-settings.png": "8d8a37da109a8f63e70cfb856de411503a37463a63e2788c8a86c6ded9d3745f",
+            "paused-wind.png": "6bba155f316ec7647cfbfed3e5e2c14f817fbc6e254eb3100bbb9e5086a5d3dd",
+            "repeated-wind.png": "3d501fa2b50d6b4f6411d8a5300ae9885022e0026403786505362b364b5675ca",
+            "restarted.png": "9649d7aba77c50e56aaac989658eaa9443dbc7392581600e53e1f6a602230089",
+            "resumed-wind.png": "8c314b6fe124c3db64f7454c781a11648866a8f058c2930a9f9fba76566fc01b",
+            "retry-0.png": "eee132d873eb2a8cabf8a8f23436f3f6d596155f43cf057f39f58fe85f6942b8",
+            "retry-1.png": "6a05dd0f0f36257329aa6b708a74782345f33fd80103bcb51f3160658c45e9fe",
+            "whole.png": "cc3ab2214b76e6f2a2d846d9c18a85a8674325b08a9d060bb439392d392ebc2f",
+            "wind-0.png": "1686e028853cc4c60cbdefb77da0e2ba8ca6f8b81e26fe99a6c13c8ac4a00686",
+            "wind-1.png": "c5b73c63d074ed016c6cecc44b4611149c323d4db969a59201f53a616e0c5489"
+          }
+        }
+      ]
+    },
+    "delay-100ms": {
+      "ReportSha256": "ae610e0afb7ee146ddc2bc9351973439d326f4607b648d1f82317bff719c99c6",
+      "Peers": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "ExitCode": 0,
+          "ReleaseTestBuild": true,
+          "FormalSavesUnchanged": true,
+          "NonBattleMessages": {
+            "NativeMenuSprite": 8
+          },
+          "BattleErrors": 0,
+          "LogSha256": "b230452494be2127485d6bc3242959531ed200b7efa46d08b0aacb11e786446f",
+          "Checks": [
+            "listen",
+            "first Ready opens the story prompt",
+            "expedition invitation started",
+            "compass has no edge status text",
+            "B compass is over frozen A999",
+            "B compass blocks the native pause page",
+            "equipment book has no edge status text",
+            "B ordinary Boss scene with retained HeroRun",
+            "practice panel and permissions whole",
+            "preview keeps current battle",
+            "independent draft 0",
+            "unchanged or discarded draft 0",
+            "independent draft 1",
+            "unchanged or discarded draft 1",
+            "independent draft 2",
+            "unchanged or discarded draft 2",
+            "independent draft 3",
+            "host applied both drafts to original encounter",
+            "practice panel and permissions restarted",
+            "stage starts with both loadouts",
+            "practice panel and permissions paused-wind",
+            "smoke visible in pause",
+            "paused smoke clock",
+            "defeat shown alone",
+            "retry belongs to host",
+            "retry cleared old smoke",
+            "defeat shown alone",
+            "retry belongs to host",
+            "challenge battle ready",
+            "practice panel and permissions guest-return",
+            "return preserves room and first camp",
+            "HP retained after retry and guest return",
+            "shop after guest return",
+            "expedition invitation started",
+            "practice panel and permissions host-settings",
+            "settings kept the room and HP",
+            "S03 expedition exit settled as an empty first camp"
+          ],
+          "Screenshots": {
+            "apply.png": "ba20d744c0ecc16124fae68f7ccc85a8750aa9e265f1eaa1285f4a7d344fbe49",
+            "aya-selection.png": "6d8b27b7ae247d2a987dca7c1213e35abdfd5c1355c599aff9ac117cf5997621",
+            "back-0.png": "79ec2f776caafd11354176ec9d01f46b07f8cc600ae10d704cfc9aaeb5f4106f",
+            "back-1.png": "79ec2f776caafd11354176ec9d01f46b07f8cc600ae10d704cfc9aaeb5f4106f",
+            "back-2.png": "79ec2f776caafd11354176ec9d01f46b07f8cc600ae10d704cfc9aaeb5f4106f",
+            "camp-again.png": "231650caa30492e78028f176d42de16673c453199be7a8d585245aedf379feaf",
+            "challenge.png": "8314c83fea04206e6765db5185f76e0a575b427453adbd73d970ecb7acd8512f",
+            "defeat-0.png": "930f019178580bf7d73dabefd415f5e57273079d152471bf0d99786a80432720",
+            "defeat-1.png": "133d484a06787cbfa463cb362f50c273691cded3e75b44252f2b9f3d32aabe6a",
+            "editing.png": "cfadddc30ecc969700b310ff98afb874898f1c6de2cd45f7f4b0749059609c7b",
+            "free-camp.png": "9589eff0d0f8d0062e4c620dc9bedd8cfd65ef54d8cca232aa3a2352864c024a",
+            "guest-return.png": "a9ed8e9ffa6b4566fd557d18a35219a490b4dbe29c9cb9526b9ce25b826f4e83",
+            "host-settings.png": "6b23b409cc67e46c49294fcc831d54b835776ee789962baa8433a63fa70ec48b",
+            "paused-wind.png": "425dcf534d799ee70bb52215e410116e5ddaf604112ad7e4cb96e67f8691e692",
+            "repeated-wind.png": "61ef32927d1eab281588cf57b47623f2dfba6ac835adf3fa0b55db552ab351ec",
+            "restarted.png": "6662d0f22a7d7baae368231f5a165e23c14531dc6e74776d68867f1b80554aa4",
+            "resumed-wind.png": "22c4cf7c82edcbf2009d11414c24db29adc57d5c005e726f35eab10b5f8512a1",
+            "retry-0.png": "fb0f23f706b23209969c57f605900ee7517ca459dcfb2c2a8ebfec366cbc8734",
+            "retry-1.png": "b40eb44bb6f3c37b4deb968faf7dc229ca9292a03ae13a31c2c03f301d279fe0",
+            "return-camp.png": "8d66bff8a2159fff1129c614dc5c0f36a962cf55ffdc893e299fdaf36c6d786a",
+            "whole.png": "e90f5751d3a8b275f66197ba7282f32e151877cbb4be4bb225d3b3fbf4e15b62",
+            "wind-0.png": "ff00362a7120897fff160c0f625270fbb0f8fa919c87f53b4ee00d5edc6d866f",
+            "wind-1.png": "9d8a606cc4c3efef8ac5e80419d48f0eac4f515d1c3ec15469c540153dd84e82"
+          }
+        },
+        {
+          "Role": "client",
+          "Passed": true,
+          "ExitCode": 0,
+          "ReleaseTestBuild": true,
+          "FormalSavesUnchanged": true,
+          "NonBattleMessages": {
+            "NativeMenuSprite": 8
+          },
+          "BattleErrors": 0,
+          "LogSha256": "fe3c22ce1d6194237dee9d0a5da6657655d3480a9f67113326a78ff04c2fb507",
+          "Checks": [
+            "connect",
+            "first Ready opens the story prompt",
+            "compass has no edge status text",
+            "B compass is over frozen A999",
+            "B compass blocks the native pause page",
+            "equipment book has no edge status text",
+            "B ordinary Boss scene with retained HeroRun",
+            "practice panel and permissions whole",
+            "guest cannot change preview",
+            "preview keeps current battle",
+            "independent draft 0",
+            "unchanged or discarded draft 0",
+            "independent draft 1",
+            "unchanged or discarded draft 1",
+            "independent draft 2",
+            "unchanged or discarded draft 2",
+            "independent draft 3",
+            "host applied both drafts to original encounter",
+            "practice panel and permissions restarted",
+            "stage starts with both loadouts",
+            "practice panel and permissions paused-wind",
+            "smoke visible in pause",
+            "paused smoke clock",
+            "defeat shown alone",
+            "retry belongs to host",
+            "retry cleared old smoke",
+            "defeat shown alone",
+            "retry belongs to host",
+            "challenge battle ready",
+            "practice panel and permissions guest-return",
+            "return preserves room and first camp",
+            "HP retained after retry and guest return",
+            "practice panel and permissions host-settings",
+            "settings kept the room and HP"
+          ],
+          "Screenshots": {
+            "aya-selection.png": "aa2c6f99d7896e6ca12a196508dd95bcf975aabe39c8656320299cb2cc8683fa",
+            "back-0.png": "037c41daa39c10245aa0076368a9a47e4b11c24ec709c8e14bc4e98394f7e6b0",
+            "back-1.png": "037c41daa39c10245aa0076368a9a47e4b11c24ec709c8e14bc4e98394f7e6b0",
+            "back-2.png": "037c41daa39c10245aa0076368a9a47e4b11c24ec709c8e14bc4e98394f7e6b0",
+            "camp-again.png": "bba347e75e93af483915ac039a77138f6019823e236e1f2eac6c40e917e6fe8b",
+            "challenge.png": "0eaf3b07b32b231bc0c44f818e164f4e627c4563fc5dfed247f15507b05d67b3",
+            "defeat-0.png": "3375850f1324fa790c43f9d47e3c282bcba6253ce65c931ffd1634e49fc4ebb0",
+            "defeat-1.png": "e4d436995ae7d87b58ba90f936af046d9a880d5eb152f7d375c60b3c7b06fac0",
+            "editing.png": "a814df835c54230531e1ab408bb2616d46cd675b73f97688f5fef08e95099291",
+            "free-camp.png": "c8ed9d3c9db8d6c3955f137b1583861c7eba35b35ff1f647bafc970174cccc8e",
+            "guest-return.png": "6564a7112f421cce78903f3c973fd658ffd86e6eac8041065b182190249ff9f9",
+            "host-settings.png": "3b759fc45ed86c2e2d9340b03bd5d6ba3d800e2450efbcf64317761a7c1f6a80",
+            "paused-wind.png": "0d3a4c25c6fcbc5b9e05d82381d3bfd3244b0c707a8e0f22d0bc220352b4dbee",
+            "repeated-wind.png": "231e708ababd2f23136969e725c15caee6943cdf0dc642d30acdb4dafc11e104",
+            "restarted.png": "94dd3acfe6055e2d05e730bf359e32de5e5f08bfe7b8ee0a8864be556932b2d5",
+            "resumed-wind.png": "7a3ae247821d84619e7c6221268f439143cd498adb44b7004e1fb42fe1f23485",
+            "retry-0.png": "4868993115e11296874bba214dadad57ae46a48c990554eb8e5a6520a977f23e",
+            "retry-1.png": "a7a969930916804e894aaa47d8ba148f73d02497478e4446d864fe5d7daea53c",
+            "whole.png": "2c32eb1321db0c9a7cbe9b6d7e68911504acadd8a5493007e32384534fefd60a",
+            "wind-0.png": "1173002e1938eb22091df666961e179f94071bf3348466c94917b7f3b07b068d",
+            "wind-1.png": "39010f9fbc057b10dd9bd8ddab3c9d0d1e5f984e24c7394074d3524e467edcfd"
+          }
+        }
+      ],
+      "Profile": "balanced-100ms",
+      "Directions": {
+        "client_to_host": {
+          "mean_injected_delay_ms": 50.0,
+          "mean_relay_delay_ms": 50.4977,
+          "received": 5992,
+          "forwarded": 5992,
+          "dropped": 0
+        },
+        "host_to_client": {
+          "mean_injected_delay_ms": 50.0,
+          "mean_relay_delay_ms": 50.5549,
+          "received": 15694,
+          "forwarded": 15694,
+          "dropped": 0
+        }
+      }
+    },
+    "lobby": {
+      "ReportSha256": "09becc253907a6fa7975ba095dcbcf8cf0cf2e7de6f464747e5d367bfb27674c",
+      "Peers": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "ExitCode": 0,
+          "ReleaseTestBuild": true,
+          "FormalSavesUnchanged": true,
+          "NonBattleMessages": {
+            "NativeMenuSprite": 8
+          },
+          "BattleErrors": 0,
+          "LogSha256": "10a922dda4af9bcc93dbd943c0905de9a73a9087b82df4c9e66ac52532a7406a",
+          "Checks": [
+            "LOBBY PASS entry opens with four scrapbook tabs",
+            "LOBBY PASS locked solo entry",
+            "LOBBY PASS 03-viewA-settings text stays within 1920x1080",
+            "LOBBY PASS Q / left trigger opens the previous tab",
+            "LOBBY PASS E / right trigger opens the next tab",
+            "LOBBY PASS room has exactly three tabs",
+            "LOBBY PASS room settings keep the active session",
+            "LOBBY PASS room settings toggle P2 recolor independently",
+            "LOBBY PASS room tab restores both seats without leaving",
+            "LOBBY PASS cancel solo leaves native bindings",
+            "LOBBY PASS room HP minimum",
+            "LOBBY PASS room HP maximum",
+            "LOBBY PASS room replaces solo with co-op settings",
+            "LOBBY PASS host edits room HP before guest arrives",
+            "LOBBY PASS host-coop-settings text stays within 1920x1080",
+            "LOBBY PASS room tab cycles from co-op settings to seats",
+            "LOBBY PASS cancelling the warning leaves player unready",
+            "LOBBY PASS readiness locks room HP",
+            "LOBBY PASS unready host keeps the room HP",
+            "LOBBY PASS mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
+            "LOBBY PASS co-op settings open inside native pause",
+            "LOBBY PASS pause settings toggle outlines independently",
+            "LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+            "LOBBY PASS pause settings toggle P2 recolor",
+            "LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+            "LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+            "LOBBY PASS pause settings toggle player arrows",
+            "LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+            "LOBBY PASS pause settings palette 1",
+            "LOBBY PASS pause settings palette 2",
+            "LOBBY PASS pause settings palette 3",
+            "LOBBY PASS pause settings palette 4",
+            "LOBBY PASS pause settings palette 5",
+            "LOBBY PASS mouse ray reaches lobby.savePerformance on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+            "LOBBY PASS B returns to the native settings",
+            "LOBBY PASS single-player pause list restored",
+            "LOBBY PASS room released before entering solo"
+          ],
+          "Screenshots": {}
+        },
+        {
+          "Role": "guest",
+          "Passed": true,
+          "ExitCode": 0,
+          "ReleaseTestBuild": true,
+          "FormalSavesUnchanged": true,
+          "NonBattleMessages": {
+            "NativeMenuSprite": 8
+          },
+          "BattleErrors": 0,
+          "LogSha256": "6f0cf2d4a4eff8ea0ae6cd15be7c653eb0c5817767ba4f897f142c1da2f6eb96",
+          "Checks": [
+            "LOBBY PASS entry opens with four scrapbook tabs",
+            "LOBBY PASS locked solo entry",
+            "LOBBY PASS guest-settings text stays within 1280x720",
+            "LOBBY PASS Q / left trigger opens the previous tab",
+            "LOBBY PASS E / right trigger opens the next tab",
+            "LOBBY PASS guest receives read-only Boss HP",
+            "LOBBY PASS mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
+            "LOBBY PASS co-op settings open inside native pause",
+            "LOBBY PASS pause settings toggle outlines independently",
+            "LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+            "LOBBY PASS pause settings toggle P2 recolor",
+            "LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+            "LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+            "LOBBY PASS pause settings toggle player arrows",
+            "LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+            "LOBBY PASS pause settings palette 1",
+            "LOBBY PASS pause settings palette 2",
+            "LOBBY PASS pause settings palette 3",
+            "LOBBY PASS pause settings palette 4",
+            "LOBBY PASS pause settings palette 5",
+            "LOBBY PASS mouse ray reaches lobby.savePerformance on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+            "LOBBY PASS B returns to the native settings",
+            "LOBBY PASS mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
+            "LOBBY PASS mouse ray reaches lobby.leave on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+            "LOBBY PASS mouse ray reaches lobby.leave on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
+            "LOBBY PASS single-player pause list restored"
+          ],
+          "Screenshots": {}
+        },
+        {
+          "Role": "third",
+          "Passed": true,
+          "ExitCode": 0,
+          "ReleaseTestBuild": true,
+          "FormalSavesUnchanged": true,
+          "NonBattleMessages": {
+            "NativeMenuSprite": 8
+          },
+          "BattleErrors": 0,
+          "LogSha256": "852af8a09b45354140a0b282652da79e4afc23d406625305fe8d8bc1249d40e6",
+          "Checks": [
+            "LOBBY PASS entry opens with four scrapbook tabs",
+            "LOBBY PASS locked solo entry",
+            "LOBBY PASS third-settings text stays within 2560x1440",
+            "LOBBY PASS Q / left trigger opens the previous tab",
+            "LOBBY PASS E / right trigger opens the next tab"
+          ],
+          "Screenshots": {}
+        }
+      ],
+      "Screenshots": {
+        "01-lobby-no-back.png": "75b9553eb649d34813c4ea06c3ee4aed6e72748dc88936b9ae06d6b12cdf2ee7",
+        "01-viewA-create.png": "cae530e74e93347f1c30cc8c97be947bb1d97fa44708133aef1857bf85414836",
+        "02-viewA-join.png": "ddbd6cf2ff8f887a9e423fcff2ebe9efd1ed958aa9a5c41a4b46e3fe6ae979f7",
+        "03-viewA-settings.png": "2a96ab32676726f017a4535173aebab71d20535880783364c1155fc9e26d37ac",
+        "04-viewB-room.png": "1c3c7b4d05d970b0f0ac6899fa5f0226f3660e52e351ebdd8be51e8c0d17a8c2",
+        "guest-entry.png": "60b7ee11f564871f179f09f1ff2c24834081170ce838834d3531e9c10cfc1987",
+        "guest-join.png": "42f71ffaeeab6a33d1d52c4fb67662867e09c1359042b53a50ec4f52871ebb1a",
+        "guest-pause-settings.png": "1cc8bc0395384b0ccf7e306c7950b7e99e798eea59d58bbc80437506c00ae6af",
+        "guest-pause.png": "b4a3d93ef9fcf20c573c555032f3807c1dbf2e7eb3eb2c073fb10489c7926f8b",
+        "guest-room.png": "b6518d1bb32c95701a5ea904fe44dce4533b5f909d1bbf43c689f7bac305469d",
+        "guest-settings.png": "0e2001489484b86fef15903991fccbb3f59e7730e3d8ddc4272fe4d222c6407b",
+        "host-coop-settings.png": "3704c2daea108152af119e30a71b084fa31662940aaf6991dcd358e9b9d58b40",
+        "host-join.png": "cdfa7cc03b9da7ce941d742a58b1ac8a525cbcef83b666a23dc5af7358be9557",
+        "host-pause-settings.png": "e01c86a456aa906d8bf426a4d201d5bfc6c3bb36cd0cb5b63401ce685919f530",
+        "host-pause.png": "3e4edeb38f7f47b68d1314e86b2ca6d9deaa77f7bef867d2953083fa9f3c9ae7",
+        "host-room-1440.png": "4c969e7484d00e0f9e9c5ee478d0d314cc5319cb52c3bff9a48ce4b271c7622e",
+        "host-room.png": "d505cd3a49fffb58e7bc37b99bb6df7b285af04c7b7a2b21810ca7957c090a0f",
+        "kick_fix.png": "b51cbb1c4c3189db37fab8f316260b842de93c38bed181d2398c9885f08970aa",
+        "lobby.invalidPort.png": "8d68fa35ba4dc657322c5a45b8ca3c1609b7ee493b7cf7fa2da46a97c2436a91",
+        "network.full.png": "51f569711669d84751f869bb59c40a4631d25fe73d170d2a1037905900f2abe2",
+        "network.guestLeft.png": "6a01954826574aca76cbe5621d5392c5639de38e288ed2aa49c2333809a07843",
+        "network.kicked.png": "061e5b53e04d03b14202244cf36b49a0d3f56598d0608e0934a6067d1f954560",
+        "network.version.png": "92df4540a59ee56c1c1d6dc85518d28b1bd92fdeb220ad9e1a343992663681a9",
+        "third-entry.png": "b133cf82903aadbebd8eee32e7fb65a8f4fdd1674627c367a2d7cae2e858e5d2",
+        "third-join.png": "e0182df05fab7a3dde966e6a2975d094b61d57e66cee4f0238bfc41f5a959ef9",
+        "third-settings.png": "51c1614e429434da2f0e70121e7402c92fd7663c1a7084daed2ac46d3c7e10e7"
+      }
+    },
+    "equipment": {
+      "ReportSha256": "075a42a54f64bd83ac1b4c4305bc1eb89a8a57778632c0f3a8d6ce6732cf559d",
+      "Peers": [
+        {
+          "Role": "l",
+          "Passed": true,
+          "ExitCode": 0,
+          "ReleaseTestBuild": true,
+          "FormalSavesUnchanged": true,
+          "NonBattleMessages": {
+            "NativeMenuSprite": 8
+          },
+          "BattleErrors": 0,
+          "LogSha256": "d0f516d2a7fd6302c028a8114886960508903c2a3902b17e100c0094127c3b8d",
+          "Checks": [
+            "LOADOUTTEST overload allowed to 15, rejected at 16",
+            "LOADOUTTEST PASS original book, raycast mouse clicks, drag/drop, right-click removal, controller callbacks, slots and strength checks",
+            "ENCOUNTERUI PASS original clipboard, raycast boss/phase clicks, native challenge checkbox and max practice budget"
+          ],
+          "Screenshots": {
+            "encounter-challenges.png": "ac0ffee96eba6a87817eebba54a2fabfa6c344495c82a02c1b3fd293a3528c3f",
+            "encounter-practice.png": "2c76870551001aaad3463b612cc37d3e83f7af2196e90fa756d26095321daeda",
+            "loadout-spells.png": "00a166bc8216e3ddd4b739b438e208af6427d048268c6d5e475f84671a82e47c",
+            "loadout-weapons.png": "4f68297d2a14b1a34c408813da1660e10bb03f403304d7d8e5d3d10d1c0ef58a",
+            "overflow.png": "2c5930ceab7cd73cf59bccb68fb7117930a6a0fce571fee81ca4e4a2c79f9192",
+            "overload.png": "55cf098b73badb6d5b9d670874dca880c94c9ecac5d43e83a361391c0c2f24ad"
+          }
+        }
+      ]
+    },
+    "host-return": {
+      "ReportSha256": "71ae86ac3fc22497747056862f4fb315998ec0dfa419fbcbcbb2cecf285c7790",
+      "Peers": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "ExitCode": 0,
+          "ReleaseTestBuild": true,
+          "FormalSavesUnchanged": true,
+          "NonBattleMessages": {
+            "NativeMenuSprite": 8
+          },
+          "BattleErrors": 0,
+          "LogSha256": "e7e9baf916137de009b88553e4f1b2a09fa1628d7a399f47413081b9540e157e",
+          "Checks": [
+            "listen",
+            "first Ready opens the story prompt",
+            "expedition invitation started",
+            "compass has no edge status text",
+            "B compass is over frozen A999",
+            "B compass blocks the native pause page",
+            "equipment book has no edge status text",
+            "B ordinary Boss scene with retained HeroRun",
+            "return preserves room and first camp",
+            "S03 expedition exit settled as an empty first camp"
+          ],
+          "Screenshots": {}
+        },
+        {
+          "Role": "client",
+          "Passed": true,
+          "ExitCode": 0,
+          "ReleaseTestBuild": true,
+          "FormalSavesUnchanged": true,
+          "NonBattleMessages": {
+            "NativeMenuSprite": 8
+          },
+          "BattleErrors": 0,
+          "LogSha256": "aa97a3c5e5c7d84eb3c7628ab8036f2589d3de679dd0571115b7cb90d255f7c8",
+          "Checks": [
+            "connect",
+            "first Ready opens the story prompt",
+            "compass has no edge status text",
+            "B compass is over frozen A999",
+            "B compass blocks the native pause page",
+            "equipment book has no edge status text",
+            "B ordinary Boss scene with retained HeroRun",
+            "return preserves room and first camp"
+          ],
+          "Screenshots": {}
+        }
+      ]
+    }
+  },
+  "SmokeProbe": {
+    "smoke-before": {
+      "host": {
+        "Samples": 40,
+        "LiveEmitterSamples": 204,
+        "PeakLiveEmitters": 8,
+        "FramesWithSmoke": 32,
+        "DistinctPositions": 204,
+        "PlayingSamples": 204,
+        "Screenshot19Sha256": "1e6580b8c298af0e053d2cdb2033940a5bde69c57d5fca1ac5b24e2c6f992c20"
+      },
+      "client": {
+        "Samples": 40,
+        "LiveEmitterSamples": 0,
+        "PeakLiveEmitters": 0,
+        "FramesWithSmoke": 0,
+        "DistinctPositions": 0,
+        "PlayingSamples": 0,
+        "Screenshot19Sha256": "5877235f10484812572b38f3466694fc841b9bee721f2834783959d4bcc7862f"
+      }
+    },
+    "smoke-after": {
+      "host": {
+        "Samples": 40,
+        "LiveEmitterSamples": 208,
+        "PeakLiveEmitters": 8,
+        "FramesWithSmoke": 32,
+        "DistinctPositions": 208,
+        "PlayingSamples": 208,
+        "Screenshot19Sha256": "ffce9d6d2b3755ed3700ff910a2c132a50f421d3ea4927c306dddf3c6720d20e"
+      },
+      "client": {
+        "Samples": 40,
+        "LiveEmitterSamples": 200,
+        "PeakLiveEmitters": 8,
+        "FramesWithSmoke": 32,
+        "DistinctPositions": 200,
+        "PlayingSamples": 200,
+        "Screenshot19Sha256": "8b0ec956d3fcb85e3460da530a00bd493182d807e1d40eb3346278efe2683676"
+      }
+    },
+    "Filter": "ef_color_05 with m_color_05, size > 1, particleCount > 0. Counts are samples across frames, not unique objects."
+  },
+  "Scope": "Isolated copies on one Windows PC. Game input events, not physical controllers. No WAN playtest.",
+  "EarlierDelayRuns": [
+    {
+      "GamePassed": false,
+      "ReportSha256": "031da5abcd5fa178bd05b6accf94c380b7b4ea3471edb6365ba73ec86ec6623f",
+      "Result": "Guest timed out waiting for interactive pause after unchanged loadout. Cause unconfirmed."
+    },
+    {
+      "GamePassed": true,
+      "ReportSha256": "39112048b12a818e7a85f033de85baa6489ead2092f687468a8d18a0a91760ae",
+      "Result": "Diagnostic run completed"
+    }
+  ]
+}

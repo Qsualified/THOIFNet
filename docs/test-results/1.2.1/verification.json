@@ -2,617 +2,1345 @@
   "Version": "1.2.1",
   "Protocol": 29,
   "Date": "2026-12-12",
-  "ProductionSha256": "f3220f03a907e26c832037d8fa83e898722d957d4ece64808941558a86c6c90f",
-  "TestSha256": "308f6509a521418310ee8605421c6630f82f02f507e289982a286f81ca6221d8",
-  "BuildReportSha256": "9dc64179098c6f47fe1e76af17d6f5fb4f480ac2963acd2b049f97714712e97c",
+  "ProductionSha256": "0d19b42455428712911309c8a37e7e3ad47fccfda282babff3609156252f6398",
+  "TestSha256": "3df32fdac1af918a3d0c165650f83387ab1ba035bcec6172b268a64a2b757509",
+  "BuildReportSha256": "0553b137bde2db57e8ee019d9f6dacd33d02d771752eac5b14854adc2bf7e734",
   "FormalSaveFilesUnchanged": 4,
-  "ConfigFilesUnchanged": 630,
+  "ConfigFilesUnchanged": 652,
   "Games": {
-    "direct": {
-      "ReportSha256": "b2ff5e32d6481b217e356f466bb57b80f80b55d37f0100932370f5d8fc739055",
-      "Peers": [
-        {
-          "Role": "host",
-          "Passed": true,
-          "ExitCode": 0,
-          "ReleaseTestBuild": true,
-          "FormalSavesUnchanged": true,
-          "NonBattleMessages": {
-            "NativeMenuSprite": 8
+    "Three drag resolutions": [
+      {
+        "Role": "l",
+        "Passed": true,
+        "TestSha256": "496da376c39860203ca0bde828d855441299c67aa3dee9c38cecb0f76f902a84",
+        "BattleErrors": 0,
+        "LogSha256": "74cbe6b3489c0c1e42c727c4b217567d08a9f0cd973ca6d5b90ba5fe85632941",
+        "Nonfatal": [
+          "NativeMenuSprite"
+        ],
+        "SaveGuard": true
+      }
+    ],
+    "Co-op input and native camp interaction": [
+      {
+        "Role": "host",
+        "Passed": true,
+        "TestSha256": "496da376c39860203ca0bde828d855441299c67aa3dee9c38cecb0f76f902a84",
+        "BattleErrors": 0,
+        "LogSha256": "122783e6cdf917289f4a2b71ec080032970f37eeb0c1f15279ddacc8474fdad9",
+        "Nonfatal": [
+          "NativeMenuSprite"
+        ],
+        "SaveGuard": true
+      },
+      {
+        "Role": "client",
+        "Passed": true,
+        "TestSha256": "496da376c39860203ca0bde828d855441299c67aa3dee9c38cecb0f76f902a84",
+        "BattleErrors": 0,
+        "LogSha256": "3c6df693704daa58aa58e943c8facf4271e6db945ac03735f8ce85ed4cc0771a",
+        "Nonfatal": [
+          "NativeMenuSprite"
+        ],
+        "SaveGuard": true
+      }
+    ],
+    "Inventory and both shops": [
+      {
+        "Role": "host",
+        "Passed": true,
+        "TestSha256": "3df32fdac1af918a3d0c165650f83387ab1ba035bcec6172b268a64a2b757509",
+        "BattleErrors": 0,
+        "LogSha256": "16218746e8e07a1d839d7957c0cbd1ec51616fd66b43c004899bdfd9b0c93dc8",
+        "Nonfatal": [
+          "NativeMenuSprite"
+        ],
+        "SaveGuard": true
+      },
+      {
+        "Role": "client",
+        "Passed": true,
+        "TestSha256": "3df32fdac1af918a3d0c165650f83387ab1ba035bcec6172b268a64a2b757509",
+        "BattleErrors": 0,
+        "LogSha256": "e806e5c583fd9264db24bce208b0f4789372eb160e958d453bd01deb8aed401e",
+        "Nonfatal": [
+          "NativeMenuSprite"
+        ],
+        "SaveGuard": true
+      }
+    ],
+    "Co-op selection, pause, loadout, smoke, retry and camp": [
+      {
+        "Role": "host",
+        "Passed": true,
+        "TestSha256": "3df32fdac1af918a3d0c165650f83387ab1ba035bcec6172b268a64a2b757509",
+        "BattleErrors": 0,
+        "LogSha256": "3b36e8ea3daa7e091824d8adc21c7b9e2d85cece1a62dad290b3ca49a01960dc",
+        "Nonfatal": [
+          "NativeMenuSprite"
+        ],
+        "SaveGuard": true
+      },
+      {
+        "Role": "client",
+        "Passed": true,
+        "TestSha256": "3df32fdac1af918a3d0c165650f83387ab1ba035bcec6172b268a64a2b757509",
+        "BattleErrors": 0,
+        "LogSha256": "2db7c31e979bbd60b608fa3d64aaf3f71f0fbe3c7b86c4b09c40e51d5510e407",
+        "Nonfatal": [
+          "NativeMenuSprite"
+        ],
+        "SaveGuard": true
+      }
+    ]
+  },
+  "Benchmark": {
+    "TestSha256": "4671a023581735f077d191fe94cf2841d698ec8a7c88430d776ffd12dc2c7790",
+    "ScriptSha256": "f3abc4d09817d22fac278f3090380dc514c843cef49f1b06b52b7914336f5556",
+    "Conditions": "Same instrumented DLL, original/optimized code paths. Single PC using two isolated clients, Aya last phase, 1280x720, 24.4s. Uncapped direct and 50ms per direction, plus cap60 at 50ms per direction. No injected loss. Actual attack times and frame loads vary.",
+    "Comparison": "Match the client playback timestamp to the host interval and network ID after the first second and before the last 0.1s. Require the renderer enabled and active in both bracketing host frames. Includes offscreen samples. Positions are XY world units, not frame-identical pixels. Wind wall placement is a step. Smoke is the moving emitter, not individual particles.",
+    "Statistics": "Arrays are mean, P50, P95, P99, max. Angles in degrees. AgeMs is playback minus latest snapshot. GT100ms is the fraction more than 100ms behind. Frame times in ms from WP0, excluding first 2.5 and last .65s. SentKBps/ReceivedKBps sum all app channels, 1000 bytes/kB.",
+    "Runs": {
+      "direct-before": {
+        "Alignment": {
+          "ComparedFrames": 1423,
+          "Counts": {
+            "Peak": [
+              161,
+              162
+            ],
+            "Mean": [
+              116.905,
+              118.229
+            ]
           },
-          "BattleErrors": 0,
-          "LogSha256": "845a549e45fbdd5cb3a486c309f5ce9a279f5ffd17d16ada8c8c2aa10880afe5",
-          "Checks": [
-            "listen",
-            "first Ready opens the story prompt",
-            "expedition invitation started",
-            "compass has no edge status text",
-            "B compass is over frozen A999",
-            "B compass blocks the native pause page",
-            "equipment book has no edge status text",
-            "B ordinary Boss scene with retained HeroRun",
-            "practice panel and permissions whole",
-            "preview keeps current battle",
-            "independent draft 0",
-            "unchanged or discarded draft 0",
-            "independent draft 1",
-            "unchanged or discarded draft 1",
-            "independent draft 2",
-            "unchanged or discarded draft 2",
-            "independent draft 3",
-            "host applied both drafts to original encounter",
-            "practice panel and permissions restarted",
-            "stage starts with both loadouts",
-            "practice panel and permissions paused-wind",
-            "smoke visible in pause",
-            "paused smoke clock",
-            "defeat shown alone",
-            "retry belongs to host",
-            "retry cleared old smoke",
-            "defeat shown alone",
-            "retry belongs to host",
-            "challenge battle ready",
-            "practice panel and permissions guest-return",
-            "return preserves room and first camp",
-            "HP retained after retry and guest return",
-            "shop after guest return",
-            "expedition invitation started",
-            "practice panel and permissions host-settings",
-            "settings kept the room and HP",
-            "S03 expedition exit settled as an empty first camp"
+          "ClockLagMs": [
+            46.0763,
+            44.8456,
+            57.991,
+            68.7943,
+            76.4313
           ],
-          "Screenshots": {
-            "apply.png": "e7222ff3a1013324439802745fa1d6456904231b96ddfdb605241f0671721af4",
-            "aya-selection.png": "456e41f6a8a3494693184b9ac2dacc4d01b0c8a7df885671ae7ed8851121aff8",
-            "back-0.png": "2c98e2de0b005595a3bda1d3139a06cd71bd8a7ff4a6fe01dea296e586d3e10a",
-            "back-1.png": "2c98e2de0b005595a3bda1d3139a06cd71bd8a7ff4a6fe01dea296e586d3e10a",
-            "back-2.png": "2c98e2de0b005595a3bda1d3139a06cd71bd8a7ff4a6fe01dea296e586d3e10a",
-            "camp-again.png": "0b16fbcb4d1e2607fe638928ecb3c495f0b45ab0766c99370a0ef7ba880ea7d1",
-            "challenge.png": "8d10e52bce52d24002c8d2b6b32d65e52100d97e56dfb7766b667be4d4adc04c",
-            "defeat-0.png": "da5181401f940bf67e3567dadf5f5a4953b7e0673b9a0a8624c6ddb32c41e145",
-            "defeat-1.png": "8b7ff0d904567afc2504af3b3c8c9bd7e62d13104177aef8d0b0f2108d65d505",
-            "editing.png": "4ce4aad084e7f57cd8be18aa7ed6dac17cd14bf5e1f192e34fea31e97c0f50ea",
-            "free-camp.png": "a543766643d8ade23243c6e20754755cb5368f0e4b4b66b133825ebbfe2ecf76",
-            "guest-return.png": "ba1073c328e17930eca0df7fcfddcda072235a91479cd52794975a0ddef1691c",
-            "host-settings.png": "0427ade97a1a6ba33a08fb2b0ec5a4d285a043608609d0d8a8609dbbf523ce3e",
-            "paused-wind.png": "d1da4b08369065180ee00669d28c1497730afaa63e3ece128e44dd8c0c12488d",
-            "repeated-wind.png": "efe348cca2863843816312307e0a4f2c994a0576f2bb36180ff74c8e8b957a15",
-            "restarted.png": "135781e8e4c57455cfdd85bd36bbe5ff3981d1298bce49eddb084311137a730a",
-            "resumed-wind.png": "6ee95b32948e823520251b9b13ea7568f5dac6dd8bd62905fee83d67fddbafd2",
-            "retry-0.png": "a100d0f9838ee2b898417867ca4bb293374227426968aaa178b8b7819db4157d",
-            "retry-1.png": "99218fd8a1585db28338c87d6e774b6ed34b72ca3d630fa8db91e7968966ae0a",
-            "return-camp.png": "74e30b5fadb73d2bca7d8e9d9ea382816b2abd318f02fabac34e32916f03d690",
-            "whole.png": "fa5128396c70c5f1c66970380dee8668c423a9577f7d4d5fb7cdec45ae8e8fec",
-            "wind-0.png": "2807e1431ce74a61e75f9eff86203d9c7fd73cff7747113445c71b2b52426a95",
-            "wind-1.png": "69d0d2c17f37b85504f3e1f8ea723e7c99782d349a7d85af12dd60fcbc62e882"
+          "leaf": {
+            "Trials": 166356,
+            "Missing": 0,
+            "Extra": 0,
+            "Error": [
+              0.2421,
+              0.0634,
+              1.2224,
+              2.591,
+              8.7766
+            ],
+            "Angle": [
+              4.0092,
+              0.0024,
+              26.7661,
+              52.515,
+              179.3616
+            ],
+            "AgeMs": [
+              15.8314,
+              12.2986,
+              73.6847,
+              107.0862,
+              158.287
+            ],
+            "GT100ms": 0.01616
+          },
+          "smoke": {
+            "Trials": 8280,
+            "Missing": 0,
+            "Extra": 0,
+            "Error": [
+              0.8275,
+              0.4275,
+              2.6699,
+              4.2561,
+              40.266
+            ],
+            "AgeMs": [
+              17.2238,
+              12.9395,
+              82.3898,
+              111.2518,
+              164.0625
+            ],
+            "GT100ms": 0.02271
           }
         },
-        {
-          "Role": "client",
-          "Passed": true,
-          "ExitCode": 0,
-          "ReleaseTestBuild": true,
-          "FormalSavesUnchanged": true,
-          "NonBattleMessages": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "LogSha256": "f785c33fdbf0f1408b8f4b1f9a9bf3b3aeed16a96762837fdcd5e2062b2b7912",
-          "Checks": [
-            "connect",
-            "first Ready opens the story prompt",
-            "compass has no edge status text",
-            "B compass is over frozen A999",
-            "B compass blocks the native pause page",
-            "equipment book has no edge status text",
-            "B ordinary Boss scene with retained HeroRun",
-            "practice panel and permissions whole",
-            "guest cannot change preview",
-            "preview keeps current battle",
-            "independent draft 0",
-            "unchanged or discarded draft 0",
-            "independent draft 1",
-            "unchanged or discarded draft 1",
-            "independent draft 2",
-            "unchanged or discarded draft 2",
-            "independent draft 3",
-            "host applied both drafts to original encounter",
-            "practice panel and permissions restarted",
-            "stage starts with both loadouts",
-            "practice panel and permissions paused-wind",
-            "smoke visible in pause",
-            "paused smoke clock",
-            "defeat shown alone",
-            "retry belongs to host",
-            "retry cleared old smoke",
-            "defeat shown alone",
-            "retry belongs to host",
-            "challenge battle ready",
-            "practice panel and permissions guest-return",
-            "return preserves room and first camp",
-            "HP retained after retry and guest return",
-            "practice panel and permissions host-settings",
-            "settings kept the room and HP"
+        "Host": {
+          "N": 1198,
+          "FPS": 56.4,
+          "GC0": 2,
+          "SentKBps": 267.53,
+          "ReceivedKBps": 3.41,
+          "UnreliableSentKBps": 228.7,
+          "MaxAlive": 202,
+          "Wall": [
+            17.744,
+            17.9486,
+            23.5897,
+            30.1008,
+            71.5561
           ],
-          "Screenshots": {
-            "aya-selection.png": "d418fa452ea5010084898808a8bae87df752c37870c9ec8a6f0afbb09f5d5a6a",
-            "back-0.png": "46d844a3ca4fb6097ddb81cddd0b686f6680032c9b81e411c67e6ebcb4dc3efe",
-            "back-1.png": "46d844a3ca4fb6097ddb81cddd0b686f6680032c9b81e411c67e6ebcb4dc3efe",
-            "back-2.png": "46d844a3ca4fb6097ddb81cddd0b686f6680032c9b81e411c67e6ebcb4dc3efe",
-            "camp-again.png": "9fc2707bada063e2692e86c896efb4b0f74f20d46b011b9d80d8dd57008784be",
-            "challenge.png": "ac1e0ee228ba3c7eb2444f158bd5b32d3ba3476aee2efefd0a3fa0a14e920209",
-            "defeat-0.png": "645a8890beca142a1928f8cce3905db22cc8857c20c75dafac2d87e5d39bdcf0",
-            "defeat-1.png": "78088ce05253bcfc4153109a3a77b242be283c8d6974e05375625f51188f8b3e",
-            "editing.png": "3f652669c8c6b4abe140bc5f2994c3a6e1b2350c6e43573682aa2380f53d49bf",
-            "free-camp.png": "904008862e3ab29a573383dd5d5830956653e7396031ee94ecb5778dbd47812d",
-            "guest-return.png": "49975ce030423f2d1cd1af89e1c89febf6a5e763557f51bd39de58dbbc5d3d58",
-            "host-settings.png": "8d8a37da109a8f63e70cfb856de411503a37463a63e2788c8a86c6ded9d3745f",
-            "paused-wind.png": "6bba155f316ec7647cfbfed3e5e2c14f817fbc6e254eb3100bbb9e5086a5d3dd",
-            "repeated-wind.png": "3d501fa2b50d6b4f6411d8a5300ae9885022e0026403786505362b364b5675ca",
-            "restarted.png": "9649d7aba77c50e56aaac989658eaa9443dbc7392581600e53e1f6a602230089",
-            "resumed-wind.png": "8c314b6fe124c3db64f7454c781a11648866a8f058c2930a9f9fba76566fc01b",
-            "retry-0.png": "eee132d873eb2a8cabf8a8f23436f3f6d596155f43cf057f39f58fe85f6942b8",
-            "retry-1.png": "6a05dd0f0f36257329aa6b708a74782345f33fd80103bcb51f3160658c45e9fe",
-            "whole.png": "cc3ab2214b76e6f2a2d846d9c18a85a8674325b08a9d060bb439392d392ebc2f",
-            "wind-0.png": "1686e028853cc4c60cbdefb77da0e2ba8ca6f8b81e26fe99a6c13c8ac4a00686",
-            "wind-1.png": "c5b73c63d074ed016c6cecc44b4611149c323d4db969a59201f53a616e0c5489"
-          }
+          "Update": [
+            3.6532,
+            3.5285,
+            5.1372,
+            6.4555,
+            26.5323
+          ],
+          "LateUpdate": [
+            2.3987,
+            2.071,
+            4.258,
+            4.8647,
+            7.7674
+          ],
+          "FixedUpdate": [
+            3.8481,
+            4.2113,
+            6.1649,
+            9.5374,
+            16.6512
+          ],
+          "PostLateUpdate": [
+            5.5207,
+            5.4833,
+            7.2327,
+            8.899,
+            13.4012
+          ],
+          "Physics2D": [
+            1.4807,
+            1.5765,
+            2.634,
+            3.8196,
+            10.6999
+          ],
+          "TraceSha256": "43d591209ebfc52959a6a3ea8858b758fbaf2ea0d25a64c7a678fb67b540f185",
+          "MeasurementSha256": "6f16ded6baf828402a9b1930186e2b9177955493d2cc2a8e0baa6561ee5ddadb"
+        },
+        "Client": {
+          "N": 2485,
+          "FPS": 116.9,
+          "GC0": 1,
+          "SentKBps": 3.41,
+          "ReceivedKBps": 267.29,
+          "UnreliableSentKBps": 3.41,
+          "MaxAlive": 209,
+          "Wall": [
+            8.5574,
+            8.4185,
+            11.5083,
+            13.8894,
+            45.1807
+          ],
+          "Update": [
+            0.6143,
+            0.5321,
+            1.1353,
+            1.3849,
+            4.2858
+          ],
+          "LateUpdate": [
+            2.6791,
+            2.7048,
+            3.6562,
+            4.2115,
+            6.7576
+          ],
+          "FixedUpdate": [
+            0.162,
+            0.0016,
+            0.4698,
+            0.615,
+            1.1952
+          ],
+          "PostLateUpdate": [
+            4.2014,
+            4.114,
+            5.6665,
+            6.8615,
+            18.8565
+          ],
+          "Physics2D": [
+            0.0042,
+            0.0,
+            0.0115,
+            0.0161,
+            0.0919
+          ],
+          "Spawns": {
+            "枫叶柱发射器_无双风神": 580,
+            "风墙气流_无双风声": 52,
+            "射命丸文_枫叶弹_加速": 2301
+          },
+          "TraceSha256": "7f8da48c09b490f0943972f97b9205891c9e2bff94a3ce8b5e5067b47fe7c2d2",
+          "MeasurementSha256": "4abb8bbd093e5b520c56c123898612142db78df337b201dce5464252913ab103"
         }
-      ]
-    },
-    "delay-100ms": {
-      "ReportSha256": "ae610e0afb7ee146ddc2bc9351973439d326f4607b648d1f82317bff719c99c6",
-      "Peers": [
-        {
-          "Role": "host",
-          "Passed": true,
-          "ExitCode": 0,
-          "ReleaseTestBuild": true,
-          "FormalSavesUnchanged": true,
-          "NonBattleMessages": {
-            "NativeMenuSprite": 8
+      },
+      "direct-after": {
+        "Alignment": {
+          "ComparedFrames": 1584,
+          "Counts": {
+            "Peak": [
+              159,
+              159
+            ],
+            "Mean": [
+              114.278,
+              115.663
+            ]
           },
-          "BattleErrors": 0,
-          "LogSha256": "b230452494be2127485d6bc3242959531ed200b7efa46d08b0aacb11e786446f",
-          "Checks": [
-            "listen",
-            "first Ready opens the story prompt",
-            "expedition invitation started",
-            "compass has no edge status text",
-            "B compass is over frozen A999",
-            "B compass blocks the native pause page",
-            "equipment book has no edge status text",
-            "B ordinary Boss scene with retained HeroRun",
-            "practice panel and permissions whole",
-            "preview keeps current battle",
-            "independent draft 0",
-            "unchanged or discarded draft 0",
-            "independent draft 1",
-            "unchanged or discarded draft 1",
-            "independent draft 2",
-            "unchanged or discarded draft 2",
-            "independent draft 3",
-            "host applied both drafts to original encounter",
-            "practice panel and permissions restarted",
-            "stage starts with both loadouts",
-            "practice panel and permissions paused-wind",
-            "smoke visible in pause",
-            "paused smoke clock",
-            "defeat shown alone",
-            "retry belongs to host",
-            "retry cleared old smoke",
-            "defeat shown alone",
-            "retry belongs to host",
-            "challenge battle ready",
-            "practice panel and permissions guest-return",
-            "return preserves room and first camp",
-            "HP retained after retry and guest return",
-            "shop after guest return",
-            "expedition invitation started",
-            "practice panel and permissions host-settings",
-            "settings kept the room and HP",
-            "S03 expedition exit settled as an empty first camp"
+          "ClockLagMs": [
+            47.3467,
+            46.0968,
+            59.5932,
+            65.1199,
+            70.816
           ],
-          "Screenshots": {
-            "apply.png": "ba20d744c0ecc16124fae68f7ccc85a8750aa9e265f1eaa1285f4a7d344fbe49",
-            "aya-selection.png": "6d8b27b7ae247d2a987dca7c1213e35abdfd5c1355c599aff9ac117cf5997621",
-            "back-0.png": "79ec2f776caafd11354176ec9d01f46b07f8cc600ae10d704cfc9aaeb5f4106f",
-            "back-1.png": "79ec2f776caafd11354176ec9d01f46b07f8cc600ae10d704cfc9aaeb5f4106f",
-            "back-2.png": "79ec2f776caafd11354176ec9d01f46b07f8cc600ae10d704cfc9aaeb5f4106f",
-            "camp-again.png": "231650caa30492e78028f176d42de16673c453199be7a8d585245aedf379feaf",
-            "challenge.png": "8314c83fea04206e6765db5185f76e0a575b427453adbd73d970ecb7acd8512f",
-            "defeat-0.png": "930f019178580bf7d73dabefd415f5e57273079d152471bf0d99786a80432720",
-            "defeat-1.png": "133d484a06787cbfa463cb362f50c273691cded3e75b44252f2b9f3d32aabe6a",
-            "editing.png": "cfadddc30ecc969700b310ff98afb874898f1c6de2cd45f7f4b0749059609c7b",
-            "free-camp.png": "9589eff0d0f8d0062e4c620dc9bedd8cfd65ef54d8cca232aa3a2352864c024a",
-            "guest-return.png": "a9ed8e9ffa6b4566fd557d18a35219a490b4dbe29c9cb9526b9ce25b826f4e83",
-            "host-settings.png": "6b23b409cc67e46c49294fcc831d54b835776ee789962baa8433a63fa70ec48b",
-            "paused-wind.png": "425dcf534d799ee70bb52215e410116e5ddaf604112ad7e4cb96e67f8691e692",
-            "repeated-wind.png": "61ef32927d1eab281588cf57b47623f2dfba6ac835adf3fa0b55db552ab351ec",
-            "restarted.png": "6662d0f22a7d7baae368231f5a165e23c14531dc6e74776d68867f1b80554aa4",
-            "resumed-wind.png": "22c4cf7c82edcbf2009d11414c24db29adc57d5c005e726f35eab10b5f8512a1",
-            "retry-0.png": "fb0f23f706b23209969c57f605900ee7517ca459dcfb2c2a8ebfec366cbc8734",
-            "retry-1.png": "b40eb44bb6f3c37b4deb968faf7dc229ca9292a03ae13a31c2c03f301d279fe0",
-            "return-camp.png": "8d66bff8a2159fff1129c614dc5c0f36a962cf55ffdc893e299fdaf36c6d786a",
-            "whole.png": "e90f5751d3a8b275f66197ba7282f32e151877cbb4be4bb225d3b3fbf4e15b62",
-            "wind-0.png": "ff00362a7120897fff160c0f625270fbb0f8fa919c87f53b4ee00d5edc6d866f",
-            "wind-1.png": "9d8a606cc4c3efef8ac5e80419d48f0eac4f515d1c3ec15469c540153dd84e82"
+          "leaf": {
+            "Trials": 181017,
+            "Missing": 0,
+            "Extra": 0,
+            "Error": [
+              0.0146,
+              0.0029,
+              0.0723,
+              0.1769,
+              1.8646
+            ],
+            "Angle": [
+              0.1345,
+              0.0024,
+              0.0033,
+              2.4283,
+              93.9244
+            ],
+            "AgeMs": [
+              -23.8633,
+              -25.3372,
+              -2.6016,
+              6.4316,
+              64.6057
+            ],
+            "GT100ms": 0.0
+          },
+          "smoke": {
+            "Trials": 9328,
+            "Missing": 0,
+            "Extra": 0,
+            "Error": [
+              0.0005,
+              0.0,
+              0.0002,
+              0.0004,
+              0.3952
+            ],
+            "AgeMs": [
+              -30.9557,
+              -30.7312,
+              -19.5312,
+              -11.0397,
+              -2.2659
+            ],
+            "GT100ms": 0.0
           }
         },
-        {
-          "Role": "client",
-          "Passed": true,
-          "ExitCode": 0,
-          "ReleaseTestBuild": true,
-          "FormalSavesUnchanged": true,
-          "NonBattleMessages": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "LogSha256": "fe3c22ce1d6194237dee9d0a5da6657655d3480a9f67113326a78ff04c2fb507",
-          "Checks": [
-            "connect",
-            "first Ready opens the story prompt",
-            "compass has no edge status text",
-            "B compass is over frozen A999",
-            "B compass blocks the native pause page",
-            "equipment book has no edge status text",
-            "B ordinary Boss scene with retained HeroRun",
-            "practice panel and permissions whole",
-            "guest cannot change preview",
-            "preview keeps current battle",
-            "independent draft 0",
-            "unchanged or discarded draft 0",
-            "independent draft 1",
-            "unchanged or discarded draft 1",
-            "independent draft 2",
-            "unchanged or discarded draft 2",
-            "independent draft 3",
-            "host applied both drafts to original encounter",
-            "practice panel and permissions restarted",
-            "stage starts with both loadouts",
-            "practice panel and permissions paused-wind",
-            "smoke visible in pause",
-            "paused smoke clock",
-            "defeat shown alone",
-            "retry belongs to host",
-            "retry cleared old smoke",
-            "defeat shown alone",
-            "retry belongs to host",
-            "challenge battle ready",
-            "practice panel and permissions guest-return",
-            "return preserves room and first camp",
-            "HP retained after retry and guest return",
-            "practice panel and permissions host-settings",
-            "settings kept the room and HP"
+        "Host": {
+          "N": 1106,
+          "FPS": 52.0,
+          "GC0": 2,
+          "SentKBps": 232.2,
+          "ReceivedKBps": 3.41,
+          "UnreliableSentKBps": 196.81,
+          "MaxAlive": 172,
+          "Wall": [
+            19.2397,
+            18.9584,
+            26.1373,
+            32.6181,
+            66.5671
           ],
-          "Screenshots": {
-            "aya-selection.png": "aa2c6f99d7896e6ca12a196508dd95bcf975aabe39c8656320299cb2cc8683fa",
-            "back-0.png": "037c41daa39c10245aa0076368a9a47e4b11c24ec709c8e14bc4e98394f7e6b0",
-            "back-1.png": "037c41daa39c10245aa0076368a9a47e4b11c24ec709c8e14bc4e98394f7e6b0",
-            "back-2.png": "037c41daa39c10245aa0076368a9a47e4b11c24ec709c8e14bc4e98394f7e6b0",
-            "camp-again.png": "bba347e75e93af483915ac039a77138f6019823e236e1f2eac6c40e917e6fe8b",
-            "challenge.png": "0eaf3b07b32b231bc0c44f818e164f4e627c4563fc5dfed247f15507b05d67b3",
-            "defeat-0.png": "3375850f1324fa790c43f9d47e3c282bcba6253ce65c931ffd1634e49fc4ebb0",
-            "defeat-1.png": "e4d436995ae7d87b58ba90f936af046d9a880d5eb152f7d375c60b3c7b06fac0",
-            "editing.png": "a814df835c54230531e1ab408bb2616d46cd675b73f97688f5fef08e95099291",
-            "free-camp.png": "c8ed9d3c9db8d6c3955f137b1583861c7eba35b35ff1f647bafc970174cccc8e",
-            "guest-return.png": "6564a7112f421cce78903f3c973fd658ffd86e6eac8041065b182190249ff9f9",
-            "host-settings.png": "3b759fc45ed86c2e2d9340b03bd5d6ba3d800e2450efbcf64317761a7c1f6a80",
-            "paused-wind.png": "0d3a4c25c6fcbc5b9e05d82381d3bfd3244b0c707a8e0f22d0bc220352b4dbee",
-            "repeated-wind.png": "231e708ababd2f23136969e725c15caee6943cdf0dc642d30acdb4dafc11e104",
-            "restarted.png": "94dd3acfe6055e2d05e730bf359e32de5e5f08bfe7b8ee0a8864be556932b2d5",
-            "resumed-wind.png": "7a3ae247821d84619e7c6221268f439143cd498adb44b7004e1fb42fe1f23485",
-            "retry-0.png": "4868993115e11296874bba214dadad57ae46a48c990554eb8e5a6520a977f23e",
-            "retry-1.png": "a7a969930916804e894aaa47d8ba148f73d02497478e4446d864fe5d7daea53c",
-            "whole.png": "2c32eb1321db0c9a7cbe9b6d7e68911504acadd8a5493007e32384534fefd60a",
-            "wind-0.png": "1173002e1938eb22091df666961e179f94071bf3348466c94917b7f3b07b068d",
-            "wind-1.png": "39010f9fbc057b10dd9bd8ddab3c9d0d1e5f984e24c7394074d3524e467edcfd"
-          }
+          "Update": [
+            4.0007,
+            3.7773,
+            5.5373,
+            7.8601,
+            42.1844
+          ],
+          "LateUpdate": [
+            2.2863,
+            2.2065,
+            3.283,
+            4.2788,
+            16.0647
+          ],
+          "FixedUpdate": [
+            4.4918,
+            4.58,
+            7.5116,
+            11.4374,
+            16.0643
+          ],
+          "PostLateUpdate": [
+            6.0487,
+            5.9488,
+            7.6205,
+            9.6969,
+            16.8923
+          ],
+          "Physics2D": [
+            1.7421,
+            1.7419,
+            3.1812,
+            4.6414,
+            11.1175
+          ],
+          "TraceSha256": "7d9a16fa1b469e2e710ddd488872b542902333e272c568fb93f3d19015d80380",
+          "MeasurementSha256": "92e87070663121c02f7bc73995bc9246ffa9eaf60266421750672d58b3b8aae0"
+        },
+        "Client": {
+          "N": 2840,
+          "FPS": 133.6,
+          "GC0": 1,
+          "SentKBps": 3.41,
+          "ReceivedKBps": 231.87,
+          "UnreliableSentKBps": 3.41,
+          "MaxAlive": 172,
+          "Wall": [
+            7.4862,
+            7.266,
+            9.9246,
+            12.1938,
+            41.3431
+          ],
+          "Update": [
+            0.614,
+            0.5494,
+            1.0148,
+            1.2226,
+            2.6684
+          ],
+          "LateUpdate": [
+            1.508,
+            1.4114,
+            2.2147,
+            3.2393,
+            6.763
+          ],
+          "FixedUpdate": [
+            0.1448,
+            0.0013,
+            0.4609,
+            0.5936,
+            2.2959
+          ],
+          "PostLateUpdate": [
+            4.3807,
+            4.2668,
+            5.8014,
+            6.8148,
+            14.4687
+          ],
+          "Physics2D": [
+            0.0038,
+            0.0,
+            0.0115,
+            0.0173,
+            0.0718
+          ],
+          "Spawns": {
+            "风墙气流_无双风声": 52,
+            "射命丸文_枫叶弹_加速": 2240
+          },
+          "TraceSha256": "0046ff8265e4b8a7c01be62b83913833b65ad984041fd3a8c8416288fdec818c",
+          "MeasurementSha256": "40d0144472fd45474319c176578a8dbf2ae0a9de8c33479b99a808269b8ae9c1"
         }
-      ],
-      "Profile": "balanced-100ms",
-      "Directions": {
-        "client_to_host": {
-          "mean_injected_delay_ms": 50.0,
-          "mean_relay_delay_ms": 50.4977,
-          "received": 5992,
-          "forwarded": 5992,
-          "dropped": 0
+      },
+      "rtt100-before": {
+        "Alignment": {
+          "ComparedFrames": 1450,
+          "Counts": {
+            "Peak": [
+              156,
+              161
+            ],
+            "Mean": [
+              112.814,
+              114.301
+            ]
+          },
+          "ClockLagMs": [
+            115.3433,
+            106.6322,
+            163.599,
+            182.6369,
+            189.888
+          ],
+          "leaf": {
+            "Trials": 163581,
+            "Missing": 0,
+            "Extra": 0,
+            "Error": [
+              1.9409,
+              0.8899,
+              8.2935,
+              11.178,
+              15.9708
+            ],
+            "Angle": [
+              18.2589,
+              0.0024,
+              116.6615,
+              160.8478,
+              179.9916
+            ],
+            "AgeMs": [
+              121.3074,
+              108.8181,
+              318.1381,
+              367.9047,
+              462.471
+            ],
+            "GT100ms": 0.52776
+          },
+          "smoke": {
+            "Trials": 8476,
+            "Missing": 0,
+            "Extra": 0,
+            "Error": [
+              5.8612,
+              5.8202,
+              11.7223,
+              18.6809,
+              43.3315
+            ],
+            "AgeMs": [
+              142.0613,
+              128.3226,
+              366.4322,
+              451.8948,
+              560.8215
+            ],
+            "GT100ms": 0.57055
+          }
         },
-        "host_to_client": {
-          "mean_injected_delay_ms": 50.0,
-          "mean_relay_delay_ms": 50.5549,
-          "received": 15694,
-          "forwarded": 15694,
-          "dropped": 0
+        "Host": {
+          "N": 1075,
+          "FPS": 50.6,
+          "GC0": 2,
+          "SentKBps": 164.28,
+          "ReceivedKBps": 3.37,
+          "UnreliableSentKBps": 127.07,
+          "MaxAlive": 202,
+          "Wall": [
+            19.7748,
+            18.1137,
+            33.1202,
+            51.915,
+            120.8843
+          ],
+          "Update": [
+            4.1529,
+            3.682,
+            6.6005,
+            13.4315,
+            61.2598
+          ],
+          "LateUpdate": [
+            2.2173,
+            2.0395,
+            3.7292,
+            5.6482,
+            12.9268
+          ],
+          "FixedUpdate": [
+            4.6964,
+            4.4002,
+            10.68,
+            17.9889,
+            39.2256
+          ],
+          "PostLateUpdate": [
+            6.093,
+            5.7925,
+            9.0077,
+            11.89,
+            13.5544
+          ],
+          "Physics2D": [
+            1.8022,
+            1.7044,
+            3.8391,
+            6.1779,
+            17.2008
+          ],
+          "TraceSha256": "760b14e4c902bd4833984b2e593edc061470278d1791450a5225bcd13e57cb9e",
+          "MeasurementSha256": "578a69a720164b17c0841c663acb401f8a497d501e8c5807b304753e09277d11"
+        },
+        "Client": {
+          "N": 2342,
+          "FPS": 110.1,
+          "GC0": 1,
+          "SentKBps": 3.37,
+          "ReceivedKBps": 163.96,
+          "UnreliableSentKBps": 3.37,
+          "MaxAlive": 208,
+          "Wall": [
+            9.0803,
+            8.5561,
+            13.3157,
+            18.5573,
+            46.3488
+          ],
+          "Update": [
+            0.6224,
+            0.5587,
+            1.0109,
+            1.6421,
+            7.3052
+          ],
+          "LateUpdate": [
+            2.5976,
+            2.4801,
+            3.8267,
+            5.0605,
+            22.7687
+          ],
+          "FixedUpdate": [
+            0.2124,
+            0.0019,
+            0.5921,
+            1.2483,
+            6.0892
+          ],
+          "PostLateUpdate": [
+            4.6115,
+            4.3552,
+            6.8248,
+            9.1336,
+            35.9621
+          ],
+          "Physics2D": [
+            0.0047,
+            0.0,
+            0.0125,
+            0.0198,
+            0.1324
+          ],
+          "Spawns": {
+            "枫叶柱发射器_无双风神": 562,
+            "风墙气流_无双风声": 52,
+            "射命丸文_枫叶弹_加速": 2200
+          },
+          "TraceSha256": "8de7e4fa54553714ba70cd924b1bb0f314239faa92880078688d6a5507b85843",
+          "MeasurementSha256": "d543facc26b3eb7fcdca37a5ec02547e564f3139469c86501836516cc7a374c8"
+        }
+      },
+      "rtt100-after": {
+        "Alignment": {
+          "ComparedFrames": 1471,
+          "Counts": {
+            "Peak": [
+              151,
+              153
+            ],
+            "Mean": [
+              110.59,
+              112.336
+            ]
+          },
+          "ClockLagMs": [
+            123.2026,
+            113.8802,
+            170.9309,
+            187.8506,
+            199.1272
+          ],
+          "leaf": {
+            "Trials": 162678,
+            "Missing": 0,
+            "Extra": 0,
+            "Error": [
+              0.0228,
+              0.0044,
+              0.0978,
+              0.225,
+              1.4642
+            ],
+            "Angle": [
+              0.1628,
+              0.0024,
+              0.0079,
+              2.4327,
+              89.6458
+            ],
+            "AgeMs": [
+              -38.7919,
+              -37.5748,
+              -6.0654,
+              16.5329,
+              138.2828
+            ],
+            "GT100ms": 4e-05
+          },
+          "smoke": {
+            "Trials": 8748,
+            "Missing": 0,
+            "Extra": 0,
+            "Error": [
+              0.0024,
+              0.0,
+              0.0002,
+              0.1185,
+              0.4115
+            ],
+            "AgeMs": [
+              -48.9315,
+              -44.342,
+              -25.0626,
+              -9.9652,
+              23.4528
+            ],
+            "GT100ms": 0.0
+          }
+        },
+        "Host": {
+          "N": 905,
+          "FPS": 42.5,
+          "GC0": 2,
+          "SentKBps": 195.04,
+          "ReceivedKBps": 3.35,
+          "UnreliableSentKBps": 161.84,
+          "MaxAlive": 166,
+          "Wall": [
+            23.5194,
+            20.672,
+            42.157,
+            65.6327,
+            102.3327
+          ],
+          "Update": [
+            4.7339,
+            4.1313,
+            7.9357,
+            14.5082,
+            45.1626
+          ],
+          "LateUpdate": [
+            2.6098,
+            2.383,
+            4.3825,
+            6.8115,
+            11.2811
+          ],
+          "FixedUpdate": [
+            6.1879,
+            4.9226,
+            14.728,
+            25.1111,
+            47.5311
+          ],
+          "PostLateUpdate": [
+            6.9428,
+            6.3717,
+            10.7389,
+            14.3752,
+            70.5803
+          ],
+          "Physics2D": [
+            2.4211,
+            1.9246,
+            6.1068,
+            11.0097,
+            26.6338
+          ],
+          "TraceSha256": "7e66d391a5c796364fa9397a8d19f23ad17cc875dcb3c00edca3ffb9271a6a87",
+          "MeasurementSha256": "92ad4bcec8561b3fd9d2965514f5675329ed2a112766456a0f93eb2dca906bfd"
+        },
+        "Client": {
+          "N": 2484,
+          "FPS": 116.8,
+          "GC0": 1,
+          "SentKBps": 3.35,
+          "ReceivedKBps": 194.85,
+          "UnreliableSentKBps": 3.35,
+          "MaxAlive": 173,
+          "Wall": [
+            8.5646,
+            7.8259,
+            13.5961,
+            21.7496,
+            56.9238
+          ],
+          "Update": [
+            0.7068,
+            0.604,
+            1.2006,
+            1.864,
+            13.8765
+          ],
+          "LateUpdate": [
+            1.6934,
+            1.5511,
+            2.6676,
+            4.2291,
+            18.9503
+          ],
+          "FixedUpdate": [
+            0.2087,
+            0.0016,
+            0.6345,
+            1.539,
+            4.2166
+          ],
+          "PostLateUpdate": [
+            4.8795,
+            4.5544,
+            7.4408,
+            10.5871,
+            31.6988
+          ],
+          "Physics2D": [
+            0.0048,
+            0.0,
+            0.0132,
+            0.0223,
+            0.2353
+          ],
+          "Spawns": {
+            "风墙气流_无双风声": 52,
+            "射命丸文_枫叶弹_加速": 2089
+          },
+          "TraceSha256": "c37318ed8aede80a83c29fb6e0e22e88718f0cb4ef53e2ed11c6fb383674c951",
+          "MeasurementSha256": "0615eda03a77bcec6d2c92830b15e198c942d86d7af7e635591f5053babba5a6"
+        }
+      },
+      "cap60-before": {
+        "Alignment": {
+          "ComparedFrames": 1393,
+          "Counts": {
+            "Peak": [
+              158,
+              162
+            ],
+            "Mean": [
+              115.822,
+              117.238
+            ]
+          },
+          "ClockLagMs": [
+            108.9746,
+            106.0715,
+            129.1946,
+            134.3002,
+            138.5345
+          ],
+          "leaf": {
+            "Trials": 161340,
+            "Missing": 0,
+            "Extra": 0,
+            "Error": [
+              2.1219,
+              0.974,
+              9.0184,
+              11.7764,
+              23.1023
+            ],
+            "Angle": [
+              19.8899,
+              0.0024,
+              125.7184,
+              167.804,
+              179.9853
+            ],
+            "AgeMs": [
+              126.836,
+              116.6534,
+              313.7054,
+              360.7671,
+              443.8782
+            ],
+            "GT100ms": 0.54823
+          },
+          "smoke": {
+            "Trials": 8312,
+            "Missing": 0,
+            "Extra": 0,
+            "Error": [
+              6.9226,
+              6.6937,
+              12.7776,
+              39.1909,
+              50.3043
+            ],
+            "AgeMs": [
+              149.1963,
+              139.8392,
+              368.6829,
+              437.9272,
+              503.7308
+            ],
+            "GT100ms": 0.59697
+          }
+        },
+        "Host": {
+          "N": 1142,
+          "FPS": 53.7,
+          "GC0": 2,
+          "SentKBps": 171.0,
+          "ReceivedKBps": 3.4,
+          "UnreliableSentKBps": 132.92,
+          "MaxAlive": 197,
+          "Wall": [
+            18.6262,
+            17.481,
+            28.4816,
+            43.4178,
+            59.6494
+          ],
+          "Update": [
+            3.3997,
+            3.01,
+            5.77,
+            9.6344,
+            26.4451
+          ],
+          "LateUpdate": [
+            1.873,
+            1.7027,
+            3.2356,
+            4.285,
+            9.0708
+          ],
+          "FixedUpdate": [
+            3.9132,
+            3.6784,
+            8.6683,
+            15.569,
+            28.8828
+          ],
+          "PostLateUpdate": [
+            5.2431,
+            4.9066,
+            7.9099,
+            10.4235,
+            26.5004
+          ],
+          "Physics2D": [
+            1.5565,
+            1.4093,
+            3.2324,
+            7.0432,
+            20.6214
+          ],
+          "TraceSha256": "25eb39a8b73c6e593075995c73d3ef1ebf255613a761f3f3f2f68e112ce9e401",
+          "MeasurementSha256": "526a0929c575dff7048e5fca9f41d7db94380e15a177e1f460082f0d6e2d96a5"
+        },
+        "Client": {
+          "N": 1274,
+          "FPS": 59.9,
+          "GC0": 1,
+          "SentKBps": 3.41,
+          "ReceivedKBps": 170.66,
+          "UnreliableSentKBps": 3.41,
+          "MaxAlive": 206,
+          "Wall": [
+            16.7002,
+            16.6465,
+            19.1625,
+            20.9414,
+            36.4773
+          ],
+          "Update": [
+            0.6929,
+            0.6564,
+            1.0597,
+            1.3296,
+            6.5695
+          ],
+          "LateUpdate": [
+            2.5548,
+            2.4539,
+            3.7602,
+            4.9576,
+            10.1468
+          ],
+          "FixedUpdate": [
+            0.3293,
+            0.3555,
+            0.5416,
+            0.7624,
+            1.244
+          ],
+          "PostLateUpdate": [
+            4.225,
+            4.0656,
+            5.7785,
+            6.7585,
+            15.6239
+          ],
+          "Physics2D": [
+            0.0082,
+            0.0091,
+            0.0129,
+            0.0181,
+            0.0461
+          ],
+          "Spawns": {
+            "枫叶柱发射器_无双风神": 570,
+            "风墙气流_无双风声": 52,
+            "射命丸文_枫叶弹_加速": 2261
+          },
+          "TraceSha256": "e067d7a22be8172b9dd013bdf0f6cfa8c79c3c1a84cc10b60c662fcd2a8f30c0",
+          "MeasurementSha256": "fedc6267d8f414abd775eedad37f97bda02897de86a30401bd849273af77f961"
+        }
+      },
+      "cap60-after": {
+        "Alignment": {
+          "ComparedFrames": 1397,
+          "Counts": {
+            "Peak": [
+              161,
+              163
+            ],
+            "Mean": [
+              124.081,
+              125.369
+            ]
+          },
+          "ClockLagMs": [
+            103.5804,
+            102.6077,
+            113.3858,
+            127.4498,
+            131.6986
+          ],
+          "leaf": {
+            "Trials": 173341,
+            "Missing": 0,
+            "Extra": 0,
+            "Error": [
+              0.0234,
+              0.0063,
+              0.0969,
+              0.2437,
+              1.6389
+            ],
+            "Angle": [
+              0.2016,
+              0.0024,
+              0.0104,
+              3.7001,
+              90.6978
+            ],
+            "AgeMs": [
+              -28.3448,
+              -27.9846,
+              -6.0959,
+              -0.5035,
+              34.5459
+            ],
+            "GT100ms": 0.0
+          },
+          "smoke": {
+            "Trials": 8316,
+            "Missing": 0,
+            "Extra": 0,
+            "Error": [
+              0.0023,
+              0.0,
+              0.0002,
+              0.1213,
+              0.3782
+            ],
+            "AgeMs": [
+              -35.0366,
+              -36.6287,
+              -20.5002,
+              -10.643,
+              0.6638
+            ],
+            "GT100ms": 0.0
+          }
+        },
+        "Host": {
+          "N": 1240,
+          "FPS": 58.3,
+          "GC0": 2,
+          "SentKBps": 263.7,
+          "ReceivedKBps": 3.41,
+          "UnreliableSentKBps": 225.83,
+          "MaxAlive": 175,
+          "Wall": [
+            17.1487,
+            16.8242,
+            22.3471,
+            30.1408,
+            49.5772
+          ],
+          "Update": [
+            2.9695,
+            2.8061,
+            4.3878,
+            5.7785,
+            17.9673
+          ],
+          "LateUpdate": [
+            1.7162,
+            1.6198,
+            2.5381,
+            3.2495,
+            19.111
+          ],
+          "FixedUpdate": [
+            3.2295,
+            3.4887,
+            5.3231,
+            9.1764,
+            21.2145
+          ],
+          "PostLateUpdate": [
+            4.4607,
+            4.2515,
+            6.0329,
+            8.4362,
+            33.578
+          ],
+          "Physics2D": [
+            1.2723,
+            1.3327,
+            2.3654,
+            4.3176,
+            8.6613
+          ],
+          "TraceSha256": "b8e1c6ba9d6eaf92d140b7e3dd570f08dd0c23cd8426af7a3f9291bfd5bbf3fa",
+          "MeasurementSha256": "62c2dd915e08485cccf26a24d215e9b3bffe320583af45bb81eee2dd27cbc902"
+        },
+        "Client": {
+          "N": 1275,
+          "FPS": 59.9,
+          "GC0": 1,
+          "SentKBps": 3.41,
+          "ReceivedKBps": 263.26,
+          "UnreliableSentKBps": 3.41,
+          "MaxAlive": 184,
+          "Wall": [
+            16.687,
+            16.6363,
+            18.6056,
+            19.9346,
+            35.6439
+          ],
+          "Update": [
+            0.7683,
+            0.7643,
+            1.1036,
+            1.3516,
+            3.5581
+          ],
+          "LateUpdate": [
+            1.5242,
+            1.436,
+            2.3182,
+            3.1104,
+            5.5233
+          ],
+          "FixedUpdate": [
+            0.3181,
+            0.3502,
+            0.5034,
+            0.6895,
+            1.028
+          ],
+          "PostLateUpdate": [
+            3.8111,
+            3.7538,
+            4.9852,
+            6.0999,
+            14.2274
+          ],
+          "Physics2D": [
+            0.0087,
+            0.009,
+            0.0135,
+            0.0211,
+            0.3063
+          ],
+          "Spawns": {
+            "风墙气流_无双风声": 52,
+            "射命丸文_枫叶弹_加速": 2397
+          },
+          "TraceSha256": "ae49349444d7f347b0335e19e0342f05b653623784d1c808777651783d5ade0b",
+          "MeasurementSha256": "504de2782fd5977214459bdfe5aa3b6dc030e35e38d03704f37bdb9ea2ee1c11"
         }
       }
-    },
-    "lobby": {
-      "ReportSha256": "09becc253907a6fa7975ba095dcbcf8cf0cf2e7de6f464747e5d367bfb27674c",
-      "Peers": [
-        {
-          "Role": "host",
-          "Passed": true,
-          "ExitCode": 0,
-          "ReleaseTestBuild": true,
-          "FormalSavesUnchanged": true,
-          "NonBattleMessages": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "LogSha256": "10a922dda4af9bcc93dbd943c0905de9a73a9087b82df4c9e66ac52532a7406a",
-          "Checks": [
-            "LOBBY PASS entry opens with four scrapbook tabs",
-            "LOBBY PASS locked solo entry",
-            "LOBBY PASS 03-viewA-settings text stays within 1920x1080",
-            "LOBBY PASS Q / left trigger opens the previous tab",
-            "LOBBY PASS E / right trigger opens the next tab",
-            "LOBBY PASS room has exactly three tabs",
-            "LOBBY PASS room settings keep the active session",
-            "LOBBY PASS room settings toggle P2 recolor independently",
-            "LOBBY PASS room tab restores both seats without leaving",
-            "LOBBY PASS cancel solo leaves native bindings",
-            "LOBBY PASS room HP minimum",
-            "LOBBY PASS room HP maximum",
-            "LOBBY PASS room replaces solo with co-op settings",
-            "LOBBY PASS host edits room HP before guest arrives",
-            "LOBBY PASS host-coop-settings text stays within 1920x1080",
-            "LOBBY PASS room tab cycles from co-op settings to seats",
-            "LOBBY PASS cancelling the warning leaves player unready",
-            "LOBBY PASS readiness locks room HP",
-            "LOBBY PASS unready host keeps the room HP",
-            "LOBBY PASS mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
-            "LOBBY PASS co-op settings open inside native pause",
-            "LOBBY PASS pause settings toggle outlines independently",
-            "LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
-            "LOBBY PASS pause settings toggle P2 recolor",
-            "LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
-            "LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
-            "LOBBY PASS pause settings toggle player arrows",
-            "LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
-            "LOBBY PASS pause settings palette 1",
-            "LOBBY PASS pause settings palette 2",
-            "LOBBY PASS pause settings palette 3",
-            "LOBBY PASS pause settings palette 4",
-            "LOBBY PASS pause settings palette 5",
-            "LOBBY PASS mouse ray reaches lobby.savePerformance on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
-            "LOBBY PASS B returns to the native settings",
-            "LOBBY PASS single-player pause list restored",
-            "LOBBY PASS room released before entering solo"
-          ],
-          "Screenshots": {}
-        },
-        {
-          "Role": "guest",
-          "Passed": true,
-          "ExitCode": 0,
-          "ReleaseTestBuild": true,
-          "FormalSavesUnchanged": true,
-          "NonBattleMessages": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "LogSha256": "6f0cf2d4a4eff8ea0ae6cd15be7c653eb0c5817767ba4f897f142c1da2f6eb96",
-          "Checks": [
-            "LOBBY PASS entry opens with four scrapbook tabs",
-            "LOBBY PASS locked solo entry",
-            "LOBBY PASS guest-settings text stays within 1280x720",
-            "LOBBY PASS Q / left trigger opens the previous tab",
-            "LOBBY PASS E / right trigger opens the next tab",
-            "LOBBY PASS guest receives read-only Boss HP",
-            "LOBBY PASS mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
-            "LOBBY PASS co-op settings open inside native pause",
-            "LOBBY PASS pause settings toggle outlines independently",
-            "LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
-            "LOBBY PASS pause settings toggle P2 recolor",
-            "LOBBY PASS mouse ray reaches visual.tint on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
-            "LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
-            "LOBBY PASS pause settings toggle player arrows",
-            "LOBBY PASS mouse ray reaches visual.arrows on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
-            "LOBBY PASS pause settings palette 1",
-            "LOBBY PASS pause settings palette 2",
-            "LOBBY PASS pause settings palette 3",
-            "LOBBY PASS pause settings palette 4",
-            "LOBBY PASS pause settings palette 5",
-            "LOBBY PASS mouse ray reaches lobby.savePerformance on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
-            "LOBBY PASS B returns to the native settings",
-            "LOBBY PASS mouse ray reaches pause.coop on the native settings sheet (pause.coop, 背景, 暂停页面(Clone))",
-            "LOBBY PASS mouse ray reaches lobby.leave on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
-            "LOBBY PASS mouse ray reaches lobby.leave on the native settings sheet (tipContent(Clone), 背景, 暂停页面(Clone))",
-            "LOBBY PASS single-player pause list restored"
-          ],
-          "Screenshots": {}
-        },
-        {
-          "Role": "third",
-          "Passed": true,
-          "ExitCode": 0,
-          "ReleaseTestBuild": true,
-          "FormalSavesUnchanged": true,
-          "NonBattleMessages": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "LogSha256": "852af8a09b45354140a0b282652da79e4afc23d406625305fe8d8bc1249d40e6",
-          "Checks": [
-            "LOBBY PASS entry opens with four scrapbook tabs",
-            "LOBBY PASS locked solo entry",
-            "LOBBY PASS third-settings text stays within 2560x1440",
-            "LOBBY PASS Q / left trigger opens the previous tab",
-            "LOBBY PASS E / right trigger opens the next tab"
-          ],
-          "Screenshots": {}
-        }
-      ],
-      "Screenshots": {
-        "01-lobby-no-back.png": "75b9553eb649d34813c4ea06c3ee4aed6e72748dc88936b9ae06d6b12cdf2ee7",
-        "01-viewA-create.png": "cae530e74e93347f1c30cc8c97be947bb1d97fa44708133aef1857bf85414836",
-        "02-viewA-join.png": "ddbd6cf2ff8f887a9e423fcff2ebe9efd1ed958aa9a5c41a4b46e3fe6ae979f7",
-        "03-viewA-settings.png": "2a96ab32676726f017a4535173aebab71d20535880783364c1155fc9e26d37ac",
-        "04-viewB-room.png": "1c3c7b4d05d970b0f0ac6899fa5f0226f3660e52e351ebdd8be51e8c0d17a8c2",
-        "guest-entry.png": "60b7ee11f564871f179f09f1ff2c24834081170ce838834d3531e9c10cfc1987",
-        "guest-join.png": "42f71ffaeeab6a33d1d52c4fb67662867e09c1359042b53a50ec4f52871ebb1a",
-        "guest-pause-settings.png": "1cc8bc0395384b0ccf7e306c7950b7e99e798eea59d58bbc80437506c00ae6af",
-        "guest-pause.png": "b4a3d93ef9fcf20c573c555032f3807c1dbf2e7eb3eb2c073fb10489c7926f8b",
-        "guest-room.png": "b6518d1bb32c95701a5ea904fe44dce4533b5f909d1bbf43c689f7bac305469d",
-        "guest-settings.png": "0e2001489484b86fef15903991fccbb3f59e7730e3d8ddc4272fe4d222c6407b",
-        "host-coop-settings.png": "3704c2daea108152af119e30a71b084fa31662940aaf6991dcd358e9b9d58b40",
-        "host-join.png": "cdfa7cc03b9da7ce941d742a58b1ac8a525cbcef83b666a23dc5af7358be9557",
-        "host-pause-settings.png": "e01c86a456aa906d8bf426a4d201d5bfc6c3bb36cd0cb5b63401ce685919f530",
-        "host-pause.png": "3e4edeb38f7f47b68d1314e86b2ca6d9deaa77f7bef867d2953083fa9f3c9ae7",
-        "host-room-1440.png": "4c969e7484d00e0f9e9c5ee478d0d314cc5319cb52c3bff9a48ce4b271c7622e",
-        "host-room.png": "d505cd3a49fffb58e7bc37b99bb6df7b285af04c7b7a2b21810ca7957c090a0f",
-        "kick_fix.png": "b51cbb1c4c3189db37fab8f316260b842de93c38bed181d2398c9885f08970aa",
-        "lobby.invalidPort.png": "8d68fa35ba4dc657322c5a45b8ca3c1609b7ee493b7cf7fa2da46a97c2436a91",
-        "network.full.png": "51f569711669d84751f869bb59c40a4631d25fe73d170d2a1037905900f2abe2",
-        "network.guestLeft.png": "6a01954826574aca76cbe5621d5392c5639de38e288ed2aa49c2333809a07843",
-        "network.kicked.png": "061e5b53e04d03b14202244cf36b49a0d3f56598d0608e0934a6067d1f954560",
-        "network.version.png": "92df4540a59ee56c1c1d6dc85518d28b1bd92fdeb220ad9e1a343992663681a9",
-        "third-entry.png": "b133cf82903aadbebd8eee32e7fb65a8f4fdd1674627c367a2d7cae2e858e5d2",
-        "third-join.png": "e0182df05fab7a3dde966e6a2975d094b61d57e66cee4f0238bfc41f5a959ef9",
-        "third-settings.png": "51c1614e429434da2f0e70121e7402c92fd7663c1a7084daed2ac46d3c7e10e7"
-      }
-    },
-    "equipment": {
-      "ReportSha256": "075a42a54f64bd83ac1b4c4305bc1eb89a8a57778632c0f3a8d6ce6732cf559d",
-      "Peers": [
-        {
-          "Role": "l",
-          "Passed": true,
-          "ExitCode": 0,
-          "ReleaseTestBuild": true,
-          "FormalSavesUnchanged": true,
-          "NonBattleMessages": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "LogSha256": "d0f516d2a7fd6302c028a8114886960508903c2a3902b17e100c0094127c3b8d",
-          "Checks": [
-            "LOADOUTTEST overload allowed to 15, rejected at 16",
-            "LOADOUTTEST PASS original book, raycast mouse clicks, drag/drop, right-click removal, controller callbacks, slots and strength checks",
-            "ENCOUNTERUI PASS original clipboard, raycast boss/phase clicks, native challenge checkbox and max practice budget"
-          ],
-          "Screenshots": {
-            "encounter-challenges.png": "ac0ffee96eba6a87817eebba54a2fabfa6c344495c82a02c1b3fd293a3528c3f",
-            "encounter-practice.png": "2c76870551001aaad3463b612cc37d3e83f7af2196e90fa756d26095321daeda",
-            "loadout-spells.png": "00a166bc8216e3ddd4b739b438e208af6427d048268c6d5e475f84671a82e47c",
-            "loadout-weapons.png": "4f68297d2a14b1a34c408813da1660e10bb03f403304d7d8e5d3d10d1c0ef58a",
-            "overflow.png": "2c5930ceab7cd73cf59bccb68fb7117930a6a0fce571fee81ca4e4a2c79f9192",
-            "overload.png": "55cf098b73badb6d5b9d670874dca880c94c9ecac5d43e83a361391c0c2f24ad"
-          }
-        }
-      ]
-    },
-    "host-return": {
-      "ReportSha256": "71ae86ac3fc22497747056862f4fb315998ec0dfa419fbcbcbb2cecf285c7790",
-      "Peers": [
-        {
-          "Role": "host",
-          "Passed": true,
-          "ExitCode": 0,
-          "ReleaseTestBuild": true,
-          "FormalSavesUnchanged": true,
-          "NonBattleMessages": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "LogSha256": "e7e9baf916137de009b88553e4f1b2a09fa1628d7a399f47413081b9540e157e",
-          "Checks": [
-            "listen",
-            "first Ready opens the story prompt",
-            "expedition invitation started",
-            "compass has no edge status text",
-            "B compass is over frozen A999",
-            "B compass blocks the native pause page",
-            "equipment book has no edge status text",
-            "B ordinary Boss scene with retained HeroRun",
-            "return preserves room and first camp",
-            "S03 expedition exit settled as an empty first camp"
-          ],
-          "Screenshots": {}
-        },
-        {
-          "Role": "client",
-          "Passed": true,
-          "ExitCode": 0,
-          "ReleaseTestBuild": true,
-          "FormalSavesUnchanged": true,
-          "NonBattleMessages": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "LogSha256": "aa97a3c5e5c7d84eb3c7628ab8036f2589d3de679dd0571115b7cb90d255f7c8",
-          "Checks": [
-            "connect",
-            "first Ready opens the story prompt",
-            "compass has no edge status text",
-            "B compass is over frozen A999",
-            "B compass blocks the native pause page",
-            "equipment book has no edge status text",
-            "B ordinary Boss scene with retained HeroRun",
-            "return preserves room and first camp"
-          ],
-          "Screenshots": {}
-        }
-      ]
     }
   },
-  "SmokeProbe": {
-    "smoke-before": {
-      "host": {
-        "Samples": 40,
-        "LiveEmitterSamples": 204,
-        "PeakLiveEmitters": 8,
-        "FramesWithSmoke": 32,
-        "DistinctPositions": 204,
-        "PlayingSamples": 204,
-        "Screenshot19Sha256": "1e6580b8c298af0e053d2cdb2033940a5bde69c57d5fca1ac5b24e2c6f992c20"
-      },
-      "client": {
-        "Samples": 40,
-        "LiveEmitterSamples": 0,
-        "PeakLiveEmitters": 0,
-        "FramesWithSmoke": 0,
-        "DistinctPositions": 0,
-        "PlayingSamples": 0,
-        "Screenshot19Sha256": "5877235f10484812572b38f3466694fc841b9bee721f2834783959d4bcc7862f"
-      }
-    },
-    "smoke-after": {
-      "host": {
-        "Samples": 40,
-        "LiveEmitterSamples": 208,
-        "PeakLiveEmitters": 8,
-        "FramesWithSmoke": 32,
-        "DistinctPositions": 208,
-        "PlayingSamples": 208,
-        "Screenshot19Sha256": "ffce9d6d2b3755ed3700ff910a2c132a50f421d3ea4927c306dddf3c6720d20e"
-      },
-      "client": {
-        "Samples": 40,
-        "LiveEmitterSamples": 200,
-        "PeakLiveEmitters": 8,
-        "FramesWithSmoke": 32,
-        "DistinctPositions": 200,
-        "PlayingSamples": 200,
-        "Screenshot19Sha256": "8b0ec956d3fcb85e3460da530a00bd493182d807e1d40eb3346278efe2683676"
-      }
-    },
-    "Filter": "ef_color_05 with m_color_05, size > 1, particleCount > 0. Counts are samples across frames, not unique objects."
-  },
-  "Scope": "Isolated copies on one Windows PC. Game input events, not physical controllers. No WAN playtest.",
-  "EarlierDelayRuns": [
-    {
-      "GamePassed": false,
-      "ReportSha256": "031da5abcd5fa178bd05b6accf94c380b7b4ea3471edb6365ba73ec86ec6623f",
-      "Result": "Guest timed out waiting for interactive pause after unchanged loadout. Cause unconfirmed."
-    },
-    {
-      "GamePassed": true,
-      "ReportSha256": "39112048b12a818e7a85f033de85baa6489ead2092f687468a8d18a0a91760ae",
-      "Result": "Diagnostic run completed"
-    }
-  ]
+  "EarlierRuns": [
+    "An intermediate unlimited trial hit the 4096 entity limit with 2373 empty maple launcher instances. Original cause of the burst undetermined. The final client no longer creates these empty launchers. No final comparison triggered this limit.",
+    "One earlier interaction trial timed out switching the elevator glyph. The full keyboard and virtual gamepad run then passed without changing the elevator.",
+    "Earlier protocol 29 acceptance coverage is preserved separately in verification-29-initial.json."
+  ],
+  "Scope": "Single Windows PC. No real second machine, WAN, or physical controller. The test harness supplies Unity events. The known missing native menu sprite is non-fatal. Diagnostic sampling was removed from both final builds.",
+  "Screenshots": {
+    "shop2/client/bags-guest.png": "9f1b2ead82f83be658eef70f4f4f8743b4fa835a73ba00684c16e427809d5634",
+    "shop2/client/bank-and-ice-guest.png": "2214e3bbab4132adda8952e20a81c607982c1a2776f98f4df754d9812c4be88f",
+    "shop2/client/bank-choices-guest.png": "817713d66a4e627bfd963a69417aee2b6bfb301f0e5f7eeb26aa1a7d98502003",
+    "shop2/client/bank-together-guest.png": "e8ae86f2aa933df7c90bd135aea075230e0feb3281261c83f4b45a4b3edb7369",
+    "shop2/client/coupon-after-guest.png": "bea908bfbf8789ccfe8aea4df87e30913772ece36f3b27a1852456c2c06884f5",
+    "shop2/client/coupon-before-guest.png": "4a59d411ac20cb751318ef6a2f9b3fe6e4b46b6bfef8b5203e0283826defdb39",
+    "shop2/client/inner-after-guest.png": "1912b7aa11258ac54e60792e8446fa1cd7d70df8bf924f12a9bfceff6b9f8e5c",
+    "shop2/client/inner-before-guest.png": "dd0a587d0b515f61d0166910786480b30506a561fcd1ea80f7fd705d8701af30",
+    "shop2/client/outer-after-guest.png": "1ed048a85135373a40a0dda8673e0db08cc652aa05e23a9e556a3ca26aa29d2f",
+    "shop2/client/outer-before-guest.png": "fe32651a0b72f64e5f82a39f36d9c32c3aa9bee0e360559294efaa55a9d4a7d6",
+    "shop2/client/refresh-guest.png": "77e12e4e3ebaffe88a9b6c70a5ce7c503bd7e9886d2a69a3e1356929281cbafd",
+    "shop2/client/shortcut-guest.png": "87e78ac6f5fd5615c519ef103b863ffae889f164b91522e5f5378c3e0cebfa35",
+    "shop2/client/wheel-guest.png": "cff52373771196fd92572921406205f87f9a95061031ddd79d5bb222d2de55b0",
+    "shop2/host/bags-host.png": "0c27cc7f70795e515e02fcee8ee24b62c39a290c2f504633f0bda43988454081",
+    "shop2/host/bank-and-ice-host.png": "5cf962c936e17e315c9ea9246680bd6d51103957903382d41cfd26bd69ff6ca5",
+    "shop2/host/bank-choices-host.png": "8c5d2d6723a9b4de86fa1ab8407dc57c4e26b06359843d5ff4fbc2051f228d32",
+    "shop2/host/bank-together-host.png": "016ebcf7bffabe869fa477b4c93b740c085cdc7ecaca65daa28ad29e02f301ce",
+    "shop2/host/coupon-after-host.png": "a0927bb66baf47dd360291419211995dcac1842277c5570843a822d312a30b3b",
+    "shop2/host/coupon-before-host.png": "b429d31d8eb5bf89806b28e1afc18fc38f10f918291fe4c99e9c23e83860e290",
+    "shop2/host/inner-after-host.png": "ede93ce2cf113fc544de900c0709fd43030c65b701658dd8b3487d94c2473ded",
+    "shop2/host/inner-before-host.png": "09dd92ddda7292ea99b3f737384ba4dde014eb3dcaaa050ef560e932d950a8b7",
+    "shop2/host/outer-after-host.png": "742c654ea2b0cab33ab45a2bc9de3fdf45ced18478e73fd7ed036df42ef2fb94",
+    "shop2/host/outer-before-host.png": "663b6f11d751c0123b19daa30a6c88e919b186f5433c3c5339c07fb185d9a8db",
+    "shop2/host/refresh-host.png": "6ce4c2b3a5f65066d5309a8c669f10f7a135b1851753cae47de7d614c21f5bc0",
+    "shop2/host/shortcut-host.png": "7b74a8d683b8bbf3ead499ba71aa33bec0ece0c58b2008ff44af9d93ce8d7a3b",
+    "shop2/host/wheel-host.png": "6a432ffed08b476058349336bc2fc2dd68287b6f3022f126d90e701605aee231",
+    "drag3/drag-1280.png": "b621ed7d8be46cd5b36d5d50270b0a0f775af389edf11a0c612aed5db0529e9a",
+    "drag3/drag-1920.png": "f119ec74f7289e081d0922ba2726ea787fffbc60f3a198b92e2af1aab8f07a06",
+    "drag3/drag-2560.png": "645fb41f9429556185f7f26df20cc9ee0969d35045d5a0e83e895da663d47bef",
+    "keys3/guest-battle.png": "eff8c3ea0a3a5e8c6f4decdda31f71eac4fa22706edbcb8e014c3c4cb7acc98f",
+    "keys3/guest-camp-personal-loadout.png": "3e8018daa5538dac4fe4c6fbfafdac0c29552095656b874fc2a49c5d7628558e",
+    "keys3/guest-camp.png": "aedb90764a133d8a4be79bcec1bfc61f2b33e8952d228b75fc0880b4c8b45628",
+    "keys3/guest-elevator-gamepad.png": "51180c8f076b99ec4b983aacd46fd8bdac86ab2e13dd69a35f3fb57b0ce025de",
+    "keys3/guest-merge.png": "f8f1977d8c9afac1207eb80e86bb031e4f90099c8fc2037673714f34075339a9",
+    "keys3/host-battle.png": "42236197592328abf4ebd61662412902e51313c6d1d622ac3ba50b1406a07cb8",
+    "keys3/host-camp-personal-loadout.png": "1ca4ec5345d5989f06481f759d071ffe2390f3a195ee70d1edbfb4e4021f1ae4",
+    "keys3/host-camp.png": "f6732885dc89726333e18894a144cd095b5404f387378565691bfc8b2eb49c0f",
+    "keys3/host-elevator-keyboard.png": "f6b3b8d8e4d053f3bb0a48e33b20f5585f36b5a8a725e37b7e31d01b6cbd8943",
+    "keys3/host-merge.png": "8ac2704dd1e9f3dbef40a4148ddc1dff81251c357fc7dff260b9acc2bc77cde8",
+    "practice2/client/aya-selection.png": "d93d156299397b933e047943f1a58813154f096755ef10dc0e87f30cef3f8f9b",
+    "practice2/client/back-0.png": "23bd3edb7cbe509f960e708b45cc4b0c38477c328bbaa006ebce649a17acccaf",
+    "practice2/client/back-1.png": "23bd3edb7cbe509f960e708b45cc4b0c38477c328bbaa006ebce649a17acccaf",
+    "practice2/client/back-2.png": "23bd3edb7cbe509f960e708b45cc4b0c38477c328bbaa006ebce649a17acccaf",
+    "practice2/client/camp-again.png": "47d07d4cbfab5caa5dba2e686731f4c6466ff4aee3f9a1adc254baad3e39faab",
+    "practice2/client/challenge.png": "a7770fa340302a68c099a647b33a0d34499d1f3f6c4e7c879949edd9d463c3dd",
+    "practice2/client/defeat-0.png": "56495fe0479f8307f93e42969d337f313ce4bb3e80ee17ceb071a5d57914a3f4",
+    "practice2/client/defeat-1.png": "cfde6fa9d33636526f9f707102669e8e4cee4961f9e0d7d867f85e8a3af5d4dc",
+    "practice2/client/editing.png": "77316859447f50ba5ca7feb3316f8fc94ebee04772df2147e7a84eda8d466b89",
+    "practice2/client/free-camp.png": "d1b59cd5d0c0051e8993df0907878aef29c3c1cdd50b5632d44a851c745b29b7",
+    "practice2/client/guest-return.png": "dd8e351bf593a1bd29e27d396cbb8fa78b282e82e4d9b94768ec69df70b4ee3f",
+    "practice2/client/host-settings.png": "3a21e4fd9aad6b16cc682f70807f7754c87bb78e6d7a8eaaa2d7be1cdf218d2b",
+    "practice2/client/paused-wind.png": "04b44b588069b129e862111eb25f270bf88efb6635c4365bede2d9bf82077bb5",
+    "practice2/client/repeated-wind.png": "2000caf068d8e591c5010035d64d32f6793355c20f46811e0614e6f0b5577c0f",
+    "practice2/client/restarted.png": "2d1a098e7bb2b91f250055786396f96507ea62fc8f65eb59e8c304784a1b92df",
+    "practice2/client/resumed-wind.png": "f779d6cf31c0a64b637100a240c2fa73cdd941b517624553dbb6212222ea6ae6",
+    "practice2/client/retry-0.png": "1964150e1b803b5cc3b4216da36091a79c02ed4f03b6cdf3f20b42a2565888b6",
+    "practice2/client/retry-1.png": "619f37bd08711889395c7640388f9d1ec41ef7b4fcf4e55b436a871608861c46",
+    "practice2/client/whole.png": "081c3979d12e2fed748286ad777f1549f9b46c073823ee8d0ba0723522515629",
+    "practice2/client/wind-0.png": "7a54ce26119b2c9ad46ec47cc509efea9cde77416e2e421a472298768e8ed8de",
+    "practice2/client/wind-1.png": "970e7626df25b2bafa8daff51de452a6cbd047a9bd7f874b79de75a5d4e3b42b",
+    "practice2/host/apply.png": "d2659d55192dfe8e0c28aeed3bd2e7f0e197e8dd1f00206fe6c76100e577ba7f",
+    "practice2/host/aya-selection.png": "e6a2a1b84754cacab7266475013c4bb3eaa4bdd5f93b06d2b6bcd4a90ca5d6fa",
+    "practice2/host/back-0.png": "bfbfe363d6880088fd85aee84c12ef99235d8f659cbf34b1461f6a8e47cee944",
+    "practice2/host/back-1.png": "bfbfe363d6880088fd85aee84c12ef99235d8f659cbf34b1461f6a8e47cee944",
+    "practice2/host/back-2.png": "bfbfe363d6880088fd85aee84c12ef99235d8f659cbf34b1461f6a8e47cee944",
+    "practice2/host/camp-again.png": "5d7683ac6f733e2e8c017b7fed58a3e4042ca311986b83fd092cc706a4a34e24",
+    "practice2/host/challenge.png": "1ee3bb637cac6c4c14942761d502acba02ef186c945af81771e1ac9462b4fe93",
+    "practice2/host/defeat-0.png": "f95a1ce8db04b1c6567e1597ecfbc6c02b0a0b0ce8c874528790b53ce2b306c4",
+    "practice2/host/defeat-1.png": "2a8ca9ec70dd0055be734755b098affa99c007b40f7af0d76f029608d61b5569",
+    "practice2/host/editing.png": "2e67d2593cc27a103ab66e145c54cd793efdd2ed4529f0702fee7b73ae6985dc",
+    "practice2/host/free-camp.png": "e9cb7193e0243a9e5c8a50a32e5110bdaf222f048b802cab3dc85f43901c297a",
+    "practice2/host/guest-return.png": "56597068ee265e05fb74e677d3d7c69c06eb6e62a5e25fcacd727cdd7ae8edef",
+    "practice2/host/host-settings.png": "e4cea21faa41e6bf89d715c85ba5177e511d9e110ac77da07c82953d346ab7af",
+    "practice2/host/paused-wind.png": "3376bd85e7b813da9158b54b1e15f1a9ea3bd120b0f8bb5e50dd40c754eae996",
+    "practice2/host/repeated-wind.png": "250bfe228451d5533ff0bc724595535e34f6133041df76d0b7409eceb94f23e7",
+    "practice2/host/restarted.png": "a4018e5ddf4a41c97fa337bc5f9c889751bf95de26ea8044b8b59a8f3e2e3625",
+    "practice2/host/resumed-wind.png": "1cf9335df468e54dbc7efafbbe412ec87e26a5b890d2a660dc38977e937b3259",
+    "practice2/host/retry-0.png": "0b21cd8a74f1e3c80b03f6a0895f6129ec18289b076fcff564242c28f68c4324",
+    "practice2/host/retry-1.png": "5331ca6db1754cce8ce45a369aa11d678fcd49d4683c6e3f572aefe41477eb3b",
+    "practice2/host/return-camp.png": "845a40cfa166adf0cee95aa2c9e90e8da38cc692049c996a9fafefc3c886ec01",
+    "practice2/host/whole.png": "eb2d565c1839d48407e40cbe224ef2b655c9a56f1f35a2b05c7b32e86da99842",
+    "practice2/host/wind-0.png": "cc6dc52baaff47fbacba0b337f53e5e6f13db0d6bff7a0e2b4f52ac445d58990",
+    "practice2/host/wind-1.png": "1ddea3bfa88d702fc0061b7d0776e361fc1943a67b2dcb094eec008c9f631704",
+    "benchmark6/rtt100-before/client/aya-12.png": "2aff72e5a1417b9405a896b15bbe2b8f00fe7d18ec33387383c8840ed0b7a75a",
+    "benchmark6/rtt100-before/client/aya-16.png": "f445f367b6b1d89546da669c5776c26b32ca5dbf4274ff44953c20f4fb9cdb10",
+    "benchmark6/rtt100-before/client/aya-20.png": "e38fbb311996fef47d92c246d52e476a0e58b719b5add89cdf7849322b052295",
+    "benchmark6/rtt100-before/client/aya-24.png": "9e2f2ca4f9a96bae62e082194f06ecbe727d62a251cae82b086418c6778c5e90",
+    "benchmark6/rtt100-before/client/aya-4.png": "bca653258c5e051440b58ef350d492608a2f9e21608dd29bbe39fa3a5a8afd8b",
+    "benchmark6/rtt100-before/client/aya-8.png": "80e786897f66bcee4a05e5a9b3118713a2de882fa4a5b9662ab445177daa6262",
+    "benchmark6/rtt100-before/host/aya-12.png": "351bb90c030244f0738135bd15b6b6c0622ca6c74814545e1efa6672c18433d9",
+    "benchmark6/rtt100-before/host/aya-16.png": "dbcae57b84ab8df5a2e9dc333519bce94ee5a6e50af9bec495d8732fc5236641",
+    "benchmark6/rtt100-before/host/aya-20.png": "a84bc07d82e26b15e151815d06477bcd0240187b5c6a3bc844f4ae7e5388411c",
+    "benchmark6/rtt100-before/host/aya-24.png": "b5302dae639fc4a31606fa8a0cba64a8d1c8ee2a55ab0f0f528d1f8d38d57aaa",
+    "benchmark6/rtt100-before/host/aya-4.png": "f0837fadf2d4070f127a8a7dfd0367506e4ca45c5342bad4264a54725e82e4bd",
+    "benchmark6/rtt100-before/host/aya-8.png": "3baa75152534fd4a2c69e7775341c47d48424b0fd0b972355c6635664ee45fa3",
+    "benchmark6/rtt100-after/client/aya-12.png": "3d21fa1d5779fea84f876c24dadc9eeb4372470c8b80be80020426aac0bcb84d",
+    "benchmark6/rtt100-after/client/aya-16.png": "0f6a8700ccf5416c386eab9cc51d89b029447b50fb039eb8ead3938f196ac859",
+    "benchmark6/rtt100-after/client/aya-20.png": "6c25de8f0a7edc3101e3df630d9aee6e7acaa737a1ae9ae0842c5cbe0898ec9c",
+    "benchmark6/rtt100-after/client/aya-24.png": "d27e54c0e5ba48a784f477c2502d8beca802301cdd377707807967a5495e5ce9",
+    "benchmark6/rtt100-after/client/aya-4.png": "377ca27061423bfddcabba2f0c75aa9e046c78aae7b28592f8b1c3257139dbc5",
+    "benchmark6/rtt100-after/client/aya-8.png": "5733a5e2704cd9d7a72455f3c7b4f525f03b329c19f3ff07ca8ba4d899efcb75",
+    "benchmark6/rtt100-after/host/aya-12.png": "89d163aa06d60e8a5daeeba9b8fd1ecfdb95861bc79f24976bb4ad6f805dd0c7",
+    "benchmark6/rtt100-after/host/aya-16.png": "392de6205db78ee1e6f592c67b828899e9b6bbcd80be49791354f2315475fa77",
+    "benchmark6/rtt100-after/host/aya-20.png": "9d6223051110669b3829f6da18bfe4c78cd518b4f90a1696f3a66a99df26c099",
+    "benchmark6/rtt100-after/host/aya-24.png": "3ee426573f43e43510294e22a5be4446db50c08e1e6c65d049ec8df6bd34db73",
+    "benchmark6/rtt100-after/host/aya-4.png": "fc74725b2311ea529334c899860cf308dd4e7976604f027a2375fe91c937ca90",
+    "benchmark6/rtt100-after/host/aya-8.png": "33778932dfce7a8ba507f1331f4f7462109fa2f868954f64507175a1deb4a31c",
+    "benchmark6/direct-before/client/aya-12.png": "db81d104c96cd6dd46dcfa1a546ac235b05568daf6b1196632d10fbfca1624ab",
+    "benchmark6/direct-before/client/aya-16.png": "7d14c25cd7a08a93d7ce6816ca615ec346b0d50e6709c60b75e8ad30282ddca4",
+    "benchmark6/direct-before/client/aya-20.png": "d8643bcfb5f837de737f246f4ae592d5e1385a101d4386fe52e91662bd409b3a",
+    "benchmark6/direct-before/client/aya-24.png": "785834889dfc19fb7cca56ba0b096e286dce48d22815866227ce4058d4352357",
+    "benchmark6/direct-before/client/aya-4.png": "f1b2331c9f5adbb6f46352093148a294548d6a7fbd2e883927d834731229e2cc",
+    "benchmark6/direct-before/client/aya-8.png": "c4ec15ef9293ca730936ddf86c8c0071ae93e53cbf557ccee20019429974a228",
+    "benchmark6/direct-before/host/aya-12.png": "4f7bbd82442ff5220d0958350b97fb3dce1aafdfda9990ccd3f8af283e924afd",
+    "benchmark6/direct-before/host/aya-16.png": "68fd670a71a48d7cf5fe8f3e4c3bd63eac3324b9694df44aba59e566287b8520",
+    "benchmark6/direct-before/host/aya-20.png": "233833ad7e2eff4dae4f808f3bdddb695593f0bd2ec9bf1dae037e99728797a6",
+    "benchmark6/direct-before/host/aya-24.png": "25e0dba4a8e2ad763e9fe9a15e0d9a8e37dec548d345b0e721fa75621505bb31",
+    "benchmark6/direct-before/host/aya-4.png": "c3e73738c9e89714a4ce0d1f7c8b7dd848d0a3fccec2a3ad6add8dce5a873de6",
+    "benchmark6/direct-before/host/aya-8.png": "9eb0a4b7776127323aa2b21a627bd133d1a3102db9f2355eb979de8d11f3bc26",
+    "benchmark6/direct-after/client/aya-12.png": "8f2309466ae76cb92dac5b7f4bb4cab80344c0734e3e013d153e6458737b45de",
+    "benchmark6/direct-after/client/aya-16.png": "3605e24953c0dad712f485b5f779edb316689acfc9d9af226d163c14dff34b9b",
+    "benchmark6/direct-after/client/aya-20.png": "498af0f9616ea0a8c79c65ed68d5e9fa2764ba5db933ceaa05b9c11cffd37fc6",
+    "benchmark6/direct-after/client/aya-24.png": "35e54f706ac00fb126d69d3a6082533d93b294904312e2c8e86bf692f4ba7fd1",
+    "benchmark6/direct-after/client/aya-4.png": "2593e6b82b5a770007fc77c63b6440082f32656721f9f3c62eceb4ed1a384a6a",
+    "benchmark6/direct-after/client/aya-8.png": "d4a350d501b7a9d1c21aba071b7c5fc42abf4991aded3de2c563c34b52ea9d27",
+    "benchmark6/direct-after/host/aya-12.png": "ec771570183b97d4c188fde3265a67e22bffde17edf85c4a82a1112c5d6b4c4d",
+    "benchmark6/direct-after/host/aya-16.png": "9f001f28bbe8aa96a06d5fa815416727532a5066893c5f54cdd8c5081f6aebcc",
+    "benchmark6/direct-after/host/aya-20.png": "4743e6903cc62bc3fd2bc6db8108a97245feba3cb58bf9c7d35f977817f85a86",
+    "benchmark6/direct-after/host/aya-24.png": "196cd168e6c34c8507957faea4bcb591db06291302377fd207b193d417080e5c",
+    "benchmark6/direct-after/host/aya-4.png": "03cd9cfe0d85a206a7ed5bc19bce0591397d1b3e34a01bd1f7653ed830a162d3",
+    "benchmark6/direct-after/host/aya-8.png": "f2fb9155989d145870ad30efd7f5709d8d690b4ca3ae7b9b31edd26be5832043",
+    "benchmark6/cap60-before/client/aya-12.png": "f8313edb76398a709160fd63ef551382ef8d2453960e0d7b53e12e93d68feda3",
+    "benchmark6/cap60-before/client/aya-16.png": "83be7fe2b0da5813d0d6d4270d28e3b0370537130f3f85bf4ab7f119e202798c",
+    "benchmark6/cap60-before/client/aya-20.png": "59d1641854b45c0374cc04657304b5feb6f97d15838eafbcd864945f56bb8626",
+    "benchmark6/cap60-before/client/aya-24.png": "9640f3d7c42f78020472f970e5ef9aa4b7a34fdebfc8829a590154c41236f650",
+    "benchmark6/cap60-before/client/aya-4.png": "e6f8ea73d010a41df9c283d262e246608752c582440d6e3595c2d0b2ece689e6",
+    "benchmark6/cap60-before/client/aya-8.png": "ef9133ae1bfae5b54aa551aa8576c800b0201088b1a36cb649524ce4d19a10c0",
+    "benchmark6/cap60-before/host/aya-12.png": "ea7c929a9b88f84841f6abda7604e0ce0ee8ca8291ec89b7aa33f5ab607a9474",
+    "benchmark6/cap60-before/host/aya-16.png": "ed82003722ad51a7e92a6212c05da5e30d68fb4e3d11392a061e4bb460b6aca9",
+    "benchmark6/cap60-before/host/aya-20.png": "14d85d3c34f9a7a7a1cd5002f93bc63b23f9a1b904caaa9a8d4b8a7498856ed4",
+    "benchmark6/cap60-before/host/aya-24.png": "c86f7812d635abd6c36adddcd95748b22a5a1e7630b1bea750c007e533792dcf",
+    "benchmark6/cap60-before/host/aya-4.png": "6f1ab52157bed8969e854548c0accd0af5e2d54fb42a0da3026afd19858b6769",
+    "benchmark6/cap60-before/host/aya-8.png": "6ce0d4d067bd60502ba41818b4a39e72820edbbe3a3c95f77ff060ffe5163e54",
+    "benchmark6/cap60-after/client/aya-12.png": "30a181a8f09a249070dd981b6e27c4cca7f64fd4adc225b0bf442d5cf5a9221a",
+    "benchmark6/cap60-after/client/aya-16.png": "d9a4114d2ab6725bb2e149ced12c0185cee67cac56066d146dc88c6ccd90fd34",
+    "benchmark6/cap60-after/client/aya-20.png": "4b3bec3db15b8d3d98ed5c49e4b333ee6c0f6a7f6b292fc947ffaaff9a39e6e7",
+    "benchmark6/cap60-after/client/aya-24.png": "94af1edbb87955999856843b1cc4b38c2b9afe8dcad6d5ae1061a73120b8c030",
+    "benchmark6/cap60-after/client/aya-4.png": "bf7ded40bc497d368c02f3683ac378c765b10daadfd1d6c1d5eb570c9343ffbb",
+    "benchmark6/cap60-after/client/aya-8.png": "4b129d3a3d1d10a3aa4da49ebce3e76e73bcdcfb8f67cfcc08c967a0b60be217",
+    "benchmark6/cap60-after/host/aya-12.png": "ad9c54f18849de2e27987dfb2ae4633a179e991de76f9b70dcdc960ba7942f58",
+    "benchmark6/cap60-after/host/aya-16.png": "a6ebd2f8c2b133cc233a9938022380f2e94ceeb451ac48fca8fdb4ed1c4f3933",
+    "benchmark6/cap60-after/host/aya-20.png": "04317aba605db451e2e34fc821bda4742f956ea8d61a2c5dccf187b10eff6949",
+    "benchmark6/cap60-after/host/aya-24.png": "1f7f3c1a904fb1d8fd31868ce329d0eec72cd3fafb481d639cc93c11bb5a0140",
+    "benchmark6/cap60-after/host/aya-4.png": "56ec73633a2614adb4bd28fdc0b3a2d407c261ff3709083a5d294a13f68c6a4f",
+    "benchmark6/cap60-after/host/aya-8.png": "c609bebe2794fc8406240163416599d0ab73924be0031c5bdbb783fc46b04735"
+  }
 }
