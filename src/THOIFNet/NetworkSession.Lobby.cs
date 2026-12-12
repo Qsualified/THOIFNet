@@ -21,7 +21,18 @@ internal sealed partial class NetworkSession
 #if THOIFNET_TEST
     internal double LobbyEntryStarted {get;private set;}
 #endif
-    private (bool P1,bool P2,bool Unlocked,bool PairReady,byte Seconds,uint Commit)? sentLobbyState;
+    private (bool P1,bool P2,bool Unlocked,bool PairReady,byte Seconds,uint Commit,byte BossHp)? sentLobbyState;
+
+    // Room lifetime, independent of readiness, rounds and the player's pair save.
+    internal byte BossHp {get;private set;}=Protocol.DefaultBossHp;
+    internal bool CanEditBossHp=>Host && LobbyRoomIdle && !P1Ready && !P2Ready && !Plugin.Instance.LeavingRoom;
+
+    internal void ChangeBossHp(int step)
+    {
+        int next=BossHp+step;
+        if(CanEditBossHp && next>=Protocol.MinBossHp && next<=Protocol.MaxBossHp)
+            BossHp=(byte)next;
+    }
 
     internal bool P1Ready {get;private set;}
     internal bool P2Ready {get;private set;}
@@ -95,7 +106,7 @@ internal sealed partial class NetworkSession
 
     private void ReadLobbyState(NetDataReader reader)
     {
-        Protocol.Require(reader,Host?8:13);
+        if(reader.AvailableBytes!=(Host?8:14)) throw new InvalidDataException(CoopText.Get("network.invalidLobby"));
         var epoch=reader.GetUInt();
         if(Host)
         {
@@ -112,6 +123,7 @@ internal sealed partial class NetworkSession
         var pairReady=reader.GetByte();
         var seconds=reader.GetByte();
         var commit=reader.GetUInt();
+        var bossHp=Protocol.ReadBossHp(reader);
         if(p1>1 || p2>1 || unlocked>1 || pairReady>1 || seconds>3)
             throw new InvalidDataException(CoopText.Get("network.invalidLobby"));
         if(!LobbyRoomIdle || !Connected) return;
@@ -122,6 +134,7 @@ internal sealed partial class NetworkSession
             Epoch=epoch;
         }
         if(epoch!=Epoch) return;
+        BossHp=bossHp;
         hostUnlocked=unlocked!=0;
         hostPairReady=pairReady!=0;
         P1Ready=p1!=0;
@@ -150,10 +163,12 @@ internal sealed partial class NetworkSession
             double now=Time.realtimeSinceStartupAsDouble;
             if(startAt==0)
             {
+                // (now + 3) - now can round just above 3, which would send an invalid 4.
                 startAt=now+3;
+                LobbySeconds=3;
                 StartCampPreload();
             }
-            LobbySeconds=(byte)Math.Max(0,Math.Ceiling(startAt-now));
+            else LobbySeconds=(byte)Math.Max(0,Math.Ceiling(startAt-now));
             if(LobbySeconds==0)
             {
                 // The guest replies on the same ordered stream as Ready. A cancellation
@@ -164,12 +179,12 @@ internal sealed partial class NetworkSession
         }
 
         var next=(P1Ready,P2Ready,Unlocked:unlocked,PairReady:LobbyPairReady,
-            Seconds:LobbySeconds,Commit:awaitingStart?startToken:0u);
+            Seconds:LobbySeconds,Commit:awaitingStart?startToken:0u,BossHp);
         if(sentLobbyState==next) return;
         sentLobbyState=next;
         Send(Message.LobbyState,w=>{
             w.Put(Epoch);w.Put(next.P1Ready);w.Put(next.P2Ready);w.Put(next.Unlocked);
-            w.Put(next.PairReady);w.Put(next.Seconds);w.Put(next.Commit);
+            w.Put(next.PairReady);w.Put(next.Seconds);w.Put(next.Commit);w.Put(next.BossHp);
         });
     }
 

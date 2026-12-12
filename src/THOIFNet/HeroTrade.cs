@@ -412,7 +412,7 @@ internal sealed partial class HeroTrade
         public int[] Contracts={},Aromas={},AromaLocks={};
         public int AromaRefresh,Spins,Bank,BankScore,Level,Fragments;
         public float Hp;
-        public bool PermanentGem;
+        public bool PermanentGem,LoadoutRejected;
         public int TipCount;
         public bool TipHp,TipSnow,TipCat;
         public float IncomeRate,RecycleRate,ExchangeRate;
@@ -459,13 +459,14 @@ internal sealed partial class HeroTrade
         Publish(1);
     }
 
-    private void Publish(int actor,bool permanentGem=false)
+    private void Publish(int actor,bool permanentGem=false,bool loadoutRejected=false)
     {
         if(actor==1 && pendingHostPurchase!=0) return;
         int i=actor-1;
         var page=pages[i];
         var v=View.From(Run.Personal(actor),page==TradePage.Inner,replacement[i]);
         v.PermanentGem=permanentGem;
+        v.LoadoutRejected=loadoutRejected;
         var d=Run.Personal(actor);
         if (actor==2 && GuestTip.count!=0)
         {
@@ -490,12 +491,14 @@ internal sealed partial class HeroTrade
     }
     internal static void Receive(NetworkSession room,Message type,NetDataReader r)
     {
+        Protocol.Require(r,16);
         uint epoch=r.GetUInt(), visit=r.GetUInt(),cycle=r.GetUInt(),rev=r.GetUInt();
         if (epoch!=room.Epoch || CoopSession.HeroInFlow is not HeroRun run || visit!=run.Camp.Visit || cycle!=run.Camp.Cycle || run.Leaving)
         { r.SkipBytes(r.AvailableBytes);return; }
         var t=run.Trade;
         if (room.Host && type==Message.TradeAction)
         {
+            Protocol.Require(r,5);
             var op=(TradeOp)r.GetByte(); int arg=r.GetInt();
             int[]? cards=null;
             if(op is TradeOp.MergeCards or TradeOp.SaveOuterLoadout)

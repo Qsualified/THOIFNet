@@ -64,7 +64,16 @@ internal readonly struct HudAppearance
 
 internal static class Protocol
 {
-    internal const int Version=27;
+    internal const int Version=28;
+    internal const byte DefaultBossHp=10,MinBossHp=1,MaxBossHp=50;
+
+    internal static byte ReadBossHp(NetDataReader reader)
+    {
+        if(reader.AvailableBytes!=1) throw new InvalidDataException("房间血量设置长度错误");
+        var value=reader.GetByte();
+        if(value<MinBossHp || value>MaxBossHp) throw new InvalidDataException("房间血量倍率越界");
+        return value;
+    }
     internal const byte ControlChannel=0, WorldChannel=1, InputChannel=2, ActionChannel=3, PairChannel=4, ChannelsCount=5;
     internal static byte ReliableChannel(Message type) => type switch
     {
