@@ -511,6 +511,7 @@ internal static class HeroExpeditionTest
             Check(PlayerMarkers.ColorIndex==i%5,"appearance palette choice "+i%5);
         }
         for(int i=0;i<3;i++) palette.Click();
+        var enabledAt=Time.realtimeSinceStartupAsDouble;
         card.Find("visual.outline").GetComponent<SoraButton>().Click();
         Check(PlayerMarkers.Tint && PlayerMarkers.Arrows && PlayerMarkers.OutlineEnabled && PlayerMarkers.ColorIndex==3,
             "appearance options independently select emerald and outlines");
@@ -518,10 +519,18 @@ internal static class HeroExpeditionTest
         card.Find("lobby.return").GetComponent<SoraButton>().Click();
         pause.Hide();
         yield return Wait("appearance unpaused",()=>!Plugin.Instance.Paused && !pause.gameObject.activeInHierarchy);
-        var outlines=ActorContexts.Actors.SelectMany(actor=>actor.Root.GetComponentsInChildren<MeshRenderer>(true))
-            .Where(renderer=>renderer.transform.parent.name=="THOIFNet Character Outline").ToArray();
-        Check(outlines.Length==8 && outlines.All(renderer=>renderer.GetComponent<MeshFilter>().sharedMesh && renderer.isVisible),
-            "appearance draws both native mesh silhouettes");
+        // Cold masks use asynchronous GPU readback. Checking immediately after
+        // unpausing only worked if capturing the settings screenshot added a delay.
+        var resumedAt=Time.realtimeSinceStartupAsDouble;
+        var frame=Time.frameCount;
+        yield return Wait("appearance draws both native mesh silhouettes",()=>
+        {
+            var outlines=ActorContexts.Actors.SelectMany(actor=>actor.Root.GetComponentsInChildren<MeshRenderer>(true))
+                .Where(renderer=>renderer.transform.parent.name=="THOIFNet Character Outline").ToArray();
+            return outlines.Length==8 && outlines.All(renderer=>renderer.GetComponent<MeshFilter>().sharedMesh && renderer.isVisible);
+        },1);
+        var visibleAt=Time.realtimeSinceStartupAsDouble;
+        Plugin.Log.LogInfo(FormattableString.Invariant($"OUTLINE ready after unpause ms={(visibleAt-resumedAt)*1000:F1} frames={Time.frameCount-frame} sinceToggleMs={(visibleAt-enabledAt)*1000:F1}"));
         yield return Capture("03-characters");
         Time.timeScale=0;
         yield return Capture("03-outline-on");
