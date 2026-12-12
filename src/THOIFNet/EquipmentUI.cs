@@ -373,12 +373,25 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     internal void Drag(EquipmentCard card,PointerEventData e,bool active)
     {
-        var image=book.FollowImage;if(HelpOpen || ReadOnly) {image.gameObject.SetActive(false);return;}image.gameObject.SetActive(active);if(!active) return;
-        var id=Id(card);if(id<0) return;
-        var key=id<30?DataMgr.SpellCardDic[id].iconNormal:DataMgr.PropsDic[id].iconNormal;
-        image.GetComponent<TransImage>().SetSpriteAsync(ToolFun.PathAdd(DataMgr.AssetPathDic[key],"大0"),true);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)image.parent,e.position,null,out var point);image.anchoredPosition=point;
-        var group=image.GetComponent<CanvasGroup>()??image.gameObject.AddComponent<CanvasGroup>();group.blocksRaycasts=false;
+        var image=book.FollowImage;
+        if(!active || HelpOpen || ReadOnly)
+        {
+            image.gameObject.SetActive(false);
+            return;
+        }
+        if(!image.gameObject.activeSelf)
+        {
+            var id=Id(card);
+            if(id<0) return;
+            var key=id<30?DataMgr.SpellCardDic[id].iconNormal:DataMgr.PropsDic[id].iconNormal;
+            image.gameObject.SetActive(true);
+            image.GetComponent<TransImage>().SetSpriteAsync(ToolFun.PathAdd(DataMgr.AssetPathDic[key],"大0"),true);
+            var group=image.GetComponent<CanvasGroup>()??image.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts=false;
+        }
+        // This book uses a screen-space overlay. The native drag icon is anchored
+        // at the lower left, while the book's own pivot is at its centre.
+        image.position=e.position;
     }
     private void Refresh()
     {

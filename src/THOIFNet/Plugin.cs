@@ -546,7 +546,27 @@ public sealed class Plugin : BaseUnityPlugin
         }
         var mouse=Pointer(inventory.gameObject);UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(mouse.pointerCurrentRaycast.gameObject,mouse,UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
         mouse=Pointer(slot.gameObject);UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(mouse.pointerCurrentRaycast.gameObject,mouse,UnityEngine.EventSystems.ExecuteEvents.beginDragHandler);
-        var drop=Pointer(destination.gameObject);UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(drop.pointerCurrentRaycast.gameObject,drop,UnityEngine.EventSystems.ExecuteEvents.dropHandler);
+        var follow=NativeLobbyPage.Field<FuKaDaoJuPanel>(ui,"book").FollowImage;
+        foreach(var width in new[]{1280,1920,2560})
+        {
+            Screen.SetResolution(width,width*9/16,FullScreenMode.Windowed);
+            yield return new WaitForSecondsRealtime(.4f);
+            if(Screen.width!=width || Screen.height!=width*9/16) throw new InvalidOperationException("Drag test resolution mismatch");
+            foreach(var point in new[]{new Vector2(width*.78f,Screen.height*.72f),new Vector2(width*.12f,Screen.height*.18f)})
+            {
+                mouse.position=point;
+                UnityEngine.EventSystems.ExecuteEvents.Execute(slot.gameObject,mouse,UnityEngine.EventSystems.ExecuteEvents.dragHandler);
+                yield return new WaitForEndOfFrame();
+                var center=RectTransformUtility.WorldToScreenPoint(null,follow.TransformPoint(follow.rect.center));
+                if(!follow.gameObject.activeInHierarchy || Vector2.Distance(center,point)>1)
+                    throw new InvalidOperationException($"Drag icon {center} is offset from pointer {point} at {Screen.width}x{Screen.height}");
+            }
+            Log.LogInfo($"LOADOUTTEST drag follows pointer at {Screen.width}x{Screen.height}");
+            ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,$"drag-{width}.png"));
+            yield return new WaitForEndOfFrame();
+        }
+        var drop=Pointer(destination.gameObject);
+        UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(drop.pointerCurrentRaycast.gameObject,drop,UnityEngine.EventSystems.ExecuteEvents.dropHandler);
         UnityEngine.EventSystems.ExecuteEvents.Execute(slot.gameObject,drop,UnityEngine.EventSystems.ExecuteEvents.endDragHandler);
         if(network.Lobby.Choices[0].Props[1]!=118) throw new InvalidOperationException("Native drag did not move weapon");
         mouse=Pointer(destination.gameObject);mouse.button=UnityEngine.EventSystems.PointerEventData.InputButton.Right;
