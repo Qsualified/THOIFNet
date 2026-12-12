@@ -64,7 +64,8 @@ internal sealed partial class HeroTrade
         var modal=DynamicPanel.Instance;
         if (Plugin.Instance.Paused || CoopSession.Starting || (Room.Host?HeroModePerformance.Performance:Run.FixedView.CampCameraLocked) ||
             modal.ExistFrame || modal.ExistTeaching || modal.ExistTC || prizeVisible) return;
-        if (displayed==TradePage.Bag) Request(TradeOp.Close);
+        if (displayed==TradePage.OuterBag) FuKaDaoJuPanel.Instance.ClosePanel();
+        else if (displayed==TradePage.Bag) Request(TradeOp.Close);
         else if (displayed is TradePage.None or TradePage.Inner or TradePage.Outer &&
             (displayed!=TradePage.None || Run.Camp.FreeToInteract(Run,Local+1) ||
                 (Run.Camp.Waiting&(1<<Local))!=0))
@@ -77,7 +78,7 @@ internal sealed partial class HeroTrade
         else
         {
             pending=true;
-            if(op==TradeOp.Bag && guestInventoryReady && displayed==TradePage.None &&
+            if(op==TradeOp.Bag && guestInventoryReady && displayed==TradePage.None && !CampCompass.FirstCamp(Run) &&
                 Run.Camp.Phase==CampPhase.Free && (Run.Camp.Waiting&2)==0 && !Run.FixedView.CampCameraLocked)
             {
                 // Show the inventory while the host confirms that the bag opened.
@@ -198,7 +199,9 @@ internal sealed partial class HeroTrade
             else if (op==TradeOp.Bag && page<TradePage.Bag && replacement[i]==null)
             {
                 parents[i]=page;
-                pages[i]=page==TradePage.Outer?TradePage.OuterBag:TradePage.Bag;
+                // Before departure the shortcut edits the same permanent loadout as the outer shop.
+                pages[i]=page==TradePage.Outer || page==TradePage.None && d.Out.Count==0
+                    ?TradePage.OuterBag:TradePage.Bag;
                 Player.StateDic[State.Static].OnEnter();
             }
             else if (op==TradeOp.OpenMerge && page==TradePage.Inner && replacement[i]==null)
@@ -213,7 +216,7 @@ internal sealed partial class HeroTrade
             else if (page==TradePage.OuterBag && op==TradeOp.SaveOuterLoadout)
             {
                 purchase=OuterLoadout(d,cards!,out loadoutRejected);
-                pages[i]=TradePage.Outer;
+                pages[i]=parents[i];
             }
             else if ((op==TradeOp.Close || op==TradeOp.Back) && page!=TradePage.None && page!=TradePage.OuterBag && replacement[i]==null)
             {

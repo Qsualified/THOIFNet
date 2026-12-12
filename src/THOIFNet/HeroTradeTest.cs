@@ -170,6 +170,17 @@ internal static class HeroTradeTest
         yield return Wait("outer closed",()=>t.LocalPage==TradePage.None && !ShopOut.Instance.gameObject.activeInHierarchy);
         Mark("closed"+me);
         yield return Wait("both closed",()=>Seen("closed"+(3-me)));
+        yield return Wait("free to open personal configuration",()=>!run.Camp.Blocks(me) && !t.Awaiting && !DynamicPanel.Instance.ExistFrame);
+        t.ToggleBag();
+        yield return Wait("camp shortcut opens the shop loadout",()=>t.LocalPage==TradePage.OuterBag &&
+            outerBag.gameObject.activeInHierarchy && !outerBag.ShowDuration && !outerBag.Mask.activeSelf && outerBag.RewardFinish);
+        Check(outerBag.Data==d && d.CurEquipProps[0].ID==purchase && d.CurEquipSpellCards[0].ID==spell &&
+            !EquipPanel.Instance.gameObject.activeInHierarchy,"shortcut and shop use the same personal slots");
+        yield return HeroTwoBattlesTest.Views(room,"shortcut");
+        t.ToggleBag();
+        yield return Wait("shortcut directly returns to camp",()=>!t.Awaiting && t.LocalPage==TradePage.None &&
+            !outerBag.gameObject.activeInHierarchy && !ShopOut.Instance.gameObject.activeInHierarchy && !run.Camp.Blocks(me));
+        Check(pair.Store.Lines.Count==commits,"unchanged shortcut does not write the pair");
         if(Environment.GetEnvironmentVariable("THOIFNET_OUTER_SHOP_TEST")=="1")
         {
             yield return End(room,expected);

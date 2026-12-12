@@ -157,11 +157,17 @@ internal static class HeroInteractionTest
                 }
                 yield return cycle%2==0?Press(context==2?Key.F7:keyboard):
                     Press(context==2?GamepadButton.RightStick:GamepadButton.Select);
-                yield return Wait("native bag visible P"+me+" / "+context+"/"+cycle,()=>Open(run,TradePage.Bag) &&
-                    EquipPanel.Instance.gameObject.activeInHierarchy && EquipPanel.Instance.CurTool,8);
-                var bag=EquipPanel.Instance;
-                Check(bag.CurTool==bag.StartTool && ModalClear,"bag has native focus P"+me);
-                if(context==0 && cycle==0) yield return MarkersHidden("camp bag");
+                var bag=FuKaDaoJuPanel.Instance;
+                yield return Wait("native bag visible P"+me+" / "+context+"/"+cycle,()=>Open(run,TradePage.OuterBag) &&
+                    bag.gameObject.activeInHierarchy && !bag.ShowDuration && !bag.Mask.activeSelf && bag.RewardFinish &&
+                    NativeLobbyPage.Field<float>(bag,"m_CanHide")<=0 && !UIMgr.NeedReturn(bag.gameObject),8);
+                Check(bag.Data==run.Personal(me) && ModalClear && !EquipPanel.Instance.gameObject.activeInHierarchy,
+                    "camp shortcut has the personal outer loadout P"+me);
+                if(context==0 && cycle==0)
+                {
+                    yield return MarkersHidden("camp bag");
+                    yield return Picture(room,"camp-personal-loadout");
+                }
                 yield return (cycle%3) switch
                 {
                     0=>Press(context==2?Key.F7:keyboard),
@@ -169,7 +175,7 @@ internal static class HeroInteractionTest
                     _=>Press(KeyboardBinding("Start"))
                 };
                 yield return Wait("bag released P"+me,()=>Open(run,TradePage.None) && !bag.gameObject.activeInHierarchy &&
-                    !bag.CantOprate && !bag.HideDuration && !run.Camp.Blocks(me),8);
+                    !bag.HideDuration && !run.Camp.Blocks(me),8);
                 if(context==1) Mark("bag-wait-closed-"+cycle);
             }
             if(context==2)
@@ -198,9 +204,13 @@ internal static class HeroInteractionTest
         }
         yield return null;
         yield return Wait("rapid bag input settles",()=>!run.Trade.Awaiting,8);
-        if(run.Trade.LocalPage==TradePage.Bag) yield return Press(GamepadButton.East);
+        if(run.Trade.LocalPage==TradePage.OuterBag)
+        {
+            yield return Wait("rapid shortcut opened",()=>!FuKaDaoJuPanel.Instance.ShowDuration && !FuKaDaoJuPanel.Instance.Mask.activeSelf && FuKaDaoJuPanel.Instance.RewardFinish);
+            yield return Press(GamepadButton.Select);
+        }
         yield return Wait("rapid bag input releases player",()=>Open(run,TradePage.None) && !run.Camp.Blocks(me) &&
-            !EquipPanel.Instance.gameObject.activeInHierarchy && ModalClear,8);
+            !FuKaDaoJuPanel.Instance.gameObject.activeInHierarchy && ModalClear,8);
         InputMgr.IsKeyboard=true;
         InputMgr.ControllerChange?.Invoke(1);
     }

@@ -962,6 +962,12 @@ internal static class HeroOwnerInput
         var run=CoopSession.HeroInFlow;
         if (run==null) return true;
         if (name is "Start" or "East" && InputMgr.m_Focus && run.Trade.CancelQuestion()) return false;
+        if(run.Trade.LocalPage==TradePage.OuterBag && name is "Start" or "East" && InputMgr.m_Focus &&
+            !DynamicPanel.Instance.ExistFrame && !DynamicPanel.Instance.ExistTC)
+        {
+            FuKaDaoJuPanel.Instance.ClosePanel();
+            return false;
+        }
         // Player.Update reads Startt to open pause. Intercept before Event sets it
         // or invokes the native StartD/EastD callbacks.
         if (InputMgr.m_Focus && (__0.control is UnityEngine.InputSystem.Controls.KeyControl {keyCode:Key.Escape} ||
