@@ -1,6 +1,9 @@
 #if THOIFNET_TEST
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Reflection.Emit;
+using HarmonyLib;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -10,6 +13,29 @@ namespace THOIFNet;
 
 internal static class PracticeTest
 {
+    // The two scripted windows cannot both own OS focus. Keep all native
+    // pause input gates except the focus check for this isolated scenario.
+    [HarmonyPatch(typeof(UIMgr),nameof(UIMgr.NeedReturn))]
+    private static class ScriptedPauseInput
+    {
+        private static bool Prepare()=>Plugin.Isolated &&
+            Environment.GetEnvironmentVariable("THOIFNET_EXPEDITION_SCENARIO")=="practice-return";
+
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
+        {
+            var focus=AccessTools.PropertyGetter(typeof(Application),nameof(Application.isFocused));
+            foreach(var instruction in code)
+            {
+                if(instruction.Calls(focus))
+                {
+                    instruction.opcode=OpCodes.Ldc_I4_1;
+                    instruction.operand=null;
+                }
+                yield return instruction;
+            }
+        }
+    }
+
     private static IEnumerator Both(NetworkSession room,string key)
     {
         Mark(key+room.Host);

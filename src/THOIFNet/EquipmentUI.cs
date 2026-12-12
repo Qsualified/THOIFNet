@@ -19,6 +19,8 @@ internal sealed class EquipmentUI : MonoBehaviour
     internal static EquipmentUI? Instance;
     private static int generation;
     private static EquipmentUI? cached;
+    private static AsyncOperationHandle<GameObject> pendingBook;
+    private GameObject itemsPage=null!,spellsPage=null!;
     private AsyncOperationHandle<GameObject> prefabLoad;
     private AsyncOperationHandle<Sprite> helpLoad;
     private static readonly Action<FuKaDaoJuPanel> initialize=AccessTools.MethodDelegate<Action<FuKaDaoJuPanel>>(AccessTools.Method(typeof(FuKaDaoJuPanel),"InitItem"));
@@ -39,6 +41,12 @@ internal sealed class EquipmentUI : MonoBehaviour
     private Text cancelLabel=null!;
     internal bool ReadOnly=>session.Editing?session.Submitted:session.Lobby.Ready[session.Lobby.Local];
     internal bool Built;
+    internal static void Prewarm()
+    {
+        if(cached || loading || pendingBook.IsValid()) return;
+        var location=UIMgr.Instance.获取挂载点和资源路径(PanelEnum.符卡配置界面);
+        pendingBook=EquipmentVisuals.BeginPrefabLoad(location.Path);
+    }
     internal static void Show(NetworkSession network)
     {
         if(Instance!=null || loading) return;
@@ -49,7 +57,7 @@ internal sealed class EquipmentUI : MonoBehaviour
             cached.Open();
             return;
         }
-        Release();
+        if(cached) Release();
         loading=true;Plugin.Instance.StartCoroutine(Create(network,++generation));
     }
     // Same early-exit trap as the encounter page: aborting left loading set, so the book could never
@@ -76,6 +84,8 @@ internal sealed class EquipmentUI : MonoBehaviour
     internal static void Release()
     {
         Hide();
+        if(pendingBook.IsValid()) Addressables.Release(pendingBook);
+        pendingBook=default;
         if(cached) Object.Destroy(cached!.gameObject);
         cached=null;
     }
@@ -107,7 +117,8 @@ internal sealed class EquipmentUI : MonoBehaviour
     private static IEnumerator Create(NetworkSession network,int token)
     {
         var location=UIMgr.Instance.获取挂载点和资源路径(PanelEnum.符卡配置界面);
-        var load=EquipmentVisuals.BeginPrefabLoad(location.Path);
+        var load=pendingBook.IsValid()?pendingBook:EquipmentVisuals.BeginPrefabLoad(location.Path);
+        pendingBook=default;
         while(token==generation && !load.IsDone) yield return null;
         if(token!=generation || network.InBattle && !network.Editing || NetworkSession.Instance!=network)
         {Addressables.Release(load);Abort(token);yield break;}
@@ -124,6 +135,8 @@ internal sealed class EquipmentUI : MonoBehaviour
         var controller=root.AddComponent<EquipmentUI>();Instance=controller;controller.session=network;controller.prefabLoad=load;
         var clone=Object.Instantiate(prefab,root.transform);clone.name="NativeEquipmentBook";clone.SetActive(true);
         controller.book=clone.GetComponent<FuKaDaoJuPanel>();
+        controller.itemsPage=clone.transform.Find("右侧页面/右侧UI道具页").gameObject;
+        controller.spellsPage=clone.transform.Find("右侧页面/右侧UI符卡页").gameObject;
         controller.Data=Object.Instantiate(BaseMonoSingleTon<GameManager>.Instance.InitData);controller.book.Data=controller.Data;
         controller.SetData();controller.book.UnloackedBadge=true;
         controller.book.transform.Find("教学").gameObject.SetActive(true);controller.book.Mask.SetActive(false);controller.book.FollowImage.gameObject.SetActive(false);
@@ -166,11 +179,14 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     private static string Path(Transform t,Transform root) {var path=t.name;while(t!=root) {t=t.parent;path=t.name+"/"+path;}return path;}
 #endif
+    // Only the equipped slots change while this book is open.
+    private readonly List<Prop> inventory=EquipmentCatalog.Weapons.Concat(EquipmentCatalog.Items)
+        .Concat(EquipmentCatalog.Badges).Select(r=>r.id).Concat(EquipmentCatalog.Spells.Select(r=>r.id))
+        .Select((id,i)=>new Prop(id,-50000-i)).ToList();
+
     private void SetData()
     {
-        EquipmentCatalog.Apply(Data,session.Lobby.LocalChoice,session.Lobby.Local+1);
-        var owned=EquipmentCatalog.Weapons.Concat(EquipmentCatalog.Items).Concat(EquipmentCatalog.Badges).Select(r=>r.id).Concat(EquipmentCatalog.Spells.Select(r=>r.id));
-        Data.m_PropsAndSpellCardsMain=owned.Select((id,i)=>new Prop(id,-50000-i)).ToList();
+        EquipmentCatalog.Apply(Data,session.Lobby.LocalChoice,session.Lobby.Local+1,inventory);
         if(CoopSession.CampOverlay)
         {
             // The book reads the native HeroMode flag while its camp backdrop is live.
@@ -214,7 +230,11 @@ internal sealed class EquipmentUI : MonoBehaviour
         NativeLobbyPage.Bind(book.Prop.gameObject,()=>Page(true));NativeLobbyPage.Bind(book.SpellCard.gameObject,()=>Page(false));
     }
     private void Page(bool props) {propsPage=props;book.Prop.gameObject.SetActive(true);book.SpellCard.gameObject.SetActive(true);book.Order(props?1:0);book.ChangeRightPage(props,false);ApplyPage();}
-    private void ApplyPage() {book.transform.Find("右侧页面/右侧UI道具页").gameObject.SetActive(propsPage);book.transform.Find("右侧页面/右侧UI符卡页").gameObject.SetActive(!propsPage);}
+    private void ApplyPage()
+    {
+        if(itemsPage.activeSelf!=propsPage) itemsPage.SetActive(propsPage);
+        if(spellsPage.activeSelf==propsPage) spellsPage.SetActive(!propsPage);
+    }
     private void Confirm()
     {
         if(HelpOpen) {CloseHelp();return;}

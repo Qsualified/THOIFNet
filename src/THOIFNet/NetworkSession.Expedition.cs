@@ -74,7 +74,7 @@ internal sealed partial class NetworkSession
         returnToFreeCamp=false;
         CheckExpeditionBasis();
         EncounterUI.Hide();
-        EquipmentUI.Hide();
+        EquipmentUI.Release();
         Lobby.ResetExpedition();
         CoopSession.ExitBoss();
         InBattle = true;

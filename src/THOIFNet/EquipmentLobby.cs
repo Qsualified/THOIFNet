@@ -7,8 +7,6 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using LiteNetLib.Utils;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
-using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace THOIFNet;
 
@@ -67,13 +65,13 @@ internal static class EquipmentCatalog
         if(Cost(value)>MaxCost) return StrengthOverflow;
         return "";
     }
-    internal static void Apply(PlayerData data,LoadoutSelection value,int actor)
+    internal static void Apply(PlayerData data,LoadoutSelection value,int actor,List<Prop>? inventory=null)
     {
         data.StrengthValue=StrengthLimit;data.PropSlotCountMain=PropSlots;data.SpellCardSlotCountMain=2;
         data.CurEquipPropsMain=value.Props.Select((id,i)=>new Prop(id,-actor*10000-i-10)).ToList();
         data.CurEquipSpellCardsMain=value.Spells.Select((id,i)=>new Prop(id,-actor*10000-i-1)).ToList();
         data.CurSp1=value.Spells.ToList();data.CurProp1=value.Props.ToList();data.Q=value.Q;data.E=value.E;
-        data.m_PropsAndSpellCardsMain=data.CurEquipPropsMain.Concat(data.CurEquipSpellCardsMain).Where(p=>p.ID>=0).ToList();
+        data.m_PropsAndSpellCardsMain=inventory??data.CurEquipPropsMain.Concat(data.CurEquipSpellCardsMain).Where(p=>p.ID>=0).ToList();
     }
 }
 internal sealed class EquipmentLobby
@@ -87,15 +85,10 @@ internal sealed class EquipmentLobby
     internal bool Selecting=true;
     private readonly uint[] revisions=new uint[2];
     private bool warming;
-    private const int SpeculativeLimit=16;
-    private const long SpeculativeBytes=48L*1024*1024;
-    private readonly Dictionary<string,AsyncOperationHandle<GameObject>> basePreloads=new(StringComparer.Ordinal);
-    private readonly Dictionary<string,long> preloadSizes=new(StringComparer.Ordinal);
-    private string? sceneDependency;
-    private AsyncOperationHandle scenePreload;
+    private bool BothConfirmed=>!Selecting && Ready[0] && Ready[1];
     internal bool ConfigurationReceived;
     internal int Local=>session.Host?0:1;
-    internal bool BothReady=>!Selecting && Ready[0] && Ready[1] && Warmed[0]==Revision && Warmed[1]==Revision && Choices.All(c=>EquipmentCatalog.Validate(c).Length==0);
+    internal bool BothReady=>BothConfirmed && Warmed[0]==Revision && Warmed[1]==Revision && Choices.All(c=>EquipmentCatalog.Validate(c).Length==0);
     internal EquipmentLobby(NetworkSession session) {this.session=session;}
     internal void Broadcast()
     {
@@ -107,7 +100,6 @@ internal sealed class EquipmentLobby
     private void Changed()
     {
         Revision++;Warmed[0]=Warmed[1]=0;
-        if(!Selecting || sceneDependency!=null) BeginBasePreload();
         Broadcast();EnsureWarm();
     }
     internal void SelectEncounter(EncounterSelection value)
@@ -186,30 +178,6 @@ internal sealed class EquipmentLobby
     }
     internal void Tick()
     {
-        var sceneFailed=scenePreload.IsValid() && scenePreload.IsDone && scenePreload.Status==AsyncOperationStatus.Failed;
-        var failed=basePreloads.Values.FirstOrDefault(load=>load.IsDone && load.Status==AsyncOperationStatus.Failed);
-        if(sceneFailed || failed.IsValid())
-        {
-            Plugin.Log.LogError("Boss base preload failed: "+(sceneFailed?scenePreload.OperationException:failed.OperationException));
-            Plugin.Instance.Status="关卡基础资源预热失败，请检查日志";
-            ReleaseBasePreload();
-        }
-        else if(basePreloads.Any(entry=>entry.Value.IsDone && !preloadSizes.ContainsKey(entry.Key)))
-        {
-            long remaining=SpeculativeBytes;
-            foreach(var entry in basePreloads.ToArray())
-            {
-                var load=entry.Value;
-                if(!load.IsDone) continue;
-                if(!preloadSizes.TryGetValue(entry.Key,out var bytes))
-                    preloadSizes.Add(entry.Key,bytes=EquipmentVisuals.EstimatePrefabBytes(load.Result));
-                if(bytes<=remaining) remaining-=bytes;
-                else
-                {
-                    Addressables.Release(load);basePreloads.Remove(entry.Key);
-                }
-            }
-        }
         EnsureWarm();
         if(session.Host && BothReady && !session.InBattle && RoundPresentation.Enabled) session.Begin();
     }
@@ -219,7 +187,6 @@ internal sealed class EquipmentLobby
         Selecting = true;
         Ready[0] = Ready[1] = false;
         Warmed[0] = Warmed[1] = 0;
-        ReleaseBasePreload();
     }
     internal void PreparePractice(EncounterSelection target,LoadoutSelection first,LoadoutSelection second)
     {
@@ -229,7 +196,6 @@ internal sealed class EquipmentLobby
         Revision++;
         Ready[0]=Ready[1]=true;
         Warmed[0]=Warmed[1]=0;
-        BeginBasePreload();
         EnsureWarm();
     }
 
@@ -248,7 +214,6 @@ internal sealed class EquipmentLobby
         if(session.Host) Changed();
         else
         {
-            BeginBasePreload();
             session.Send(Message.Loadout,w=>{w.Put(revisions[1]);value.Write(w);});
         }
     }
@@ -266,7 +231,6 @@ internal sealed class EquipmentLobby
         var current=revision==Revision || Protocol.Newer(revision,Revision);var changed=current && revision!=Revision;
         var phaseChanged=current && selecting!=Selecting;
         var encounterChanged=current && (Encounter.Boss!=encounter.Boss || Encounter.Challenge!=encounter.Challenge || Encounter.Stage!=encounter.Stage);
-        var otherWasReady=Ready[1-Local];
         // A selection destination read while this peer is still in battle is the coordinated return
         // that CoopSession.Leave is about to close; releasing the battle resources now would drop the
         // addressables the live scene still reports. Only ordinary preparation navigation clears here.
@@ -281,10 +245,6 @@ internal sealed class EquipmentLobby
             // after a newer local click; a new encounter cancels it explicitly above.
             Choices[i]=value;revisions[i]=choiceRevision;if(i!=Local) {Ready[i]=ready;Warmed[i]=warmed;}
         }
-        if(!session.InBattle && (changed || phaseChanged || otherWasReady && !Ready[1-Local]))
-        {
-            if((changed || phaseChanged) && (!Selecting || sceneDependency!=null)) BeginBasePreload();
-        }
         CoopSession.OpenBossLobby();
         ConfigurationReceived=true;if(changed && !Selecting) MarkReady(Ready[Local],Warmed[Local]);EnsureWarm();
     }
@@ -294,48 +254,13 @@ internal sealed class EquipmentLobby
         if(!ConfigurationReceived) {Plugin.Instance.Status="正在接收房间配置，请稍候";return;}
         if(Ready[Local]) {MarkReady(false,0);return;}
         var error=EquipmentCatalog.Validate(Choices[Local]);if(error.Length>0) {Plugin.Instance.Status=error;return;}
-        BeginBasePreload();
         MarkReady(true,0);EnsureWarm();
     }
-    private void BeginBasePreload()
-    {
-        if(session.InBattle || !session.Connected) return;
-        var level=BaseSingleTon<ConfigManager>.Instance.cfgLevel[EncounterCatalog.Definition(Encounter).Mode(Encounter.Challenge).level];
-        var paths=new[]{DataMgr.AssetPathDic[level.playerId],DataMgr.AssetPathDic[level.bossId]}
-            .Concat(EquipmentDependencies(Choices).Select(key=>DataMgr.AssetPathDic[key]))
-            .Select(ChangeScenePrucedure.GetPath).Distinct(StringComparer.Ordinal).Take(SpeculativeLimit).ToArray();
-        var wanted=paths.ToHashSet(StringComparer.Ordinal);
-        foreach(var entry in basePreloads.ToArray())
-            if(!wanted.Contains(entry.Key)) {Addressables.Release(entry.Value);basePreloads.Remove(entry.Key);}
-        foreach(var path in preloadSizes.Keys.ToArray())
-            if(!wanted.Contains(path)) preloadSizes.Remove(path);
-        var remaining=SpeculativeBytes-preloadSizes.Where(entry=>basePreloads.ContainsKey(entry.Key)).Sum(entry=>entry.Value);
-        foreach(var path in paths)
-        {
-            if(basePreloads.ContainsKey(path)) continue;
-            if(preloadSizes.TryGetValue(path,out var bytes) && bytes>remaining) continue;
-            basePreloads.Add(path,Addressables.LoadAssetAsync<GameObject>(path));
-            remaining-=bytes;
-        }
-        // The scene operation owns dependencies only. The room revision remains the readiness token.
-        var dependency=ToolFun.Get1K2K4KPath(DataMgr.AssetPathDic[level.sceneId]);
-        if(sceneDependency==dependency) return;
-        if(scenePreload.IsValid()) Addressables.Release(scenePreload);
-        sceneDependency=dependency;
-        scenePreload=Addressables.DownloadDependenciesAsync(dependency,false);
-    }
-
-    internal void ReleaseBasePreload()
-    {
-        foreach(var load in basePreloads.Values) Addressables.Release(load);
-        basePreloads.Clear();preloadSizes.Clear();
-        if(scenePreload.IsValid()) Addressables.Release(scenePreload);
-        scenePreload=default;sceneDependency=null;
-    }
-
+    // Run one preparation per confirmed revision. Opening the book and
+    // changing the preview must not load (and immediately release) the arena.
     private void EnsureWarm()
     {
-        if(!warming && !Selecting && Ready.All(v=>v) && Warmed[Local]!=Revision && !session.InBattle) Plugin.Instance.StartCoroutine(Warm());
+        if(!warming && BothConfirmed && Warmed[Local]!=Revision && !session.InBattle) Plugin.Instance.StartCoroutine(Warm());
     }
     private IEnumerator Warm()
     {
@@ -348,7 +273,7 @@ internal sealed class EquipmentLobby
         {
             pending.Push(WarmResources(Choices.ToArray(),Encounter));
             var slice=Stopwatch.GetTimestamp();
-            while(NetworkSession.Instance==session && !session.InBattle && !Selecting && Ready.All(v=>v) && revision==Revision)
+            while(NetworkSession.Instance==session && !session.InBattle && BothConfirmed && revision==Revision)
             {
                 // Already loaded assets can complete several registration steps
                 // synchronously. Preserve their order while yielding between slices.
@@ -402,7 +327,6 @@ internal sealed class EquipmentLobby
         if(failure!=null && revision==Revision && !Selecting && !session.InBattle)
         {
             MarkReady(false,0);
-            ReleaseBasePreload();
             BattleVisuals.Clear();
             CombatTips.Release();
             EquipmentVisuals.Clear();
@@ -534,7 +458,7 @@ internal sealed class EquipmentLobby
         if(value && EquipmentCatalog.Validate(Choices[1]).Length>0) throw new InvalidDataException("Invalid ready loadout");
         Ready[1]=value;Warmed[1]=warmed;Broadcast();
     }
-    internal void ResetReady() {ReleaseBasePreload();Ready[0]=Ready[1]=false;Warmed[0]=Warmed[1]=0;if(session.Host) Broadcast();}
+    internal void ResetReady() {Ready[0]=Ready[1]=false;Warmed[0]=Warmed[1]=0;if(session.Host) Broadcast();}
     // The revision is the room's round token, not only a lobby-page counter: the host bumps it when
     // it opens a round, and every guest request that names a revision is compared against it. A
     // request captured in an earlier round (an exit click, a ready report) can therefore never
@@ -545,7 +469,7 @@ internal sealed class EquipmentLobby
     // change between the two tokens, so leaving Warmed on the old revision made the *next* round's
     // own "was this prepared" check fail: the first restart after any battle threw
     // "Battle configuration was not prepared". The check itself is unchanged below.
-    internal void NewRound() {ReleaseBasePreload();Revision++;Warmed[0]=Warmed[1]=Revision;}
+    internal void NewRound() {Revision++;Warmed[0]=Warmed[1]=Revision;}
     internal void BeginWrite(NetDataWriter w) {w.Put(Revision);Encounter.Write(w);Choices[0].Write(w);Choices[1].Write(w);}
     internal void BeginRead(NetDataReader r)
     {
@@ -554,7 +478,6 @@ internal sealed class EquipmentLobby
         // token must be exactly one newer than the one it knows: anything else is a stale or
         // replayed Begin, which used to be accepted because the check compared the token to itself.
         if(revision!=Revision+1 || encounter.Boss!=Encounter.Boss || encounter.Challenge!=Encounter.Challenge || encounter.Stage!=Encounter.Stage || Warmed[Local]!=Revision) throw new InvalidDataException("Battle configuration was not prepared");
-        ReleaseBasePreload();
         Revision=revision;Warmed[0]=Warmed[1]=revision;
         for(var i=0;i<2;i++) {var value=LoadoutSelection.Read(r);if(EquipmentCatalog.Validate(value).Length>0) throw new InvalidDataException("Invalid battle loadout");Choices[i]=value;}
     }

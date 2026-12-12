@@ -99,6 +99,7 @@ internal sealed class EncounterUI : MonoBehaviour
         view.Anim.Play("打开罗盘",0,0);
         Refresh();bossScroll.Refresh();stageScroll.Refresh(stageCount);
         Subscribe();Built=true;
+        EquipmentUI.Prewarm();
     }
     // Only the session that owns this attempt may be asked to retry. After a leave or a new room
     // NetworkSession.Instance is a different object, and notifying it would schedule a retry for a

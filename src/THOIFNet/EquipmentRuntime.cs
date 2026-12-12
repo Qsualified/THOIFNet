@@ -76,28 +76,6 @@ internal static class EquipmentVisuals
         preparation=null;
     }
 
-    // Approximate native residency of speculative prefab assets. Required
-    // battle assets have their own lifetime and are pinned until teardown.
-    internal static long EstimatePrefabBytes(GameObject prefab)
-    {
-        var assets=new HashSet<Object>();
-        foreach(var component in prefab.GetComponentsInChildren<Component>(true))
-        {
-            if(component==null) continue;
-            assets.Add(component);assets.Add(component.gameObject);
-            if(component is SpriteRenderer sprite && sprite.sprite!=null)
-            {assets.Add(sprite.sprite);assets.Add(sprite.sprite.texture);}
-            if(component is Renderer renderer)
-                foreach(var material in renderer.sharedMaterials)
-                {
-                    if(material==null || !assets.Add(material)) continue;
-                    foreach(var property in material.GetTexturePropertyNameIDs())
-                        if(material.GetTexture(property) is Texture texture && texture) assets.Add(texture);
-                }
-        }
-        return assets.Sum(UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong);
-    }
-
     private static async Task PreloadAsync(string key,string path)
     {
         if(prefabs.ContainsKey(key)) return;
