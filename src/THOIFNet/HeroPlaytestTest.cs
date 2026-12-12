@@ -157,7 +157,7 @@ internal static class HeroPlaytestTest
             if(room.Host)
             {
                 var yellow=manager._interactableObjectDict.Values.Where(n=>outline(n) && outline(n).gameObject.activeInHierarchy);
-                var visibleIds=yellow.Select(n=>(int)n.enumInteractableObject).ToArray();
+                var visibleIds=yellow.Select(HeroTrade.NpcId).ToArray();
                 state+=$" target={manager._selectedObjId} outline=[{string.Join(",",visibleIds)}]";
                 return visible && manager._selectedObjId==target && visibleIds.SequenceEqual(expectedOutlines);
             }
@@ -198,12 +198,20 @@ internal static class HeroPlaytestTest
             InputMgr.IsKeyboard=false;
             yield return Wait("guest gamepad bag text rendered",()=>!InputMgr.IsKeyboard && HintsMatch(out _) &&
                 bagText.KeyBoard.All(label=>!label.activeInHierarchy),5);
+            for(int frame=0;frame<45;frame++)
+            {
+                yield return new WaitForEndOfFrame();
+                if(!HintsMatch(out var state)) Check(false,"gamepad bag text flickered "+state);
+            }
             Check(true,"guest gamepad bag label replaces keyboard label");
             InputMgr.IsKeyboard=true;
             yield return Wait("guest keyboard bag text rendered",()=>InputMgr.IsKeyboard && HintsMatch(out _) &&
                 bagText.Gamepad.All(label=>!label.activeInHierarchy),5);
             Check(true,"guest keyboard bag label restored after device switch");
+            Mark("device-hints-checked");
         }
+        if(room.Host && step=="split-hints")
+            yield return Wait("guest finished checking hints before opening the shop tutorial",()=>Seen("device-hints-checked"));
     }
 
     internal static IEnumerator CloseTutorials(string step)

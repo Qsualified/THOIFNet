@@ -547,7 +547,8 @@ internal static class HeroInteractionTest
             {
                 HeroPlaytestTest.At(actor,anchor);
                 actor.Data.YHTimes存=1;
-                actor.Data.YHTimes取=0;
+                actor.Data.YHTimes取=1;
+                actor.Data.BankCoin=0;
                 actor.Data.SpinTimes=actor.Data.WDTimes=1;
                 actor.Data.当前转盘次数=0;
                 actor.Data.CoinInner=actor.Data.CoinInner1=150;
@@ -561,24 +562,23 @@ internal static class HeroInteractionTest
             int npc=fixtures[i], wallet=data.CoinInner;
             trade.Request(TradeOp.Open,npc);
             yield return Wait("bank or wheel prompt "+npc,()=>Open(run,TradePage.Service) &&
-                Modal.ExistFrame && Modal.Comfirm.transform.localScale.x>=.98f);
-            if(i==0) Modal.ComfirmNoBtn.onClick.Invoke();
+                HeroTradeTest.ServiceOptions);
+            if(i==0) DialoguePanel.Instance.SelectIndex(2);
             else yield return Press(GamepadButton.East);
             yield return Wait("service decline returned "+npc,()=>Open(run,TradePage.None) && ModalClear);
             Check(data.CoinInner==wallet,"service cancellation did not spend "+npc);
         }
         trade.Request(TradeOp.Open,3090);
         yield return Wait("bank accept prompt",()=>Open(run,TradePage.Service) &&
-            Modal.ExistFrame && Modal.Comfirm.transform.localScale.x>=.98f);
-        Modal.ComfrimYesBtn.onClick.Invoke();
+            HeroTradeTest.ServiceOptions);
+        DialoguePanel.Instance.SelectIndex(0);
         yield return Wait("bank accept returned",()=>Open(run,TradePage.None) && ModalClear);
         Check(data.CoinInner==120,"bank deposits once");
 
         trade.Request(TradeOp.Open,3080);
-        yield return Wait("quiz prompt",()=>Open(run,TradePage.Service) && Modal.TipFrameGo.activeInHierarchy &&
-            Modal.TipFrameAction!=null);
-        closeTip.Invoke(Modal,Array.Empty<object>());
-        yield return Wait("quiz options",()=>DialoguePanel.Instance.InTheOptionsDisplay && ModalClear);
+        yield return Wait("quiz prompt",()=>Open(run,TradePage.Service) && HeroTradeTest.ServiceOptions);
+        DialoguePanel.Instance.SelectIndex(0);
+        yield return Wait("quiz options",()=>!trade.Awaiting && HeroTradeTest.ServiceOptions);
         yield return MarkersHidden("dialogue");
         yield return Press(GamepadButton.East);
         yield return Wait("quiz cancel released player",()=>Open(run,TradePage.None) && ModalClear &&

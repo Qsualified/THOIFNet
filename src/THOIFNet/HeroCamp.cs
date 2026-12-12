@@ -202,8 +202,8 @@ internal sealed partial class HeroCamp
     private readonly Dictionary<InteractableObject,GameObject> targetParents=new();
     internal void ClearTargetCache()=>targetParents.Clear();
     private int guestTarget=-1, guestTip=-1, presentedTip=-1;
-    private TransText? guestBagKeyboard;
-    private Color guestBagKeyboardColor;
+    private TransText? guestBagKeyboard,guestBagGamepad;
+    private Color guestBagKeyboardColor,guestBagGamepadColor;
     internal int GuestOutline { get; private set; } = -1;
     internal bool GuestBagHint { get; private set; }
     internal int[] GuestProps = Array.Empty<int>();
@@ -315,10 +315,11 @@ internal sealed partial class HeroCamp
     internal bool FreeToInteract(HeroRun run,int actor)
     {
         var modal=DynamicPanel.Instance;
+        bool hostTrading=actor==2 && CoopSession.Host && run.Trade.LocalPage!=TradePage.None;
         return run.CampEntered && run.Level==-1 && !run.Leaving && !CoopSession.Starting &&
             !Blocks(actor) && !Plugin.Instance.Paused && Time.timeScale!=0 &&
-            !PausePanel.Instance.gameObject.activeInHierarchy && !DialoguePanel.Instance.gameObject.activeInHierarchy &&
-            !modal.ExistFrame && !modal.ExistTC && !modal.ExistTeaching;
+            !PausePanel.Instance.gameObject.activeInHierarchy && !modal.ExistTeaching &&
+            (hostTrading || !DialoguePanel.Instance.gameObject.activeInHierarchy && !modal.ExistFrame && !modal.ExistTC);
     }
 
     private bool CanCancelWait(HeroRun run) =>
@@ -415,6 +416,8 @@ internal sealed partial class HeroCamp
             var input=bag.GetComponent<InputTipTool>();
             guestBagKeyboard=input.KeyBoard[0].GetComponent<TransText>();
             guestBagKeyboardColor=guestBagKeyboard.color;
+            guestBagGamepad=input.Gamepad.SelectMany(go=>go.GetComponentsInChildren<TransText>(true)).Single();
+            guestBagGamepadColor=guestBagGamepad.color;
         }
         GuestBagHint=free;
         GuestOutline=free?guestTarget:-1;
@@ -439,8 +442,8 @@ internal sealed partial class HeroCamp
 
     internal void PresentGuestBagText()
     {
-        // Native UI animation rewrites the keyboard label's vertex alpha during Update.
-        if(GuestBagHint) guestBagKeyboard!.color=Color.white;
+        // The native animation can leave either device's label fully transparent on the guest.
+        if(GuestBagHint) (InputMgr.IsKeyboard?guestBagKeyboard:guestBagGamepad)!.color=Color.white;
     }
 
     internal void HideHints()
@@ -458,7 +461,8 @@ internal sealed partial class HeroCamp
         if(guestBagKeyboard is TransText label)
         {
             label.color=guestBagKeyboardColor;
-            guestBagKeyboard=null;
+            guestBagGamepad!.color=guestBagGamepadColor;
+            guestBagKeyboard=guestBagGamepad=null;
         }
         if(CoopSession.Host)
         {
@@ -615,14 +619,16 @@ internal sealed partial class HeroCamp
             var actor=ActorContexts.Actors[1];
             InteractableObject? selected=null;
             if(actor.Ready && FreeToInteract(run,2) && BaseSingleTon<BattleManager>.Instance.IsIntermission &&
-                DynamicPanel.Instance.ShowNPCTip && CameraFollow.Instance && !CameraFollow.Instance.Performance)
+                (DynamicPanel.Instance.ShowNPCTip || run.Trade.LocalPage!=TradePage.None) && CameraFollow.Instance && !CameraFollow.Instance.Performance)
             {
                 using(actor.Enter())
                     if(!Player.InTheInteraction && !Player.IsPerformancing && Player.CurrentState.State!=State.Static)
                         selected=Target(actor);
             }
-            int target=selected ? (CampCompass.IsLocal(selected!)?CampCompass.Id:(int)selected!.enumInteractableObject) : -1;
+            int target=selected ? (CampCompass.IsLocal(selected!)?CampCompass.Id:HeroTrade.NpcId(selected!)) : -1;
             int tip=selected ? selected!.GetInteractTipId() : -1;
+            if(selected && HeroTrade.Supported(target) && target!=(int)selected!.enumInteractableObject)
+                tip=BaseSingleTon<ConfigManager>.Instance.cfgInteractableObject[target].interactTip;
             if (guestTarget!=target || guestTip!=tip)
             {
                 guestTarget=target; guestTip=tip; Publish();
@@ -1022,6 +1028,36 @@ internal static class HeroLiftAnimationEnd
 {
     private static bool Prefix() => CoopSession.HeroInFlow is not HeroRun run ||
         CoopSession.Host && !Plugin.Instance.LeavingRoom && !run.Leaving && run.Camp.Phase==CampPhase.Departing;
+}
+
+[HarmonyPatch(typeof(InteractableObject),nameof(InteractableObject.HaveLogicParams),MethodType.Getter)]
+internal static class CampServiceAvailability
+{
+    private static void Postfix(InteractableObject __instance,ref bool __result)
+    {
+        if(!__result || !CoopSession.Host || CoopSession.HeroInFlow is not {CampEntered:true,Level:-1} run) return;
+        int id=HeroTrade.NpcId(__instance);
+        if(!HeroTrade.Supported(id)) return;
+        var d=run.Personal(ActorContexts.Current?.Id??1);
+        __result=id switch {
+            3010=>d.EatTimes>0,
+            >=3020 and <=3022=>d.PropTimes>0,
+            >=3030 and <=3032=>d.CoinTimes>0,
+            >=3040 and <=3042=>d.SpinTimes>0 && d.当前转盘次数<SpinPanel.Instance.Cost.Count,
+            >=3050 and <=3052=>d.ExchangeTimes>0,
+            >=3060 and <=3062=>d.SellTimes>0,
+            >=3070 and <=3072=>d.XJTimes>0,
+            >=3080 and <=3082=>d.WDTimes>0,
+            >=3090 and <=3092=>d.YHTimes存>0 || d.YHTimes取>0,
+            >=3100 and <=3102=>HeroTrade.CanSellHp(d),
+            >=3110 and <=3112=>d.契约次数>0,
+            4000=>d.壁挂零食箱次数>0,
+            4010=>d.上锁的箱子次数>0,
+            4020=>d.投币的箱子次数>0,
+            4030=>d.抽奖的箱子次数>0,
+            _=>true
+        };
+    }
 }
 
 [HarmonyPatch(typeof(InteractableObject),nameof(InteractableObject.OnInteract))]

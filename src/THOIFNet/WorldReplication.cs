@@ -375,7 +375,7 @@ internal sealed class WorldReplication
                 if (!hero.CampEntered || hero.Leaving) return;
                 foreach (var actor in ActorContexts.Actors)
                     Track(actor.Root, EntityKind.Player, actor.Id, "");
-                if (!scanned) { foreach (var npc in Object.FindObjectsByType<Rabi.InteractableObject>(FindObjectsSortMode.None)) Track(npc.gameObject,EntityKind.CampObject,(int)npc.enumInteractableObject,""); scanned=true; }
+                if (!scanned) { foreach (var npc in Object.FindObjectsByType<Rabi.InteractableObject>(FindObjectsSortMode.None)) Track(npc.gameObject,EntityKind.CampObject,HeroTrade.NpcId(npc),""); scanned=true; }
             }
             else if(!scanned) {Scan();scanned=true;InitialScans++;}
             foreach(var pair in equipmentSpawns) if(pair.Key!=null && pair.Key.activeInHierarchy) Track(pair.Key,pair.Value.Kind,pair.Value.Variant,pair.Value.Key);
@@ -818,7 +818,7 @@ internal sealed class WorldReplication
     private void TrackSpawn(GameObject root)
     {
         if(CoopSession.CampScene != null && root.TryGetComponent<Rabi.InteractableObject>(out var npc))
-            Track(root,EntityKind.CampObject,(int)npc.enumInteractableObject,"");
+            Track(root,EntityKind.CampObject,HeroTrade.NpcId(npc),"");
         else if(root.TryGetComponent<Boss>(out _))
         {var key=root.name.Replace("(Clone)","").Trim();if(DataMgr.AssetPathDic.ContainsKey(key)) Track(root,EntityKind.Boss,0,key);}
         else if(root.TryGetComponent<Bullet>(out var bullet))
@@ -1185,7 +1185,7 @@ internal sealed class WorldReplication
 
     private void Track(GameObject root,EntityKind kind,int variant,string key)
     {
-        if(kind==EntityKind.CampObject && variant==CampCompass.NativeId) return;
+        if(kind==EntityKind.CampObject && variant is CampCompass.NativeId or CampCompass.Id) return;
         var instanceId=root.GetInstanceID();
         if(native.ContainsKey(instanceId)) return;
         var prefab=Prefab(kind,variant,key)!;

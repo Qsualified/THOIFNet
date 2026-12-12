@@ -67,6 +67,7 @@ internal sealed partial class HeroTrade
         if(shownQuestion==0) return;
         shownQuestion=0;
         var dialogue=DialoguePanel.Instance;
+        dialogue.Left.SetActive(false);
         dialogue.InTheOptionsDisplay=false;
         dialogue.SelectPanel.gameObject.SetActive(false);
         dialogue.gameObject.SetActive(false);
@@ -75,12 +76,13 @@ internal sealed partial class HeroTrade
     {
         if(shownQuestion==0) return false;
         var page=DialoguePanel.Instance;
-        if(page.InTheOptionsDisplay && page.SelectPanel.gameObject.activeInHierarchy && !pending) Request(TradeOp.Use,choice);
+        if(page.InTheOptionsDisplay && page.SelectPanel.gameObject.activeInHierarchy && !pending && promptVersion==revisions[Local]) Request(TradeOp.Use,choice);
         return true;
     }
     internal bool CancelQuestion()
     {
         if(shownQuestion==0 || !DialoguePanel.Instance.InTheOptionsDisplay) return false;
+        if(pending || !DialoguePanel.Instance.SelectPanel.gameObject.activeInHierarchy) return true;
         Request(TradeOp.Close);
         return true;
     }
@@ -103,51 +105,84 @@ internal sealed partial class HeroTrade
         var frame=DynamicPanel.Instance;
         if (frame.BtnClickCD>0 || frame.ExistFrame || frame.ExistTC || frame.ExistTeaching) return;
         var row=BaseSingleTon<ConfigManager>.Instance.cfgDialogueBubble[nextPrompt];
-        if(new[]{row.aEvent,row.bEvent,row.cEvent,row.dEvent}.Any(e=>e!=null && e.Contains("回答正确")))
-        {
-            var version=promptVersion;
-            nextPrompt=0; shownQuestion=row.id;
-            frame.ShowTipFrame(row.contents[(int)BaseMonoSingleTon<GameManager>.Instance.LanguageId].Replace("^","\n"),()=>
-            {
-                if(CoopSession.HeroInFlow?.Trade!=this || revisions[Local]!=version || shownQuestion!=row.id) return;
-                var page=DialoguePanel.Instance;
-                // ShowSelect only populates the answers. Clear the previous native story speakers
-                // as DialoguePanel.DelayShow does before showing a new conversation.
-                page.SpriteParent1.SetActive(false);
-                page.SpriteParent2.SetActive(false);
-                page.SpriteParent3.SetActive(false);
-                page.Left.SetActive(false);
-                page.Right.SetActive(false);
-                page.Tip.SetActive(false);
-                page.SelectPanel.gameObject.SetActive(false);
-                page.gameObject.SetActive(true);
-                page.ShowSelect(new RowCfgDialogueBubble {id=row.id,cameraDontGo=1,aContents=row.aContents,
-                    bContents=row.bContents,cContents=row.cContents,dContents=row.dContents});
-            });
-            return;
-        }
         int lang=(int)BaseMonoSingleTon<GameManager>.Instance.LanguageId;
-        var rev=promptVersion; int dialogue=nextPrompt;
-        nextPrompt=0;
-        void Respond(TradeOp op,int arg)
-        {
-            if (CoopSession.HeroInFlow?.Trade==this && displayed==TradePage.Service && rev==revisions[Local]) Request(op,arg);
-        }
-        HeroConfirmation.Show(100212,accepted=>
-            Respond(accepted || dialogue==1477851?TradeOp.Use:TradeOp.Close,accepted?1:0));
-        frame.ComfirmTip.transId=0;
-        frame.ComfirmTip.UpdateTrans(Array.Empty<TransContent>());
         string Format(string source)=>source.Replace("抽奖所需代币",nextPrice.ToString()).Replace("剩余抽奖次数",nextSpins.ToString())
-            .Replace("银行存款",nextBank.ToString()).Replace("银行积分",nextScore.ToString()).Replace("^","\n").Replace("%","#");
-        var lines=new[]{row.contents[lang],row.aContents[lang],row.bContents[lang]};
-        frame.ComfirmTip.text=string.Join("\n",lines.Where(s=>!string.IsNullOrEmpty(s)).Select(Format));
+            .Replace("卖血可得代币",nextPrice.ToString()).Replace("银行存款",nextBank.ToString()).Replace("银行积分",nextScore.ToString());
+        var page=DialoguePanel.Instance;
+        nextPrompt=0;
+        shownQuestion=row.id;
+        page.SpriteParent1.SetActive(false);
+        page.SpriteParent2.SetActive(false);
+        page.SpriteParent3.SetActive(false);
+        page.Right.SetActive(false);
+        page.Tip.SetActive(false);
+        page.SelectPanel.gameObject.SetActive(false);
+        page.Mask.gameObject.SetActive(false);
+        page.GetComponent<RectTransform>().anchoredPosition=Vector2.zero;
+        page.PanelFade.FadeIn(0,true);
+
+        // Render the native bubble locally. Starting the global story would seize both players' controls.
+        var manager=DialogueMgr.Instance;
+        var bubble=page.Left;
+        bubble.GetComponent<FollowWorldPos>().Target=null;
+        bubble.GetComponent<RectTransform>().anchoredPosition=new Vector2(510f,1100f*Screen.height/Screen.width);
+        bubble.SetActive(true);
+        var box=(RectTransform)bubble.transform.Find("对话框父物体/对话框");
+        box.gameObject.SetActive(true);
+        box.localScale=manager.FrameSize;
+        var speaker=DataMgr.TargetDataDic[row.speakerName];
+        var caption=(RectTransform)box.Find("名字框");
+        var name=caption.Find("名字").GetComponent<TransMeshPro>();
+        name.text=speaker.names[lang];
+        name.color=ToolFun.StringToColor("#"+speaker.color);
+        caption.sizeDelta=new Vector2(manager.Offset1+name.GetPreferredValues(name.text).x,caption.sizeDelta.y);
+        var body=box.Find("Text").GetComponent<TransMeshPro>();
+        body.text=System.Text.RegularExpressions.Regex.Replace(Format(row.contents[lang]),"【[^】]*】","")
+            .Replace("^","\n").Replace("%","#").Replace("{","").Replace("}","");
+        var widths=body.text.Split('\n').Select(line=>body.GetPreferredValues(line).x).ToArray();
+        float limit=manager.英文气泡对话长度上限-manager.Offset;
+        int lines=widths.Sum(width=>Math.Max(1,Mathf.CeilToInt(width/limit)));
+        box.sizeDelta=new Vector2(manager.Offset+Mathf.Min(limit,widths.Max()),(lines+1)*200f);
+
+        page.ShowSelect(new RowCfgDialogueBubble {id=row.id,cameraDontGo=1,
+            aContents=row.aContents.Select(Format).ToArray(),bContents=row.bContents,
+            cContents=row.cContents,dContents=row.dContents});
     }
+
+    internal bool Using(GameObject npc)=>
+        services[0] && services[0]!.gameObject==npc || services[1] && services[1]!.gameObject==npc;
+
+    internal static bool CanSellHp(PlayerData d)=>d.SellHpTimes>0 && d.HeroHp>1 && Player.Instance.CurHP>1;
+
+    private void EndService(int i)
+    {
+        var npc=services[i];
+        services[i]=null;
+        prompts[i]=0;
+        questions[i].Clear();
+        if(!npc || services[1-i]==npc) return;
+        int id=NpcId(npc!);
+        if(id is >=3090 and <=3092)
+        {
+            var anim=npc!.GetComponent<HeroModeEvent9>().Anim.AnimationState;
+            anim.SetAnimation(0,"关门",false);
+            anim.AddAnimation(0,"待机",true,0);
+        }
+        if(id is >=3080 and <=3082)
+        {
+            var anim=npc!.GetComponent<HeroModeEvent8>().Anim.AnimationState;
+            anim.SetAnimation(0,"关屏",false);
+            anim.AddAnimation(0,"黑屏待机",true,0);
+        }
+    }
+
     private int ServiceCost(int i,PlayerData d)
     {
         if (!services[i]) return 0;
         int id=NpcId(services[i]!);
         if (id is >=3040 and <=3042 && d.SpinTimes>0 && d.当前转盘次数<SpinPanel.Instance.Cost.Count)
             return SpinPanel.Instance.Cost[d.当前转盘次数];
+        if (id is >=3100 and <=3102) return 20+5*d.当前卖血次数;
         return id is >=3090 and <=3092?30:id==4020?4:id==4030?5:0;
     }
     private void DrawPrize(int count)
@@ -181,11 +216,17 @@ internal sealed partial class HeroTrade
         else if (id is >=3040 and <=3042 && d.SpinTimes>0 && d.当前转盘次数<SpinPanel.Instance.Cost.Count) prompts[i]=1477351;
         else if(id is >=3080 and <=3082 && d.WDTimes>0)
         {
-            questions[i]=new Queue<RowCfgDialogueBubble>((List<RowCfgDialogueBubble>)NativeQuizQuestions.Draw(npc.GetComponent<HeroModeEvent8>(),Array.Empty<object>()));
-            scores[i]=0;prompts[i]=questions[i].Peek().id;
+            prompts[i]=1477751;
+            var anim=npc.GetComponent<HeroModeEvent8>().Anim.AnimationState;
+            anim.SetAnimation(0,"开屏",false);
+            anim.AddAnimation(0,"开屏待机",true,0);
         }
         else if (id is >=3090 and <=3092)
-            prompts[i]=d.YHTimes存>0?(d.YHTimes取>0 && d.BankCoin>0?1477851:1477852):d.YHTimes取>0 && d.BankCoin>0?1477853:0;
+        {
+            prompts[i]=d.YHTimes存>0?(d.YHTimes取>0?1477851:1477852):1477853;
+            npc.GetComponent<HeroModeEvent9>().Anim.AnimationState.SetAnimation(0,"开门",false);
+        }
+        else if (id is >=3100 and <=3102 && CanSellHp(d)) prompts[i]=1490301;
         else if(id==4000 && d.壁挂零食箱次数>0)
         {
             float chance=d.HeroHp>=9?.1f:d.HeroHp>=6?.16f:d.HeroHp>=3?.28f:.54f;
@@ -287,14 +328,28 @@ internal sealed partial class HeroTrade
                 }
                 break;
             case TradePage.Service:
-                if(questions[i].Count>0 && prompt==questions[i].Peek().id)
+                if(prompt==0) return false;
+                var dialog=cfg.cfgDialogueBubble[prompt];
+                string action=choice switch {0=>dialog.aEvent,1=>dialog.bEvent,2=>dialog.cEvent,3=>dialog.dEvent,
+                    _=>throw new System.IO.InvalidDataException("营地对话选项无效")};
+                var npc=services[i]!;
+                if(prompt==1477751 && action=="【问答电视】")
+                {
+                    questions[i]=new Queue<RowCfgDialogueBubble>((List<RowCfgDialogueBubble>)NativeQuizQuestions.Draw(npc.GetComponent<HeroModeEvent8>(),Array.Empty<object>()));
+                    scores[i]=0;
+                    prompts[i]=questions[i].Peek().id;
+                }
+                else if(questions[i].Count>0 && prompt==questions[i].Peek().id)
                 {
                     var q=questions[i].Peek();
                     var options=new[]{q.aContents,q.bContents,q.cContents,q.dContents};
-                    if(choice<0 || choice>=options.Length || string.IsNullOrEmpty(options[choice][0]))
+                    if(string.IsNullOrEmpty(options[choice][0]))
                     {prompts[i]=prompt;return false;}
                     questions[i].Dequeue();
-                    if(new[]{q.aEvent,q.bEvent,q.cEvent,q.dEvent}[choice].Contains("回答正确")) scores[i]++;
+                    bool right=action.Contains("回答正确");
+                    if(right) scores[i]++;
+                    var anim=npc.GetComponent<HeroModeEvent8>().Anim.AnimationState;
+                    anim.SetAnimation(0,scores[i]==3?"全对":right?"答对":"答错",false);
                     if(questions[i].Count>0) prompts[i]=questions[i].Peek().id;
                     else
                     {
@@ -308,7 +363,7 @@ internal sealed partial class HeroTrade
                         }
                     }
                 }
-                else if (prompt==1477351 && choice==1 && d.SpinTimes>0 && d.CoinInner>=ServiceCost(i,d))
+                else if (prompt==1477351 && action=="【幸运转盘】" && d.SpinTimes>0 && d.CoinInner>=ServiceCost(i,d))
                 {
                     settings.CoinInner-=ServiceCost(i,d);
                     var panel=SpinPanel.Instance;
@@ -328,29 +383,56 @@ internal sealed partial class HeroTrade
                     }
                     d.SpinTimes--;
                 }
-                else if (prompt is 1477851 or 1477852 && choice==1 && d.YHTimes存>0 && d.CoinInner>=30)
+                else if (action=="【存钱】" && d.YHTimes存>0 && d.CoinInner>=30)
                 {
                     settings.CoinInner-=30;d.BankCoin+=25;d.BankScore+=10;d.YHTimes存--;
                     if (d.BankScore>=30)
                     { d.BankScore-=30;d.CoinOut+=10;settings.CoinInner+=(int)(20f/d.局内代币获取倍率); }
                 }
-                else if (prompt==1477851 && choice==0) {prompts[i]=1477853;return true;}
-                else if (prompt==1477853 && choice==1 && d.YHTimes取>0 && d.BankCoin>0)
+                else if (action=="【取钱】" && d.YHTimes取>0 && d.BankCoin>0)
                 {
                     int amount=Math.Min(30,d.BankCoin);
                     d.YHTimes取--;d.BankCoin-=amount;settings.CoinInner+=(int)(amount/d.局内代币获取倍率);
                 }
-                else if (prompt==8880301 && choice==1 && d.CoinInner>=5 && d.抽奖的箱子次数>0)
+                else if (action=="【卖血】" && CanSellHp(d))
+                {
+                    int reward=ServiceCost(i,d);
+                    if(UnityEngine.Random.value>=d.刨冰机不扣血概率) d.HeroHp--;
+                    Player.Instance.CurHP=d.HeroHp;
+                    d.SellHpTimes--;
+                    d.当前卖血次数++;
+                    settings.CoinInner+=reward;
+                    var anim=npc.GetComponent<HeroModeEvent10>().Anim.AnimationState;
+                    anim.SetAnimation(0,$"震动刨冰_冰沙{d.当前卖血次数}",false);
+                    anim.AddAnimation(0,$"待机_冰沙{d.当前卖血次数}",true,0);
+                    if(CanSellHp(d)) prompts[i]=1490303;
+                }
+                else if (action=="【抽奖的箱子抽奖】" && d.CoinInner>=5 && d.抽奖的箱子次数>0)
                 {
                     settings.CoinInner-=5;
+                    var anim=npc.GetComponent<HeroModeEvent14>().Anim.AnimationState;
+                    anim.SetAnimation(0,"抽奖旋转",false);
                     if(UnityEngine.Random.value<.15f+.1f*lotteryMisses[i] || lotteryMisses[i]>=9)
-                    { DrawPrize(1);d.抽奖的箱子次数--; }
-                    else {lotteryMisses[i]++;prompts[i]=8880301;}
+                    {
+                        anim.AddAnimation(0,"红色中奖",false,0);
+                        anim.AddAnimation(0,"红色打开",false,0);
+                        anim.AddAnimation(0,"红色打开待机",true,0);
+                        DrawPrize(1);d.抽奖的箱子次数--;
+                    }
+                    else
+                    {
+                        anim.AddAnimation(0,$"黄色{UnityEngine.Random.Range(1,4)}中奖",false,0);
+                        lotteryMisses[i]++;prompts[i]=8880301;
+                    }
                 }
-                else if (prompt==8880201 && choice==1 && d.CoinOut>=4 && d.投币的箱子次数>0)
-                { DrawPrize(1);d.CoinOut-=4;d.投币的箱子次数--; }
-                else if (prompt==8880101 && choice==1 && DataMgr.GetItemCount(451)>0 && d.上锁的箱子次数>0)
+                else if (action=="【投币的箱子抽奖】" && d.CoinOut>=4 && d.投币的箱子次数>0)
                 {
+                    npc.GetComponent<HeroModeEvent13>().Anim.AnimationState.SetAnimation(0,"打开",false);
+                    DrawPrize(1);d.CoinOut-=4;d.投币的箱子次数--;
+                }
+                else if (action=="【上锁的箱子】" && DataMgr.GetItemCount(451)>0 && d.上锁的箱子次数>0)
+                {
+                    npc.GetComponent<HeroModeEvent12>().Anim.AnimationState.SetAnimation(0,"打开",false);
                     settings.Sell(451,0);d.上锁的箱子次数--;
                     for (int gift=0;gift<2;gift++) AddPrize(AwardPanel1.Instance.GetItems(settings.GetType(1,false),false,new(){0,1,1},new(){1,1,1.2f}));
                 }
@@ -362,6 +444,20 @@ internal sealed partial class HeroTrade
     internal void ResetServices() {Array.Clear(wheelOdds,0,2);Array.Clear(lotteryMisses,0,2);}
 }
 
+// These native Update methods otherwise close the animation whenever P1 is free.
+[HarmonyPatch]
+internal static class PersonalServiceAnimation
+{
+    private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+    {
+        foreach(var type in new[]{typeof(HeroModeEvent8),typeof(HeroModeEvent9),typeof(HeroModeEvent10),
+            typeof(HeroModeEvent12),typeof(HeroModeEvent13),typeof(HeroModeEvent14)})
+            yield return AccessTools.Method(type,"Update");
+    }
+
+    private static bool Prefix(MonoBehaviour __instance)=>CoopSession.HeroInFlow?.Trade.Using(__instance.gameObject)!=true;
+}
+
 [HarmonyPatch(typeof(HoreModeSettings),nameof(HoreModeSettings.SetPatchData))]
 internal static class PersonalVisitQuotas
 {
@@ -370,6 +466,7 @@ internal static class PersonalVisitQuotas
         if(!__0 || !CoopSession.Host || CoopSession.HeroInFlow is not HeroRun run) return;
         var a=run.Shared;var b=run.Personal(2);
         b.WDTimes=a.WDTimes;
+        b.SellHpTimes=a.SellHpTimes;b.当前卖血次数=a.当前卖血次数;
         b.SpinTimes=a.SpinTimes;b.当前转盘次数=a.当前转盘次数;b.EatTimes=a.EatTimes;
         b.CoinTimes=a.CoinTimes;b.PropTimes=a.PropTimes;b.契约次数=a.契约次数;b.SellTimes=a.SellTimes;
         b.ExchangeTimes=a.ExchangeTimes;b.抽奖的箱子次数=a.抽奖的箱子次数;b.壁挂零食箱次数=a.壁挂零食箱次数;

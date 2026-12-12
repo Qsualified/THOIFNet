@@ -49,14 +49,14 @@ internal sealed partial class HeroTrade
     // reuse a prefab, whose serialized enum can still identify the base variant.
     internal static int NpcId(InteractableObject npc)=>int.TryParse(npc.name,out var row)?row:(int)npc.enumInteractableObject;
     internal static bool Merchant(int id)=>id is 3000 or 3001;
-    internal static bool Supported(int id)=>Merchant(id) || id is 3010 or >=3020 and <=3022 or >=3030 and <=3032 or >=3040 and <=3042 or >=3050 and <=3052 or >=3060 and <=3062 or >=3070 and <=3072 or >=3080 and <=3082 or >=3090 and <=3092 or >=3110 and <=3112 or 4000 or 4005 or 4010 or 4020 or 4030;
+    internal static bool Supported(int id)=>Merchant(id) || id is 3010 or >=3020 and <=3022 or >=3030 and <=3032 or >=3040 and <=3042 or >=3050 and <=3052 or >=3060 and <=3062 or >=3070 and <=3072 or >=3080 and <=3082 or >=3090 and <=3092 or >=3100 and <=3102 or >=3110 and <=3112 or 4000 or 4005 or 4010 or 4020 or 4030;
     internal static bool InteractPressed=>UnityEngine.Input.GetKeyDown(KeyCode.W) || UnityEngine.InputSystem.Gamepad.current?.buttonSouth.wasPressedThisFrame==true;
 
     internal bool Input(NetworkSession room)
     {
         if (pending || displayed!=TradePage.None) return true;
         if (!room.Host && InteractPressed && Run.Camp.GuestOutline>=0 && Run.Camp.GuestOutline!=CampCompass.Id && !Run.Camp.GuestNearLift)
-        { Request(TradeOp.Open); return true; }
+        { Request(TradeOp.Open,Run.Camp.GuestOutline); return true; }
         return false;
     }
     internal void ToggleBag()
@@ -128,7 +128,7 @@ internal sealed partial class HeroTrade
         var camp=Run.Camp;
         if (!Room.Connected || Run.Leaving || Plugin.Instance.LeavingRoom) return;
         int i=actor-1;
-        if (camp.Phase!=CampPhase.Free || camp.CompassPending || !Run.CampEntered || CoopSession.Starting ||
+        if (camp.Phase!=CampPhase.Free || camp.CompassPending || Run.Level!=-1 || !Run.CampEntered || CoopSession.Starting ||
             ActorContexts.Actors.Count!=2 || !ActorContexts.Actors[1].Ready || ActorContexts.Actors[i].Dead)
         {
             // A guest can finish loading before the host's second actor. Release that request
@@ -140,6 +140,7 @@ internal sealed partial class HeroTrade
         }
         if (revision!=revisions[i]) { Publish(actor); return; }
         var owner=ActorContexts.Actors[i];
+        bool loadoutRejected=false;
         using(owner.Enter())
         {
             var d=owner.Data; var page=pages[i];
@@ -188,6 +189,9 @@ internal sealed partial class HeroTrade
                 else OpenService(i,d,npc);
                 if (pages[i]!=TradePage.None) Player.StateDic[State.Static].OnEnter();
             }
+            else if (services[i] && (op is TradeOp.Use or TradeOp.Refresh) &&
+                HeroCamp.Target(owner,NpcId(services[i]!),tradeOnly:true)!=services[i])
+                pages[i]=TradePage.None;
             else if (page==TradePage.Aroma && (op==TradeOp.Refresh || op==TradeOp.Use))
                 AromaPurchase(d,op,arg);
             else if (op==TradeOp.Use && services[i] && page>=TradePage.Service) accepted=UseService(i,d,arg);
@@ -208,7 +212,7 @@ internal sealed partial class HeroTrade
             }
             else if (page==TradePage.OuterBag && op==TradeOp.SaveOuterLoadout)
             {
-                purchase=OuterLoadout(d,cards!);
+                purchase=OuterLoadout(d,cards!,out loadoutRejected);
                 pages[i]=TradePage.Outer;
             }
             else if ((op==TradeOp.Close || op==TradeOp.Back) && page!=TradePage.None && page!=TradePage.OuterBag && replacement[i]==null)
@@ -261,11 +265,14 @@ internal sealed partial class HeroTrade
             if (accepted && (op==TradeOp.Use || op==TradeOp.TakePrize || op==TradeOp.SellPrize || op==TradeOp.Equip) && page is >=TradePage.Service and <TradePage.Aroma && prizes[i].Count==0 && replacement[i]==null && prompts[i]==0)
                 pages[i]=TradePage.None;
             if (pages[i]==TradePage.None && page!=TradePage.None)
-            { services[i]=null;prompts[i]=0;Player.StateDic[State.Normal].OnEnter(); }
+            {
+                EndService(i);
+                Player.StateDic[State.Normal].OnEnter();
+            }
             revisions[i]++;
         }
         camp.SetBag(actor,pages[i] is TradePage.Bag or TradePage.OuterBag);
-        Publish(actor);
+        Publish(actor,loadoutRejected:loadoutRejected);
     }
 
     // The existing Equip argument carries a personal item ID or a source slot, plus the target slot.
@@ -350,15 +357,16 @@ internal sealed partial class HeroTrade
         Request(TradeOp.SaveOuterLoadout,cards:slots);
     }
 
-    private static HeroMeta? OuterLoadout(PlayerData data,int[] slots)
+    private static HeroMeta? OuterLoadout(PlayerData data,int[] slots,out bool rejected)
     {
+        rejected=true;
         var result=HeroPairSession.Native(data);
         var cards=slots.Take(OuterSlots).ToArray();
         var props=slots.Skip(OuterSlots).ToArray();
+        if(cards.SequenceEqual(result.Cards) && props.SequenceEqual(result.Props)) {rejected=false;return null;}
         if(cards.Skip(result.CardSlots).Any(id=>id!=-1) || props.Skip(result.PropSlots).Any(id=>id!=-1) ||
             cards.Any(id=>id!=-1 && (!DataMgr.SpellCardDic.ContainsKey(id) || !result.Owned.Contains(id))) ||
             props.Any(id=>id!=-1 && (!DataMgr.PropsDic.ContainsKey(id) || !result.Owned.Contains(id)))) return null;
-        if(cards.SequenceEqual(result.Cards) && props.SequenceEqual(result.Props)) return null;
         var equippedCards=cards.Where(id=>id!=-1).ToArray();
         var equippedProps=props.Where(id=>id!=-1).ToArray();
         if(equippedCards.Distinct().Count()!=equippedCards.Length || equippedProps.Distinct().Count()!=equippedProps.Length ||
@@ -366,6 +374,7 @@ internal sealed partial class HeroTrade
         var strength=equippedCards.Sum(id=>DataMgr.SpellCardDic[id].strength)+equippedProps.Sum(id=>DataMgr.PropsDic[id].strength);
         var overload=BaseSingleTon<SaveManager>.Instance.CurSave1Data.CanOverLoad?SettingMgr.Instance.MaxOverLoadCount:0;
         if(strength>result.Strength+overload) return null;
+        rejected=false;
         result.Cards=cards;
         result.Props=props;
         return result;
@@ -428,6 +437,7 @@ internal sealed partial class HeroTrade
             Bag=d.CurKnapsack,Cards=d.CurSpellCard,Equipped=d.CurEquipSpellCards,Props=d.CurEquipProps,Curses=d.Zuzhou,Unlock=d.Unlock };
         public void Apply(PlayerData d)
         {
+            d.BankCoin=Bank;d.BankScore=BankScore;d.SpinTimes=Spins;
             d.HeroHp=Hp;d.HeroLevel=Level;d.HeroSnowflakeFragment=Fragments;
             d.CoinInner=d.CoinInner1=Coins; d.FreeTimes=Free; d.RefreshTime=Refresh; d.当前刷新次数=RefreshCount;
             d.免费商品ID=FreeSlot; d.m_CurDisCountIndex=DiscountSlot; d.m_CurDiscount=Discount; d.局内商店价格倍率=Multiplier;
@@ -559,7 +569,7 @@ internal sealed partial class HeroTrade
         TradePage.Contract=>契约界面.Instance, TradePage.Aroma=>香薰界面.Instance, TradePage.Exchange or TradePage.Recycle or TradePage.Sacrifice=>SellAndExchangePanel.Instance, _=>null };
     private void Present(TradePage page,View v)
     {
-        if(shownQuestion!=0 && shownQuestion!=v.Prompt) CloseQuiz();
+        CloseQuiz();
         if(v.PermanentGem) DynamicPanel.Instance.ShowAwardFrame(454);
         var old=displayed;
         Rendering=true;
@@ -686,6 +696,8 @@ internal sealed partial class HeroTrade
                 QueuePrompt(v.Prompt,v.Cost,v.Spins,v.Bank,v.BankScore);
         }
         finally {Rendering=false;}
+        if(v.LoadoutRejected)
+            DynamicPanel.Instance.ShowTipFrame(CoopText.Get("trade.loadoutRejected"),()=>{});
         TickPrompt();
     }
     private void CloseOuterBag()
@@ -713,7 +725,7 @@ internal sealed partial class HeroTrade
         for (int i=0;i<2;i++)
         {
             pages[i]=parents[i]=TradePage.None;
-            services[i]=null; replacement[i]=null; prompts[i]=0; prizes[i].Clear();
+            services[i]=null; replacement[i]=null; prompts[i]=0; prizes[i].Clear(); questions[i].Clear();
         }
     }
     internal void Exit()

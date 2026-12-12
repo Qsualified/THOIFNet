@@ -105,6 +105,10 @@ internal static class HeroTradeTest
         yield return Wait("personal permanent purchase",()=>!t.Awaiting && d.CoinOut<old && d.Knapsack.Contains(purchase));
         Check(d.Knapsack.Count(id=>id==purchase)==1 && d.CurKnapsack.All(item=>item.ID!=purchase),
             "outer purchase adds one permanent item");
+        int spell=BaseSingleTon<ConfigManager>.Instance.cfgShopItem.AllConfigs
+            .First(row=>row.type==3 && row.hide==0 && row.priceUnknown>0 && !d.Knapsack.Contains(row.id)).id;
+        ShopOut.Instance.Buy(spell);
+        yield return Wait("personal spell purchased",()=>!t.Awaiting && d.Knapsack.Contains(spell));
         ShopOut.Instance.LevelUp(0);
         yield return Wait("personal strength upgrade",()=>!t.Awaiting && d.StrengthValue==strength+1);
         int props=d.PropSlotCountHero, cards=d.SpellCardSlotCountHero;
@@ -127,10 +131,38 @@ internal static class HeroTradeTest
             d.PropsAndSpellCards.Any(item=>item.ID==purchase));
         Check(Time.timeScale>0,"outer bag preserves the co-op clock");
         outerBag.Data.CurEquipProps[0]=d.PropsAndSpellCards.Single(item=>item.ID==purchase);
+        outerBag.Data.CurEquipSpellCards[0]=d.PropsAndSpellCards.Single(item=>item.ID==spell);
         outerBag.ClosePanel();
         yield return Wait("returned to outer shop",()=>t.LocalPage==TradePage.Outer && !outerBag.gameObject.activeInHierarchy);
-        Check(pair.Store.Current!.Players[pair.Owner(me)].Props[0]==purchase && d.CurProp1[0]==purchase,
+        var saved=pair.Store.Current!.Players[pair.Owner(me)];
+        Check(DataMgr.PropsDic[purchase].type==1 && saved.Props[0]==purchase && d.CurProp1[0]==purchase &&
+            saved.Cards[0]==spell && d.CurSp1[0]==spell,
             "outer loadout is saved to the buyer's personal configuration");
+        Mark("saved-loadout"+me);
+        yield return Wait("both saved loadouts",()=>Seen("saved-loadout"+(3-me)) && pair.Ready);
+        int commits=pair.Store.Lines.Count;
+        for(int attempt=0;attempt<3;attempt++)
+        {
+            var modal=DynamicPanel.Instance;
+            yield return Wait("outer bag editable",()=>modal.CCCCD<=0 && !modal.ExistFrame && !ShopOut.Instance.CantOprate);
+            ShopOut.Instance.OpenBag();
+            yield return Wait("reopened valid loadout",()=>t.LocalPage==TradePage.OuterBag && !outerBag.ShowDuration && outerBag.gameObject.activeInHierarchy);
+            Check(d.CurEquipProps[0].ID==purchase,"last accepted item restored");
+            if(attempt==0) d.CurEquipProps[1]=d.CurEquipProps[0];
+            if(attempt==1) (d.CurEquipProps[0],d.CurEquipProps[3])=(d.CurEquipProps[3],d.CurEquipProps[0]);
+            outerBag.ClosePanel();
+            yield return Wait("save reply",()=>!t.Awaiting && t.LocalPage==TradePage.Outer && !outerBag.gameObject.activeInHierarchy);
+            if(attempt<2)
+            {
+                yield return Wait("loadout rejection visible",()=>modal.TipFrameGo.activeInHierarchy && modal.TipFrameCloseCD<0 && modal.TipFrameAction!=null);
+                Check(modal.TipFrameText.text==CoopText.Get("trade.loadoutRejected"),"rejection names unsaved loadout");
+                HarmonyLib.AccessTools.Method(typeof(DynamicPanel),"CloseTipFrame").Invoke(modal,null);
+                yield return Wait("rejection closed",()=>!modal.ExistFrame && modal.BtnClickCD<=0 && modal.TipFrameGo.transform.localScale.x<.01f);
+            }
+            else Check(!modal.ExistFrame,"unchanged loadout returns silently");
+            Check(pair.Store.Lines.Count==commits && pair.Store.Current!.Players[pair.Owner(me)].Props.SequenceEqual(d.CurProp1),
+                "rejected or unchanged loadout keeps previous record without a purchase");
+        }
         Plugin.Log.LogInfo($"S5 outer P{me} coins={old}->{d.CoinOut} strength={strength}->{d.StrengthValue} item={purchase} owned={d.Knapsack.Contains(purchase)} head={pair.Store.Head}");
         yield return HeroTwoBattlesTest.Views(room,"outer-after");
         if (profile!=null) File.WriteAllText(expected,Wallet(d));
@@ -226,6 +258,7 @@ internal static class HeroTradeTest
         shop.Hide();
         yield return Wait("shop closed",()=>t.LocalPage==TradePage.None && !shop.gameObject.activeInHierarchy);
         yield return Services(room,run);
+        yield return BankAndIce(room,run);
         if (room.Host) foreach(var a in ActorContexts.Actors) a.Data.Out.Clear();
         yield return End(room,expected);
     }
@@ -305,6 +338,11 @@ internal static class HeroTradeTest
         npc.transform.position=ActorContexts.Actors[1].Player.transform.position+Vector3.left*4;
         return npc;
     }
+    internal static bool ServiceOptions=>DialoguePanel.Instance.InTheOptionsDisplay &&
+        DialoguePanel.Instance.SelectPanel.gameObject.activeInHierarchy &&
+        DialoguePanel.Instance.SelectPanel.GetComponent<CanvasGroup>().alpha>.99f &&
+        DialoguePanel.Instance.SelectPanel.GetComponentInChildren<TransMeshPro>().canvasRenderer.GetInheritedAlpha()>.95f;
+
     internal static void PlaceFixture(InteractableObject npc,Vector3 position)
     {
         npc.transform.position=position;
@@ -339,17 +377,17 @@ internal static class HeroTradeTest
         if(!room.Host)
         {
             t.Request(TradeOp.Open,3040);
-            yield return Wait("native wheel confirmation",()=>t.LocalPage==TradePage.Service && DynamicPanel.Instance.ExistFrame && DynamicPanel.Instance.Comfirm.transform.localScale.x>=.99f);
+            yield return Wait("native wheel confirmation",()=>ServiceOptions);
         }
         yield return HeroTwoBattlesTest.Views(room,"wheel");
         if(!room.Host)
         {
             var wallet=UIMgr.Instance.TempPlayerUI2.GetComponent<TempPlayerUI>();
             Check(wallet.gameObject.activeInHierarchy && wallet.Count.text==d.CoinInner.ToString(),"native wallet HUD matches buyer");
-            string prompt=DynamicPanel.Instance.ComfirmTip.text;
+            string prompt=DialoguePanel.Instance.TwoText[0].text;
             Check(!prompt.Contains("抽奖所需代币") && !prompt.Contains("剩余抽奖次数"),"native wheel prompt resolved");
             Plugin.Log.LogInfo("S5 wheel text "+prompt.Replace("\n"," / "));
-            DynamicPanel.Instance.ComfrimYesBtn.onClick.Invoke();
+            DialoguePanel.Instance.SelectIndex(0);
         }
         yield return Wait("paid wheel delivered 417",()=>!t.Awaiting && d.FreeTimes==(room.Host?0:1) && (room.Host?run.Personal(2).FreeTimes==1:t.LocalPage==TradePage.None));
         if(room.Host)
@@ -407,8 +445,8 @@ internal static class HeroTradeTest
         {
             var before=d.CoinOut;
             t.Request(TradeOp.Open,3090);
-            yield return Wait("bank confirmation",()=>DynamicPanel.Instance.ExistFrame);
-            DynamicPanel.Instance.ComfrimYesBtn.onClick.Invoke();
+            yield return Wait("bank confirmation",()=>ServiceOptions);
+            DialoguePanel.Instance.SelectIndex(0);
             yield return Wait("bank deposit durable",()=>pair.Ready && d.CoinOut==before+10);
             Check(camp.Waiting==2 && Time.timeScale>0,"F02 waiting guest, host paid bank");
             Check(d.BankCoin==25 && d.BankScore==0 && run.Personal(2).BankCoin==0,"bank quota and direct meta");
@@ -442,10 +480,10 @@ internal static class HeroTradeTest
             if(me==actor)
             {
                 t.Request(TradeOp.Open,3040);
-                yield return Wait("repeat spin confirmation",()=>t.LocalPage==TradePage.Service && DynamicPanel.Instance.ExistFrame && DynamicPanel.Instance.Comfirm.transform.localScale.x>=.99f);
+                yield return Wait("repeat spin confirmation",()=>ServiceOptions);
                 uint quote=t.LocalRevision;
-                DynamicPanel.Instance.ComfrimYesBtn.onClick.Invoke();
-                if (!room.Host) room.Send(Message.TradeAction,w=>{w.Put(room.Epoch);w.Put(camp.Visit);w.Put(camp.Cycle);w.Put(quote);w.Put((byte)TradeOp.Use);w.Put(1);});
+                DialoguePanel.Instance.SelectIndex(0);
+                if (!room.Host) room.Send(Message.TradeAction,w=>{w.Put(room.Epoch);w.Put(camp.Visit);w.Put(camp.Cycle);w.Put(quote);w.Put((byte)TradeOp.Use);w.Put(0);});
                 yield return Wait("repeat spin accepted",()=>!t.Awaiting && t.LocalPage==TradePage.None);
             }
             if(room.Host)
@@ -457,6 +495,90 @@ internal static class HeroTradeTest
             yield return Wait("shared commit",()=>Seen("shared-"+actor) && run.Shared.重开次数==actor && !DynamicPanel.Instance.ExistFrame);
         }
     }
+    private static IEnumerator BankAndIce(NetworkSession room,HeroRun run)
+    {
+        var t=run.Trade;
+        int me=room.Host?1:2;
+        var d=run.Personal(me);
+        if(room.Host)
+        {
+            var bank=Fixture(3090);
+            var ice=Fixture(3101);
+            yield return Wait("ice machine initialized",()=>ice.InitFinish);
+            var position=bank.transform.position+Vector3.right*3;
+            PlaceFixture(ice,position);
+            foreach(var actor in ActorContexts.Actors)
+            {
+                HeroPlaytestTest.At(actor,bank.transform.position);
+                var data=actor.Data;
+                data.YHTimes存=data.YHTimes取=1;
+                data.BankCoin=10;
+                data.BankScore=0;
+                data.局内代币获取倍率=1;
+                data.CoinInner=data.CoinInner1=100;
+                data.刨冰机不扣血概率=0;
+                data.当前卖血次数=0;
+                data.SellHpTimes=3;
+                using(actor.Enter()) actor.Player.CurHP=data.HeroHp=2;
+                t.Changed(actor.Id);
+            }
+            Mark("bank-ice");
+        }
+        yield return Wait("bank and ice wallets",()=>Seen("bank-ice") && d.CoinInner==100);
+        t.Request(TradeOp.Open,3090);
+        yield return Wait("three native bank options",()=>ServiceOptions && DialoguePanel.Instance.ThreeParent.activeInHierarchy);
+        yield return HeroTwoBattlesTest.Views(room,"bank-together");
+        DialoguePanel.Instance.SelectIndex(2);
+        yield return Wait("cancel bank",()=>t.LocalPage==TradePage.None && !t.Awaiting);
+        Check(d.CoinInner==100 && d.BankCoin==10 && d.BankScore==0,"bank cancel preserves wallet");
+        t.Request(TradeOp.Open,3090);
+        yield return Wait("reopened bank",()=>ServiceOptions && DialoguePanel.Instance.ThreeParent.activeInHierarchy);
+        yield return HeroTwoBattlesTest.Views(room,"bank-choices");
+        DialoguePanel.Instance.SelectIndex(room.Host?0:1);
+        yield return Wait("bank answer",()=>t.LocalPage==TradePage.None && !t.Awaiting);
+        Check(room.Host?d.CoinInner==70 && d.BankCoin==35 && d.BankScore==10:d.CoinInner==110 && d.BankCoin==0 && d.BankScore==0,
+            "simultaneous personal bank deposit and withdrawal");
+        Mark("bank-done"+me);
+        yield return Wait("both bank replies",()=>Seen("bank-done"+(3-me)));
+        if(room.Host)
+        {
+            var ice=Fixture(3101);
+            HeroPlaytestTest.At(ActorContexts.Actors[1],ice.transform.position);
+            t.Request(TradeOp.Open,3090);
+            yield return Wait("host in bank, guest has ice hint",()=>ServiceOptions && run.Camp.FreeToInteract(run,2));
+            Mark("host-in-bank");
+        }
+        else
+        {
+            yield return Wait("guest outline uses ice configuration row",()=>Seen("host-in-bank") && run.Camp.GuestOutline==3101);
+            t.Request(TradeOp.Open,run.Camp.GuestOutline);
+            yield return Wait("ice choices",()=>ServiceOptions);
+        }
+        yield return HeroTwoBattlesTest.Views(room,"bank-and-ice");
+        DialoguePanel.Instance.SelectIndex(0);
+        yield return Wait("withdrawal or ice settled",()=>!t.Awaiting && t.LocalPage==TradePage.None);
+        Check(room.Host?d.CoinInner==100 && d.BankCoin==5:d.HeroHp==1 && d.CoinInner==130,"different NPCs settle independently");
+        Mark("ice-done"+me);
+        yield return Wait("both ice replies",()=>Seen("ice-done"+(3-me)));
+        if(room.Host)
+        {
+            var actor=ActorContexts.Actors[0];
+            HeroPlaytestTest.At(actor,Fixture(3101).transform.position);
+            t.Request(TradeOp.Open,3101);
+            yield return Wait("safe ice prompt",()=>ServiceOptions);
+            using(actor.Enter()) actor.Player.CurHP=d.HeroHp=1;
+            DialoguePanel.Instance.SelectIndex(0);
+            Check(t.LocalPage==TradePage.None && d.CoinInner==100 && d.HeroHp==1 && d.SellHpTimes==3,
+                "host rechecks HP after opening");
+            Mark("hp-rechecked");
+        }
+        yield return Wait("both actors at one HP",()=>Seen("hp-rechecked"));
+        int coins=d.CoinInner;
+        t.Request(TradeOp.Open,3101);
+        yield return Wait("unsafe ice request answered",()=>!t.Awaiting);
+        Check(t.LocalPage==TradePage.None && d.CoinInner==coins && d.HeroHp==1,"one HP blocks ice without spending");
+    }
+
     internal static IEnumerator ReturnShop(NetworkSession room,HeroRun run)
     {
         if(room.Host)
@@ -601,6 +723,8 @@ internal static class HeroTradeTest
             if(room.Host) room.EndHero();
             yield return Wait("return after same room restart",()=>CoopSession.Hero==null && room.Pair.Ready);
         }
+        Mark("trade-finished"+room.Host);
+        yield return Wait("both verified final wallets",()=>Seen("trade-finished"+!room.Host));
         Plugin.Log.LogInfo("HERO CAMP PASS S5 "+Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP"));
         Application.Quit();
     }

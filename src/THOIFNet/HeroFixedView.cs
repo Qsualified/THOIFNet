@@ -146,7 +146,7 @@ internal sealed class HeroFixedView
         next=Time.unscaledTime+SampleInterval;
         var ui=UIMgr.Instance;
         var native=DialoguePanel.Instance;
-        bool shared=run.Trade.BusyMask==0 && (run.Camp.Phase is CampPhase.Free or CampPhase.Selecting or CampPhase.Loading or CampPhase.Fighting);
+        bool shared=run.Trade.LocalPage==TradePage.None && (run.Camp.Phase is CampPhase.Free or CampPhase.Selecting or CampPhase.Loading or CampPhase.Fighting);
         bool speaking=shared && native.gameObject.activeInHierarchy;
         TC? tc=null;
         if(shared && DynamicPanel.Instance.ExistTC)

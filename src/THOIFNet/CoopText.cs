@@ -19,6 +19,7 @@ internal static class CoopText
         ["lobby.leave"]=("离开房间",null),
         ["lobby.leaveConfirm"]=("确定离开房间？",null),
         ["lobby.settings"]=("外观设置",null),
+        ["trade.loadoutRejected"]=("配装未保存。请检查已解锁的槽位、重复装备和强度上限。",null),
         ["lobby.photo"]=("冰之勇者 · 双人合作 v{0}",null),
         ["lobby.createTitle"]=("创建联机房间",null),
         ["lobby.joinTitle"]=("加入好友房间",null),

@@ -187,11 +187,11 @@ internal static class HeroRouteTest
         var d=run.Personal(owner);
         trade.Request(TradeOp.Open,4010);
         var modal=DynamicPanel.Instance;
-        yield return Wait("locked chest",()=>modal.Comfirm.activeInHierarchy && modal.Comfirm.transform.localScale.x>=.99f);
+        yield return Wait("locked chest",()=>HeroTradeTest.ServiceOptions);
         // The Open receipt carries the guest's authoritative inventory, including this visit's rewards.
         int before=d.CurKnapsack.Count(p=>p.ID==451);
         Check(before>0,"original chest shows the key before spending it");
-        modal.ComfrimYesBtn.onClick.Invoke();
+        DialoguePanel.Instance.SelectIndex(0);
         for(int gift=0;gift<2;gift++)
         {
             yield return Wait("chest prize "+gift,()=>!trade.Awaiting && AwardPanel1.Instance.gameObject.activeInHierarchy && !AwardPanel1.Instance.CantOprate && PersonalBonusChoice.ArtReady(AwardPanel1.Instance) && !modal.ExistTC);
@@ -248,7 +248,7 @@ internal static class HeroRouteTest
             {
                 var npc=present.FirstOrDefault(n=>HeroTrade.NpcId(n)==id)??HeroTradeTest.Fixture(id);
                 yield return Wait("NPC loaded "+id,()=>npc.InitFinish);
-                npc.transform.position=guest.Player.transform.position;
+                HeroTradeTest.PlaceFixture(npc,guest.Player.transform.position);
             }
             d.XJTimes=d.WDTimes=d.上锁的箱子次数=1;
             Plugin.Log.LogInfo("S7 controlled NPC placement and tagged item 122; guest acts through original pages");
@@ -268,13 +268,12 @@ internal static class HeroRouteTest
             AwardPanel1.Instance.Take(0);
             yield return Wait("fragment A in own bag",()=>trade.LocalPage==TradePage.None && d.CurKnapsack.Any(p=>p.ID==452));
             trade.Request(TradeOp.Open,3080);
+            yield return Wait("TV welcome",()=>!trade.Awaiting && HeroTradeTest.ServiceOptions);
+            var dialogue=DialoguePanel.Instance;
+            dialogue.SelectIndex(0);
             for(int q=0;q<3;q++)
             {
-                yield return Wait("TV question "+q,()=>!trade.Awaiting && modal.TipFrameGo.activeInHierarchy && modal.TipFrameCloseCD<0 && modal.TipFrameAction!=null);
-                AccessTools.Method(typeof(DynamicPanel),"CloseTipFrame").Invoke(modal,null);
-                var dialogue=DialoguePanel.Instance;
-                yield return Wait("TV answers",()=>dialogue.InTheOptionsDisplay && dialogue.SelectPanel.gameObject.activeInHierarchy &&
-                    dialogue.SelectPanel.GetComponent<CanvasGroup>().alpha>.99f);
+                yield return Wait("TV answers "+q,()=>!trade.Awaiting && HeroTradeTest.ServiceOptions);
                 if(q==0)
                 {
                     Mark("native-TV-visible");
