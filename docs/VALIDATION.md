@@ -4,9 +4,20 @@
 
 ## 一、当前验证范围
 
-### v1.2.1 本地发布候选 · 协议 28
+### v1.2.1 本地发布候选 · 协议 29
 
-[生产和测试构建](test-results/1.2.1/build.json)记录 139 个构建输入、两份 DLL 的 SHA-256 和断言结果。[逐场记录](test-results/1.2.1/verification.json)中的 `ReleaseTestBuild` 指明是否使用最终测试 DLL。协议 27 的[构建](test-results/1.2.1/build-27.json)和[验证](test-results/1.2.1/verification-27.json)仅作历史对照。旧配对档继续按玩家身份读取，房间设置不写入存档。
+[构建记录](test-results/1.2.1/build.json)包含 142 份输入文件的校验值。生产、测试构建各通过 4,157 条 .NET 断言，Python 通过 11 项。[逐场记录](test-results/1.2.1/verification.json)列出使用的 DLL、检查点和截图校验值。原始截图和日志保留在本机，不随发布包分发。
+
+- 用 Test-Game.ps1 的 Lobby 和 Loadout 场景检查四页与三页切换、房内单人入口、倍率权限、槽位和原版过载。12 点满额，13 至 15 点显示过载，16 点提示并保留原配装。
+- 将 THOIFNET_EXPEDITION_SCENARIO 设为 practice-return，运行 HeroCamp 的 Expedition。依次验证预览不改变当前战斗、无改动、仅房主改动后撤销、仅客机改动后撤销、两人改动后房主确认。随后切换射命丸文阶段，两次全员阵亡，分别重试和回选关页，再进入挑战战斗。双方均检查失败演出与确认框的先后。
+- 客机从暂停页返回列车，双端重新移动，房主进出商店、再次邀请选关，再经房主暂停设置返回营地。核对同一配对、首营进度与 1.2 倍血量。另跑 battle-return 覆盖房主的返回列车按钮。
+- 使用 Test-ImpairedNetwork.py 的 balanced-100ms 配置重复 practice-return，上下行各注入 50 ms。早期一轮在无改动返回暂停页时客机等待可操作状态超时，原因未确定。增加状态采样后通过，去掉诊断并保留可操作断言和截图后再次通过。
+- 无双风神按每端 40 次采样对照。修复前房主的移动气流有粒子，客机没有对应记录。风墙在 Node.Init 中创建气流时漏登记，补登记后客机能用原资源播放。复测覆盖重复出现、暂停冻结、继续播放以及重试清理。采样数量受两端采样时刻影响。
+- 使用本机隔离游戏和测试输入事件。正式存档与原配置逐文件核对。每个实例的日志都包含原版菜单查找「解锁强度点.png」时的 8 条异常记录，脚本将其单列为 NativeMenuSprite。各场战斗错误计数均为 0。未用实体手柄或两台物理电脑验证，未覆盖公网抖动与全部 Boss 招式。
+
+### v1.2.1 历史验证 · 协议 28
+
+[生产和测试构建](test-results/1.2.1/build-28.json)记录 139 个构建输入、两份 DLL 的 SHA-256 和断言结果。[逐场记录](test-results/1.2.1/verification-28.json)中的 `ReleaseTestBuild` 指明是否使用最终测试 DLL。协议 27 的[构建](test-results/1.2.1/build-27.json)和[验证](test-results/1.2.1/verification-27.json)仅作历史对照。旧配对档继续按玩家身份读取，房间设置不写入存档。
 
 #### 移动与战斗画面
 
