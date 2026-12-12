@@ -18,6 +18,10 @@ internal static class CoopPractice
     [HarmonyPrefix,HarmonyPatch(typeof(PracticeMode),nameof(PracticeMode.De))]
     private static bool ShowPaper(PracticeMode __instance)
     {
+        // StartPrucedure instantiates the pause prefab to read its brightness range.
+        // OnEnable already hid the paper. The delayed check would construct the
+        // entire compass just to ask whether it is visible.
+        if(!PausePanel.m_Instance && __instance.GetComponentInParent<PausePanel>()) return false;
         if(!Active || !__instance.GetComponentInParent<PausePanel>()) return true;
         __instance.transform.GetChild(0).gameObject.SetActive(true);
         return false;

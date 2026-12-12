@@ -146,8 +146,10 @@ public sealed class Plugin : BaseUnityPlugin
 #endif
         bool failed=false;
         double worstSliceMs=0;
-        // Install the menu hooks before the native buttons are initialized.
-        foreach(var type in typeof(Plugin).Assembly.GetTypes().OrderByDescending(t=>t==typeof(HeroMenuEntry)))
+        // The pause prefab is created before the menu. Keep the two DelayShow
+        // postfixes in their original order when installing the paper check early.
+        foreach(var type in typeof(Plugin).Assembly.GetTypes().OrderByDescending(t=>
+            t==typeof(HeroMenuEntry) || t==typeof(CoopHostPauseDelayShow) || t==typeof(CoopPractice)))
         {
             if(type.GetCustomAttributes(typeof(HarmonyPatch),true).Length==0) continue;
             bool actorPatch=type==typeof(ActorMethodPatch);
