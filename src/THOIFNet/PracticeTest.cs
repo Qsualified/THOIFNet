@@ -82,7 +82,7 @@ internal static class PracticeTest
                 if(pass==0) InputMgr.RBD.Invoke(1);
                 else panel.OpenFukaDaoJuPage(1);
             }
-            yield return Wait("both editing "+pass,()=>room.Editing && EquipmentUI.Instance is {Built:true});
+            yield return Wait("both editing "+pass,()=>room.Editing && EquipmentUI.Instance is {Built:true},12);
             var page=EquipmentUI.Instance!;
             bool modify=pass==3 || pass==1 && room.Host || pass==2 && !room.Host;
             if(modify) page.TestSelect(0,room.Lobby.LocalChoice.Weapon==118?103:118);
@@ -101,7 +101,8 @@ internal static class PracticeTest
             if(pass!=3)
             {
                 yield return Wait("back to pause "+pass,()=>!room.Editing && panel.gameObject.activeInHierarchy &&
-                    !UIMgr.NeedReturn(panel.gameObject) && !prompt.ExistFrame && prompt.BtnClickCD<=0);
+                    !UIMgr.NeedReturn(panel.gameObject) && !prompt.ExistFrame && prompt.BtnClickCD<=0,15);
+                yield return Capture("back-"+pass);
                 Check(room.Epoch==epoch && room.PracticePaused && before.SequenceEqual(room.Lobby.Choices) && Time.timeScale==0,
                     "unchanged or discarded draft "+pass);
             }
