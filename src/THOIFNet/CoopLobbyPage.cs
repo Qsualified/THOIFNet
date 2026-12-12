@@ -20,7 +20,7 @@ namespace THOIFNet;
 [DefaultExecutionOrder(1000)]
 internal sealed class CoopLobbyPage : MonoBehaviour
 {
-    private enum Page { Create, Join, Settings, Room, Solo }
+    private enum Page { Create, Join, Settings, Room, Solo, CoopSettings }
 
     private static readonly Color ink=new Color32(74,53,37,255);
     private static readonly Color caramel=new Color32(188,107,46,255);
@@ -29,7 +29,7 @@ internal sealed class CoopLobbyPage : MonoBehaviour
     private static readonly Color warning=new Color32(146,53,38,255);
     private static readonly Color focusInk=new Color32(144,68,24,255);
     private static readonly Page[] entryTabs={Page.Create,Page.Join,Page.Settings,Page.Solo};
-    private static readonly Page[] roomTabs={Page.Room,Page.Settings,Page.Solo};
+    private static readonly Page[] roomTabs={Page.Room,Page.Settings,Page.CoopSettings};
 
     private static CoopLobbyPage? cached;
     internal static CoopLobbyPage? Instance {get;private set;}
@@ -61,7 +61,7 @@ internal sealed class CoopLobbyPage : MonoBehaviour
     private Focus less=null!,more=null!,solo=null!;
     private readonly Seat[] seats=new Seat[2];
     private readonly CoopLobbyArt.Portrait[] previewPlayers=new CoopLobbyArt.Portrait[2];
-    private readonly RectTransform[] pages=new RectTransform[5];
+    private readonly RectTransform[] pages=new RectTransform[6];
     private readonly Focus[] tabs=new Focus[4];
     private readonly Text[] tabLabels=new Text[4];
     private readonly List<Focus> controls=new();
@@ -283,6 +283,14 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         BuildSettings(pages[(int)Page.Settings],role.Find("立绘框/换页按钮/R").GetComponent<Image>().sprite);
         yield return null;
         BuildRoom(pages[(int)Page.Room]);
+        var coop=pages[(int)Page.CoopSettings];
+        Rules(coop,101);
+        LeftLabel(coop,"lobby.bossHp",-125,139,262,44,28,ink,true);
+        less=Button(coop,"lobby.less",40,139,54,46,()=>Plugin.Instance.Room!.ChangeBossHp(-1),out _);
+        hpValue=Label(coop,null,139,139,130,46,30,ink,true);
+        more=Button(coop,"lobby.more",238,139,54,46,()=>Plugin.Instance.Room!.ChangeBossHp(1),out _);
+        Label(coop,"lobby.hpRule",0,58,546,52,21,ink);
+
         var single=pages[(int)Page.Solo];
         soloLock=Label(single,"lobby.soloLocked",0,73,530,54,24,warning);
         solo=Button(single,"lobby.solo",0,-43,330,60,StartSolo,out _,true);
@@ -382,15 +390,6 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         var plugin=Plugin.Instance;
         if(!DataMgr.UnlockHeroMode() || plugin.Connecting || DynamicPanel.Instance.BtnClickCD>0) return;
         if(plugin.Room==null) HeroMenuEntry.StartSolo(menu);
-        else Confirm("lobby.soloLeave",()=>plugin.StartCoroutine(LeaveForSolo(plugin)));
-    }
-
-    private IEnumerator LeaveForSolo(Plugin plugin)
-    {
-        plugin.LeaveRoom();
-        // The original story prompt ignores ShowComfirm while the leave confirmation is cooling down.
-        while(plugin.LeavingRoom || DynamicPanel.Instance.BtnClickCD>0) yield return null;
-        if(!plugin.LeaveFailed && plugin.Room==null) HeroMenuEntry.StartSolo(menu);
     }
 
     private void BuildRoom(Transform room)
@@ -413,10 +412,6 @@ internal sealed class CoopLobbyPage : MonoBehaviour
 
         ready=Button(room,null,180,-298,226,55,()=>Plugin.Instance.Room?.ToggleLobbyReady(),out readyLabel,true);
         ready.Hit.name="Ready";
-        Label(room,"lobby.bossHp",-116,346,286,42,25,ink,true);
-        less=Button(room,"lobby.less",57,346,52,42,()=>Plugin.Instance.Room!.ChangeBossHp(-1),out _);
-        hpValue=Label(room,null,143,346,112,42,28,ink,true);
-        more=Button(room,"lobby.more",229,346,52,42,()=>Plugin.Instance.Room!.ChangeBossHp(1),out _);
         Button(room,"lobby.leave",393,-298,183,53,Leave,out _);
         kick=Button(room,"lobby.kick",431,-136,83,36,()=>{
             if(Plugin.Instance.Room is { } session)
@@ -641,7 +636,8 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         preview.gameObject.SetActive(page!=Page.Room);
         letter.gameObject.SetActive(page!=Page.Room);
         heading.text=CoopText.Get(page switch {
-            Page.Create=>"lobby.createTitle",Page.Join=>"lobby.joinTitle",Page.Solo=>"lobby.solo",_=>"lobby.settingsTitle"
+            Page.Create=>"lobby.createTitle",Page.Join=>"lobby.joinTitle",Page.Solo=>"lobby.solo",
+            Page.CoopSettings=>"pause.coop",_=>"lobby.settingsTitle"
         });
         UpdateTabs();
         solo.Enabled=next.Room.SoloUnlocked && !connecting;
@@ -735,12 +731,17 @@ internal sealed class CoopLobbyPage : MonoBehaviour
             tabs[i].Hit.gameObject.SetActive(i<available.Length);
             if(i>=available.Length) continue;
             var tab=available[i];
-            float scale=available.Length==4?.76f:1f;
-            tabs[i].Hit.rectTransform.localScale=new Vector3(scale,1,1);
-            tabs[i].Hit.rectTransform.anchoredPosition=new Vector2((i-(available.Length-1)*.5f)*451*scale,452);
+            float width=inRoom?436:312;
+            float spacing=inRoom?15:24;
+            var rect=tabs[i].Hit.rectTransform;
+            rect.sizeDelta=new Vector2(width,100);
+            rect.anchoredPosition=new Vector2((i-(available.Length-1)*.5f)*(width+spacing),452);
+            tabLabels[i].rectTransform.sizeDelta=new Vector2(width-64,56);
+            tabs[i].Ring.rectTransform.sizeDelta=new Vector2(width-75,53);
             tabs[i].Hit.color=tab==page?Color.white:new Color32(232,207,186,255);
             tabLabels[i].text=CoopText.Get(tab switch {
-                Page.Create=>"lobby.create",Page.Join=>"lobby.join",Page.Room=>"lobby.title",Page.Solo=>"lobby.solo",_=>"lobby.settings"
+                Page.Create=>"lobby.create",Page.Join=>"lobby.join",Page.Room=>"lobby.title",Page.Solo=>"lobby.solo",
+                Page.CoopSettings=>"pause.coop",_=>"lobby.settings"
             });
         }
     }

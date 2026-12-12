@@ -294,7 +294,7 @@ internal static class CoopLobbyTest
             yield return Capture("host-room-1440");
             Screen.SetResolution(1920,1080,FullScreenMode.Windowed);
             yield return Wait("1080p restored",()=>Screen.width==1920 && Screen.height==1080);
-            Check(page.transform.Find("Book/Tab2").gameObject.activeSelf && !page.transform.Find("Book/Tab3").gameObject.activeSelf,"room keeps solo available");
+            Check(page.transform.Find("Book/Tab2").gameObject.activeSelf && !page.transform.Find("Book/Tab3").gameObject.activeSelf,"room has exactly three tabs");
             var lockedRoom=plugin.Room;
             InputMgr.RTD?.Invoke(1);
             Check(page.transform.Find("Settings").gameObject.activeSelf && plugin.Room==lockedRoom,
@@ -355,9 +355,15 @@ internal static class CoopLobbyTest
             session.ChangeBossHp(1);
             Check(session.BossHp==50,"room HP maximum");
             session.ChangeBossHp(-40);
-            yield return Wait("HP controls ready",()=>page.transform.Find("Room/lobby.more").gameObject.activeInHierarchy);
+            yield return Wait("room tab ready",()=>page.transform.Find("Room").gameObject.activeSelf);
+            Click("Tab2");
+            yield return Wait("HP controls ready",()=>page.transform.Find("CoopSettings/lobby.more").gameObject.activeInHierarchy);
+            Check(!page.transform.Find("Solo").gameObject.activeSelf,"room replaces solo with co-op settings");
             Click("lobby.more");
             Check(session.BossHp==11,"host edits room HP before guest arrives");
+            yield return Capture("host-coop-settings");
+            InputMgr.RTD?.Invoke(1);
+            Check(page.transform.Find("Room").gameObject.activeSelf,"room tab cycles from co-op settings to seats");
             session.Epoch=3; // Exercise a new guest joining a room that has already advanced its epoch.
             Mark("new-room");
 
@@ -555,10 +561,13 @@ internal static class CoopLobbyTest
             modal.ComfrimYesBtn.onClick.Invoke();
             yield return Wait("post-camp guest captured",()=>Seen("post-camp-kick"));
             BaseSingleTon<SaveManager>.Instance.SettingData.HeroModeJuTouTip=false;
-            Click("Tab2");
-            Click("lobby.solo");
-            Check(modal.ComfirmTip.text==CoopText.Get("lobby.soloLeave"),"solo asks to leave the room");
+            Click("lobby.leave");
             modal.ComfrimYesBtn.onClick.Invoke();
+            yield return Wait("solo available again after leaving",()=>plugin.Room==null && !plugin.LeavingRoom &&
+                !CoopLobbyPage.IsOpen && menu.gameObject.activeInHierarchy && modal.BtnClickCD<=0);
+            yield return Open(menu);
+            Click("Tab3");
+            Click("lobby.solo");
             yield return Wait("native solo prompt after room cleanup",()=>plugin.Room==null && !plugin.LeavingRoom && !CoopLobbyPage.IsOpen &&
                 modal.Comfirm.activeInHierarchy && modal.ComfirmTip.transId==100039);
             modal.ComfirmNoBtn.onClick.Invoke();
