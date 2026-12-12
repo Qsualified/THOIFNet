@@ -496,16 +496,27 @@ foreach(var capacity in new[]{3,8,16})
         buffer.Latest.Sprite=="sparse replaced","sparse bridge, duplicate and stale at "+capacity);
 }
 var windWall=new PoseBuffer();
-windWall.Push(1,TestPose(-21,"spawn"));
+var windSpawn=TestPose(-21,"spawn");
+windWall.Push(1,windSpawn);
 var placedWind=TestPose(15,"placed");
-placedWind.Teleport=true;
+placedWind.TrackWind(windWall.Latest,windSpawn.Position);
 windWall.Push(2,placedWind);
 Check(windWall.Sample(1.99f).Position.x==-21 && windWall.Sample(2).Position.x==15,
     "wind wall changes sides without drawing a line through the arena");
 Check(windWall.Sample(2.05f).Position.x==15,"initial wind wall jump is not a velocity");
-windWall.Push(3,TestPose(13,"moving"));
+var movingWind=TestPose(13,"moving");
+movingWind.TrackWind(windWall.Latest,windSpawn.Position);
+windWall.Push(3,movingWind);
 Check(Near(windWall.Sample(2.5f).Position.x,14),"wind wall resumes interpolation immediately");
 
+Check(!windWall.Sample(1.8f).WindSegment && windWall.Sample(2.5f).WindSegment &&
+    windWall.Sample(3).WindSegment,"skipping the placement sample still restarts wind emission once");
+var nearRing=TestPose(-15,"near ring");
+nearRing.TrackWind(windSpawn,windSpawn.Position);
+Check(nearRing.Teleport && nearRing.WindSegment,"initial repositioning also cuts a short smoke bridge");
+var sparseWind=TestPose(-9,"low frame rate");
+sparseWind.TrackWind(nearRing,windSpawn.Position);
+Check(!sparseWind.Teleport && sparseWind.WindSegment,"a sparse moving wind sample keeps its smoke");
 var oneSlot=new PoseBuffer(1);
 oneSlot.Push(1,TestPose(1,"first"));oneSlot.Push(2,TestPose(2,"second"));
 Check(oneSlot.Sample(0).Position.x==2 && oneSlot.Sample(100).Position.x==2 &&

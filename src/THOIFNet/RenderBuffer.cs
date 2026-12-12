@@ -8,11 +8,22 @@ internal struct RenderPose
     internal Vector3 Position,Scale,ExtraPosition;
     internal Quaternion Rotation;
     internal Color Color;
-    internal bool Active,Visible,FlipX,FlipY,Loop,Teleport;
+    internal bool Active,Visible,FlipX,FlipY,Loop,Teleport,WindSegment;
     internal byte Particles;
     internal string Sprite;
     internal ushort AnimationId;
     internal float AnimationTime,Stamp;
+
+    internal void TrackWind(in RenderPose previous,Vector3 spawn)
+    {
+        // The first physics step can place the emitter on another ring. Later,
+        // sparse samples of a moving ring can also be more than four units apart.
+        var displacement=Position-previous.Position;
+        bool atSpawn=previous.Position.Equals(spawn);
+        Teleport=Mathf.Abs(displacement.x)>20f || (atSpawn && displacement.sqrMagnitude>16f);
+        // Keep the boundary even if rendering skips the placement sample.
+        WindSegment=previous.WindSegment ^ Teleport;
+    }
 }
 
 internal sealed class PoseBuffer : PoseHistory<RenderPose>

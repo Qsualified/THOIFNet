@@ -682,7 +682,7 @@ internal sealed class WorldReplication
                             moving?settings.FlyStart+settings.FlyRate*headAngle:settings.BreathStart+settings.BreathRate*headAngle;
                         fireAim=(handOffset+(right?-angle:angle),Mathf.Clamp(head,headRange.x,headRange.y));
                     }
-                    Apply(node,pose,playback,frame,entity.Profile,ref firstWork,fireAim);
+                    Apply(node,pose,playback,frame,entity.Profile,ref firstWork,entity.Wind,fireAim);
                     if(!entity.MeasuredVisible && pose.Active && pose.Visible && pose.Color.a>0 &&
                         node.Object.activeInHierarchy && ReplicaPresentation.SpriteReady(
                             node.Sprite!=null,node.Sprite!=null && node.Sprite.sprite!=null,node.AppliedSprite,pose.Sprite))
@@ -1975,9 +1975,7 @@ internal sealed class WorldReplication
                 var pose=FromWire(wire);
                 entity.Ticks[index]=frame;
                 var buffer=entity.Buffers[index];
-                // A new wind wall is sometimes placed on the opposite side of the
-                // arena in its first physics step. Never draw a trail across that jump.
-                pose.Teleport=entity.Wind && Mathf.Abs(pose.Position.x-buffer.Latest.Position.x)>20f;
+                if(entity.Wind) pose.TrackWind(buffer.Latest,entity.Description[index].Position);
                 if((entry&32768)!=0) buffer.PushSparse(time,pose,critical?1f/60:.05f);
                 else buffer.Push(time,pose);
                 if(entity.Kind==EntityKind.Boss && index==0) BossPosition=pose.Position;
@@ -2026,7 +2024,7 @@ internal sealed class WorldReplication
     }
 
     private void Apply(VisualNode node,Pose pose,float playbackTime,int frame,ReplicaCreationProfile profile,ref long firstWork,
-        (float Hand,float Head)? fireAim=null)
+        bool wind,(float Hand,float Head)? fireAim=null)
     {
         var started=System.Diagnostics.Stopwatch.GetTimestamp();
         var renderer=node.Renderer;
@@ -2109,12 +2107,21 @@ internal sealed class WorldReplication
                 node.AppliedParticleRate=hero.FixedView.ParticleRate;
                 if(!main.useUnscaledTime) main.simulationSpeed=node.ParticleSpeed*node.AppliedParticleRate;
             }
-            if(firstPose || node.AppliedParticles!=pose.Particles || last.Active!=pose.Active)
+            // Distance emission keeps its own previous position across pool reuse.
+            // Start its next segment at the actual ring, never at the old emitter.
+            bool placeWind=wind && pose.Visible && (firstPose || !last.Active || pose.WindSegment!=last.WindSegment);
+            if(placeWind || firstPose || node.AppliedParticles!=pose.Particles || last.Active!=pose.Active)
             {
                 var main=particle.main;
                 main.loop=(pose.Particles&8)!=0;main.startSize=(pose.Particles&16)!=0?new ParticleSystem.MinMaxCurve(0):node.ParticleSize;
                 if(!pose.Active || (pose.Particles&2)==0) particle.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
                 else if((pose.Particles&4)==0 || (pose.Particles&16)!=0) particle.Stop(false,ParticleSystemStopBehavior.StopEmitting);
+                else if(placeWind)
+                {
+                    particle.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
+                    particle.Simulate(0f,false,true,false);
+                    particle.Play(false);
+                }
                 else if(!particle.isEmitting) particle.Play(false);
                 node.AppliedParticles=pose.Particles;
             }
