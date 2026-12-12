@@ -346,7 +346,11 @@ internal static class PlayerMarkers
         var extent=renderers[0]!.bounds.extents+renderers[1]!.bounds.extents;
         var distance=second-first;
         if(extent.x<=0 || Mathf.Abs(distance.y)>extent.y) return 1;
-        return Mathf.Clamp01((Mathf.Abs(distance.x)-extent.x)/extent.x);
+        // Preserve local response while separating. Only exact overlap removes
+        // the whole prediction offset, with no step at the vertical boundary.
+        float overlapX=Mathf.Clamp01(1-Mathf.Abs(distance.x)/extent.x);
+        float overlapY=extent.y>0?1-Mathf.Abs(distance.y)/extent.y:1;
+        return 1-overlapX*overlapY;
     }
 
     internal static void Present()

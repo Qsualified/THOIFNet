@@ -306,8 +306,11 @@ internal sealed class ActorActions
         if(epoch!=session.Epoch || !Protocol.Newer(serial,lastSequence)) return;
         lastSequence=serial;Received++;
         if(time<session.Timing.RenderTime) Late++;
-        var queue=history[actor-1];queue.Enqueue(new ActorAction(time,track,animation,node,loop,input,state));if(queue.Count>16) queue.Dequeue();
+        var action=new ActorAction(time,track,animation,node,loop,input,state);
+        session.World.ValidateAction(actor,action);
+        var queue=history[actor-1];queue.Enqueue(action);if(queue.Count>16) queue.Dequeue();
     }
+    internal IEnumerable<ActorAction> History(int actor)=>history[actor-1];
     internal bool TrySample(int actor,float time,out ActorAction action)
     {
         action=default;var found=false;

@@ -49,6 +49,11 @@ internal sealed class PoseBuffer : PoseHistory<RenderPose>
         pose.Stamp=time;
         Store(time,pose);
     }
+    internal void ValidateAnimations(SkeletonAnimationIndex animations,uint entity,int node)
+    {
+        for(int n=0;n<count;n++) animations.Validate(poses[(Oldest+n)%Capacity].AnimationId,entity,node);
+    }
+
     internal RenderPose Sample(float time)
     {
         if(count<2) return Latest;

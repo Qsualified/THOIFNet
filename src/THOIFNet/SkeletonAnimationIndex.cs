@@ -29,6 +29,11 @@ internal sealed class SkeletonAnimationIndex
 
     internal static SkeletonAnimationIndex For(SkeletonData? data)=>data==null?empty:indexes.GetValue(data,create);
     internal int Count=>names.Length-1;
+    internal void Validate(ushort id,uint entity,int node)
+    {
+        if(id>Count)
+            throw new System.IO.InvalidDataException($"Entity {entity} node {node}: animation {id} exceeds {Count}");
+    }
     internal string this[ushort id]=>names[id];
     internal ushort this[string name]=>ids[name];
     internal bool TryGetValue(string name,out ushort id)=>ids.TryGetValue(name,out id);

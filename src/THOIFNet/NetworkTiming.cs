@@ -15,6 +15,7 @@ internal sealed class NetworkTiming
     private int guestClockSamples;
     internal float BufferSeconds=.045f, JitterSeconds,MaxGapSeconds;
     internal float SnapshotAge;
+    internal int CameraSamples,PredictionSamples;
     internal double EstimatedLoss=>finalized==0?0:100.0*missing/finalized;
     internal float RenderTime=>renderTime;
     internal float HostNow(float local)=>local+offset;
@@ -26,6 +27,7 @@ internal sealed class NetworkTiming
         highest=0;firstSequence=0;hasPacket=false;hasClock=false;finalized=0;missing=0;
         offset=0;targetOffset=0;lastHost=0;lastArrival=0;renderTime=0;lastAdvance=0;
         BufferSeconds=.045f;JitterSeconds=0;MaxGapSeconds=0;SnapshotAge=0;
+        CameraSamples=PredictionSamples=0;
         lastRtt=0;snapshotInterval=1f/60;
         guestOffsetUpper=guestLastArrival=guestLastSample=guestJitter=0;guestClockSamples=0;
     }
@@ -75,13 +77,22 @@ internal sealed class NetworkTiming
         return Math.Max(residence,now-(sampled+guestOffsetUpper)-error);
     }
 
+    internal void ObservePrediction(float host,float arrival,int rtt)
+    {
+        PredictionSamples++;
+        // Seed input replay before the first image, without advancing playback.
+        if(!hasClock) offset=host+rtt*.0005f-arrival;
+    }
+
     internal void ObserveClock(float host,float local,int rtt)
     {
-        // Critical snapshot fragments and PlayerState can share one host sample.
+        // Only a newer camera header can update its arrival cadence.
         if(hasClock && (host<=lastHost || local<lastArrival)) return;
+        CameraSamples++;
         var measured=host+rtt*.0005f-local;
         if(!hasClock)
         {
+            BufferSeconds=Math.Min(.18f,rtt*.0005f+2f/60);
             offset=targetOffset=measured;renderTime=local+offset-BufferSeconds;
             lastAdvance=local;hasClock=true;lastRtt=rtt;snapshotInterval=1f/60;
         }
@@ -105,7 +116,10 @@ internal sealed class NetworkTiming
         var delta=Math.Max(0,local-lastAdvance);lastAdvance=local;
         var clockStep=delta*.35f;
         offset+=Math.Max(-clockStep,Math.Min(clockStep,targetOffset-offset));
-        var target=Math.Max(.030f,Math.Min(.18f,2*snapshotInterval+2.5f*JitterSeconds));
+        // HostNow includes half the RTT. Playback needs that transit time plus the
+        // camera cadence, or it runs ahead of every snapshot on a stable WAN.
+        var headroom=Math.Max(.030f,2*snapshotInterval+2.5f*JitterSeconds);
+        var target=Math.Min(.18f,lastRtt*.0005f+headroom);
         var maxStep=delta*(target>BufferSeconds?.35f:.025f);
         BufferSeconds+=Math.Max(-maxStep,Math.Min(maxStep,target-BufferSeconds));
         // The render clock stays monotonic while catching up to a new RTT or jitter buffer.

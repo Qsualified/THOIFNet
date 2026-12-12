@@ -123,6 +123,8 @@ internal static class HeroCampTest
             !EquipPanel.Instance.gameObject.activeInHierarchy && !JieSuan_Final.Instance.CantOprate);
         JieSuan_Final.Instance.Close(1);
     }
+    internal static bool HoldingOverlap {get;private set;}
+
     private static IEnumerator CheckOverlap(NetworkSession room)
     {
         if(room.Host)
@@ -130,6 +132,12 @@ internal static class HeroCampTest
         yield return Wait("overlap models",()=>PlayerMarkers.TestRenderer(1) is {enabled:true} && PlayerMarkers.TestRenderer(2) is {enabled:true});
         var first=PlayerMarkers.TestRenderer(1)!;
         var second=PlayerMarkers.TestRenderer(2)!;
+        // Use the sprint pass-through while posing. Normal bodies separate before the buffered guest sees the pose.
+        if(room.Host)
+        {
+            HoldingOverlap=true;
+            yield return Wait("overlap pass-through",()=>PlayerCollision.PassingThrough);
+        }
         foreach(var (index,offset) in new[]{(0,-2f),(1,-.2f),(2,0f),(3,.2f),(4,2f)})
         {
             var cue="overlap-"+index;
@@ -147,6 +155,11 @@ internal static class HeroCampTest
             Shot(cue);
             if(room.Host) yield return Wait("guest captured "+cue,()=>Seen(cue+"-guest"),8);
             else Mark(cue+"-guest");
+        }
+        if(room.Host)
+        {
+            HoldingOverlap=false;
+            yield return Wait("normal player collision restored",()=>!PlayerCollision.PassingThrough);
         }
         Plugin.Log.LogInfo("HERO CAMP PASS character overlap presentation");
     }

@@ -200,7 +200,6 @@ internal sealed class WorldReplication
     private uint nextId, tick;
     private float nextSnapshot,nextCritical;
     private int earlyStateFrame=-1;
-    private float earlyStateTime;
     private static readonly Quaternion playerTurn=Quaternion.Euler(0,180,0);
     private uint packetSequence;
     private readonly Queue<uint> creation=new(), priorityCreation=new();
@@ -354,7 +353,6 @@ internal sealed class WorldReplication
         var now=Time.realtimeSinceStartup;
         if(now<nextCritical || earlyStateFrame==Time.frameCount) return;
         earlyStateFrame=Time.frameCount;
-        earlyStateTime=now;
         nextCritical=Protocol.NextTick(nextCritical,now,1f/60);
         session.SendPlayerState(now);
         session.FlushLatencySensitive();
@@ -405,12 +403,12 @@ internal sealed class WorldReplication
             if(sentEarly || now>=nextCritical)
             {
                 if(!sentEarly) nextCritical=Protocol.NextTick(nextCritical,now,1f/60);
-                Broadcast(true,sentEarly?earlyStateTime:now);
+                Broadcast(true,Time.realtimeSinceStartup);
                 session.CriticalSnapshotsQueued();
                 if(!sentEarly) session.SendPlayerState(sampleTime);
                 session.FlushLatencySensitive();
             }
-            if(now>=nextSnapshot) {nextSnapshot=Protocol.NextTick(nextSnapshot,now,.05f);Broadcast(false,now);}
+            if(now>=nextSnapshot) {nextSnapshot=Protocol.NextTick(nextSnapshot,now,.05f);Broadcast(false,Time.realtimeSinceStartup);}
             if(now>=nextHud)
             {
                 nextHud=Protocol.NextTick(nextHud,now,.05f);
@@ -430,7 +428,6 @@ internal sealed class WorldReplication
         }
         else
         {
-            PrepareCamera();
             if(!scanned) {PreloadSprites();scanned=true;}
 #if THOIFNET_TEST
             using(new Wp0MeasurementTest.Segment("Replica.Drain"))
@@ -484,6 +481,11 @@ internal sealed class WorldReplication
                             CreateReplica(e,prefab,template);
                         }
                     }
+                    catch(InvalidDataException exception)
+                    {
+                        session.RejectViewPacket(exception);
+                        return;
+                    }
                     catch(PrefabNotReadyException exception)
                     {
                         // Only the missing-asset case is retried. CreateReplica has already released
@@ -511,7 +513,6 @@ internal sealed class WorldReplication
             var now=Time.realtimeSinceStartup;var hostNow=session.Timing.HostNow(now);
             var cameraSample=cameraBuffer.Observe(playback,hostNow);
             renderMetrics[1,0].Record(cameraSample);
-            if(cameraPrepared) Performance.CameraFrame.Record(cameraSample);
             Performance.P1Frame.Record(actorAnchors[0].Observe(playback,hostNow));
             Performance.P2Frame.Record(actorAnchors[1].Observe(playback,hostNow));
             renderMetrics[1,(int)EntityKind.Player].Record(actorAnchors[0].Observe(playback,hostNow));
@@ -527,7 +528,10 @@ internal sealed class WorldReplication
             var prediction=session.Prediction.Ready && actorAnchors[1].Ready
                 ? Vector3.right*((session.Prediction.X-p2Position.x)*predictionWeight) : Vector3.zero;
             predictionOffset=prediction;
+            CampViewer=p2Position+prediction;
             if(actorAnchors[1].Ready) session.Prediction.Presented(CampViewer.x);
+            PrepareCamera();
+            if(cameraPrepared) Performance.CameraFrame.Record(cameraSample);
             var hasP1=session.Actions.TrySample(1,playback,out var p1Action);
             var hasP2=session.Actions.TrySample(2,playback,out var p2Action);
             retired.Clear();
@@ -582,10 +586,7 @@ internal sealed class WorldReplication
                     for(var i=0;i<entity.BeamBuffers.Length;i++)
                     {
                         var buffer=entity.BeamBuffers[i];
-                        var observation=buffer.Observe(playback,hostNow);
-                    metrics.Record(observation);
-                    if(entity.Kind==EntityKind.Boss) Performance.BossFrame.Record(observation);
-                    if(entity.Kind==EntityKind.Bullet) Performance.BulletFrame.Record(observation);
+                        metrics.Record(buffer.Observe(playback,hostNow));
                         entity.Beam.Apply(i,buffer.Sample(playback),offset,anchor);
                     }
                 }
@@ -723,15 +724,7 @@ internal sealed class WorldReplication
     private bool PersonalCampCamera => CoopSession.CampScene is HeroRun run && run.CampEntered && run.Camp.Phase==CampPhase.Free &&
         !run.FixedView.CampCameraLocked && !run.Leaving && !CoopSession.Starting && actorAnchors[1].Ready;
     internal bool CampViewReady => actorAnchors[0].Ready && actorAnchors[1].Ready && cameraBuffer.Ready;
-    internal Vector3 CampViewer
-    {
-        get
-        {
-            var position=Reference(2,session.Timing.RenderTime);
-            position+=predictionOffset;
-            return position;
-        }
-    }
+    internal Vector3 CampViewer {get;private set;}
 
     private void PrepareCamera()
     {
@@ -1532,6 +1525,7 @@ internal sealed class WorldReplication
         for(var i=0;i<count;i++)
         {
             var (basis,sprite)=Protocol.ReadSpawnNode(reader);entity.Baseline[i]=basis;
+            if(entity.Root!=null) entity.Nodes[i].Animations.Validate(basis.AnimationId,id,i);
             entity.Sprites[i].Reset(time,sprite);
             entity.Description[i]=FromWire(basis);
         }
@@ -1558,6 +1552,8 @@ internal sealed class WorldReplication
 #if THOIFNET_TEST
         if(Wp3ProjectileTest.Enabled) Wp3ProjectileTest.Register(epoch,id,kind,variant,key,count,beamCount);
 #endif
+        if(entity.Kind==EntityKind.Player && entity.Root!=null)
+            foreach(var action in session.Actions.History(variant)) ValidateAction(entity,action);
         if(entity.Prebuilt)
         {
             entity.Prebuilt=false;prebuiltHits++;profile.PrebuiltHits++;
@@ -1633,6 +1629,17 @@ internal sealed class WorldReplication
             foreach(var node in nodes) if(node.Rig!=null) {node.Rig.clearStateOnDisable=false;node.Rig.enabled=false;node.Rig.UpdateTiming=UpdateTiming.ManualUpdate;node.Rig.UpdateMode=UpdateMode.FullUpdate;node.Rig.BeforeApply+=node.BeforeApply;}
             for(var i=0;i<count;i++) nodes[i].Renderer.gameObject.SetActive(false);
             entity.Nodes=nodes;
+            if(!warm)
+            {
+                // Spawn and snapshot packets may precede the prefab. Beam phase bytes use separate buffers.
+                for(int i=0;i<count;i++)
+                {
+                    nodes[i].Animations.Validate(entity.Description[i].AnimationId,entity.Id,i);
+                    entity.Buffers[i].ValidateAnimations(nodes[i].Animations,entity.Id,i);
+                }
+                if(entity.Kind==EntityKind.Player)
+                    foreach(var action in session.Actions.History(entity.Variant)) ValidateAction(entity,action);
+            }
             if(entity.Kind==EntityKind.Player && entity.Variant==2)
             {
                 var settings=prefab.GetComponentInChildren<PlayerShoot>(true).ShootDataSetting;
@@ -1864,6 +1871,20 @@ internal sealed class WorldReplication
         return true;
     }
 
+    internal void ValidateAction(int actor,ActorAction action)
+    {
+        foreach(var entity in replicas.Values)
+            if(entity.Kind==EntityKind.Player && entity.Variant==actor && entity.Root!=null && action.Time<entity.DeathTime)
+                ValidateAction(entity,action);
+    }
+
+    private static void ValidateAction(Entity entity,ActorAction action)
+    {
+        if(action.Node>=entity.Nodes.Length)
+            throw new InvalidDataException($"Entity {entity.Id}: invalid action node {action.Node}, animation {action.AnimationId}");
+        entity.Nodes[action.Node].Animations.Validate(action.AnimationId,entity.Id,action.Node);
+    }
+
     internal void ReadSnapshot(NetDataReader reader,long socketAt)
     {
         var (epoch,frame,sequence,time,critical,hasHeader)=Protocol.ReadSnapshotHeader(reader);
@@ -1895,6 +1916,7 @@ internal sealed class WorldReplication
                 previous=index;
                 var wire=Protocol.ReadPose(reader,entity==null?Protocol.DefaultPose:entity.Baseline[index]);
                 if(entity==null || entity.Ticks[index]!=0 && !Protocol.Newer(frame,entity.Ticks[index])) continue;
+                if(entity.Root!=null) entity.Nodes[index].Animations.Validate(wire.AnimationId,id,index);
                 var pose=FromWire(wire);
                 entity.Ticks[index]=frame;
                 var buffer=entity.Buffers[index];
@@ -2307,7 +2329,7 @@ internal sealed class WorldReplication
         effectIds.Clear();sprites.Clear();if(!retainIdle) prefabs.Clear();else
             foreach(var entry in prefabs.ToArray()) if(!retryTemplates.Contains(entry.Value)) prefabs.Remove(entry.Key);
         pending.Clear();scanned=false;nextHud=nextEnvironment=0;Hud.Ready=false;
-        cameraPrepared=personalCamera=false;campCameraOffset=0;predictionOffset=Vector3.zero;
+        cameraPrepared=personalCamera=false;campCameraOffset=0;predictionOffset=CampViewer=Vector3.zero;
         missingSprites.Clear();
         if(sameScene)
         {

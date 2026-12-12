@@ -213,7 +213,7 @@ internal sealed partial class NetworkSession : IDisposable
             return stats.InFlight==0 && stats.Queued==0;
         }
     }
-    internal object Report=>new {Preparation=new {Lobby.Selecting,Lobby.Revision,Ready=(bool[])Lobby.Ready.Clone(),Warmed=(uint[])Lobby.Warmed.Clone()},Presentation=RoundPresentation.Report,InBattle,Paused=Plugin.Instance.Paused,Finished=CoopSession.Finished,BufferMs=Timing.BufferSeconds*1000,SnapshotAgeMs=Timing.SnapshotAge*1000,JitterMs=Timing.JitterSeconds*1000,MaxArrivalGapMs=Timing.MaxGapSeconds*1000,SnapshotLossEstimatePercent=Timing.EstimatedLoss,ReliableBacklog,ReliableChannels=ReliableChannelReport(),Traffic=TrafficReport(),ClientInputAck=Host?null:Inputs.AckReport,HostInput=Host?HostInputReport:null,Latency=LatencyReport,PendingSprints=sprintResults.Count,AppliedEdges,AcceptedSprints,AcceptedFlights,RejectedSprints,InputTrace=ActionDiagnostics.Report,Visuals=BattleVisuals.Report,Tips=CombatTips.Report,ClientSentEdges=Inputs.SentEdges,ClientAcknowledgedEdges=Inputs.AcknowledgedEdges,InputAckAverageMs=Inputs.AckAverageMs,InputResults=Inputs.ResultTrace,FireStartup=Host?null:FireStartup.Report,Prediction=Prediction.Report,ActionsReceived=Actions.Received,LateActions=Actions.Late};
+    internal object Report=>new {Preparation=new {Lobby.Selecting,Lobby.Revision,Ready=(bool[])Lobby.Ready.Clone(),Warmed=(uint[])Lobby.Warmed.Clone()},Presentation=RoundPresentation.Report,InBattle,Paused=Plugin.Instance.Paused,Finished=CoopSession.Finished,Timing.CameraSamples,Timing.PredictionSamples,BufferMs=Timing.BufferSeconds*1000,SnapshotAgeMs=Timing.SnapshotAge*1000,JitterMs=Timing.JitterSeconds*1000,MaxArrivalGapMs=Timing.MaxGapSeconds*1000,SnapshotLossEstimatePercent=Timing.EstimatedLoss,ReliableBacklog,ReliableChannels=ReliableChannelReport(),Traffic=TrafficReport(),ClientInputAck=Host?null:Inputs.AckReport,HostInput=Host?HostInputReport:null,Latency=LatencyReport,PendingSprints=sprintResults.Count,AppliedEdges,AcceptedSprints,AcceptedFlights,RejectedSprints,InputTrace=ActionDiagnostics.Report,Visuals=BattleVisuals.Report,Tips=CombatTips.Report,ClientSentEdges=Inputs.SentEdges,ClientAcknowledgedEdges=Inputs.AcknowledgedEdges,InputAckAverageMs=Inputs.AckAverageMs,InputResults=Inputs.ResultTrace,FireStartup=Host?null:FireStartup.Report,Prediction=Prediction.Report,ActionsReceived=Actions.Received,LateActions=Actions.Late};
 
     private object HostInputReport=>new {
         Scope="Consumed advances the edge waterline. AppliedToGameInput calls the native input path. Expired and Cancelled edges are consumed without reactivation. Sprint outcomes measure local host decode to native transition or rejection.",
@@ -1371,7 +1371,11 @@ internal sealed partial class NetworkSession : IDisposable
 #endif
             }
         }
-        if(accept) {lastPlayerState=sequence;ObserveClock(time,socketAt);}
+        if(accept)
+        {
+            lastPlayerState=sequence;
+            Timing.ObservePrediction(time,NetworkTiming.SocketTime(socketAt,clockOriginTicks,clockOriginSeconds),Ping);
+        }
     }
 
     internal void Update()

@@ -1060,6 +1060,15 @@ Check(Protocol.RegularSnapshotBudget(0,0,1000)==8000 && Protocol.RegularSnapshot
         "B03 animation IDs are one-based in source order");
     Check(ReferenceEquals(SkeletonAnimationIndex.For(null),SkeletonAnimationIndex.For(null)) &&
         SkeletonAnimationIndex.For(null).Count==0,"B03 non-skeletons share the empty index");
+    var emptyIndex=SkeletonAnimationIndex.For(null);
+    emptyIndex.Validate(0,7,3);
+    Reject(()=>emptyIndex.Validate(1,7,3),"B03 empty table rejects clips");
+    index.Validate(0,7,3);index.Validate(1,7,3);index.Validate(2,7,3);
+    Reject(()=>index.Validate(3,7,3),"B03 count+1 is a protocol error");
+    var coldHistory=new PoseBuffer();
+    coldHistory.Push(1,new RenderPose {AnimationId=3});
+    coldHistory.Push(2,new RenderPose {AnimationId=1});
+    Reject(()=>coldHistory.ValidateAnimations(index,7,3),"B03 cold creation checks older cached poses");
     var stateData=new Spine.AnimationStateData(skeleton);
     var first=new Spine.AnimationState(stateData).SetAnimation(0,"idle",true);
     var second=new Spine.AnimationState(stateData).SetAnimation(0,"idle",true);
@@ -1313,7 +1322,7 @@ Check(timing.BufferSeconds>=.09f && timing.BufferSeconds<=.18f,"adaptive buffer 
 Check(timing.EstimatedLoss>.8 && timing.EstimatedLoss<1.2,"loss estimate accounts for finalized receive window");
 Check(timing.MaxGapSeconds>0,"arrival gap measured");
 var playbackClock=new NetworkTiming();playbackClock.ObserveClock(10,0,100);playbackClock.Advance(0);
-Check(Math.Abs(playbackClock.RenderTime-10.005f)<.00001f,"first clock sample does not advance by the loading frame");
+Check(Math.Abs(playbackClock.RenderTime-(10-2f/60))<.00001f,"first clock sample does not advance by the loading frame");
 var lastClock=playbackClock.RenderTime;
 for(var n=1;n<=400;n++)
 {
@@ -1333,6 +1342,28 @@ for(var n=0;n<120;n++)
 }
 Check(loopback.BufferSeconds>=.030f && loopback.BufferSeconds<.040f,"steady 60 Hz loopback uses a 30–40 ms buffer");
 
+foreach(var (up,down) in new[]{(.05f,.05f),(.02f,.10f),(.10f,.02f)})
+{
+    var remote=new NetworkTiming();
+    int starved=0;
+    float latestCamera=0;
+    int rtt=(int)Math.Round((up+down)*1000);
+    for(int n=0;n<1200;n++)
+    {
+        var now=down+n/120f;
+        if(n%2==0)
+        {
+            latestCamera=20+n/120f;
+            remote.ObservePrediction(latestCamera-.004f,now-.004f,rtt);
+            remote.ObserveClock(latestCamera,now,rtt);
+            remote.ObserveClock(latestCamera,now+.001f,rtt);
+        }
+        remote.Advance(now);
+        if(remote.RenderTime>latestCamera) starved++;
+    }
+    Check(remote.CameraSamples==600 && remote.PredictionSamples==600 && starved<120 &&
+        remote.BufferSeconds<.1f,"camera clock separates early input and interpolates at stable RTT "+rtt);
+}
 var duplicateClock=new NetworkTiming();
 duplicateClock.ObserveClock(10,2,0);
 duplicateClock.ObserveClock(10,2.15f,300); // PlayerState or another snapshot fragment for this tick.

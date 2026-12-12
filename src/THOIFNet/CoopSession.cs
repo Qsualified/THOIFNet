@@ -626,6 +626,9 @@ internal static class CoopSession
                 var state=Player.CurrentState;
                 if(state!=null && (state.State==State.Sprint || state.State==State.Fly)) displacing=true;
             }
+#if THOIFNET_TEST
+        displacing|=HeroCampTest.HoldingOverlap;
+#endif
         PlayerCollision.Set(displacing,ActorContexts.Actors[0],ActorContexts.Actors[1]);
         if(InBossFlow && MainBoss==null && Boss.Instance!=null && Boss.Instance.name.Replace("(Clone)","").Trim()==EncounterCatalog.Level.bossId) MainBoss=Boss.Instance;
         var first=ActorContexts.Actors[0];
