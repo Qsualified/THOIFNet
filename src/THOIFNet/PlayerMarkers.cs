@@ -58,7 +58,6 @@ internal static class PlayerMarkers
     }
     private static readonly Dictionary<(Texture Source,Palette Palette),Task<Texture2D?>> tintedAtlases=new();
     private static readonly Dictionary<(Material Source,Palette Palette),Material> tintedMaterials=new();
-    private static readonly Dictionary<Texture,Task<Color32[]>> sourceAtlases=new();
     private static readonly Dictionary<Texture,Task<Texture2D?>> masks=new();
     private static readonly PlayerOutline?[] outlines=new PlayerOutline?[2];
     private static int generation;
@@ -189,7 +188,8 @@ internal static class PlayerMarkers
 
     private static Task<Color32[]> SourcePixels(Texture source)
     {
-        if(sourceAtlases.TryGetValue(source,out var cached) && !cached.IsFaulted && !cached.IsCanceled) return cached;
+        // Each transform owns the readback and edits it in place. The finished
+        // GPU textures are cached, so a room need not keep the source pixels.
         var linear=!source.isDataSRGB;
         var target=RenderTexture.GetTemporary(source.width,source.height,0,RenderTextureFormat.ARGB32,
             linear?RenderTextureReadWrite.Linear:RenderTextureReadWrite.sRGB);
@@ -207,7 +207,6 @@ internal static class PlayerMarkers
             });
         }
         finally {GL.sRGBWrite=srgbWrite;}
-        sourceAtlases[source]=completion.Task;
         return completion.Task;
     }
 
@@ -219,29 +218,23 @@ internal static class PlayerMarkers
         if(current!=generation) return null;
         bool linear=!source.isDataSRGB;
         bool convertGamma=linear && QualitySettings.activeColorSpace==ColorSpace.Linear;
-        var recolored=await Task.Run(()=>
-        {
-            var copy=(Color32[])pixels.Clone();
-            Recolor(copy,convertGamma,color);
-            return copy;
-        });
-        return current==generation?Upload(source,recolored," (P2)",linear):null;
+        await Task.Run(()=>Recolor(pixels,convertGamma,color));
+        return current==generation?Upload(source,pixels," (P2)",linear):null;
     }
 
     private static async Task<Texture2D?> OutlineAtlas(Texture source,int current)
     {
         var pixels=await SourcePixels(source);
-        var mask=await Task.Run(()=>
+        if(current!=generation) return null;
+        await Task.Run(()=>
         {
-            var copy=new Color32[pixels.Length];
-            for(int i=0;i<copy.Length;i++)
+            for(int i=0;i<pixels.Length;i++)
             {
                 byte alpha=pixels[i].a;
-                copy[i]=new Color32(alpha,alpha,alpha,alpha);
+                pixels[i]=new Color32(alpha,alpha,alpha,alpha);
             }
-            return copy;
         });
-        return current==generation?Upload(source,mask," (outline)",true):null;
+        return current==generation?Upload(source,pixels," (outline)",true):null;
     }
 
     private static Texture2D Upload(Texture source,Color32[] pixels,string suffix,bool linear)
@@ -257,10 +250,21 @@ internal static class PlayerMarkers
 
     private static void Recolor(Color32[] pixels,bool convertGamma,Palette colorIndex)
     {
+        // Adjacent texels often share the same RGB and differ only in alpha.
+        // Validate the full RGB key so a collision only costs another conversion.
+        var colors=new (int Rgb,Color32 Color)[4096];
         for(int i=0;i<pixels.Length;i++)
         {
             var pixel=pixels[i];
             if(pixel.a==0 || pixel.b<=pixel.r) continue;
+            int rgb=(pixel.r<<16)|(pixel.g<<8)|pixel.b;
+            ref var cached=ref colors[((pixel.r*31+pixel.g)*31+pixel.b)&(colors.Length-1)];
+            if(cached.Rgb==rgb)
+            {
+                pixels[i]=cached.Color;
+                pixels[i].a=pixel.a;
+                continue;
+            }
             Color original=pixel;
             var encoded=convertGamma?original.gamma:original;
             Color.RGBToHSV(encoded,out var hue,out var saturation,out var value);
@@ -275,6 +279,7 @@ internal static class PlayerMarkers
             if(convertGamma) color=color.linear;
             color.a=pixel.a/255f;
             pixels[i]=color;
+            cached=(rgb,pixels[i]);
         }
     }
     internal static void ClearBindings()
@@ -300,7 +305,6 @@ internal static class PlayerMarkers
         foreach(var work in masks.Values)
             if(work.IsCompletedSuccessfully) UnityEngine.Object.Destroy(work.Result);
         masks.Clear();
-        sourceAtlases.Clear();
         if(overlay) UnityEngine.Object.Destroy(overlay!.gameObject);
         overlay=null;
         Array.Clear(markers,0,markers.Length);
