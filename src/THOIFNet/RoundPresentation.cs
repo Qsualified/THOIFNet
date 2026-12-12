@@ -203,12 +203,20 @@ internal static class RoundPresentation
             Incomplete(session,epoch,phase,"timed out after 30s (spineComplete="+completed+" animatorRunning="+stillRunning+")",null);
             yield break;
         }
-        if(phase==RoundDisplay.Intro)
+        if(phase!=RoundDisplay.Win)
         {
+            visual!.SetActive(false);
             Object.Destroy(visual);
             visual=null;
         }
-        else Release(session,epoch,id);
+        if(phase==RoundDisplay.Defeat)
+        {
+            ui.DefeatMask.gameObject.SetActive(false);
+            // Unity destroys the final frame at end of frame. Acknowledge only after that.
+            yield return null;
+            if(token!=generation || session!=NetworkSession.Instance || epoch!=session.Epoch) yield break;
+        }
+        if(phase!=RoundDisplay.Intro) Release(session,epoch,id);
         Plugin.Log.LogInfo("ROUND PRESENTATION completed r"+epoch+" "+phase);
     }
     // Querying an Animator outside its playable window throws. Swallowing that and answering "not

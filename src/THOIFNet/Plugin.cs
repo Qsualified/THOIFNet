@@ -1181,7 +1181,7 @@ public sealed class Plugin : BaseUnityPlugin
             teammateLabel=CoopText.Get("boss.teammate",other+1,data.Dead?CoopText.Get("boss.spectating"):vitals.Item3+" / "+vitals.Item4);
         }
         GUI.Box(new Rect(Screen.width/2-125,Screen.height-70,250,60),teammateLabel);
-        if(CoopSession.Finished)
+        if(CoopSession.Finished && RoundPresentation.Phase!=RoundDisplay.Defeat)
         {
             var result=(CoopSession.Result,CoopText.English);
             if(endResult!=result) {endResult=result;endResultLabel=result.Result+"\n"+CoopText.Get("boss.return");}
