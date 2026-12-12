@@ -227,8 +227,8 @@ try {
 }
 Write-Output ('插件已安装到：'+$destination)
 Write-Host '安装完成！从 Steam 或直接启动游戏都会加载插件。' -ForegroundColor Green
-Write-Output '双方须安装同一份协议 28 构建，原配对档可继续使用。旧启动参数 --thoifnet-force 可保留。'
-Write-Output '玩单人请进「勇者模式 → 单人游戏」。已在房间中时先确认离房。'
+Write-Output '双方须安装同一份协议 29 构建，原配对档可继续使用。旧启动参数 --thoifnet-force 可保留。'
+Write-Output '玩单人请进「勇者模式 → 单人游戏」。入房后需先离房才能看到单人游戏。'
 Write-Output '双方从主菜单「勇者模式」进入联机页，用 IP 或域名及 UDP 端口建房和加入。'
 Write-Output '双方准备后 3 秒进入首营。房主须先在单人剧情中解锁勇者模式。'
 Write-Output 'Boss 战合作：在首营与地图仪交互，队友接受邀请后就地打开罗盘。'
