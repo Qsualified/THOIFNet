@@ -14,7 +14,7 @@ internal static class GameTypes
     private static Type[]? all;
     private static IReadOnlyList<Type>? valueTypes;
     private static Dictionary<Type,Type>? roots;
-    private static readonly Dictionary<MethodBase,HashSet<string>> callsByMethod=new();
+    private static Dictionary<(Module,int),bool>? instantiateCalls;
     private static readonly Dictionary<short,OpCode> opcodes=typeof(OpCodes).GetFields(BindingFlags.Public|BindingFlags.Static)
         .Select(field=>(OpCode)field.GetValue(null)).ToDictionary(opcode=>opcode.Value);
 
@@ -41,27 +41,21 @@ internal static class GameTypes
         return root;
     }
 
-    internal static bool CallsInstantiate(MethodBase method) => CallsAny(method,"Instantiate");
-
-    internal static void ReleaseInstantiationScan() {roots=null;callsByMethod.Clear();}
-
-    // Harmony transpiles every method it is given, so returning thousands of methods that never
-    // call the target costs seconds at startup. This pre-filters by scanning the IL once and only
-    // keeps methods that actually reference one of the wanted call targets.
-    internal static bool CallsAny(MethodBase method, params string[] callNames)
+    internal static void ReleaseInstantiationScan()
     {
-        if(!callsByMethod.TryGetValue(method,out var calls))
-            callsByMethod.Add(method,calls=IndexCalls(method));
-        foreach(var name in callNames)
-            if(calls.Contains(name)) return true;
-        return false;
+        instantiateCalls=null;
+        roots=null;
+        all=null;
+        valueTypes=null;
     }
 
-    private static HashSet<string> IndexCalls(MethodBase method)
+    // Both transpilers only need to know whether a method calls Instantiate.
+    // The same metadata token has the same name at every call site in its module.
+    internal static bool CallsInstantiate(MethodBase method)
     {
-        var calls=new HashSet<string>(StringComparer.Ordinal);
         var il=method.GetMethodBody()?.GetILAsByteArray();
-        if(il==null) return calls;
+        if(il==null) return false;
+        instantiateCalls??=new();
         var module = method.Module;
         var typeArgs = method.DeclaringType != null && method.DeclaringType.IsGenericType ? method.DeclaringType.GetGenericArguments() : null;
         var methodArgs = method.IsGenericMethod ? method.GetGenericArguments() : null;
@@ -70,8 +64,16 @@ internal static class GameTypes
             short value=il[offset++];
             if(value==0xfe) value=unchecked((short)(0xfe00|il[offset++]));
             var opcode=opcodes[value];
-            if(opcode==OpCodes.Call || opcode==OpCodes.Callvirt || opcode==OpCodes.Newobj)
-                calls.Add(module.ResolveMethod(BitConverter.ToInt32(il,offset),typeArgs,methodArgs).Name);
+            if(opcode==OpCodes.Call || opcode==OpCodes.Callvirt)
+            {
+                int token=BitConverter.ToInt32(il,offset);
+                if(!instantiateCalls.TryGetValue((module,token),out bool instantiate))
+                {
+                    instantiate=module.ResolveMethod(token,typeArgs,methodArgs).Name=="Instantiate";
+                    instantiateCalls.Add((module,token),instantiate);
+                }
+                if(instantiate) return true;
+            }
             offset+=opcode.OperandType switch
             {
                 OperandType.InlineNone=>0,
@@ -82,7 +84,7 @@ internal static class GameTypes
                 _=>4
             };
         }
-        return calls;
+        return false;
     }
 
 }

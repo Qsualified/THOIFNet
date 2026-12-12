@@ -20,13 +20,6 @@ namespace THOIFNet;
 [HarmonyPatch]
 internal static class HeroMenuEntry
 {
-    [HarmonyPostfix]
-    [HarmonyPatch(typeof(MainMenuPanel),"DelayShow")]
-    private static void WarmLobby(MainMenuPanel __instance)
-    {
-        CoopLobbyPage.Prewarm(__instance);
-    }
-
     private static bool enteringSolo;
 
     internal static void StartSolo(MainMenuPanel menu)
@@ -53,8 +46,9 @@ internal static class HeroMenuEntry
 
     [HarmonyPostfix]
     [HarmonyPatch(typeof(MainMenuPanel),nameof(MainMenuPanel.InitButtonEvent))]
-    private static void KeepSettingsIndex(MainMenuPanel __instance, List<SoraButton> ___SettingBtnList)
+    private static void InitializeMenu(MainMenuPanel __instance, List<SoraButton> ___SettingBtnList)
     {
+        CoopLobbyPage.Prewarm(__instance);
         var last=___SettingBtnList[7];
         var enter=last.EnterAction;
         last.EnterAction=mode=>{
@@ -135,32 +129,58 @@ internal sealed class HeroCampPreload : IDisposable
 {
     internal static string ScenePath=>BaseSingleTon<ConfigManager>.Instance.cfgScene[EnumScene.A999].path;
     internal static string EncyclopediaPath=>UIMgr.Instance.获取挂载点和资源路径(PanelEnum.图鉴统计界面).Path;
-    private readonly AsyncOperationHandle<IList<IResourceLocation>> scene;
     private readonly List<AsyncOperationHandle> assets=new();
+    private readonly IEnumerator<object?> pending;
 
     internal HeroCampPreload(bool host)
     {
-        var config=BaseSingleTon<ConfigManager>.Instance;
-        assets.Add(EquipmentVisuals.BeginPrefabLoad(DataMgr.AssetPathDic[config.cfgLevel[-1].playerId]));
-        if(host) assets.Add(Addressables.LoadAssetAsync<GameObject>(
-            ToolFun.GetCurLanguagePath(ToolFun.Get1K2K4KPath(EncyclopediaPath))));
-        scene=Addressables.LoadResourceLocationsAsync(ToolFun.GetCurLanguagePath(ToolFun.Get1K2K4KPath(ScenePath)));
-        scene.Completed+=LoadBundles;
+        pending=Preload(host);
 #if THOIFNET_TEST
         if(Environment.GetEnvironmentVariable("THOIFNET_A08")!=null)
-            Plugin.Log.LogInfo($"A08 preload started prefabs={assets.Count}");
+            Plugin.Log.LogInfo($"A08 preload started prefabs={(host?2:1)}");
 #endif
     }
 
-    private void LoadBundles(AsyncOperationHandle<IList<IResourceLocation>> locations)
+    internal void Tick()=>pending.MoveNext();
+
+    private IEnumerator<object?> Preload(bool host)
     {
-        if(locations.Status!=AsyncOperationStatus.Succeeded)
+        // Starting an async prefab request can synchronously open all its local
+        // bundles. Ask the same provider for those dependencies in small batches.
+        var player=DataMgr.AssetPathDic[BaseSingleTon<ConfigManager>.Instance.cfgLevel[-1].playerId];
+        var paths=host?new[]{player,EncyclopediaPath,ScenePath}:new[]{player,ScenePath};
+        var bundles=new HashSet<IResourceLocation>();
+        var start=Time.realtimeSinceStartupAsDouble;
+        foreach(var path in paths)
         {
-            Plugin.Log.LogWarning("Camp preload could not resolve A999: "+locations.OperationException);
-            return;
+            var key=ChangeScenePrucedure.GetPath(path);
+            var locations=Addressables.LoadResourceLocationsAsync(key);
+            assets.Add(locations);
+            while(!locations.IsDone) yield return null;
+            if(locations.Status!=AsyncOperationStatus.Succeeded)
+            {
+                Plugin.Log.LogWarning($"Camp preload could not resolve {key}: {locations.OperationException}");
+                continue;
+            }
+            foreach(var location in locations.Result)
+            // Start the largest local bundle just after the visible countdown
+            // tick instead of blocking the following tick with it.
+            foreach(var dependency in location.Dependencies.OrderByDescending(item=>
+                item.Data is AssetBundleRequestOptions options?options.BundleSize:0))
+            {
+                if(!bundles.Add(dependency)) continue;
+                assets.Add(Addressables.ResourceManager.ProvideResource<IAssetBundleResource>(dependency));
+                if(Time.realtimeSinceStartupAsDouble-start<.004) continue;
+                yield return null;
+                start=Time.realtimeSinceStartupAsDouble;
+            }
+            if(path!=ScenePath)
+            {
+                assets.Add(Addressables.LoadAssetAsync<GameObject>(key));
+                yield return null;
+                start=Time.realtimeSinceStartupAsDouble;
+            }
         }
-        foreach(var dependency in locations.Result.SelectMany(location=>location.Dependencies).Distinct())
-            assets.Add(Addressables.ResourceManager.ProvideResource<IAssetBundleResource>(dependency));
     }
 
     public void Dispose()
@@ -169,8 +189,7 @@ internal sealed class HeroCampPreload : IDisposable
         if(Environment.GetEnvironmentVariable("THOIFNET_A08")!=null)
             Plugin.Log.LogInfo($"A08 preload released assets={assets.Count} ready={assets.Count(asset=>asset.IsDone)}");
 #endif
-        scene.Completed-=LoadBundles;
-        Addressables.Release(scene);
+        pending.Dispose();
         foreach(var asset in assets) Addressables.Release(asset);
         assets.Clear();
     }

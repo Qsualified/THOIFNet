@@ -16,6 +16,7 @@ internal sealed partial class NetworkSession
     private readonly HashSet<IPAddress> kickedAddresses=new();
     private double startAt;
     private uint startToken;
+    private int readyFrame;
     private bool awaitingStart;
     private HeroCampPreload? campPreload;
 #if THOIFNET_TEST
@@ -72,17 +73,18 @@ internal sealed partial class NetworkSession
 
     private void SetLobbyReady(bool ready)
     {
-        if(Host) P1Ready=ready;
-        else
+        if(Host)
         {
-            P2Ready=ready;
-            Send(Message.LobbyReady,w=>{w.Put(Epoch);w.Put(ready);});
+            P1Ready=ready;
+            TickLobbyStart();
+            return;
         }
+        P2Ready=ready;
+        Send(Message.LobbyReady,w=>{w.Put(Epoch);w.Put(ready);});
         if(!ready)
         {
-            startAt=0;
             LobbySeconds=0;
-            awaitingStart=false;
+            startToken=0;
             ReleaseCampPreload();
         }
     }
@@ -111,9 +113,14 @@ internal sealed partial class NetworkSession
         if(Host)
         {
             var token=reader.GetUInt();
-            if(epoch==Epoch && awaitingStart && token==startToken && P1Ready && P2Ready &&
-                Connected && LobbyHostUnlocked && CanBeginHero && reader.AvailableBytes==0)
-                BeginHero();
+            if(epoch!=Epoch || token!=startToken || !P1Ready || !P2Ready ||
+                !Connected || !LobbyHostUnlocked || !CanBeginHero) return;
+            if(awaitingStart) BeginHero();
+            else if(LobbySeconds==3 && startAt==0)
+            {
+                startAt=Time.realtimeSinceStartupAsDouble+3;
+                StartCampPreload();
+            }
             return;
         }
 
@@ -140,14 +147,26 @@ internal sealed partial class NetworkSession
         P1Ready=p1!=0;
         if(!hostUnlocked || !hostPairReady) P2Ready=false;
         LobbySeconds=P2Ready?seconds:(byte)0;
-        awaitingStart=P2Ready && p2!=0 && commit!=0;
-        if(LobbySeconds>0 && P1Ready && p2!=0) StartCampPreload();
-        else if(!awaitingStart) ReleaseCampPreload();
+        awaitingStart=P1Ready && P2Ready && p2!=0 && seconds==0 && commit!=0;
+        startToken=LobbySeconds>0 && P1Ready && p2!=0?commit:0;
+        if(startToken!=0) readyFrame=Time.frameCount;
         if(awaitingStart) Send(Message.LobbyState,w=>{w.Put(Epoch);w.Put(commit);});
+        else if(LobbySeconds==0) ReleaseCampPreload();
     }
 
     private void TickLobbyStart()
     {
+        if(!Host)
+        {
+            // Give the room a frame to display both badges before acknowledging
+            // the countdown and starting any potentially expensive asset work.
+            if(startToken==0 || Time.frameCount==readyFrame) return;
+            var token=startToken;
+            startToken=0;
+            Send(Message.LobbyState,w=>{w.Put(Epoch);w.Put(token);});
+            StartCampPreload();
+            return;
+        }
         bool unlocked=LobbyHostUnlocked;
         bool eligible=unlocked && CanBeginHero;
         if(!eligible) P1Ready=P2Ready=false;
@@ -160,26 +179,27 @@ internal sealed partial class NetworkSession
         }
         else if(!awaitingStart)
         {
-            double now=Time.realtimeSinceStartupAsDouble;
-            if(startAt==0)
-            {
-                // (now + 3) - now can round just above 3, which would send an invalid 4.
-                startAt=now+3;
-                LobbySeconds=3;
-                StartCampPreload();
-            }
-            else LobbySeconds=(byte)Math.Max(0,Math.Ceiling(startAt-now));
+            // Use distinct tokens for the displayed ready state and the final
+            // start. A late reply from a cancelled countdown cannot enter camp.
             if(LobbySeconds==0)
             {
-                // The guest replies on the same ordered stream as Ready. A cancellation
-                // sent during the countdown reaches the host before this acknowledgement.
-                awaitingStart=true;
+                LobbySeconds=3;
                 if(++startToken==0) ++startToken;
+            }
+            else if(startAt>0)
+            {
+                var remaining=Math.Ceiling(startAt-Time.realtimeSinceStartupAsDouble);
+                LobbySeconds=(byte)Math.Max(0,Math.Min(3,remaining));
+                if(LobbySeconds==0)
+                {
+                    awaitingStart=true;
+                    if(++startToken==0) ++startToken;
+                }
             }
         }
 
         var next=(P1Ready,P2Ready,Unlocked:unlocked,PairReady:LobbyPairReady,
-            Seconds:LobbySeconds,Commit:awaitingStart?startToken:0u,BossHp);
+            Seconds:LobbySeconds,Commit:awaitingStart || LobbySeconds==3 && startAt==0?startToken:0u,BossHp);
         if(sentLobbyState==next) return;
         sentLobbyState=next;
         Send(Message.LobbyState,w=>{
@@ -211,6 +231,7 @@ internal sealed partial class NetworkSession
         if(entering) LobbyEntryStarted=Time.realtimeSinceStartupAsDouble;
 #endif
         if(!entering) ReleaseCampPreload();
+        if(!Host) startToken=0;
         P1Ready=P2Ready=awaitingStart=hostUnlocked=hostPairReady=false;
         LobbySeconds=0;
         startAt=0;

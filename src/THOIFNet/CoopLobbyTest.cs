@@ -67,6 +67,10 @@ internal static class CoopLobbyTest
         ExecuteEvents.Execute(button,pointer,ExecuteEvents.pointerClickHandler);
     }
 
+    private static bool HostBadge(bool ready) =>
+        CoopLobbyPage.Instance!.transform.Find("Room/P1/ReadyBadge").GetComponentInChildren<Text>().text==
+            CoopText.Get(ready?"lobby.readyState":"lobby.unreadyState");
+
     private static void Ready()
     {
         var button=CoopLobbyPage.Instance!.GetComponentsInChildren<NativeLobbyClick>()
@@ -387,8 +391,10 @@ internal static class CoopLobbyTest
             Check(CoopSession.Hero==null && plugin.Room==session,"disconnect aborts countdown and host stays listening");
             Check(session.CanEditBossHp && session.BossHp==11,"unready host keeps the room HP");
             Mark("disconnect-abort");
+            yield return Wait("replacement guest ready first",()=>session.P2Ready);
             yield return EnterReady();
-            yield return Wait("final countdown",()=>session.LobbySeconds==3);
+            yield return Wait("guest acknowledged both ready",()=>session.LobbySeconds==3 &&
+                NativeLobbyPage.Field<double>(session,"startAt")>0);
             var start=NativeLobbyPage.Field<double>(session,"startAt")-3;
             ScreenCapture.CaptureScreenshot(Path.Combine(run!,role+"-room.png"));
             yield return Wait("automatic start",()=>CoopSession.Hero!=null);
@@ -428,12 +434,12 @@ internal static class CoopLobbyTest
             yield return EnterReady();
             Check(plugin.Room!.BossHp==11 && !plugin.Room.CanEditBossHp,"guest receives read-only Boss HP");
             Check(plugin.Room!.Epoch==3,"new guest adopts the active lobby epoch");
-            yield return Wait("first countdown",()=>plugin.Room!.LobbySeconds>0);
+            yield return Wait("first countdown and host badge",()=>plugin.Room!.LobbySeconds>0 && HostBadge(true));
             Ready();
             Mark("p2-cancel");
             yield return Wait("host sees cancellation",()=>Seen("p2-abort"));
             Ready();
-            yield return Wait("host cancelled",()=>Seen("p1-abort") && plugin.Room!.LobbySeconds==0 && !plugin.Room.P1Ready);
+            yield return Wait("host cancelled",()=>Seen("p1-abort") && plugin.Room!.LobbySeconds==0 && !plugin.Room.P1Ready && HostBadge(false));
             Mark("guest-saw-p1-abort");
             yield return Wait("countdown before disconnect",()=>plugin.Room!.LobbySeconds>0);
             NativeLobbyPage.Field<LiteNetLib.NetManager>(plugin.Room!,"manager").Stop(false);
@@ -459,6 +465,8 @@ internal static class CoopLobbyTest
             Screen.SetResolution(1280,720,FullScreenMode.Windowed);
             Click("lobby.join");
             yield return EnterReady();
+            yield return Wait("guest sees ready host",()=>plugin.Room!.P1Ready && plugin.Room.LobbySeconds==3 && HostBadge(true));
+            yield return Capture("guest-both-ready");
         }
         else
         {

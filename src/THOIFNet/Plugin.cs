@@ -137,7 +137,7 @@ public sealed class Plugin : BaseUnityPlugin
     {
         var sw=System.Diagnostics.Stopwatch.StartNew();
         var sliceStart=sw.Elapsed;
-        var budget=TimeSpan.FromMilliseconds(9);
+        var budget=TimeSpan.FromMilliseconds(16);
 #if THOIFNET_TEST
         var profile=Environment.GetEnvironmentVariable("THOIFNET_CONTEXT_PROFILE")=="1";
         var sliceHeavyClasses=Environment.GetEnvironmentVariable("THOIFNET_WP5_WHOLE_PATCHES")!="1";
@@ -146,7 +146,8 @@ public sealed class Plugin : BaseUnityPlugin
 #endif
         bool failed=false;
         double worstSliceMs=0;
-        foreach(var type in typeof(Plugin).Assembly.GetTypes())
+        // Install the menu hooks before the native buttons are initialized.
+        foreach(var type in typeof(Plugin).Assembly.GetTypes().OrderByDescending(t=>t==typeof(HeroMenuEntry)))
         {
             if(type.GetCustomAttributes(typeof(HarmonyPatch),true).Length==0) continue;
             bool actorPatch=type==typeof(ActorMethodPatch);

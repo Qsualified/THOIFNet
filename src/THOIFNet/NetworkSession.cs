@@ -1417,7 +1417,11 @@ internal sealed partial class NetworkSession : IDisposable
         }
         if(!InBattle)
         {
-            if(Host && Connected && LobbyRoomIdle) TickLobbyStart();
+            if(Connected && LobbyRoomIdle)
+            {
+                TickLobbyStart();
+                campPreload?.Tick();
+            }
             if(Connected && CoopSession.InBossFlow && Lobby.ConfigurationReceived)
             {
                 CoopLobbyPage.Hide(false);
@@ -1665,7 +1669,6 @@ internal sealed partial class NetworkSession : IDisposable
         disposed=true;
         ReleaseCampPreload();
         DrainDeferred();
-        Lobby.ReleaseBasePreload();
         FlushLatencySensitive();
 #if THOIFNET_TEST
         using(new Wp0MeasurementTest.Segment("Leave.QueuePerformanceReport"))
