@@ -275,6 +275,12 @@ internal static class HeroCampTest
         if (room.Host) { Check(room.Listen(relayPort==null?0:17777,System.Net.IPAddress.Loopback),"listen"); File.WriteAllText(marker+"port",room.LocalPort.ToString()); Mark("listen"); }
         else { yield return Wait("listen",()=>Seen("listen")); Check(room.Connect("127.0.0.1",int.Parse(relayPort??File.ReadAllText(marker+"port"))),"connect"); }
         yield return Wait("pair",()=>room.Pair?.Ready==true);
+        if(Environment.GetEnvironmentVariable("THOIFNET_TEST_BOSS_HP") is string hp)
+        {
+            int expected=int.Parse(hp);
+            if(room.Host) room.ChangeBossHp(expected-room.BossHp);
+            yield return Wait("room HP before entry",()=>room.BossHp==expected);
+        }
         if(HeroExpeditionTest.Enabled)
         {
             yield return HeroExpeditionTest.Run(room);

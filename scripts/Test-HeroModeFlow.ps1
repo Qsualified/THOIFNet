@@ -108,14 +108,13 @@ try {
     $plugins = New-Item -ItemType Directory -Force -Path (Join-Path $run.FullName 'BepInEx/plugins/THOIFNet')
     Copy-Item -LiteralPath (Join-Path $pluginPath 'THOIFNet.dll'),(Join-Path $pluginPath 'LiteNetLib.dll') -Destination $plugins.FullName
     $log = Join-Path $evidence 'unity.log'
-    $env:SteamClientLaunch = '1'
     $env:THOIFNET_HERO_RETRY_ORDER = if ($RetryOrder) { '1' } else { '0' }
     $env:THOIFNET_HERO_FLOW = '1'
     $env:THOIFNET_HERO_CONTROLLED_DAMAGE = if ($ControlledDamage) { '1' } else { '0' }
     $env:THOIFNET_HERO_COMMAND = if ($ControlledInput) { Join-Path $evidence 'command.txt' } else { '' }
     $env:THOIFNET_HERO_SEED = if ($seedRoot) { $stage } else { '' }
-    $process = Start-Process -FilePath (Join-Path $run.FullName $gameExe.Name) -WorkingDirectory $run.FullName -WindowStyle $(if ($RetryOrder) { 'Hidden' } else { 'Normal' }) -PassThru -ArgumentList @(
-        '--thoifnet-isolated', '-screen-fullscreen', '0', '-screen-width', '1280', '-screen-height', '720',
+    $process = Start-Process -FilePath (Join-Path $run.FullName $gameExe.Name) -WorkingDirectory $run.FullName -WindowStyle $(if ($RetryOrder -or $env:THOIFNET_HERO_MENU_CONTROL -eq '1') { 'Hidden' } else { 'Normal' }) -PassThru -ArgumentList @(
+        '--thoifnet-isolated', '--thoifnet-vanilla-test', '-screen-fullscreen', '0', '-screen-width', '1280', '-screen-height', '720',
         '-logFile', ('"' + $log + '"')
     )
     [ordered]@{ ProcessId = $process.Id; AssemblySHA256 = $gameHash

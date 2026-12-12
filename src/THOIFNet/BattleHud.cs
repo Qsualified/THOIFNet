@@ -10,6 +10,26 @@ using UnityEngine.UI;
 
 namespace THOIFNet;
 
+// Replace only the stage initializer's assignments. The native difficulty branches
+// (including Reisen) have already computed the base, and the setter fills HP once.
+[HarmonyPatch(typeof(BossStageBase),nameof(BossStageBase.ReFreshUI))]
+internal static class RoomBossHealth
+{
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
+        Transpilers.MethodReplacer(instructions,AccessTools.PropertySetter(typeof(Boss),nameof(Boss.MaxHP)),
+            AccessTools.Method(typeof(RoomBossHealth),nameof(SetStageHealth)));
+
+    private static void SetStageHealth(Boss boss,float health)
+    {
+        float factor=CoopSession.Active && CoopSession.Host?NetworkSession.Instance!.BossHp/10f:1f;
+        boss.MaxHP=health*factor;
+#if THOIFNET_TEST
+        if(Plugin.Isolated)
+            Plugin.Log.LogInfo($"STAGE HP boss={boss.name} stage={boss.CurrentStageIndex} native={health} factor={factor} max={boss.MaxHP} current={boss.CurHP}");
+#endif
+    }
+}
+
 internal struct PlayerHud
 {
     internal float Hp,MaxHp,Energy,MaxEnergy,Experience,CdQ,CdE,FullCdQ,FullCdE;

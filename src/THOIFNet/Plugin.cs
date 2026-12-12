@@ -27,11 +27,7 @@ public sealed class Plugin : BaseUnityPlugin
     internal static readonly bool LoopbackTest=Environment.GetCommandLineArgs().Contains("--thoifnet-loopback");
     internal static readonly bool Isolated=Environment.GetCommandLineArgs().Contains("--thoifnet-isolated");
 #endif
-    // Steam sets SteamClientLaunch=1 for every process it starts; a direct double-click does not.
-    // Launching from Steam therefore stays vanilla, while running the exe directly enables co-op.
-    // --thoifnet-force overrides the check for shortcuts that must always load the mod.
-    internal static readonly bool ForceMod=Environment.GetCommandLineArgs().Contains("--thoifnet-force");
-    internal static readonly bool VanillaMode=!ForceMod && Environment.GetEnvironmentVariable("SteamClientLaunch")=="1";
+    // Steam and direct launches both load co-op. Existing --thoifnet-force shortcuts still work.
 #if THOIFNET_TEST
     internal static readonly string SaveDirectory=Path.Combine(Paths.GameRootPath,"THOIFNet-TestSave","run-"+Guid.NewGuid().ToString("N"));
 #endif
@@ -78,7 +74,6 @@ public sealed class Plugin : BaseUnityPlugin
         }
         if(HeroModeFlowTest.TryStart(this)) return;
 #endif
-        if(VanillaMode) { Log.LogInfo("THOIFNet " + Version + " skipped: launched from Steam; run the game exe directly for co-op"); enabled=false; return; }
         debugOverlay=Config.Bind("Diagnostics","DebugOverlay",false,"Enable the F9 diagnostics overlay.");
         gameObject.AddComponent<NetworkInputPump>();
 #if THOIFNET_TEST
@@ -95,6 +90,8 @@ public sealed class Plugin : BaseUnityPlugin
             harmony.Patch(AccessTools.Method(typeof(CrossPlatformFileManager),nameof(CrossPlatformFileManager.GetSaveFilePath)),prefix:new HarmonyMethod(typeof(IsolatedSavePath),nameof(IsolatedSavePath.Prefix)));
             harmony.Patch(AccessTools.Method(typeof(BackupManager),"InitializeBackupPath"),prefix:new HarmonyMethod(typeof(IsolatedSavePath),nameof(IsolatedSavePath.Backup)));
             harmony.Patch(AccessTools.Method(typeof(SaveManager),nameof(SaveManager.LoadPlayerData)),postfix:new HarmonyMethod(typeof(IsolatedFirstRun),nameof(IsolatedFirstRun.Loaded)));
+            if(CoopLobbyTest.Enabled || HeroCampTest.Enabled)
+                harmony.Patch(AccessTools.Method(typeof(MainMenuPanel),nameof(MainMenuPanel.Step0_1)),prefix:new HarmonyMethod(typeof(IsolatedFirstRun),nameof(IsolatedFirstRun.AllowMenuInput)));
             Log.LogInfo("ISOLATION ready: "+SaveDirectory);
             if(Environment.GetEnvironmentVariable("THOIFNET_TEST_FAIL_AFTER_ISOLATION")=="1") throw new InvalidOperationException("Injected test failure after save isolation");
         }
@@ -1239,6 +1236,9 @@ internal static class CoopStatistics
 #if THOIFNET_TEST
 internal static class IsolatedFirstRun
 {
+    // Keep background input from starting a new game before the isolated scenario takes control.
+    internal static bool AllowMenuInput()=>Plugin.Instance.TestRunning;
+
     internal static void Loaded(SaveManager __instance)
     {
         if(!Plugin.Isolated) return;

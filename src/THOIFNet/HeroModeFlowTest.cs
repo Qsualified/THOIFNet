@@ -23,8 +23,8 @@ internal static class HeroModeFlowTest
         plugin.enabled = false;
         try
         {
-            if (!Plugin.Isolated || !Plugin.VanillaMode)
-                throw new InvalidOperationException("Hero observation needs --thoifnet-isolated and SteamClientLaunch=1.");
+            if (!Plugin.Isolated || !Environment.GetCommandLineArgs().Contains("--thoifnet-vanilla-test"))
+                throw new InvalidOperationException("Hero observation needs --thoifnet-isolated and --thoifnet-vanilla-test.");
             var seed = Environment.GetEnvironmentVariable("THOIFNET_HERO_SEED");
             Directory.CreateDirectory(Plugin.SaveDirectory);
             var harmony = new Harmony("org.dongfang.thoifnet.hero-flow-test");
@@ -44,6 +44,8 @@ internal static class HeroModeFlowTest
             harmony.Patch(Required(typeof(GameManager), "UnlockedAchievement"), prefix: suppress);
             harmony.Patch(Required(typeof(GameManager), "SetStat"), prefix: suppress);
 
+            harmony.Patch(Required(typeof(ConfigManager), "OnLoadComplete"),
+                postfix: new HarmonyMethod(typeof(HeroModeFlowTest), nameof(CaptureConfig)));
             if (Environment.GetEnvironmentVariable("THOIFNET_HERO_MENU_CONTROL") == "1")
             {
                 harmony.Patch(Required(typeof(SaveManager),nameof(SaveManager.LoadPlayerData)),
@@ -53,8 +55,6 @@ internal static class HeroModeFlowTest
                 return true;
             }
 
-            harmony.Patch(Required(typeof(ConfigManager), "OnLoadComplete"),
-                postfix: new HarmonyMethod(typeof(HeroModeFlowTest), nameof(CaptureConfig)));
             foreach (var (type, methods) in new (Type, string[])[]
             {
                 (typeof(MainMenuPanel), new[] { "StartHeroMode" }),
@@ -183,7 +183,7 @@ internal static class HeroModeFlowTest
         if (__0.name is "CfgLevel" or "CfgStep" or "CfgBoss" or "CfgIntermission" or "CfgInteractableObject"
             or "CfgInteractPatch" or "CfgHeroModeLevelAward" or "CfgShopItem" or "CfgReward" or "CfgPerformances"
             or "CfgEvents" or "CfgTask" or "CfgProps" or "CfgSpellCard" or "CfgScene" or "CfgPrefab"
-            or "CfgZZZEvents")
+            or "CfgZZZEvents" or "CfgDialogueBubble")
         {
             var directory = Path.Combine(Plugin.SaveDirectory, "config");
             Directory.CreateDirectory(directory);

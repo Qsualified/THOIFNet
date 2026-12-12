@@ -24,14 +24,24 @@ internal static class HeroMenuEntry
     [HarmonyPatch(typeof(MainMenuPanel),"DelayShow")]
     private static void WarmLobby(MainMenuPanel __instance)
     {
-        if(!Plugin.VanillaMode) CoopLobbyPage.Prewarm(__instance);
+        CoopLobbyPage.Prewarm(__instance);
+    }
+
+    private static bool enteringSolo;
+
+    internal static void StartSolo(MainMenuPanel menu)
+    {
+        CoopLobbyPage.Hide(true);
+        enteringSolo=true;
+        try {menu.StartHeroMode();}
+        finally {enteringSolo=false;}
     }
 
     [HarmonyPrefix]
     [HarmonyPatch(typeof(MainMenuPanel),nameof(MainMenuPanel.StartHeroMode))]
     private static bool OpenLobby(MainMenuPanel __instance)
     {
-        if(Plugin.VanillaMode) return true;
+        if(enteringSolo) return true;
         if(Plugin.Instance.LeaveFailed) Plugin.Instance.RequireRestart();
         else if(Plugin.Instance.LobbyAvailable && !CoopLobbyPage.NativeModalOpen)
         {
@@ -45,7 +55,6 @@ internal static class HeroMenuEntry
     [HarmonyPatch(typeof(MainMenuPanel),nameof(MainMenuPanel.InitButtonEvent))]
     private static void KeepSettingsIndex(MainMenuPanel __instance, List<SoraButton> ___SettingBtnList)
     {
-        if(Plugin.VanillaMode) return;
         var last=___SettingBtnList[7];
         var enter=last.EnterAction;
         last.EnterAction=mode=>{
@@ -65,7 +74,7 @@ internal static class HeroMenuVisibility
         yield return AccessTools.Method(typeof(MainMenuPanel),nameof(MainMenuPanel.Step3_1));
     }
 
-    private static bool ShowHeroButton() => !Plugin.VanillaMode || DataMgr.UnlockHeroMode();
+    private static bool ShowHeroButton() => true;
 
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {

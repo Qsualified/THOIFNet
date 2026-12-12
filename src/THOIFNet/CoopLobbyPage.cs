@@ -1,7 +1,7 @@
 using System;
 using LobbyRefreshState = (
     (THOIFNet.NetworkSession? Session, int Page, bool Connecting, bool Leaving, bool LeaveFailed) View,
-    (bool Connected, bool P1Ready, bool P2Ready, bool CanReady, bool CanKick, bool HostUnlocked, bool PairReady, bool PairStoreReady, bool Starting) Room,
+    (bool Connected, bool P1Ready, bool P2Ready, bool CanReady, bool CanKick, bool HostUnlocked, bool PairReady, bool PairStoreReady, bool Starting, byte BossHp, bool CanEditHp, bool SoloUnlocked) Room,
     (int Seconds, int Ping, int LocalPort, int RemotePort, string Status, string Notice) Footer,
     (bool Tint, bool Arrows, bool Outline, int Palette) Appearance);
 using System.Collections;
@@ -20,7 +20,7 @@ namespace THOIFNet;
 [DefaultExecutionOrder(1000)]
 internal sealed class CoopLobbyPage : MonoBehaviour
 {
-    private enum Page { Create, Join, Settings, Room }
+    private enum Page { Create, Join, Settings, Room, Solo }
 
     private static readonly Color ink=new Color32(74,53,37,255);
     private static readonly Color caramel=new Color32(188,107,46,255);
@@ -28,8 +28,8 @@ internal sealed class CoopLobbyPage : MonoBehaviour
     private static readonly Color ice=new Color32(106,216,255,255);
     private static readonly Color warning=new Color32(146,53,38,255);
     private static readonly Color focusInk=new Color32(144,68,24,255);
-    private static readonly Page[] entryTabs={Page.Create,Page.Join,Page.Settings};
-    private static readonly Page[] roomTabs={Page.Room,Page.Settings};
+    private static readonly Page[] entryTabs={Page.Create,Page.Join,Page.Settings,Page.Solo};
+    private static readonly Page[] roomTabs={Page.Room,Page.Settings,Page.Solo};
 
     private static CoopLobbyPage? cached;
     internal static CoopLobbyPage? Instance {get;private set;}
@@ -57,11 +57,13 @@ internal sealed class CoopLobbyPage : MonoBehaviour
     private Image paletteSwatch=null!;
     private InputField address=null!,hostPort=null!,guestPort=null!;
     private Focus create=null!,join=null!,ready=null!,kick=null!;
+    private Text hpValue=null!,soloLock=null!;
+    private Focus less=null!,more=null!,solo=null!;
     private readonly Seat[] seats=new Seat[2];
     private readonly CoopLobbyArt.Portrait[] previewPlayers=new CoopLobbyArt.Portrait[2];
-    private readonly RectTransform[] pages=new RectTransform[4];
-    private readonly Focus[] tabs=new Focus[3];
-    private readonly Text[] tabLabels=new Text[3];
+    private readonly RectTransform[] pages=new RectTransform[5];
+    private readonly Focus[] tabs=new Focus[4];
+    private readonly Text[] tabLabels=new Text[4];
     private readonly List<Focus> controls=new();
     private readonly Focus[] recent=new Focus[5];
     private readonly Text[] recentLabels=new Text[5];
@@ -281,6 +283,9 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         BuildSettings(pages[(int)Page.Settings],role.Find("立绘框/换页按钮/R").GetComponent<Image>().sprite);
         yield return null;
         BuildRoom(pages[(int)Page.Room]);
+        var single=pages[(int)Page.Solo];
+        soloLock=Label(single,"lobby.soloLocked",0,73,530,54,24,warning);
+        solo=Button(single,"lobby.solo",0,-43,330,60,StartSolo,out _,true);
         Built=true;
         cover.gameObject.SetActive(true);
         if(Instance==this)
@@ -372,6 +377,22 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         }
     }
 
+    private void StartSolo()
+    {
+        var plugin=Plugin.Instance;
+        if(!DataMgr.UnlockHeroMode() || plugin.Connecting || DynamicPanel.Instance.BtnClickCD>0) return;
+        if(plugin.Room==null) HeroMenuEntry.StartSolo(menu);
+        else Confirm("lobby.soloLeave",()=>plugin.StartCoroutine(LeaveForSolo(plugin)));
+    }
+
+    private IEnumerator LeaveForSolo(Plugin plugin)
+    {
+        plugin.LeaveRoom();
+        // The original story prompt ignores ShowComfirm while the leave confirmation is cooling down.
+        while(plugin.LeavingRoom || DynamicPanel.Instance.BtnClickCD>0) yield return null;
+        if(!plugin.LeaveFailed && plugin.Room==null) HeroMenuEntry.StartSolo(menu);
+    }
+
     private void BuildRoom(Transform room)
     {
         for(int i=0;i<seats.Length;i++)
@@ -392,6 +413,10 @@ internal sealed class CoopLobbyPage : MonoBehaviour
 
         ready=Button(room,null,180,-298,226,55,()=>Plugin.Instance.Room?.ToggleLobbyReady(),out readyLabel,true);
         ready.Hit.name="Ready";
+        Label(room,"lobby.bossHp",-116,346,286,42,25,ink,true);
+        less=Button(room,"lobby.less",57,346,52,42,()=>Plugin.Instance.Room!.ChangeBossHp(-1),out _);
+        hpValue=Label(room,null,143,346,112,42,28,ink,true);
+        more=Button(room,"lobby.more",229,346,52,42,()=>Plugin.Instance.Room!.ChangeBossHp(1),out _);
         Button(room,"lobby.leave",393,-298,183,53,Leave,out _);
         kick=Button(room,"lobby.kick",431,-136,83,36,()=>{
             if(Plugin.Instance.Room is { } session)
@@ -602,7 +627,8 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         var visual=(PlayerMarkers.Tint,PlayerMarkers.Arrows,PlayerMarkers.OutlineEnabled,PlayerMarkers.ColorIndex);
         LobbyRefreshState next=((session,(int)page,connecting,plugin.LeavingRoom,plugin.LeaveFailed),(connected,
             session?.P1Ready==true,session?.P2Ready==true,session?.CanToggleLobbyReady==true,session?.CanKick==true,
-            session?.LobbyHostUnlocked==true,session?.LobbyPairReady==true,session?.Pair?.Ready==true,session?.StartingLobby==true),
+            session?.LobbyHostUnlocked==true,session?.LobbyPairReady==true,session?.Pair?.Ready==true,session?.StartingLobby==true,
+            session?.BossHp??Protocol.DefaultBossHp,session?.CanEditBossHp==true,DataMgr.UnlockHeroMode()),
             (session?.LobbySeconds??0,session?.Ping??0,session?.LocalPort??0,connected && !session!.Host?session.RemotePort:0,
             plugin.Status,plugin.PairNotice),visual);
         if(lastRefresh==next && appearance!=null) return;
@@ -615,9 +641,12 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         preview.gameObject.SetActive(page!=Page.Room);
         letter.gameObject.SetActive(page!=Page.Room);
         heading.text=CoopText.Get(page switch {
-            Page.Create=>"lobby.createTitle",Page.Join=>"lobby.joinTitle",_=>"lobby.settingsTitle"
+            Page.Create=>"lobby.createTitle",Page.Join=>"lobby.joinTitle",Page.Solo=>"lobby.solo",_=>"lobby.settingsTitle"
         });
         UpdateTabs();
+        solo.Enabled=next.Room.SoloUnlocked && !connecting;
+        solo.Hit.color=solo.Enabled?Color.white:new Color32(235,213,188,255);
+        soloLock.gameObject.SetActive(!next.Room.SoloUnlocked);
         create.Enabled=!connecting;
         create.Hit.color=connecting?new Color32(235,213,188,255):Color.white;
         joinLabel.text=CoopText.Get(connecting?"lobby.cancel":"lobby.join");
@@ -637,6 +666,11 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         if(inRoom)
         {
             var current=session!;
+            hpValue.text=(current.BossHp/10f).ToString("0.0",CultureInfo.InvariantCulture)+"×";
+            less.Enabled=current.CanEditBossHp && current.BossHp>Protocol.MinBossHp;
+            more.Enabled=current.CanEditBossHp && current.BossHp<Protocol.MaxBossHp;
+            less.Hit.gameObject.SetActive(less.Enabled);
+            more.Hit.gameObject.SetActive(more.Enabled);
             var localReady=current.Host?current.P1Ready:current.P2Ready;
             UpdateSeat(0,current,true,current.P1Ready);
             UpdateSeat(1,current,connected,current.P2Ready);
@@ -701,10 +735,12 @@ internal sealed class CoopLobbyPage : MonoBehaviour
             tabs[i].Hit.gameObject.SetActive(i<available.Length);
             if(i>=available.Length) continue;
             var tab=available[i];
-            tabs[i].Hit.rectTransform.anchoredPosition=new Vector2((i-(available.Length-1)*.5f)*451,452);
+            float scale=available.Length==4?.76f:1f;
+            tabs[i].Hit.rectTransform.localScale=new Vector3(scale,1,1);
+            tabs[i].Hit.rectTransform.anchoredPosition=new Vector2((i-(available.Length-1)*.5f)*451*scale,452);
             tabs[i].Hit.color=tab==page?Color.white:new Color32(232,207,186,255);
             tabLabels[i].text=CoopText.Get(tab switch {
-                Page.Create=>"lobby.create",Page.Join=>"lobby.join",Page.Room=>"lobby.title",_=>"lobby.settings"
+                Page.Create=>"lobby.create",Page.Join=>"lobby.join",Page.Room=>"lobby.title",Page.Solo=>"lobby.solo",_=>"lobby.settings"
             });
         }
     }

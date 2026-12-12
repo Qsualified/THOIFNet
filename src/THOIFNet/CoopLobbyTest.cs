@@ -214,7 +214,10 @@ internal static class CoopLobbyTest
         var address=page.GetComponentsInChildren<InputField>(true).Single(field=>field.name=="Address");
         Check(address.onValidateInput("",0,'冰')=='\0' && address.onValidateInput("",0,'.')=='.',"ASCII address input");
         Check(page.transform.Find("Create").gameObject.activeSelf &&
-            page.transform.Find("Book/Tab2").gameObject.activeSelf, "entry opens with three scrapbook tabs");
+            page.transform.Find("Book/Tab3").gameObject.activeSelf, "entry opens with four scrapbook tabs");
+        Click("Tab3");
+        Check(page.transform.Find("Solo").gameObject.activeSelf && !DataMgr.UnlockHeroMode(),"locked solo entry");
+        Click("Tab0");
         yield return Capture(role=="host"?"01-viewA-create":role+"-entry");
         Click("Tab2");
         var preview=page.transform.Find("Preview");
@@ -291,7 +294,7 @@ internal static class CoopLobbyTest
             yield return Capture("host-room-1440");
             Screen.SetResolution(1920,1080,FullScreenMode.Windowed);
             yield return Wait("1080p restored",()=>Screen.width==1920 && Screen.height==1080);
-            Check(!page.transform.Find("Book/Tab2").gameObject.activeSelf,"room shows two scrapbook tabs");
+            Check(page.transform.Find("Book/Tab2").gameObject.activeSelf && !page.transform.Find("Book/Tab3").gameObject.activeSelf,"room keeps solo available");
             var lockedRoom=plugin.Room;
             InputMgr.RTD?.Invoke(1);
             Check(page.transform.Find("Settings").gameObject.activeSelf && plugin.Room==lockedRoom,
@@ -331,11 +334,30 @@ internal static class CoopLobbyTest
             var settings=BaseSingleTon<SaveManager>.Instance.SettingData;
             settings.更新提示教学=true;
             settings.UnlockHeroMode=true;
+            settings.HeroModeJuTouTip=false;
+            yield return Open(menu);
+            Click("Tab3");
+            Click("lobby.solo");
+            yield return Wait("native solo warning",()=>!CoopLobbyPage.IsOpen && modal.Comfirm.activeInHierarchy && modal.ComfirmTip.transId==100039);
+            modal.ComfirmNoBtn.onClick.Invoke();
+            yield return Wait("solo cancelled",()=>!modal.ExistFrame && modal.BtnClickCD<=0);
+            Check(plugin.Room==null && !CoopSession.Active,"cancel solo leaves native bindings");
             yield return Open(menu);
             CoopLobbyPage.Instance!.GetComponentsInChildren<InputField>().Single(field=>field.name=="HostPort").text=port;
             Click("lobby.create");
             yield return Wait("new room listening",()=>plugin.Room is {Host:true});
             var session=plugin.Room!;
+            Check(session.BossHp==10 && session.CanEditBossHp,"new room starts at 1.0x");
+            session.ChangeBossHp(-9);
+            session.ChangeBossHp(-1);
+            Check(session.BossHp==1,"room HP minimum");
+            session.ChangeBossHp(49);
+            session.ChangeBossHp(1);
+            Check(session.BossHp==50,"room HP maximum");
+            session.ChangeBossHp(-40);
+            yield return Wait("HP controls ready",()=>page.transform.Find("Room/lobby.more").gameObject.activeInHierarchy);
+            Click("lobby.more");
+            Check(session.BossHp==11,"host edits room HP before guest arrives");
             session.Epoch=3; // Exercise a new guest joining a room that has already advanced its epoch.
             Mark("new-room");
 
@@ -346,6 +368,8 @@ internal static class CoopLobbyTest
             Check(CoopSession.Hero==null,"guest cancellation aborts countdown");
             Mark("p2-abort");
             yield return Wait("second countdown",()=>session.LobbySeconds>0);
+            session.ChangeBossHp(1);
+            Check(!session.CanEditBossHp && session.BossHp==11,"readiness locks room HP");
             Ready();
             yield return Wait("host cancellation",()=>session.LobbySeconds==0 && !session.P1Ready);
             Check(CoopSession.Hero==null,"host cancellation aborts countdown");
@@ -355,6 +379,7 @@ internal static class CoopLobbyTest
             yield return Wait("third countdown",()=>session.LobbySeconds>0);
             yield return Wait("guest disconnected",()=>!session.Connected && !session.P1Ready && !session.P2Ready && session.LobbySeconds==0);
             Check(CoopSession.Hero==null && plugin.Room==session,"disconnect aborts countdown and host stays listening");
+            Check(session.CanEditBossHp && session.BossHp==11,"unready host keeps the room HP");
             Mark("disconnect-abort");
             yield return EnterReady();
             yield return Wait("final countdown",()=>session.LobbySeconds==3);
@@ -395,6 +420,7 @@ internal static class CoopLobbyTest
             yield return Wait("new room available",()=>Seen("new-room"));
             Join(port);
             yield return EnterReady();
+            Check(plugin.Room!.BossHp==11 && !plugin.Room.CanEditBossHp,"guest receives read-only Boss HP");
             Check(plugin.Room!.Epoch==3,"new guest adopts the active lobby epoch");
             yield return Wait("first countdown",()=>plugin.Room!.LobbySeconds>0);
             Ready();
@@ -406,7 +432,7 @@ internal static class CoopLobbyTest
             yield return Wait("countdown before disconnect",()=>plugin.Room!.LobbySeconds>0);
             NativeLobbyPage.Field<LiteNetLib.NetManager>(plugin.Room!,"manager").Stop(false);
             plugin.LeaveRoom(false);
-            yield return Wait("host detects disconnect",()=>Seen("disconnect-abort") && plugin.Room==null && !modal.ExistFrame);
+            yield return Wait("host detects disconnect",()=>Seen("disconnect-abort") && plugin.Room==null && !plugin.LeavingRoom && !CoopLobbyPage.NativeModalOpen && modal.BtnClickCD<=0);
             yield return null;
             CheckBook("after disconnect");
             address.text="";
@@ -528,9 +554,16 @@ internal static class CoopLobbyTest
             Click("lobby.kick");
             modal.ComfrimYesBtn.onClick.Invoke();
             yield return Wait("post-camp guest captured",()=>Seen("post-camp-kick"));
-            Click("lobby.leave");
+            BaseSingleTon<SaveManager>.Instance.SettingData.HeroModeJuTouTip=false;
+            Click("Tab2");
+            Click("lobby.solo");
+            Check(modal.ComfirmTip.text==CoopText.Get("lobby.soloLeave"),"solo asks to leave the room");
             modal.ComfrimYesBtn.onClick.Invoke();
-            yield return Wait("post-camp room closed",()=>plugin.Room==null && !CoopLobbyPage.IsOpen);
+            yield return Wait("native solo prompt after room cleanup",()=>plugin.Room==null && !plugin.LeavingRoom && !CoopLobbyPage.IsOpen &&
+                modal.Comfirm.activeInHierarchy && modal.ComfirmTip.transId==100039);
+            modal.ComfirmNoBtn.onClick.Invoke();
+            yield return Wait("post-camp room closed",()=>!modal.ExistFrame && modal.BtnClickCD<=0);
+            Check(!CoopSession.Active,"room released before entering solo");
         }
         else
         {

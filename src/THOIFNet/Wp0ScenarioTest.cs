@@ -129,7 +129,22 @@ internal static class Wp0ScenarioTest
             foreach(var actor in ActorContexts.Actors)
                 using(actor.Enter()) actor.Player.InvincibleTime=99999;
         Probe.Mark("dense-boss.start");
-        yield return new WaitForSecondsRealtime(18);
+        bool moving=Environment.GetEnvironmentVariable("THOIFNET_TEST_MOVEMENT")=="1";
+        float initial=host?Boss.Instance.MaxHP:room.World.Hud.BossMax;
+        if(moving)
+        {
+            Plugin.Log.LogInfo($"STAGE HUD before retry max={initial} room={room.BossHp}");
+            for(int i=0;i<20;i++)
+            {
+                var move=new GameInput {Left=i%2,Right=1-i%2,MouseAim=true};
+                if(host) {using(ActorContexts.Actors[0].Enter()) GameInput.Apply(move);}
+                else HeroCampTest.Input=move;
+                yield return new WaitForSecondsRealtime(.9f);
+            }
+            if(host) {using(ActorContexts.Actors[0].Enter()) GameInput.Apply(default);}
+            else HeroCampTest.Input=default;
+        }
+        else yield return new WaitForSecondsRealtime(18);
         Probe.Mark("dense-boss.ready");
         yield return Both(room,"dense");
 
@@ -141,6 +156,11 @@ internal static class Wp0ScenarioTest
             yield return Wait("WP0 same encounter playable",()=>room.Epoch!=epoch && Combat());
             epoch=room.Epoch;
             Probe.Mark(label+".ready");
+            if(moving)
+            {
+                float current=host?Boss.Instance.MaxHP:room.World.Hud.BossMax;
+                Check(initial==current,$"STAGE HUD retry max={current} room={room.BossHp}");
+            }
             if(extended && host)
                 foreach(var actor in ActorContexts.Actors)
                     using(actor.Enter()) actor.Player.InvincibleTime=99999;
