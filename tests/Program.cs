@@ -292,7 +292,7 @@ writer.Reset();writer.Put("abc");
 var malformed=writer.CopyData();Array.Resize(ref malformed,malformed.Length-1);
 Reject(()=>Protocol.ReadString(new NetDataReader(malformed),32),"truncated string");
 
-Check(Protocol.Version==26,"protocol version 26");
+Check(Protocol.Version==27,"protocol version 27");
 Check((byte)Message.HeroViewDelta==64 && Protocol.CarriesRevision(Message.HeroViewDelta) &&
     Protocol.ValidDelivery(Message.HeroViewDelta,Protocol.ControlChannel,DeliveryMethod.ReliableOrdered),"dialogue delta uses a new ordered message");
 writer.Reset();writer.Put(8u);writer.Put(7u);

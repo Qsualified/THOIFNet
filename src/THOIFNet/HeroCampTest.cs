@@ -123,6 +123,34 @@ internal static class HeroCampTest
             !EquipPanel.Instance.gameObject.activeInHierarchy && !JieSuan_Final.Instance.CantOprate);
         JieSuan_Final.Instance.Close(1);
     }
+    private static IEnumerator CheckOverlap(NetworkSession room)
+    {
+        if(room.Host)
+            yield return Wait("actors",()=>room.RemoteReady && ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Ready);
+        yield return Wait("overlap models",()=>PlayerMarkers.TestRenderer(1) is {enabled:true} && PlayerMarkers.TestRenderer(2) is {enabled:true});
+        var first=PlayerMarkers.TestRenderer(1)!;
+        var second=PlayerMarkers.TestRenderer(2)!;
+        foreach(var (index,offset) in new[]{(0,-2f),(1,-.2f),(2,0f),(3,.2f),(4,2f)})
+        {
+            var cue="overlap-"+index;
+            if(room.Host)
+            {
+                var a=ActorContexts.Actors[0];
+                var b=ActorContexts.Actors[1];
+                HeroPlaytestTest.At(b,a.Player.transform.position+Vector3.right*offset);
+                Mark(cue);
+            }
+            else yield return Wait(cue,()=>Seen(cue),index==0?100:8);
+            yield return Wait("paired model positions "+cue,()=>Mathf.Abs(second.transform.position.x-first.transform.position.x-offset)<.12f &&
+                second.sortingOrder>first.sortingOrder,8);
+            yield return new WaitForEndOfFrame();
+            Shot(cue);
+            if(room.Host) yield return Wait("guest captured "+cue,()=>Seen(cue+"-guest"),8);
+            else Mark(cue+"-guest");
+        }
+        Plugin.Log.LogInfo("HERO CAMP PASS character overlap presentation");
+    }
+
     private static void Shot(string name)
     {
         if(IntegrationTest.AutomaticCapture(name)) ScreenCapture.CaptureScreenshot(Path.Combine(Plugin.SaveDirectory,name+".png"));
@@ -309,6 +337,7 @@ internal static class HeroCampTest
             yield return HeroCampStabilityTest.Run(room,run);
             yield break;
         }
+        if(LaserTest.Expedition && !LaserTest.Benchmark) yield return CheckOverlap(room);
         if (room.Host)
         {
             yield return Wait("actors",()=>room.RemoteReady && ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Ready);
@@ -408,6 +437,12 @@ internal static class HeroCampTest
             if (stop=="Before") {Mark("cut"); yield return Interrupt(room,stop); yield break;}
             holdDeparture=stop=="AfterStale";
             run.Personal(2).CurSp1[0]=20;
+            if(LaserTest.Expedition)
+                foreach(var actor in ActorContexts.Actors)
+                {
+                    actor.Data.CurProp1=new(){103,-1,-1,-1};
+                    if(!actor.Data.Knapsack.Contains(103)) actor.Data.Knapsack.Add(103);
+                }
             LevelSelected.Instance.Depart();
             if (panel.ExistFrame && camp.Selecting) panel.ComfirmNoBtn.onClick.Invoke();
             yield return Wait("committed",()=>room.Pair!.Store.Current?.Open?.Phase=="battle");
@@ -484,16 +519,29 @@ internal static class HeroCampTest
         yield return new WaitForEndOfFrame();
         if(VisualTest.HeroRepair)
         {
-            Plugin.Instance.StartCoroutine(VisualTest.Audit(room));
+            if(!LaserTest.Benchmark) Plugin.Instance.StartCoroutine(VisualTest.Audit(room));
             if(room.Host)
             {
                 yield return Wait("guest visual start",()=>Seen("visual-start"));
-                yield return VisualTest.Flights(room);
-                yield return VisualTest.BossVisuals(room);
+                if(LaserTest.Expedition)
+                {
+                    QualitySettings.vSyncCount=0;
+                    Application.targetFrameRate=60;
+                    yield return LaserTest.Exercise(room);
+                }
+                else yield return VisualTest.Flights(room);
+                if(LaserTest.Benchmark)
+                    room.Send(Message.TestCue,w=>w.Put((byte)2));
+                else yield return VisualTest.BossVisuals(room);
                 yield return Wait("guest visual complete",()=>Seen("visual-complete"));
             }
             else
             {
+                if(LaserTest.Expedition)
+                {
+                    QualitySettings.vSyncCount=0;
+                    Application.targetFrameRate=60;
+                }
                 Mark("visual-start");
                 yield return Wait("guest visual complete",()=>VisualTest.Complete,240);
                 yield return new WaitForEndOfFrame();

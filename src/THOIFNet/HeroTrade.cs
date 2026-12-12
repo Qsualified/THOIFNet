@@ -14,8 +14,8 @@ using UnityEngine.UI;
 
 namespace THOIFNet;
 
-internal enum TradePage : byte { None, Inner, Outer, Bag, Service, Contract, Recycle, Sacrifice, Exchange, Aroma, Merge }
-internal enum TradeOp : byte { Open, Close, Buy, Refresh, Lock, Equip, Upgrade, Bag, Back, TakePrize, SellPrize, Use, OpenMerge, MergeCards }
+internal enum TradePage : byte { None, Inner, Outer, Bag, Service, Contract, Recycle, Sacrifice, Exchange, Aroma, Merge, OuterBag }
+internal enum TradeOp : byte { Open, Close, Buy, Refresh, Lock, Equip, Upgrade, Bag, Back, TakePrize, SellPrize, Use, OpenMerge, MergeCards, SaveOuterLoadout }
 
 internal sealed partial class HeroTrade
 {
@@ -33,8 +33,11 @@ internal sealed partial class HeroTrade
     private NewPanelBase? guestClosing;
     private GameObject? serviceWallet;
     private bool pending;
+    private int pendingHostPurchase;
+    private (FuKaDaoJuPanel Panel,PlayerData Data,List<Prop> Cards,List<Prop> Props)? beforeOuterBag;
+    private const int OuterSlots=4;
     private bool guestInventorySent, guestInventoryReady, previewingBag;
-    internal bool Awaiting=>pending;
+    internal bool Awaiting=>pending || pendingHostPurchase!=0;
     internal uint LocalRevision=>revisions[Local];
     internal bool Rendering { get; private set; }
     internal TradePage LocalPage=>displayed;
@@ -69,7 +72,7 @@ internal sealed partial class HeroTrade
     }
     internal void Request(TradeOp op,int arg=0,int[]? cards=null)
     {
-        if (Rendering || pending || Run.Leaving || Plugin.Instance.LeavingRoom) return;
+        if (Rendering || Awaiting || Run.Leaving || Plugin.Instance.LeavingRoom) return;
         if (Room.Host) Act(1,revisions[0],op,arg,cards);
         else
         {
@@ -190,7 +193,8 @@ internal sealed partial class HeroTrade
             else if (op==TradeOp.Use && services[i] && page>=TradePage.Service) accepted=UseService(i,d,arg);
             else if (op==TradeOp.Bag && page<TradePage.Bag && replacement[i]==null)
             {
-                parents[i]=page; pages[i]=TradePage.Bag;
+                parents[i]=page;
+                pages[i]=page==TradePage.Outer?TradePage.OuterBag:TradePage.Bag;
                 Player.StateDic[State.Static].OnEnter();
             }
             else if (op==TradeOp.OpenMerge && page==TradePage.Inner && replacement[i]==null)
@@ -202,7 +206,12 @@ internal sealed partial class HeroTrade
                 if (MergeSpellCards(d,cards!) && actor==1)
                     AudioMgr.PlaySound(HoreModeSettings.Instance.GetAudioClip(SpellCardMerge.Instance.合并音效));
             }
-            else if ((op==TradeOp.Close || op==TradeOp.Back) && page!=TradePage.None && replacement[i]==null)
+            else if (page==TradePage.OuterBag && op==TradeOp.SaveOuterLoadout)
+            {
+                purchase=OuterLoadout(d,cards!);
+                pages[i]=TradePage.Outer;
+            }
+            else if ((op==TradeOp.Close || op==TradeOp.Back) && page!=TradePage.None && page!=TradePage.OuterBag && replacement[i]==null)
             {
                 pages[i]=page==TradePage.Bag?parents[i]:page==TradePage.Merge && op==TradeOp.Back?TradePage.Inner:TradePage.None;
             }
@@ -246,6 +255,8 @@ internal sealed partial class HeroTrade
             if (purchase!=null || d.CoinOut!=permanentCoins || unlocked!=d.Unlock.Count || obtainedGem!=d.得到过宝石)
             {
                 if (!Room.SaveHeroPurchase(actor,revisions[i],purchase??HeroPairSession.Native(d))) return;
+                if(actor==1 && page is TradePage.Outer or TradePage.OuterBag)
+                    pendingHostPurchase=Room.Pair!.Store.Lines.Count;
             }
             if (accepted && (op==TradeOp.Use || op==TradeOp.TakePrize || op==TradeOp.SellPrize || op==TradeOp.Equip) && page is >=TradePage.Service and <TradePage.Aroma && prizes[i].Count==0 && replacement[i]==null && prompts[i]==0)
                 pages[i]=TradePage.None;
@@ -253,7 +264,7 @@ internal sealed partial class HeroTrade
             { services[i]=null;prompts[i]=0;Player.StateDic[State.Normal].OnEnter(); }
             revisions[i]++;
         }
-        camp.SetBag(actor,pages[i]==TradePage.Bag);
+        camp.SetBag(actor,pages[i] is TradePage.Bag or TradePage.OuterBag);
         Publish(actor);
     }
 
@@ -331,6 +342,35 @@ internal sealed partial class HeroTrade
         }
         finally {delivering=false;}
     }
+    internal void SaveOuterLoadout()
+    {
+        var data=Run.Personal(Local+1);
+        var slots=data.CurEquipSpellCards.Take(OuterSlots).Concat(data.CurEquipProps.Take(OuterSlots))
+            .Select(item=>item.ID).ToArray();
+        Request(TradeOp.SaveOuterLoadout,cards:slots);
+    }
+
+    private static HeroMeta? OuterLoadout(PlayerData data,int[] slots)
+    {
+        var result=HeroPairSession.Native(data);
+        var cards=slots.Take(OuterSlots).ToArray();
+        var props=slots.Skip(OuterSlots).ToArray();
+        if(cards.Skip(result.CardSlots).Any(id=>id!=-1) || props.Skip(result.PropSlots).Any(id=>id!=-1) ||
+            cards.Any(id=>id!=-1 && (!DataMgr.SpellCardDic.ContainsKey(id) || !result.Owned.Contains(id))) ||
+            props.Any(id=>id!=-1 && (!DataMgr.PropsDic.ContainsKey(id) || !result.Owned.Contains(id)))) return null;
+        if(cards.SequenceEqual(result.Cards) && props.SequenceEqual(result.Props)) return null;
+        var equippedCards=cards.Where(id=>id!=-1).ToArray();
+        var equippedProps=props.Where(id=>id!=-1).ToArray();
+        if(equippedCards.Distinct().Count()!=equippedCards.Length || equippedProps.Distinct().Count()!=equippedProps.Length ||
+            equippedProps.Count(id=>DataMgr.PropsDic[id].type==1)>1) return null;
+        var strength=equippedCards.Sum(id=>DataMgr.SpellCardDic[id].strength)+equippedProps.Sum(id=>DataMgr.PropsDic[id].strength);
+        var overload=BaseSingleTon<SaveManager>.Instance.CurSave1Data.CanOverLoad?SettingMgr.Instance.MaxOverLoadCount:0;
+        if(strength>result.Strength+overload) return null;
+        result.Cards=cards;
+        result.Props=props;
+        return result;
+    }
+
     private static HeroMeta? Purchase(TradeOp op,int arg,PlayerData d)
     {
         var settings=HoreModeSettings.Instance;
@@ -412,8 +452,16 @@ internal sealed partial class HeroTrade
         if(!guestInventorySent) Changed(2);
     }
 
+    internal void PublishDurablePurchase(int durableRevision)
+    {
+        if(pendingHostPurchase==0 || pendingHostPurchase>durableRevision) return;
+        pendingHostPurchase=0;
+        Publish(1);
+    }
+
     private void Publish(int actor,bool permanentGem=false)
     {
+        if(actor==1 && pendingHostPurchase!=0) return;
         int i=actor-1;
         var page=pages[i];
         var v=View.From(Run.Personal(actor),page==TradePage.Inner,replacement[i]);
@@ -450,14 +498,15 @@ internal sealed partial class HeroTrade
         {
             var op=(TradeOp)r.GetByte(); int arg=r.GetInt();
             int[]? cards=null;
-            if(op==TradeOp.MergeCards)
+            if(op is TradeOp.MergeCards or TradeOp.SaveOuterLoadout)
             {
+                Protocol.Require(r,2);
                 int count=r.GetUShort();
-                if(count<2 || r.AvailableBytes!=count*sizeof(int)) throw new InvalidDataException("符卡融合选择无效");
+                if((op==TradeOp.SaveOuterLoadout?count!=2*OuterSlots:count<2) || r.AvailableBytes!=count*sizeof(int)) throw new InvalidDataException("符卡融合选择无效");
                 cards=new int[count];
                 for(int i=0;i<count;i++) cards[i]=r.GetInt();
             }
-            if (op>TradeOp.MergeCards || r.AvailableBytes!=0) throw new InvalidDataException("未知交易操作");
+            if (op>TradeOp.SaveOuterLoadout || r.AvailableBytes!=0) throw new InvalidDataException("未知交易操作");
             t.Act(2,rev,op,arg,cards); return;
         }
         if (room.Host || type!=Message.TradeState) throw new InvalidDataException("交易方向错误");
@@ -477,7 +526,7 @@ internal sealed partial class HeroTrade
         var page=(TradePage)r.GetByte();
         if(r.AvailableBytes<2 || r.AvailableBytes>1024*1024) throw new InvalidDataException("交易回执长度错误");
         var v=JsonConvert.DeserializeObject<View>(System.Text.Encoding.UTF8.GetString(r.GetRemainingBytes()));
-        if (v==null || page>TradePage.Merge || v.Items.Length>3 || (page==TradePage.Inner &&
+        if (v==null || page>TradePage.OuterBag || v.Items.Length>3 || (page==TradePage.Inner &&
             (v.Locks.Length!=3 || v.Sold.Length!=3 || v.Prices.Length!=v.Items.Length))) throw new InvalidDataException("交易页面无效");
         if (rev<t.revisions[1] || rev==t.revisions[1] && !t.pending) return;
         t.pending=false;t.previewingBag=false;t.guestInventoryReady=true;t.revisions[1]=rev;t.pages[1]=page;
@@ -514,9 +563,10 @@ internal sealed partial class HeroTrade
         try
         {
             equipPrompt=0;
+            if(old!=page && old==TradePage.OuterBag) CloseOuterBag();
             if (old!=page && Panel(old) is NewPanelBase closing)
             {
-                if (old is TradePage.Bag or TradePage.Merge || page is TradePage.Bag or TradePage.Merge)
+                if (old is TradePage.Bag or TradePage.Merge || page is TradePage.Bag or TradePage.Merge or TradePage.OuterBag)
                 {
                     ClosePage(closing);
                 }
@@ -572,7 +622,19 @@ internal sealed partial class HeroTrade
             }
             if (old!=page)
             {
-                panel?.RealShow();
+                if(page==TradePage.OuterBag)
+                {
+                    Run.Bind(Local+1);
+                    var data=Run.Personal(Local+1);
+                    var outerBag=FuKaDaoJuPanel.Instance;
+                    beforeOuterBag=(outerBag,data,data.CurEquipSpellCards.ToList(),data.CurEquipProps.ToList());
+                    var manager=BaseMonoSingleTon<GameManager>.Instance;
+                    var operable=manager.CanOparte;
+                    var timeScale=Time.timeScale;
+                    try {outerBag.Show();}
+                    finally {manager.CanOparte=operable;Time.timeScale=timeScale;}
+                }
+                else panel?.RealShow();
                 if (panel is EquipPanel bag)
                 {
                     foreach(var tool in bag.Tools) tool.UnSelected();
@@ -623,8 +685,20 @@ internal sealed partial class HeroTrade
         finally {Rendering=false;}
         TickPrompt();
     }
+    private void CloseOuterBag()
+    {
+        if(beforeOuterBag is not {} equipped) return;
+        // The transport may already be disposed when an open panel is closed on leave.
+        beforeOuterBag=null;
+        if(equipped.Panel) CoopPauseTasks.HideImmediately(equipped.Panel);
+        equipped.Data.CurEquipSpellCards=equipped.Cards;
+        equipped.Data.CurEquipProps=equipped.Props;
+    }
+
     internal void NewVisit()
     {
+        CloseOuterBag();
+        pendingHostPurchase=0;
         if(previewingBag)
         {
             ClosePage(EquipPanel.Instance);
@@ -641,6 +715,7 @@ internal sealed partial class HeroTrade
     }
     internal void Exit()
     {
+        CloseOuterBag();
         HeroConfirmation.Close();
         CloseQuiz();
         var ui=UIMgr.Instance;

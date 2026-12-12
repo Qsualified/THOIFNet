@@ -12,7 +12,9 @@ namespace THOIFNet;
 
 internal static class LaserTest
 {
-    internal static readonly bool Enabled=Plugin.Isolated && Environment.GetCommandLineArgs().Contains("--thoifnet-lasertest");
+    internal static bool Expedition=>VisualTest.HeroRepair && Environment.GetEnvironmentVariable("THOIFNET_HERO_LASER")=="1";
+    internal static readonly bool Enabled=Plugin.Isolated && (Environment.GetCommandLineArgs().Contains("--thoifnet-lasertest") || Expedition);
+    internal static bool Benchmark=>Expedition && IntegrationTest.Benchmark;
     private static int owner;
     internal static GameInput Pattern(byte value,float elapsed)
     {
@@ -26,12 +28,25 @@ internal static class LaserTest
     internal static IEnumerator Host(NetworkSession session)
     {
         while(CoopSession.Starting || !session.RemoteReady || ActorContexts.Actors.Count!=2 || !ActorContexts.Actors[1].Ready || Boss.Instance==null || !Boss.Instance.InCombat) yield return null;
-        foreach(var actor in ActorContexts.Actors) using(actor.Enter()) {actor.Player.InvincibleTime=99999;actor.Player.CurLevel=4;}
+        yield return Exercise(session);
+        VisualTest.Complete=true;session.Send(Message.TestCue,w=>w.Put((byte)2));CoopSession.Complete(false);
+    }
+
+    internal static IEnumerator Exercise(NetworkSession session)
+    {
+        foreach(var actor in ActorContexts.Actors)
+            using(actor.Enter())
+            {
+                actor.Player.InvincibleTime=99999;
+                actor.Player.CurLevel=4;
+                if(Expedition && !actor.Data.CurEquipProps.Any(item=>item.ID==103))
+                    throw new InvalidOperationException("Expedition laser fixture did not equip 103 for P"+actor.Id);
+            }
         Boss.Instance.InvincibleTime=99999;
         for(owner=1;owner<=2;owner++)
         {
             var actor=ActorContexts.Actors[owner-1];var step=0;
-            foreach(byte value in new byte[]{6,7,8,9,14,10,11,12,10})
+            foreach(byte value in Benchmark?new byte[]{7,8,9,12,10}:new byte[]{6,7,8,9,14,10,11,12,10})
             {
                 step++;var name="p"+owner+"-beam-"+value+(value==10?"-"+step:"");var start=Time.realtimeSinceStartup+.3f;
                 if(value==12) using(actor.Enter()) {actor.Player.CurHP=9;actor.Player.CurLevel=4;}
@@ -58,7 +73,18 @@ internal static class LaserTest
                 else VisualTest.Cue(session,0,Time.realtimeSinceStartup);
             }
         }
-        owner=1;var movement=Time.realtimeSinceStartup+.3f;
+        owner=1;
+        var simultaneous=Time.realtimeSinceStartup+.3f;
+        VisualTest.Cue(session,7,simultaneous);
+        VisualTest.Shot(session,"both-beams",simultaneous+1);
+        while(Time.realtimeSinceStartup<simultaneous+2)
+        {
+            using(ActorContexts.Actors[0].Enter()) GameInput.Apply(Pattern(7,Time.realtimeSinceStartup-simultaneous));
+            yield return null;
+        }
+        using(ActorContexts.Actors[0].Enter()) GameInput.Apply(default);
+        VisualTest.Cue(session,0,Time.realtimeSinceStartup);
+        var movement=Time.realtimeSinceStartup+.3f;
         VisualTest.Cue(session,13,movement);VisualTest.Shot(session,"camera-follow-movement",movement+.6f);
         while(Time.realtimeSinceStartup<movement+1.5f) {using(ActorContexts.Actors[0].Enter()) GameInput.Apply(Pattern(13,Time.realtimeSinceStartup-movement));yield return null;}
         using(ActorContexts.Actors[0].Enter()) GameInput.Apply(default);
@@ -69,7 +95,6 @@ internal static class LaserTest
         Plugin.Instance.Paused=false;Time.timeScale=1;BattleMusic.SetPaused(false);session.SendPause(false);
         yield return new WaitForSecondsRealtime(.5f);
         File.WriteAllText(Path.Combine(Plugin.SaveDirectory,"laser-result.json"),JsonConvert.SerializeObject(new {Passed=true,ModSha256=NetworkSession.ModHash,Camera=CameraDiagnostics.Report,Beams=session.World.BeamDiagnostics},Formatting.Indented));
-        VisualTest.Complete=true;session.Send(Message.TestCue,w=>w.Put((byte)2));CoopSession.Complete(false);
         Plugin.Log.LogInfo("LASERTEST COMPLETE native input, P1/P2 aim, release, dash and big laser");
     }
 }

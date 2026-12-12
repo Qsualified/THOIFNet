@@ -428,10 +428,7 @@ internal sealed class EquipmentLobby
         {
             yield return EquipmentVisuals.Preload("announcement/"+path,DataMgr.AssetPathDic[path]);CombatTips.Cache(path,EquipmentVisuals.Prefab("announcement/"+path));
         }
-        var lasers=playerPrefab.GetComponentsInChildren<PlayerLaserEmitter>(true);
-        for(var i=0;i<lasers.Length;i++) if(lasers[i].Prefab!=null) EquipmentVisuals.Cache("laser/"+i,lasers[i].Prefab);
-        var hits=playerPrefab.GetComponentsInChildren<PlayerJG>(true);
-        for(var i=0;i<hits.Length;i++) if(hits[i].HitEffectPrefab!=null) EquipmentVisuals.Cache("player-hit/"+i,hits[i].HitEffectPrefab);
+        EquipmentVisuals.RegisterPlayerLasers(playerPrefab);
         foreach(var key in EquipmentVisuals.Keys) yield return EquipmentVisuals.Preload(key,DataMgr.AssetPathDic[key]);
         while(!markers.IsCompleted) yield return null;
         markers.GetAwaiter().GetResult();

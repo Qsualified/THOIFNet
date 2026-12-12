@@ -109,6 +109,7 @@ internal static class VisualTest
     }
     internal static void Shot(NetworkSession session,string name,float time)
     {
+        if(LaserTest.Benchmark) return;
         session.Send(Message.TestCue,w=>{w.Put((byte)1);w.Put(name);w.Put(time);});
         Plugin.Instance.StartCoroutine(Capture(session,name,time));
     }
@@ -433,7 +434,7 @@ internal static class VisualTest
         Complete=true;session.Send(Message.TestCue,w=>w.Put((byte)2));
         yield return new WaitForSecondsRealtime(.5f);
         Plugin.Log.LogInfo("VISUALTEST COMPLETE repair "+boss.name);
-        if(CoopSession.Hero==null) CoopSession.Complete(true);
+        if(CoopSession.InBossFlow && !CoopSession.Finished) CoopSession.Complete(true);
     }
 }
 

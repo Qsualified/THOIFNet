@@ -76,7 +76,9 @@ internal static class CombatTips
         if(generation!=heroGeneration) return;
 
         // The first registered path determines the wire key, even when two assets share a reference.
-        BattleVisuals.Register("player",EquipmentVisuals.LoadedPrefab(playerPath,player));
+        var playerPrefab=EquipmentVisuals.LoadedPrefab(playerPath,player);
+        EquipmentVisuals.RegisterPlayerLasers(playerPrefab);
+        BattleVisuals.Register("player",playerPrefab);
         BattleVisuals.Register(level.bossId,EquipmentVisuals.LoadedPrefab(bossPath,boss));
         foreach(var path in BattleVisuals.BulletAssets(level))
         {

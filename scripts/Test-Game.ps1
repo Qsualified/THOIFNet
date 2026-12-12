@@ -168,7 +168,7 @@ foreach($role in $roles) {
         $arguments=@('--thoifnet-force','--thoifnet-isolated','--thoifnet-loopback','--thoifnet-lobby-test','-screen-fullscreen','0',
             '-screen-width',"$lobbyWidth",'-screen-height',"$($lobbyWidth*9/16)",'-logFile',('"'+$logPath+'"'))
     }
-    if($CampStop -in @('Route','Experience','Playtest','Interactions','Visual') -or $env:THOIFNET_VISUAL_REPAIR -eq '1') {
+    if(!$PSBoundParameters.ContainsKey('Width') -and ($CampStop -in @('Route','Experience','Playtest','Interactions','Visual') -or $env:THOIFNET_VISUAL_REPAIR -eq '1')) {
         $arguments[[array]::IndexOf($arguments,'-screen-width')+1]='1600'
         $arguments[[array]::IndexOf($arguments,'-screen-height')+1]='900'
     }

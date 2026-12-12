@@ -1,0 +1,154 @@
+{
+  "Version": "1.2.1",
+  "Protocol": 27,
+  "ProductionModSha256": "99fc554f9d3b9ba9976070159e46c8027c938626077b8b36968e0252230f43a7",
+  "PreVersionBumpChecks": {
+    "Scope": "Development builds reporting 1.2.0, with protocol 27 before the release version bump.",
+    "LaserBenchmarks": [
+      {
+        "Passed": true,
+        "FormalSavesUnchanged": true,
+        "ReportSha256": "a93b381a03ffad98efb5196ba979af4a6e7cee31fa5c182548dcaf1a21e4754c",
+        "Run": 1,
+        "Settings": "1280x720 at 60 FPS",
+        "Peers": {
+          "host": {
+            "P95Ms": 17.9481,
+            "P99Ms": 19.0351,
+            "Over50Ms": 0,
+            "SnapshotAgeMaxMs": 0.0,
+            "ModSha256": "2101c02d719942a5ee102cb3130e2dfb0fe0ea978ad7c36ee23303373710a6a5"
+          },
+          "client": {
+            "P95Ms": 17.4309,
+            "P99Ms": 17.7991,
+            "Over50Ms": 0,
+            "SnapshotAgeMaxMs": 27.9404068,
+            "ModSha256": "2101c02d719942a5ee102cb3130e2dfb0fe0ea978ad7c36ee23303373710a6a5"
+          }
+        }
+      },
+      {
+        "Passed": true,
+        "FormalSavesUnchanged": true,
+        "ReportSha256": "6e3ba1f134b834303e8524b51151a7d139acaa998bf90c4852601e0fa571faa7",
+        "Run": 2,
+        "Settings": "1280x720 at 60 FPS",
+        "Peers": {
+          "host": {
+            "P95Ms": 17.8708,
+            "P99Ms": 19.7505,
+            "Over50Ms": 1,
+            "SnapshotAgeMaxMs": 0.0,
+            "ModSha256": "2101c02d719942a5ee102cb3130e2dfb0fe0ea978ad7c36ee23303373710a6a5"
+          },
+          "client": {
+            "P95Ms": 17.4224,
+            "P99Ms": 17.8868,
+            "Over50Ms": 0,
+            "SnapshotAgeMaxMs": 34.45365,
+            "ModSha256": "2101c02d719942a5ee102cb3130e2dfb0fe0ea978ad7c36ee23303373710a6a5"
+          }
+        }
+      },
+      {
+        "Passed": true,
+        "FormalSavesUnchanged": true,
+        "ReportSha256": "3f0923bcdb98b8abb729d5e31854f8353039ba18f0b6969ce7cd61d137776370",
+        "Run": 3,
+        "Settings": "1280x720 at 60 FPS",
+        "Peers": {
+          "host": {
+            "P95Ms": 18.078,
+            "P99Ms": 19.3698,
+            "Over50Ms": 0,
+            "SnapshotAgeMaxMs": 0.0,
+            "ModSha256": "2101c02d719942a5ee102cb3130e2dfb0fe0ea978ad7c36ee23303373710a6a5"
+          },
+          "client": {
+            "P95Ms": 17.5328,
+            "P99Ms": 17.9798,
+            "Over50Ms": 1,
+            "SnapshotAgeMaxMs": 44.58626,
+            "ModSha256": "2101c02d719942a5ee102cb3130e2dfb0fe0ea978ad7c36ee23303373710a6a5"
+          }
+        }
+      }
+    ],
+    "PlayerLaserAndOverlap": {
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "ReportSha256": "638f7f0551d9c1de4a77cbc66968069eac67744083ce915e3c46f4f238e3ce79"
+    },
+    "PurchaseAndLoadout": {
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "ReportSha256": "0cb79e48dc66abe94e99a00804e7566f285c896c183a0116bb74de24347828fa"
+    },
+    "ReconnectWithSwappedRoles": {
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "ReportSha256": "0334458c68c66292e3cdf04480ca1a19476c66ed1a8c39ab9153eab168f937cd"
+    },
+    "DisconnectWhileShopping": {
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "ReportSha256": "8e17209b7a77765440b658139847e4ee2f098493c99b47648480eef2a6b7ac65"
+    },
+    "HeroRetry": {
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "ReportSha256": "e3e0a09b7d90806568573821a178993e1b492d5b3821dfc1a3ea8c2b6c12ee45"
+    },
+    "SuikaFullVisualTest": {
+      "Passed": true,
+      "FormalSavesUnchanged": true,
+      "ReportSha256": "8f4b3a5851d0cc8ea62aef769e5fc806d4a237cd755653a7a204cced2437cf27"
+    },
+    "BossVisualAudit": {
+      "Piece": "Warning, start, beam, impact and end observed on both peers.",
+      "Marisa": "Six Master Spark visuals observed on each peer. The first harness run timed out during cleanup.",
+      "Suika": "Warning, start, beam, impact and end observed on both peers."
+    }
+  },
+  "ReleaseVersionChecks": {
+    "PairedTradeDisconnectAndReconcile": {
+      "Passed": true,
+      "TestModSha256": "4c7bc13292551a9e6a5089ab635d1a8db7e860b6c98053f97da6ee5c3435a9ee",
+      "FormalSavesUnchanged": true,
+      "BothPeersLoadedVersion": "1.2.1",
+      "ReportSha256": "3543e2171e9c865aa67dad714b6ce8b9bf211372dac26febbe9b9c3ab85789e0"
+    }
+  },
+  "PackagedInstall": {
+    "Passed": true,
+    "Version": "1.2.1",
+    "ModSha256": "99fc554f9d3b9ba9976070159e46c8027c938626077b8b36968e0252230f43a7",
+    "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+    "OutsideSteamDiscoveryAndManualInstall": true,
+    "InsideFreshInstall": true,
+    "UpgradeFrom055Layout": false,
+    "UpgradeFromRelease": "1.2.0",
+    "UninstallPreservedPluginsAndConfig": true,
+    "NonInteractiveInstall": true,
+    "Cancelled": true,
+    "UnsupportedBuildRejected": true,
+    "UnknownWinhttpRejected": true,
+    "IncompatibleLoaderRejected": true,
+    "MissingWinhttpRejected": true,
+    "UnknownAlternateProxyRejected": true,
+    "AlternateDoorstopProxyPreserved": true,
+    "AlternateProxyWithIniCommentPreserved": true,
+    "DisabledLoadersRejected": true,
+    "MissingTargetsRejected": true,
+    "FormalSaveFilesChecked": 4,
+    "FormalSavesUnchanged": true,
+    "PackagedRuntimeStarted": true,
+    "PackagedRuntimeLogSha256": "dae99cfbdc288a409fc69f6fe31e8eafd0581f905cdc9029f5a2c2655721b875",
+    "PackagedRuntimeSaveIsolation": "Validation driver redirected native writes to copies; the installed DLLs were verified unchanged",
+    "ArtifactsSha256": {
+      "Install-THOIFNet.cmd": "244b44d4fedf688d3a5cedb07c0612ba9cd3e1e4d1bebca9b3a68a55b850502f",
+      "THOIFNet-1.2.1-win64.zip": "494e72b991f57086b296d11930d976486afe0b55a527b254990e06f879803eaa"
+    }
+  }
+}

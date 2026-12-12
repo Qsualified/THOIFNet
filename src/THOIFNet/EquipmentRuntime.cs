@@ -146,6 +146,13 @@ internal static class EquipmentVisuals
             for(var i=0;i<reward.Clips.Count;i++) Cache(key+"/Clip/"+i,reward.Clips[i]);
         }
     }
+    internal static void RegisterPlayerLasers(GameObject playerPrefab)
+    {
+        var lasers=playerPrefab.GetComponentsInChildren<PlayerLaserEmitter>(true);
+        for(var i=0;i<lasers.Length;i++) if(lasers[i].Prefab!=null) Cache("laser/"+i,lasers[i].Prefab);
+        var hits=playerPrefab.GetComponentsInChildren<PlayerJG>(true);
+        for(var i=0;i<hits.Length;i++) if(hits[i].HitEffectPrefab!=null) Cache("player-hit/"+i,hits[i].HitEffectPrefab);
+    }
     internal static bool Known(GameObject prefab)=>names.ContainsKey(prefab.GetInstanceID());
     internal static GameObject Prefab(string key)
     {

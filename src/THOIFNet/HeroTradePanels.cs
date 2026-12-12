@@ -90,6 +90,18 @@ internal static class PersonalShopClose
     }
 }
 
+[HarmonyPatch(typeof(PanelBase),nameof(PanelBase.Hide))]
+internal static class PersonalOuterBagClose
+{
+    private static bool Prefix(PanelBase __instance)
+    {
+        if(__instance is not FuKaDaoJuPanel || CoopSession.HeroInFlow?.Trade is not {LocalPage:TradePage.OuterBag} trade) return true;
+        if(__instance.gameObject.activeInHierarchy && !__instance.ShowDuration && !__instance.HideDuration)
+            trade.SaveOuterLoadout();
+        return false;
+    }
+}
+
 [HarmonyPatch]
 internal static class PersonalSpellMerge
 {

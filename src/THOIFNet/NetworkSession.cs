@@ -691,6 +691,8 @@ internal sealed partial class NetworkSession : IDisposable
             Pair?.Poll();
             if(Pair?.PendingWrite is {IsFaulted:true} failed) failed.GetAwaiter().GetResult();
             SendDurablePackets();
+            if(Host && Pair!=null && !Plugin.Instance.LeavingRoom && CoopSession.HeroInFlow is {Leaving:false} run)
+                run.Trade.PublishDurablePurchase(Pair.DurableRevision);
             while(revisionIncoming.TryPeek(out var pending) && pending.Revision<=(Pair?.DurableRevision??0) && Connected && !Plugin.Instance.LeavingRoom)
             {
                 revisionIncoming.Dequeue();pairIncomingBytes-=pending.Data.Length;
@@ -1452,7 +1454,7 @@ internal sealed partial class NetworkSession : IDisposable
             if(MotionShadowTest.Enabled) input=MotionShadowTest.GuestInput(this);
             if(FireStartupTest.Enabled) input=FireStartupTest.Input(this);
             if(HeroCampTest.Enabled) input=HeroCampTest.Input;
-            if((VisualTest.Enabled && (!VisualTest.HeroRepair || CoopSession.HeroInFlow?.Camp.Phase==CampPhase.Fighting)) || LaserTest.Enabled) input=VisualTest.Input(this);
+            if((VisualTest.Enabled || LaserTest.Enabled) && (!VisualTest.HeroRepair || CoopSession.HeroInFlow?.Camp.Phase==CampPhase.Fighting)) input=VisualTest.Input(this);
             if(FrontendTest.Enabled) input=FrontendTest.Input(this);
             if(ConsolidationTest.MoveAfterRejection) input=new GameInput {Right=1};
             if(ReviveAuditTest.Enabled) input=ReviveAuditTest.GuestInput(this);

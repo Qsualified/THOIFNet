@@ -86,7 +86,7 @@ internal static class HeroTradeTest
             if(!room.Host)
             {
                 t.Request(TradeOp.Bag);
-                yield return Wait("newer bag acknowledged",()=>!t.Awaiting && t.LocalPage==TradePage.Bag);
+                yield return Wait("newer bag acknowledged",()=>!t.Awaiting && t.LocalPage==TradePage.OuterBag);
                 Check(d.CoinOut==238 && d.Knapsack.Count(id=>id==purchase)==1 && DroppedPurchaseAck,"one item after old request and stale reply");
                 Plugin.Instance.LeaveRoom();
             }
@@ -101,10 +101,36 @@ internal static class HeroTradeTest
             Plugin.Log.LogInfo("HERO CAMP PASS S5 TradeCut");Application.Quit();
             yield break;
         }
-        if (room.Host) ShopOut.Instance.LevelUp(0);
-        else ShopOut.Instance.Buy(purchase);
-        yield return Wait("personal permanent result",()=>d.CoinOut<old && (room.Host?d.StrengthValue==strength+1:d.Knapsack.Contains(purchase)));
+        ShopOut.Instance.Buy(purchase);
+        yield return Wait("personal permanent purchase",()=>!t.Awaiting && d.CoinOut<old && d.Knapsack.Contains(purchase));
+        Check(d.Knapsack.Count(id=>id==purchase)==1 && d.CurKnapsack.All(item=>item.ID!=purchase),
+            "outer purchase adds one permanent item");
+        ShopOut.Instance.LevelUp(0);
+        yield return Wait("personal strength upgrade",()=>!t.Awaiting && d.StrengthValue==strength+1);
+        int props=d.PropSlotCountHero, cards=d.SpellCardSlotCountHero;
+        if(props<4)
+        {
+            ShopOut.Instance.LevelUp(1);
+            yield return Wait("personal prop slot upgrade",()=>!t.Awaiting && d.PropSlotCountHero==props+1);
+        }
+        if(cards<2)
+        {
+            ShopOut.Instance.LevelUp(2);
+            yield return Wait("personal card slot upgrade",()=>!t.Awaiting && d.SpellCardSlotCountHero==cards+1);
+        }
         yield return Wait("confirmed permanent transaction",()=>pair.Ready);
+        yield return Wait("outer bag can open",()=>DynamicPanel.Instance.CCCCD<=0);
+        ShopOut.Instance.OpenBag();
+        var outerBag=FuKaDaoJuPanel.Instance;
+        yield return Wait("purchased item in native outer bag",()=>t.LocalPage==TradePage.OuterBag &&
+            outerBag.gameObject.activeInHierarchy && !outerBag.ShowDuration && outerBag.Data==d &&
+            d.PropsAndSpellCards.Any(item=>item.ID==purchase));
+        Check(Time.timeScale>0,"outer bag preserves the co-op clock");
+        outerBag.Data.CurEquipProps[0]=d.PropsAndSpellCards.Single(item=>item.ID==purchase);
+        outerBag.ClosePanel();
+        yield return Wait("returned to outer shop",()=>t.LocalPage==TradePage.Outer && !outerBag.gameObject.activeInHierarchy);
+        Check(pair.Store.Current!.Players[pair.Owner(me)].Props[0]==purchase && d.CurProp1[0]==purchase,
+            "outer loadout is saved to the buyer's personal configuration");
         Plugin.Log.LogInfo($"S5 outer P{me} coins={old}->{d.CoinOut} strength={strength}->{d.StrengthValue} item={purchase} owned={d.Knapsack.Contains(purchase)} head={pair.Store.Head}");
         yield return HeroTwoBattlesTest.Views(room,"outer-after");
         if (profile!=null) File.WriteAllText(expected,Wallet(d));
@@ -112,6 +138,11 @@ internal static class HeroTradeTest
         yield return Wait("outer closed",()=>t.LocalPage==TradePage.None && !ShopOut.Instance.gameObject.activeInHierarchy);
         Mark("closed"+me);
         yield return Wait("both closed",()=>Seen("closed"+(3-me)));
+        if(Environment.GetEnvironmentVariable("THOIFNET_OUTER_SHOP_TEST")=="1")
+        {
+            yield return End(room,expected);
+            yield break;
+        }
         if (room.Host)
         {
             // Controlled return-shop sample in the real camp. The raw and locked slot differ.
@@ -539,7 +570,9 @@ internal static class HeroTradeTest
         Plugin.Log.LogInfo($"S5 snack P{me} coins={coins}->{d.CoinInner} fragments={d.HeroSnowflakeFragment} tip={tip.name}");
     }
 
-    private static string Wallet(PlayerData d)=>$"{d.CoinOut}/{d.StrengthValue}/{string.Join(",",d.Knapsack.OrderBy(id=>id))}";
+    private static string Wallet(PlayerData data)=>Wallet(HeroPairSession.Native(data));
+    private static string Wallet(HeroMeta data)=>$"{data.Coins}/{data.Strength}/{data.PropSlots}/{data.CardSlots}/"+
+        $"{string.Join(",",data.Owned.OrderBy(id=>id))}/{string.Join(",",data.Cards)}/{string.Join(",",data.Props)}";
     private static IEnumerator End(NetworkSession room,string? expected=null)
     {
         int owner=room.Pair!.Owner(room.Host?1:2);
@@ -553,10 +586,10 @@ internal static class HeroTradeTest
         Check(final.Reason=="abandon" && final.Credits[owner]==final.Basis.Scores[owner].Reward &&
             closing.Players[owner].Coins==before+final.Credits[owner],"terminal adds only formula delta");
         Plugin.Log.LogInfo($"S5 terminal meta={before} delta={final.Credits[owner]} balance={closing.Players[owner].Coins}");
-        if(!string.IsNullOrEmpty(expected)) File.WriteAllText(expected,$"{closing.Players[owner].Coins}/{closing.Players[owner].Strength}/{string.Join(",",closing.Players[owner].Owned.OrderBy(id=>id))}");
+        string wallet=Wallet(closing.Players[owner]);
+        if(!string.IsNullOrEmpty(expected)) File.WriteAllText(expected,wallet);
         if(expected!=null)
         {
-            string wallet=$"{closing.Players[owner].Coins}/{closing.Players[owner].Strength}/{string.Join(",",closing.Players[owner].Owned.OrderBy(id=>id))}";
             var oldEpoch=room.Epoch;
             Mark("terminal"+room.Host);
             yield return Wait("both saw terminal",()=>Seen("terminal"+!room.Host));

@@ -64,7 +64,7 @@ internal readonly struct HudAppearance
 
 internal static class Protocol
 {
-    internal const int Version=26;
+    internal const int Version=27;
     internal const byte ControlChannel=0, WorldChannel=1, InputChannel=2, ActionChannel=3, PairChannel=4, ChannelsCount=5;
     internal static byte ReliableChannel(Message type) => type switch
     {

@@ -515,9 +515,13 @@ internal sealed class WorldReplication
             var (p1Direction,p1Dead,p1Movable)=BeamActorStatus[0];
             var (p2Direction,p2Dead,p2Movable)=BeamActorStatus[1];
             var p1Anchor=(Position:Reference(1,playback),Direction:p1Direction,Dead:p1Dead,Movable:p1Movable);
-            var localFacing=session.Prediction.LocalFacing;
-            var p2Anchor=(Position:Reference(2,playback),Direction:localFacing==0?p2Direction:localFacing,Dead:p2Dead,Movable:p2Movable);
-            var prediction=session.Prediction.Ready && actorAnchors[1].Ready ? Vector3.right*(session.Prediction.X-p2Anchor.Position.x) : Vector3.zero;
+            var p2Position=Reference(2,playback);
+            float predictionWeight=actorAnchors[0].Ready && !p1Dead && !p2Dead
+                ? PlayerMarkers.PredictionWeight(p1Anchor.Position,p2Position) : 1;
+            var localFacing=predictionWeight==0?0:session.Prediction.LocalFacing;
+            var p2Anchor=(Position:p2Position,Direction:localFacing==0?p2Direction:localFacing,Dead:p2Dead,Movable:p2Movable);
+            var prediction=session.Prediction.Ready && actorAnchors[1].Ready
+                ? Vector3.right*((session.Prediction.X-p2Position.x)*predictionWeight) : Vector3.zero;
             predictionOffset=prediction;
             var hasP1=session.Actions.TrySample(1,playback,out var p1Action);
             var hasP2=session.Actions.TrySample(2,playback,out var p2Action);
@@ -537,7 +541,8 @@ internal sealed class WorldReplication
                 if(entity.CampPlayerRenderer && CoopSession.CampScene is {} camp)
                 {
                     var renderer=entity.CampPlayerRenderer!;
-                    if(renderer.sortingOrder!=camp.FixedView.LiftOrder) renderer.sortingOrder=camp.FixedView.LiftOrder;
+                    int order=camp.FixedView.LiftOrder+(entity.Variant==2?1:0);
+                    if(renderer.sortingOrder!=order) renderer.sortingOrder=order;
                 }
                 var attached=entity.Attached && playback<entity.DetachTime;
                 var offset=(entity.Kind==EntityKind.Player || (entity.Kind==EntityKind.BattleVisual || entity.Beam!=null) && attached) && entity.Variant==2?prediction:Vector3.zero;
@@ -712,7 +717,7 @@ internal sealed class WorldReplication
         get
         {
             var position=Reference(2,session.Timing.RenderTime);
-            if(session.Prediction.Ready && actorAnchors[1].Ready) position.x=session.Prediction.X;
+            position+=predictionOffset;
             return position;
         }
     }

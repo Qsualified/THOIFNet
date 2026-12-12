@@ -1056,7 +1056,7 @@ internal static class HeroPersonalBag
     private static bool Prefix()
     {
         if (CoopSession.HeroInFlow is not HeroRun run || !run.CampEntered) return true;
-        return false;
+        return run.Trade.Rendering && run.Trade.LocalPage==TradePage.OuterBag;
     }
 }
 

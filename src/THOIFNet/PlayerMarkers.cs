@@ -336,8 +336,25 @@ internal static class PlayerMarkers
             !LoadingPanel.Instance.gameObject.activeInHierarchy && !DialoguePanel.Instance.gameObject.activeInHierarchy;
     }
 
+#if THOIFNET_TEST
+    internal static Renderer? TestRenderer(int actor)=>renderers[actor-1];
+#endif
+
+    internal static float PredictionWeight(Vector3 first,Vector3 second)
+    {
+        if(!renderers[0] || !renderers[1] || !renderers[0]!.enabled || !renderers[1]!.enabled) return 1;
+        var extent=renderers[0]!.bounds.extents+renderers[1]!.bounds.extents;
+        var distance=second-first;
+        if(extent.x<=0 || Mathf.Abs(distance.y)>extent.y) return 1;
+        return Mathf.Clamp01((Mathf.Abs(distance.x)-extent.x)/extent.x);
+    }
+
     internal static void Present()
     {
+        var first=renderers[0];
+        var second=renderers[1];
+        if(first && second && first!.sortingLayerID==second!.sortingLayerID && first.sortingOrder==second.sortingOrder)
+            second.sortingOrder=first.sortingOrder+1;
         if(tintPending || rigs[1] && rigs[1]!.skeletonDataAsset!=boundTint) ApplyTint();
         if(OutlineEnabled)
         {
