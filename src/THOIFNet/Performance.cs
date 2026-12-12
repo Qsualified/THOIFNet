@@ -30,7 +30,16 @@ internal static class Performance
         public float CameraX,CameraY,ShakeX,ShakeY,LastHit;
         public float CpuMs,GpuMs;
     }
-    private static readonly Sample[] samples=new Sample[36000];
+    // Keep the same rolling window, without reserving a long battle at startup.
+    private const int SampleCapacity=36000,BlockSize=1000;
+    private static readonly Sample[][] blocks=new Sample[SampleCapacity/BlockSize][];
+
+    private static ref Sample FrameAt(int sequence)
+    {
+        int index=sequence%SampleCapacity;
+        var block=blocks[index/BlockSize]??=new Sample[BlockSize];
+        return ref block[index%BlockSize];
+    }
     private static int count,lastSavedCount=-1,startGc;
     private const int SegmentSeconds=60;
     private static readonly (int Index,FrameHistogram Frames)[] frameSegments=new (int,FrameHistogram)[128];
@@ -106,7 +115,7 @@ internal static class Performance
             byte phase=Phase;
             if(hero?.Level==-1 && phase is not (0 or 4 or 5))
                 phase=hero.Camp.Phase==CampPhase.Free?(byte)6:(byte)3;
-            samples[count%samples.Length]=new Sample {Round=network.Epoch,Phase=phase,
+            FrameAt(count)=new Sample {Round=network.Epoch,Phase=phase,
                 Visit=CoopSession.Hero?.Camp.Visit??0,Level=hero?.Level??EncounterCatalog.Level.id,
                 Moving=!network.Host && (network.Prediction.Moving || network.Prediction.Dashing),
                 Eligible=(phase==2 || phase==6) && !Plugin.Instance.Paused && !Plugin.Instance.GuestPausePreview &&
@@ -139,7 +148,7 @@ internal static class Performance
         peakSendMbps=Math.Max(peakSendMbps,send);peakReceiveMbps=Math.Max(peakReceiveMbps,receive);
         lastSent=sent;lastReceived=received;lastSummaryTime=Time.realtimeSinceStartup;
         if(!showDiagnostics) return;
-        var take=Math.Min(count,120);double total=0;for(var i=count-take;i<count;i++)total+=samples[i%samples.Length].WallFrameMs;
+        var take=Math.Min(count,120);double total=0;for(var i=count-take;i<count;i++)total+=FrameAt(i).WallFrameMs;
         Summary=CoopText.Get("debug.stats",take>0?1000/(total/take):1000/wallFrameMs,network?.Ping??0,send,receive);
         if(network is {Host:false})
             Summary+="\n"+CoopText.Get("debug.playback",network.Timing.BufferSeconds*1000,
@@ -192,11 +201,13 @@ internal static class Performance
 
     private static object Distribution(System.Collections.Generic.IEnumerable<float> source)
     {
-        var values=source.OrderBy(v=>v).ToArray();
+        var values=source.ToArray();
+        Array.Sort(values);
         return values.Length==0?(object)new {Samples=0}:new {Samples=values.Length,Average=values.Average(),P50=values[(int)((values.Length-1)*.50)],P95=values[(int)((values.Length-1)*.95)],P99=values[(int)((values.Length-1)*.99)],Max=values.Last()};
     }
     internal static void NewSession()
     {
+        Array.Clear(blocks,0,blocks.Length);
         Array.Clear(frameSegments,0,frameSegments.Length);allFrames=new FrameHistogram();
         nextBaselineSample=0;
         count=0;lastSavedCount=-1;peakSendMbps=0;peakReceiveMbps=0;lastSent=0;lastReceived=0;lastSummaryTime=Time.realtimeSinceStartup;
@@ -204,8 +215,16 @@ internal static class Performance
     internal static void Save(bool manual=false)
     {
         if(!manual && (count==0 || lastSavedCount==count)) return;
-        var retained=Math.Min(count,samples.Length);var rows=new Sample[retained];
-        for(var i=0;i<retained;i++) rows[i]=samples[(count-retained+i)%samples.Length];
+        var retained=Math.Min(count,SampleCapacity);
+        var rows=new Sample[retained];
+        for(int copied=0;copied<retained;)
+        {
+            int index=(count-retained+copied)%SampleCapacity;
+            int offset=index%BlockSize;
+            int length=Math.Min(BlockSize-offset,retained-copied);
+            Array.Copy(blocks[index/BlockSize],offset,rows,copied,length);
+            copied+=length;
+        }
         var directory=Path.Combine(Paths.BepInExRootPath,"THOIFNet-Reports");
         var filename="performance-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfffffff")+"-"+(CoopSession.Host?"host":"client")+"-p"+System.Diagnostics.Process.GetCurrentProcess().Id+"-r"+(NetworkSession.Instance?.Epoch??0)+".json";
 #if THOIFNET_TEST
@@ -232,51 +251,160 @@ internal static class Performance
 
     private static void WriteReport(string path,Sample[] rows,object metadata,bool hasGc,bool hasMainThread,bool hasAllocation)
     {
-        object Aggregate(Sample[] values)
+        object Aggregate(int[] indices)
         {
-            if(values.Length==0) return new {Frames=0};
-            var frames=values.Select(s=>s.FrameMs).OrderBy(v=>v).ToArray();
-            return new {Frames=values.Length,WallFrameMs=Distribution(values.Select(s=>s.WallFrameMs)),WallAverageFps=1000/values.Average(s=>s.WallFrameMs),WallOver50Ms=values.Count(s=>s.WallFrameMs>50),AverageFps=1000/frames.Average(),P50Ms=frames[(int)((frames.Length-1)*.50)],P95Ms=frames[(int)((frames.Length-1)*.95)],P99Ms=frames[(int)((frames.Length-1)*.99)],MaxMs=frames.Last(),Over16_7Ms=frames.Count(f=>f>16.7f),Over33_3Ms=frames.Count(f=>f>33.3f),Over50Ms=frames.Count(f=>f>50),Over100Ms=frames.Count(f=>f>100),ContextAverageMs=values.Average(s=>s.ContextMs),SyncAverageMs=values.Average(s=>s.SyncMs),GcCounterAvailable=hasGc,AllocationCounterAvailable=hasAllocation,AllocatedAverageBytes=values.Where(s=>s.Allocated>=0).Select(s=>(double?)s.Allocated).Average(),MaxEntities=values.Max(s=>s.Entities),AverageRttMs=values.Average(s=>s.Rtt),MaxRttMs=values.Max(s=>s.Rtt),ContextSwitchesPerFrame=values.Average(s=>s.Switches),MainThreadCounterAvailable=hasMainThread,MainThreadAverageMs=values.Where(s=>s.MainThreadMs>=0).Select(s=>(float?)s.MainThreadMs).Average(),SnapshotAgeAverageMs=values.Average(s=>s.SnapshotAgeMs),SnapshotAgeMaxMs=values.Max(s=>s.SnapshotAgeMs),JitterAverageMs=values.Average(s=>s.JitterMs),BufferAverageMs=values.Average(s=>s.BufferMs),ReliableQueueMax=values.Max(s=>s.ReliableQueue)};
+            if(indices.Length==0) return new {Frames=0};
+            var frames=indices.Select(i=>rows[i].FrameMs).ToArray();
+            Array.Sort(frames);
+            return new {
+                Frames=indices.Length,
+                WallFrameMs=Distribution(indices.Select(i=>rows[i].WallFrameMs)),
+                WallAverageFps=1000/indices.Average(i=>rows[i].WallFrameMs),
+                WallOver50Ms=indices.Count(i=>rows[i].WallFrameMs>50),
+                AverageFps=1000/frames.Average(),
+                P50Ms=frames[(int)((frames.Length-1)*.50)],
+                P95Ms=frames[(int)((frames.Length-1)*.95)],
+                P99Ms=frames[(int)((frames.Length-1)*.99)],
+                MaxMs=frames.Last(),
+                Over16_7Ms=frames.Count(f=>f>16.7f),
+                Over33_3Ms=frames.Count(f=>f>33.3f),
+                Over50Ms=frames.Count(f=>f>50),
+                Over100Ms=frames.Count(f=>f>100),
+                ContextAverageMs=indices.Average(i=>rows[i].ContextMs),
+                SyncAverageMs=indices.Average(i=>rows[i].SyncMs),
+                GcCounterAvailable=hasGc,
+                AllocationCounterAvailable=hasAllocation,
+                AllocatedAverageBytes=indices.Where(i=>rows[i].Allocated>=0).Select(i=>(double?)rows[i].Allocated).Average(),
+                MaxEntities=indices.Max(i=>rows[i].Entities),
+                AverageRttMs=indices.Average(i=>rows[i].Rtt),
+                MaxRttMs=indices.Max(i=>rows[i].Rtt),
+                ContextSwitchesPerFrame=indices.Average(i=>rows[i].Switches),
+                MainThreadCounterAvailable=hasMainThread,
+                MainThreadAverageMs=indices.Where(i=>rows[i].MainThreadMs>=0).Select(i=>(float?)rows[i].MainThreadMs).Average(),
+                SnapshotAgeAverageMs=indices.Average(i=>rows[i].SnapshotAgeMs),
+                SnapshotAgeMaxMs=indices.Max(i=>rows[i].SnapshotAgeMs),
+                JitterAverageMs=indices.Average(i=>rows[i].JitterMs),
+                BufferAverageMs=indices.Average(i=>rows[i].BufferMs),
+                ReliableQueueMax=indices.Max(i=>rows[i].ReliableQueue)
+            };
         }
-        string PhaseName(byte phase)=>new[]{"loading","entry","combat","transition","paused","finished","camp"}[phase];
+        var phases=new[]{"loading","entry","combat","transition","paused","finished","camp"};
         object Playback(PlaybackFrame[] frames)
         {
             var valid=frames.Count(f=>f.Samples>0);
             var beyond=frames.Count(f=>f.ExtrapolatedMs>0 || f.FrozenMs>0);
-            return new {ValidFrames=valid,MissingSamples=frames.Sum(f=>f.Missing),Samples=frames.Sum(f=>f.Samples),
+            return new {
+                ValidFrames=valid,
+                MissingSamples=frames.Sum(f=>f.Missing),
+                Samples=frames.Sum(f=>f.Samples),
                 BeyondLatestFrames=beyond,BeyondLatestPercent=valid==0?(double?)null:100.0*beyond/valid,
                 ExtrapolatedMs=Distribution(frames.Where(f=>f.ExtrapolatedMs>0).Select(f=>f.ExtrapolatedMs)),
-                FrozenMs=Distribution(frames.Where(f=>f.FrozenMs>0).Select(f=>f.FrozenMs))};
+                FrozenMs=Distribution(frames.Where(f=>f.FrozenMs>0).Select(f=>f.FrozenMs))
+            };
         }
-        object Movement(Sample[] values)
+        object Movement(int[] indices)
         {
-            var moving=values.Where(s=>s.Moving && s.Eligible).ToArray();
-            return new {InputFrames=values.Count(s=>s.Moving),ExcludedFrames=values.Count(s=>s.Moving && !s.Eligible),
-                Camera=Playback(moving.Select(s=>s.Camera).ToArray()),P1=Playback(moving.Select(s=>s.P1).ToArray()),
-                P2=Playback(moving.Select(s=>s.P2).ToArray()),Boss=Playback(moving.Select(s=>s.Boss).ToArray()),
-                Bullets=Playback(moving.Select(s=>s.Bullets).ToArray()),WallFrameMs=Distribution(moving.Select(s=>s.WallFrameMs)),
-                DirectionFeedbackMs=Distribution(moving.Where(s=>s.DirectionFeedbackMs.HasValue).Select(s=>s.DirectionFeedbackMs!.Value))};
+            var moving=indices.Where(i=>rows[i].Moving && rows[i].Eligible).ToArray();
+            return new {
+                InputFrames=indices.Count(i=>rows[i].Moving),
+                ExcludedFrames=indices.Count(i=>rows[i].Moving && !rows[i].Eligible),
+                Camera=Playback(moving.Select(i=>rows[i].Camera).ToArray()),
+                P1=Playback(moving.Select(i=>rows[i].P1).ToArray()),
+                P2=Playback(moving.Select(i=>rows[i].P2).ToArray()),
+                Boss=Playback(moving.Select(i=>rows[i].Boss).ToArray()),
+                Bullets=Playback(moving.Select(i=>rows[i].Bullets).ToArray()),
+                WallFrameMs=Distribution(moving.Select(i=>rows[i].WallFrameMs)),
+                DirectionFeedbackMs=Distribution(moving.Where(i=>rows[i].DirectionFeedbackMs.HasValue).Select(i=>rows[i].DirectionFeedbackMs!.Value))
+            };
         }
-        object Detail(Sample[] values)=>values.Length==0?new {Frames=0}:new {
-            Frames=values.Length,WallFrameMs=Distribution(values.Select(s=>s.WallFrameMs)),CpuFrameMs=values.Any(s=>s.CpuMs>=0)?Distribution(values.Where(s=>s.CpuMs>=0).Select(s=>s.CpuMs)):null,GpuFrameMs=values.Any(s=>s.GpuMs>=0)?Distribution(values.Where(s=>s.GpuMs>=0).Select(s=>s.GpuMs)):null,DecodeMs=Distribution(values.Select(s=>s.DecodeMs)),CreationMs=Distribution(values.Select(s=>s.CreationMs)),PoseMs=Distribution(values.Select(s=>s.PoseMs)),SkeletonMs=Distribution(values.Select(s=>s.SkeletonMs)),ParticleMs=Distribution(values.Select(s=>s.ParticleMs)),BackgroundMs=Distribution(values.Select(s=>s.BackgroundMs)),HudMs=Distribution(values.Select(s=>s.HudMs)),
-            Movement=Movement(values),
-            Camera=Playback(values.Select(s=>s.Camera).ToArray()),P1=Playback(values.Select(s=>s.P1).ToArray()),
-            P2=Playback(values.Select(s=>s.P2).ToArray()),Boss=Playback(values.Select(s=>s.Boss).ToArray()),
-            Bullets=Playback(values.Select(s=>s.Bullets).ToArray()),
-            CreationFramesOver16_7Ms=values.Count(s=>s.CreationMs>16.7f),
-            QueueWaitMs=Distribution(values.Where(s=>s.QueueWaitMs>0).Select(s=>s.QueueWaitMs)),QueueLengthMax=values.Max(s=>s.QueueLength),InterpolationStarvedFrames=values.Count(s=>s.Starved>0),ExtrapolationMs=Distribution(values.Where(s=>s.ExtrapolationMs>0).Select(s=>s.ExtrapolationMs)),CorrectionUnits=Distribution(values.Where(s=>s.Corrections>0).Select(s=>s.Correction)),Corrections=values.Sum(s=>s.Corrections),
-            Gc0=values.Sum(s=>s.Gc0),Gc1=values.Sum(s=>s.Gc1),Gc2=values.Sum(s=>s.Gc2),GcFrames=values.Count(s=>s.Gc0+s.Gc1+s.Gc2>0),FrameBins=new {UpTo8=values.Count(s=>s.FrameMs<=8),From8To16_67=values.Count(s=>s.FrameMs>8 && s.FrameMs<=16.67f),From16_67To25=values.Count(s=>s.FrameMs>16.67f && s.FrameMs<=25),From25To50=values.Count(s=>s.FrameMs>25 && s.FrameMs<=50),From50To100=values.Count(s=>s.FrameMs>50 && s.FrameMs<=100),Over100=values.Count(s=>s.FrameMs>100)}
+        object Detail(int[] indices)=>indices.Length==0?new {Frames=0}:new {
+            Frames=indices.Length,
+            WallFrameMs=Distribution(indices.Select(i=>rows[i].WallFrameMs)),
+            CpuFrameMs=indices.Any(i=>rows[i].CpuMs>=0)?Distribution(indices.Where(i=>rows[i].CpuMs>=0).Select(i=>rows[i].CpuMs)):null,
+            GpuFrameMs=indices.Any(i=>rows[i].GpuMs>=0)?Distribution(indices.Where(i=>rows[i].GpuMs>=0).Select(i=>rows[i].GpuMs)):null,
+            DecodeMs=Distribution(indices.Select(i=>rows[i].DecodeMs)),
+            CreationMs=Distribution(indices.Select(i=>rows[i].CreationMs)),
+            PoseMs=Distribution(indices.Select(i=>rows[i].PoseMs)),
+            SkeletonMs=Distribution(indices.Select(i=>rows[i].SkeletonMs)),
+            ParticleMs=Distribution(indices.Select(i=>rows[i].ParticleMs)),
+            BackgroundMs=Distribution(indices.Select(i=>rows[i].BackgroundMs)),
+            HudMs=Distribution(indices.Select(i=>rows[i].HudMs)),
+            Movement=Movement(indices),
+            Camera=Playback(indices.Select(i=>rows[i].Camera).ToArray()),
+            P1=Playback(indices.Select(i=>rows[i].P1).ToArray()),
+            P2=Playback(indices.Select(i=>rows[i].P2).ToArray()),
+            Boss=Playback(indices.Select(i=>rows[i].Boss).ToArray()),
+            Bullets=Playback(indices.Select(i=>rows[i].Bullets).ToArray()),
+            CreationFramesOver16_7Ms=indices.Count(i=>rows[i].CreationMs>16.7f),
+            QueueWaitMs=Distribution(indices.Where(i=>rows[i].QueueWaitMs>0).Select(i=>rows[i].QueueWaitMs)),
+            QueueLengthMax=indices.Max(i=>rows[i].QueueLength),
+            InterpolationStarvedFrames=indices.Count(i=>rows[i].Starved>0),
+            ExtrapolationMs=Distribution(indices.Where(i=>rows[i].ExtrapolationMs>0).Select(i=>rows[i].ExtrapolationMs)),
+            CorrectionUnits=Distribution(indices.Where(i=>rows[i].Corrections>0).Select(i=>rows[i].Correction)),
+            Corrections=indices.Sum(i=>rows[i].Corrections),
+            Gc0=indices.Sum(i=>rows[i].Gc0),
+            Gc1=indices.Sum(i=>rows[i].Gc1),
+            Gc2=indices.Sum(i=>rows[i].Gc2),
+            GcFrames=indices.Count(i=>rows[i].Gc0+rows[i].Gc1+rows[i].Gc2>0),
+            FrameBins=new {
+                UpTo8=indices.Count(i=>rows[i].FrameMs<=8),
+                From8To16_67=indices.Count(i=>rows[i].FrameMs>8 && rows[i].FrameMs<=16.67f),
+                From16_67To25=indices.Count(i=>rows[i].FrameMs>16.67f && rows[i].FrameMs<=25),
+                From25To50=indices.Count(i=>rows[i].FrameMs>25 && rows[i].FrameMs<=50),
+                From50To100=indices.Count(i=>rows[i].FrameMs>50 && rows[i].FrameMs<=100),
+                Over100=indices.Count(i=>rows[i].FrameMs>100)
+            }
         };
         var round=rows.Length==0?0u:rows[rows.Length-1].Round;
-        var current=rows.Where(s=>s.Legacy && s.Round==round).ToArray();
-        var rounds=rows.GroupBy(s=>s.Round).Select(g=>new {Round=g.Key,Statistics=Aggregate(g.Where(s=>s.Legacy).ToArray()),Phases=g.GroupBy(s=>new {s.Phase,s.Stage,s.Level,s.Visit}).Select(p=>new{Phase=PhaseName(p.Key.Phase),p.Key.Stage,p.Key.Level,p.Key.Visit,Statistics=Aggregate(p.ToArray()),Details=Detail(p.ToArray())}).ToArray()}).ToArray();
+        // Each snapshot is immutable. Group its indices rather than copying
+        // the full frame data for every round, phase, stage and movement slice.
+        var all=Enumerable.Range(0,rows.Length).ToArray();
+        var current=all.Where(i=>rows[i].Legacy && rows[i].Round==round).ToArray();
+        var rounds=all.GroupBy(i=>rows[i].Round).Select(group=>new
+        {
+            Round=group.Key,
+            Statistics=Aggregate(group.Where(i=>rows[i].Legacy).ToArray()),
+            Phases=group.GroupBy(i=>(rows[i].Phase,rows[i].Stage,rows[i].Level,rows[i].Visit)).Select(phase=>
+            {
+                var indices=phase.ToArray();
+                return new {Phase=phases[phase.Key.Phase],phase.Key.Stage,phase.Key.Level,phase.Key.Visit,
+                    Statistics=Aggregate(indices),Details=Detail(indices)};
+            }).ToArray()
+        }).ToArray();
         var report=JObject.FromObject(metadata);
-        var details=JObject.FromObject(new {Round=round,Counters=new {FrameMs="legacy Unity Time.unscaledDeltaTime; preserved for comparison",WallFrameMs="Stopwatch interval between consecutive LateUpdate samples; diagnostics FPS uses this clock",GpuFrameMs=rows.Any(s=>s.GpuMs>=0)?"GPU Frame Time":"unavailable (no valid positive counter samples)",CpuFrameMs=rows.Any(s=>s.CpuMs>=0)?"CPU Total Frame Time":"unavailable (no valid positive counter samples); Main Thread is separate",AllocatedBytes=hasGc?"GC Allocated In Frame":hasAllocation?"GetAllocatedBytesForCurrentThread":"unavailable",GcCollections="GC.CollectionCount deltas"},Rounds=rounds,Details=Detail(rows),
-            Summary=Aggregate(current),Stages=current.GroupBy(s=>s.Stage).Select(g=>new{Stage=g.Key,Statistics=Aggregate(g.ToArray())}).ToArray(),
-            Hitches=rows.Where(s=>s.FrameMs>50 || s.WallFrameMs>50).Select(s=>new{s.Round,s.Level,s.Visit,s.Moving,Phase=PhaseName(s.Phase),s.Time,s.Stage,s.FrameMs,s.WallFrameMs,s.ContextMs,s.SyncMs,s.DecodeMs,s.CreationMs,s.PoseMs,s.SkeletonMs,s.ParticleMs,s.BackgroundMs,s.HudMs,s.Gc0,s.Gc1,s.Gc2,s.SnapshotAgeMs,s.ExtrapolationMs,s.ReliableQueue,s.CameraX,s.CameraY,s.ShakeX,s.ShakeY,s.ShakeTasks,s.LastHit}).ToArray()});
-        report.Merge(details);
+        var details=JObject.FromObject(new {
+            Round=round,
+            Counters=new {
+                FrameMs="legacy Unity Time.unscaledDeltaTime; preserved for comparison",
+                WallFrameMs="Stopwatch interval between consecutive LateUpdate samples; diagnostics FPS uses this clock",
+                GpuFrameMs=rows.Any(s=>s.GpuMs>=0)?"GPU Frame Time":"unavailable (no valid positive counter samples)",
+                CpuFrameMs=rows.Any(s=>s.CpuMs>=0)?"CPU Total Frame Time":"unavailable (no valid positive counter samples); Main Thread is separate",
+                AllocatedBytes=hasGc?"GC Allocated In Frame":hasAllocation?"GetAllocatedBytesForCurrentThread":"unavailable",
+                GcCollections="GC.CollectionCount deltas"
+            },
+            Rounds=rounds,
+            Details=Detail(all),
+            Summary=Aggregate(current),
+            Stages=current.GroupBy(i=>rows[i].Stage).Select(g=>new{Stage=g.Key,Statistics=Aggregate(g.ToArray())}).ToArray()
+        });
+        var hitches=rows.Where(s=>s.FrameMs>50 || s.WallFrameMs>50).Select(s=>new {
+            s.Round,s.Level,s.Visit,s.Moving,Phase=phases[s.Phase],
+            s.Time,s.Stage,s.FrameMs,s.WallFrameMs,s.ContextMs,s.SyncMs,
+            s.DecodeMs,s.CreationMs,s.PoseMs,s.SkeletonMs,s.ParticleMs,s.BackgroundMs,s.HudMs,
+            s.Gc0,s.Gc1,s.Gc2,s.SnapshotAgeMs,s.ExtrapolationMs,s.ReliableQueue,
+            s.CameraX,s.CameraY,s.ShakeX,s.ShakeY,s.ShakeTasks,s.LastHit
+        });
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path,report.ToString(Formatting.Indented));
+        // A slow session can have thousands of hitches. Write them directly
+        // instead of retaining a second JSON tree and a full output string.
+        using var file=File.CreateText(path);
+        using var writer=new JsonTextWriter(file) {Formatting=Formatting.Indented};
+        writer.WriteStartObject();
+        foreach(var property in report.Properties()) property.WriteTo(writer);
+        foreach(var property in details.Properties()) property.WriteTo(writer);
+        writer.WritePropertyName("Hitches");
+        JsonSerializer.CreateDefault().Serialize(writer,hitches);
+        writer.WriteEndObject();
     }
 
     internal static void PublishSaves()
