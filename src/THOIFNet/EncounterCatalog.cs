@@ -59,18 +59,6 @@ internal static class EncounterCatalog
         if(value.Stage< -1 || value.Stage>=0 && !boss.Mode(value.Challenge).stageIndex.Take(boss.Mode(value.Challenge).stageNames.Count).Contains(value.Stage)) return "练习阶段无效";
         return "";
     }
-    internal static (int Strength,int Props) Budget(EncounterSelection value)
-    {
-        if(value.Challenge || value.Stage>=0 || value.Boss==9) return (12,5);
-        var initial=BaseMonoSingleTon<GameManager>.Instance.InitData;
-        var strength=initial.StrengthValue;var slots=initial.PropSlotCountMain;
-        for(var task=1;task<value.Boss;task++)
-        {
-            var row=BaseSingleTon<ConfigManager>.Instance.cfgTask[task];
-            strength=Math.Max(strength,row.power);slots=Math.Max(slots,row.propSlotCount);
-        }
-        return (strength,slots);
-    }
     internal static string Caption(EncounterSelection value)
     {
         var d=Definition(value);var mode=d.Mode(value.Challenge);

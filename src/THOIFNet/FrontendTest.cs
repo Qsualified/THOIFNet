@@ -599,7 +599,9 @@ internal static class FrontendTest
             var over=new LoadoutSelection(new[]{103,-1,-1,-1,EquipmentCatalog.Items[0].id},new[]{-1,-1,-1,-1});s.Lobby.SetLocal(over);Depart();yield return Book(s);
             Check(EquipmentCatalog.Validate(over).Length==0,"carry-over loadout is legal in final Boss template");
             Back();yield return Selection(s);s.Lobby.SelectEncounter(new EncounterSelection(1));yield return null;Depart();yield return Book(s);
-            Confirm();Check(!s.Lobby.Ready[0] && s.Lobby.Choices[0].Props[4]>=0,"over-limit loadout is retained and cannot confirm");yield return Capture("over-limit");
+            Confirm();Check(s.Lobby.Ready[0] && s.Lobby.Choices[0].Props[4]>=0,"fifth slot is legal for the first Boss too");
+            yield return Capture("full-budget");
+            Confirm();
             s.Lobby.SetLocal(new LoadoutSelection(103,-1,-1));
             Step(true,4);while(!s.Lobby.Ready[1]) yield return null;Confirm();Back();
             yield return Selection(s);yield return new WaitForSecondsRealtime(1);Check(!s.InBattle && !s.Lobby.Ready.Any(v=>v),"return during preload cancels automatic battle");

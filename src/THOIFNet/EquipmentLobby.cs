@@ -41,9 +41,9 @@ internal static class EquipmentCatalog
     internal static RowCfgProps[] Weapons=Array.Empty<RowCfgProps>(),Items=Array.Empty<RowCfgProps>(),Badges=Array.Empty<RowCfgProps>();
     internal static RowCfgSpellCard[] Spells=Array.Empty<RowCfgSpellCard>();
     internal static int[] BaseProps=Enumerable.Repeat(-1,5).ToArray();
-    internal static int StrengthLimit=>EncounterCatalog.Budget(EncounterCatalog.Current).Strength;
-    internal static int PropSlots=>EncounterCatalog.Budget(EncounterCatalog.Current).Props;
-    internal static int FixedStrength;
+    internal const int StrengthLimit=12, PropSlots=5;
+    internal static int MaxCost=>StrengthLimit+SettingMgr.Instance.MaxOverLoadCount;
+    internal const string StrengthOverflow="超过最大过载点数";
     internal static LoadoutSelection Default;
     internal static void Initialize()
     {
@@ -52,19 +52,17 @@ internal static class EquipmentCatalog
         Weapons=props.Where(r=>r.type==1).ToArray();Items=props.Where(r=>r.type==0 && r.id>=100).ToArray();Badges=props.Where(r=>r.id>=30 && r.id<100).ToArray();
         Spells=config.cfgSpellCard.AllConfigs.Where(r=>r.id>0 && r.id<30 && r.tuJian==1 && !r.condition.Contains("DLC")).OrderBy(r=>r.order).ToArray();
         for(var i=0;i<data.CurEquipPropsMain.Count;i++) BaseProps[i]=data.CurEquipPropsMain[i].ID;
-        FixedStrength=BaseProps.Where(id=>id>=0 && DataMgr.PropsDic[id].type!=1).Sum(id=>DataMgr.PropsDic[id].strength);
         Default=new LoadoutSelection(BaseProps,data.CurEquipSpellCardsMain.Take(4).Select(p=>p.ID).ToArray());
     }
     internal static int Cost(LoadoutSelection value)=>value.Props.Where(id=>id>=0).Sum(id=>DataMgr.PropsDic[id].strength)+value.Spells.Where(id=>id>=0).Sum(id=>id<30?DataMgr.SpellCardDic[id].strength:DataMgr.PropsDic[id].strength);
-    internal static string Validate(LoadoutSelection value,bool budget=true)
+    internal static string Validate(LoadoutSelection value)
     {
         if(value.Props.Length!=5 || value.Spells.Length!=4) return "装备槽数量无效";
         if(value.Props.Any(id=>id!= -1 && !Weapons.Any(r=>r.id==id) && !Items.Any(r=>r.id==id))) return "请选择本体武器或道具";
         for(var i=0;i<4;i++) if(value.Spells[i]!= -1 && !(i<2?Spells.Any(r=>r.id==value.Spells[i]):Badges.Any(r=>r.id==value.Spells[i]))) return "符卡或徽章槽类型错误";
         if(value.Props.Count(id=>id>=0 && DataMgr.PropsDic[id].type==1)>1) return "同一玩家只能装备一把武器";
         var all=value.Props.Concat(value.Spells).Where(id=>id>=0).ToArray();if(all.Distinct().Count()!=all.Length) return "同一玩家不能重复装备相同物品";
-        if(budget && value.Props.Skip(PropSlots).Any(id=>id>=0)) return "超出本关道具槽位，请调整搭配";
-        if(budget && Cost(value)>StrengthLimit) return "超过本关原版强度点上限";
+        if(Cost(value)>MaxCost) return StrengthOverflow;
         return "";
     }
     internal static void Apply(PlayerData data,LoadoutSelection value,int actor)
@@ -224,7 +222,7 @@ internal sealed class EquipmentLobby
     internal void SetLocal(LoadoutSelection value)
     {
         if(session.InBattle && !CoopSession.Finished) throw new InvalidOperationException("Loadout is locked during battle");
-        var error=EquipmentCatalog.Validate(value,false);if(error.Length>0) {Plugin.Instance.Status=error;return;}
+        var error=EquipmentCatalog.Validate(value);if(error.Length>0) {Plugin.Instance.Status=error;return;}
         if(value.Props.SequenceEqual(Choices[Local].Props) && value.Spells.SequenceEqual(Choices[Local].Spells)) return;
         Choices[Local]=value;revisions[Local]++;Ready[Local]=false;Warmed[Local]=0;
         if(session.Host) Changed();
@@ -238,7 +236,7 @@ internal sealed class EquipmentLobby
     {
         if(session.InBattle && !CoopSession.Finished) throw new InvalidDataException("Loadout changed during battle");
         Protocol.Require(r,4);var revision=r.GetUInt();var value=LoadoutSelection.Read(r);
-        var error=EquipmentCatalog.Validate(value,false);if(error.Length>0) throw new InvalidDataException(error);
+        var error=EquipmentCatalog.Validate(value);if(error.Length>0) throw new InvalidDataException(error);
         if(!Protocol.Newer(revision,revisions[1])) return;
         Choices[1]=value;revisions[1]=revision;Ready[1]=false;Changed();
     }
@@ -257,7 +255,7 @@ internal sealed class EquipmentLobby
         for(var i=0;i<2;i++)
         {
             var value=LoadoutSelection.Read(r);Protocol.Require(r,9);var choiceRevision=r.GetUInt();var ready=r.GetBool();var warmed=r.GetUInt();
-            if(EquipmentCatalog.Validate(value,false).Length>0) throw new InvalidDataException("Invalid room loadout");
+            if(EquipmentCatalog.Validate(value).Length>0) throw new InvalidDataException("Invalid room loadout");
             if(!current || i==Local && Protocol.Newer(revisions[i],choiceRevision)) continue;
             // Only this peer changes its ready intent. An old loadout/ready echo may arrive
             // after a newer local click; a new encounter cancels it explicitly above.

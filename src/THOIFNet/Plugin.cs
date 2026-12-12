@@ -513,7 +513,21 @@ public sealed class Plugin : BaseUnityPlugin
         if(!EquipmentUI.Instance.IconsVisible) throw new InvalidOperationException("Loadout icons are not visible");
         var value=network.Lobby.Choices[0];
         if(value.Weapon!=118 || value.Q!=4 || value.E!=14 || EquipmentCatalog.Cost(value)!=5) throw new InvalidOperationException("UI selection did not update the loadout model");
-        if(EquipmentCatalog.Validate(new LoadoutSelection(118,3,6)).Length==0 || EquipmentCatalog.Validate(new LoadoutSelection(118,1,1)).Length==0) throw new InvalidOperationException("Invalid loadout accepted");
+        var expensive=EquipmentCatalog.Items.OrderByDescending(row=>row.strength).Take(5).Select(row=>row.id).ToArray();
+        var spellIds=EquipmentCatalog.Spells.OrderByDescending(row=>row.strength).Take(2).Select(row=>row.id)
+            .Concat(EquipmentCatalog.Badges.OrderByDescending(row=>row.strength).Take(2).Select(row=>row.id)).ToArray();
+        var full=new LoadoutSelection(expensive,spellIds);
+        var costs=Enumerable.Range(0,512).Select(mask=>new LoadoutSelection(
+            full.Props.Select((id,i)=>(mask & (1<<i))!=0?id:-1).ToArray(),
+            full.Spells.Select((id,i)=>(mask & (32<<i))!=0?id:-1).ToArray())).ToLookup(EquipmentCatalog.Cost);
+        var max=EquipmentCatalog.MaxCost;
+        foreach(var strength in new[]{12,13,max,max+1})
+        {
+            string expected=strength>max?EquipmentCatalog.StrengthOverflow:"";
+            if(EquipmentCatalog.Validate(costs[strength].First())!=expected) throw new InvalidOperationException("Wrong strength limit at "+strength);
+        }
+        Log.LogInfo($"LOADOUTTEST overload allowed to {max}, rejected at {max+1}");
+        if(EquipmentCatalog.Validate(new LoadoutSelection(118,1,1)).Length==0) throw new InvalidOperationException("Invalid loadout accepted");
         var ui=EquipmentUI.Instance;ui.TestSelect(0,118);yield return new WaitForSecondsRealtime(1);
         var inventory=ui.GetComponentsInChildren<EquipmentCard>(true).Single(c=>c.Slot<0 && c.Id==118);
         var slot=ui.GetComponentsInChildren<EquipmentCard>(true).Single(c=>c.Slot==10);
@@ -560,7 +574,7 @@ public sealed class Plugin : BaseUnityPlugin
         yield return new WaitForSecondsRealtime(1);ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"encounter-challenges.png"));
         yield return new WaitForSecondsRealtime(1);
         Log.LogInfo("ENCOUNTERUI PASS original clipboard, raycast boss/phase clicks, native challenge checkbox and max practice budget");
-        var budgets=EncounterCatalog.Bosses.Select(d=>new {Boss=d.Boss.id,d.Name,Normal=EncounterCatalog.Budget(new EncounterSelection(d.Boss.id)),Challenge=d.Hard!=null,Phases=d.Normal.stageIndex.Take(d.Normal.stageNames.Count).ToArray()}).ToArray();
+        var budgets=EncounterCatalog.Bosses.Select(d=>new {Boss=d.Boss.id,d.Name,Normal=new {Strength=EquipmentCatalog.StrengthLimit,Props=EquipmentCatalog.PropSlots,EquipmentCatalog.MaxCost},Challenge=d.Hard!=null,Phases=d.Normal.stageIndex.Take(d.Normal.stageNames.Count).ToArray()}).ToArray();
         File.WriteAllText(Path.Combine(SaveDirectory,"lobby-result.json"),Newtonsoft.Json.JsonConvert.SerializeObject(new {Version=Version,Protocol=Protocol.Version,ModSha256=NetworkSession.ModHash,Weapons=EquipmentCatalog.Weapons.Length,Spells=EquipmentCatalog.Spells.Length,Items=EquipmentCatalog.Items.Length,Badges=EquipmentCatalog.Badges.Length,Budgets=budgets,Mouse=true,Drag=true,ControllerCallbacks=true},Newtonsoft.Json.Formatting.Indented));
         LeaveRoom();
         while(LeavingRoom) yield return null;

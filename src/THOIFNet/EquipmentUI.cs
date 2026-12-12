@@ -327,7 +327,19 @@ internal sealed class EquipmentUI : MonoBehaviour
             for(var i=0;i<5;i++) if(value.Props[i]==id || isProp && DataMgr.PropsDic[id].type==1 && value.Props[i]>=0 && DataMgr.PropsDic[value.Props[i]].type==1) value=value.With(10+i,-1);
             for(var i=0;i<4;i++) if(value.Spells[i]==id) value=value.With(i,-1);
         }
-        value=value.With(target,id);var error=EquipmentCatalog.Validate(value);if(error.Length>0) {AudioMgr.PlaySound(book.EquipFailClip);Plugin.Instance.Status=error;return;}AudioMgr.PlaySound(book.EquipSucceedClip);session.Lobby.SetLocal(value);Refresh();
+        value=value.With(target,id);
+        var error=EquipmentCatalog.Validate(value);
+        if(error.Length>0)
+        {
+            AudioMgr.PlaySound(book.EquipFailClip);
+            Plugin.Instance.Status=error;
+            if(error==EquipmentCatalog.StrengthOverflow)
+                DynamicPanel.Instance.ShowAlert(EnumBind.StrengthOverflow,null,pause:true);
+            return;
+        }
+        AudioMgr.PlaySound(book.EquipSucceedClip);
+        session.Lobby.SetLocal(value);
+        Refresh();
     }
     internal void Drag(EquipmentCard card,PointerEventData e,bool active)
     {
