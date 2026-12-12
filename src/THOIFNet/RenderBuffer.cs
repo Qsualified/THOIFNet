@@ -8,7 +8,7 @@ internal struct RenderPose
     internal Vector3 Position,Scale,ExtraPosition;
     internal Quaternion Rotation;
     internal Color Color;
-    internal bool Active,Visible,FlipX,FlipY,Loop;
+    internal bool Active,Visible,FlipX,FlipY,Loop,Teleport;
     internal byte Particles;
     internal string Sprite;
     internal ushort AnimationId;
@@ -63,13 +63,17 @@ internal sealed class PoseBuffer : PoseHistory<RenderPose>
         for(var n=1;n<count;n++)
         {
             var next=(oldest+n)%Capacity;
-            if(time<=times[next]) return Interpolate(poses[previous],poses[next],(time-times[previous])/(times[next]-times[previous]));
+            if(time<=times[next])
+            {
+                if(poses[next].Teleport) return time<times[next]?poses[previous]:poses[next];
+                return Interpolate(poses[previous],poses[next],(time-times[previous])/(times[next]-times[previous]));
+            }
             previous=next;
         }
         var before=(head+Capacity-1)%Capacity;var delta=times[head]-times[before];
         var extra=Mathf.Min(PoseHistory.ExtrapolationLimit,Mathf.Max(0,time-times[head]));
         var result=poses[head];
-        if(delta>0)
+        if(delta>0 && !result.Teleport)
         {
             result.Position+=(poses[head].Position-poses[before].Position)*(extra/delta);
             if(result.AnimationId==poses[before].AnimationId)

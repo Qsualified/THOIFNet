@@ -495,6 +495,17 @@ foreach(var capacity in new[]{3,8,16})
         Near(buffer.Sample(newest+3.5f).Position.x,(newest+2+101)*.5f) &&
         buffer.Latest.Sprite=="sparse replaced","sparse bridge, duplicate and stale at "+capacity);
 }
+var windWall=new PoseBuffer();
+windWall.Push(1,TestPose(-21,"spawn"));
+var placedWind=TestPose(15,"placed");
+placedWind.Teleport=true;
+windWall.Push(2,placedWind);
+Check(windWall.Sample(1.99f).Position.x==-21 && windWall.Sample(2).Position.x==15,
+    "wind wall changes sides without drawing a line through the arena");
+Check(windWall.Sample(2.05f).Position.x==15,"initial wind wall jump is not a velocity");
+windWall.Push(3,TestPose(13,"moving"));
+Check(Near(windWall.Sample(2.5f).Position.x,14),"wind wall resumes interpolation immediately");
+
 var oneSlot=new PoseBuffer(1);
 oneSlot.Push(1,TestPose(1,"first"));oneSlot.Push(2,TestPose(2,"second"));
 Check(oneSlot.Sample(0).Position.x==2 && oneSlot.Sample(100).Position.x==2 &&

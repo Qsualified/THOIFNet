@@ -120,6 +120,18 @@ internal sealed class WorldReplication
         internal bool Attached;
         internal LinkedListNode<Entity>? RegularLink;
         internal bool FlightTrail;
+        // The accelerating maple leaf has one trail and twelve particle renderers.
+        // Their relative poses and emission state are fixed for the life of the leaf.
+        internal bool Maple=>Kind==EntityKind.Bullet && Variant==60003 && Baseline.Length==13;
+        internal int PoseCount=>Maple?1:Baseline.Length;
+        internal bool Wind;
+        internal bool HighRate=>Critical || Maple || Wind;
+
+        internal void BindVisual()
+        {
+            FlightTrail=Kind==EntityKind.BattleVisual && BattleVisuals.FlightTrail(Key);
+            Wind=Kind==EntityKind.BattleVisual && BattleVisuals.Source(Key).EndsWith("[风墙气流_无双风声]",StringComparison.Ordinal);
+        }
         internal float DetachTime=float.PositiveInfinity;
         internal bool Draining;
         internal PlayerBeamView? Beam;
@@ -323,7 +335,7 @@ internal sealed class WorldReplication
         }
     }
 
-    private static int RenderStream(Entity entity)=>entity.Critical?1:0;
+    private static int RenderStream(Entity entity)=>entity.HighRate?1:0;
 
     private Vector3 predictionOffset;
     internal object BeamDiagnostics=>(session.Host?(IEnumerable<Entity>)native.Values:replicas.Values).Where(e=>e.Root!=null && e.Beam!=null).Select(e=>new {e.Id,e.Variant,e.Key,e.Attached,Controls=e.Beam!.Report(session.Host?null:e.BeamBuffers,session.Timing.RenderTime,e.Variant==2 && (e.Kind==EntityKind.Player || e.Attached && session.Timing.RenderTime<e.DetachTime)?predictionOffset:Vector3.zero,e.Variant>0?Reference(e.Variant,session.Timing.RenderTime):Vector3.zero)}).ToArray();
@@ -544,8 +556,17 @@ internal sealed class WorldReplication
                 if(!entity.Root.activeSelf)
                 {
                     var activation=Stopwatch.GetTimestamp();
+                    if(entity.Maple) entity.Root.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
                     entity.Root.SetActive(true);
                     firstWork=entity.Profile.Stage(ReplicaCreationStage.Activate,Stopwatch.GetTimestamp()-activation);
+                }
+                if(entity.Maple && entity.Presented)
+                {
+                    var observation=entity.Buffers[0].Observe(playback,hostNow);
+                    metrics.Record(observation);
+                    Performance.BulletFrame.Record(observation);
+                    PresentMaple(entity,playback);
+                    continue;
                 }
                 if(entity.CampPlayerRenderer && CoopSession.CampScene is {} camp)
                 {
@@ -592,7 +613,8 @@ internal sealed class WorldReplication
                 }
                 for(var i=0;i<entity.Nodes.Length;i++)
                 {
-                    var node=entity.Nodes[i];var buffer=entity.Buffers[i];
+                    var node=entity.Nodes[i];
+                    var buffer=entity.Buffers[entity.Maple?0:i];
                     if(node.FireCircleNode)
                     {
                         if(fire) continue;
@@ -605,7 +627,7 @@ internal sealed class WorldReplication
                     metrics.Record(observation);
                     if(entity.Kind==EntityKind.Boss) Performance.BossFrame.Record(observation);
                     if(entity.Kind==EntityKind.Bullet) Performance.BulletFrame.Record(observation);
-                    var pose=buffer.Sample(playback);
+                    var pose=entity.Maple?entity.Description[i]:buffer.Sample(playback);
                     pose.Sprite=sprite;
                     if(node.CampOutline is not null)
                     {
@@ -715,10 +737,25 @@ internal sealed class WorldReplication
                     if(visible && InCamera(fireRig.Renderer)) session.FireStartup.Rendered();
                 }
                 if(clearingFire) {entity.FireCircleApplied=false;session.FireStartup.ClearedVisual();}
+                if(entity.Maple)
+                {
+                    entity.Presented=true;
+                    PresentMaple(entity,playback);
+                }
                 if(firstWork>0) entity.Profile.Task(firstWork);
             }
             foreach(var id in retired) ReleaseReplica(id);
         }
+    }
+
+    private static void PresentMaple(Entity entity,float playback)
+    {
+        // The spawn poses are in world space. Move their common container by the
+        // change from the original trail pose, keeping all offsets in phase.
+        var basis=entity.Description[0];
+        var pose=entity.Buffers[0].Sample(playback);
+        var rotation=pose.Rotation*Quaternion.Inverse(basis.Rotation);
+        entity.Root.transform.SetPositionAndRotation(pose.Position-rotation*basis.Position,rotation);
     }
 
     private bool PersonalCampCamera => CoopSession.CampScene is HeroRun run && run.CampEntered && run.Camp.Phase==CampPhase.Free &&
@@ -834,7 +871,7 @@ internal sealed class WorldReplication
         var entity=native[key];
         SendDespawn(entity.Id);
         native.Remove(key);
-        if(entity.Critical) criticalEntities.Remove(entity);
+        if(entity.HighRate) criticalEntities.Remove(entity);
         else
         {
             var link=entity.RegularLink!;
@@ -1102,7 +1139,7 @@ internal sealed class WorldReplication
         var entity=new Entity {PoolKey=key,Kind=key.Kind,Variant=key.Variant,Key=key.Key,Profile=profile,Prebuilt=true};
         if(profile!=otherCreation && profile.Prefab.Length==0) profile.Prefab=prefab.name;
         entity.Description=new Pose[nodes];entity.Baseline=new SnapshotPose[nodes];entity.Ticks=new uint[nodes];
-        entity.Buffers=new PoseBuffer[nodes];
+        entity.Buffers=new PoseBuffer[entity.PoseCount];
         CreateReplica(entity,prefab,template,warm:true);
         if(!pool.CanPrebuild(key,entity.PoolNodes,priority)) {destroyEvicted(entity);return false;}
         PoseBuffer.PrepareForSpawn(entity.Buffers,entity.Critical?PoseHistory.CriticalCapacity:PoseHistory.OrdinaryCapacity);
@@ -1220,6 +1257,9 @@ internal sealed class WorldReplication
             }
             prefabNodes.Add(prefab,sourceNodes);
         }
+        // Aya's column emitter has no visual of its own. Its bullets are tracked
+        // individually, so cloning the controller on the guest only costs a spawn.
+        if(kind==EntityKind.BattleVisual && sourceNodes.Length==0 && prefab.name=="枫叶柱发射器_无双风神") return;
         var beam=PlayerBeamView.Create(prefab,root,kind,variant);
         var nodes=entity?.Nodes??new VisualNode[sourceNodes.Length];
         for(var i=0;i<nodes.Length;i++)
@@ -1271,7 +1311,7 @@ internal sealed class WorldReplication
         entity.Id=++nextId;entity.Beam=beam;
         entity.Attached=(kind==EntityKind.BattleVisual || kind==EntityKind.Equipment) && variant>0 && root.transform.IsChildOf(ActorContexts.Actors[variant-1].Root.transform);
         entity.DetachTime=float.PositiveInfinity;entity.Draining=false;entity.BeamWasActive=false;
-        entity.FlightTrail=kind==EntityKind.BattleVisual && BattleVisuals.FlightTrail(key);
+        entity.BindVisual();
         for(var i=0;i<nodes.Length;i++)
         {
             var node=nodes[i];
@@ -1283,7 +1323,7 @@ internal sealed class WorldReplication
         if(previousId!=0 && entity.Id<=previousId) throw new InvalidOperationException("Reused projectile must receive a new network ID");
 #endif
         native.Add(instanceId,entity);
-        if(entity.Critical) criticalEntities.Add(entity);
+        if(entity.HighRate) criticalEntities.Add(entity);
         else regularEntities.AddLast(entity.RegularLink??=new LinkedListNode<Entity>(entity));
         if(entity.Attached) attachedEntities.Add(entity);
         if(entity.Beam!=null) beamEntities.Add(entity);
@@ -1398,18 +1438,32 @@ internal sealed class WorldReplication
         foreach(var entity in critical?(IEnumerable<Entity>)criticalEntities:ResumeRegularEntities())
         {
             int groupCount=0,countPosition=0;
-            for(var i=!critical && entity.RegularLink==regularResume && regularResume!=null?regularResumeNode:0;i<entity.Nodes.Length;i++)
+            var count=entity.PoseCount;
+            for(var i=!critical && entity.RegularLink==regularResume && regularResume!=null?regularResumeNode:0;i<count;i++)
             {
                 var node=entity.Nodes[i];var old=entity.Description[i];
-                bool hasRenderer=node.Renderer!=null;
-                var pose=hasRenderer?CaptureVisibility(node):old;
-                if(!hasRenderer) {pose.Active=false;pose.Visible=false;pose.Particles=1;}
-                var spriteChanged=old.Sprite!=pose.Sprite;
                 bool refresh=(sweep+entity.Id+(uint)i)%(critical?30u:10u)==0;
-                // A hidden child can inherit its moving parent's transform. Its full
-                // pose will be sent at activation, even if every interim sample is skipped.
-                if(!NeedsFullPose(old,pose,refresh)) continue;
-                if(hasRenderer) pose=Capture(node,pose);
+                var pose=old;
+                if(entity.Maple)
+                {
+                    node.Transform.GetPositionAndRotation(out pose.Position,out pose.Rotation);
+                    // Stagger straight columns over two ticks. Send every turn as soon
+                    // as the vortex takes over, including the first change of heading.
+                    if(old.Rotation==pose.Rotation)
+                    {
+                        if(((sweep+entity.Id)&1)==0) continue;
+                        pose.Rotation=old.Rotation;
+                    }
+                }
+                else
+                {
+                    bool hasRenderer=node.Renderer!=null;
+                    if(hasRenderer) pose=CaptureVisibility(node);
+                    else {pose.Active=false;pose.Visible=false;pose.Particles=1;}
+                    if(!NeedsFullPose(old,pose,refresh)) continue;
+                    if(hasRenderer) pose=Capture(node,pose);
+                }
+                var spriteChanged=old.Sprite!=pose.Sprite;
                 var quiet=entity.QuietFrames[i];
                 bool unchanged=old.Position.Equals(pose.Position) && old.Scale.Equals(pose.Scale) &&
                     old.Rotation.Equals(pose.Rotation) && old.Color.Equals(pose.Color) && old.Active==pose.Active &&
@@ -1511,7 +1565,8 @@ internal sealed class WorldReplication
         else
         {
             poolMisses++;profile.ColdMisses++;
-            entity=new Entity {PoolKey=poolKey,Profile=profile,Description=new Pose[count],Baseline=new SnapshotPose[count],Buffers=new PoseBuffer[count],Ticks=new uint[count]};
+            entity=new Entity {PoolKey=poolKey,Profile=profile,Description=new Pose[count],Baseline=new SnapshotPose[count],Ticks=new uint[count],Kind=kind,Variant=variant};
+            entity.Buffers=new PoseBuffer[entity.PoseCount];
         }
         entity.SpawnDecodedAt=Time.realtimeSinceStartup;entity.MeasuredVisible=false;
 #if THOIFNET_TEST
@@ -1534,7 +1589,7 @@ internal sealed class WorldReplication
         if(entity.Root!=null && (entity.Beam?.Count??0)!=beamCount) throw new InvalidDataException("Player beam layout differs");
         // Protocol 23 puts the beam count after the node descriptors. Decode those
         // first so each history is allocated at its final capacity.
-        entity.FlightTrail=kind==EntityKind.BattleVisual && BattleVisuals.FlightTrail(key);
+        entity.BindVisual();
         int capacity=PoseBuffer.IsCritical(kind,beamCount,entity.FlightTrail)?PoseHistory.CriticalCapacity:PoseHistory.OrdinaryCapacity;
         if(entity.BeamBuffers.Length!=beamCount) {entity.BeamBuffers=new PoseBuffer[beamCount];entity.BeamTicks=new uint[beamCount];}
         bool nodesRepaired=PoseBuffer.PrepareForSpawn(entity.Buffers,capacity);
@@ -1544,7 +1599,7 @@ internal sealed class WorldReplication
             capacityMismatches++;
             Plugin.Log.LogWarning($"Pooled pose capacity mismatch for {poolKey}: node capacity {capacity}, beam capacity {PoseHistory.CriticalCapacity}; replaced mismatched histories");
         }
-        for(var i=0;i<count;i++) entity.Buffers[i].Push(time,entity.Description[i]);
+        for(var i=0;i<entity.Buffers.Length;i++) entity.Buffers[i].Push(time,entity.Description[i]);
         Array.Clear(entity.BeamTicks,0,entity.BeamTicks.Length);
         for(var i=0;i<beamCount;i++) entity.BeamBuffers[i].Push(time,BeamPose(Protocol.ReadBeam(reader)));
         if(replicas.Count>=4096 || replicas.ContainsKey(id)) throw new InvalidDataException("Invalid entity lifecycle");
@@ -1635,7 +1690,7 @@ internal sealed class WorldReplication
                 for(int i=0;i<count;i++)
                 {
                     nodes[i].Animations.Validate(entity.Description[i].AnimationId,entity.Id,i);
-                    entity.Buffers[i].ValidateAnimations(nodes[i].Animations,entity.Id,i);
+                    if(i<entity.Buffers.Length) entity.Buffers[i].ValidateAnimations(nodes[i].Animations,entity.Id,i);
                 }
                 if(entity.Kind==EntityKind.Player)
                     foreach(var action in session.Actions.History(entity.Variant)) ValidateAction(entity,action);
@@ -1911,7 +1966,7 @@ internal sealed class WorldReplication
             for(var i=0;i<count;i++)
             {
                 Protocol.Require(reader,2);var entry=reader.GetUShort();var index=entry&32767;
-                if(index<=previous || index>=512 || entity!=null && index>=entity.Baseline.Length)
+                if(index<=previous || index>=512 || entity!=null && index>=entity.Buffers.Length)
                     throw new InvalidDataException("Renderer index out of range");
                 previous=index;
                 var wire=Protocol.ReadPose(reader,entity==null?Protocol.DefaultPose:entity.Baseline[index]);
@@ -1920,6 +1975,9 @@ internal sealed class WorldReplication
                 var pose=FromWire(wire);
                 entity.Ticks[index]=frame;
                 var buffer=entity.Buffers[index];
+                // A new wind wall is sometimes placed on the opposite side of the
+                // arena in its first physics step. Never draw a trail across that jump.
+                pose.Teleport=entity.Wind && Mathf.Abs(pose.Position.x-buffer.Latest.Position.x)>20f;
                 if((entry&32768)!=0) buffer.PushSparse(time,pose,critical?1f/60:.05f);
                 else buffer.Push(time,pose);
                 if(entity.Kind==EntityKind.Boss && index==0) BossPosition=pose.Position;
