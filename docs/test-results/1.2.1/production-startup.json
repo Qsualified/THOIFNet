@@ -1,0 +1,482 @@
+{
+  "Version": "1.2.1",
+  "Protocol": 29,
+  "Date": "2026-12-13",
+  "ProductionSha256": "b174b9c320168c45a4bf137a25962580299560d5adadf7330f16d8cbc44da05f",
+  "PreviousProductionSha256": "f02b1347e7e51b33fe33ef0bf255caa0f053e268581b2b422cce9fa9202538e3",
+  "SourceCommit": "465c560e44472cdd40f80ae98c900184d14556d5",
+  "Clock": "每约 25 毫秒读取一次进程内存与 Unity 日志，时间从进程创建开始，单位为秒。MenuSeconds 取原版显示主界面标记。FadeSeconds 取稍后的主界面遮罩淡入。所有启动对照都使用单窗口，未刷新系统文件缓存。",
+  "GameAssemblySha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+  "PackagedComparison": {
+    "Order": [
+      "Previous",
+      "Updated",
+      "Updated",
+      "Previous",
+      "Updated",
+      "Previous",
+      "Previous",
+      "Updated"
+    ],
+    "DriverSha256": "4d2e540b5223e924099cfa9bae07b3f137f595d0c20a7b50519b7f3f2d025605",
+    "Method": "沿用包内正式版启动测试的存档重定向，交替运行旧版和新版正式 DLL 各四次。两版均使用相同的 BepInEx 和同一验证驱动。未使用测试 DLL。",
+    "Previous": {
+      "Median": {
+        "StartPluginSeconds": 3.6226,
+        "PatchesSeconds": 10.9979,
+        "MenuSeconds": 19.0912,
+        "ShowAndPatchedSeconds": 19.0912,
+        "FadeSeconds": 19.379,
+        "PrivateMiB": 2494.75,
+        "RssMiB": 1706.6,
+        "CpuSeconds": 19.867,
+        "CompassCreated": 1.0,
+        "PatchesAfterMenuSeconds": 0.0
+      },
+      "Samples": [
+        {
+          "Tag": "ship0",
+          "Build": "Previous",
+          "ProductionSha256": "f02b1347e7e51b33fe33ef0bf255caa0f053e268581b2b422cce9fa9202538e3",
+          "StartPluginSeconds": 3.6028,
+          "PatchesSeconds": 8.5212,
+          "MenuSeconds": 19.1918,
+          "ShowAndPatchedSeconds": 19.1918,
+          "FadeSeconds": 19.4927,
+          "PrivateMiB": 2504.7,
+          "RssMiB": 1711.9,
+          "CpuSeconds": 20.062,
+          "CompassCreated": 1,
+          "PatchesAfterMenuSeconds": 0
+        },
+        {
+          "Tag": "ship3",
+          "Build": "Previous",
+          "ProductionSha256": "f02b1347e7e51b33fe33ef0bf255caa0f053e268581b2b422cce9fa9202538e3",
+          "StartPluginSeconds": 3.624,
+          "PatchesSeconds": 16.7464,
+          "MenuSeconds": 19.0872,
+          "ShowAndPatchedSeconds": 19.0872,
+          "FadeSeconds": 19.3891,
+          "PrivateMiB": 2465.5,
+          "RssMiB": 1690.6,
+          "CpuSeconds": 19.875,
+          "CompassCreated": 1,
+          "PatchesAfterMenuSeconds": 0
+        },
+        {
+          "Tag": "ship5",
+          "Build": "Previous",
+          "ProductionSha256": "f02b1347e7e51b33fe33ef0bf255caa0f053e268581b2b422cce9fa9202538e3",
+          "StartPluginSeconds": 3.6234,
+          "PatchesSeconds": 10.9391,
+          "MenuSeconds": 19.0952,
+          "ShowAndPatchedSeconds": 19.0952,
+          "FadeSeconds": 19.3689,
+          "PrivateMiB": 2514.9,
+          "RssMiB": 1718.1,
+          "CpuSeconds": 19.297,
+          "CompassCreated": 1,
+          "PatchesAfterMenuSeconds": 0
+        },
+        {
+          "Tag": "ship6",
+          "Build": "Previous",
+          "ProductionSha256": "f02b1347e7e51b33fe33ef0bf255caa0f053e268581b2b422cce9fa9202538e3",
+          "StartPluginSeconds": 3.6217,
+          "PatchesSeconds": 11.0568,
+          "MenuSeconds": 19.0562,
+          "ShowAndPatchedSeconds": 19.0562,
+          "FadeSeconds": 19.3543,
+          "PrivateMiB": 2484.8,
+          "RssMiB": 1701.3,
+          "CpuSeconds": 19.859,
+          "CompassCreated": 1,
+          "PatchesAfterMenuSeconds": 0
+        }
+      ]
+    },
+    "Updated": {
+      "Median": {
+        "StartPluginSeconds": 3.6067,
+        "PatchesSeconds": 12.3173,
+        "MenuSeconds": 18.4435,
+        "ShowAndPatchedSeconds": 18.4435,
+        "FadeSeconds": 18.7437,
+        "PrivateMiB": 2353.5,
+        "RssMiB": 1625.85,
+        "CpuSeconds": 19.555,
+        "CompassCreated": 0.0,
+        "PatchesAfterMenuSeconds": 0.0
+      },
+      "Samples": [
+        {
+          "Tag": "ship1",
+          "Build": "Updated",
+          "ProductionSha256": "b174b9c320168c45a4bf137a25962580299560d5adadf7330f16d8cbc44da05f",
+          "StartPluginSeconds": 3.9379,
+          "PatchesSeconds": 12.8243,
+          "MenuSeconds": 18.8619,
+          "ShowAndPatchedSeconds": 18.8619,
+          "FadeSeconds": 19.1621,
+          "PrivateMiB": 2348.1,
+          "RssMiB": 1618.7,
+          "CpuSeconds": 19.641,
+          "CompassCreated": 0,
+          "PatchesAfterMenuSeconds": 0
+        },
+        {
+          "Tag": "ship2",
+          "Build": "Updated",
+          "ProductionSha256": "b174b9c320168c45a4bf137a25962580299560d5adadf7330f16d8cbc44da05f",
+          "StartPluginSeconds": 3.6218,
+          "PatchesSeconds": 11.1286,
+          "MenuSeconds": 18.4991,
+          "ShowAndPatchedSeconds": 18.4991,
+          "FadeSeconds": 18.7989,
+          "PrivateMiB": 2361.7,
+          "RssMiB": 1635.0,
+          "CpuSeconds": 19.688,
+          "CompassCreated": 0,
+          "PatchesAfterMenuSeconds": 0
+        },
+        {
+          "Tag": "ship4",
+          "Build": "Updated",
+          "ProductionSha256": "b174b9c320168c45a4bf137a25962580299560d5adadf7330f16d8cbc44da05f",
+          "StartPluginSeconds": 3.5748,
+          "PatchesSeconds": 12.274,
+          "MenuSeconds": 18.3372,
+          "ShowAndPatchedSeconds": 18.3372,
+          "FadeSeconds": 18.6372,
+          "PrivateMiB": 2336.4,
+          "RssMiB": 1629.4,
+          "CpuSeconds": 19.469,
+          "CompassCreated": 0,
+          "PatchesAfterMenuSeconds": 0
+        },
+        {
+          "Tag": "ship7",
+          "Build": "Updated",
+          "ProductionSha256": "b174b9c320168c45a4bf137a25962580299560d5adadf7330f16d8cbc44da05f",
+          "StartPluginSeconds": 3.5915,
+          "PatchesSeconds": 12.3607,
+          "MenuSeconds": 18.3879,
+          "ShowAndPatchedSeconds": 18.3879,
+          "FadeSeconds": 18.6884,
+          "PrivateMiB": 2358.9,
+          "RssMiB": 1622.3,
+          "CpuSeconds": 19.25,
+          "CompassCreated": 0,
+          "PatchesAfterMenuSeconds": 0
+        }
+      ]
+    }
+  },
+  "IndependentComparison": {
+    "DriverSha256": "f18eb34d9864004083afd885e1f18860c2f79102779263a25127d15e603078ad",
+    "EarlyDllSha256": "1881925ded369c9c0034afd99d54bc9914384fb849500ec19fd5afb630b944e1",
+    "Method": "单独提取项目验证驱动的存档与备份路径重定向。guard 只含 BepInEx 和该驱动，updated 加载当前正式 DLL，early 把大厅预热改回原先的主菜单按钮初始化阶段，其余代码保持相同。此组单独对照，未合并两组正式版样本。",
+    "Order": [
+      "guard",
+      "updated",
+      "early",
+      "early",
+      "guard",
+      "updated",
+      "early",
+      "updated",
+      "guard",
+      "updated",
+      "guard",
+      "early"
+    ],
+    "early": {
+      "Median": {
+        "MenuSeconds": 21.7227,
+        "PatchesSeconds": 21.7257,
+        "FadeSeconds": 22.0355,
+        "PrivateMiB": 2366.5,
+        "RssMiB": 1625.85,
+        "CpuSeconds": 22.3435,
+        "CompassCreated": 0.0,
+        "PatchesAfterMenuSeconds": 0.2205,
+        "ShowAndPatchedSeconds": 22.1238
+      },
+      "Samples": [
+        {
+          "Tag": "lean2",
+          "Build": "early",
+          "MenuSeconds": 21.4673,
+          "PatchesSeconds": 19.7983,
+          "FadeSeconds": 21.7663,
+          "PrivateMiB": 2375.9,
+          "RssMiB": 1626.9,
+          "CpuSeconds": 21.906,
+          "CompassCreated": 0,
+          "PatchesAfterMenuSeconds": 0,
+          "ShowAndPatchedSeconds": 21.4673
+        },
+        {
+          "Tag": "lean3",
+          "Build": "early",
+          "MenuSeconds": 21.1002,
+          "PatchesSeconds": 20.671,
+          "FadeSeconds": 21.399,
+          "PrivateMiB": 2364.7,
+          "RssMiB": 1624.8,
+          "CpuSeconds": 21.391,
+          "CompassCreated": 0,
+          "PatchesAfterMenuSeconds": 0,
+          "ShowAndPatchedSeconds": 21.1002
+        },
+        {
+          "Tag": "lean6",
+          "Build": "early",
+          "MenuSeconds": 21.9781,
+          "PatchesSeconds": 23.0401,
+          "FadeSeconds": 22.3046,
+          "PrivateMiB": 2331.2,
+          "RssMiB": 1622.5,
+          "CpuSeconds": 23.031,
+          "CompassCreated": 0,
+          "PatchesAfterMenuSeconds": 1.062,
+          "ShowAndPatchedSeconds": 23.0401
+        },
+        {
+          "Tag": "lean11",
+          "Build": "early",
+          "MenuSeconds": 22.3393,
+          "PatchesSeconds": 22.7803,
+          "FadeSeconds": 22.6653,
+          "PrivateMiB": 2368.3,
+          "RssMiB": 1647.5,
+          "CpuSeconds": 22.781,
+          "CompassCreated": 0,
+          "PatchesAfterMenuSeconds": 0.441,
+          "ShowAndPatchedSeconds": 22.7803
+        }
+      ]
+    },
+    "guard": {
+      "Median": {
+        "MenuSeconds": 18.8617,
+        "FadeSeconds": 19.141,
+        "PrivateMiB": 2197.9,
+        "RssMiB": 1485.85,
+        "CpuSeconds": 23.3905,
+        "CompassCreated": 1.0,
+        "PatchesAfterMenuSeconds": 0.0,
+        "ShowAndPatchedSeconds": 18.8617
+      },
+      "Samples": [
+        {
+          "Tag": "lean0",
+          "Build": "guard",
+          "MenuSeconds": 18.4851,
+          "PatchesSeconds": null,
+          "FadeSeconds": 18.7795,
+          "PrivateMiB": 2199.1,
+          "RssMiB": 1483.7,
+          "CpuSeconds": 22.641,
+          "CompassCreated": 1,
+          "PatchesAfterMenuSeconds": 0,
+          "ShowAndPatchedSeconds": 18.4851
+        },
+        {
+          "Tag": "lean4",
+          "Build": "guard",
+          "MenuSeconds": 18.0783,
+          "PatchesSeconds": null,
+          "FadeSeconds": 18.3745,
+          "PrivateMiB": 2217.8,
+          "RssMiB": 1495.0,
+          "CpuSeconds": 23.281,
+          "CompassCreated": 1,
+          "PatchesAfterMenuSeconds": 0,
+          "ShowAndPatchedSeconds": 18.0783
+        },
+        {
+          "Tag": "lean8",
+          "Build": "guard",
+          "MenuSeconds": 19.2383,
+          "PatchesSeconds": null,
+          "FadeSeconds": 19.5025,
+          "PrivateMiB": 2187.1,
+          "RssMiB": 1475.9,
+          "CpuSeconds": 23.5,
+          "CompassCreated": 1,
+          "PatchesAfterMenuSeconds": 0,
+          "ShowAndPatchedSeconds": 19.2383
+        },
+        {
+          "Tag": "lean10",
+          "Build": "guard",
+          "MenuSeconds": 20.6962,
+          "PatchesSeconds": null,
+          "FadeSeconds": 20.9983,
+          "PrivateMiB": 2196.7,
+          "RssMiB": 1488.0,
+          "CpuSeconds": 24.531,
+          "CompassCreated": 1,
+          "PatchesAfterMenuSeconds": 0,
+          "ShowAndPatchedSeconds": 20.6962
+        }
+      ]
+    },
+    "updated": {
+      "Median": {
+        "MenuSeconds": 20.9395,
+        "PatchesSeconds": 20.5562,
+        "FadeSeconds": 21.2312,
+        "PrivateMiB": 2335.4,
+        "RssMiB": 1611.6,
+        "CpuSeconds": 21.25,
+        "CompassCreated": 0.0,
+        "PatchesAfterMenuSeconds": 0.0,
+        "ShowAndPatchedSeconds": 21.0499
+      },
+      "Samples": [
+        {
+          "Tag": "lean1",
+          "Build": "updated",
+          "MenuSeconds": 18.6653,
+          "PatchesSeconds": 12.4878,
+          "FadeSeconds": 18.963,
+          "PrivateMiB": 2326.4,
+          "RssMiB": 1608.0,
+          "CpuSeconds": 20.047,
+          "CompassCreated": 0,
+          "PatchesAfterMenuSeconds": 0,
+          "ShowAndPatchedSeconds": 18.6653
+        },
+        {
+          "Tag": "lean5",
+          "Build": "updated",
+          "MenuSeconds": 20.3172,
+          "PatchesSeconds": 19.5774,
+          "FadeSeconds": 20.6174,
+          "PrivateMiB": 2344.4,
+          "RssMiB": 1610.2,
+          "CpuSeconds": 20.703,
+          "CompassCreated": 0,
+          "PatchesAfterMenuSeconds": 0,
+          "ShowAndPatchedSeconds": 20.3172
+        },
+        {
+          "Tag": "lean7",
+          "Build": "updated",
+          "MenuSeconds": 21.8375,
+          "PatchesSeconds": 21.5351,
+          "FadeSeconds": 22.1365,
+          "PrivateMiB": 2325.0,
+          "RssMiB": 1613.0,
+          "CpuSeconds": 21.906,
+          "CompassCreated": 0,
+          "PatchesAfterMenuSeconds": 0,
+          "ShowAndPatchedSeconds": 21.8375
+        },
+        {
+          "Tag": "lean9",
+          "Build": "updated",
+          "MenuSeconds": 21.5617,
+          "PatchesSeconds": 21.7826,
+          "FadeSeconds": 21.845,
+          "PrivateMiB": 2344.6,
+          "RssMiB": 1614.9,
+          "CpuSeconds": 21.797,
+          "CompassCreated": 0,
+          "PatchesAfterMenuSeconds": 0.2209,
+          "ShowAndPatchedSeconds": 21.7826
+        }
+      ]
+    }
+  },
+  "TraceChecksums": {
+    "ship0": {
+      "TimingSha256": "c851646c86ac2d3bde451caff535c76015a36418ebd9276280ea04c4d72baacd",
+      "UnityLogSha256": "93ad7b20ad2230cdb6085a0eac0944b3f29b65673b8b7d30aca32757b1faf6ad"
+    },
+    "ship1": {
+      "TimingSha256": "4c116c6ffdc0ed20501417bbb6841382e2b198bb10b79f3a7f08ebc3ba1f7e31",
+      "UnityLogSha256": "7258eb0f9fab4724b283576220895e2007ad6a9af39611ab2d3294b1ec7c03db"
+    },
+    "ship2": {
+      "TimingSha256": "312cf58eeb66259afaaea6512ddad2a1e81e6d6160016c99fa8aa38ae1b08e28",
+      "UnityLogSha256": "f8a5d923c89bc60a5da4f4de2dd9bce666d05f7fba1f2fa6dfc0ddb0aa65bd70"
+    },
+    "ship3": {
+      "TimingSha256": "1c7b34c68eb8adf23c69bead87e227deccc61f13301d032372990cbf2ccc553b",
+      "UnityLogSha256": "192a71d7cdb7b2f2a39e9e5e33e788121f9bd7a78dd75274c18c98efe8da69ff"
+    },
+    "ship4": {
+      "TimingSha256": "ebef8034743888952a493a8eb40150e2fdd9becf7b66b0bdf3b6f45691e9469a",
+      "UnityLogSha256": "37ab0d69c670a8d135d4dd4d9e94152f825768a87bcc77b8e25a0b6e40a4e6f9"
+    },
+    "ship5": {
+      "TimingSha256": "11cdb52c5b48107ff682cb6cf3c351984929cd10c45114948ade5818a4093ef5",
+      "UnityLogSha256": "cccff437935e0b6be6225f8e30217fa983bf3ff8a991871bb989c65f1dc1ccdb"
+    },
+    "ship6": {
+      "TimingSha256": "d7781d9908c67a1a944a0e1d60f0ef3c57565b2c6ae5d0672c3fe35e24d0c357",
+      "UnityLogSha256": "94b299f61ca0fea56e90ab211495fe525a6946d01f0650902cedc35f69321eec"
+    },
+    "ship7": {
+      "TimingSha256": "b1f3dc700cc53444268bacd541f0197ce7808260ca46346cb59648c23e2769ab",
+      "UnityLogSha256": "9d98fd7a9aad4643e5a93f9150b515b29f12b50df381bcb040e387b5c5aa60ae"
+    },
+    "lean0": {
+      "TimingSha256": "1bf74cd8bc160198e0a24a3f8eed2933cff40e1b05840b4da02e7080e9096395",
+      "UnityLogSha256": "9bb33af917d021de97ccdb25c106aa564fb2bae1e5fa9e8b63d716bb4a221b9e"
+    },
+    "lean1": {
+      "TimingSha256": "b246b86886fc67a22e0f3af525e64001c568b5790c2911326d81ad7baa543fd8",
+      "UnityLogSha256": "d3e58bde8fa8b557ef4d0ad3fc826882c11b810a6ac52152221ab04a76f22d14"
+    },
+    "lean2": {
+      "TimingSha256": "5e7ec21721507f7e224a6f1bb98ca2cf3fd2ffcd2d6a4814212be11cbcbbd0d2",
+      "UnityLogSha256": "f0fc9146d3f0503c0a5aee28e75f8fa85a0b01233f9c74d72c3c02c594619f7c"
+    },
+    "lean3": {
+      "TimingSha256": "7ddb9818d1bb6d9177ccac12006f3e18e8046d8127825b0e569a1bcb52562b5d",
+      "UnityLogSha256": "8b9b2dd419939e4e91f05516ccecfe8294c58536b1f3d3c08e4a2d2a393f146d"
+    },
+    "lean4": {
+      "TimingSha256": "38af7aaadef42871e5483840bfaa25943c9943741f806f0c34241118bc14ec31",
+      "UnityLogSha256": "ece2664f9f10df8714c1717c5b492f4bdc8a3e0011693113fe1f46adf44c9fb7"
+    },
+    "lean5": {
+      "TimingSha256": "3f4cfa215fcf3f7f0d08097211eaa865c53bdc21afebc29ba0c205213828cbf8",
+      "UnityLogSha256": "20d8868cd29378474e219e83668cc7afaaace44e4bc4f54ca8e2713a2c2f88a8"
+    },
+    "lean6": {
+      "TimingSha256": "d6b9882e6498705b7f838f4df9c2a1dec3c711cc45727d10e18e7e663ae034d7",
+      "UnityLogSha256": "5fca0b0ce5b172a52ae52426b73f9bf523eaecd292a5fc502599e50996378b67"
+    },
+    "lean7": {
+      "TimingSha256": "2c221e389c0a63d1b0813327f182ce8b43e9addca576603218ce27454da53f26",
+      "UnityLogSha256": "33aed8548ca56536d0894f7886825b131df9d33e84fcbf58e1494ecba605d611"
+    },
+    "lean8": {
+      "TimingSha256": "a2109a6e82ae1b704f3afde33d1df06ea45002611ec1e1912b95d236104480a2",
+      "UnityLogSha256": "8c761807a27f20693f519e74855b148cb5e48698ca6afa477fe4dec3809a70ff"
+    },
+    "lean9": {
+      "TimingSha256": "1c8d989fefe134ab35582a2abeb89c292c7559434b96d2c1afb9c97ffa208487",
+      "UnityLogSha256": "bf3bec3b1249c161771da7218afd895eac7bbdd3df9b37f736526f49e8c66e73"
+    },
+    "lean10": {
+      "TimingSha256": "cccafe40ddbd5b1a004204137c6c9962f7e775db405d72e89f2a4d768cbfd75d",
+      "UnityLogSha256": "c54493d344adf0504ac3ff2d8f82521473174cb8d351c891db505f403357599c"
+    },
+    "lean11": {
+      "TimingSha256": "547a6bd529f672d51d43649fd7c12a414c143018f17d5e84f58a6ff00a22544e",
+      "UnityLogSha256": "0462bce1a73184bbf694ffd7400d5d16b71a8f3f3941a4ecc7c1ba0bd85bc784"
+    }
+  },
+  "DriftNote": "独立对照后半段耗时波动变大，新版有一轮补丁结束晚于主菜单显示。主菜单显示和补丁结束分开记录。补丁的墙钟时间包含等待游戏其他加载步骤，不能当作补丁自身 CPU 耗时。",
+  "PrivateMemoryNote": "私有字节与工作集在主菜单显示且补丁已安装时读取。单次进程占用不是插件独占内存。第一组和第二组采用不同的存档隔离驱动，结果按组内对比。",
+  "FormalSaveFilesUnchanged": 4,
+  "ConfigFilesUnchanged": 656,
+  "RuntimeNote": "隔离进程的控制台曾输出 Unity 与 Mono 日志绑定警告。游戏内日志均到达主菜单，未发现补丁失败或正式存档共享冲突。"
+}
