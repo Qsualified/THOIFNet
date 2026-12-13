@@ -16,6 +16,7 @@ internal static class HeroExpeditionTest
     private static string Scenario => Environment.GetEnvironmentVariable("THOIFNET_EXPEDITION_SCENARIO") ?? "rounds";
     internal static string? BossReturnFault => Enabled && Scenario.StartsWith("boss-fault-",StringComparison.Ordinal)
         ? Scenario.Substring("boss-fault-".Length) : null;
+    internal static bool DrivingElevatorInput { get; private set; }
     private static bool injectEquipmentFault;
     private static bool? failedReturnSaveRan;
 
@@ -460,6 +461,7 @@ internal static class HeroExpeditionTest
         var before=room.Host?ActorContexts.Actors[0].Player.transform.position.x:room.World.CampViewer.x;
         var shots=(int[])ActionDiagnostics.Shots.Clone();
         var fire=new GameInput {Right=1,Shoot=1,MouseAim=true,MouseWorld=room.World.BossPosition};
+        DrivingElevatorInput=room.Host;
         var start=Time.realtimeSinceStartup;
         while(Time.realtimeSinceStartup<start+.25f)
         {
@@ -467,6 +469,7 @@ internal static class HeroExpeditionTest
             else HeroCampTest.Input=fire;
             yield return null;
         }
+        DrivingElevatorInput=false;
         if(room.Host) {using(ActorContexts.Actors[0].Enter()) GameInput.Apply(default);}
         else HeroCampTest.Input=default;
         Check(Mathf.Abs((room.Host?ActorContexts.Actors[0].Player.transform.position.x:room.World.CampViewer.x)-before)>.1f,

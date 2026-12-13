@@ -357,6 +357,13 @@ internal static class HeroCampTest
             yield break;
         }
         if(LaserTest.Expedition && !LaserTest.Benchmark) yield return CheckOverlap(room);
+        // The first camp uses the shop loadout. Tab closes the native panel
+        // and submits both sets of slots before movement is unlocked.
+        bool BagReady()=>run.Trade.LocalPage==TradePage.OuterBag && !run.Trade.Awaiting &&
+            FuKaDaoJuPanel.m_Instance is {ShowDuration:false,RewardFinish:true} bag &&
+            bag.gameObject.activeInHierarchy && !bag.Mask.activeSelf;
+        bool BagClosed()=>camp.Bags==0 && !run.Trade.Awaiting && run.Trade.LocalPage==TradePage.None &&
+            !FuKaDaoJuPanel.Instance.gameObject.activeInHierarchy;
         if (room.Host)
         {
             yield return Wait("actors",()=>room.RemoteReady && ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Ready);
@@ -388,9 +395,11 @@ internal static class HeroCampTest
             using(p1.Enter()) GameInput.Apply(new GameInput{Right=1,MouseAim=true});
             yield return Wait("host walks while guest waits",()=>Mathf.Abs(p1.Player.transform.position.x-startX)>.2f);
             using(p1.Enter()) GameInput.Apply(default);
-            camp.Local(CampAction.Bag);
+            run.Trade.ToggleBag();
+            yield return Wait("host loadout open",BagReady);
             Check(camp.Bags==1 && camp.Waiting==2 && Time.timeScale>0,"F02 host bag and clock");
-            camp.Local(CampAction.CloseBag);
+            run.Trade.ToggleBag();
+            yield return Wait("host loadout closed",BagClosed);
             bool checkHeat=Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP")=="Before";
             if(checkHeat)
             {
@@ -473,10 +482,12 @@ internal static class HeroCampTest
             yield return Wait("P1 waiting",()=>camp.Waiting==1);
             Input=new GameInput{Right=1,MouseAim=true};
             yield return Wait("walk accepted",()=>Seen("moved")); Input=default;
-            camp.Local(CampAction.Bag); yield return Wait("bag open",()=>camp.Bags==2);
+            run.Trade.ToggleBag();
+            yield return Wait("guest loadout open",()=>camp.Bags==2 && BagReady());
             yield return Wait("visible NPC replica",()=>room.World.VisibleCampNpc);
             Shot("camp-client"); yield return Wait("bag seen",()=>Seen("bag-seen"));
-            camp.Local(CampAction.CloseBag);
+            run.Trade.ToggleBag();
+            yield return Wait("guest loadout closed",BagClosed);
             yield return Wait("walk to wall",()=>Seen("walk-to-wall"));
             float firstCamera=Camera.main.transform.position.x;
             Input=new GameInput{Right=1,MouseAim=true};

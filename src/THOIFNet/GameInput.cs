@@ -118,7 +118,12 @@ internal static class RemoteSpellAim
 [HarmonyLib.HarmonyPatch(typeof(PlayerShoot),nameof(PlayerShoot.OnUpdate))]
 internal static class RemoteShootFocus
 {
-    private static bool Focused()=>CoopSession.Active && CoopSession.Host && ActorContexts.Current?.Id==2 || Application.isFocused;
+    private static bool Focused()=>
+#if THOIFNET_TEST
+        // Either of the two isolated game windows can own desktop focus.
+        HeroExpeditionTest.DrivingElevatorInput ||
+#endif
+        CoopSession.Active && CoopSession.Host && ActorContexts.Current?.Id==2 || Application.isFocused;
     private static System.Collections.Generic.IEnumerable<HarmonyLib.CodeInstruction> Transpiler(System.Collections.Generic.IEnumerable<HarmonyLib.CodeInstruction> code)
     {
         var getter=HarmonyLib.AccessTools.PropertyGetter(typeof(Application),nameof(Application.isFocused));
