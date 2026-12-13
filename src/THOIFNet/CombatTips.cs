@@ -37,7 +37,7 @@ internal static class CombatTips
         prefabs[key]=prefab;
         if(!CoopSession.Host) templates.Prepare(prefab,Inert);
     }
-    private static AsyncOperationHandle<GameObject> BeginHeroPrefab(string path)
+    internal static AsyncOperationHandle<GameObject> BeginHeroPrefab(string path)
     {
         if(!heroHandles.TryGetValue(path,out var handle)) heroHandles.Add(path,handle=EquipmentVisuals.BeginPrefabLoad(path));
         return handle;

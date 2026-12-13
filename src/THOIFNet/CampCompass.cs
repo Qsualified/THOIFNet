@@ -28,6 +28,18 @@ internal static class CampCompass
 
     internal static async Task Create(IntermissionManager manager,HeroRun run,Task preload)
     {
+        if(!run.RestoringCamp)
+        {
+            // The host's native preload waits 500 ms after creating the camp
+            // director (9999). Read the clipboard during that wait. The guest
+            // can overlap it with its own scene preload immediately.
+            if(CoopSession.Host)
+                while(!preload.IsCompleted && !manager._interactableObjectDict.ContainsKey(9999))
+                    await Task.Yield();
+            if(!run.Leaving && FirstCamp(run))
+                CombatTips.BeginHeroPrefab(UIMgr.Instance.获取挂载点和资源路径(PanelEnum.时空罗盘界面).Path);
+        }
+
         await preload;
         if(run.Leaving || !FirstCamp(run) || manager._interactableObjectDict.ContainsKey(Id)) return;
         await manager.CreateNpc(NativeId);

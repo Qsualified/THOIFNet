@@ -531,6 +531,9 @@ internal static class HeroGuestExit
 {
     private static bool Prefix()
     {
+        // Keep the clipboard when suspending camp for Boss practice. Once
+        // the run leaves by elevator, later camps no longer have a compass.
+        if(CoopSession.InHeroFlow) EncounterUI.Release();
         if((CoopSession.CampScene ?? CoopSession.HeroInFlow)==null || CoopSession.Host) return true;
         CampCompass.Remove();
         return false;
