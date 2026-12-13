@@ -1,1157 +1,924 @@
 {
   "Version": "1.2.1",
   "Protocol": 29,
-  "Date": "2026-12-12",
-  "ProductionSha256": "f02b1347e7e51b33fe33ef0bf255caa0f053e268581b2b422cce9fa9202538e3",
-  "TestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
-  "BuildReportSha256": "fa720e77c532f00b950e3f202b00fd43dd59771f80b30cca626dbcd318ea1b11",
+  "Date": "2026-12-13",
+  "ProductionSha256": "b174b9c320168c45a4bf137a25962580299560d5adadf7330f16d8cbc44da05f",
+  "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+  "BuildReportSha256": "9b7c0c630c54dea752c44ba97a770e97f5484e71fe668ae4d71bcaab06354e23",
+  "ComparisonProductionSha256": "f02b1347e7e51b33fe33ef0bf255caa0f053e268581b2b422cce9fa9202538e3",
+  "ComparisonTestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
   "FormalSaveFilesUnchanged": 4,
   "ConfigFilesUnchanged": 656,
   "Games": {
-    "lobby": {
-      "ReportSha256": "79507d6973377e2b6a503913b3200a61a53e6c02102ed7d1dcce00a9b3d7bf0c",
-      "Runs": [
-        {
-          "Role": "host",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 961,
-          "RetainedFrames": 961,
-          "Rounds": 1,
-          "PerformanceSha256": "9f19ccdd44426d9c5dc4a9f7d747ab14c5e456f2210261a853884c50ad8f29fa",
-          "FirstPageMs": 103.76
-        },
-        {
-          "Role": "guest",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 1662,
-          "RetainedFrames": 1662,
-          "Rounds": 1,
-          "PerformanceSha256": "91223031d88fcf57c48aea8a8942aeb207aeb58ec2682acae1e427d7b4908ef4",
-          "FirstPageMs": 70.32
-        },
-        {
-          "Role": "third",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "FirstPageMs": 70.6
-        }
-      ]
-    },
-    "loadout": {
-      "ReportSha256": "6e6c2309fcf33ffe4309d5e973f71756fdede2bbd05651515fc1c76919e50117",
-      "Runs": [
-        {
-          "Role": "loadout",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true
-        }
-      ]
-    },
-    "practice": {
-      "ReportSha256": "2f9ff6454e7871886b4fa4651ada7798511116c29e137b11cc4f11a466512547",
-      "Runs": [
-        {
-          "Role": "host",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 5408,
-          "RetainedFrames": 5408,
-          "Rounds": 9,
-          "PerformanceSha256": "30e087edda304aa614cf71e8c8fafce946e34fa6a674d8151a4369fadeb6af06"
-        },
-        {
-          "Role": "client",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 5487,
-          "RetainedFrames": 5487,
-          "Rounds": 9,
-          "PerformanceSha256": "9cbebf45786cfa16145189abe7a442b690feb639142058e7456b2cf7c86f0e35"
-        }
-      ]
-    },
-    "aya": {
-      "ReportSha256": "5acb32b4d1062f2a42f8aa139d2a1ebcd60e334a5d81a6a0afda6b3b396f4206",
-      "Runs": [
-        {
-          "Role": "host",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 3254,
-          "RetainedFrames": 3254,
-          "Rounds": 4,
-          "PerformanceSha256": "816a9abd054b41bec1774206fc7fc7445c1f4e97870f10c934e9e0062a745b78"
-        },
-        {
-          "Role": "client",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 3343,
-          "RetainedFrames": 3343,
-          "Rounds": 4,
-          "PerformanceSha256": "dc5b3b659372a91f7650509b38f665a7266bf041ca5f5f950ef415dde9d1be7e"
-        }
-      ]
-    },
-    "aya-100ms": {
-      "Network": "balanced-100ms",
-      "PerDirectionMs": 50,
-      "NetworkStats": {
-        "client_to_host": {
-          "Rx": 4725,
-          "Dropped": 0,
-          "MeanDelayMs": 52.55
-        },
-        "host_to_client": {
-          "Rx": 12801,
-          "Dropped": 0,
-          "MeanDelayMs": 52.9
-        }
-      },
-      "ReportSha256": "0258929b33a39f827692cf25930ada63cba8c73c2223f032305a081070affd92",
-      "Runs": [
-        {
-          "Role": "host",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 3369,
-          "RetainedFrames": 3369,
-          "Rounds": 4,
-          "PerformanceSha256": "ab8a25a67da3061c15949c72d2aa4b34fc5d7fccab09726eee820d913f5c70e3"
-        },
-        {
-          "Role": "client",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 3424,
-          "RetainedFrames": 3424,
-          "Rounds": 4,
-          "PerformanceSha256": "1b37c41da7c0e56561728be9e5401f7812286e2eeeee0207e6abb46d4cb919b6"
-        }
-      ]
-    },
-    "practice-100ms": {
-      "Network": "balanced-100ms",
-      "PerDirectionMs": 50,
-      "NetworkStats": {
-        "client_to_host": {
-          "Rx": 5777,
-          "Dropped": 0,
-          "MeanDelayMs": 53.04
-        },
-        "host_to_client": {
-          "Rx": 15688,
-          "Dropped": 0,
-          "MeanDelayMs": 53.16
-        }
-      },
-      "ReportSha256": "8fa6fcc71284a60512b0f6d1a02672733037907a72cfaa27cb7f261672629def",
-      "Runs": [
-        {
-          "Role": "host",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 5486,
-          "RetainedFrames": 5486,
-          "Rounds": 9,
-          "PerformanceSha256": "10db4022bd890b3ccc650c8f3c7f349375aa97402b37b845ce70273228afb7fa"
-        },
-        {
-          "Role": "client",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 5646,
-          "RetainedFrames": 5646,
-          "Rounds": 9,
-          "PerformanceSha256": "ed34205cc57e4c383662d6a5eb5d38b823f3974892c250070471b45772a2fc92"
-        }
-      ]
-    },
-    "trade": {
-      "ReportSha256": "82a64f6c60a084a9ac50defdf5f6d3658cc7d10fed68e9931c4139da95a68f50",
-      "Runs": [
-        {
-          "Role": "host",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 3504,
-          "RetainedFrames": 3504,
-          "Rounds": 2,
-          "PerformanceSha256": "fe3b85c5e7e2a388e9132e171862bc01290989902f0a0913ca80a6cff653f4eb"
-        },
-        {
-          "Role": "client",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 6115,
-          "RetainedFrames": 6115,
-          "Rounds": 2,
-          "PerformanceSha256": "b524cfdcf528965019ad1ea52fd5042acc4b725232906a63bb434a952d9576d1"
-        }
-      ]
-    },
-    "input": {
-      "ReportSha256": "ab1f8067f76bba2c397c847e1e223b360443ef56913a43b221cdc1e0af9c4f29",
-      "Runs": [
-        {
-          "Role": "host",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 22937,
-          "RetainedFrames": 22937,
-          "Rounds": 8,
-          "PerformanceSha256": "ad1334eed826d5e09b500181cf77ee767d26fdc33926326d568a84fa749c8e34"
-        },
-        {
-          "Role": "client",
-          "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 33224,
-          "RetainedFrames": 33224,
-          "Rounds": 8,
-          "PerformanceSha256": "79b7a36637b59a6614ec1bafcc6b9ef4f3fc030338cac5ab7eaf265f4d8cf9a4"
-        }
-      ]
-    },
-    "smoke": {
-      "ReportSha256": "8105906311b39a58ac2d792e4bf9e71d163117eb97ce89d1cb49601b360f443d",
+    "timed0": {
+      "ReportSha256": "98ef9751ae2218e772b8e6ee278ced8ca38a2502ba3b2b5a6965810236056ff3",
       "Runs": [
         {
           "Role": "smoke",
           "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
+          "TestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
+          "LogSha256": "de7b72d27d8f1a54f41818da7588e47dd4397f4b854b156d9bad082f926d41c9",
+          "MandatoryMarkers": 10,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "3c54449373b017fd44c5a4a205f83018010036c840fb13c11914df3e4593b1db"
+    },
+    "timed1": {
+      "ReportSha256": "d4aeeb51b513b2a301957200d895911336cdad052a5b8c07178b4063eed73b8f",
+      "Runs": [
+        {
+          "Role": "smoke",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "d1e3eec6c7deac58bae5201a66f813211532a5c0ff41c84c7bb8e4647d32b24c",
+          "MandatoryMarkers": 10,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "8922ebb4f5c6a662e336ae84601b04ed96e9e32e59d64c57f87ae3d98248f356"
+    },
+    "timed2": {
+      "ReportSha256": "cad9565e15770ad13356e0dc33b8aec8456f08f57f60deb787ec8ed005dccd35",
+      "Runs": [
+        {
+          "Role": "smoke",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "d29280a5f41fc40e57f756d1cd3ed7c31fbf80fb56af4befa4b71054167c2814",
+          "MandatoryMarkers": 10,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "220e2a2bebea940eafade0a6ddb491aa2a7ef469d079e79e182ed93c35400b84"
+    },
+    "timed3": {
+      "ReportSha256": "c2a97296b143b327fad3f17961aa6ef0938103c460efc39dd0dbebec320a2acf",
+      "Runs": [
+        {
+          "Role": "smoke",
+          "Passed": true,
+          "TestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
+          "LogSha256": "b6d83d68d8cbe289ce8d06a74b968349c9dbf358f1e37fe252dfb3b9ef8ef5c3",
+          "MandatoryMarkers": 10,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "437592b1752de42b4c27643ad7fb84931ace79ccf79932e15b11b5f3607fe8c6"
+    },
+    "timed4": {
+      "ReportSha256": "2ece072e828e78d564ff0f08c89ff53cb02a9aa6fd1f49473c6bca398195189a",
+      "Runs": [
+        {
+          "Role": "smoke",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "2c596a470199e2c6366f1c42d547f445f185d6b07d3cac2ffa54f50557d18d70",
+          "MandatoryMarkers": 10,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "2aec42d437020d678bc1a1e43bf8f6d632ea585cef061b33414342863e3dfe82"
+    },
+    "timed5": {
+      "ReportSha256": "7d84e58aaa977e9a013163445edec07bad3b4158d472f38df577cfdeee2f7c60",
+      "Runs": [
+        {
+          "Role": "smoke",
+          "Passed": true,
+          "TestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
+          "LogSha256": "0018dafbb6d7e57155370005ea70fe29f964ce699e74c28a3a947adc0ad81973",
+          "MandatoryMarkers": 10,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "4d2d479dcf777d380264b18b89d99bf5371c488a1bc85a9dbb4be6ddd9583002"
+    },
+    "timed6": {
+      "ReportSha256": "ebaee94b85f390bdecc8e54c05e6c7cdc44aa06b08d6ef518d156b46ad8d3987",
+      "Runs": [
+        {
+          "Role": "smoke",
+          "Passed": true,
+          "TestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
+          "LogSha256": "2ff68f4f9cc34fd614a249ea8b81ec29bd0dd9d8382058e04c934b2ee532433c",
+          "MandatoryMarkers": 10,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "d6fcc3e83d910ee65bf8dacc4a5aea487c093bd4a2ef8340dba154ae063fdd9d"
+    },
+    "timed7": {
+      "ReportSha256": "1fff23571e98817790361410baa73ba18293bc7cb63b7c762bed0a2281b62985",
+      "Runs": [
+        {
+          "Role": "smoke",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "3c5c3ecc3bd63f1f7a1f0ceb0ad84392306deca9a232250da67f64f567f7baca",
+          "MandatoryMarkers": 10,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "fd4b9037bf01fcd61ec7a8fc9695a88ac289eedeac9c5c7f6e82bad5dd0cb5b6"
+    },
+    "bookFinal": {
+      "ReportSha256": "90054fec9a2d18ff58cd3ebc8224ea4993f71435acb522da49741cd91a1733fe",
+      "Runs": [
+        {
+          "Role": "loadout",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "257796c222d9d17cb16cf8a9f0a2c539fce10fec20b1f197e33b8368cbd1f2e6",
+          "MandatoryMarkers": 16,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "56cfadc83253900e3dee6f11a149a8bd7eace6c812aa641fae3127d0f35173ed"
+    },
+    "bookPrior": {
+      "ReportSha256": "907ff7e2b61bc7ccf8fe8dc3e58a394e4beeefa07b4f0e5643bd8eea15708087",
+      "Runs": [
+        {
+          "Role": "loadout",
+          "Passed": true,
+          "TestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
+          "LogSha256": "6eb6d13f72636c0d811d5010356e89d51c425d3364276f98c40d7b499603e0e0",
+          "MandatoryMarkers": 16,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "e1b1e74a87b7e42d2d1eae81edaac2a9971506edf1c4e98029895917f48cb53b"
+    },
+    "roomFinal1": {
+      "ReportSha256": "86037f9dc6fbca8d1c9765fd0d6020e4b77f1ef3c08d2770fee32514adce09a5",
+      "Runs": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "3503b525a72954469339a778c96254348495b0b8b7c922de92db5e68aad556dc",
+          "MandatoryMarkers": 53,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        },
+        {
+          "Role": "client",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "7e7d7bed11857b33be013445174582d1248c589df59f32622b8134ace07d7c8e",
+          "MandatoryMarkers": 38,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "818aae532de026084bbff8e58b152007ab6ca6e93252701003137435e36a01a5"
+    },
+    "roomPrior1": {
+      "ReportSha256": "e73525969852bda5d6518f60406cccfcf49c27bd763808e08d7f7a7ee2efe1d5",
+      "Runs": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "TestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
+          "LogSha256": "7552e08b2d9c2ed2147fb04832d730c794b8c89c01c045291cb85c851d06cf14",
+          "MandatoryMarkers": 53,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        },
+        {
+          "Role": "client",
+          "Passed": true,
+          "TestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
+          "LogSha256": "d562f77b03176130df03ab3762d90d22cd570a23a3321f76564e53831ffda14c",
+          "MandatoryMarkers": 38,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "152259838f96db89a0f42feccb41a757f51402d37183d41e37b4147f49892eb4"
+    },
+    "roomPrior2": {
+      "ReportSha256": "0d5ae897791ea7c1747203046081de69b93b8a29cedbdc729a791b0548e62132",
+      "Runs": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "TestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
+          "LogSha256": "1fa7b5680473d879a44ec3c5fbd0f112de81d3c566b6aa5e7ffdb321bf30bbf2",
+          "MandatoryMarkers": 53,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        },
+        {
+          "Role": "client",
+          "Passed": true,
+          "TestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
+          "LogSha256": "141c1cb76a5ca4ef806ffe814a7645a7ebbc2cda210c579e7b84e4691c0e718e",
+          "MandatoryMarkers": 38,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "85568900341d20863d9aaa19644a08b9089cde70bfe51b8430b5b652e8486d18"
+    },
+    "roomFinal2": {
+      "ReportSha256": "0acd2660067e9e14752190db0841880745fdabc00560b473ca9313ec9eda36e1",
+      "Runs": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "51760128a16c8f1d4276a9d678a32db94d270cdd1e626293838814f7fdf02452",
+          "MandatoryMarkers": 53,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        },
+        {
+          "Role": "client",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "9cff6f3a6c29696691f96e8416e9343158abf39122ecd2e54ac15c85e353c24f",
+          "MandatoryMarkers": 38,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "c9d8e2b6010e13e299e055717c35fea1aa0301f52ccb6865c2749ed77dfb7dca"
+    },
+    "lobbyFinal": {
+      "ReportSha256": "d8db7b02c9712e3dc93ed67cf30e1e285721461127c8a16af630adfef5ac6236",
+      "Runs": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "b4b81085f2126ef5ec8e41ee0ca308e1ecef969edd8de1469b1d7a56b975ca74",
+          "MandatoryMarkers": 131,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        },
+        {
+          "Role": "guest",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "de3a08a5c9374cc2f09ccd5ddcda7c2d9bf56bcc1a7a2bd3c48b52e9ed39f8a3",
+          "MandatoryMarkers": 121,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        },
+        {
+          "Role": "third",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "1d10b84b5b3616f29470e43dce30599c3e14027f47395e861016a0d01071eb95",
+          "MandatoryMarkers": 34,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
           "FormalSavesUnchanged": true
         }
       ]
     },
-    "appearanceCaptured": {
-      "ReportSha256": "b2e1c27459f1c38f70789279b4da730eea6c6a269489760577b12710cad8c974",
+    "storyFinal": {
+      "ReportSha256": "0fb183e928af1f63937074f43beb8f4f54d0824fbb7a4be846826cd9f620314c",
       "Runs": [
         {
           "Role": "host",
           "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 5268,
-          "RetainedFrames": 5268,
-          "Rounds": 4,
-          "PerformanceSha256": "e44c23517dc33d9fc27dbe5b0a7919ce4e02d98ff607da33387110d77e4020d8"
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "2616cf4ed51dc7fa1ba4d3d3c0f3ff7ff3c005bc8ffbc8a0d3172b8a0c677446",
+          "MandatoryMarkers": 73,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
         },
         {
           "Role": "client",
           "Passed": true,
-          "TestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 13771,
-          "RetainedFrames": 13771,
-          "Rounds": 4,
-          "PerformanceSha256": "ddffc58684749fecbb616acda69c714b90f539f3119b7caaf5623ed404d537aa"
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "5618b73f7f3254e13c99446d434bfbbac11eb361b0ec5967b6240356392c82e5",
+          "MandatoryMarkers": 48,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
         }
-      ]
+      ],
+      "TraceSha256": "3e0e309fe00cf54e3ff5df161741e789d8e43f30edff44cb23e050faedb12d31"
     },
-    "appearance": {
-      "ReportSha256": "e952d2d0120eb76de7d875e9be3bacfa72f2bc9cffbe3719b3f48d9eec444b93",
+    "elevatorFinal": {
+      "ReportSha256": "8d0df9e6370c7dbdb41aea7e151a95eb4014df01dec6cdd317533e1e6a380a9e",
       "Runs": [
         {
           "Role": "host",
           "Passed": true,
-          "TestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 4829,
-          "RetainedFrames": 4829,
-          "Rounds": 4,
-          "PerformanceSha256": "db67c23022a1181db77ab776d91f6087765a360580155f8082c0bbd68ed8fa08"
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "f87ea50bac8f9cf40684692ec0a39d2e6eab8f54ac539c81fc0d65fe7892605a",
+          "MandatoryMarkers": 115,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
         },
         {
           "Role": "client",
           "Passed": true,
-          "TestSha256": "8b08af7b3c86492945689ad464380d1737fa662f41e0abb249c6b5335fc5cde1",
-          "ExpectedMenuWarnings": {
-            "NativeMenuSprite": 8
-          },
-          "BattleErrors": 0,
-          "FormalSavesUnchanged": true,
-          "CapturedFrames": 12731,
-          "RetainedFrames": 12731,
-          "Rounds": 4,
-          "PerformanceSha256": "37da4090990b58bbedcfce5f2a5936ae2af337536c48c0b3f97bd385eb5bf01c"
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "99ce3ac36fd0bab94be0bbf24d7573b785b550f0e5e653f7c086b51c2f3f71da",
+          "MandatoryMarkers": 68,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
         }
-      ]
+      ],
+      "TraceSha256": "18ecb88f1800d19f0b44fdde536621b989a31847042891415e674b5baf85b90b"
+    },
+    "practiceFinal": {
+      "ReportSha256": "1911a798dbec45c4a9e03d1054555227d49fda66f389b388fc918eab88735357",
+      "Runs": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "ad0325b47fa039a859111aefb829b52f6ca954460c366ca67ad9edd72439921f",
+          "MandatoryMarkers": 280,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        },
+        {
+          "Role": "client",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "5d7cd85187b9740d8a398c3b904ecb39300d91d2f014ea47761d2ca4c7b62ef4",
+          "MandatoryMarkers": 191,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "TraceSha256": "a1cd21616a94ec00a0f5cef2c719cee18c4cd572621648149eb088f9febb85f5"
+    },
+    "practice100ms": {
+      "ReportSha256": "bc294ee979c0edf03fc1a20b857e7c227b769e280b105dbb7cf13055f0c3ae68",
+      "Runs": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "e641a262b927665016e233adf352fd9a84ab60394b24d64104838a3efb1587f3",
+          "MandatoryMarkers": 280,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        },
+        {
+          "Role": "client",
+          "Passed": true,
+          "TestSha256": "5f21db2e28a94e7932d44605ce06cdd26fc92ed19979da50d4a11558bba0a4ca",
+          "LogSha256": "9a5624291caab446e8e2f4dd3a95fddb8a7e4dc9288e86addb0ad058724eae32",
+          "MandatoryMarkers": 191,
+          "NativeMenuSpriteNotices": 8,
+          "OtherNonfatalNotices": 0,
+          "FormalSavesUnchanged": true
+        }
+      ],
+      "NetworkReportSha256": "f7081a4852eb84870048fb19cc0cd572b236d52f046e153c92505c3de1599133",
+      "NetworkDirections": {
+        "client_to_host": {
+          "received": 5777,
+          "dropped": 0,
+          "burst_dropped": 0,
+          "random_dropped": 0,
+          "forwarded": 5777,
+          "bytes": 235616,
+          "reorder_injected": 0,
+          "reordered": 0,
+          "max_queue_ms": 0.0,
+          "max_relay_delay_ms": 65.87520000175573,
+          "mean_relay_delay_ms": 53.06292331650569,
+          "mean_injected_delay_ms": 50.00000000291038
+        },
+        "host_to_client": {
+          "received": 15440,
+          "dropped": 0,
+          "burst_dropped": 0,
+          "random_dropped": 0,
+          "forwarded": 15440,
+          "bytes": 8235604,
+          "reorder_injected": 0,
+          "reordered": 0,
+          "max_queue_ms": 0.0,
+          "max_relay_delay_ms": 66.1343000101624,
+          "mean_relay_delay_ms": 53.03474289513158,
+          "mean_injected_delay_ms": 50.00000000291038
+        }
+      }
     }
+  },
+  "Screenshots": {
+    "screenshots/timed1/smoke/smoke.png": "b118b7aa51134cc54eb33c91c79eeeaced70d005afd33e90332e623c473b0e6a",
+    "screenshots/bookFinal/loadout/drag-1280.png": "ffb9c2c2b6b99f3af2cc13082fa4c885b157766808138b75faf084605059ec5a",
+    "screenshots/bookFinal/loadout/drag-1920.png": "9e7853058c8adb816b5454011d10574b975467ea8a246887ea2643601a396b40",
+    "screenshots/bookFinal/loadout/drag-2560.png": "edb766592a80b6b0ad889663e1f88cb5bedf11466964d793e4587092a8b48a9f",
+    "screenshots/bookFinal/loadout/encounter-challenges.png": "a3063c49a7f9ee45966afd9b0e339964910a06c4ebd164e2eda3b592017954ea",
+    "screenshots/bookFinal/loadout/encounter-practice.png": "1cc2297ce202243dca36e447e00dd3d14427aeffb2cf200a5a3d39a128a9997b",
+    "screenshots/bookFinal/loadout/loadout-spells.png": "057590430710f724ad67d8929e633a7ed2036fb702c4ac9eabc955bd624cf9ad",
+    "screenshots/bookFinal/loadout/loadout-weapons.png": "d2590e71486e0683ece4f931ef87410455ecd06b36f45be2b3fa05ad331781e2",
+    "screenshots/bookFinal/loadout/overflow.png": "0db92b37a2797957279092f2425c4d3f837885ee4d5af1ea550a0925d60d1c6d",
+    "screenshots/bookFinal/loadout/overload.png": "327ad3f35ea5cae83d0a2a9ac3b92acd1b186ebfb2374f249f22f3733b1a0dcb",
+    "screenshots/lobbyFinal/lobby/01-lobby-no-back.png": "ca8d81583d39b25160d9727c0f44db8490edf494d68d3ea3e8bbd57f70eff675",
+    "screenshots/lobbyFinal/lobby/01-viewA-create.png": "f571bc32ed1a07c35ed7438814c2f588e5b1d39e2980f02443f36eceda712d5b",
+    "screenshots/lobbyFinal/lobby/02-viewA-join.png": "7c4d84ba25c6370c6dff6f3a121d088587c883c6955f4ca76805fedb92f2f3a8",
+    "screenshots/lobbyFinal/lobby/03-viewA-settings.png": "b4f407f27dfbd1281f5a4c01268f17d55180fbd3a9f04a475eec827c70187d11",
+    "screenshots/lobbyFinal/lobby/04-viewB-room.png": "f3abcc35b0a0233086c1a99114f517ac522b0a34e2c13abdcbd2b02dbdcf75cf",
+    "screenshots/lobbyFinal/lobby/guest-both-ready.png": "c943db08cd96f4b5953956b8095ae5b1955a2be9fff9ad7878229eb89f2df5a7",
+    "screenshots/lobbyFinal/lobby/guest-entry.png": "5dd85e16f136c78ac652c90dab4668c8de9da2ec1d8c7907659e4b57edc5a5ff",
+    "screenshots/lobbyFinal/lobby/guest-join.png": "258919b6df3a41df8b82e08a93f272a640019d12174605c4021d6ff0f2648c8d",
+    "screenshots/lobbyFinal/lobby/guest-pause-settings.png": "798bab5bacc25ee24d2b3e64426fb3501ebc90d5e7c10444b74697616dbb444e",
+    "screenshots/lobbyFinal/lobby/guest-pause.png": "67b2c394b359ed94b152fe55da4ee4ed8ed5ef2a2c824d2738373b16b8774aa9",
+    "screenshots/lobbyFinal/lobby/guest-room.png": "57790d056b9e41ac6175b93282d50f9288eb9bd5b27154b3671a9710b9bbadf5",
+    "screenshots/lobbyFinal/lobby/guest-settings.png": "4e3cf7678b3042127d50a783e1dbf162c4f737dc6d154623aad9b28da91a57a0",
+    "screenshots/lobbyFinal/lobby/host-coop-settings.png": "59131ab03a28efd1a88515b4995be9f076b1bbd2c3eb6b5ddd58c2d4f6242802",
+    "screenshots/lobbyFinal/lobby/host-join.png": "3ee6ba267086e9d5eedecfefd979a863d3c97eaef66808a8448374d3eb75b19a",
+    "screenshots/lobbyFinal/lobby/host-pause-settings.png": "f44b544444392725205b561e40be6b3359ef2240cc5b59d7b4339acb3f48575d",
+    "screenshots/lobbyFinal/lobby/host-pause.png": "6fdd39a155514d4a7021aab5d9ab81c3704f707abfecdb57c6a4138918d5a575",
+    "screenshots/lobbyFinal/lobby/host-room-1440.png": "92cab4123acb117a651f654300535180f18c2b07054bf86760441c7fd2516b32",
+    "screenshots/lobbyFinal/lobby/host-room.png": "5063d5cee80425f88090f66f30277d5c130ead250272cfec21a9c9f5e0fc3eae",
+    "screenshots/lobbyFinal/lobby/kick_fix.png": "e1f17fcc3110206f562970bc62912907504e4eb38215c35a2fcedbce5d767b35",
+    "screenshots/lobbyFinal/lobby/lobby.invalidPort.png": "4a1e9673e67a91b954aa85d7cb9744c6b96511585cfb80962bf8e4a91f52baf4",
+    "screenshots/lobbyFinal/lobby/network.full.png": "52529c298905529b6092114163ce1863bdf1649f8c0d9af6c9b7a96a9f9cd3c2",
+    "screenshots/lobbyFinal/lobby/network.guestLeft.png": "051f5ecd44b64ff09ffe6b1585fddbca69c1767e2a9281969904b6fcf3d8c083",
+    "screenshots/lobbyFinal/lobby/network.kicked.png": "64750240d5cd6a4b2a1b8d091c3580966f53c1d91cc1f231c434c30b0cd19f30",
+    "screenshots/lobbyFinal/lobby/network.version.png": "8ef14d205b1a0d1e78b8252af40cfc4903467a1927d768b02105d1ddc0b7e548",
+    "screenshots/lobbyFinal/lobby/third-entry.png": "de59ddc0e0b894f7f2d836c0964a24c85a1c8a480c3dcbc449598ab5b6ab5435",
+    "screenshots/lobbyFinal/lobby/third-join.png": "6370246f9839e5d7203adf4d590a46589496ac658cf3b929fd257f204e9746f7",
+    "screenshots/lobbyFinal/lobby/third-settings.png": "6e4c6f1fcdf12a5a8abfd7c75416d4449e0e2c8386bed550f0cf96fe8a76be5d",
+    "screenshots/storyFinal/host/camp-host.png": "74cbe3a7efae133c448c2b15ea82a713f4529561f9e73ad0071a5a3405e58842",
+    "screenshots/storyFinal/client/camp-client.png": "b761b92b91f6861f6c7bd33290063ebe2bdc0aef2cf3a734c85d8fc3b13f58ee",
+    "screenshots/practiceFinal/host/apply.png": "1efea8033fc497e70a2618433c145bd171926a2cd7b4ba30e478baaf82338e2f",
+    "screenshots/practiceFinal/host/aya-selection.png": "e706085bb03d7516b14eee1ccc8f7091cfdb3c79bf7b0342ec4f1c3cfe308805",
+    "screenshots/practiceFinal/host/back-0.png": "0c747292b5f0d52f84b41e7cfd100d339aa5461f584fd5759b52145662a00b8c",
+    "screenshots/practiceFinal/host/back-1.png": "0c747292b5f0d52f84b41e7cfd100d339aa5461f584fd5759b52145662a00b8c",
+    "screenshots/practiceFinal/host/back-2.png": "0c747292b5f0d52f84b41e7cfd100d339aa5461f584fd5759b52145662a00b8c",
+    "screenshots/practiceFinal/host/camp-again.png": "aefcd72d571f6de417b058d397c214b5d318e1baba12eef74fc27e8dac0ad64b",
+    "screenshots/practiceFinal/host/challenge.png": "8340d003dbe6a022c1ff09795038580ad32500698b243108fcb14156ad657eb1",
+    "screenshots/practiceFinal/host/defeat-0.png": "58f35a9e6008f23d9e586e0fc511254b1f66ab2c832346546fac4c479f0ec3f1",
+    "screenshots/practiceFinal/host/defeat-1.png": "31da73ef7636a74661bc0dd8a30d4f571977d666115f7c35c4f0277d139ab4d5",
+    "screenshots/practiceFinal/host/editing.png": "bc3a77f3ef322674f4bfd1e147647a37a6d2d1ee8269342e3ef9857eb23e16ef",
+    "screenshots/practiceFinal/host/free-camp.png": "49269f5df7a4b473afff051a54edbc36d037fed5521f6b86bb5333e72c9568fc",
+    "screenshots/practiceFinal/host/guest-return.png": "ee1ebcbeafaeaf82896f7775e830b8c87a1232a15a9abe600147f21d8326379d",
+    "screenshots/practiceFinal/host/host-settings.png": "1f15e28777b2207dc00d0abe0d3824f4ddac93da4081241a106a73b73254444c",
+    "screenshots/practiceFinal/host/paused-wind.png": "8ced45b45a73b0d544dadd57b186312faf90493a61125d39eda4f8028a674517",
+    "screenshots/practiceFinal/host/repeated-wind.png": "c9b4819eaadfc398a1a5826ad92e1a33380f79b2004dab2f5038046691ec8413",
+    "screenshots/practiceFinal/host/restarted.png": "676d27198e2afe02861d5b6280b3ee109c9b2723cef282a22c5c990077d7a08c",
+    "screenshots/practiceFinal/host/resumed-wind.png": "a439f9d0470aec9570a65e9765f6b7e837ea5949a4cac01b647ba2d3bd150f00",
+    "screenshots/practiceFinal/host/retry-0.png": "7d03adb2bf1eb786b41fdecf04bbba917523ca7d4c95fcf7084aefa1d7866686",
+    "screenshots/practiceFinal/host/retry-1.png": "f442ca045de2b83f771b558077ccfdd502c3a0bc4fa4c4a62b68df7d0a841a33",
+    "screenshots/practiceFinal/host/return-camp.png": "a97c57d3ef5be13f519e3d7b5f4a110aee012b6c6eb5ec71cc25717e27b784e3",
+    "screenshots/practiceFinal/host/whole.png": "4e17ae78ac18b0dd2120d10d01bf03fa6c7b539ddfb2c5bc25e351f5d479df84",
+    "screenshots/practiceFinal/host/wind-0.png": "663a019b00bc0c310bf4435e42545c6170c8bc9cdd45b7eba2b5f83145709600",
+    "screenshots/practiceFinal/host/wind-1.png": "21c2f6e43629460d4a15aee1b3bf889bea44e289fd990858ef8a33b90eabebaa",
+    "screenshots/practiceFinal/client/aya-selection.png": "72c34678b60c3395768db4aef3dfac962701ee5dc886a30ad0818256308ae820",
+    "screenshots/practiceFinal/client/back-0.png": "c7709ee73d54590fe2183dd8e9fdc328b0a4fdb12a880e1d5435c40b81a90b41",
+    "screenshots/practiceFinal/client/back-1.png": "c7709ee73d54590fe2183dd8e9fdc328b0a4fdb12a880e1d5435c40b81a90b41",
+    "screenshots/practiceFinal/client/back-2.png": "c7709ee73d54590fe2183dd8e9fdc328b0a4fdb12a880e1d5435c40b81a90b41",
+    "screenshots/practiceFinal/client/camp-again.png": "c93d608b643b43c016d7396f1b075613d718ffc22c209b9705636a4ec6171cee",
+    "screenshots/practiceFinal/client/challenge.png": "627cd5d318154484f762067ab93cf98323ba60af8a1099d0e867ec980342173f",
+    "screenshots/practiceFinal/client/defeat-0.png": "99ef3af7af3f6f78844f8412e6134f63681b88bf074439b4061a385b439e60ff",
+    "screenshots/practiceFinal/client/defeat-1.png": "02848a94206c8dbbf9dd76f9b571c91ec29fbd1f6b810d2a71cbf967d5c0dcf6",
+    "screenshots/practiceFinal/client/editing.png": "776238732dc14ede55efff5c6feed3291b8796159246f7b15f6f52f5fbacf77d",
+    "screenshots/practiceFinal/client/free-camp.png": "2c702cc24e499108a82b7f0a15fc5cdc9d85f589cf99c28e3900c7353cbb6a42",
+    "screenshots/practiceFinal/client/guest-return.png": "3681ac16044f6db98498c3aa2fe41c853b5b2a36007bb9506aca357b8bc3761a",
+    "screenshots/practiceFinal/client/host-settings.png": "5f43a2376c2a585333d5e1e34802cdc139629c6005e15a7f8b2ad55caeb1e5e1",
+    "screenshots/practiceFinal/client/paused-wind.png": "e121d220a38b50f1640bc7e17ca033085b47f8bf09ce7252ede541d6f8e5c8df",
+    "screenshots/practiceFinal/client/repeated-wind.png": "9b5a5744ba579c97fd5491481f3a6ce7ef8d84ff3b415463f35dffa53cb63773",
+    "screenshots/practiceFinal/client/restarted.png": "abcff6bfc5bfada41ebcf4a06fd38c20181c73ac2b410efc8ec7bf12129f7217",
+    "screenshots/practiceFinal/client/resumed-wind.png": "f6128202ad92e4db3638db06e1f3bcbc080640d855a942045400c2f59df40a0f",
+    "screenshots/practiceFinal/client/retry-0.png": "5f9a690a8cd60f9c98ec8d559d9cecaa3cbf574c36c43872489a92d9f51794f6",
+    "screenshots/practiceFinal/client/retry-1.png": "f1afe7c82c01458ad70c4337b32d454a8446abac791a674b614d999487a8d884",
+    "screenshots/practiceFinal/client/whole.png": "c149fc374f257ed3eafbf771628d7c36c9798e1ea0edbb0d8ddfd6244650a544",
+    "screenshots/practiceFinal/client/wind-0.png": "69c8b6363d2bc92640ac738694cca2933783e0ef899b101a7bcd2585a607e19c",
+    "screenshots/practiceFinal/client/wind-1.png": "8c5237d6dc6e10b734eb2c81603d5c497a91122bad76e6c9eac896559ae7dc94",
+    "screenshots/practice100ms/host/apply.png": "1f50ab7f06a5e154fa39613c22b1b77b60460241c96447be9516b6a01292778a",
+    "screenshots/practice100ms/host/aya-selection.png": "d6c6e1a180a406dd776d7e7c7f6eb76441a23cd0a61fac883bd50f2a90591fb3",
+    "screenshots/practice100ms/host/back-0.png": "02dd2f412679cc621a35281ca9a616a992e324c3e9860a25efeadb131c4cb888",
+    "screenshots/practice100ms/host/back-1.png": "02dd2f412679cc621a35281ca9a616a992e324c3e9860a25efeadb131c4cb888",
+    "screenshots/practice100ms/host/back-2.png": "02dd2f412679cc621a35281ca9a616a992e324c3e9860a25efeadb131c4cb888",
+    "screenshots/practice100ms/host/camp-again.png": "26a1b9420ac7dd99efe3e1c9bd774723778f38efd613c5dd21433646459cdf8a",
+    "screenshots/practice100ms/host/challenge.png": "4270e96e33b3d798930738c74130fa2d8e8599a20c98c8b9feb4473224743896",
+    "screenshots/practice100ms/host/defeat-0.png": "4cf0c1eb390967e72450cebfaa9e22bb0ec69ecde1e1802bead7294bbb2775ca",
+    "screenshots/practice100ms/host/defeat-1.png": "923677aa61f4ada67e1ab618dd7fce1f64960eb00bb44b12679033d4863e3798",
+    "screenshots/practice100ms/host/editing.png": "f70c4903e3820cbbce050c97d13fcdbec86f815cf02f7cb01a5fc18e7c2d3311",
+    "screenshots/practice100ms/host/free-camp.png": "20df96d034d7d794d95c30bb0d633a9255ca027a8966f3ff93451f653be38baf",
+    "screenshots/practice100ms/host/guest-return.png": "d756d92b57f58d96aa5c519ab069d8a1c7db44aafb8bb6b93031975680c78da3",
+    "screenshots/practice100ms/host/host-settings.png": "e88fb5013651d181f5fda4996af16a51d5a89e7e95ea8a449a09aa1c03ee1c3a",
+    "screenshots/practice100ms/host/paused-wind.png": "9a1b7c44664dbf60f095394558f39af1c5fee151c4b419a99e5885706fbc1188",
+    "screenshots/practice100ms/host/repeated-wind.png": "f07cad6edfbc1835f28ffacffb4f174756e089270edd861a512fc5944eb27c2b",
+    "screenshots/practice100ms/host/restarted.png": "987da033bfccc41653c53a4ae2735a6407144c1111cec93f8e2c626e0799d314",
+    "screenshots/practice100ms/host/resumed-wind.png": "a9fb36b9600fb14d45370dc12a44cdb6142556c697d7f1fcd74a59623db5cecd",
+    "screenshots/practice100ms/host/retry-0.png": "64c347d757f1c31b2f0a54093f14aa2e35e166939f275cafa735b0903ea9f640",
+    "screenshots/practice100ms/host/retry-1.png": "a5b70ffbcafcd812ebbe8ec3f453bc28dfb77fc5c775b9d01ebc534efd0d185a",
+    "screenshots/practice100ms/host/return-camp.png": "40952e7f845992cac04e3dc78229b7cd8d44c2a2a60a4baf025eb3331a76b83c",
+    "screenshots/practice100ms/host/whole.png": "05266a50c8a123f6253a4417f8947a9084f437c434107742094312565b46e3b4",
+    "screenshots/practice100ms/host/wind-0.png": "065ac54eb8eea5bc3cfa83f136321351edef08de196a9124db31e2a8f3203561",
+    "screenshots/practice100ms/host/wind-1.png": "c4882bd09946d1e67523fb034d42332e50a2552bbba01b1731c1a6fac699c07e",
+    "screenshots/practice100ms/client/aya-selection.png": "a7edd3a27e20149c6f9df10590b08422739f2f7c4af92fc4c024198e8ff8a1f1",
+    "screenshots/practice100ms/client/back-0.png": "c1e2e5199f48f61f15abcb1af02b70e584c42fe7b33a95c2536249708f6967ce",
+    "screenshots/practice100ms/client/back-1.png": "14e06dad2789eb57a59cb363f68282d465089e974fb0cf07aa4adb9acbd969c8",
+    "screenshots/practice100ms/client/back-2.png": "c1e2e5199f48f61f15abcb1af02b70e584c42fe7b33a95c2536249708f6967ce",
+    "screenshots/practice100ms/client/camp-again.png": "5b5c1927d51596ef5cba515550f0c71c183cd7fce05f70a55e7496725f8a45bc",
+    "screenshots/practice100ms/client/challenge.png": "5cf1b694a3f39b446fb356565056244a44b69e3619f8dc44a2e50217cba3a743",
+    "screenshots/practice100ms/client/defeat-0.png": "fafac07bc19cb278764d25cbf8470588565cec2cc131cb315677756f0848337c",
+    "screenshots/practice100ms/client/defeat-1.png": "f4cd84e0a087742fa52bda2835fa17976dccfea8bcf3b35f7f5f9ea369f8f038",
+    "screenshots/practice100ms/client/editing.png": "db7e2f6fab2a3807add3a8455775cc5b5c4099a19719b1c49cdff2cdfefa49e4",
+    "screenshots/practice100ms/client/free-camp.png": "918046bdb926de0a5bf7685563db20e3581b8933edff348ed00c87f1d2ea16af",
+    "screenshots/practice100ms/client/guest-return.png": "0b35ad94da17ffcbf5a5f5789a4e45d001ecf9755bac7871b18d9eab1784920f",
+    "screenshots/practice100ms/client/host-settings.png": "d7e5fa1f9036c9737295c88e77d5ecf7269802e4540f8224ce452d3bcae56e61",
+    "screenshots/practice100ms/client/paused-wind.png": "5743d537bfd74151ac620ef3c9596213a1a522ba82d1bd9349f85fb1155eb3ed",
+    "screenshots/practice100ms/client/repeated-wind.png": "2045723df96dff4a02d9373890e8167fbda7bc99735fc7009304aa27867b900b",
+    "screenshots/practice100ms/client/restarted.png": "7a6ac7e5240d6edd222cd4415f9a9cd2a2f313260536e9b3b6def16347fd41d5",
+    "screenshots/practice100ms/client/resumed-wind.png": "bb255f6e5a2f5fede72cd873d4a04770ac8e476a7c8080da602bbafa0da38baf",
+    "screenshots/practice100ms/client/retry-0.png": "f319ca69b3d2d102fbca5dcc533ce57d0dc2a44e63f91d3529a957ab73ce04cf",
+    "screenshots/practice100ms/client/retry-1.png": "e9a8b87a3a4393651b544056a0e5eb5b18fb781794dda7eaf684b22f2f55b2b7",
+    "screenshots/practice100ms/client/whole.png": "5ea2808a70d2e55e2b50cb9670d92d24f1df2674fbb3112fe428efe8704b6911",
+    "screenshots/practice100ms/client/wind-0.png": "464b46e35671ed5f487001f82163a567cc0a1dfd7bfb7f136cc07a5d89b50571",
+    "screenshots/practice100ms/client/wind-1.png": "126b979ac72c8ee0b3060540d7559d8008d85f1462b2ccf65994ab389baa3738"
   },
   "Benchmark": {
-    "Previous": {
-      "Runs": [
-        {
-          "Seconds": 22.657,
-          "PrivateMiB": 2556.73,
-          "RssMiB": 1733.14,
-          "CpuSeconds": 23.078,
-          "PatchMs": 18174
+    "Clock": "进程创建后按约 25 ms 间隔采集 Unity 日志和进程内存。记录时间以秒计，进程私有内存、工作集以 MiB 计。操作系统和 Unity 缓存未清空，比较同一台机器上的隔离测试版。",
+    "BootMarkers": "MenuSeconds 取显示主界面。ReadySeconds 取主菜单激活且插件初始化结束的 ISOLATED TEST START。PatchesSeconds 取补丁完成时相对进程创建的时间。启动采样到就绪为止。",
+    "BootOrder": [
+      "Previous",
+      "Updated",
+      "Updated",
+      "Previous",
+      "Updated",
+      "Previous",
+      "Previous",
+      "Updated"
+    ],
+    "Boot": {
+      "Previous": {
+        "Median": {
+          "MenuSeconds": 20.143,
+          "ReadySeconds": 20.4303,
+          "PluginLoadSeconds": 3.977,
+          "PatchesSeconds": 19.194,
+          "CpuSeconds": 20.7425,
+          "PrivateMiB": 2564.2,
+          "RssMiB": 1754.45,
+          "PeakPrivateToReadyMiB": 2564.2,
+          "PeakRssToReadyMiB": 1754.45,
+          "CompassCreated": 1.0
         },
-        {
-          "Seconds": 22.534,
-          "PrivateMiB": 2568.42,
-          "RssMiB": 1743.39,
-          "CpuSeconds": 22.516,
-          "PatchMs": 17713
-        },
-        {
-          "Seconds": 22.692,
-          "PrivateMiB": 2572.68,
-          "RssMiB": 1741.37,
-          "CpuSeconds": 23.547,
-          "PatchMs": 17576
-        }
-      ],
-      "MedianSeconds": 22.657
-    },
-    "BeforeAtlas": {
-      "Runs": [
-        {
-          "Seconds": 23.38,
-          "PrivateMiB": 2558.85,
-          "RssMiB": 1738.45,
-          "CpuSeconds": 23.391,
-          "PatchMs": 17945
-        },
-        {
-          "Seconds": 22.81,
-          "PrivateMiB": 2588.52,
-          "RssMiB": 1758.0,
-          "CpuSeconds": 22.953,
-          "PatchMs": 17332
-        },
-        {
-          "Seconds": 22.657,
-          "PrivateMiB": 2557.85,
-          "RssMiB": 1741.7,
-          "CpuSeconds": 23.344,
-          "PatchMs": 18276
-        }
-      ],
-      "MedianSeconds": 22.81
-    },
-    "StartupComparison": {
-      "PreviousTest": "3df32fdac1af918a3d0c165650f83387ab1ba035bcec6172b268a64a2b757509",
-      "BeforeAtlasTest": "6acea698ca13c2abbd4aa85a3a4b935187b3a46071139b2f530e474ecab70357",
-      "Clock": "psutil process creation to the first observed SMOKETEST main menu ready log line",
-      "Sequence": [
-        "old",
-        "new",
-        "new",
-        "old",
-        "old",
-        "new"
-      ]
-    },
-    "Atlas": {
-      "atlasKeep": {
-        "TestSha256": "b7bf7cbb40be4bc36254354a0a3252a76052c4ca1d89646b1281e17f9e303d76",
-        "host": {
-          "FiveColorsMs": [
-            423.54,
-            386.42,
-            387.74,
-            383.22,
-            379.79
-          ],
-          "MedianMs": 386.42,
-          "RevisitMs": 17.49,
-          "RawSourceCacheBytes": 19602112
-        },
-        "client": {
-          "FiveColorsMs": [
-            359.96,
-            283.23,
-            306.6,
-            288.78,
-            298.23
-          ],
-          "MedianMs": 298.23,
-          "RevisitMs": 5.51,
-          "RawSourceCacheBytes": 19602112
-        }
-      },
-      "atlasDrop": {
-        "TestSha256": "b7bf7cbb40be4bc36254354a0a3252a76052c4ca1d89646b1281e17f9e303d76",
-        "host": {
-          "FiveColorsMs": [
-            459.92,
-            453.67,
-            438.26,
-            403.57,
-            402.36
-          ],
-          "MedianMs": 438.26,
-          "RevisitMs": 14.11,
-          "RawSourceCacheBytes": 0
-        },
-        "client": {
-          "FiveColorsMs": [
-            381.72,
-            330.7,
-            324.34,
-            317.65,
-            304.06
-          ],
-          "MedianMs": 324.34,
-          "RevisitMs": 6.8,
-          "RawSourceCacheBytes": 0
-        }
-      },
-      "atlasDirect": {
-        "TestSha256": "cd22404a887f21a83cd8d5628689f423bafa0fea39a7d38d1f3f908b75ba2a97",
-        "host": {
-          "FiveColorsMs": [
-            136.03,
-            147.84,
-            134.49,
-            114.78,
-            112.65
-          ],
-          "MedianMs": 134.49,
-          "RevisitMs": 15.49,
-          "RawSourceCacheBytes": 0,
-          "RgbaPixelsCompared": 49005280
-        },
-        "client": {
-          "FiveColorsMs": [
-            145.91,
-            74.75,
-            71.65,
-            84.93,
-            70.53
-          ],
-          "MedianMs": 74.75,
-          "RevisitMs": 5.69,
-          "RawSourceCacheBytes": 0,
-          "RgbaPixelsCompared": 49005280
-        }
-      }
-    },
-    "Practice": {
-      "practice4": {
-        "TestSha256": "cdbe00d1c1f55683bce17cd0baecdd24d7f631eabf741506c031aac982daf325",
-        "host": {
-          "FirstChooserMs": 76,
-          "ChooserThroughBookMs": 1242,
-          "FirstPauseEditorMs": 60,
-          "ChooseToBookMs": 1113,
-          "ChooseThroughFirstCombatMs": 9024
-        },
-        "client": {
-          "FirstChooserMs": 75,
-          "ChooserThroughBookMs": 2019,
-          "FirstPauseEditorMs": 201
-        }
-      },
-      "practice6": {
-        "TestSha256": "52d6787e8526635ee3a0635257353eb41deb349c4f9eca73ad91a426a3d1b3cc",
-        "host": {
-          "FirstChooserMs": 207,
-          "ChooserThroughBookMs": 394,
-          "FirstPauseEditorMs": 8,
-          "ChooseToBookMs": 114,
-          "ChooseThroughFirstCombatMs": 7418
-        },
-        "client": {
-          "FirstChooserMs": 196,
-          "ChooserThroughBookMs": 381,
-          "FirstPauseEditorMs": 6
-        }
-      }
-    },
-    "Lobby": {
-      "lobby0": {
-        "host": {
-          "FirstRenderMs": 715.25,
-          "OtherRenderMs": [
-            9.0,
-            12.37,
-            15.52,
-            7.19,
-            10.86
-          ],
-          "StartToCampMs": 4427.2
-        },
-        "guest": {
-          "FirstRenderMs": 740.13,
-          "OtherRenderMs": [
-            9.61,
-            9.08,
-            7.35
-          ],
-          "StartToCampMs": 3494.7
-        }
-      },
-      "lobby5": {
-        "host": {
-          "FirstRenderMs": 63.25,
-          "OtherRenderMs": [
-            12.34,
-            11.9,
-            13.45,
-            10.09,
-            9.85
-          ],
-          "StartToCampMs": 5040.5,
-          "PrewarmMaxSingleTickMs": 977.8
-        },
-        "guest": {
-          "FirstRenderMs": 66.6,
-          "OtherRenderMs": [
-            30.25,
-            9.32,
-            7.82
-          ],
-          "StartToCampMs": 4125.0,
-          "PrewarmMaxSingleTickMs": 965.4
-        }
-      },
-      "lobby6": {
-        "host": {
-          "FirstRenderMs": 97.56,
-          "OtherRenderMs": [
-            18.42,
-            10.99,
-            17.46,
-            9.93,
-            19.63
-          ],
-          "StartToCampMs": 4612.4,
-          "PrewarmMaxSingleTickMs": 783.3
-        },
-        "HostTiming": [
-          "58.21281 5004 884240384 host-send-True-True-3-4",
-          "61.62379 5503 884641792 both-ack",
-          "61.62474 5503 884641792 host-send-True-True-3-0",
-          "62.64255 5506 1012842496 host-send-True-True-2-0",
-          "63.64369 5530 1061838848 host-send-True-True-1-0",
-          "64.62704 5652 1050853376 host-send-True-True-0-5"
-        ],
-        "guest": {
-          "FirstRenderMs": 63.79,
-          "OtherRenderMs": [
-            10.8,
-            11.09,
-            8.01
-          ],
-          "StartToCampMs": 3704.5,
-          "PrewarmMaxSingleTickMs": 794.5
-        }
-      },
-      "lobbyF": {
-        "host": {
-          "FirstRenderMs": 47.11,
-          "OtherRenderMs": [
-            14.13,
-            8.44,
-            8.6,
-            23.29
-          ],
-          "StartToCampMs": 4780.1
-        },
-        "guest": {
-          "FirstRenderMs": 53.38,
-          "OtherRenderMs": [
-            18.05,
-            11.88,
-            7.97
-          ],
-          "StartToCampMs": 3729.6
-        }
-      },
-      "roomShip": {
-        "host": {
-          "FirstRenderMs": 103.76,
-          "OtherRenderMs": [
-            8.89,
-            9.26,
-            10.56,
-            13.22,
-            8.59
-          ],
-          "StartToCampMs": 5383.6
-        },
-        "guest": {
-          "FirstRenderMs": 70.32,
-          "OtherRenderMs": [
-            10.0,
-            11.1,
-            8.92
-          ],
-          "StartToCampMs": 3789.1
-        }
-      }
-    },
-    "ParticleDistance": {
-      "wind0": {
-        "midempty": 0,
-        "streams": 48,
-        "objects": 8,
-        "jumps": 16,
-        "peak": 417,
-        "firstSeen": 31365,
-        "birth": [
-          1.065,
-          18.181,
-          31.992,
-          40.349
-        ],
-        "far": 3480,
-        "path": [
-          0.007,
-          14.552,
-          21.371,
-          28.985
-        ],
-        "cross": 3530,
-        "live": [
-          0.008,
-          0.01,
-          0.01,
-          0.033
-        ],
-        "life": [
-          0.399,
-          0.49,
-          0.498,
-          0.5
+        "Samples": [
+          {
+            "Tag": "timed0",
+            "MenuSeconds": 19.547,
+            "ReadySeconds": 19.8442,
+            "PluginLoadSeconds": 3.725,
+            "PatchesSeconds": 18.4,
+            "CpuSeconds": 19.672,
+            "PrivateMiB": 2560.4,
+            "RssMiB": 1749.5,
+            "PeakPrivateToReadyMiB": 2560.4,
+            "PeakRssToReadyMiB": 1749.5,
+            "CompassCreated": 1
+          },
+          {
+            "Tag": "timed3",
+            "MenuSeconds": 23.24,
+            "ReadySeconds": 25.7729,
+            "PluginLoadSeconds": 4.919,
+            "PatchesSeconds": 25.659,
+            "CpuSeconds": 25.844,
+            "PrivateMiB": 2569.5,
+            "RssMiB": 1764.3,
+            "PeakPrivateToReadyMiB": 2569.5,
+            "PeakRssToReadyMiB": 1764.3,
+            "CompassCreated": 1
+          },
+          {
+            "Tag": "timed5",
+            "MenuSeconds": 20.056,
+            "ReadySeconds": 20.3573,
+            "PluginLoadSeconds": 4.027,
+            "PatchesSeconds": 19.241,
+            "CpuSeconds": 20.766,
+            "PrivateMiB": 2555.3,
+            "RssMiB": 1739.3,
+            "PeakPrivateToReadyMiB": 2555.3,
+            "PeakRssToReadyMiB": 1739.3,
+            "CompassCreated": 1
+          },
+          {
+            "Tag": "timed6",
+            "MenuSeconds": 20.23,
+            "ReadySeconds": 20.5033,
+            "PluginLoadSeconds": 3.927,
+            "PatchesSeconds": 19.147,
+            "CpuSeconds": 20.719,
+            "PrivateMiB": 2568.0,
+            "RssMiB": 1759.4,
+            "PeakPrivateToReadyMiB": 2568.0,
+            "PeakRssToReadyMiB": 1759.4,
+            "CompassCreated": 1
+          }
         ]
       },
-      "wind15pairB": {
-        "midempty": 46,
-        "streams": 48,
-        "objects": 12,
-        "jumps": 55,
-        "peak": 96,
-        "firstSeen": 24144,
-        "birth": [
-          3.628,
-          5.433,
-          5.987,
-          7.554
-        ],
-        "far": 5351,
-        "path": [
-          0.016,
-          0.043,
-          0.053,
-          0.075
-        ],
-        "cross": 0,
-        "live": [
-          0.03,
-          0.039,
-          0.04,
-          0.06
-        ],
-        "life": [
-          0.401,
-          0.49,
-          0.498,
-          0.5
-        ]
-      },
-      "wind15pairC": {
-        "midempty": 0,
-        "streams": 48,
-        "objects": 8,
-        "jumps": 16,
-        "peak": 100,
-        "firstSeen": 24712,
-        "birth": [
-          3.603,
-          5.414,
-          6.093,
-          6.93
-        ],
-        "far": 5514,
-        "path": [
-          0.016,
-          0.042,
-          0.053,
-          0.076
-        ],
-        "cross": 0,
-        "live": [
-          0.03,
-          0.039,
-          0.04,
-          0.044
-        ],
-        "life": [
-          0.4,
-          0.49,
-          0.498,
-          0.5
-        ]
-      },
-      "wind3": {
-        "midempty": 0,
-        "streams": 48,
-        "objects": 8,
-        "jumps": 16,
-        "peak": 103,
-        "firstSeen": 26144,
-        "birth": [
-          0.986,
-          1.609,
-          1.876,
-          3.013
-        ],
-        "far": 0,
-        "path": [
-          0.006,
-          0.02,
-          0.033,
-          0.061
-        ],
-        "cross": 0,
-        "live": [
-          0.008,
-          0.01,
-          0.01,
-          0.029
-        ],
-        "life": [
-          0.401,
-          0.49,
-          0.498,
-          0.5
-        ]
-      },
-      "wind3Imp": {
-        "midempty": 0,
-        "streams": 48,
-        "objects": 8,
-        "jumps": 16,
-        "peak": 114,
-        "firstSeen": 26401,
-        "birth": [
-          1.007,
-          1.68,
-          1.984,
-          3.352
-        ],
-        "far": 0,
-        "path": [
-          0.006,
-          0.019,
-          0.031,
-          0.061
-        ],
-        "cross": 0,
-        "live": [
-          0.008,
-          0.01,
-          0.01,
-          0.027
-        ],
-        "life": [
-          0.4,
-          0.49,
-          0.498,
-          0.5
+      "Updated": {
+        "Median": {
+          "MenuSeconds": 18.1135,
+          "ReadySeconds": 18.4126,
+          "PluginLoadSeconds": 3.8155,
+          "PatchesSeconds": 16.805,
+          "CpuSeconds": 18.797,
+          "PrivateMiB": 2315.7,
+          "RssMiB": 1557.7,
+          "PeakPrivateToReadyMiB": 2315.7,
+          "PeakRssToReadyMiB": 1557.7,
+          "CompassCreated": 0.0
+        },
+        "Samples": [
+          {
+            "Tag": "timed1",
+            "MenuSeconds": 17.838,
+            "ReadySeconds": 18.1354,
+            "PluginLoadSeconds": 3.679,
+            "PatchesSeconds": 15.603,
+            "CpuSeconds": 18.594,
+            "PrivateMiB": 2322.3,
+            "RssMiB": 1571.5,
+            "PeakPrivateToReadyMiB": 2322.3,
+            "PeakRssToReadyMiB": 1571.5,
+            "CompassCreated": 0
+          },
+          {
+            "Tag": "timed2",
+            "MenuSeconds": 18.01,
+            "ReadySeconds": 18.3103,
+            "PluginLoadSeconds": 3.707,
+            "PatchesSeconds": 16.073,
+            "CpuSeconds": 18.312,
+            "PrivateMiB": 2312.2,
+            "RssMiB": 1559.0,
+            "PeakPrivateToReadyMiB": 2312.2,
+            "PeakRssToReadyMiB": 1559.0,
+            "CompassCreated": 0
+          },
+          {
+            "Tag": "timed4",
+            "MenuSeconds": 19.068,
+            "ReadySeconds": 19.2865,
+            "PluginLoadSeconds": 4.049,
+            "PatchesSeconds": 18.953,
+            "CpuSeconds": 19.672,
+            "PrivateMiB": 2319.2,
+            "RssMiB": 1556.4,
+            "PeakPrivateToReadyMiB": 2319.2,
+            "PeakRssToReadyMiB": 1556.4,
+            "CompassCreated": 0
+          },
+          {
+            "Tag": "timed7",
+            "MenuSeconds": 18.217,
+            "ReadySeconds": 18.5149,
+            "PluginLoadSeconds": 3.924,
+            "PatchesSeconds": 17.537,
+            "CpuSeconds": 19.0,
+            "PrivateMiB": 2303.1,
+            "RssMiB": 1549.5,
+            "PeakPrivateToReadyMiB": 2303.1,
+            "PeakRssToReadyMiB": 1549.5,
+            "CompassCreated": 0
+          }
         ]
       }
     },
-    "ParticleTestSha256": "7c0bec91f4cac7f883cbcd40e4ed81ef35ac4cc7e37b0b462611f09e5c641c95",
-    "ParticleBaselineTestSha256": "85c5f19fd9070c187df5b53879f947925137a32370524f8e4865ab6136652390",
-    "FrameStore": {
-      "MaxFrames": 36000,
-      "BytesPerFrame": 272,
-      "NewBlockFrames": 1000,
-      "FormerFixedPayload": 9792000
-    },
-    "ReportBench": {
-      "0": {
-        "Sha256": "96ec9f710d6e7c83f6c6592b3845621fe681c2c97cc90677f124d00dac144232",
-        "before": {
-          "Milliseconds": 126.4,
-          "AllocatedBytes": 871208
+    "CampMarkers": "每版两组直连双开，按主客机共四份数据取中位数。RoomToControl 包含房间倒计时和默认剧情。Select 为接受邀请至选关界面检查。Book 为等待配装至书页检查。SelectToBook 为接受邀请至配装检查。ToBook 从进程创建开始。各阶段内存取该时刻的进程私有内存。",
+    "Camp": {
+      "Previous": {
+        "Median": {
+          "Startup": 21.5295,
+          "RoomToControl": 35.805,
+          "RoomToScene": 4.3699,
+          "Select": 0.2007,
+          "Book": 0.1011,
+          "SelectToBook": 0.3422,
+          "ToBook": 60.5525,
+          "MenuMiB": 2576.0,
+          "CampMiB": 3207.75,
+          "SelectMiB": 3241.85,
+          "BookMiB": 3272.1
         },
-        "after": {
-          "Milliseconds": 11.5,
-          "AllocatedBytes": 72984
-        }
+        "Samples": [
+          {
+            "Tag": "roomPrior1",
+            "Role": "host",
+            "Startup": 21.7659,
+            "RoomToControl": 35.7176,
+            "RoomToScene": 4.3106,
+            "Select": 0.2348,
+            "Book": 0.1013,
+            "SelectToBook": 0.3361,
+            "ToBook": 60.6545,
+            "MenuMiB": 2536.1,
+            "CampMiB": 3223.4,
+            "SelectMiB": 3269.1,
+            "BookMiB": 3296.0
+          },
+          {
+            "Tag": "roomPrior1",
+            "Role": "client",
+            "Startup": 21.6581,
+            "RoomToControl": 35.7504,
+            "RoomToScene": 4.4551,
+            "Select": 0.1864,
+            "Book": 0.1012,
+            "SelectToBook": 0.3343,
+            "ToBook": 60.5445,
+            "MenuMiB": 2587.2,
+            "CampMiB": 3192.1,
+            "SelectMiB": 3214.6,
+            "BookMiB": 3248.2
+          },
+          {
+            "Tag": "roomPrior2",
+            "Role": "host",
+            "Startup": 21.347,
+            "RoomToControl": 35.8596,
+            "RoomToScene": 4.3088,
+            "Select": 0.2023,
+            "Book": 0.1011,
+            "SelectToBook": 0.3499,
+            "ToBook": 60.5606,
+            "MenuMiB": 2570.7,
+            "CampMiB": 3267.4,
+            "SelectMiB": 3283.5,
+            "BookMiB": 3331.3
+          },
+          {
+            "Tag": "roomPrior2",
+            "Role": "client",
+            "Startup": 21.4009,
+            "RoomToControl": 35.9515,
+            "RoomToScene": 4.4293,
+            "Select": 0.1992,
+            "Book": 0.0986,
+            "SelectToBook": 0.3482,
+            "ToBook": 60.45,
+            "MenuMiB": 2581.3,
+            "CampMiB": 3180.8,
+            "SelectMiB": 3187.7,
+            "BookMiB": 3222.8
+          }
+        ]
       },
-      "50": {
-        "Sha256": "a4d5f800d715af70afd437c16d801f1ee7607549fd0d8400ffd5d7ca464d9a40",
-        "before": {
-          "Milliseconds": 79.0,
-          "AllocatedBytes": 2116000
+      "Updated": {
+        "Median": {
+          "Startup": 19.4849,
+          "RoomToControl": 36.3807,
+          "RoomToScene": 4.9696,
+          "Select": 0.2094,
+          "Book": 0.1186,
+          "SelectToBook": 0.378,
+          "ToBook": 59.197,
+          "MenuMiB": 2328.85,
+          "CampMiB": 3184.75,
+          "SelectMiB": 3228.05,
+          "BookMiB": 3262.05
         },
-        "after": {
-          "Milliseconds": 23.3,
-          "AllocatedBytes": 377432
-        }
-      },
-      "1000": {
-        "Sha256": "e676566a1a60d89a3b9fc5667ee577a8654dbebaa901d37360167ecbd8254599",
-        "before": {
-          "Milliseconds": 33.6,
-          "AllocatedBytes": 7676448
-        },
-        "after": {
-          "Milliseconds": 20.6,
-          "AllocatedBytes": 1004392
-        }
-      },
-      "36000": {
-        "Sha256": "4433f15e4d945b8bf792a909ac08b0770791603e0de8de348808f9ab2bf6b953",
-        "before": {
-          "Milliseconds": 548.8,
-          "AllocatedBytes": 166584328
-        },
-        "after": {
-          "Milliseconds": 328.4,
-          "AllocatedBytes": 24187208
-        }
-      },
-      "4200": {
-        "Sha256": "d72c39e33d515da378c9edf40f63ade7dea7b8f080318ddae4a7d11da75f6f93",
-        "before": {
-          "Milliseconds": 682.7,
-          "AllocatedBytes": 121850512
-        },
-        "after": {
-          "Milliseconds": 101.8,
-          "AllocatedBytes": 10688552
-        }
+        "Samples": [
+          {
+            "Tag": "roomFinal1",
+            "Role": "host",
+            "Startup": 19.5327,
+            "RoomToControl": 36.3444,
+            "RoomToScene": 4.8747,
+            "Select": 0.201,
+            "Book": 0.0994,
+            "SelectToBook": 0.3511,
+            "ToBook": 59.3083,
+            "MenuMiB": 2335.5,
+            "CampMiB": 3217.8,
+            "SelectMiB": 3244.8,
+            "BookMiB": 3298.3
+          },
+          {
+            "Tag": "roomFinal1",
+            "Role": "client",
+            "Startup": 19.6982,
+            "RoomToControl": 36.3813,
+            "RoomToScene": 5.0433,
+            "Select": 0.2038,
+            "Book": 0.103,
+            "SelectToBook": 0.3068,
+            "ToBook": 59.1615,
+            "MenuMiB": 2322.2,
+            "CampMiB": 3151.7,
+            "SelectMiB": 3211.3,
+            "BookMiB": 3225.8
+          },
+          {
+            "Tag": "roomFinal2",
+            "Role": "host",
+            "Startup": 19.4349,
+            "RoomToControl": 36.38,
+            "RoomToScene": 4.896,
+            "Select": 0.2532,
+            "Book": 0.1342,
+            "SelectToBook": 0.4427,
+            "ToBook": 59.2324,
+            "MenuMiB": 2349.4,
+            "CampMiB": 3227.5,
+            "SelectMiB": 3254.1,
+            "BookMiB": 3305.6
+          },
+          {
+            "Tag": "roomFinal2",
+            "Role": "client",
+            "Startup": 19.4371,
+            "RoomToControl": 36.4326,
+            "RoomToScene": 5.0503,
+            "Select": 0.2149,
+            "Book": 0.1386,
+            "SelectToBook": 0.4048,
+            "ToBook": 59.0759,
+            "MenuMiB": 2315.7,
+            "CampMiB": 3144.4,
+            "SelectMiB": 3167.3,
+            "BookMiB": 3214.7
+          }
+        ]
       }
-    }
+    },
+    "DiagnosticOnly": {
+      "Previous": {
+        "Tag": "bookPrior",
+        "StartSeconds": 20.3251,
+        "EquipCaptureAfterStart": 5.5767,
+        "PracticeCaptureAfterSelection": 3.2192,
+        "ManifestRows": 2855,
+        "ManifestSha256": "06852d842a816512b3dcdec28f83a90973844bed70e9bb51183234ee760d8521"
+      },
+      "Updated": {
+        "Tag": "bookFinal",
+        "StartSeconds": 18.6076,
+        "EquipCaptureAfterStart": 5.6078,
+        "PracticeCaptureAfterSelection": 4.8424,
+        "ManifestRows": 2855,
+        "ManifestSha256": "06852d842a816512b3dcdec28f83a90973844bed70e9bb51183234ee760d8521"
+      },
+      "Note": "Loadout 脚本直接打开配装，跳过首营预热。从确认配装测试结束到第一次选关截图含固定 3 秒等候和截图写盘。各测一次，不能等同于房间内操作耗时。"
+    },
+    "ElevatorShots": [
+      2,
+      2
+    ]
   },
-  "InitialSuiteTestSha256": "0506467a3463571dc61064e80ac8aee454960dd1ee54d0eb331c90bbbe2a2310",
   "EarlierRuns": [
-    "Rapidly enabling cold outlines without screenshots tripped an immediate post-unpause visibility check. The independent observer measured all eight renderers visible after 2 frames (33.7 ms). Only the isolated test was changed to wait up to one second for all eight. Earlier tests used InitialSuiteTestSha256, final untimed-input appearance run used TestSha256. All production sources unchanged.",
-    "The original lobby test could begin its countdown before the guest displayed the host badge. The final readiness test reverses the order of the last two clicks and checks the actual guest label, cancellation and a replacement connection.",
-    "In a separate test the client acknowledgement was intentionally held for 3.4 seconds. The host then ran a complete countdown. The block timings include a native local asset request of about 0.8 seconds.",
-    "A render-step distance cutoff cleared continuous wind on slow frames. A sparse host at 15 FPS still caused 46 mid-stream empty observations. Checking the spawn boundary and tracking that segment through interpolation eliminated those in the follow-up.",
-    "Two early practice runs stopped at the native focus check on a background game window. Only the isolated practice-return test treats both windows as focused for UIMgr.NeedReturn. The production DLL has no such patch.",
-    "Releasing the original pixels but still cloning them for each palette slowed down uncached recoloring. The selected variant edits independent readbacks in place, reuses exact RGB conversions and checks every output channel.",
-    "The first standalone test build detected a field written only in game code. Wind segment classification was shared with the render pose and tested for initial placement, skipping samples and sparse continuous movement."
+    "旧版首营背包用例走旧 CloseBag 消息，与当前的商店配装不符。更新为实际 Tab 入口，检查保存回执、页面关闭和行动恢复。",
+    "一次隔离电梯测试在房主窗口失焦时记录到两端分别发射 0、2 次。复测两次均为 2、2。仅在测试脚本注入电梯操作时模拟房主窗口焦点，正式版保留原规则。",
+    "未采用的预读试验为交换界面提前请求两个共享资源包。切场时加载会推迟客机开局，倒计时尾部加载的两轮房主确认均约为 3.45 秒。发布版不提前请求这两个资源包。"
   ],
   "Scope": [
-    "Local Windows game instances and loopback only. Network relay injected 50 ms per direction with zero configured loss. No WAN or separate physical controllers. Tests use isolated player files and native inputs or scripted clicks.",
-    "Production build and matching test build use the same gameplay changes. Gameplay reports are from the isolated test build. Temporary timed builds are listed separately with their own hashes and are not distributed.",
-    "Previous and BeforeAtlas compare executable launch to first observed smoke-ready log line on alternating runs. The latter included the optimized boot and lobby paths before the independent atlas change. No stable full launch or total process memory reduction was observed.",
-    "Lobby entries are single samples. lobby0 is the baseline, lobby6 is the stalled-ack trial, lobbyF is before the atlas change and roomShip is the final build. Moving work into the beginning of the countdown reduced the size of a single load step, without consistently reducing time to free camp.",
-    "practice4 and practice6 are instrumented runs before and after the book change. The first selector does more work. Timings are local UI markers, not physical input-to-photon latency. Confirmed battle warmup and both readiness barriers remain.",
-    "ParticleDistance uses the distance emitter on 48 trajectories. cross counts first-seen seeds inside |x| < 15 and -2 < y < 18 with distance over two world units from the two most recent local path segments. midempty excludes the first three and last samples. path is median, p95, p99, max. No frame-perfect image equality is asserted.",
-    "wind0 is baseline, wind15pairB an intermediate cutoff, wind3, wind3Imp and wind15pairC the measured implementation before moving the exact testable rule into RenderPose. Final DLL runs repeated the encounter, pause, retry and camp transition without tracing.",
-    "Atlas cold times use each of five palette switches once per role, followed by a return to the first palette. The subsequent comparison covers both color spaces and all RGBA values. The measured 19,602,112 bytes are the removed source cache. Finished textures remain cached.",
-    "ReportBench uses .NET with synthetic inputs and the same Newtonsoft.Json assembly. The 4,200-frame set consists entirely of hitches. Numbers describe transient allocations for writing a report, not process working set.",
-    "NativeMenuSprite is the known stock menu warning tracked by the game test harness. The comparison with gameplay patches disabled also exhibited the warning."
+    "测试版和正式版使用同一组生产源码，测试版包含隔离驱动。双开及三开使用本机回环网络。100 ms 指两个方向各注入 50 ms 固定延迟。未覆盖真实公网、独立机器或实体手柄。",
+    "计时只涵盖本次本机采样。启动收益不代表冷启动承诺，主菜单的内存差异不代表整场峰值。保留所有对照样本，包括较慢的一轮。",
+    "旧版和新版均出现原版菜单精灵资源缺失提示 NativeMenuSprite。通过用例均未报告致命错误或战斗错误。上一版协议 29 的验证另见 verification-29-flow.json。"
   ],
-  "Screenshots": {
-    "screenshots/appearance/01-elevator-after-boss.png": "272a3191b5f406a7c50ba9d1983d21613124133f1600ab8b6277d6e848044452",
-    "screenshots/appearance/02-ready-prompt-size.png": "0722bdd00869fee715b77dd4ddd563ec9a70fd32dfd91e18ddea98c953114005",
-    "screenshots/appearance/02a-compass.png": "9ea2d94a61d97c4551b1aaff557833c35e17931a2f2084278b0183692145af21",
-    "screenshots/appearance/02b-equip.png": "39a99a4b2adecca8fb92551f0e33b57a7844098039a7294fa3ad3c9f26d62d9e",
-    "screenshots/appearance/03-characters.png": "f55ab43c6bb6efb381c82864a819ea14135e3dfe976e14fc791378a8680b4914",
-    "screenshots/appearance/03-outline-off.png": "5eb534b148d63323ac8229fbc824b3b39efd1f1f3196e22fd275a24b19710791",
-    "screenshots/appearance/03-outline-on.png": "02aefa9026f5dc2e1582512468b92e34ce08fd1bea1085a92b3841b4a845b2d2",
-    "screenshots/appearance/03-settings.png": "43e7b4cae6465ad3a03c020f45be34c93010020a14b0fd28273d0517835e88bb",
-    "screenshots/input/actions/guest-battle.png": "d00f3dcb9520d451e2b735c54a32a47a21d98df1b561081b7b75e5402d49e98a",
-    "screenshots/input/actions/guest-camp-personal-loadout.png": "96c00753cf68f793b496b6e55c913bdc50c79e8f3f6af2c47fb363a4bb7292ae",
-    "screenshots/input/actions/guest-camp.png": "64d044b894bc4f8441a50a69477d55f8b434d4761c41f590bbe0ea44872f1bef",
-    "screenshots/input/actions/guest-elevator-gamepad.png": "d0ce711b774c53cc0ed4c84e7acb351419ee2191e5e618f72b4ff95c351b21bf",
-    "screenshots/input/actions/guest-merge.png": "0d68b52a0215eb8a6f3b38e7f112b5359c3117a6551b19713110ead46222f030",
-    "screenshots/input/actions/host-battle.png": "e26aea9f0c979b94f4f0fefb30356112218302656d03402a94a477770562e11c",
-    "screenshots/input/actions/host-camp-personal-loadout.png": "c7f7e4c700233e3932336978b7c75131828723dd830d9327b4fc57caf5ffa3cd",
-    "screenshots/input/actions/host-camp.png": "93768ceee5e70d1d4edb4f3cd84ac18fc1535c29ed29b5609b60fef7a0e26648",
-    "screenshots/input/actions/host-elevator-keyboard.png": "754146db40f9c1446e8563c5acc6e29b4440677f34b4f4924f5581a60b73f77d",
-    "screenshots/input/actions/host-merge.png": "e94d8597988a514aef3c141721dbcf98f14cbc3f58a3d3e0b6ea6b3893c320a1",
-    "screenshots/input/client/first-camp-guest.png": "23f46b2f5ed1af6e0d4115498c3f4dce321bfa5fe6c9f74335e616f9d17f51d8",
-    "screenshots/input/client/invincibility-warning.png": "95452b6df7c293f4fe99dda332be7551a3436c09c2894434dee89d7311ee0a1a",
-    "screenshots/input/client/return-camp-guest.png": "8f1fdf65ebf7a7e1f1b96f7e42fc0e0fa6bb6f214d68c1994992e0a050808556",
-    "screenshots/input/client/return-hints-guest.png": "a1b047be3f1c4c23b475d9a8558cc4449f0d2362a8db6efd51fc9949e46e60b9",
-    "screenshots/input/client/settlement-1-guest.png": "124301884e9bc4b456e482839dcb2901a1bb21f2e49972cdb1dc4e15bae5b018",
-    "screenshots/input/client/settlement-2-guest.png": "6542af94d46b87c74640d42e0f744a30a4598232995cc373e2c3ae8c38b8f82f",
-    "screenshots/input/client/split-hints-guest.png": "4c9e98d76bced13f81f7bb017acce941de2881df9e95ee8cd9402c4392609225",
-    "screenshots/input/host/first-camp-host.png": "a279175328182854a5427ea0b8e2cc1b59e3fbb76aa235a75672c057ce7c792a",
-    "screenshots/input/host/invincibility-warning.png": "34e6fe130fb01f15f2403904fae9efb417c5392bd9ddf6e4d9cba5483e2aabb6",
-    "screenshots/input/host/return-camp-host.png": "49bc433c1ac3dcdfc69cea8bdb8899972bd5271dbcf948a81bee99e7697aea33",
-    "screenshots/input/host/return-hints-host.png": "a11e7ad454559ec2b811e83f02017dd367f9e808765a79400b3ea8f3b612407f",
-    "screenshots/input/host/settlement-1-host.png": "7b49f1f545f22323ff9964468b936dffd802e403d074fa8570266c2de9a64475",
-    "screenshots/input/host/settlement-2-host.png": "48e31d0221b8a977db33c5ba532ad10c09358e964b21d1f247224a8561987334",
-    "screenshots/input/host/split-hints-host.png": "68ddc09cbf5a18de6084856d0e7fcfe3fb9e1158b25c9a8a977addc68cbe213d",
-    "screenshots/loadout/loadout/drag-1280.png": "9b3c83f7f471d1e991e0bb92e2844c816271f9b1043a76ba86e5c67bd058cff7",
-    "screenshots/loadout/loadout/drag-1920.png": "6038ccecd6f618ca0d6534b4afbedc9af8e21ca19f05e89c1991f5f53ebd7824",
-    "screenshots/loadout/loadout/drag-2560.png": "e0416e1aac85ba997fae7d89cfa5641256e40d0753d690e6503ce6c098d4f067",
-    "screenshots/loadout/loadout/encounter-challenges.png": "33baa3a17e49367ca97e069f2dace901c4f448b5acade339e885f3ce0f428b3d",
-    "screenshots/loadout/loadout/encounter-practice.png": "9b32af450c60dcb33b8ebc601053e496167438c6d7462025896800c2e65fc7ab",
-    "screenshots/loadout/loadout/loadout-spells.png": "836f7d74467afbf842177276db6bf1ecfc005e28d814d2ce6e45c1cd48c041d4",
-    "screenshots/loadout/loadout/loadout-weapons.png": "fb0c159ce6d5a1033c2263dc98dc9e31babca1aafcb4be0e65b7e3c7f039e562",
-    "screenshots/loadout/loadout/overflow.png": "ebbab83687d3a564a19db0dce82c7d2de2576239f77cb8cb306838cc93019002",
-    "screenshots/loadout/loadout/overload.png": "3c36d49b2838c9619c36fc3f577c90f72f661ef06cc59160f28b3b55b96fa270",
-    "screenshots/lobby/01-lobby-no-back.png": "49a346514efc6681e41316fb0e071f3d1723afeda72179755273382ecba3adb7",
-    "screenshots/lobby/01-viewA-create.png": "7f232d081596ae3cb50f2f8faf5c7853bcc508ac79d1a32db7ebbcb5ec8f305e",
-    "screenshots/lobby/02-viewA-join.png": "e0072e4becab2b81fe27e394c63a68983efb7e82b44d3ffb1915cd001e9613a8",
-    "screenshots/lobby/03-viewA-settings.png": "3a8da8117841bf027c1462d5e5dd8fb8b6bef440aa3861e749a28d1a56009d70",
-    "screenshots/lobby/04-viewB-room.png": "e63c08751196773f1df499e86de0433d8be39b919553c15b04f8c9202f6d94ae",
-    "screenshots/lobby/guest-both-ready.png": "64a0233c3539a739f49233866b806b622257a0189fce89ae795b092dfde453c6",
-    "screenshots/lobby/guest-entry.png": "1f42dae25cd4193ab08b8f47fbae240a1844f5a5325ff6430a7fa517afe25959",
-    "screenshots/lobby/guest-join.png": "2822fff661ccb18ba6e51388dd0279e6f3e3d5050b9685291fbbcfa866dc63c6",
-    "screenshots/lobby/guest-pause-settings.png": "54f14b549601e7437fd827a89f328f917a5639e84d88e4e0c7b97b42c723921c",
-    "screenshots/lobby/guest-pause.png": "85f6bf062cf741e56cce77634a33642f0ca1453f872e7e79cdaf1ab3e034b600",
-    "screenshots/lobby/guest-room.png": "37031e776808938e21166db7029cda41661b6ff87a3ed46e7398a313e6f4ab6b",
-    "screenshots/lobby/guest-settings.png": "105915615a015e54c6667ebbde490d0ad16a351a85c10cae6b5d0500975b0213",
-    "screenshots/lobby/host-coop-settings.png": "8c8655efc1fb98231d343198839d7691ff336a1861d2739b3b357e9de3e1a76c",
-    "screenshots/lobby/host-join.png": "6236f662b346d814eccf3704406541caf2eff631873f8311a91e1e654174f5ca",
-    "screenshots/lobby/host-pause-settings.png": "10d74dd53611956925427510246aa1a694baed9d57c616a5f467dfc97be52536",
-    "screenshots/lobby/host-pause.png": "6020901f6622413acf8f5d7e42e7840462c332e9a6ad5a1b4a76e8553ed73e90",
-    "screenshots/lobby/host-room-1440.png": "84230194f8346f39331f5613da4b3bdffc20fe7b6fd36366bd9272211085bc7b",
-    "screenshots/lobby/host-room.png": "1b63e28e48ce1e85801098f73a6adbc48396191bb63c983597c9e2152692bd06",
-    "screenshots/lobby/kick_fix.png": "c4b7d103b0f186e3222a96e1847c6c071a4fcab633a481445ea4e48fc4844059",
-    "screenshots/lobby/lobby.invalidPort.png": "ce3b3deba125f2a0023496e7b834ec2947d60c693cf0ff1043abbc909f6e51c0",
-    "screenshots/lobby/network.full.png": "ed765215707da835c684199d262e3828c56cec2f56d8487de33e48b13ec2af3b",
-    "screenshots/lobby/network.guestLeft.png": "c00b1ccdfbf44d16edebc156a0447afba5ae0f03563f7c84466421f0c4c4df2e",
-    "screenshots/lobby/network.kicked.png": "0dde4067a2b29eb929765d013a23363cfaf770ab2129053dc0ae62b4891f0350",
-    "screenshots/lobby/network.version.png": "8b9082f04cd033630a04b05e67d2dbddbe3267d8162d3e3d1c549b8db2511e91",
-    "screenshots/lobby/third-entry.png": "831aac6c1345959a6d71aa182818ae96a4b97bb6c5a323ec40640f52c7115ac4",
-    "screenshots/lobby/third-join.png": "b2de368d34e90089dfcc0e4210e2270a54ea9f1b865676748adc6d958f5215fc",
-    "screenshots/lobby/third-settings.png": "332117f8e5d6e8239173c8479fba06bdb1bd8592f0feda279d2e0b28e664b3c3",
-    "screenshots/practice/client/aya-selection.png": "4fff48bce9352f7a6256adad0a8077b64320227b39e5aec4f57d08d0edae9cd4",
-    "screenshots/practice/client/back-0.png": "b839238375adc47303d80c19c16bc19b6ec3dea1210ec668d202f0a6e37f6754",
-    "screenshots/practice/client/back-1.png": "b839238375adc47303d80c19c16bc19b6ec3dea1210ec668d202f0a6e37f6754",
-    "screenshots/practice/client/back-2.png": "b839238375adc47303d80c19c16bc19b6ec3dea1210ec668d202f0a6e37f6754",
-    "screenshots/practice/client/camp-again.png": "7dc4b2b4bda8e3477a3b866297d71ad9393c64760b0e75635a7642f53c4d7670",
-    "screenshots/practice/client/challenge.png": "fe1af902dbd3e5cf4169bb5100d1991ae19fe52c4621efdf9c3bd8377558882c",
-    "screenshots/practice/client/defeat-0.png": "392442a870dd3965d536d6ad926e569498cfdd0ff2d7cf37b462dfa3ac0e8633",
-    "screenshots/practice/client/defeat-1.png": "80d2efa1b7891f76661448e8a2ae7e3f7ff4cd34e1c57f273783dbf5e0191102",
-    "screenshots/practice/client/editing.png": "131e4d4e6feb96568c9bf6e32621d42420b0d95a40bcde708a357b6335486d7a",
-    "screenshots/practice/client/free-camp.png": "92e683efa254ab7e0bfd4905f107683dce1de5766e767538f8f2ad67df618e93",
-    "screenshots/practice/client/guest-return.png": "9418526e811222134483cc55fea4c8932597acca89792c81bd617394e6388edd",
-    "screenshots/practice/client/host-settings.png": "fd3940b47d43e85acc1ac32d0001ee0e5150b5c47cb96cfff30ab6314d1b104a",
-    "screenshots/practice/client/paused-wind.png": "65e57ad563f8680357caf221db2650e13dc8cacf176e501e5d8d2090e7952916",
-    "screenshots/practice/client/repeated-wind.png": "a710f9e7246f78babf7bb787c6a66384f34dcbc5ae483377a990104063c13428",
-    "screenshots/practice/client/restarted.png": "6dfc57c87740cbef1ceef9e8e61b05d4077a50e9ce6efb14661a2d6829ac9943",
-    "screenshots/practice/client/resumed-wind.png": "6a8d31df97b33d67f704375ccf35a04f0772b61b2a83dbef35cb313299733a85",
-    "screenshots/practice/client/retry-0.png": "a6c06a16272e6755f388d4e7a76f5122db3cc4021d3b4449418baac4edb12990",
-    "screenshots/practice/client/retry-1.png": "4e9840a94e18fb7a72575abf5dbf283449632ec19d83ba984598b36d100dee7e",
-    "screenshots/practice/client/whole.png": "4fbf4b53c160ecfa713b6a55c3969d904695f8f09e5923c2f84632b3371744cc",
-    "screenshots/practice/client/wind-0.png": "374bc46717c07d5755d2ba28cfd45e5a794d2d7da0e4c429cc09cbbbdae7bc2c",
-    "screenshots/practice/client/wind-1.png": "987ccd1f9a089299cfa649a00c7a6859673fa2e4f9b5f75df5693f6c6e4f643e",
-    "screenshots/practice/host/apply.png": "3bb1bc32be53eb7a533183f66d29247ffc49eaa302cbb799f02b2d7767d8ccfa",
-    "screenshots/practice/host/aya-selection.png": "50ee1a194386f9e10632877c87cadf337418bfd26eb4c158d70c3879177dbae4",
-    "screenshots/practice/host/back-0.png": "7ec9f3e9726b5ecc2503d214227bc0600292b936db6ae6ee4d9035ab7ad8dfdf",
-    "screenshots/practice/host/back-1.png": "7ec9f3e9726b5ecc2503d214227bc0600292b936db6ae6ee4d9035ab7ad8dfdf",
-    "screenshots/practice/host/back-2.png": "7ec9f3e9726b5ecc2503d214227bc0600292b936db6ae6ee4d9035ab7ad8dfdf",
-    "screenshots/practice/host/camp-again.png": "b2711e6108487ceda5f07c887d83281460fd56fc8c24b140d4f9c9c921e6186d",
-    "screenshots/practice/host/challenge.png": "b15196052dcda4516b5c3f24a8d7d76ae8865650cd5b0dcab551e7851b162fc7",
-    "screenshots/practice/host/defeat-0.png": "49dcad23e115c47c7d84fe31e1e0cddfbced48f6c4bea26c09013d09d34b56b8",
-    "screenshots/practice/host/defeat-1.png": "f3d5781124a1039bb7a56388ba72e9ddbff4f980d89345a3dc41120a428d142b",
-    "screenshots/practice/host/editing.png": "3f3db17a04c3dacb17fa2b0c0f197555002aa29c7563e51441e21b852978bce7",
-    "screenshots/practice/host/free-camp.png": "b78b6081c013ed7b55612ef95dc4942d98e23ff2f93ce1d98dc94987fe0d5e55",
-    "screenshots/practice/host/guest-return.png": "8ec2486ec4ab55ffea4517dedd7c1e9713f020e8b2bff722dad8390e272b5265",
-    "screenshots/practice/host/host-settings.png": "3e61cd589429d97c67e0b4935d225dc582df811000492c0c212f49c52d1c2747",
-    "screenshots/practice/host/paused-wind.png": "68b134e551117345343698e741c2861d13baa4f561270edbf6e4f4feb4ee3ac8",
-    "screenshots/practice/host/repeated-wind.png": "ec7001d3e0eb0502ed9e8caa4ac3411eae5e0ee38052851fa01bd5fd5e5de2d4",
-    "screenshots/practice/host/restarted.png": "cc894970820310bbd87365f9e2b0a899f97a4fa1b7b85e286ef41d721ee6995d",
-    "screenshots/practice/host/resumed-wind.png": "389cfe722d35902b4a1e4f0664867bc2f9b15722635ada5996d28b2794615ca7",
-    "screenshots/practice/host/retry-0.png": "96d430f4d305b2434d8aadcda020979ea6986481dad52c4b32a479ef9c835866",
-    "screenshots/practice/host/retry-1.png": "98783997ed6ac0289c99078d278ef69b7c3b840e5df95f6cc1378aae4097537f",
-    "screenshots/practice/host/return-camp.png": "e5dc73f23e29969adf0dbd1708dc73cd8f6f231d98ecae9952d97a22b4a827f7",
-    "screenshots/practice/host/whole.png": "39341dc7abd3d8c29e677bde0957bbfb645915be108a535a54a28da4a2936792",
-    "screenshots/practice/host/wind-0.png": "f52d6ffbb86edfb46653fd69af90de9f47df03f7e96da4130f1432678b62c3dc",
-    "screenshots/practice/host/wind-1.png": "b0691131cd55fe73ea4f11947b81dafe728a67efb97ca919d47139303c7eb7a4",
-    "screenshots/practice-100ms/client/aya-selection.png": "191ce2ef77e9fa2c4d8c870531ac485ae5a32484cae3ef2d4756147e7c7a768a",
-    "screenshots/practice-100ms/client/back-0.png": "a9a248c93078da78ac3edfa7f57580114aeb6d7affc1f8413da97b45b4ce22c8",
-    "screenshots/practice-100ms/client/back-1.png": "6e443835ed3050fa81eb122e026c3df79228f4ecc12fe911a7ea93d14c39b612",
-    "screenshots/practice-100ms/client/back-2.png": "a9a248c93078da78ac3edfa7f57580114aeb6d7affc1f8413da97b45b4ce22c8",
-    "screenshots/practice-100ms/client/camp-again.png": "efd4a1a305ee761fc89555f18d13d241fc17b72e0196631d120d92053ab186d4",
-    "screenshots/practice-100ms/client/challenge.png": "de17d331c75ee4d2478cd030e2688b4ef4355b4d5979675949f7c90cc2296d3c",
-    "screenshots/practice-100ms/client/defeat-0.png": "cdac0ce2a4bb95d01948d89b218593dd25b27c6ec02026017b96468ffde09807",
-    "screenshots/practice-100ms/client/defeat-1.png": "0884c91a46d583f98041dcbcb4221d2cb5a082ac6a2d1dece0eddfe5603d41ff",
-    "screenshots/practice-100ms/client/editing.png": "69a74eb9352a324d5ef010fd2bbe6743044ebe9d5f6bdbe15c7f8ec64d5f5262",
-    "screenshots/practice-100ms/client/free-camp.png": "8b35ca5c4e51eec0225600ecf4bc2a7f2c9e165b920eaf30b433fa0495f20f60",
-    "screenshots/practice-100ms/client/guest-return.png": "ae1594de3cac38364186930327a1a7cdc18cb187f7194a0c47dc2354b57fc152",
-    "screenshots/practice-100ms/client/host-settings.png": "7b72a3262ddac717d51113dc5fd03cec3c65f38365acecb14566dc28338783fd",
-    "screenshots/practice-100ms/client/paused-wind.png": "a8d5bde07aa202f51e7d5932fab7b96fee6033337fdf9ea28a4653fe58e5ad85",
-    "screenshots/practice-100ms/client/repeated-wind.png": "1db6edfe093220e8afa9a0f999e47216fac724325d2e789fd1c15dac3d345db2",
-    "screenshots/practice-100ms/client/restarted.png": "af2190f40746114a5b8ee01a54bfe5c00a80444dd6f94a58b809f7b268c08a69",
-    "screenshots/practice-100ms/client/resumed-wind.png": "f9dfd37fab07d82181a589890ba19fd696d74074c38834d7786af28b8df64522",
-    "screenshots/practice-100ms/client/retry-0.png": "13954ac578c34d11622d193bf64c1b0d1d51da279e3423633f08322a5b34a4d1",
-    "screenshots/practice-100ms/client/retry-1.png": "b36f706d050d3f3412b24c4f6702f61f3302facabeb9ad0e9c3ca4ab0da0ced9",
-    "screenshots/practice-100ms/client/whole.png": "d474111490187e15a76fca36fb543f0959723c40008799b716c48290d9488fd5",
-    "screenshots/practice-100ms/client/wind-0.png": "bc7b593349d159384ddeefa13a73497de4b78be856a071666259e827072a1b81",
-    "screenshots/practice-100ms/client/wind-1.png": "84dd4dcca16cafd23f8452395927213542d212ca0fff5396cd11b6d2ac5e6170",
-    "screenshots/practice-100ms/host/apply.png": "c165a5a75cc75b511c7d3bcda0ade6cfb40429a2bd2f04f9498399c4662b3006",
-    "screenshots/practice-100ms/host/aya-selection.png": "93f1745e3b92709013f1efd790bee303a425c1d63590c3d72b9023bd196bdfc1",
-    "screenshots/practice-100ms/host/back-0.png": "36c42710ee0edafc88d2a6bdd58892c01de9e92f362f95409c39c10e042216d9",
-    "screenshots/practice-100ms/host/back-1.png": "4018a53389ad6de86ed01558307cdc6ae4a94131417ce3876499f5fbd501b116",
-    "screenshots/practice-100ms/host/back-2.png": "4018a53389ad6de86ed01558307cdc6ae4a94131417ce3876499f5fbd501b116",
-    "screenshots/practice-100ms/host/camp-again.png": "cca0e7d5727d1cf1c0cd8b6d647af434e2be0c229285d4396c6b3711ad64a4ae",
-    "screenshots/practice-100ms/host/challenge.png": "d0d5fd5ed51b2ccf0376a59060b81f3bb0a162000d526fd73abcc2a76e235daf",
-    "screenshots/practice-100ms/host/defeat-0.png": "a8984a611a29a2d78c156aeea40f00d4ccb58fd5d1b36d0ae0c6281bc65712d5",
-    "screenshots/practice-100ms/host/defeat-1.png": "5f5c7cacb2b91c9057d924c3e32a92e6cd6665e3136300ba10afad58e6b7eaa4",
-    "screenshots/practice-100ms/host/editing.png": "f2152e5e5d11a9c018e666dd00554ded6528c674c505dc201c63bd9951be8e60",
-    "screenshots/practice-100ms/host/free-camp.png": "507cacf260d26c5b368a35d2ede4e4182f71fd9fcc9d0983c0b9780ba7ff0f61",
-    "screenshots/practice-100ms/host/guest-return.png": "f67be3c0d40adf292419f5183a21e8fc2f16d7cf207d6f8753fa8f5696e6cd78",
-    "screenshots/practice-100ms/host/host-settings.png": "54578aff3fa477fa96eb79e9f518d7ea6e450cee4a4f012371fee1f5c089cbdc",
-    "screenshots/practice-100ms/host/paused-wind.png": "b27234ee00ca72731db1eb194d3b212c09f992bfb6e611d86b4916861ee6c001",
-    "screenshots/practice-100ms/host/repeated-wind.png": "a82f5a965c20b833ddaeb3b067c0855be94ef81c410b879bbe51b123a3838669",
-    "screenshots/practice-100ms/host/restarted.png": "f911f2e8532cd40822556812284a6ee6c661e9c11e61f6da619fa315edef0dfd",
-    "screenshots/practice-100ms/host/resumed-wind.png": "40de3a32024d227faccd84b57e11381e37b7e3729720f981a295225de8a38d7e",
-    "screenshots/practice-100ms/host/retry-0.png": "be0c00e7917d2f476c0e6bea52366173967d22144d85c91746b29a837a5b65e5",
-    "screenshots/practice-100ms/host/retry-1.png": "5cbeb36f54b535edd3511e20bca3c6003f7b5f2e605455200c0bdfd17c2db68b",
-    "screenshots/practice-100ms/host/return-camp.png": "bae894dff3cb232dd6d407eeb55af29a1620dac2dcc4acefc9bc849c9bdf9b9a",
-    "screenshots/practice-100ms/host/whole.png": "c84b32ee2d923fa77613633c35ca95a107af24d11b7223c5cc4f935ff3b9c917",
-    "screenshots/practice-100ms/host/wind-0.png": "85be06e1ccb5e3b4afd7488c224326f6163d90b5b26ab6710d8287ec6cbe9ecc",
-    "screenshots/practice-100ms/host/wind-1.png": "0f28448d999da7505c9f6d20a3885e8acf8e8641b0890893d73896eadb1f8bb5",
-    "screenshots/smoke/smoke/smoke.png": "e6bc7c4f727357d50d8a27c0206aba4995558fb70f8093d1652100b673860910",
-    "screenshots/stalled/guest.png": "11df049326cc6c9dbdec4fbc61f0be5ba126ff79f6243fe51a52c1875ff8f638",
-    "screenshots/stalled/host.png": "c0be3edcd800e22ac3ef1217041fb1c5c7ce05aa6761f6a486cb9ced248dc39f",
-    "screenshots/trade/client/bags-guest.png": "d8ee5c70a278c0fdc346d5722ef10802015be83d97088c8a91c2eb750f41f72c",
-    "screenshots/trade/client/bank-and-ice-guest.png": "18b2065c958dc87d4628e94ff405c97c6f24cefabd67a454268d07f6a4ddc52b",
-    "screenshots/trade/client/bank-choices-guest.png": "ef25dcb72c6695bc715e2ed2b2b80b20705d21ad2089219d308d4927f55b10fb",
-    "screenshots/trade/client/bank-together-guest.png": "a7230304acad6b0421830455c2fdf2509bb9038cc74315166590d210edf51ecd",
-    "screenshots/trade/client/coupon-after-guest.png": "46ae7f5ab86d0a670f5f95c435c302cc3cd2f6593ad418e4ab3b120c31b51655",
-    "screenshots/trade/client/coupon-before-guest.png": "7350e960c8e2a344844658e1bc32226bffe7e132ab0705bbbba3ffade7163a6b",
-    "screenshots/trade/client/inner-after-guest.png": "dea74d9618ed40192e7e97b5c51dc8547f9b3e3c852db9d7a494645d6a21bac4",
-    "screenshots/trade/client/inner-before-guest.png": "2c41bedfa014f56fc21efd47029c56a7da4462fc16af80ba09a12278bc16c9af",
-    "screenshots/trade/client/outer-after-guest.png": "b313135d4d3aaaf0e1a5f0d7ca9b84e548b0e95d5775b7bc213995caf3c648c1",
-    "screenshots/trade/client/outer-before-guest.png": "8d2f1f1583cb2a6de08eb92b457871c8ac7a728134b6267be8004ac1eaa3b918",
-    "screenshots/trade/client/refresh-guest.png": "a480e0ca939434151414b8ee535eaa58bbd749237c43063c21e8b2cbbc1a692e",
-    "screenshots/trade/client/shortcut-guest.png": "61c879ed4ef7a3fbd641b14fa1df1f1df934aaa346706470ed1efc56f5bb1c77",
-    "screenshots/trade/client/wheel-guest.png": "d392fd06db68758d8031e2c626777a2eb453fc4b615ea5ea96abd88cdd3ad5af",
-    "screenshots/trade/host/bags-host.png": "bf98ddd2b7b182f6b611d4e4c6918eaedfac5de9a1f047a4c47ecca52950dc84",
-    "screenshots/trade/host/bank-and-ice-host.png": "4c318f0ef19811fe3f957d9f01eebf19cf3244cdeb2617eaec002c379f4fb8ea",
-    "screenshots/trade/host/bank-choices-host.png": "1000dce41c2746da2e38220cf683723df76c3523f785240de1156273e23e74b3",
-    "screenshots/trade/host/bank-together-host.png": "8c4817c7acdfa0ea2d381e3cdf551feac00e25b49115d2356b076ba85eebbbf4",
-    "screenshots/trade/host/coupon-after-host.png": "02cc7f60ea5d3c083e848588bd2f2f1cf727fee5085e9e5d9cccf1b70c850c5d",
-    "screenshots/trade/host/coupon-before-host.png": "59e4a7b6b5f5e386477b7902a5153e58b17dc2cfe103dad0a366586d35e3dcae",
-    "screenshots/trade/host/inner-after-host.png": "b4e18466d789d44977af277dcced4c8a0e312d190f7dee9c68aa83c51e1fbe64",
-    "screenshots/trade/host/inner-before-host.png": "b712bbee920112615ebf0f5655d035de3d4d36747de32680bfbbdb728fb5ee03",
-    "screenshots/trade/host/outer-after-host.png": "b038fbc62531cb00aa35b940612a2b2868b1a4ad2e2bae20069727da98e33e95",
-    "screenshots/trade/host/outer-before-host.png": "e18b709ba39b402d9d2bd23e6fa77789ecc77e81349e0b02ba23fd727cfa184d",
-    "screenshots/trade/host/refresh-host.png": "6ecabdfd5be7a6af96a07b07b7f774a93636710af178f5304409ef9b403e2341",
-    "screenshots/trade/host/shortcut-host.png": "1f2d673ad2e41b72201787896c461995e07b754e855cebefc82378e8e01d235e",
-    "screenshots/trade/host/wheel-host.png": "8c595bd36c6d1a0ce5d03ef38dd5d4573f2ff161e0433bb61f4f1b08fa70a6ab",
-    "screenshots/wind/after/client/ring-14.25.png": "9d8d5c82b67c8f7338c7fa6bd2a6cc4acb3b4fbb50b30ab8ede13279227a7cda",
-    "screenshots/wind/after/client/ring-14.50.png": "72cde1acfaea413d600840c183b1672f7e38d068808d4af8f283d74e81e3b577",
-    "screenshots/wind/after/client/ring-14.75.png": "f736c630306e957d8438bdd7d32c653ec9c5f8043d44046bfc726744096124d5",
-    "screenshots/wind/after/host/ring-14.25.png": "d2391b6be65b1f9dd08ab82abb84ff205b6485daa0c0d0a7763334d4afcb4048",
-    "screenshots/wind/after/host/ring-14.50.png": "2d9e1f7c5f3371476b9a3281845977418a0dbdbfb52f2901bcf9adb9ff90e63f",
-    "screenshots/wind/after/host/ring-14.75.png": "36a7a43b3884b3b194237f8d07904bf894bdd7d41f740ec909dd250c0d8083d1",
-    "screenshots/wind/after100/client/ring-14.25.png": "89e95b7533db9419960cc9d613eb0f67673580d9369fef069d7fb758312ce0ee",
-    "screenshots/wind/after100/client/ring-14.50.png": "4fbfa0de25b563b08df8639399e49b0ad6d14f88d782ae97a52a71f320efb41e",
-    "screenshots/wind/after100/client/ring-14.75.png": "b845df181f97598842f390356d8a2340e1579725d1a7c1a644b3ccd0d5d7718f",
-    "screenshots/wind/after100/host/ring-14.25.png": "8222c0c29c7c84515203c3d4a568fbb233ab5afc2f0d7d6df74d9185bcf407bb",
-    "screenshots/wind/after100/host/ring-14.50.png": "08b53e4fcec7141021b96faf7ef98bd4f85bb259398d164f46e9429eea10d4c0",
-    "screenshots/wind/after100/host/ring-14.75.png": "0ec5ac9c1648f8143a90e158dbbd590fa6422f163626ab4ebe3efdecc6b12a8a",
-    "screenshots/wind/after15fps/client/ring-14.25.png": "a0b82a6edcd5d76f3788248781704e54c2f84480c8274b4434d8be28236d67e4",
-    "screenshots/wind/after15fps/client/ring-14.50.png": "c5b45b22841a049dbbb7eb377c97c218117b5208b1a79a434a05dd8f3b7f980c",
-    "screenshots/wind/after15fps/client/ring-14.75.png": "8384bc84cdd31f8619e1fd7861e39054f234fed7b1d728936c7608fb3beed58e",
-    "screenshots/wind/after15fps/host/ring-14.25.png": "5140df6f6fc516d6680fd908b9f080ef1c7c44301a3476dc4c3f004b755500fa",
-    "screenshots/wind/after15fps/host/ring-14.50.png": "00e0e447d250b90a6feacf0e3992bb2576307cc87ea85e0b8a4ff4fa12bd7a84",
-    "screenshots/wind/after15fps/host/ring-14.75.png": "f71b4bfddb20284d7a405a7d92ff59a537e32eca40cd554cebb57fadefcc25a9",
-    "screenshots/wind/before/client/ring-14.25.png": "0edfd33720f2ceb36587dbe784eb152b85615c65af67b3d2683805405931e0cc",
-    "screenshots/wind/before/client/ring-14.50.png": "2ccc89b51a413b1addd6e47027a224c41528210ab24853c6f5124d309b0aad5e",
-    "screenshots/wind/before/client/ring-14.75.png": "4437254c7ee5777716c247ec643558b4b511854827ada54b3e61b9163ad70656",
-    "screenshots/wind/before/host/ring-14.25.png": "94ee71bf9a3a57919633805766003b3d0bb2cc39010557aa487b590adb095dd7",
-    "screenshots/wind/before/host/ring-14.50.png": "333a53462c239316a5506521ad07143ad877381c518e682ab828d1bbef4003b2",
-    "screenshots/wind/before/host/ring-14.75.png": "fed698079ecfcfd267a2e700bcc44462764e928f77dde3ac2e37621dabc263cc"
+  "NetworkProfile": {
+    "CommandProfile": "balanced-100ms",
+    "OneWayDelayMs": 50,
+    "ConfiguredLoss": 0,
+    "RelaySeed": 20261110
   }
 }
