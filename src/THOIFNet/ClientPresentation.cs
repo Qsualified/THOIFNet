@@ -111,6 +111,9 @@ internal static class ClientSceneLogic
     internal static void Loaded(UnityEngine.SceneManagement.Scene scene,UnityEngine.SceneManagement.LoadSceneMode mode)
     {
         SceneEnvironment.Loaded(scene);
+        // Let the game finish caching its startup assets before starting the
+        // lobby book. The native loading screen is still up when MainPanel loads.
+        if(scene.name=="MainPanel") CoopLobbyPage.Prewarm(MainMenuPanel.Instance);
         if(!CoopSession.Active) return;
         bool coopScene=EncounterCatalog.BattleScene(scene);
         if(coopScene) CoopPauseMenu.PrepareWhileLoading();

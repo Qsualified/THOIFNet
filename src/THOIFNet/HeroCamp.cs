@@ -48,7 +48,6 @@ internal static class HeroMenuEntry
     [HarmonyPatch(typeof(MainMenuPanel),nameof(MainMenuPanel.InitButtonEvent))]
     private static void InitializeMenu(MainMenuPanel __instance, List<SoraButton> ___SettingBtnList)
     {
-        CoopLobbyPage.Prewarm(__instance);
         var last=___SettingBtnList[7];
         var enter=last.EnterAction;
         last.EnterAction=mode=>{
