@@ -58,7 +58,7 @@ internal static class EquipmentTest
     {
         var results=new List<object>();
         var shoot=(Action<PlayerShoot,float>)Delegate.CreateDelegate(typeof(Action<PlayerShoot,float>),AccessTools.Method(typeof(PlayerShoot),"ReallyShoot",new[]{typeof(float)}));
-        var release=AccessTools.Method(typeof(PlayerNormal),"ReleaseSkill",new[]{typeof(int)});
+        var release=AccessTools.Method(typeof(PlayerNormal),"ReleaseSkill",new[]{typeof(int),typeof(bool)});
         for(var round=StartRound;round<Rounds;round++)
         {
             if(round>StartRound)
@@ -142,7 +142,7 @@ internal static class EquipmentTest
                 {
                     var slot=i==0?0:1;
                     Check(actors[i].Player.PlayerNormal.SkillReady(slot),"round "+round+" P"+(i+1)+" skill ready");
-                    release.Invoke(actors[i].Player.PlayerNormal,new object[]{slot});
+                    release.Invoke(actors[i].Player.PlayerNormal,new object[]{slot,false});
                 }
             yield return new WaitForSecondsRealtime(2);
             for(var i=0;i<2;i++)
@@ -155,7 +155,7 @@ internal static class EquipmentTest
                         var normal=actors[i].Player.PlayerNormal;
                         Check(EquipmentCatalog.Spells.Any(r=>r.id==normal.Row.id),"dream diary selects a base-game card");
                         normal.MRJ=0;normal.FukaCdQ=-1;normal.FukaCdE=-1;actors[i].Player.CurLevel=actors[i].Player.MaxLevel;
-                        release.Invoke(normal,new object[]{i==0?0:1});
+                        release.Invoke(normal,new object[]{i==0?0:1,false});
                     }
                 }
             var cardId=round<EquipmentCatalog.Spells.Length?EquipmentCatalog.Spells[round].id:round==EquipmentCatalog.Spells.Length?4:-1;

@@ -44,6 +44,15 @@ internal sealed class ClientPrediction
     private int LastSentDirection=>movementInputs.Count==0?movement.Direction:movementInputs[movementInputs.Count-1].Direction;
     internal bool Moving {get;private set;}
     private float? directionChanged;
+#if THOIFNET_TEST
+    private readonly Performance.LatencySamples directionToSend=new(),directionToAck=new();
+    private readonly Queue<(uint Sequence,long Start)> directionAcks=new();
+    private int exactDirectionAcks;
+    private readonly Performance.LatencySamples starts=new(),reversals=new(),releases=new();
+    private (long At,Performance.LatencySamples Wait)? pendingDirection;
+    private int heldDirectionPackets;
+    private int supersededDirections;
+#endif
     private float previousX;
 
     internal void Presented(float x)
@@ -91,6 +100,13 @@ internal sealed class ClientPrediction
         public float MaxCorrection {get;}
         public int AuthorityReplays {get;}
         public int ReusedAuthorityReplays {get;}
+#if THOIFNET_TEST
+        public object DirectionToSendMs {get;}
+        public object DirectionToAckMs {get;}
+        public object DirectionChanges {get;}
+        public int ExactDirectionAcks {get;}
+        public int SupersededDirections {get;}
+#endif
         public float FeedbackP95Ms=>FeedbackPercentile(feedback);
         public string FeedbackScope=>"Local predicted sprint input to rendered feedback; authority is recorded in Network.InputResults.";
 
@@ -103,6 +119,16 @@ internal sealed class ClientPrediction
             MaxCorrection=prediction.MaxCorrection;
             AuthorityReplays=prediction.authorityReplays;
             ReusedAuthorityReplays=prediction.reusedAuthorityReplays;
+#if THOIFNET_TEST
+            DirectionToSendMs=prediction.directionToSend.Report;
+            DirectionToAckMs=prediction.directionToAck.Report;
+            DirectionChanges=new {
+                StartMs=prediction.starts.Report,ReverseMs=prediction.reversals.Report,ReleaseMs=prediction.releases.Report,
+                HeldPackets=prediction.heldDirectionPackets
+            };
+            ExactDirectionAcks=prediction.exactDirectionAcks;
+            SupersededDirections=prediction.supersededDirections;
+#endif
             feedback=prediction.feedback.AsSpan(0,prediction.feedbackCount).ToArray();
         }
     }
@@ -158,6 +184,17 @@ internal sealed class ClientPrediction
             }
         }
         authorityReplay=null;
+#if THOIFNET_TEST
+        // A later sequence covers this sample but does not prove it was applied individually.
+        while(directionAcks.Count!=0)
+        {
+            var pending=directionAcks.Peek();
+            if(sampled.Ack!=pending.Sequence && !Protocol.Newer(sampled.Ack,pending.Sequence)) break;
+            directionAcks.Dequeue();
+            if(sampled.Ack==pending.Sequence) exactDirectionAcks++;
+            directionToAck.Record(Stopwatch.GetTimestamp()-pending.Start);
+        }
+#endif
         var sent=sentInputs[sampled.Ack%sentInputs.Length];
         if(sampled.Ack!=0 && sampled.Ack!=movement.Ack && sampled.Ack==sent.Sequence)
         {
@@ -169,7 +206,11 @@ internal sealed class ClientPrediction
         movement=sampled;
         canMove=movable && !dead;ground=onGround;dashEligible=eligible;
         ready=configured;
-        if(!wasReady || !Ready || Vector3.Distance(position,previous)>Mathf.Max(3,sprintSpeed*dashRate*.2f))
+        // A teleport can reach Transform before the next physics step. Replay
+        // must not put P2 back at the offstage body position on the first input.
+        float teleportDistance=Mathf.Max(3,sprintSpeed*dashRate*.2f);
+        if(Mathf.Abs(movement.X-position.x)>teleportDistance) movement.X=position.x;
+        if(!wasReady || !Ready || Vector3.Distance(position,previous)>teleportDistance)
         {
             movementInputs.Clear();
             correction=0;predictedX=position.x;dashStart=float.NegativeInfinity;
@@ -215,21 +256,40 @@ internal sealed class ClientPrediction
         dashStart=float.NegativeInfinity;feedbackPending=false;
         if(result.Status==ActionStatus.Rejected) RejectedSprints++;
     }
-    internal void CaptureIntent(GameInput input,float localTime)
+    internal bool CaptureIntent(GameInput input,float localTime)
     {
         aimLocked=input.Shoot>InputMgr.Shoot || input.Aim.sqrMagnitude>InputMgr.Shoot*InputMgr.Shoot;
         int direction=Direction(input,localDirection);
         Moving=direction!=0 || input.Jump>.1f || input.Up>.1f || Mathf.Abs(input.MoveStick.y)>InputMgr.Sensitivity2 ||
             Mathf.Abs(input.MoveDpad.y)>InputMgr.Sensitivity2 || input.Sprint>.1f;
-        if(hasLocalIntent && direction==localDirection) return;
+        if(hasLocalIntent && direction==localDirection) return false;
+#if THOIFNET_TEST
+        if(hasLocalIntent || direction!=0)
+        {
+            if(pendingDirection.HasValue) supersededDirections++;
+            pendingDirection=(Stopwatch.GetTimestamp(),direction==0?releases:localDirection==0?starts:reversals);
+        }
+#endif
         directionChanged=direction!=0 && Ready?localTime:null;
         hasLocalIntent=true;
         localDirection=direction;
         localDirectionTime=session.Timing.HostNow(localTime);
+        return true;
     }
 
     internal void Sent(uint sequence,float localTime)
     {
+#if THOIFNET_TEST
+        if(pendingDirection is {} change)
+        {
+            var wait=Stopwatch.GetTimestamp()-change.At;
+            directionToSend.Record(wait);
+            change.Wait.Record(wait);
+            directionAcks.Enqueue((sequence,change.At));
+            pendingDirection=null;
+        }
+        else if(localDirection!=0) heldDirectionPackets++;
+#endif
         sentInputs[sequence%sentInputs.Length]=(sequence,session.Timing.HostNow(localTime));
         if(localDirection!=LastSentDirection) movementInputs.Add((sequence,localDirectionTime,localDirection));
     }
@@ -331,6 +391,10 @@ internal sealed class ClientPrediction
         EndAuthorityBatch();
         movementInputs.Clear();Array.Clear(sentInputs,0,sentInputs.Length);movement=default;schedulingDelay=0;
         Moving=false;directionChanged=null;
+#if THOIFNET_TEST
+        pendingDirection=null;
+        directionAcks.Clear();
+#endif
         localDirection=0;localDirectionTime=0;aimLocked=hasLocalIntent=false;
         ready=false;canMove=false;dashStart=float.NegativeInfinity;held=false;feedbackPending=false;correction=0;dashEdge=0;
     }

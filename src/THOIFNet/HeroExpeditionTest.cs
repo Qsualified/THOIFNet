@@ -17,7 +17,7 @@ internal static class HeroExpeditionTest
     internal static string? BossReturnFault => Enabled && Scenario.StartsWith("boss-fault-",StringComparison.Ordinal)
         ? Scenario.Substring("boss-fault-".Length) : null;
     internal static bool DrivingElevatorInput { get; private set; }
-    private static bool injectEquipmentFault;
+    internal static bool InjectNextEquipmentFault;
     private static bool? failedReturnSaveRan;
 
     [HarmonyLib.HarmonyPatch(typeof(SaveManager),nameof(SaveManager.SavePlayerData))]
@@ -31,8 +31,8 @@ internal static class HeroExpeditionTest
 
     internal static void InjectEquipmentFault(string key)
     {
-        if(!injectEquipmentFault || key!="player") return;
-        injectEquipmentFault=false;
+        if(!InjectNextEquipmentFault || key!="player") return;
+        InjectNextEquipmentFault=false;
         throw new InvalidOperationException("WP1 injected nested equipment preload failure");
     }
 
@@ -181,13 +181,13 @@ internal static class HeroExpeditionTest
                 "equipment book has no edge status text");
             if (!rounds && scenario[0] == "equipment") break;
             if (i==0 && room.Host) yield return Capture("02b-equip");
-            if (Scenario=="warm-fault" && room.Host) injectEquipmentFault=true;
+            if (Scenario=="warm-fault" && room.Host) InjectNextEquipmentFault=true;
             room.Lobby.ToggleReady();
             if (Scenario=="warm-fault")
             {
                 if (room.Host)
                 {
-                    yield return Wait("injected warmup finishes",()=>!injectEquipmentFault && !room.Lobby.WarmingForTest);
+                    yield return Wait("injected warmup finishes",()=>!InjectNextEquipmentFault && !room.Lobby.WarmingForTest);
                     Check(!room.Lobby.Ready[0] && room.Lobby.Warmed[0]==0 && !room.Lobby.BothReady && !room.InBattle &&
                         !CoopSession.Starting && EquipmentVisuals.HeldResources==0,"F02 failed warmup resets resources and readiness");
                     Check(Plugin.Instance.Status=="装备资源预热失败，请重新准备","F02 failed warmup tells the player to ready again");

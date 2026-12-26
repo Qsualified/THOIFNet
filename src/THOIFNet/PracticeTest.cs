@@ -18,8 +18,8 @@ internal static class PracticeTest
     [HarmonyPatch(typeof(UIMgr),nameof(UIMgr.NeedReturn))]
     private static class ScriptedPauseInput
     {
-        private static bool Prepare()=>Plugin.Isolated &&
-            Environment.GetEnvironmentVariable("THOIFNET_EXPEDITION_SCENARIO")=="practice-return";
+        private static bool Prepare()=>Plugin.Isolated && (CoopLobbyTest.Enabled ||
+            Environment.GetEnvironmentVariable("THOIFNET_EXPEDITION_SCENARIO")=="practice-return");
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
         {

@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference='Stop'
 $packageRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $plugin=Join-Path $packageRoot 'plugin'
-$assemblyHash='3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb'
+$assemblyHash='80cb9821baea5df435ad1708d90372dfc0254af451ffb7a4006d2cc6f2e1974b'
 
 function Get-GameAssembly([string]$Root) {
     if(-not(Test-Path -LiteralPath (Join-Path $Root 'UnityPlayer.dll') -PathType Leaf)) {return}
@@ -103,7 +103,7 @@ if($interactive) {
         if(-not $assembly) {
             Write-Host '该目录没有完整的游戏文件。请在 Steam 中右键游戏 → 管理 → 浏览本地文件。' -ForegroundColor Yellow
         } elseif((Get-FileHash -LiteralPath $assembly -Algorithm SHA256).Hash -ne $assemblyHash) {
-            Write-Host '该目录的游戏版本不受支持。需要 Steam BuildID 23940636 / 游戏 1.0.91。' -ForegroundColor Yellow
+            Write-Host '该目录的游戏版本不受支持。需要 Steam BuildID 27512662 / 游戏 1.0.99。' -ForegroundColor Yellow
         } else {
             $gameRoot=(Resolve-Path -LiteralPath $candidate).Path
             Write-Host ('游戏目录：'+$gameRoot) -ForegroundColor Cyan
@@ -130,7 +130,7 @@ if($interactive) {
     $assembly=Get-GameAssembly $gameRoot
     if(-not $assembly) {throw '没有找到完整的游戏文件。请选择游戏 EXE 所在的安装目录。'}
     if((Get-FileHash -LiteralPath $assembly -Algorithm SHA256).Hash -ne $assemblyHash) {
-        throw '不支持当前游戏版本。此安装包适用于 Steam BuildID 23940636 / 游戏 1.0.91。'
+        throw '不支持当前游戏版本。此安装包适用于 Steam BuildID 27512662 / 游戏 1.0.99。'
     }
 }
 
@@ -227,7 +227,7 @@ try {
 }
 Write-Output ('插件已安装到：'+$destination)
 Write-Host '安装完成！从 Steam 或直接启动游戏都会加载插件。' -ForegroundColor Green
-Write-Output '双方须安装同一份协议 29 构建，原配对档可继续使用。旧启动参数 --thoifnet-force 可保留。'
+Write-Output '双方须安装同一份协议 31 构建，原配对档可继续使用。旧启动参数 --thoifnet-force 可保留。'
 Write-Output '玩单人请进「勇者模式 → 单人游戏」。入房后需先离房才能看到单人游戏。'
 Write-Output '双方从主菜单「勇者模式」进入联机页，用 IP 或域名及 UDP 端口建房和加入。'
 Write-Output '双方准备后 3 秒进入首营。房主须先在单人剧情中解锁勇者模式。'

@@ -7,7 +7,7 @@ using HarmonyLib;
 
 namespace THOIFNet;
 
-// Both Hit and the native lifeline await Task.Delay before they next read
+// Both ResolveHitAsync and the native lifeline await Task.Delay before they next read
 // Player statics. Resume on Unity's own context with the original owner bound.
 [HarmonyPatch]
 internal sealed class HeroLifeline : SynchronizationContext
@@ -22,28 +22,37 @@ internal sealed class HeroLifeline : SynchronizationContext
 
     private static IEnumerable<MethodBase> TargetMethods()
     {
-        foreach(string name in new[]{"Hit","GZZY","能复活","消耗血量"}) yield return AccessTools.Method(typeof(Player),name);
+        foreach(string name in new[]{"ResolveHitAsync","ReviveAsync","能复活","消耗血量"}) yield return AccessTools.Method(typeof(Player),name);
     }
 
     private readonly struct Binding : IDisposable
     {
         private readonly HeroLifeline? context;
         private readonly SynchronizationContext previous;
-        private readonly bool previousAvailable;
+        private readonly bool? previousAvailable;
         internal Binding(HeroLifeline context)
         {
             this.context=context; previous=Current;
-            var battle=BaseSingleTon<BattleManager>.Instance;
-            previousAvailable=battle.GZZY;
-            battle.GZZY=context.owner.LifelineAvailable;
+            // A local guest has its own native GZZY flag. It only needs the
+            // pause and lifetime checks, never a swap with the host's actors.
+            previousAvailable=null;
+            if (CoopSession.Host)
+            {
+                var battle=BaseSingleTon<BattleManager>.Instance;
+                previousAvailable=battle.GZZY;
+                battle.GZZY=context.owner.LifelineAvailable;
+            }
             SetSynchronizationContext(context);
         }
         public void Dispose()
         {
             if(context==null) return;
-            var battle=BaseSingleTon<BattleManager>.Instance;
-            context.owner.LifelineAvailable=battle.GZZY;
-            battle.GZZY=previousAvailable;
+            if (previousAvailable is bool previousFlag)
+            {
+                var battle=BaseSingleTon<BattleManager>.Instance;
+                context.owner.LifelineAvailable=battle.GZZY;
+                battle.GZZY=previousFlag;
+            }
             SetSynchronizationContext(previous);
         }
     }
@@ -56,7 +65,9 @@ internal sealed class HeroLifeline : SynchronizationContext
             else Resume();
         },null);
 
-        bool Valid()=>CoopSession.HeroInFlow==run && !run.Leaving && run.Camp.Phase is not (CampPhase.Terminal or CampPhase.Retrying) &&
+        bool Valid()=>CoopSession.HeroInFlow==run && !run.Leaving && !Plugin.Instance.LeavingRoom &&
+            run.Camp.Phase is not (CampPhase.Terminal or CampPhase.Retrying or CampPhase.Rewards) &&
+            (CoopSession.Host || HeroDualCombatBridge.GuestLocalCombatActive) &&
             owner.Player && !owner.Dead && ActorContexts.Actors.Contains(owner);
         void Resume()
         {
@@ -75,7 +86,9 @@ internal sealed class HeroLifeline : SynchronizationContext
     private static void Prefix(Player __instance,out Binding __state)
     {
         __state=default;
-        if(CoopSession.HeroInFlow is not HeroRun run || !CoopSession.Host || ActorContexts.Resolve(__instance) is not CoopActor owner) return;
+        if(CoopSession.HeroInFlow is not HeroRun run ||
+            (!CoopSession.Host && !HeroDualCombatBridge.GuestLocalCombatActive) ||
+            ActorContexts.Resolve(__instance) is not CoopActor owner) return;
         var current=Current as HeroLifeline;
         if(current?.owner==owner) return;
         __state=new Binding(new HeroLifeline(owner,run,current?.unity ?? Current));

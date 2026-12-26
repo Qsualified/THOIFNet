@@ -146,6 +146,7 @@ internal sealed class HeroPairCommit
 // bytes, including both identities, the preceding revision and the operation.
 internal sealed class HeroPairStore
 {
+    // Serialized pair history identifier, independent of the supported game build.
     internal const string Rules = "1.0.91/camp-1";
     internal readonly string First, Second, Pair, FilePath, PartsPath, BackupPartsPath;
     internal readonly List<string> Lines = new List<string>();
@@ -214,7 +215,6 @@ internal sealed class HeroPairStore
             Load(FilePath + ".bak",BackupPartsPath);
             // A backup can be restored even if its entire primary segment directory was lost.
             legacy=Lines.ToArray();
-            segment="";
         }
         durableRevision=Lines.Count;
     }
@@ -483,14 +483,22 @@ internal sealed class HeroPairStore
         {
             using var index=File.OpenText(prior);
             diskHead=index.ReadLine();
-            if(diskHead==Journal) diskHead=index.ReadLine();
+            if(diskHead==Journal)
+            {
+                diskHead=index.ReadLine();
+                // An unchanged head alone cannot identify an intact index. Never
+                // rotate a damaged or replaced index over the known-good backup.
+                if(diskHead==parent && (index.ReadLine()!=segment || index.ReadLine()!=null))
+                    throw new IOException("配对档索引已变化或损坏，请重新载入");
+            }
+            else if(segment!="") throw new IOException("配对档索引格式已变化，请重新载入");
         }
         if(diskHead!=parent)
             throw new IOException("配对档已被另一进程修改，请重新载入");
         Directory.CreateDirectory(PartsPath);
         Directory.CreateDirectory(BackupPartsPath);
-        if(legacy!=null && segment=="") segment=PublishSegment("",legacy);
-        var next=PublishSegment(segment,additions);
+        var previous=legacy==null ? segment : PublishSegment("",legacy);
+        var next=PublishSegment(previous,additions);
         var body=Journal+"\n"+end+"\n"+next+"\n";
         if(File.Exists(tmp)) File.Delete(tmp);
         Write(tmp,body);

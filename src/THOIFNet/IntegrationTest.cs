@@ -34,7 +34,14 @@ internal static class IntegrationTest
         var first=ActorContexts.Actors[0];
         var second=ActorContexts.Actors[1];
         using(second.Enter()) second.Player.InvincibleTime=99999;
+        // Stage changes can destroy the summon before its delayed animation starts.
+        var skill=new GameObject("Delayed summon test").AddComponent<SummonSkillBase>();
+        bool stale=false,control=false;
+        skill.DelayTask.Add(TimeManager.Timer.AddTimeTask(_=>stale=true,500));
+        TimeManager.Timer.AddTimeTask(_=>control=true,500);
+        UnityEngine.Object.Destroy(skill.gameObject);
         yield return new WaitForSecondsRealtime(10);
+        Check(control && !stale,"destroyed summon cancels only its own delayed animation");
         using(first.Enter()) first.Player.DieFun();
         Check(first.Dead && !second.Dead && !CoopSession.Finished,"one death leaves teammate alive");
         Check(Player.Instance==second.Player && TargetBuffer.GetTarget(EnumTargetId.Player)==second.Player.transform,"AI targets living teammate after P1 dies");
@@ -155,6 +162,16 @@ internal static class IntegrationTest
         if(!network.Host)
         {
             Check(world.CameraError<.03f && SceneEnvironment.PositionError<.03f,"camera and background interpolation camera="+world.CameraError+" background="+SceneEnvironment.PositionError);
+            foreach(var water in UnityEngine.Object.FindObjectsByType<FusionWater2D>(FindObjectsSortMode.None))
+            {
+                var camera=water.m_targetCamera;
+                if(!water.isActiveAndEnabled || camera!=Camera.main) continue;
+                var expected=camera.transform.position;
+                expected.y=water.m_yPosition;
+                expected.z+=camera.nearClipPlane+water.m_zOffset;
+                Check(!SceneEnvironment.Contains(water.GeneratedRenderer) &&
+                    Vector3.Distance(water.GeneratedRenderer.transform.position,expected)<.03f,"water plane follows the rendered guest camera");
+            }
             Check(!panel.BE.activeInHierarchy && !panel.Fever.activeInHierarchy,"unrelated HUD elements stay hidden");
             Check(Mathf.Abs(panel.BossHPImage.fillAmount-Mathf.Clamp01(world.Hud.BossHp/world.Hud.BossMax))<.001f,"native boss health matches host");
         }

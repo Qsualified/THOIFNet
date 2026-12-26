@@ -115,6 +115,19 @@ internal static class ReviveAuditTest
 
     private static IEnumerator CaptureHud(string name)
     {
+        if(name=="revive-dead")
+        {
+            // HUD and buffered poses arrive independently. Measure when the body
+            // disappears, then take the spectator shot after playback has settled.
+            var rig=NetworkSession.Instance!.World.ReviveAuditRig!;
+            var start=Time.realtimeSinceStartupAsDouble;
+            while(rig.enabled && rig.gameObject.activeInHierarchy) yield return null;
+            var delay=Time.realtimeSinceStartupAsDouble-start;
+            yield return new WaitForSecondsRealtime(.5f);
+            Check(!rig.enabled || !rig.gameObject.activeInHierarchy,"P2 stays hidden while spectating");
+            Plugin.Log.LogInfo(FormattableString.Invariant($"REVIVEAUDIT guest spectator hiddenMs={delay*1000:F3}"));
+        }
+        if(name=="revive-alive") yield return new WaitForSecondsRealtime(.25f);
         yield return new WaitForEndOfFrame();
         ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Plugin.SaveDirectory,name+".png"));
     }
@@ -147,7 +160,7 @@ internal static class ReviveAuditTest
             Check(Time.realtimeSinceStartup<limit,"combat ready");
             yield return null;
         }
-        var method=AccessTools.Method(typeof(Player),nameof(Player.DieFun));
+        var method=AccessTools.Method(typeof(Player),"DieFunAtOrigin");
         var prefixes=Harmony.GetPatchInfo(method).Prefixes.Select(p=>p.PatchMethod.DeclaringType!.Name+"@"+p.priority);
         Plugin.Log.LogInfo("REVIVEAUDIT death prefixes "+string.Join(",",prefixes));
         foreach(var actor in ActorContexts.Actors) using(actor.Enter()) actor.Player.InvincibleTime=99999;

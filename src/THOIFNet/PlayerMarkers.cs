@@ -395,7 +395,13 @@ internal static class PlayerMarkers
         {
             var marker=markers[i];
             bool showWaiting=(waitMask&(1<<i))!=0;
-            var dead=CoopSession.Host ? i>=ActorContexts.Actors.Count || ActorContexts.Actors[i].Dead : room.World.Dead[i];
+            var dead=
+                i == 1 && HeroDualCombatBridge.HostSingleP1Active ? HeroDualCombatSync.RemoteDead :
+                i == 1 && HeroDualCombatBridge.GuestLocalCombatActive ? ActorContexts.Primary?.Dead != false :
+#if THOIFNET_TEST
+                room.Pilot is {} pilot ? pilot.MarkerDead(i+1) :
+#endif
+                CoopSession.Host ? i>=ActorContexts.Actors.Count || ActorContexts.Actors[i].Dead : room.World.Dead[i];
             var renderer=renderers[i];
             if(dead || !renderer || !renderer!.enabled || !renderer.gameObject.activeInHierarchy)
             {

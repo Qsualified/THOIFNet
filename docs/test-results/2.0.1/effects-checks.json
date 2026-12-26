@@ -1,0 +1,226 @@
+{
+  "version": "2.0.1",
+  "protocol": 34,
+  "mode": "HeroCamp",
+  "scenario": "6g-effects",
+  "heroCardsRecheck": "hero-effects-recovery.json",
+  "baseScenario": "6g-cut",
+  "plugin": "THOIFNET_TEST",
+  "network": "ideal loopback",
+  "width": 1280,
+  "height": 720,
+  "volume": 0,
+  "timeoutSeconds": 355,
+  "environment": {
+    "THOIFNET_HERO_DUAL": "1",
+    "THOIFNET_HERO_DUAL_ROUTES": "5001,10000,1,-1;5002,10001,2,-1",
+    "THOIFNET_PHASE6_OBS": "1",
+    "THOIFNET_PHASE6_SCENARIO": "6g-effects"
+  },
+  "notes": [
+    "脚本在 5001 单独给 P2 发测试卡，调用原版技能释放。另行触发玩家和辅助道具的范围消弹事件，直接记录房主接收前后的敌弹数。",
+    "脚本设置无敌时间，控制 Boss 结束条件。5002 进入战斗后客机主动离房，随后按既有脚本重新连接并打开隔离配对档。failure 是本局中途离房的预期结算原因。",
+    "两次使用本体卡的开发检查仅作为诊断记录。测试中没有安装正式插件。"
+  ],
+  "diagnostics": [
+    {
+      "started": "2026-12-26T12:44:41.4441200+08:00",
+      "stopped": "2026-12-26T12:46:58.7864049+08:00",
+      "dllSha256": "df5690173b5b266eb965a1f1ceaa0a56f5090b81113bf545a1437632ab82ec12",
+      "scriptPassed": true,
+      "exitCodes": [
+        0,
+        0
+      ],
+      "guestCards": [
+        5,
+        9
+      ],
+      "hostCheck": {
+        "cleared": 5,
+        "auxiliary": 7,
+        "speed": 0.399999976,
+        "disarm": 1,
+        "ownSpeed": 1,
+        "ownDisarm": 0,
+        "freezeEvents": 1,
+        "frozen": 0,
+        "passed": true
+      },
+      "secondBattleDual": true,
+      "preCutRevision": 17,
+      "finalRevision": 18,
+      "matchingHeads": true,
+      "singleCredit": true,
+      "formalSavesUnchanged": true,
+      "limits": "使用本体卡。此时只要求收到冻结消息并出现缴械，未证明实际处理敌弹。两次施法相隔约 6 秒。"
+    },
+    {
+      "started": "2026-12-26T12:49:39.1269824+08:00",
+      "stopped": "2026-12-26T12:51:31.2022289+08:00",
+      "dllSha256": "360a9be0814d1195eaac8298436644b47ff10d9707cdd61e9b0413d87d2087e9",
+      "scriptPassed": false,
+      "exitCodes": [
+        -1,
+        -1
+      ],
+      "guestCards": [
+        5,
+        9
+      ],
+      "initialUses": [
+        3,
+        0
+      ],
+      "hostCheck": {
+        "cleared": 2,
+        "auxiliary": 4,
+        "speed": 0.399999976,
+        "disarm": 1,
+        "ownSpeed": 1,
+        "ownDisarm": 0,
+        "freezeEvents": 1,
+        "frozen": 2,
+        "passed": true
+      },
+      "guestUsesReported": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "formalSavesUnchanged": true,
+      "error": "CfgShopItem configId:5",
+      "callers": [
+        "HoreModeSettings.Tag",
+        "AwardPanel1.GetItems",
+        "HeroBattleRewards.Complete",
+        "HeroDualCombatBridge.Settle"
+      ],
+      "limits": "测试将本体卡 5 的使用次数设成 3，导致剩余 2 次的本体卡进入勇者奖励计算。勇者商店缺少编号 5，脚本在首关结算时失败。此构建未进入第二关。"
+    }
+  ],
+  "disconnectFromFirstDiagnostic": {
+    "preCut": {
+      "Head": "bafab3efbfd0b7e1de8ea59880e993fa9b4f8b821981fbfef170cb1526f192a6",
+      "Parent": "a016f5acd347a16123a7532e80f8fe5d7ae0d4c3c827d0ebb31909c9f2c8aa24",
+      "Revision": 17,
+      "DurableRevision": 17,
+      "coins": [
+        20,
+        20
+      ],
+      "rewards": [
+        5,
+        5
+      ],
+      "pending": "failure",
+      "reason": null,
+      "credits": null,
+      "endApplied": false,
+      "actors": 1,
+      "LeaveFailed": false
+    },
+    "hostOffline": {
+      "Head": "48fb4b7d71b390bf6967a64014dceb870b7d9834b7b619eac9346e862410f8a2",
+      "Parent": "bafab3efbfd0b7e1de8ea59880e993fa9b4f8b821981fbfef170cb1526f192a6",
+      "Revision": 18,
+      "DurableRevision": 18,
+      "coins": [
+        25,
+        25
+      ],
+      "rewards": [
+        5,
+        5
+      ],
+      "pending": null,
+      "reason": "failure",
+      "credits": [
+        5,
+        5
+      ],
+      "endApplied": true,
+      "actors": 0,
+      "LeaveFailed": false
+    },
+    "guestOffline": {
+      "Head": "bafab3efbfd0b7e1de8ea59880e993fa9b4f8b821981fbfef170cb1526f192a6",
+      "Parent": "a016f5acd347a16123a7532e80f8fe5d7ae0d4c3c827d0ebb31909c9f2c8aa24",
+      "Revision": 17,
+      "DurableRevision": 17,
+      "coins": [
+        20,
+        20
+      ],
+      "rewards": [
+        5,
+        5
+      ],
+      "pending": "failure",
+      "reason": null,
+      "credits": null,
+      "endApplied": false,
+      "actors": 0,
+      "LeaveFailed": false
+    },
+    "reopened": {
+      "host": {
+        "Head": "48fb4b7d71b390bf6967a64014dceb870b7d9834b7b619eac9346e862410f8a2",
+        "Parent": "bafab3efbfd0b7e1de8ea59880e993fa9b4f8b821981fbfef170cb1526f192a6",
+        "Revision": 18,
+        "DurableRevision": 18,
+        "coins": [
+          25,
+          25
+        ],
+        "rewards": [
+          5,
+          5
+        ],
+        "pending": null,
+        "reason": "failure",
+        "credits": [
+          5,
+          5
+        ],
+        "endApplied": true,
+        "actors": 0,
+        "LeaveFailed": false
+      },
+      "guest": {
+        "Head": "48fb4b7d71b390bf6967a64014dceb870b7d9834b7b619eac9346e862410f8a2",
+        "Parent": "bafab3efbfd0b7e1de8ea59880e993fa9b4f8b821981fbfef170cb1526f192a6",
+        "Revision": 18,
+        "DurableRevision": 18,
+        "coins": [
+          25,
+          25
+        ],
+        "rewards": [
+          5,
+          5
+        ],
+        "pending": null,
+        "reason": "failure",
+        "credits": [
+          5,
+          5
+        ],
+        "endApplied": true,
+        "actors": 0,
+        "LeaveFailed": false
+      }
+    },
+    "headsEqual": true,
+    "priorGradesPreserved": true,
+    "priorCoinsPreserved": true,
+    "singleCredit": true
+  },
+  "cleanupPerRun": {
+    "formalFilesCompared": 4,
+    "temporaryJunctionsRemoved": 6,
+    "temporaryGameCopiesAndSaveBackupsRemoved": true,
+    "testProcessesRemaining": 0
+  }
+}

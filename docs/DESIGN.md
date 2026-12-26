@@ -1,8 +1,10 @@
 # THOIFNet 联机实现设计参考
 
-本文先记录 **v1.1.0 · 协议 25** 的入口与会话切换，再保留 0.5.1 时期的协议 8 设计基线。v1.1.0 与 v1.0.4 · 协议 24 联机不兼容，双方需一起升级。勇者配对、存档与玩法流程见 [勇者模式迁移计划](THOIFNet-Hero-Coop-Migration-Plan.md)。版本变化和验证状态见 [CHANGELOG](../CHANGELOG.md) 与 [进度记录](PROGRESS.md)。
+当前版本为 **v1.2.5 · 协议 32**。游戏 1.0.99 的联机适配和测试边界见[兼容性报告](COMPATIBILITY-1.2.5.md)，快照格式、房间设置和 DLC 握手见[网络说明](NETWORK.md)。[优化方案](PLAN-1.2.5.md)列出了复核方法。
 
-支持游戏 1.0.91 / 资源 1.0.49 / BuildID 23940636，Unity 6000.0.46f1 Mono。原版 `Assembly-CSharp.dll` SHA-256 为 `3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb`；该哈希在 `Plugin.Awake` 与 `scripts/Install.ps1` 中写死并比对；`NetworkSession.GameHash` 是运行期对游戏程序集重新计算的 SHA-256，用作连接密钥的一部分，并非第三处字面量。任一处不匹配即拒绝加载或安装。
+下文先记录 **v1.1.0 · 协议 25** 的入口与会话切换，再保留 0.5.1 时期的协议 8 设计基线。v1.1.0 与 v1.0.4 · 协议 24 联机不兼容，双方需一起升级。勇者配对、存档与玩法流程见 [勇者模式迁移计划](THOIFNet-Hero-Coop-Migration-Plan.md)。版本变化和验证状态见 [CHANGELOG](../CHANGELOG.md) 与 [进度记录](PROGRESS.md)。
+
+v1.2.5 支持 Steam 1.0.99，BuildID 27512662。原版 `Assembly-CSharp.dll` SHA-256 为 `80cb9821baea5df435ad1708d90372dfc0254af451ffb7a4006d2cc6f2e1974b`。`Plugin.InitializeNetworking` 与 `scripts/Install.ps1` 校验该指纹，连接密钥也校验协议号和双方 DLL。[旧版兼容性报告](COMPATIBILITY-1.2.3.md)保留 1.0.96 时期的记录。
 
 用户研究报告仅作架构参考，未执行其中任何面向外部的建议。
 

@@ -10,6 +10,157 @@ using UnityEngine.UI;
 
 namespace THOIFNet;
 
+// Phase 6 (§8.9) pre-blocker 2:
+// Allows Host to run per-owner Hero settlement, JieSuan_Temp.Calc, and reward selection
+// without requiring a native P2 CoopActor and without polluting P1 static fields.
+internal readonly struct HeroOwnerScope : IDisposable
+{
+    internal static (HeroRun Run, int OwnerId)? ActiveOwner { get; private set; }
+    internal static bool BindOnly { get; private set; }
+    private readonly bool previousBindOnly;
+
+    internal static HeroBattleFacts? ActiveFacts => ActiveOwner is { } owner
+        ? HeroBattleFacts.ForOwner(owner.Run.BattleFacts,owner.OwnerId) : null;
+
+    private readonly bool active;
+    private readonly bool synthetic;
+    private readonly bool bindOnly;
+    private readonly HeroRun? run;
+    private readonly HeroBattleFacts? facts;
+    private readonly ActorScope actorScope;
+    private readonly (HeroRun Run, int OwnerId)? previousOwner;
+    private readonly int prevHitTimes, prevNoHit, prevNoKill, prevPropAward;
+    private readonly bool hasSummary;
+    private readonly List<int>? prevDelItems;
+
+    private HeroOwnerScope(HeroRun run, int actorId, ActorScope actorScope)
+    {
+        active = true;
+        synthetic = false;
+        bindOnly = false;
+        this.run = run;
+        facts = null;
+        this.actorScope = actorScope;
+        previousOwner = ActiveOwner;
+        previousBindOnly = BindOnly;
+        BindOnly = false;
+        ActiveOwner = (run, actorId);
+        prevHitTimes = prevNoHit = prevNoKill = prevPropAward = 0;
+        hasSummary = false;
+        prevDelItems = null;
+    }
+
+    private HeroOwnerScope(HeroRun run, int actorId, HeroBattleFacts? facts, bool bindOnly)
+    {
+        active = true;
+        synthetic = !bindOnly;
+        this.bindOnly = bindOnly;
+        this.run = run;
+        this.facts = facts;
+        // Keep native actor-specific equipment and callback bindings when an actor exists.
+        actorScope = !bindOnly && actorId<=ActorContexts.Actors.Count
+            ? ActorContexts.Actors[actorId-1].Enter() : default;
+        previousOwner = ActiveOwner;
+        previousBindOnly = BindOnly;
+        BindOnly = bindOnly;
+        ActiveOwner = (run, actorId);
+        run.Bind(actorId);
+        if (bindOnly)
+        {
+            prevHitTimes = prevNoHit = prevNoKill = prevPropAward = 0;
+            hasSummary = false;
+            prevDelItems = null;
+            return;
+        }
+        prevHitTimes = Player.HitTimes;
+        prevNoHit = Player.AllStageNoHit;
+        prevNoKill = Player.AllStageNoKill;
+        prevDelItems = Player.DelItemID;
+        var summary = JieSuan_Temp.m_Instance;
+        hasSummary = summary != null;
+        prevPropAward = summary != null ? summary.PropAward : 0;
+
+        Player.HitTimes = facts?.HitTimes ?? 0;
+        Player.AllStageNoHit = facts?.AllStageNoHit ?? 0;
+        Player.AllStageNoKill = facts?.AllStageNoKill ?? 0;
+        Player.DelItemID = facts != null ? new List<int>(facts.DelItemID) : new List<int>();
+        if (summary != null) summary.PropAward = facts?.HeroPropAward ?? 0;
+    }
+
+    internal static HeroOwnerScope Enter(HeroRun run, int actorId, HeroBattleFacts? facts = null)
+    {
+        if (facts == null && actorId >= 1 && actorId <= ActorContexts.Actors.Count)
+            return new HeroOwnerScope(run, actorId, ActorContexts.Actors[actorId - 1].Enter());
+        if (facts==null) throw new InvalidOperationException($"Missing battle facts for P{actorId}");
+        return new HeroOwnerScope(run, actorId, facts, bindOnly: false);
+    }
+
+    internal static HeroOwnerScope EnterBindOnly(HeroRun run, int actorId) =>
+        new HeroOwnerScope(run, actorId, null, bindOnly: true);
+
+    public void Dispose()
+    {
+        if (!active) return;
+        BindOnly = previousBindOnly;
+        if (synthetic)
+        {
+            if (facts != null) facts.DelItemID = Player.DelItemID.ToArray();
+            Player.HitTimes = prevHitTimes;
+            Player.AllStageNoHit = prevNoHit;
+            Player.AllStageNoKill = prevNoKill;
+            Player.DelItemID = prevDelItems!;
+            if (hasSummary && JieSuan_Temp.m_Instance is { } summary)
+                summary.PropAward = prevPropAward;
+            ActiveOwner = previousOwner;
+            actorScope.Dispose();
+            run!.Bind(previousOwner?.OwnerId ?? ActorContexts.Current?.Id ?? 1);
+            return;
+        }
+        ActiveOwner = previousOwner;
+        if (bindOnly)
+        {
+            if (previousOwner is { } prev) prev.Run.Bind(prev.OwnerId);
+            else if (ActorContexts.Current != null) ActorContexts.Current.BindSave();
+            else run!.Bind(1);
+            return;
+        }
+        actorScope.Dispose();
+    }
+}
+
+// After the first win these setters also update Player.Instance. During remote
+// settlement or retry the save belongs to P2, but the only native player is P1.
+// Let the original setters clamp and store the values without touching P1.
+[HarmonyPatch]
+internal static class HeroRemoteOwnerVitals
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.PropertySetter(typeof(PlayerData), nameof(PlayerData.HeroHp));
+        yield return AccessTools.PropertySetter(typeof(PlayerData), nameof(PlayerData.HeroSnowflakeFragment));
+        yield return AccessTools.PropertySetter(typeof(PlayerData), nameof(PlayerData.HeroLevel));
+    }
+
+    private static Player? OwnerPlayer() =>
+        HeroOwnerScope.ActiveOwner?.OwnerId == 2 && CoopSession.Host && ActorContexts.Actors.Count == 1
+            ? null : Player.Instance;
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        var instance = AccessTools.Field(typeof(Player), nameof(Player.Instance));
+        var owner = AccessTools.Method(typeof(HeroRemoteOwnerVitals), nameof(OwnerPlayer));
+        foreach (var instruction in instructions)
+        {
+            if (instruction.LoadsField(instance))
+            {
+                instruction.opcode = OpCodes.Call;
+                instruction.operand = owner;
+            }
+            yield return instruction;
+        }
+    }
+}
+
 internal sealed class HeroBattleRewards
 {
     private readonly bool[] curse=new bool[2];
@@ -27,14 +178,21 @@ internal sealed class HeroBattleRewards
         var pair=room.Pair!;
         var basis=pair.Store.Current!.Open!;
         if (basis.Phase!="battle" || run.Camp.Phase!=CampPhase.Fighting) return;
+        if (!run.PairBoundary.AllowExplicitCapture(true) || !run.PrepareBattleFacts()) return;
         var offers=new BattleReward[2];
-        foreach (var actor in ActorContexts.Actors)
+        for (int actorId=1;actorId<=2;actorId++)
         {
-            int owner=pair.Owner(actor.Id);
-            if (actor.Dead) CoopSession.RestoreActor(actor);
-            using (actor.Enter())
+            var actor=actorId<=ActorContexts.Actors.Count ? ActorContexts.Actors[actorId-1] : null;
+            var facts=run.BattleFacts[actorId-1]!;
+            int owner=pair.Owner(actorId);
+            // ResolveHitAsync can subtract the last HP and then see Boss.Die,
+            // returning before DieFun sets the actor's death flag.
+            if (actor!=null && (actor.Dead || actor.Player.CurHP<=0)) CoopSession.RestoreActor(actor);
+            using (HeroOwnerScope.Enter(run,actorId,facts))
             {
-                var d=actor.Data;
+                var d=run.Personal(actorId);
+                bool usedDreamDiary=facts.UsedDreamDiary;
+                int propAward=facts.HeroPropAward;
                 d.CurDataIndex=basis.Level;
                 d.CurData3=run.Shared.CurData3;
                 d.Out.Add((basis.Level,Player.AllStageNoHit==1,Player.AllStageNoHit==1 && Player.AllStageNoKill==1));
@@ -42,16 +200,20 @@ internal sealed class HeroBattleRewards
                 d.AreadyRefresh=false;
                 BaseSingleTon<BattleManager>.Instance.战后重置数据();
                 foreach (var item in Player.DelItemID) HoreModeSettings.Instance.Sell(item,0);
-                foreach (var card in d.CurEquipSpellCards.Where(c=>c.ID>=0 && c.ID<30 && (c.Times1<=0 || c.ID==23 && actor.UsedDreamDiary)).ToList())
+                if (HeroDualCombatBridge.HostSingleP1Active)
+                    RemoveSpentCards(d, beforeChoice:true, usedDreamDiary);
+                else
+                foreach (var card in d.CurEquipSpellCards.Where(c=>c.ID>=0 && c.ID<30 && (c.Times1<=0 || c.ID==23 && usedDreamDiary)).ToList())
                 {
                     d.CurKnapsack.Remove(card); d.CurSpellCard.Remove(card); card.ID=-1;
                 }
-                actor.UsedDreamDiary=false;
+                if (actor!=null) actor.UsedDreamDiary=false;
+                facts.UsedDreamDiary=false;
                 foreach (var card in d.CurEquipSpellCards) card.Times=card.Times1;
                 curse[owner]=d.战后诅咒剩余次数>0 && UnityEngine.Random.value<d.战后获得诅咒概率;
                 hammer[owner]=HoreModeSettings.Instance.GetWBCAward();
                 var summary=JieSuan_Temp.Instance;
-                summary.PropAward=actor.HeroPropAward;
+                summary.PropAward=propAward;
                 var breakdown=summary.Calc().ToArray();
                 var amount=(int)(breakdown.Sum()*d.MultiplyingPower);
                 int before=d.CoinTotal;
@@ -74,18 +236,26 @@ internal sealed class HeroBattleRewards
         }
         // No UI, yield or outgoing choice can intervene between computing both
         // native payouts and writing the single authoritative victory revision.
-        if (room.CaptureHero(run,phase:"reward",rewards:offers,operation:"win/"+basis.Attempt))
+        if (room.CaptureHero(run,phase:"reward",rewards:offers,operation:"win/"+basis.Attempt,atomic:true))
         {
+            run.PairBoundary.MarkSynchronized();
             run.Camp.ShowRewards();
             run.Trade.Changed(2);
         }
     }
 
+    // The pair history can close a run before the control channel closes its page.
+    private static BattleReward? LocalOffer(NetworkSession? room)
+    {
+        if (room is not { Connected:true, Pair: { } pair } || Plugin.Instance.LeavingRoom ||
+            pair.Store.Current?.Open is not { Phase:"reward", Ending:null, Rewards: { } offers }) return null;
+        return offers[pair.Store.Index(pair.Local)];
+    }
+
     internal void Local(int choice,bool equip=false)
     {
-        var room=NetworkSession.Instance!;
-        var pair=room.Pair!;
-        var offer=pair.Store.Current!.Open!.Rewards![pair.Store.Index(pair.Local)];
+        var room=NetworkSession.Instance;
+        if (room==null || LocalOffer(room) is not BattleReward offer) return;
         if (room.Host) Choose(1,offer.Step,choice,equip);
         else room.Send(Message.RewardChoice,w=>{w.Put(room.Epoch);w.Put(offer.Step);w.Put(choice);w.Put(equip);});
     }
@@ -96,7 +266,9 @@ internal sealed class HeroBattleRewards
         var run=CoopSession.RequireHeroFlow();
         var pair=room.Pair!;
         var basis=pair.Store.Current?.Open;
-        if (run.Leaving || Plugin.Instance.LeavingRoom || basis?.Phase!="reward") return;
+        if (run.Leaving || Plugin.Instance.LeavingRoom || !room.Connected || run.Camp.Phase!=CampPhase.Rewards ||
+            basis?.Phase!="reward" || basis.Ending!=null) return;
+        if (!run.PairBoundary.AllowExplicitCapture(false)) return;
         int owner=pair.Owner(actor);
         var offers=(BattleReward[])basis.Rewards!.Clone();
         var offer=offers[owner].Copy();
@@ -113,7 +285,7 @@ internal sealed class HeroBattleRewards
             return;
         }
         var players=(HeroMeta[])pair.Store.Current!.Players.Clone();
-        using (ActorContexts.Actors[actor-1].Enter())
+        using (HeroOwnerScope.Enter(run,actor,run.BattleFacts[actor-1]))
         {
             var d=Player.Data;
             if (offer.Choice==-2)
@@ -133,6 +305,19 @@ internal sealed class HeroBattleRewards
             else if (offer.EquipPrompt!=0)
             {
                 if(choice!=BattleReward.Equip) return;
+                if (HeroDualCombatBridge.HostSingleP1Active)
+                {
+                    var card = replacement[owner];
+                    if (equip)
+                    {
+                        if (card == null || !d.CurKnapsack.Contains(card)) return;
+                        int slot = EquipSlot(d, card.ID);
+                        if (slot < 0) return;
+                        if (slot < 2) SecretDoorLoadout.AutoEquip(d, card);
+                        else d.CurEquipSpellCards[slot] = card;
+                    }
+                }
+                else
                 if(equip) d.CurEquipSpellCards[EquipSlot(d,replacement[owner]!.ID)]=replacement[owner]!;
                 replacement[owner]=null;
                 offer.EquipPrompt=0;
@@ -180,9 +365,33 @@ internal sealed class HeroBattleRewards
         finally {bonusDraw=null;}
     }
 
-    private static int EquipSlot(PlayerData d,int id) => id<30
+    private static int EquipSlot(PlayerData d,int id)
+    {
+        // This is an auto-equip offer, not permission to overwrite an occupied Q/E pair.
+        if (HeroDualCombatBridge.HostSingleP1Active && id < 30 && !SecretDoorLoadout.CanAutoEquip(d, id))
+            return -1;
+        return id<30
         ? d.CurEquipSpellCards[0].ID<0 ? 0 : d.CurEquipSpellCards[1].ID<0 ? 1 : -1
         : DataMgr.PropsDic[id].type==1 ? 2 : -1;
+    }
+
+    private static void RemoveSpentCards(PlayerData d, bool beforeChoice, bool usedDreamDiary)
+    {
+        var slots = d.CurEquipSpellCards;
+        if ((slots[0].ID == SecretDoorLoadout.CardId || slots[1].ID == SecretDoorLoadout.CardId) &&
+            !ReferenceEquals(slots[0], slots[1]))
+            throw new InvalidOperationException("Secret Door requires a single shared Q/E card");
+        foreach (var card in d.CurRealEquipSpellCards)
+        {
+            if (card.ID < 0 || card.ID > (beforeChoice ? 29 : 30)) continue;
+            if (card.Times1 > 0 && !(beforeChoice && card.ID == 23 && usedDreamDiary)) continue;
+            if (card.ID == SecretDoorLoadout.CardId)
+                SecretDoorLoadout.RemoveIfOccupying(slots, 0, BaseSingleTon<SaveManager>.Instance.CurSave3Data.UniqueIDIndex);
+            d.CurKnapsack.Remove(card);
+            d.CurSpellCard.Remove(card);
+            card.ID = -1;
+        }
+    }
 
     private static int Exchange(PlayerData d,int count)
     {
@@ -200,6 +409,9 @@ internal sealed class HeroBattleRewards
             d.战后诅咒剩余次数--;
             AddCurse(notices,56353025);
         }
+        if (HeroDualCombatBridge.HostSingleP1Active)
+            RemoveSpentCards(d, beforeChoice:false, usedDreamDiary:false);
+        else
         foreach(var card in d.CurEquipSpellCards.Where(c=>c.ID>=0 && c.ID<=30 && c.Times1<=0))
         {
             d.CurKnapsack.Remove(card);d.CurSpellCard.Remove(card);card.ID=-1;
@@ -299,7 +511,8 @@ internal sealed class HeroBattleRewards
     {
         var pair=room.Pair!;
         var basis=pair.Store.Current?.Open;
-        if(basis?.Phase!="reward") return;
+        // Adopt can advance the in-memory choice before its write finishes.
+        if(basis?.Phase!="reward" || basis.Ending!=null || pair.DurableRevision < pair.Store.Lines.Count) return;
         var offer=basis.Rewards![pair.Store.Index(pair.Local)];
         if(offer.Choice!=-2)
         {
@@ -319,7 +532,9 @@ internal sealed class HeroBattleRewards
                     var run=CoopSession.HeroInFlow;
                     void Reply(bool equip)
                     {
-        if(run!=null && CoopSession.HeroInFlow==run && run.Camp.Phase==CampPhase.Rewards) Local(BattleReward.Equip,equip);
+                        if(run!=null && CoopSession.HeroInFlow==run && run.Camp.Phase==CampPhase.Rewards &&
+                            pair.Store.Current?.Open?.Attempt==basis.Attempt && LocalOffer(room)?.Step==offer.Step)
+                            Local(BattleReward.Equip,equip);
                     }
                     HeroConfirmation.Show(offer.EquipPrompt,Reply);
                     return;
@@ -420,10 +635,8 @@ internal sealed class HeroBattleRewards
 
     internal void Next()
     {
-        if(!summaryOpen || JieSuan_Temp.Instance.CantOprate) return;
+        if(!summaryOpen || JieSuan_Temp.Instance.CantOprate || LocalOffer(NetworkSession.Instance) is not BattleReward offer) return;
         HidePages();
-        var pair=NetworkSession.Instance!.Pair!;
-        var offer=pair.Store.Current!.Open!.Rewards![pair.Store.Index(pair.Local)];
         if(offer.Items.Length==0) {Local(-1);return;}
         ShowItems(offer.Items,offer.Exchange,offer.HasAll);
     }
@@ -443,8 +656,7 @@ internal sealed class HeroBattleRewards
     {
         var panel=AwardPanel1.Instance;
         if(!itemsOpen || panel.CantOprate || DynamicPanel.Instance.ExistFrame || DynamicPanel.Instance.ExistTeaching || DynamicPanel.Instance.ExistTC) return;
-        var pair=NetworkSession.Instance!.Pair!;
-        var offer=pair.Store.Current!.Open!.Rewards![pair.Store.Index(pair.Local)];
+        if(LocalOffer(NetworkSession.Instance) is not BattleReward offer) return;
         if(offer.Choice!=-2 && (offer.ExtraItem<0 || presentedStep!=offer.Step)) return;
         if(slot==BattleReward.TakeAll)
         {
@@ -452,6 +664,7 @@ internal sealed class HeroBattleRewards
             AudioMgr.PlaySoundGP(HoreModeSettings.Instance.GetAudioClip(HoreModeSettings.Instance.全都要));
             HidePages();Local(BattleReward.TakeAll);return;
         }
+        if(offer.ExtraItem<0 && slot>=offer.Items.Length) return;
         int id=slot<0 ? -1 : offer.ExtraItem>=0 ? offer.ExtraItem : offer.Items[slot];
         HidePages();Local(id);
     }
@@ -509,7 +722,10 @@ internal static class HeroDreamDiary
 
     private static void MarkUsed(BattleManager battle,bool used)
     {
-        if(CoopSession.HeroHooksActive && ActorContexts.Current is CoopActor actor) actor.UsedDreamDiary=used;
+        if(HeroOwnerScope.ActiveFacts is { } facts) facts.UsedDreamDiary=used;
+        else if(CoopSession.HeroHooksActive &&
+            (ActorContexts.Current ?? (HeroDualCombatBridge.DualActive ? ActorContexts.Primary : null)) is CoopActor actor)
+            actor.UsedDreamDiary=used;
         else battle.用过梦日记=used;
     }
 }
@@ -542,6 +758,9 @@ internal static class OrdinaryHeroVictory
     private static bool Prefix()
     {
         if (CoopSession.HeroInFlow is not HeroRun run) return true;
+        if (HeroDualCombatBridge.TerminalDecided || NetworkSession.Instance?.Connected != true) return false;
+        if (HeroDualCombatBridge.DualActive && !Plugin.Instance.LeavingRoom && !run.Leaving &&
+            HeroDualCombatBridge.TryHandleVictory(run,CoopSession.Host && DataMgr.Finish())) return false;
         if (!CoopSession.Host || Plugin.Instance.LeavingRoom || run.Leaving) return false;
         if (DataMgr.Finish()) {run.Endgame.Conclude(run,"victory");return false;}
         run.Rewards.Complete(run);
@@ -566,15 +785,25 @@ internal static class HeroWalletDisplay
 [HarmonyPatch(typeof(JieSuan_Temp),"A78")]
 internal static class PersonalPropAward
 {
-    private static void Prefix(JieSuan_Temp __instance)
+    private static void Prefix(JieSuan_Temp __instance, out (HeroAwardBinding Binding, CoopActor? Actor) __state)
     {
-        if (CoopSession.HeroHooksActive && (ActorContexts.Current ?? ActorContexts.Primary) is CoopActor actor)
-            __instance.PropAward=actor.HeroPropAward;
+        var owner=HeroOwnerScope.ActiveOwner;
+        var facts=HeroOwnerScope.ActiveFacts;
+        CoopActor? actor=null;
+        if (owner is { } bound)
+        {
+            if (bound.OwnerId<=ActorContexts.Actors.Count) actor=ActorContexts.Actors[bound.OwnerId-1];
+        }
+        else if (CoopSession.HeroHooksActive) actor=ActorContexts.Current ?? ActorContexts.Primary;
+        __state=(new HeroAwardBinding(facts,actor?.HeroPropAward,__instance.PropAward,HeroOwnerScope.BindOnly),actor);
+        __instance.PropAward=__state.Binding.Installed;
     }
-    private static void Postfix(JieSuan_Temp __instance)
+    private static Exception? Finalizer(JieSuan_Temp __instance, Exception? __exception,
+        (HeroAwardBinding Binding, CoopActor? Actor) __state)
     {
-        if (CoopSession.HeroHooksActive && (ActorContexts.Current ?? ActorContexts.Primary) is CoopActor actor)
-            actor.HeroPropAward=__instance.PropAward;
+        __instance.PropAward=__state.Binding.Finish(__instance.PropAward,__exception==null,out var award);
+        if (award.HasValue && __state.Actor is { } actor) actor.HeroPropAward=award.Value;
+        return __exception;
     }
 }
 
@@ -585,6 +814,13 @@ internal static class HeroBattleActorExit
 {
     private static void Prefix()
     {
+        // The scene transition may already have reset the attempt and changed Level to -1.
+        if (CoopSession.InHeroFlow && ActorContexts.Actors.Count == 1)
+        {
+            CoopSession.StopActors();
+            ActorContexts.Reset();
+            return;
+        }
         if (!CoopSession.Host || CoopSession.HeroInFlow is not HeroRun run || run.Level<0 || ActorContexts.Actors.Count!=2) return;
         var second=ActorContexts.Actors[1].Root;
         CoopSession.StopActors();
@@ -651,6 +887,7 @@ internal static class HeroStageExperience
         float gain=next-player.CurExp;
         foreach (var actor in ActorContexts.Actors)
             using(actor.Enter()) actor.Player.CurExp+=gain;
+        if (HeroDualCombatBridge.HostSingleP1Active) HeroDualCombatSync.CreditStage(gain);
     }
 }
 
@@ -675,15 +912,24 @@ internal static class HeroGuestBattleGrowth
             yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(HeroGuestBattleGrowth),nameof(CampInput)));
         }
     }
-    private static void Prefix(Player __instance,out (bool,float,int,int,float) __state)
+    private static bool Prefix(Player __instance,out (bool,float,int,int,float) __state)
     {
         __state=default;
-        if (CoopSession.HeroInFlow is not HeroRun run || run.Level<0 || ActorContexts.Resolve(__instance)?.Id!=2) return;
+        if (CoopSession.HeroInFlow is not HeroRun run || run.Level<0) return true;
+        if (HeroDualCombatBridge.GuestNeedsInitGate(run)) return false;
+        if (HeroDualCombatBridge.PreparingGuest) run.Bind(2);
+        else
+        if (ActorContexts.Resolve(__instance)?.Id!=2) return true;
         var battle=BaseSingleTon<BattleManager>.Instance;
         __state=(true,battle.CurHp,battle.CurHpClip,battle.CurLevel,battle.CurExp);
         var d=run.Personal(2);
         battle.CurHp=d.CurHp1; battle.CurHpClip=d.CurHpClip1;
         battle.CurLevel=d.CurLevelSave1; battle.CurExp=d.CurExp1;
+        return true;
+    }
+    private static void Postfix(Player __instance, bool __runOriginal)
+    {
+        if (__runOriginal) HeroDualCombatBridge.Prepared(__instance);
     }
     private static Exception? Finalizer(Exception? __exception,(bool,float,int,int,float) __state)
     {

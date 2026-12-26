@@ -14,20 +14,42 @@ internal static class ClientBattlePatch
 {
     private static bool Prefix()
     {
+#if THOIFNET_TEST
+        if(CoopSession.Active && NetworkSession.Instance?.Pilot is {} pilot)
+        {
+            pilot.EnterScene();
+            return false;
+        }
+#endif
         if(!CoopSession.Active || CoopSession.Host) return true;
+        if(Plugin.Instance.LeavingRoom || NetworkSession.Instance is not {Connected:true} room)
+        {
+            CoopSession.Starting=false;
+            return false;
+        }
+        if (HeroDualCombatBridge.Enabled && CoopSession.HeroInFlow is { Level: >= 0 } run)
+        {
+            bool enter = HeroDualCombatBridge.EnterGuestScene(run);
+            if (HeroDualCombatBridge.GuestNeedsInitGate(run)) return false;
+            if (enter)
+            {
+                ClientSceneLogic.ClearGuestEnemies();
+                HeroDualCombatBridge.SpawnGuest(run, retry: false);
+                return false;
+            }
+        }
         CoopSession.Starting=false;
         UIMgr.Instance.SceneMask.gameObject.SetActive(false);
         UIMgr.Instance.PanelFadeMask.gameObject.SetActive(false);
         MainMenuPanel.Instance.gameObject.SetActive(false);
-        NetworkSession.Instance!.SceneReady();
+        room.SceneReady();
         Plugin.Instance.Status="联机已开始；你控制 P2";
         return false;
     }
 }
 
-// The original ESC handler lives in Player.Update, whose preconditions never hold on a guest
-// (its Player components are disabled). Poll the same input here and drive the real PausePanel,
-// so both peers get the same native menu and buttons.
+// The guest uses one Start edge in both modes. A downed dual host has no
+// surviving local Player.Update to open the menu, so use the same edge here.
 [HarmonyPatch(typeof(InputMgr),"Update")]
 internal static class CoopGuestPause
 {
@@ -37,7 +59,18 @@ internal static class CoopGuestPause
     private static bool held;
     private static void Postfix()
     {
-        if(!CoopSession.Active || CoopSession.Host) return;
+#if THOIFNET_TEST
+        if(NetworkSession.Instance?.Pilot is {DemoPlay:true})
+        {
+            if(InputMgr.Startt<=.1f) held=false;
+            if(!Application.isFocused || !CoopSession.Active || CoopSession.Host || InputMgr.Startt<=.1f) return;
+            HandleStart();
+            return;
+        }
+#endif
+        if(!CoopSession.Active || CoopSession.Host && !HeroDualCombatBridge.HostSingleP1Active) return;
+        if(InputMgr.Startt<=.1f) { held=false; return; }
+        if(CoopSession.Host && ActorContexts.Primary is not { Dead:true }) return;
         // The two-process frontend test drives this handler explicitly: its windows are never
         // focused and the isolated flag would otherwise hide the real path from the test.
 #if THOIFNET_TEST
@@ -46,7 +79,6 @@ internal static class CoopGuestPause
 #else
         if(!Application.isFocused) return;
 #endif
-        if(InputMgr.Startt<=0.1f) { held=false; return; }
         HandleStart();
     }
 
@@ -58,6 +90,11 @@ internal static class CoopGuestPause
         // Only during a live battle: the Boss/equipment pages must keep ignoring ESC.
         if(NetworkSession.Instance is not {InBattle:true,Editing:false}) return;
         var plugin=Plugin.Instance;
+        if(CoopSession.Host)
+        {
+            if(!plugin.Paused && !plugin.RemotePausePending) PausePanel.Instance.Show();
+            return;
+        }
         if(plugin.GuestWantsPause)
         {
             plugin.ClosePause();
@@ -74,8 +111,22 @@ internal static class CoopGuestPause
         private static readonly AccessTools.FieldRef<PausePanel,int> page=AccessTools.FieldRefAccess<PausePanel,int>("m_PageIndex");
         private static bool Prefix(PausePanel __instance)
         {
-            if(!CoopSession.Active || CoopSession.Host || InputMgr.Startt<=.1f || !__instance.gameObject.activeInHierarchy)
+#if THOIFNET_TEST
+            if(NetworkSession.Instance?.Pilot is {DemoPlay:true} && InputMgr.Startt>.1f && __instance.gameObject.activeInHierarchy)
+            {
+                if(!Application.isFocused) return false;
+                // StartD precedes Update. Do not let the closing press reopen the menu.
+                held=true;
+                if(CoopSession.Host) return true;
+            }
+#endif
+            if(!CoopSession.Active || InputMgr.Startt<=.1f || !__instance.gameObject.activeInHierarchy)
                 return true;
+            if(CoopSession.Host)
+            {
+                if(HeroDualCombatBridge.HostSingleP1Active) held=true;
+                return true;
+            }
             var plugin=Plugin.Instance;
             if(__instance.HideDuration || page(__instance)==1 && (!plugin.Paused || !plugin.GuestWantsPause))
             {
@@ -86,6 +137,7 @@ internal static class CoopGuestPause
             return true;
         }
     }
+    internal static bool ConsumePlayerStart=>held || !CoopSession.Host;
 }
 
 internal static class ClientSceneLogic
@@ -107,18 +159,43 @@ internal static class ClientSceneLogic
                 mask.gameObject.SetActive(false);
         if(hero is {Leaving:false}) hero.FixedView.PresentSceneMask();
     }
-    internal static void Clear() {masks=System.Array.Empty<UnityEngine.UI.Image>();masksCached=false;CoopHud.Clear();}
+    internal static bool NativeEnemy(MonoBehaviour script)
+    {
+        if (!script || script is not (Boss or BossPerformanceBase or Patrol or Emitter) ||
+            !HeroDualCombatBridge.GuestBattle) return false;
+        var scene = script.gameObject.scene;
+        // WorldReplication creates templates and visuals in DontDestroyOnLoad.
+        if (!HeroDualLifeState.SuppressNativeEnemy(CoopSession.Host, HeroDualCombatBridge.DualActive,
+            scene.IsValid() && EncounterCatalog.BattleScene(scene))) return false;
+        if (script is Emitter emitter)
+            return emitter._userType != EmitterUserType.Player &&
+                emitter.GetComponentInParent<Player>(true) == null && ActorContexts.Resolve(emitter)?.Id != 2;
+        return true;
+    }
+
+    internal static void ClearGuestEnemies()
+    {
+        // Init may complete after sceneLoaded. Include inactive roots and siblings.
+        foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+            foreach (var script in root.GetComponentsInChildren<MonoBehaviour>(true))
+                if (NativeEnemy(script))
+                {
+                    script.gameObject.SetActive(false);
+                    UnityEngine.Object.Destroy(script.gameObject);
+                }
+    }
+    internal static void Clear()
+    {
+        masks=System.Array.Empty<UnityEngine.UI.Image>();masksCached=false;CoopHud.Clear();
+    }
     internal static void Loaded(UnityEngine.SceneManagement.Scene scene,UnityEngine.SceneManagement.LoadSceneMode mode)
     {
         SceneEnvironment.Loaded(scene);
-        // Let the game finish caching its startup assets before starting the
-        // lobby book. The native loading screen is still up when MainPanel loads.
-        if(scene.name=="MainPanel") CoopLobbyPage.Prewarm(MainMenuPanel.Instance);
         if(!CoopSession.Active) return;
         bool coopScene=EncounterCatalog.BattleScene(scene);
         if(coopScene) CoopPauseMenu.PrepareWhileLoading();
         if(coopScene && CoopSession.HeroInFlow is {Level:>=0} hero) hero.FixedView.PrewarmVictories();
-        if(CoopSession.Host) return;
+        if(CoopSession.Host && !CoopSession.Movement) return;
         if(CoopSession.HeroInFlow is {Leaving:false} guest && (coopScene || scene.name=="营地"))
             guest.FixedView.PrewarmGuestPanels(scene.name=="营地");
         if(CoopSession.CampScene != null && scene.name=="营地")
@@ -133,13 +210,22 @@ internal static class ClientSceneLogic
                     }
                 }
         if(!coopScene) return;
-        CombatTips.PrewarmGuest();
-        if(CoopSession.CampScene == null)
-            Plugin.Instance.StartCoroutine(NetworkSession.Instance!.World.PrewarmBattle());
+        if(!CoopSession.Movement) CombatTips.PrewarmGuest();
+        if(!CoopSession.Movement && CoopSession.CampScene == null && !Plugin.Instance.LeavingRoom &&
+            NetworkSession.Instance is {Connected:true} room)
+            Plugin.Instance.StartCoroutine(room.World.PrewarmBattle());
         Clear();
         foreach(var root in scene.GetRootGameObjects())
             foreach(var script in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (NativeEnemy(script))
+                {
+                    script.gameObject.SetActive(false);
+                    UnityEngine.Object.Destroy(script.gameObject);
+                    continue;
+                }
                 if(script!=null && (script is Player || script is Boss || script is Patrol || script is Emitter || script is SceneFollowTool || script is SceneFollowTool1 || script is SceneFollowTool2 || script.GetType().Name.StartsWith("BattleEvent",StringComparison.Ordinal))) script.enabled=false;
+            }
     }
 }
 [HarmonyPatch]
@@ -158,14 +244,45 @@ internal static class HeroGuestCampDecor
 internal static class ClientCameraLogic
 {
     private static IEnumerable<MethodBase> TargetMethods() => AccessTools.GetDeclaredMethods(typeof(CameraFollow))
-        .Where(method=>method.Name is "FixedUpdate" or "ChangeSize" or "Focus" or "Focus1");
-    private static bool Prefix()=>!CoopSession.Active || CoopSession.Host;
+        .Where(method=>method.Name is "FixedUpdate" or "LateUpdate" or "ChangeSize" or "Focus" or "Focus1");
+    private static bool Prefix()=>!CoopSession.Active || CoopSession.Host || CoopSession.Movement;
+}
+
+// Koishi's heart rings and Kaguya's tracking stars spawn directly, bypassing
+// BulletEmitter's BulletType assignment. Retain the exact ID across the async load.
+[HarmonyPatch]
+internal static class ReplicatedDirectBullet
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(Tool022),nameof(Tool022.CreateItem));
+        yield return AccessTools.Method(typeof(Tool060),"Update");
+    }
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) =>
+        Transpilers.MethodReplacer(code,AccessTools.Method(typeof(AssetUtil),nameof(AssetUtil.SpawnBulletSync)),
+            AccessTools.Method(typeof(ReplicatedDirectBullet),nameof(Spawn)));
+
+    private static void Spawn(EnumBullet type,Action<Bullet> created,bool ring,uint? epoch,int scene,
+        Func<bool> canCreate,Func<bool> paused,BulletEmitter emitter)
+    {
+        if(CoopSession.Host && NetworkSession.Instance is {WorldActive:true} room)
+            created=room.World.BindDirectBullet(type,created);
+        AssetUtil.SpawnBulletSync(type,created,ring,epoch,scene,canCreate,paused,emitter);
+    }
 }
 
 [HarmonyPatch(typeof(Bullet),nameof(Bullet.OnRecycle))]
 internal static class ReplicatedBulletRecycle
 {
-    private static void Prefix(Bullet __instance) => NetworkSession.Instance?.World.Recycled(__instance.gameObject);
+    private static void Prefix(Bullet __instance)
+    {
+#if THOIFNET_TEST
+        if(NetworkSession.Instance?.Pilot is {WavePilot:true} pilot) pilot.WaveRecycle(__instance);
+        if(SuikaPatternTest.Enabled) SuikaPatternTest.Recycle(__instance);
+#endif
+        NetworkSession.Instance?.World.Recycled(__instance.gameObject);
+    }
 }
 
 [HarmonyPatch(typeof(Thing),nameof(Thing.OnRecycle))]
@@ -179,7 +296,7 @@ internal static class SecondaryHudPatch
 {
     private static bool Prefix(List<Prop> __0)
     {
-        if (ActorContexts.Current?.Id!=2) return true;
+        if (!CoopSession.Host || ActorContexts.Current?.Id!=2) return true;
         if (CoopSession.HeroInFlow is HeroRun run)
             run.Camp.GuestProps=__0.Where(p=>p.ID>=0 && DataMgr.PropsDic[p.ID].type!=3).Select(p=>p.ID).ToArray();
         return false;
@@ -192,7 +309,7 @@ internal static class SecondarySpellHudPatch
     private static MethodBase TargetMethod() => AccessTools.Method(AccessTools.Field(typeof(BattlePanel),"SpellChange").FieldType,"Init");
     private static bool Prefix()
     {
-        if (ActorContexts.Current?.Id!=2) return true;
+        if (!CoopSession.Host || ActorContexts.Current?.Id!=2) return true;
         if (CoopSession.HeroHooksActive)
         {
             var d=Player.Data;
@@ -222,20 +339,34 @@ internal static class CoopCamera
         camera.transform.position=cameraPosition+shift;
     }
 
-    internal static Vector3 TargetPosition()
+    private static readonly Func<Player,Vector3> FollowPosition=AccessTools.MethodDelegate<Func<Player,Vector3>>(
+        AccessTools.PropertyGetter(typeof(Player),"CameraFollowPosition"));
+    internal static Vector3 TargetPosition(Vector3 native)
     {
-        if(!CoopSession.Active || !CoopSession.Host || CoopSession.Starting || ActorContexts.Actors.Count!=2) return Player.Transform.position;
-        if (CoopSession.CampScene?.CampEntered==true) return ActorContexts.Actors[0].Player.transform.position;
+        if(!CoopSession.Active || !CoopSession.Host || CoopSession.Starting) return native;
+        if(HeroDualCombatBridge.HostSingleP1Active && ActorContexts.Primary is { } host &&
+            HeroDualCombatSync.LiveGuestTarget is Transform peer)
+            return host.Dead ? peer.position : (FollowPosition(host.Player) + peer.position) * .5f;
+        if(ActorContexts.Actors.Count!=2) return native;
+        if (CoopSession.CampScene?.CampEntered==true) return FollowPosition(ActorContexts.Actors[0].Player);
         if(targetFrame==Time.frameCount) return target;
         targetFrame=Time.frameCount;var count=0;target=Vector3.zero;
-        foreach(var actor in ActorContexts.Actors) if(!actor.Dead) {target+=actor.Player.transform.position;count++;}
-        target=count>0?target/count:Player.Transform.position;
+        foreach(var actor in ActorContexts.Actors) if(!actor.Dead) {target+=FollowPosition(actor.Player);count++;}
+        target=count>0?target/count:native;
         return target;
     }
     internal static void Update()
     {
-        if(!CoopSession.Active || !CoopSession.Host || CoopSession.Starting || ActorContexts.Actors.Count!=2 || Camera.main==null) return;
-        if(CoopSession.CampScene?.CampEntered==true || Player.CurrentState.State!=State.Normal) return;
+        if(!CoopSession.Active || CoopSession.Starting || CoopSession.CampScene?.CampEntered==true) return;
+        if(HeroDualCombatBridge.DualActive)
+        {
+            // Each peer can only constrain its own player to the shared view.
+            if(CoopSession.HeroInFlow?.Camp.Phase!=CampPhase.Fighting || ActorContexts.Actors.Count!=1 ||
+                !CoopSession.Host && (!HeroDualCombatBridge.GuestLocalCombatActive ||
+                    NetworkSession.Instance?.World.CampViewReady!=true)) return;
+        }
+        else if(!CoopSession.Host || ActorContexts.Actors.Count!=2) return;
+        if(Player.CurrentState?.State!=State.Normal || Camera.main==null) return;
         var camera=Camera.main;var position=CameraFollow.Instance.transform.position;
         var halfWidth=camera.orthographicSize*camera.aspect;
         foreach(var actor in ActorContexts.Actors)
@@ -249,28 +380,27 @@ internal static class CoopCamera
 }
 
 // Change only the native follow target; keep its bounds, zoom and cinematic rules.
-[HarmonyPatch]
+[HarmonyPatch(typeof(CameraFollow),"StepFollow")]
 internal static class CoopCameraTarget
 {
-    private static IEnumerable<MethodBase> TargetMethods()
+    private static void Prefix(ref Vector3 playerPosition)=>playerPosition=CoopCamera.TargetPosition(playerPosition);
+
+    // StepFollow normally returns immediately when Player.Instance is dead.
+    // In dual combat that singleton remains P1 even while P2 is alive.
+    private static bool StopForDeath(bool dead) => dead &&
+        !(HeroDualCombatBridge.HostSingleP1Active && HeroDualCombatSync.LiveGuestTarget);
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
     {
-        yield return AccessTools.Method(typeof(CameraFollow),"FixedUpdate");
-        yield return AccessTools.Method(typeof(CameraFollow),"Follow");
-        yield return AccessTools.Method(typeof(CameraFollow),"ChangeSize");
-    }
-    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-    {
-        var code=new List<CodeInstruction>(instructions);var matches=0;
-        for(var i=0;i<code.Count;i++)
+        var die=AccessTools.Field(typeof(Player),nameof(Player.Die));
+        var isDie=AccessTools.Field(typeof(Player),nameof(Player.IsDie));
+        var stop=AccessTools.Method(typeof(CoopCameraTarget),nameof(StopForDeath));
+        foreach(var instruction in code)
         {
-            if(code[i].opcode==OpCodes.Ldsfld && Equals(code[i].operand,AccessTools.Field(typeof(Player),"Transform")) && i+1<code.Count && code[i+1].Calls(AccessTools.PropertyGetter(typeof(Transform),"position")))
-            {
-                code[i].opcode=OpCodes.Call;code[i].operand=AccessTools.Method(typeof(CoopCamera),nameof(CoopCamera.TargetPosition));
-                code[i+1].opcode=OpCodes.Nop;code[i+1].operand=null;matches++;
-            }
+            yield return instruction;
+            if(instruction.LoadsField(die) || instruction.LoadsField(isDie))
+                yield return new CodeInstruction(OpCodes.Call,stop);
         }
-        if(matches==0) throw new InvalidOperationException("Native camera target access changed");
-        return code;
     }
 }
 
@@ -293,6 +423,9 @@ internal static class ClientSceneAnimationQueue
 [HarmonyPatch(typeof(PausePanel),nameof(PausePanel.Show))]
 internal static class CoopPausePanel
 {
+    internal static bool BlocksOpen => HeroDualCombatBridge.DualActive &&
+        (HeroDualCombatBridge.WaitingForResult || HeroDualCombatBridge.TeamDown ||
+            CoopSession.HeroInFlow?.Camp.Phase != CampPhase.Fighting);
     private static readonly AccessTools.FieldRef<PanelBase,bool> showing=AccessTools.FieldRefAccess<PanelBase,bool>("m_ShowDuration");
     private static readonly AccessTools.FieldRef<PanelBase,bool> hiding=AccessTools.FieldRefAccess<PanelBase,bool>("m_HideDuration");
     private static readonly AccessTools.FieldRef<PanelBase,float> hideCd=AccessTools.FieldRefAccess<PanelBase,float>("HideCD");
@@ -313,6 +446,26 @@ internal static class CoopPausePanel
     {
         if(!CoopSession.Active) return true;
         if(CoopSession.CampOverlay || NetworkSession.Instance is {Editing:true} || CoopPractice.Active && !NetworkSession.Instance!.InBattle) return false;
+        if(BlocksOpen) return false;
+#if THOIFNET_TEST
+        if(NetworkSession.Instance?.Pilot is {MenuPilot:true,Open:true} pilot)
+        {
+            if(CoopSession.Host && Plugin.Instance.Paused) return true;
+            pilot.RequestMenu();
+            return false;
+        }
+        if(NetworkSession.Instance?.Pilot is {DemoPlay:true} demo)
+        {
+            if(!demo.Open || RoundPresentation.Blocked || CoopSession.Finished) return false;
+            // A demo guest has a live Player. Open once on the host acknowledgement,
+            // after GuestEffects owns the clock, instead of previewing a running battle.
+            if(!CoopSession.Host)
+            {
+                if(Application.isFocused && !Plugin.Instance.GuestWantsPause) Plugin.Instance.OpenPause();
+                return false;
+            }
+        }
+#endif
         // A background window ignores ESC, except in the two-process test, whose windows are not
         // focused and which drives this path explicitly to cover the real chain.
         // A focus check exists to ignore local ESC on a background window; a peer-requested pause is
@@ -334,11 +487,17 @@ internal static class CoopPausePanel
         // native path and announces the pause from DelayShow, where the panel has really opened.
         if(CoopSession.Host) return true;
         Plugin.Instance.OpenPause();
-        if(DynamicPanel.Instance.CantOpenOther > 0f) return false;
-        DynamicPanel.Instance.CantOpenOther = 0.5f;
-        if(DynamicPanel.Instance.ExistFrame) return false;
-        Open(__instance,hideEvent);
+        // A live local P2 must keep seeing the fight until the host actually pauses.
+        if(!HeroDualCombatBridge.DualActive) TryOpenGuest(__instance,hideEvent);
         return false;
+    }
+
+    internal static void TryOpenGuest(PausePanel panel,Action? hideEvent)
+    {
+        if(DynamicPanel.Instance.CantOpenOther > 0f) return;
+        DynamicPanel.Instance.CantOpenOther = 0.5f;
+        if(DynamicPanel.Instance.ExistFrame) return;
+        Open(panel,hideEvent);
     }
 }
 
@@ -352,6 +511,9 @@ internal static class CoopHostPauseDelayShow
     {
         if(!CoopSession.Active || !CoopSession.Host) return;
         if(!__instance.gameObject.activeInHierarchy || !ContinueOperable(__instance)) return;
+#if THOIFNET_TEST
+        if(NetworkSession.Instance?.Pilot is {MenuPilot:true,Open:true}) return;
+#endif
         // The panel has really opened now. A peer-requested pause is confirmed here and published
         // from that confirmation; the local ESC path publishes through OpenPause exactly as before.
         if(Plugin.Instance.RemotePausePending)
@@ -369,6 +531,7 @@ internal static class CoopHostPauseDelayShow
     // exactly the same way the DelayShow confirmation does.
     internal static bool ContinueOperable(PausePanel panel)
     {
+        if(panel.HideDuration) return false;
         if(panel.Page1Btns==null || panel.Page1Btns.Count==0) return false;
         var button=panel.Page1Btns[0];
         if(button==null || !button.gameObject.activeInHierarchy) return false;
@@ -404,6 +567,16 @@ internal static class CoopGuestPauseDelayShow
     // code with more coupling, so the explicit copy below stays. See docs/NATIVE-REUSE-0.5.3.md.
     private static bool Prefix(PausePanel __instance)
     {
+        bool unscaled=HeroDualCombatBridge.DualActive;
+#if THOIFNET_TEST
+        unscaled |= NetworkSession.Instance?.Pilot is {DemoPlay:true,Open:true};
+#endif
+        if(unscaled)
+        {
+            // FadeIn(true) covers the canvas, but ShowPageOne plays these separately.
+            __instance.Anim.updateMode=AnimatorUpdateMode.UnscaledTime;
+            __instance.LeftTopAnim.updateMode=AnimatorUpdateMode.UnscaledTime;
+        }
         if(!CoopSession.Active || CoopSession.Host) return true;
         hidden(__instance)=false;
         initPracticePage(__instance);
@@ -522,23 +695,6 @@ internal static class CoopPauseSettingsTip
     }
 }
 
-[HarmonyPatch(typeof(PausePanel),"Back")]
-internal static class CoopPauseSettingsBack
-{
-    private static SettingData Settings()=>CoopSession.Active
-        ?BaseSingleTon<SaveManager>.Instance.SettingData:Singleton<SettingData>.Instance;
-
-    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-    {
-        var code=instructions.ToList();
-        var singleton=AccessTools.PropertyGetter(typeof(Singleton<SettingData>),"Instance");
-        var load=code.Single(i=>i.Calls(singleton));
-        load.opcode=OpCodes.Call;
-        load.operand=AccessTools.Method(typeof(CoopPauseSettingsBack),nameof(Settings));
-        return code;
-    }
-}
-
 // The native Update() decides whether the restart button is usable from Boss.Instance.InCombat,
 // BattleAfter, ZZZP1 and 恋恋Step. The guest disables the Boss script, so none of those ever turn
 // true and the button stays grey with raycastTarget off - the reported "cannot restart" on the
@@ -548,6 +704,15 @@ internal static class CoopPauseSettingsBack
 [HarmonyPatch(typeof(PausePanel),"Update")]
 internal static class CoopPauseRestartButton
 {
+#if THOIFNET_TEST
+    private static void Prefix(PausePanel __instance)
+    {
+        // PracticeMode refreshes the paper asynchronously after InitPracticePage hid it.
+        if(NetworkSession.Instance?.Pilot is {DemoPlay:true,Open:true} &&
+            __instance.PracticePageAnim && __instance.PracticePageAnim.gameObject.activeSelf)
+            __instance.PracticePageAnim.gameObject.SetActive(false);
+    }
+#endif
     private static void Postfix(PausePanel __instance)
     {
         if(!CoopSession.Active || NetworkSession.Instance==null || !NetworkSession.Instance.InBattle) return;
@@ -630,7 +795,7 @@ internal static class CoopEnergyHudLifetime
     // lifecycle condition below let the native body run with a destroyed/null singleton and threw
     // after "returned to main menu". A local Player is required for the native body to be valid;
     // with one present the existing role/lifecycle decision is unchanged.
-    private static bool Prefix()=>Player.Instance!=null && (!CoopSession.Active || (CoopSession.Host && !CoopSession.Starting));
+    private static bool Prefix()=>Player.Instance!=null && (!CoopSession.Active || ((CoopSession.Host || CoopSession.Movement) && !CoopSession.Starting));
 }
 
 [HarmonyPatch(typeof(Thing),nameof(Thing.OnSpawn))]
@@ -642,6 +807,36 @@ internal static class ReplicatedThingSpawn
         NetworkSession.Instance?.World.Spawned(__instance.gameObject);
     }
 }
+[HarmonyPatch]
+internal static class HeroGuestEnemyStart
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        foreach (var type in GameTypes.All(typeof(Boss).Assembly))
+        {
+            if (!typeof(Boss).IsAssignableFrom(type) && !typeof(BossPerformanceBase).IsAssignableFrom(type) &&
+                !typeof(Patrol).IsAssignableFrom(type)) continue;
+            foreach (var method in AccessTools.GetDeclaredMethods(type))
+                if (!method.IsStatic && method.GetMethodBody() != null &&
+                    method.Name is "Awake" or "OnEnable" or "Start" or "Update" or "FixedUpdate" or
+                        "LateUpdate" or "BossEnter" or "ReopenBattleBeforePerformance")
+                    yield return method;
+        }
+    }
+
+    [HarmonyPriority(Priority.First)]
+    private static bool Prefix(MonoBehaviour __instance, MethodBase __originalMethod)
+    {
+        if (!ClientSceneLogic.NativeEnemy(__instance)) return true;
+        if (__originalMethod.Name is "Awake" or "OnEnable" or "Start")
+        {
+            __instance.enabled = false;
+            UnityEngine.Object.Destroy(__instance.gameObject);
+        }
+        return false;
+    }
+}
+
 [HarmonyPatch(typeof(Patrol),"Start")]
 internal static class ReplicatedHazardSpawn
 {
@@ -656,7 +851,28 @@ internal static class ReplicatedHazardSpawn
 [HarmonyPatch(typeof(Patrol),"OnDestroy")]
 internal static class ReplicatedHazardDestroy
 {
-    private static void Prefix(Patrol __instance)=>NetworkSession.Instance?.World.Recycled(__instance.gameObject);
+    private static void Prefix(Patrol __instance,List<DG.Tweening.Tween> ___Tweens)
+    {
+        // DesAllBossSummon can schedule a death tween after OnDisable cleared the list.
+        // Keep the native animation until the actual destruction of its target.
+        if(CoopSession.Host && CoopSession.HeroInFlow!=null && ___Tweens.Count!=0)
+            __instance.ClearTasks();
+        // NewMoon's ground impact creates a DOMove outside Patrol's tracked tweens.
+        if(CoopSession.Active && CoopSession.Host && __instance is NewMoon)
+            DG.Tweening.ShortcutExtensions.DOKill(__instance.transform);
+        NetworkSession.Instance?.World.Recycled(__instance.gameObject);
+    }
+}
+[HarmonyPatch(typeof(SummonSkillBase),"OnDestroy")]
+internal static class SummonAnimationCleanup
+{
+    private static void Prefix(SummonSkillBase __instance)
+    {
+        // A stage change can skip Clear. OnDestroy cancels Tasks but leaves
+        // PointOhterLogic's delayed animations targeting the destroyed skill.
+        if(CoopSession.Active && CoopSession.Host)
+            foreach(var task in __instance.DelayTask) TimeManager.Timer.DeleteTimeTask(task);
+    }
 }
 [HarmonyPatch(typeof(Boss),"Start")]
 internal static class ReplicatedBossSpawn
@@ -667,7 +883,7 @@ internal static class ReplicatedBossSpawn
 [HarmonyPatch(typeof(CameraFollow),"Start")]
 internal static class ClientCameraStart
 {
-    private static bool Prefix()=>!CoopSession.Active || CoopSession.Host;
+    private static bool Prefix()=>!CoopSession.Active || CoopSession.Host || CoopSession.Movement;
 }
 
 // Camera poses already include the host's shake; native resets must not overwrite them.
@@ -679,7 +895,7 @@ internal static class ClientCameraShake
         yield return AccessTools.Method(typeof(CameraShakeMgr),"Update");
         yield return AccessTools.Method(typeof(CameraShakeMgr),"FixedUpdate");
     }
-    private static bool Prefix()=>!CoopSession.Active || CoopSession.Host;
+    private static bool Prefix()=>!CoopSession.Active || CoopSession.Host || CoopSession.Movement;
 }
 
 // The scene procedure clears target registration before the old moon objects unload.

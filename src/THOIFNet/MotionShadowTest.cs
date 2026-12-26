@@ -119,7 +119,8 @@ internal static class MotionShadowTest
         if(guestStart<0 || guestElapsed>=Duration) return;
         // A neutral interval separates the last land and the first flight setup.
         if(firstFlightSequence==0 && guestElapsed>=JumpDuration-.4f) firstFlightSequence=sequence;
-        guestInputs.Add(new {Sequence=sequence,Seconds=guestElapsed,
+        // Record the guest's interpolated P2 anchor as well as the host physics trace.
+        guestInputs.Add(new {Sequence=sequence,Seconds=guestElapsed,PresentedY=NetworkSession.Instance!.World.CampViewer.y,
             guestInput.Jump,guestInput.Sprint,guestInput.Up,guestInput.Left,guestInput.Right});
     }
 

@@ -40,7 +40,7 @@ internal static class ConsolidationTest
 
     private static bool Visible(PausePanel panel)=>panel.gameObject.activeInHierarchy &&
         panel.PanelFade.GetComponent<CanvasGroup>().alpha>.04f;
-    private static bool Operable(PausePanel panel)=>Visible(panel) && page(panel)==1 &&
+    internal static bool Operable(PausePanel panel)=>Visible(panel) && page(panel)==1 &&
         CoopHostPauseDelayShow.ContinueOperable(panel) && DynamicPanel.Instance.EnterCD<=0;
 
     internal static IEnumerator Esc()

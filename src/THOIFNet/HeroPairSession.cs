@@ -16,6 +16,8 @@ internal sealed class HeroPairSession
     private readonly string directory;
     internal readonly string Local;
     internal string Remote { get; private set; } = "";
+    internal bool LocalDualCombat { get; } = HeroDualCombatBridge.CanEnable;
+    internal bool PeerDualCombat { get; private set; }
     internal HeroPairStore Store { get; private set; } = null!;
     private bool offered, reconciled;
     private string? acknowledged, requestedHead;
@@ -62,7 +64,16 @@ internal sealed class HeroPairSession
 
     internal string EntryTip => Path.Combine(directory, Local + ".entry-tip");
 
-    internal void Hello() => room.Send(Message.PairHello,w=>w.Put(Local));
+    // Only exchange availability for this connection. Never import DLC ownership into a save.
+    internal HeroDlc SharedDlc { get; private set; }
+    internal void Hello()
+    {
+        var game=BaseMonoSingleTon<GameManager>.Instance;
+        if(game.恋恋DLC) SharedDlc|=HeroDlc.Koishi;
+        if(game.妹红辉夜DLC) SharedDlc|=HeroDlc.MokouKaguya;
+        if(game.未确定DLC) SharedDlc|=HeroDlc.Third;
+        room.Send(Message.PairHello, w => Protocol.WritePairHello(w, Local, SharedDlc, LocalDualCombat));
+    }
 
     internal void Poll()
     {
@@ -185,7 +196,10 @@ internal sealed class HeroPairSession
         if (type==Message.PairHello)
         {
             if (Remote!="") throw new InvalidDataException("玩家身份重复握手");
-            Remote=Protocol.ReadString(r,32);
+            var hello = Protocol.ReadPairHello(r);
+            Remote = hello.Identity;
+            PeerDualCombat = hello.DualCombat;
+            SharedDlc &= hello.Dlc;
             loading=Task.Run(()=>new HeroPairStore(directory,Local,Remote,background:true));
             return;
         }
@@ -368,41 +382,60 @@ internal sealed class HeroPairSession
         run.RestoreCampProgress(Store.Current!.Camp);
     }
 
-    internal void Capture(HeroRun run, int? departingLevel = null, string? phase=null, BattleReward[]? rewards=null, string? operation=null,HeroEnding? ending=null,HeroMeta[]? players=null)
+    internal bool Capture(HeroRun run, int? departingLevel = null, string? phase=null, BattleReward[]? rewards=null, string? operation=null,HeroEnding? ending=null,HeroMeta[]? players=null,bool atomic=false,bool preserveScores=false)
     {
-        if (!room.Host || Store.Current?.Open is not SettlementBasis open || open.Ending!=null || run.Leaving) return;
+        if (run.Leaving) return false;
+        bool passive=operation==null && !departingLevel.HasValue && (phase==null || phase=="camp") &&
+            rewards==null && ending==null && players==null;
+        var decision=run.PairBoundary.DecideCapture(Store.Current?.Open,atomic,room.Host,passive,preserveScores);
+        if (decision!=HeroCaptureDecision.Write) return HeroPairBoundary.CaptureSucceeded(decision);
+        var open=Store.Current!.Open!;
         players=CaptureTeaching(run,players);
         var camp=run.CampProgressChanged(Store.Current.Camp)?run.CampProgress():null;
         bool changed=false;
-        for(int actor=1;actor<=2;actor++)
-        {
-            var player=run.Personal(actor);
-            var score=open.Scores[Owner(actor)];
-            if(player.CoinTotal!=score.CoinTotal || player.Out.Count!=score.History.Length) {changed=true; break;}
-            for(int i=0;i<player.Out.Count;i++)
+        if (!preserveScores)
+            for(int actor=1;actor<=2;actor++)
             {
-                var row=player.Out[i]; var saved=score.History[i];
-                if(row.Item1!=saved.Level || row.Item2!=saved.First || row.Item3!=saved.Second) {changed=true; break;}
+                var player=run.Personal(actor);
+                var score=open.Scores[Owner(actor)];
+                if(player.CoinTotal!=score.CoinTotal || player.Out.Count!=score.History.Length) {changed=true; break;}
+                for(int i=0;i<player.Out.Count;i++)
+                {
+                    var row=player.Out[i]; var saved=score.History[i];
+                    if(row.Item1!=saved.Level || row.Item2!=saved.First || row.Item3!=saved.Second) {changed=true; break;}
+                }
             }
-        }
-        if (!changed && camp==null && players==null && !departingLevel.HasValue && phase==null && ending==null) return;
+        if (!changed && camp==null && players==null && !departingLevel.HasValue && phase==null && ending==null) return true;
         var basis=new SettlementBasis {GemOwner=run.GemOwner,Ending=ending,Run=open.Run,Authority=open.Authority,Phase=phase ?? open.Phase,Attempt=open.Attempt,Level=open.Level,Rewards=rewards ?? open.Rewards};
         if (departingLevel.HasValue)
         {
             basis.Rewards=null; basis.Phase="battle"; basis.Level=departingLevel.Value; basis.Attempt=Guid.NewGuid().ToString("N");
         }
-        for(int actor=1;actor<=2;actor++)
+        if (preserveScores)
         {
-            var player=run.Personal(actor);
-            var score=basis.Scores[Owner(actor)];
-            score.CoinTotal=player.CoinTotal;
-            score.History=player.Out.Select(row=>{
-                var award=BaseSingleTon<ConfigManager>.Instance.cfgHeroModeLevelAward[row.Item1];
-                return new HeroGrade { Level=row.Item1, First=row.Item2, Second=row.Item3,
-                    BaseAward=award.baseAward, NoAttackAward=award.noAttackAwardOut, NoHitAward=award.noHitAwardOut };
-            }).ToArray();
+            for(int i=0;i<open.Scores.Length;i++)
+            {
+                basis.Scores[i].CoinTotal=open.Scores[i].CoinTotal;
+                basis.Scores[i].History=open.Scores[i].History.Select(g=>new HeroGrade {
+                    Level=g.Level, First=g.First, Second=g.Second,
+                    BaseAward=g.BaseAward, NoAttackAward=g.NoAttackAward, NoHitAward=g.NoHitAward
+                }).ToArray();
+            }
         }
+        else
+            for(int actor=1;actor<=2;actor++)
+            {
+                var player=run.Personal(actor);
+                var score=basis.Scores[Owner(actor)];
+                score.CoinTotal=player.CoinTotal;
+                score.History=player.Out.Select(row=>{
+                    var award=BaseSingleTon<ConfigManager>.Instance.cfgHeroModeLevelAward[row.Item1];
+                    return new HeroGrade { Level=row.Item1, First=row.Item2, Second=row.Item3,
+                        BaseAward=award.baseAward, NoAttackAward=award.noAttackAwardOut, NoHitAward=award.noHitAwardOut };
+                }).ToArray();
+            }
         Store.Checkpoint(basis,operation,players,camp);
+        return true;
     }
 
     internal void Trade(string operation,int actor,int delta,int strength,int? item)
@@ -424,7 +457,14 @@ internal sealed class HeroPairSession
     {
         if(room.Host && Store.Current?.Open is SettlementBasis open)
         {
-            Capture(run);
+            // Under 2.0 diverged dual-client battles, never merge live P1 with stale P2 on close;
+            // settle directly from the last committed synchronized SettlementBasis.
+            if(run.PairBoundary.ShouldCaptureOnClose())
+            {
+                // A reward/camp interruption may occur between native changes and
+                // their checkpoint. Only committed choices may change the scores.
+                Capture(run,preserveScores:open.Phase is "reward" or "camp");
+            }
             Store.Finish(open.Run);
         }
         else if(room.Host && Store.Current?.Final!=null && CaptureTeaching(run,null) is HeroMeta[] players)

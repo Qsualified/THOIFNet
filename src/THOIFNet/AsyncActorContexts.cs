@@ -15,27 +15,69 @@ namespace THOIFNet;
 [HarmonyPatch]
 internal static class AsyncActorContexts
 {
+    private static readonly AccessTools.FieldRef<PlayerNormal,bool> skillActive =
+        AccessTools.FieldRefAccess<PlayerNormal,bool>("m_SkillDuration");
     private static IEnumerable<MethodBase> TargetMethods()
     {
+#if THOIFNET_TEST
+        // The isolated pilot has a single native Player and no actor switch across awaits.
+        bool nativeHit=Plugin.Isolated && Plugin.LoopbackTest &&
+            Environment.GetEnvironmentVariable("THOIFNET_MOVEMENT_PILOT")=="1" &&
+            Environment.GetEnvironmentVariable("THOIFNET_SUIKA_WAVE") is "output-race" or "output-life" or "output-terminal" or "output-deadline" or "output-items" or "output-repeat" or "output-free" or "output-trace" or "output-play" or "output-move" or "hit-one" or "hit-stage" or "hit-revive" or "hit-wipe" or "hit-timing" or "hit-repeat" or "hit-host" or "hit-menu" or "hit-race" or "hit-fault" or "hit-recover" or "hit-link" or "hit-silence" or "hit-crash";
+#endif
         foreach(var type in GameTypes.AsyncStateMachines(typeof(Player).Assembly))
         {
             var owner=type.GetField("<>4__this",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic);
             var builder=type.GetField("<>t__builder",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic);
-            if(owner==null || builder?.FieldType!=typeof(AsyncVoidMethodBuilder)) continue;
+            // 1.0.96 moved hit resolution (including the delayed HP check) into Task methods.
+            if(owner==null || builder==null) continue;
+            if(builder.FieldType!=typeof(AsyncVoidMethodBuilder) &&
+                !(builder.FieldType==typeof(AsyncTaskMethodBuilder) && owner.FieldType==typeof(Player) &&
+                  (type.Name.StartsWith("<ResolveHitAsync>",StringComparison.Ordinal) ||
+                   type.Name.StartsWith("<ReviveAsync>",StringComparison.Ordinal) ||
+                   type.Name.StartsWith("<HitAsync>",StringComparison.Ordinal) ||
+                   type.Name.StartsWith("<NewHitAsync>",StringComparison.Ordinal) ||
+                   type.Name.StartsWith("<HitRespawnHazardAsync>",StringComparison.Ordinal)))) continue;
             if(!typeof(PlayerStateBase).IsAssignableFrom(owner.FieldType) && owner.FieldType!=typeof(Player) && owner.FieldType!=typeof(PlayerSpine) && !typeof(BaseBuffEffect).IsAssignableFrom(owner.FieldType) && !typeof(Emitter).IsAssignableFrom(owner.FieldType) && owner.FieldType!=typeof(RewardTool) && owner.FieldType!=typeof(TestRocket)) continue;
+#if THOIFNET_TEST
+            if(nativeHit && owner.FieldType==typeof(Player) &&
+                (type.Name.StartsWith("<Hit>",StringComparison.Ordinal) ||
+                 type.Name.StartsWith("<HitAsync>",StringComparison.Ordinal) ||
+                 type.Name.StartsWith("<ResolveHitAsync>",StringComparison.Ordinal))) continue;
+#endif
             var move=AccessTools.Method(type,"MoveNext");
             if(move!=null) yield return move;
         }
     }
-    private static bool Enter(object owner,out ActorScope scope)
+    private static bool Enter(object owner, string method, out ActorScope scope)
     {
         scope=default;
         if(owner is Component expired && expired==null) return false;
         if(owner is TestRocket rocket && !rocket.gameObject.activeInHierarchy) return false;
         if(owner is BaseBuffEffect effect && effect.BaseBuff.Owner.Mono==null) return false;
-        if(!CoopSession.Active) return true;
-        if(!CoopSession.Host) return false;
-        var actor=ActorContexts.Resolve(owner);
+        if(!CoopSession.Active || CoopSession.Movement) return true;
+        var actor = CoopSession.Host || ActorContexts.Primary is { Id:2 } ? ActorContexts.Resolve(owner) : null;
+        if (!CoopSession.Host)
+        {
+            var local = ActorContexts.Primary;
+            if (HeroDualLifeState.AllowGuestCleanup(local is {Id: 2} && actor == local, method))
+            {
+                scope = local!.Enter();
+                return true;
+            }
+            if (!HeroDualCombatBridge.GuestLocalCombatActive) return false;
+            if (owner is PlayerStateBase && local is { Id: 2 })
+            {
+                // ReleaseSkill can await a flash asset before registering any
+                // cooldown timer. Cancelling that continuation must release its lock.
+                if (local.Dead && method == "ReleaseSkill" && owner is PlayerNormal normal && actor == local)
+                    skillActive(normal) = false;
+                if (local.Dead || local.Player == null) return false;
+                scope = local.Enter();
+                return true;
+            }
+        }
+        if (!CoopSession.Host && actor?.Id != 2) return false;
         if(actor==null) return true;
         if(actor.Dead || actor.Player==null) return false;
         scope=actor.Enter();
@@ -43,34 +85,19 @@ internal static class AsyncActorContexts
     }
     private static void Exit(ActorScope scope)=>scope.Dispose();
 
-    // Player.Hit locks the whole game just before DieFun in single-player. Co-op
-    // applies the death gate in the victim's actor scope and keeps the partner live.
-    private static void SetHitOperation(GameManager manager,bool allowed)
-    {
-        if(!CoopSession.Active || !CoopSession.Host) manager.CanOparte=allowed;
-    }
-
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,ILGenerator generator,MethodBase original)
     {
         var code=instructions.ToList();
         var scope=generator.DeclareLocal(typeof(ActorScope));
-        var edge=generator.DeclareLocal(typeof(uint));
         var run=generator.DefineLabel();
         var labelField=AccessTools.Field(typeof(CodeInstruction),"labels");
         ((IList)labelField.GetValue(code[0])).Add(run);
         var type=original.DeclaringType!;
-        if(type.Name.StartsWith("<Hit>",StringComparison.Ordinal) && type.DeclaringType==typeof(Player))
-        {
-            var setter=AccessTools.PropertySetter(typeof(GameManager),nameof(GameManager.CanOparte));
-            var write=code.Single(i=>i.Calls(setter));
-            write.opcode=OpCodes.Call;
-            write.operand=AccessTools.Method(typeof(AsyncActorContexts),nameof(SetHitOperation));
-        }
-        yield return new CodeInstruction(OpCodes.Ldsfld,AccessTools.Field(typeof(InputIntent),nameof(InputIntent.Edge)));
-        yield return new CodeInstruction(OpCodes.Callvirt,AccessTools.PropertyGetter(typeof(System.Threading.AsyncLocal<uint>),"Value"));
-        yield return new CodeInstruction(OpCodes.Stloc,edge);
         yield return new CodeInstruction(OpCodes.Ldarg_0);
         yield return new CodeInstruction(OpCodes.Ldfld,AccessTools.Field(type,"<>4__this"));
+        // Capture the source method name once at patch time, not on every continuation.
+        int end = type.Name.IndexOf('>');
+        yield return new CodeInstruction(OpCodes.Ldstr, end > 1 ? type.Name.Substring(1, end - 1) : "");
         yield return new CodeInstruction(OpCodes.Ldloca,scope);
         yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(AsyncActorContexts),nameof(Enter)));
         yield return new CodeInstruction(OpCodes.Brtrue,run);
@@ -78,16 +105,9 @@ internal static class AsyncActorContexts
         yield return new CodeInstruction(OpCodes.Ldc_I4,-2);
         yield return new CodeInstruction(OpCodes.Stfld,AccessTools.Field(type,"<>1__state"));
         yield return new CodeInstruction(OpCodes.Ldarg_0);
-        yield return new CodeInstruction(OpCodes.Ldflda,AccessTools.Field(type,"<>t__builder"));
-        yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(AsyncVoidMethodBuilder),nameof(AsyncVoidMethodBuilder.SetResult)));
-        if(type.Name.StartsWith("<Sprint>",StringComparison.Ordinal))
-        {
-            yield return new CodeInstruction(OpCodes.Ldc_I4_1);
-            yield return new CodeInstruction(OpCodes.Ldloc,edge);
-            yield return new CodeInstruction(OpCodes.Ldarg_0);
-            yield return new CodeInstruction(OpCodes.Ldfld,AccessTools.Field(type,"<>4__this"));
-            yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(InputIntent),nameof(InputIntent.Completed)));
-        }
+        var builder=AccessTools.Field(type,"<>t__builder");
+        yield return new CodeInstruction(OpCodes.Ldflda,builder);
+        yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(builder.FieldType,nameof(AsyncVoidMethodBuilder.SetResult)));
         yield return new CodeInstruction(OpCodes.Ret);
         foreach(var instruction in code)
         {
@@ -100,17 +120,6 @@ internal static class AsyncActorContexts
                 labels.Clear();
                 yield return load;
                 yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(AsyncActorContexts),nameof(Exit)));
-                if(type.Name.StartsWith("<Sprint>",StringComparison.Ordinal))
-                {
-                    yield return new CodeInstruction(OpCodes.Ldarg_0);
-                    yield return new CodeInstruction(OpCodes.Ldfld,AccessTools.Field(type,"<>1__state"));
-                    yield return new CodeInstruction(OpCodes.Ldc_I4,-2);
-                    yield return new CodeInstruction(OpCodes.Ceq);
-                    yield return new CodeInstruction(OpCodes.Ldloc,edge);
-                    yield return new CodeInstruction(OpCodes.Ldarg_0);
-            yield return new CodeInstruction(OpCodes.Ldfld,AccessTools.Field(type,"<>4__this"));
-            yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(InputIntent),nameof(InputIntent.Completed)));
-                }
             }
             yield return instruction;
         }

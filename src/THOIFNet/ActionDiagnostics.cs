@@ -120,6 +120,13 @@ internal static class RecordWeaponShot
     }
     private static void Postfix(PlayerShoot __instance,bool __state)
     {
+#if THOIFNET_TEST
+        if(NetworkSession.Instance?.Pilot is {OutputPilot:true,Open:true} pilot)
+        {
+            pilot.RecordRelease();
+            return;
+        }
+#endif
         if(!CoopSession.Active || !CoopSession.Host) return;
         var actor=ActorContexts.Resolve(__instance)!;ActionDiagnostics.Shots[actor.Id-1]++;
         var room=NetworkSession.Instance;

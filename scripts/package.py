@@ -150,9 +150,10 @@ with zipfile.ZipFile(sources, "w", zipfile.ZIP_DEFLATED) as archive:
         "docs/test-results/stability-round/pr4-follow-up.json",
     ):
         archive.write(root / name, name)
-    release_plan = root / f"docs/PLAN-{version}.md"
-    if release_plan.is_file():
-        archive.write(release_plan, release_plan.relative_to(root).as_posix())
+    for prefix in ("PLAN", "COMPATIBILITY"):
+        document = root / f"docs/{prefix}-{version}.md"
+        if document.is_file():
+            archive.write(document, document.relative_to(root).as_posix())
     for file in sorted((root / f"docs/test-results/{version}").glob("*.json")):
         archive.write(file, file.relative_to(root).as_posix())
 
@@ -170,7 +171,7 @@ installer.write_text(setup, encoding="utf-8", newline="\r\n")
 manifest = {
     "version": version,
     "protocol": protocol,
-    "game_assembly_sha256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+    "game_assembly_sha256": "80cb9821baea5df435ad1708d90372dfc0254af451ffb7a4006d2cc6f2e1974b",
     "files": [
         {"name": file.name, "bytes": file.stat().st_size, "sha256": hashlib.sha256(file.read_bytes()).hexdigest()}
         for file in (installer, package, sources, build / "THOIFNet.dll", build / "LiteNetLib.dll")

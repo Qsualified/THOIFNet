@@ -11,6 +11,8 @@ internal sealed class NetworkTiming
     private long finalized,missing;
     private float offset,targetOffset,lastHost,lastArrival,renderTime,lastAdvance,snapshotInterval;
     private int lastRtt;
+    private float recentTransit,baselineTransit;
+    internal byte DelayGrowthMs=>(byte)Math.Min(255f,Math.Max(0f,(recentTransit-baselineTransit)*1000f));
     private float guestOffsetUpper,guestLastArrival,guestLastSample,guestJitter;
     private int guestClockSamples;
     internal float BufferSeconds=.045f, JitterSeconds,MaxGapSeconds;
@@ -29,6 +31,7 @@ internal sealed class NetworkTiming
         BufferSeconds=.045f;JitterSeconds=0;MaxGapSeconds=0;SnapshotAge=0;
         CameraSamples=PredictionSamples=0;
         lastRtt=0;snapshotInterval=1f/60;
+        recentTransit=baselineTransit=0;
         guestOffsetUpper=guestLastArrival=guestLastSample=guestJitter=0;guestClockSamples=0;
     }
     internal void ObservePacket(uint sequence)
@@ -89,6 +92,15 @@ internal sealed class NetworkTiming
         // Only a newer camera header can update its arrival cadence.
         if(hasClock && (host<=lastHost || local<lastArrival)) return;
         CameraSamples++;
+        // Both averages include the same clock offset. Their difference
+        // measures rising downlink delay over ~4 vs ~120 camera headers.
+        float transit=local-host;
+        if(!hasClock) recentTransit=baselineTransit=transit;
+        else
+        {
+            recentTransit+=(transit-recentTransit)*.25f;
+            baselineTransit+=(transit-baselineTransit)/120;
+        }
         var measured=host+rtt*.0005f-local;
         if(!hasClock)
         {

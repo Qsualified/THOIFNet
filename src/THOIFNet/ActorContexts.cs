@@ -18,7 +18,7 @@ internal sealed class CoopActor
     internal readonly object State;
     internal GameInput Input;
     internal float SprintDebounceUntil;
-    internal uint SprintInput,StartedSprintInput,ActionInput;
+    internal uint SprintInput,ActionInput;
     internal bool Initialized;
     internal bool Ready;
     internal int HeroPropAward;
@@ -26,6 +26,7 @@ internal sealed class CoopActor
     internal bool Dead;
     internal bool LifelineAvailable=true;
     internal Coroutine? Revival;
+    internal Action? FinishEffectsOnRevive;
     internal bool Destroying;
     internal Collider2D[] DeathColliders = System.Array.Empty<Collider2D>();
     internal Renderer[] DeathRenderers = System.Array.Empty<Renderer>();
@@ -36,6 +37,12 @@ internal sealed class CoopActor
         Root = player.transform.parent.gameObject;
         var hero = CoopSession.CampScene ?? CoopSession.HeroInFlow;
         bool heroFlow = hero != null;
+        if(CoopSession.Movement)
+        {
+            Data=BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data;
+            State=ActorFields.Create();
+            return;
+        }
         Data = hero != null ? hero.CampPersonal(id) : id == 1 ? BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data : UnityEngine.Object.Instantiate(CoopSession.Template);
         if (!heroFlow) EquipmentCatalog.Apply(Data,NetworkSession.Instance?.Lobby.Choices[id-1]??EquipmentCatalog.Default,id);
         State = ActorFields.Create();
@@ -60,6 +67,18 @@ internal sealed class CoopActor
             for (var i = 0; i < ActorContexts.Fields.Length; i++)
             {
                 var field = ActorContexts.Fields[i];
+                // P2 receives network input. The host's window, Steam overlay and
+                // partially released physical trigger must not seed P2's input state.
+                if (field.DeclaringType==typeof(InputMgr))
+                {
+                    switch(field.Name)
+                    {
+                        case nameof(InputMgr.m_Focus):
+                        case "s_WindowFocused": ActorFields.Set(State,i,true); continue;
+                        case "s_OverlayOpen": ActorFields.Set(State,i,false); continue;
+                        case "s_ReleasingSprint": ActorFields.Set(State,i,null); continue;
+                    }
+                }
                 var value=ActorFields.Get(State,i);
                 if (value is Delegate action)
                 {
@@ -103,10 +122,13 @@ internal readonly struct ActorScope : IDisposable
     {
         if(actor==null) return;
         var perfStart=System.Diagnostics.Stopwatch.GetTimestamp();
-        actor.Capture();
+        // The living primary still owns the statics. Enter captures them
+        // before switching owners. Death and the camp overlay restore now.
+        bool keepPrimary=ambientInPlace && !actor.Dead && !CoopSession.CampOverlay;
+        if(!keepPrimary) actor.Capture();
         ActorContexts.Current = previous;
         if (previous != null) previous.Apply();
-        else if(ambientInPlace && !actor.Dead && !CoopSession.CampOverlay) actor.BindSave();
+        else if(keepPrimary) actor.BindSave();
         else ActorContexts.ApplyAmbient();
         Performance.ContextTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-perfStart;
     }
@@ -147,6 +169,16 @@ internal static class ActorContexts
                 if(bullet!=null && ProjectileOwners.Owners.TryGetValue(bullet.GetInstanceID(),out var collisionOwner)) return collisionOwner;
             }
             if(components.TryGetValue(id,out var mapped)) return mapped;
+            if (Primary is {Id: 2} guest && HeroDualCombatBridge.GuestBattle)
+            {
+                var bulletOwner = component.GetComponentInParent<Bullet>(true);
+                if (bulletOwner != null)
+                    return !bulletOwner.isFromEnemy && ProjectileOwners.Owners.TryGetValue(
+                        bulletOwner.GetInstanceID(), out var owner) ? owner : null;
+                if (component is Emitter emitter && emitter._userType == EmitterUserType.Player &&
+                    emitter.GetComponentInParent<Boss>(true) == null && emitter.GetComponentInParent<Patrol>(true) == null)
+                    return guest;
+            }
             var transform=component.transform;
             foreach(var candidate in Actors)
                 if(candidate.Root!=null && transform.IsChildOf(candidate.Root.transform))
@@ -198,7 +230,7 @@ internal static class ActorContexts
     }
     internal static void Reset()
     {
-        ActorEventPatch.Reset();BuffEventPatch.Reset();ActorTweenContext.Owners.Clear();
+        ActorEventPatch.Reset();BuffEventPatch.Reset();ActorTweenContext.Owners.Clear();GuestHitCooldown.Reset();
         Actors.Clear(); components.Clear(); Current=null; ProjectileOwners.Reset();
     }
     private static CoopActor Ambient
@@ -214,12 +246,14 @@ internal static class ActorContexts
         var player=Ambient;
         ActorFields.ApplyPlayer(player.State);ActorFields.ApplyInput(Primary!.State);
         if (CoopSession.CampOverlay && CoopSession.Hero is { RestoringCamp:false }) CoopSession.BindBoss();
-        else if ((CoopSession.CampScene ?? CoopSession.HeroInFlow) is HeroRun hero) hero.Bind(1);
+        else if ((CoopSession.CampScene ?? CoopSession.HeroInFlow) is HeroRun hero)
+            // The sole guest actor still owns the save during ResultSent and OnDestroy.
+            hero.Bind(HeroDualCombatBridge.Enabled && !CoopSession.Host && Primary?.Id == 2 ? 2 : 1);
         else BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data=player.Data;
     }
     internal static ActorScope Enter(CoopActor actor)
     {
-        if(Current==actor) return default;
+        if(CoopSession.Movement || Current==actor) return default;
         var perfStart=System.Diagnostics.Stopwatch.GetTimestamp();
         var previous=Current;
         // With the living primary in ambient scope, both Player and InputMgr
@@ -244,6 +278,8 @@ internal static class ActorMethodPatch
     private static readonly MethodInfo emitterUpdate=AccessTools.DeclaredMethod(typeof(Emitter),"Update");
     private static readonly AccessTools.FieldRef<Emitter,bool> autoShot=AccessTools.FieldRefAccess<Emitter,bool>("_isAutoShoot");
     private static readonly AccessTools.FieldRef<Emitter,bool> autoArmed=AccessTools.FieldRefAccess<Emitter,bool>("auto");
+    private static readonly AccessTools.FieldRef<Player,BuffContainer> playerBuffs =
+        AccessTools.FieldRefAccess<Player,BuffContainer>("_buffContainer");
 #if THOIFNET_TEST
     private static readonly bool profile=Environment.GetEnvironmentVariable("THOIFNET_CONTEXT_PROFILE")=="1";
     private static readonly Dictionary<MethodBase,int> switches=new();
@@ -273,12 +309,18 @@ internal static class ActorMethodPatch
         foreach (var root in roots)
         {
             foreach (var method in root.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
-                if (method.GetMethodBody() is MethodBody body && !(root == typeof(Player) && method.Name == "Start") && !PureInstanceMethod(method,body))
+                if (!method.ContainsGenericParameters && method.GetMethodBody() is MethodBody body && !(root == typeof(Player) && method.Name == "Start") && !PureInstanceMethod(method,body))
                     yield return method;
             foreach (var nested in NestedTypes(root))
                 foreach (var method in nested.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                {
+                    // These two completion handlers only forward a delegate.
+                    // The player's actual callback retains its own owner check.
+                    if (root == typeof(SpineBase) && (method.Name.StartsWith("<SetAnim>", StringComparison.Ordinal) ||
+                        method.Name.StartsWith("<SetAnimForce>", StringComparison.Ordinal))) continue;
                     if (!nested.IsValueType && !method.ContainsGenericParameters && method.GetMethodBody() is MethodBody body && !PureInstanceMethod(method,body))
                         yield return method;
+                }
         }
     }
     private static bool PureInstanceMethod(MethodInfo method,MethodBody body)
@@ -333,12 +375,113 @@ internal static class ActorMethodPatch
             foreach (var nested in NestedTypes(child)) yield return nested;
         }
     }
+    private static bool IsPlayerClosure(Type type)
+    {
+        if (!type.Name.StartsWith("<", StringComparison.Ordinal)) return false;
+        for (var parent = type.DeclaringType; parent != null; parent = parent.DeclaringType)
+            if (parent == typeof(PlayerSpine) || typeof(PlayerStateBase).IsAssignableFrom(parent) ||
+                (parent.Name.StartsWith("Player", StringComparison.Ordinal) &&
+                 typeof(Component).IsAssignableFrom(parent) && !typeof(Emitter).IsAssignableFrom(parent))) return true;
+        return false;
+    }
+
+    private static bool GuestShotClosure(object closure, CoopActor guest)
+    {
+        var type = closure.GetType();
+        if (type.DeclaringType != typeof(BulletEmitter) && type.DeclaringType != typeof(PlayerEmitter)) return false;
+        // CreateBullet's callback captures ac (SpawnBullet.Finish), not the emitter.
+        // The asset can arrive asynchronously, so require the actual shooter even inside a P2 scope.
+        if (AccessTools.Field(type, "ac")?.GetValue(closure) is not Action<Bullet> { Target: { } target }) return false;
+        var emitter = target as BulletEmitter ??
+            AccessTools.Field(target.GetType(), "<>4__this")?.GetValue(target) as BulletEmitter;
+        return emitter != null && emitter._userType == EmitterUserType.Player &&
+            emitter.GetComponentInParent<Boss>(true) == null && emitter.GetComponentInParent<Patrol>(true) == null &&
+            ActorContexts.Resolve(emitter) == guest;
+    }
     internal static bool Prefix(object __instance, MethodBase __originalMethod, out ActorScope __state)
     {
         __state = default;
         if (!CoopSession.Active) return true;
-        if (!CoopSession.Host) return false;
-        var actor = ActorContexts.Resolve(__instance);
+#if THOIFNET_TEST
+        if(NetworkSession.Instance?.Pilot is {} pilot)
+            return pilot.AllowLocalMethod(__instance,__originalMethod.Name);
+#endif
+        CoopActor? actor;
+        if (!CoopSession.Host)
+        {
+            var local = ActorContexts.Primary;
+            actor = local is {Id: 2} ? ActorContexts.Resolve(__instance) : null;
+            // Player stores its new container before Attach sets the owner.
+            // Without this first call, all later buff methods appear unowned.
+            if (actor == null && __instance is BuffContainer container &&
+                __originalMethod.Name == nameof(BuffContainer.Attach) && local is { Id: 2 } &&
+                local.Player && ReferenceEquals(playerBuffs(local.Player), container))
+                actor = local;
+            bool owned = actor != null && actor == local;
+            // These ForEach callbacks do not capture their owner. The enclosing
+            // buff operation or the bound timer already entered this exact P2.
+            if (actor == null && local is {Id:2} && ActorContexts.Current == local)
+            {
+                var enclosing = __instance.GetType().DeclaringType;
+                if (enclosing == typeof(BuffContainer) || enclosing == typeof(BuffEffectPropertyBuff) ||
+                    enclosing == typeof(PlayerXuLiEmitter1) && __originalMethod.Name.StartsWith("<Update>", StringComparison.Ordinal) ||
+                    enclosing == typeof(Emitter) && __originalMethod.Name.StartsWith("<StopShoot>", StringComparison.Ordinal))
+                    return true;
+            }
+            if (HeroDualLifeState.AllowGuestCleanup(owned, __originalMethod.Name))
+            {
+                if (__instance is Player player && __originalMethod.Name == "OnDestroy")
+                {
+                    local!.Destroying = true;
+                    // DoScaleAnim can target the P2 transform outside the
+                    // actor scope. Player.OnDestroy only kills Tween1.
+                    if (HeroDualCombatBridge.GuestBattle && player == local.Player)
+                        DG.Tweening.DOTween.Kill(player.transform, complete: false);
+                }
+                __state = local!.Enter();
+                return true;
+            }
+            // Player.OnDestroy calls UnRegisterEvent and buff removal synchronously.
+            if (owned && local!.Destroying && ActorContexts.Current == local) return true;
+            if (!owned && __instance is Emitter emitterInstance && ClientSceneLogic.NativeEnemy(emitterInstance))
+            {
+                if (__originalMethod.Name is "OnDisable" or "OnDestroy" or "StopShoot") return true;
+                // EquipmentVisuals.Track binds a detached clone after OnEnable but before Start.
+                if (__originalMethod.Name == "Start")
+                {
+                    emitterInstance.enabled = false;
+                    UnityEngine.Object.Destroy(emitterInstance.gameObject);
+                }
+                return false;
+            }
+            // Native HUD and scene scripts still query the old P2 until OnDestroy.
+            // These getters only call GetComponent. BuffContainer can attach a
+            // new owner, so leave it and all simulation methods behind the gate.
+            if (!HeroDualCombatBridge.GuestLocalCombatActive)
+                return owned && __instance is Player && HeroDualCombatBridge.GuestBattle &&
+                    __originalMethod.Name is "get_PlayerShoot" or "get_PlayerNormal" or "get_PlayerJump" or "get_PlayerMove";
+        }
+        else actor = ActorContexts.Resolve(__instance);
+        if (!CoopSession.Host && actor?.Id != 2)
+        {
+            // Native FSM states and noncapturing callbacks have no component hierarchy.
+            if (actor == null && ActorContexts.Primary is { Id: 2 } guest &&
+                (__instance is PlayerStateBase || GuestShotClosure(__instance, guest) ||
+                 (IsPlayerClosure(__instance.GetType()) &&
+                    (ActorContexts.Current == guest || HeroDualCombatBridge.PreparingGuest ||
+                     guest.Player != null || guest.Destroying))))
+            {
+                if ((guest.Dead || (guest.Player == null && !guest.Destroying)) &&
+                    __originalMethod.Name != "OnExit" &&
+                    !HeroDualLifeState.AllowGuestCleanup(true, __originalMethod.Name)) return false;
+                __state = guest.Enter();
+                return true;
+            }
+            // Unity runs these before Player.Start registers the native P2 hierarchy.
+            return HeroDualCombatBridge.PreparingGuest && ActorContexts.Primary == null &&
+                __originalMethod.Name is "Awake" or "OnEnable" &&
+                __instance is Component component && component.GetComponentInParent<Player>() != null;
+        }
         if (actor == null) return true;
         if (CoopSession.CampOverlay && CoopSession.Hero is {RestoringCamp:false} &&
             __originalMethod.Name is "Update" or "FixedUpdate" or "LateUpdate") return false;
@@ -375,7 +518,7 @@ internal static class ActorStateActionPatch
 
     private static void Postfix(PlayerStateBase __instance)
     {
-        if(!CoopSession.Active || !CoopSession.Host) return;
+        if(!CoopSession.Active || !CoopSession.Host || CoopSession.Movement) return;
         var actor=ActorContexts.Resolve(__instance);
         if(actor!=null) NetworkSession.Instance?.Actions.Capture(actor);
     }
@@ -388,7 +531,7 @@ internal static class ActorSkeletonUpdate
     private static void Prefix(Spine.Unity.SkeletonAnimation __instance,out ActorScope __state)
     {
         __state=default;
-        if(!CoopSession.Active || !CoopSession.Host) return;
+        if(!CoopSession.Active || !CoopSession.Host || CoopSession.Movement) return;
         var actor=ActorContexts.Resolve(__instance);if(actor!=null) __state=actor.Enter();
     }
     private static Exception? Finalizer(Exception? __exception,ActorScope __state) {__state.Dispose();return __exception;}

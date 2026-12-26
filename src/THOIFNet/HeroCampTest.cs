@@ -275,11 +275,27 @@ internal static class HeroCampTest
         if (room.Host) { Check(room.Listen(relayPort==null?0:17777,System.Net.IPAddress.Loopback),"listen"); File.WriteAllText(marker+"port",room.LocalPort.ToString()); Mark("listen"); }
         else { yield return Wait("listen",()=>Seen("listen")); Check(room.Connect("127.0.0.1",int.Parse(relayPort??File.ReadAllText(marker+"port"))),"connect"); }
         yield return Wait("pair",()=>room.Pair?.Ready==true);
+        if (Environment.GetEnvironmentVariable("THOIFNET_DEMO_PLAY") == "1")
+        {
+            if (room.Host)
+            {
+                yield return Wait("hero demo entry", () => room.CanBeginHero);
+                room.BeginHero();
+            }
+            Plugin.Instance.TestRunning = false;
+            Plugin.Log.LogInfo("HERO DEMO manual control");
+            yield break;
+        }
         if(Environment.GetEnvironmentVariable("THOIFNET_TEST_BOSS_HP") is string hp)
         {
             int expected=int.Parse(hp);
             if(room.Host) room.ChangeBossHp(expected-room.BossHp);
             yield return Wait("room HP before entry",()=>room.BossHp==expected);
+        }
+        if (Environment.GetEnvironmentVariable("THOIFNET_PHASE6_OBS") == "1")
+        {
+            yield return HeroPhase6ObsTest.Run(room);
+            yield break;
         }
         if(HeroExpeditionTest.Enabled)
         {

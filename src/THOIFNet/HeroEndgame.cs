@@ -19,7 +19,8 @@ internal sealed class HeroEndgame
     private readonly List<List<VectorInt7>> equippedProps=new List<List<VectorInt7>>(2);
     private readonly List<List<VectorInt7>> equippedSpells=new List<List<VectorInt7>>(2);
 
-    internal bool CanRetry(HeroRun run)=>run.Shared.重开次数>0 || run.Shared.重开次数==0 && run.Level==5202;
+    internal bool CanRetry(HeroRun run)=>!run.PairBoundary.P1Submitted &&
+        HeroRetryCoordinator.CanRetry(run.Shared.重开次数,run.Level);
 
     internal static void SavePersonalSnapshot(PlayerData d)
     {
@@ -33,10 +34,13 @@ internal sealed class HeroEndgame
 
     internal void Snapshot()
     {
+        var run=CoopSession.RequireHeroFlow();
+        if (run.Camp.Phase!=CampPhase.Loading) return;
         equippedProps.Clear(); equippedSpells.Clear();
-        foreach(var actor in ActorContexts.Actors)
+        for (int actorId=1; actorId<=2; actorId++)
+        using (actorId<=ActorContexts.Actors.Count ? HeroOwnerScope.Enter(run,actorId) : HeroOwnerScope.EnterBindOnly(run,actorId))
         {
-            var d=actor.Data;
+            var d=run.Personal(actorId);
 
             SavePersonalSnapshot(d);
             List<VectorInt7> Copy(List<Prop> items)=>items.Select(p=>new VectorInt7(p.ID,p.UniqueID,p.Times,p.Times1,p.MaxTimes,0,0)).ToList();
@@ -47,6 +51,8 @@ internal sealed class HeroEndgame
 
     internal void ResolveDown(HeroRun run)
     {
+        // A simultaneous down can arrive while the host is waiting for P2's victory result.
+        if (HeroDualCombatBridge.TerminalDecided || run.PairBoundary.P1Submitted) return;
         if (Plugin.Instance.Paused || Time.frameCount==TeamDownFrame) return;
         if (CanRetry(run)) Retry(run);
         else Conclude(run,"failure");
@@ -56,8 +62,14 @@ internal sealed class HeroEndgame
     {
         var room=NetworkSession.Instance!;
         if (!room.CanTeardown || !room.Connected || Plugin.Instance.LeavingRoom || run.Leaving ||
-            run.Camp.Phase!=CampPhase.Fighting || !CanRetry(run)) return;
-        var open=room.Pair!.Store.Current!.Open!;
+            run.Camp.Phase!=CampPhase.Fighting || !CanRetry(run) || !room.Host) return;
+        var open=room.Pair!.Store.Current?.Open;
+        if (HeroDualCombatBridge.TerminalDecided) return;
+        bool dualRetry=HeroDualCombatBridge.DualActive;
+        if (dualRetry!=run.PairBoundary.Diverged) return;
+        if (dualRetry && open?.Attempt!=run.PairBoundary.ActiveAttempt) return;
+        if (open==null || run.PairBoundary.DecideCapture(open,true,room.Host,passive:false,preserveScores:run.PairBoundary.Diverged)!=HeroCaptureDecision.Write) return;
+        if (dualRetry && !HeroDualCombatBridge.RequestRetry(room,run)) return;
         uint old=room.Epoch;
         bool died=TeamDown;
         bool playDefeat=died && !BaseSingleTon<SaveManager>.Instance.SettingData.Current.SkipDieAnim;
@@ -76,22 +88,36 @@ internal sealed class HeroEndgame
                 yield break;
             }
             var battle=BaseSingleTon<BattleManager>.Instance;
-            foreach(var actor in ActorContexts.Actors)
-            using(actor.Enter())
+            for (int actorId=1; actorId<=2; actorId++)
+            using (actorId<=ActorContexts.Actors.Count ? HeroOwnerScope.Enter(run,actorId) : HeroOwnerScope.EnterBindOnly(run,actorId))
             {
-                var d=actor.Data;
+                var d=run.Personal(actorId);
                 battle.重置数据(); battle.ShootUniID=d.ShootUniID1;
                 battle.ResetData(); d.CoinTotal=d.CurTotalCoin1;
                 var items=d.CurKnapsack.ToDictionary(p=>p.UniqueID);
                 // Starting equipment can occupy a native slot without a knapsack entry.
                 Prop Slot(VectorInt7 slot)=>items.TryGetValue(slot.B,out var item) ? item :
                     new Prop(slot.A,slot.B) { Times=slot.C, Times1=slot.D, MaxTimes=slot.E };
-                d.CurEquipProps=equippedProps[actor.Id-1].Select(Slot).ToList();
-                d.CurEquipSpellCards=equippedSpells[actor.Id-1].Select(Slot).ToList();
-                room.Pair.RestoreMeta(d,actor.Id);
+                d.CurEquipProps=equippedProps[actorId-1].Select(Slot).ToList();
+                d.CurEquipSpellCards=equippedSpells[actorId-1].Select(Slot).ToList();
+                // A starting Secret Door may not be in the knapsack dictionary.
+                if (dualRetry) SecretDoorLoadout.RestorePair(d);
+                room.Pair.RestoreMeta(d,actorId);
             }
             run.Bind(1);
-            if(!room.CaptureHero(run,departingLevel:open.Level,operation:"retry/"+open.Attempt)) yield break;
+            if(!room.CaptureHero(run,departingLevel:open.Level,operation:"retry/"+open.Attempt,atomic:true,preserveScores:run.PairBoundary.Diverged))
+            {
+                CoopSession.Starting=false;
+                if (!Plugin.Instance.LeavingRoom && !run.Leaving) Plugin.Instance.LeaveRoom();
+                yield break;
+            }
+            run.BattleFacts[0]=run.BattleFacts[1]=null;
+            run.PairBoundary.MarkSynchronized();
+            if(dualRetry)
+            {
+                HeroDualCombatBridge.Begin(room,run,retry:true);
+                if (!HeroDualCombatBridge.DualActive) yield break;
+            }
             Plugin.Instance.ClosePause();
             Time.timeScale=1;
             IEnumerator native;
@@ -104,7 +130,9 @@ internal sealed class HeroEndgame
 
     internal void Abandon(HeroRun run)
     {
-        var room=NetworkSession.Instance!;
+        if(NetworkSession.Instance is not {Connected:true} room || CoopSession.HeroInFlow!=run ||
+            run.Leaving || Plugin.Instance.LeavingRoom || CoopSession.Starting || run.PairBoundary.P1Submitted ||
+            run.Camp.Phase is CampPhase.Loading or CampPhase.Retrying or CampPhase.Terminal) return;
         if(room.Host)
         {
             var open=room.Pair!.Store.Current!.Open;
@@ -122,21 +150,25 @@ internal sealed class HeroEndgame
 #if THOIFNET_TEST
         using var wp0=new Wp0MeasurementTest.Segment("Settlement.Decision");
 #endif
+        if (!room.Connected || HeroDualCombatBridge.TerminalDecided) return;
+        if (!run.PairBoundary.AllowExplicitCapture(true,preserveScores:reason!="victory" && run.PairBoundary.Diverged)) return;
+        if (reason=="victory" && (run.Camp.Phase!=CampPhase.Fighting || !run.PrepareBattleFacts())) return;
+        if (!HeroDualCombatBridge.TryDecide()) return;
         var ending=new HeroEnding { Reason=reason, Difficulty=run.Shared.CurLevel };
         if(reason=="victory")
         {
-            if(run.Camp.Phase!=CampPhase.Fighting) return;
-            foreach(var actor in ActorContexts.Actors)
-            using(actor.Enter())
+            for(int actorId=1;actorId<=2;actorId++)
+            using(HeroOwnerScope.Enter(run,actorId,run.BattleFacts[actorId-1]))
             {
                 BaseSingleTon<BattleManager>.Instance.战后重置数据();
                 foreach(int item in Player.DelItemID) HoreModeSettings.Instance.Sell(item,0);
-                actor.Data.Out.Add((basis.Level,Player.AllStageNoHit==1,Player.AllStageNoHit==1 && Player.AllStageNoKill==1));
+                run.Personal(actorId).Out.Add((basis.Level,Player.AllStageNoHit==1,Player.AllStageNoHit==1 && Player.AllStageNoKill==1));
             }
             ending.Heat=run.Shared.CurHots.Select(h=>new HeroHeat { Id=h.id,FirstAward=h.firstAward2,RepeatAward=h.award,
                 Items=h.firstAward1?.ToArray() ?? Array.Empty<int>(), First=pair.Store.Current!.Players.Select(p=>!p.Hots.Contains(h.id)).ToArray() }).ToArray();
         }
-        if (!room.CaptureHero(run,ending:ending,operation:"decide/"+basis.Run)) return;
+        if (!room.CaptureHero(run,ending:ending,operation:"decide/"+basis.Run,atomic:true,preserveScores:reason!="victory" && run.PairBoundary.Diverged)) return;
+        run.PairBoundary.MarkSynchronized();
         TeamDown=false;
         run.Camp.SetEndingPhase(CampPhase.Terminal);
     }
@@ -173,9 +205,17 @@ internal sealed class HeroEndgame
         var room=NetworkSession.Instance!;
         var pair=room.Pair!;
         var record=pair.Store.Current!.Final!;
+        if (!room.Host)
+        {
+            // Preserve the personal binding for JieSuan_Final. Leave destroys
+            // the inactive P2 in its own scope after both players dismiss.
+            HeroDualCombatBridge.TryDecide();
+            if (ActorContexts.Primary is { Id: 2 }) CoopSession.StopActors();
+        }
         var score=record.Basis.Scores[pair.Store.Index(pair.Local)];
         int actor=room.Host?1:2;
         Plugin.Instance.ClosePause();
+        run.Rewards.Close();
         run.Trade.Exit();
         run.Camp.CloseSelection(leaving:true);
         run.Camp.HideHints();
@@ -271,12 +311,16 @@ internal sealed class HeroEndgame
         var run=CoopSession.HeroInFlow;
         Protocol.Require(reader,type==Message.HeroRetry?9:5);
         var epoch=reader.GetUInt();
-        if(epoch!=room.Epoch || run==null || run.Leaving) return;
+        if (epoch!=room.Epoch || run==null || run.Leaving)
+        {
+            reader.SkipBytes(type==Message.HeroRetry ? 5 : 1);
+            return;
+        }
         if(type==Message.HeroRetry)
         {
             uint next=reader.GetUInt();
-            if(room.Host || next!=epoch+1) return;
             bool playDefeat=reader.GetBool();
+            if (HeroDualCombatBridge.TerminalDecided || room.Host || next!=epoch+1) return;
             room.ResetScene(next,sameScene:true); run.Scene++;
             if(playDefeat)
             {
@@ -292,6 +336,11 @@ internal sealed class HeroEndgame
                 ui.Anim.Play("战败动画");
             }
             run.Camp.SetEndingPhase(CampPhase.Retrying);
+            if (HeroDualCombatBridge.GuestNeedsInitGate(run))
+            {
+                CoopSession.Starting = true;
+                return;
+            }
             room.SceneReady();
             return;
         }

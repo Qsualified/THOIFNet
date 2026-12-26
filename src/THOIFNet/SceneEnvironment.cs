@@ -78,6 +78,10 @@ internal static class SceneEnvironment
     private static byte[] sentCampNodes=Array.Empty<byte>(), campNodeSample=Array.Empty<byte>();
     private static bool campNodesSent;
     private static byte[]? pendingCampNodes;
+    // Scene-owned renderers have matching indices on both peers, including embedded
+    // Patrol objects in Eientei. Only dynamically spawned hazards need a replica.
+    internal static bool Contains(Renderer renderer)=>Array.IndexOf(renderers,renderer)>=0;
+
     internal static void Loaded(Scene scene)
     {
         CoopSession.CampScene?.Camp.ClearTargetCache();
@@ -86,6 +90,10 @@ internal static class SceneEnvironment
         var roots=scene.GetRootGameObjects();
         foreach(var root in roots)
         {views.AddRange(root.GetComponentsInChildren<Renderer>(true));lamps.AddRange(root.GetComponentsInChildren<Light2D>(true));}
+        // FusionWater2D positions its generated quad from this camera immediately
+        // before drawing. Replicating the host's older camera pose fights that update.
+        views.RemoveAll(view=>view is MeshRenderer && view.GetComponentInParent<FusionWater2D>(true) is {} water &&
+            water.GeneratedRenderer==view);
         if(scene.name=="营地" && CoopSession.CampScene != null)
         {
             campNodes=roots.SelectMany(root=>root.GetComponentsInChildren<Transform>(true)).ToArray();
@@ -115,7 +123,17 @@ internal static class SceneEnvironment
         for(var i=0;i<count;i++)
         {
             var renderer=renderers[i];transforms[i]=renderer.transform;
-            var rig=renderer.GetComponent<SkeletonAnimation>();rigs[i]=rig;
+            // Guests disable the native breakable prop. Only its host-triggered visuals
+            // need a binding here. Loot remains a host action.
+            if(renderer.TryGetComponent<Tool040>(out var prop))
+            {
+                if(prop.阶段性战损特效) BattleVisuals.Register($"scene/{scene.name}/{i}/damage",prop.阶段性战损特效);
+                if(prop.死亡特效) BattleVisuals.Register($"scene/{scene.name}/{i}/break",prop.死亡特效);
+            }
+            var rig=renderer.GetComponent<SkeletonAnimation>();
+            // 竹林1K has an inactive battle mask with no Spine asset. Keep its renderer index.
+            if(rig!=null && !rig.skeletonDataAsset) rig=null;
+            rigs[i]=rig;
             animations[i]=SkeletonAnimationIndex.For(rig!=null?rig.skeletonDataAsset.GetSkeletonData(false):null);
             if(rig!=null && renderer.sharedMaterial.shader.name=="Spine/Skeleton Tint")
             {

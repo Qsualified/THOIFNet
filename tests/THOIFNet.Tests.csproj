@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><Nullable>annotations</Nullable><AllowUnsafeBlocks>true</AllowUnsafeBlocks><DefineConstants>$(DefineConstants);LITENETLIB_UNSAFE;SIMULATE_NETWORK</DefineConstants><NoWarn>1701;1702;1705;1591</NoWarn></PropertyGroup>
+<PropertyGroup Condition="'$(THOIFNET_TEST)'=='true'">
+    <DefineConstants>$(DefineConstants);THOIFNET_TEST</DefineConstants>
+</PropertyGroup>
 <ItemGroup><Compile Include="../src/THOIFNet/HeroPairStore.cs" Link="HeroPairStore.cs" />
 <Compile Include="../src/THOIFNet/HeroPairStartup.cs" Link="HeroPairStartup.cs" />
 <Reference Include="Newtonsoft.Json" HintPath="$(MSBuildToolsPath)/Newtonsoft.Json.dll" /></ItemGroup>
@@ -16,6 +19,9 @@
     <Compile Include="../src/THOIFNet/ActionResult.cs" Link="ActionResult.cs" />
     <Compile Include="../src/THOIFNet/FireStartupLedger.cs" Link="FireStartupLedger.cs" />
     <Compile Include="../src/THOIFNet/MotionShadow.cs" Link="MotionShadow.cs" />
+    <Compile Include="../src/THOIFNet/PatternStream.cs" Link="PatternStream.cs" />
+    <Compile Include="../src/THOIFNet/HeroPhase6Guards.cs" Link="HeroPhase6Guards.cs" />
+    <Compile Include="../src/THOIFNet/HeroCombatHandover.cs" Link="HeroCombatHandover.cs" />
 </ItemGroup>
 <!-- Keep Unity render history and Spine animation assertions in the full local run. -->
 <PropertyGroup Condition="'$(PureDotNet)'!='true'"><DefineConstants>$(DefineConstants);THOIFNET_GAME_ASSERTIONS</DefineConstants></PropertyGroup>

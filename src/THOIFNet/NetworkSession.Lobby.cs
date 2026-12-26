@@ -22,16 +22,22 @@ internal sealed partial class NetworkSession
 #if THOIFNET_TEST
     internal double LobbyEntryStarted {get;private set;}
 #endif
-    private (bool P1,bool P2,bool Unlocked,bool PairReady,byte Seconds,uint Commit,byte BossHp)? sentLobbyState;
+    private (bool P1,bool P2,bool Unlocked,bool PairReady,byte Seconds,uint Commit,HeroRules Rules,byte BossHp)? sentLobbyState;
 
     // Room lifetime, independent of readiness, rounds and the player's pair save.
     internal byte BossHp {get;private set;}=Protocol.DefaultBossHp;
-    internal bool CanEditBossHp=>Host && LobbyRoomIdle && !P1Ready && !P2Ready && !Plugin.Instance.LeavingRoom;
+    internal HeroRules Rules {get;private set;}
+    internal bool CanEditRoomSettings=>Host && LobbyRoomIdle && !P1Ready && !P2Ready && !Plugin.Instance.LeavingRoom;
+
+    internal void ToggleRule(HeroRules rule)
+    {
+        if(CanEditRoomSettings) Rules^=rule;
+    }
 
     internal void ChangeBossHp(int step)
     {
         int next=BossHp+step;
-        if(CanEditBossHp && next>=Protocol.MinBossHp && next<=Protocol.MaxBossHp)
+        if(CanEditRoomSettings && next>=Protocol.MinBossHp && next<=Protocol.MaxBossHp)
             BossHp=(byte)next;
     }
 
@@ -108,7 +114,7 @@ internal sealed partial class NetworkSession
 
     private void ReadLobbyState(NetDataReader reader)
     {
-        if(reader.AvailableBytes!=(Host?8:14)) throw new InvalidDataException(CoopText.Get("network.invalidLobby"));
+        if(reader.AvailableBytes!=(Host?8:15)) throw new InvalidDataException(CoopText.Get("network.invalidLobby"));
         var epoch=reader.GetUInt();
         if(Host)
         {
@@ -130,6 +136,7 @@ internal sealed partial class NetworkSession
         var pairReady=reader.GetByte();
         var seconds=reader.GetByte();
         var commit=reader.GetUInt();
+        var rules=Protocol.ReadHeroRules(reader);
         var bossHp=Protocol.ReadBossHp(reader);
         if(p1>1 || p2>1 || unlocked>1 || pairReady>1 || seconds>3)
             throw new InvalidDataException(CoopText.Get("network.invalidLobby"));
@@ -141,6 +148,7 @@ internal sealed partial class NetworkSession
             Epoch=epoch;
         }
         if(epoch!=Epoch) return;
+        Rules=rules;
         BossHp=bossHp;
         hostUnlocked=unlocked!=0;
         hostPairReady=pairReady!=0;
@@ -199,12 +207,12 @@ internal sealed partial class NetworkSession
         }
 
         var next=(P1Ready,P2Ready,Unlocked:unlocked,PairReady:LobbyPairReady,
-            Seconds:LobbySeconds,Commit:awaitingStart || LobbySeconds==3 && startAt==0?startToken:0u,BossHp);
+            Seconds:LobbySeconds,Commit:awaitingStart || LobbySeconds==3 && startAt==0?startToken:0u,Rules,BossHp);
         if(sentLobbyState==next) return;
         sentLobbyState=next;
         Send(Message.LobbyState,w=>{
             w.Put(Epoch);w.Put(next.P1Ready);w.Put(next.P2Ready);w.Put(next.Unlocked);
-            w.Put(next.PairReady);w.Put(next.Seconds);w.Put(next.Commit);w.Put(next.BossHp);
+            w.Put(next.PairReady);w.Put(next.Seconds);w.Put(next.Commit);w.Put((byte)next.Rules);w.Put(next.BossHp);
         });
     }
 
@@ -272,6 +280,9 @@ internal sealed partial class NetworkSession
             _ when Pair==null => "network.timeout",
             _ => "network.disconnected"
         };
+#if THOIFNET_TEST
+        if(Pilot is {MenuLoss:true} pilot) pilot.RecordPausedLoss(reason);
+#endif
         plugin.RoomError(CoopText.Get(key));
         plugin.LeaveRoom(false);
     }

@@ -93,6 +93,15 @@ internal static class Performance
     {
 #if THOIFNET_TEST
         if(HeroCampStabilityTest.Sampling) HeroCampStabilityTest.MeasureFrame(Ms(SkeletonTicks),Corrections,Correction,Starved);
+        if(Wp0MeasurementTest.Enabled)
+        {
+            Wp0MeasurementTest.Context=ContextTicks;
+            Wp0MeasurementTest.Switches=ContextSwitches;
+            Wp0MeasurementTest.Sync=SyncTicks;
+            Wp0MeasurementTest.Pose=PoseTicks;
+            Wp0MeasurementTest.Particle=ParticleTicks;
+            Wp0MeasurementTest.Skeleton=SkeletonTicks;
+        }
 #endif
         var now=Stopwatch.GetTimestamp();var wallFrameMs=Ms(now-lastFrameTick);lastFrameTick=now;
         var network=NetworkSession.Instance;
@@ -169,10 +178,12 @@ internal static class Performance
 
     internal sealed class LatencySamples
     {
-        private readonly float[] samples=new float[4096];
+        private float[] samples=Array.Empty<float>();
         private long count;
         internal void Record(long ticks)
         {
+            // Unused role-specific clocks need no history.
+            if(count==0) samples=new float[4096];
             samples[count%samples.Length]=Ms(ticks);
             count++;
         }

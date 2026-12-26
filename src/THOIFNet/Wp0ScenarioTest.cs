@@ -24,10 +24,10 @@ internal static class Wp0ScenarioTest
         yield return Wait("WP0 main menu",()=>Plugin.Instance.LobbyAvailable && menu.m_Step==0 &&
             NativeLobbyPage.Field<float>(menu,"m_ChangeCD")<=0);
         menu.Step0_1();
-        var button=menu.MainBtnList2[2];
-        yield return Wait("WP0 room entry",()=>button.gameObject.activeInHierarchy && DynamicPanel.Instance.EnterCD<=0);
+        yield return Wait("WP0 room entry",()=>CoopLobbyTest.HeroButtonReady(menu));
         Probe.Mark("room.start");
-        button.Click();
+        menu.MainBtnList2[2].Click();
+        if(!CoopLobbyPage.IsOpen) throw new InvalidOperationException("WP0 native Hero click did not open the lobby");
         yield return Wait("WP0 room page",()=>CoopLobbyPage.Instance?.Built==true);
         yield return new WaitForEndOfFrame();
         Probe.Mark("room.ready");
@@ -128,6 +128,7 @@ internal static class Wp0ScenarioTest
         if(host)
             foreach(var actor in ActorContexts.Actors)
                 using(actor.Enter()) actor.Player.InvincibleTime=99999;
+        room.World.StartProjectileTrace();
         Probe.Mark("dense-boss.start");
         bool moving=Environment.GetEnvironmentVariable("THOIFNET_TEST_MOVEMENT")=="1";
         float initial=host?Boss.Instance.MaxHP:room.World.Hud.BossMax;
@@ -146,6 +147,7 @@ internal static class Wp0ScenarioTest
         }
         else yield return new WaitForSecondsRealtime(18);
         Probe.Mark("dense-boss.ready");
+        room.World.StopProjectileTrace();
         yield return Both(room,"dense");
 
         for(var i=1;i<=(extended?5:1);i++)
@@ -184,6 +186,12 @@ internal static class Wp0ScenarioTest
         if(host) room.RequestCampReturn();
         yield return Wait("WP0 camp resumed",()=>CoopSession.InHeroFlow && !hero.Suspended &&
             (host?room.RemoteReady:room.Prediction.Ready));
+        if(moving && !host && projectileBoss=="6")
+        {
+            yield return new WaitForSecondsRealtime(.15f);
+            Check(room.Prediction.MaxCorrection<3,
+                $"WP0 walking, retry and camp return never replay a teleport as movement (max {room.Prediction.MaxCorrection:F3})");
+        }
     }
 
     internal static IEnumerator PauseSettings(NetworkSession room)

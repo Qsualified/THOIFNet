@@ -1,0 +1,553 @@
+{
+  "version": "2.0.1",
+  "protocol": 34,
+  "runs": 1,
+  "mode": "HeroCamp",
+  "scenario": "6g-effects",
+  "baseScenario": "6g-cut",
+  "plugin": "THOIFNET_TEST",
+  "network": "ideal loopback",
+  "width": 1280,
+  "height": 720,
+  "volume": 0,
+  "timeoutSeconds": 355,
+  "environment": {
+    "THOIFNET_HERO_DUAL": "1",
+    "THOIFNET_HERO_DUAL_ROUTES": "5001,10000,1,-1;5002,10001,2,-1",
+    "THOIFNET_PHASE6_OBS": "1",
+    "THOIFNET_PHASE6_SCENARIO": "6g-effects"
+  },
+  "started": "2026-12-26T13:07:14.9768187+08:00",
+  "stopped": "2026-12-26T13:09:37.4633523+08:00",
+  "wallSeconds": 142,
+  "dllSha256": "30839d65bff36c8703b6e2f5671a488d48407e562527ef6d6c5282768e149508",
+  "scriptExitCode": 0,
+  "scriptPassed": true,
+  "report": [
+    {
+      "Role": "host",
+      "ExitCode": 0,
+      "Passed": true,
+      "Timeout": false,
+      "FormalSavesUnchanged": true,
+      "MissingMarkers": [],
+      "BattleErrors": []
+    },
+    {
+      "Role": "client",
+      "ExitCode": 0,
+      "Passed": true,
+      "Timeout": false,
+      "FormalSavesUnchanged": true,
+      "MissingMarkers": [],
+      "BattleErrors": []
+    }
+  ],
+  "logAlerts": [],
+  "firstBattle": {
+    "host": {
+      "Epoch": 2,
+      "Phase": "battle",
+      "level": 5001,
+      "taskId": 10000,
+      "awardId": 1,
+      "encounterId": -1,
+      "DualActive": true,
+      "GuestInitReady": true,
+      "gate": "None",
+      "ids": [
+        1
+      ],
+      "ready": [
+        true
+      ],
+      "dead": [
+        false
+      ],
+      "volume": 0
+    },
+    "guest": {
+      "Epoch": 2,
+      "Phase": "battle",
+      "level": 5001,
+      "taskId": 10000,
+      "awardId": 1,
+      "encounterId": -1,
+      "DualActive": true,
+      "GuestInitReady": false,
+      "gate": "Fighting",
+      "ids": [
+        2
+      ],
+      "ready": [
+        true
+      ],
+      "dead": [
+        false
+      ],
+      "volume": 0
+    }
+  },
+  "loadout": {
+    "stormId": 19,
+    "zeroId": 22,
+    "stormUses": 5,
+    "zeroUses": 5
+  },
+  "guestCasts": [
+    {
+      "slot": 0,
+      "Q": 19,
+      "E": 22,
+      "ready": true,
+      "IsSpellActionBlocked": false,
+      "AcceptsBackgroundInput": true
+    },
+    {
+      "slot": 1,
+      "Q": 19,
+      "E": 22,
+      "ready": true,
+      "IsSpellActionBlocked": false,
+      "AcceptsBackgroundInput": true
+    }
+  ],
+  "guestResults": [
+    {
+      "slot": 0,
+      "Q": 1,
+      "E": 0,
+      "EnemyBulletSpeedRate": 0.399999976,
+      "JiaoXie": 0,
+      "uses": 4
+    },
+    {
+      "slot": 1,
+      "Q": 1,
+      "E": 1,
+      "EnemyBulletSpeedRate": 1,
+      "JiaoXie": 0,
+      "uses": 4
+    }
+  ],
+  "hostEffects": [
+    {
+      "kind": "PeerClear",
+      "EffectId": 1,
+      "PosX": -4.664545,
+      "PosY": 1.05830383,
+      "ClearRadius": 32,
+      "before": 3,
+      "removed": 3
+    },
+    {
+      "kind": "PeerAuxiliaryClear",
+      "EffectId": 2,
+      "PosX": 2,
+      "PosY": 1,
+      "ClearRadius": 31,
+      "before": 5,
+      "removed": 5
+    },
+    {
+      "kind": "PeerClear",
+      "EffectId": 3,
+      "PosX": -4.664779,
+      "PosY": 1.06351209,
+      "ClearRadius": 4,
+      "before": 1,
+      "removed": 0
+    },
+    {
+      "kind": "PeerFreeze",
+      "EffectId": 4,
+      "PosX": 0,
+      "PosY": 0,
+      "ClearRadius": 0,
+      "before": 4,
+      "removed": 4
+    },
+    {
+      "kind": "PeerClear",
+      "EffectId": 5,
+      "PosX": -4.665328,
+      "PosY": 1.076703,
+      "ClearRadius": 4,
+      "before": 0,
+      "removed": 0
+    }
+  ],
+  "hostCheck": {
+    "cleared": 3,
+    "auxiliary": 5,
+    "speed": 0.399999976,
+    "disarm": 1,
+    "ownSpeed": 1,
+    "ownDisarm": 0,
+    "freezeEvents": 1,
+    "frozen": 4,
+    "passed": true
+  },
+  "guestUsesReported": {
+    "EquipSpellTimes1": [
+      4,
+      4,
+      0,
+      0
+    ]
+  },
+  "grants": {
+    "sent": [
+      {
+        "level": 5001,
+        "slots": [
+          24,
+          25,
+          23,
+          -1
+        ],
+        "uses": [
+          5,
+          5,
+          0,
+          0
+        ],
+        "equipped": [
+          19,
+          22
+        ]
+      },
+      {
+        "level": 5002,
+        "slots": [
+          24,
+          25,
+          23,
+          -1
+        ],
+        "uses": [
+          4,
+          4,
+          0,
+          0
+        ],
+        "equipped": [
+          19,
+          22
+        ]
+      }
+    ],
+    "received": [
+      {
+        "level": 5001,
+        "slots": [
+          24,
+          25,
+          23,
+          -1
+        ],
+        "uses": [
+          5,
+          5,
+          0,
+          0
+        ],
+        "equipped": [
+          19,
+          22
+        ]
+      },
+      {
+        "level": 5002,
+        "slots": [
+          24,
+          25,
+          23,
+          -1
+        ],
+        "uses": [
+          4,
+          4,
+          0,
+          0
+        ],
+        "equipped": [
+          19,
+          22
+        ]
+      }
+    ]
+  },
+  "firstPayout": [
+    {
+      "id": 1,
+      "Breakdown": [
+        20,
+        10,
+        5,
+        0,
+        10,
+        0,
+        0
+      ],
+      "Coins": 45,
+      "Wallet": 45,
+      "equal": true
+    },
+    {
+      "id": 2,
+      "Breakdown": [
+        20,
+        10,
+        5,
+        0,
+        10,
+        0,
+        0
+      ],
+      "Coins": 45,
+      "Wallet": 45,
+      "equal": true
+    }
+  ],
+  "returnedToCamp": true,
+  "secondBattle": {
+    "host": {
+      "Epoch": 4,
+      "Phase": "battle",
+      "level": 5002,
+      "taskId": 10001,
+      "awardId": 2,
+      "encounterId": -1,
+      "DualActive": true,
+      "GuestInitReady": true,
+      "gate": "None",
+      "ids": [
+        1
+      ],
+      "ready": [
+        true
+      ],
+      "dead": [
+        false
+      ],
+      "volume": 0
+    },
+    "guest": {
+      "Epoch": 4,
+      "Phase": "battle",
+      "level": 5002,
+      "taskId": 10001,
+      "awardId": 2,
+      "encounterId": -1,
+      "DualActive": true,
+      "GuestInitReady": false,
+      "gate": "Fighting",
+      "ids": [
+        2
+      ],
+      "ready": [
+        true
+      ],
+      "dead": [
+        false
+      ],
+      "volume": 0
+    }
+  },
+  "beforeCut": {
+    "Head": "a9535ae282cb7b1957add288d77fb30ee979765d404ba186e5abebe928e631eb",
+    "Parent": "bf331e066a06357002ed219bd8c70ebe66c78c17224c6ef051ebfaf3bc3438e9",
+    "Revision": 17,
+    "DurableRevision": 17,
+    "coins": [
+      20,
+      20
+    ],
+    "rewards": [
+      5,
+      5
+    ],
+    "pending": "failure",
+    "reason": null,
+    "credits": null,
+    "endApplied": false,
+    "actors": 1,
+    "LeaveFailed": false
+  },
+  "close": {
+    "captureCalls": 4241,
+    "captures": 16,
+    "closeCalls": 1,
+    "Head": "a9535ae282cb7b1957add288d77fb30ee979765d404ba186e5abebe928e631eb",
+    "shouldCapture": false
+  },
+  "hostOffline": {
+    "Head": "e489bf046eb79560a0990707cb82787fec11a8f7855c0bf2d9bce71a1621330c",
+    "Parent": "a9535ae282cb7b1957add288d77fb30ee979765d404ba186e5abebe928e631eb",
+    "Revision": 18,
+    "DurableRevision": 18,
+    "coins": [
+      25,
+      25
+    ],
+    "rewards": [
+      5,
+      5
+    ],
+    "pending": null,
+    "reason": "failure",
+    "credits": [
+      5,
+      5
+    ],
+    "endApplied": true,
+    "actors": 0,
+    "LeaveFailed": false
+  },
+  "guestOffline": {
+    "Head": "a9535ae282cb7b1957add288d77fb30ee979765d404ba186e5abebe928e631eb",
+    "Parent": "bf331e066a06357002ed219bd8c70ebe66c78c17224c6ef051ebfaf3bc3438e9",
+    "Revision": 17,
+    "DurableRevision": 17,
+    "coins": [
+      20,
+      20
+    ],
+    "rewards": [
+      5,
+      5
+    ],
+    "pending": "failure",
+    "reason": null,
+    "credits": null,
+    "endApplied": false,
+    "actors": 0,
+    "LeaveFailed": false
+  },
+  "reconciled": {
+    "host": {
+      "Head": "e489bf046eb79560a0990707cb82787fec11a8f7855c0bf2d9bce71a1621330c",
+      "Parent": "a9535ae282cb7b1957add288d77fb30ee979765d404ba186e5abebe928e631eb",
+      "Revision": 18,
+      "DurableRevision": 18,
+      "coins": [
+        25,
+        25
+      ],
+      "rewards": [
+        5,
+        5
+      ],
+      "pending": null,
+      "reason": "failure",
+      "credits": [
+        5,
+        5
+      ],
+      "endApplied": true,
+      "actors": 0,
+      "LeaveFailed": false
+    },
+    "guest": {
+      "Head": "e489bf046eb79560a0990707cb82787fec11a8f7855c0bf2d9bce71a1621330c",
+      "Parent": "a9535ae282cb7b1957add288d77fb30ee979765d404ba186e5abebe928e631eb",
+      "Revision": 18,
+      "DurableRevision": 18,
+      "coins": [
+        25,
+        25
+      ],
+      "rewards": [
+        5,
+        5
+      ],
+      "pending": null,
+      "reason": "failure",
+      "credits": [
+        5,
+        5
+      ],
+      "endApplied": true,
+      "actors": 0,
+      "LeaveFailed": false
+    },
+    "history": [
+      [
+        {
+          "Level": 1,
+          "BaseAward": 3,
+          "NoAttackAward": 1,
+          "NoHitAward": 1,
+          "First": true,
+          "Second": false
+        },
+        {
+          "Level": 2,
+          "BaseAward": 0,
+          "NoAttackAward": 0,
+          "NoHitAward": 0,
+          "First": false,
+          "Second": true
+        }
+      ],
+      [
+        {
+          "Level": 1,
+          "BaseAward": 3,
+          "NoAttackAward": 1,
+          "NoHitAward": 1,
+          "First": true,
+          "Second": false
+        },
+        {
+          "Level": 2,
+          "BaseAward": 0,
+          "NoAttackAward": 0,
+          "NoHitAward": 0,
+          "First": false,
+          "Second": true
+        }
+      ]
+    ],
+    "headsEqual": true,
+    "priorGradesPreserved": true,
+    "priorCoinsPreserved": true,
+    "singleCredit": true
+  },
+  "cleanup": {
+    "host": {
+      "DurableRevision": 18,
+      "Head": "e489bf046eb79560a0990707cb82787fec11a8f7855c0bf2d9bce71a1621330c",
+      "actors": 0,
+      "timeScale": 1,
+      "volume": 0
+    },
+    "guest": {
+      "DurableRevision": 18,
+      "Head": "e489bf046eb79560a0990707cb82787fec11a8f7855c0bf2d9bce71a1621330c",
+      "actors": 0,
+      "timeScale": 1,
+      "volume": 0
+    },
+    "testProcessesRemaining": 0,
+    "formalFilesCompared": 4,
+    "temporaryJunctionsRemoved": 6,
+    "temporaryGameCopiesAndSaveBackupsRemoved": true
+  },
+  "review": {
+    "bothPassed": true,
+    "alertsNone": true,
+    "bothDual": true,
+    "effects": true,
+    "originalInventory": true,
+    "charges": true,
+    "payout": true,
+    "recovery": true
+  },
+  "limitations": [
+    "本轮使用测试构建，P2 在勇者模式装备来自原版商店配置的 19 和 22，测试脚本控制施法资源、无敌时间、Boss 结束和断线时机。",
+    "两次大半径消弹由脚本从游戏事件入口分别触发。技能自带的小半径消弹事件到达时没有清掉敌弹。没有验证破盾和辅助道具的触发动画。",
+    "5002 在进入战斗后主动离房，按预期以 failure 结算并重连读取隔离档。本次没有打完第二关或模拟异常进程退出、弱网。"
+  ]
+}

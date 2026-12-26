@@ -89,11 +89,40 @@ internal static class LaserTest
         while(Time.realtimeSinceStartup<movement+1.5f) {using(ActorContexts.Actors[0].Enter()) GameInput.Apply(Pattern(13,Time.realtimeSinceStartup-movement));yield return null;}
         using(ActorContexts.Actors[0].Enter()) GameInput.Apply(default);
         VisualTest.Cue(session,0,Time.realtimeSinceStartup);
+        // Collide with the same target in one frame, independent of aim and network delay.
+        string Hits(params int[] order)
+        {
+            var landed="";
+            var boss=Boss.Instance;
+            foreach(var id in order)
+            {
+                var hp=boss.CurHP;
+                using(ActorContexts.Actors[id-1].Enter())
+                    boss.Hit(1,0,999,false,hitInterval:.2f);
+                if(boss.CurHP<hp) landed+=id;
+            }
+            return landed;
+        }
+        var first="";
+        if(!Expedition)
+        {
+            Boss.Instance.InvincibleTime=0;
+            first=Hits(1,2,1,2);
+        }
         Plugin.Instance.OpenPause();yield return new WaitForSecondsRealtime(.3f);
         VisualTest.Shot(session,"laser-paused",Time.realtimeSinceStartup+.1f);
         yield return new WaitForSecondsRealtime(.3f);
+        var paused=Expedition?"":Hits(2,1);
         Plugin.Instance.Paused=false;Time.timeScale=1;BattleMusic.SetPaused(false);session.SendPause(false);
         yield return new WaitForSecondsRealtime(.5f);
+        if(!Expedition)
+        {
+            var second=Hits(2,1,2,1);
+            var evidence=$"landed 1212=[{first}] paused 21=[{paused}] 2121=[{second}]";
+            if(first!="12" || paused!="" || second!="21")
+                throw new InvalidOperationException("Shared damage interval: "+evidence);
+            Plugin.Log.LogInfo("LASERTEST PASS independent hit intervals "+evidence);
+        }
         File.WriteAllText(Path.Combine(Plugin.SaveDirectory,"laser-result.json"),JsonConvert.SerializeObject(new {Passed=true,ModSha256=NetworkSession.ModHash,Camera=CameraDiagnostics.Report,Beams=session.World.BeamDiagnostics},Formatting.Indented));
         Plugin.Log.LogInfo("LASERTEST COMPLETE native input, P1/P2 aim, release, dash and big laser");
     }

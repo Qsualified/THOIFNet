@@ -35,12 +35,7 @@ internal static class HeroMenuEntry
     private static bool OpenLobby(MainMenuPanel __instance)
     {
         if(enteringSolo) return true;
-        if(Plugin.Instance.LeaveFailed) Plugin.Instance.RequireRestart();
-        else if(Plugin.Instance.LobbyAvailable && !CoopLobbyPage.NativeModalOpen)
-        {
-            AudioMgr.PlaySound(__instance.ClickClip);
-            CoopLobbyPage.Show(__instance);
-        }
+        Plugin.Instance.OpenHeroLobby(__instance);
         return false;
     }
 
@@ -66,6 +61,10 @@ internal static class HeroMenuVisibility
         yield return AccessTools.Method(typeof(MainMenuPanel),nameof(MainMenuPanel.Step2_1));
         yield return AccessTools.Method(typeof(MainMenuPanel),nameof(MainMenuPanel.Step3_1));
     }
+
+    // Load the book while the mode buttons open. Reaching the main menu
+    // alone no longer brings the full scrapbook into memory.
+    private static void Postfix(MainMenuPanel __instance)=>CoopLobbyPage.Prewarm(__instance);
 
     private static bool ShowHeroButton() => true;
 
@@ -94,7 +93,7 @@ internal static class HeroBattleSceneResources
         if(run.Level>=0 && run.Camp.Phase==CampPhase.Loading && scenePath==ToolFun.Get1K2K4KPath(DataMgr.AssetPathDic[run.Row.sceneId]))
             __result=Task.WhenAll(__result,run.Camp.BattleResources);
         else if(run.Level==-1 && scenePath==ToolFun.Get1K2K4KPath(HeroCampPreload.ScenePath))
-            __result=FinishCampLoad(__result,run,NetworkSession.Instance!.TakeCampPreload());
+            __result=FinishCampLoad(__result,run,NetworkSession.Instance?.TakeCampPreload());
     }
 
     private static async Task FinishCampLoad(Task scene,HeroRun run,HeroCampPreload? preload)
@@ -200,6 +199,11 @@ internal enum CampPhase : byte { Free, Selecting, Departing, Loading, Fighting, 
 internal sealed partial class HeroCamp
 {
     internal CampPhase Phase { get; private set; }
+    internal void AbortDeparture()
+    {
+        // No terminal settlement exists. Stop local departure while LeaveRoom tears down both peers.
+        if (Phase==CampPhase.Departing) Phase=CampPhase.Free;
+    }
     internal uint Visit { get; private set; }
     internal uint Cycle { get; private set; }
     internal int Waiting { get; private set; }
@@ -302,10 +306,17 @@ internal sealed partial class HeroCamp
 
     internal void NewVisit()
     {
+        HeroDualCombatBridge.Reset();
+        var run=CoopSession.RequireHeroFlow();
+        run.FirstGrants.Reset();
+        run.PairBoundary.Reset();
+        run.BattleFacts[0]=run.BattleFacts[1]=null;
+        // A last-frame team down must not trigger a retry in the next battle.
+        run.Endgame.TeamDown=false;
         ResetCompass();
         ClearTargetCache();
-        CoopSession.RequireHeroFlow().Trade.NewVisit();
-        CoopSession.RequireHeroFlow().Rewards.Close();
+        run.Trade.NewVisit();
+        run.Rewards.Close();
         Visit++; Cycle=1; Waiting=Bags=0; Selection=Array.Empty<int>(); Phase=CampPhase.Free; IntroSeen=false;
         submitting=cancelSent=false; elevator=null; guestTarget=guestTip=-1;
     }
@@ -595,6 +606,7 @@ internal sealed partial class HeroCamp
     internal void Tick(NetworkSession room)
     {
         var run=CoopSession.RequireHeroFlow();
+        if (HeroDualCombatBridge.DualActive) HeroDualCombatBridge.Tick(room,run);
         if (Phase==CampPhase.Rewards) run.Rewards.Present(room);
         if (!room.Host) run.Trade.FinishGuestFade();
         bool guestFree=!room.Host && PresentGuestHints(run);
@@ -619,7 +631,10 @@ internal sealed partial class HeroCamp
             }
         }
         if (room.Host && (Phase==CampPhase.Retrying || Phase==CampPhase.Loading && (IntroSeen || run.Level==5202 && Boss.Instance && Boss.Instance.InCombat)) && room.RemoteReady && !CoopSession.Starting &&
-            ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Ready && !LoadingPanel.Instance.gameObject.activeInHierarchy &&
+            ActorContexts.Actors.Count == HeroDualLifeState.ExpectedHostActorCount(HeroDualCombatBridge.DualActive, run.Level) &&
+            ActorContexts.Actors[ActorContexts.Actors.Count - 1].Ready &&
+            !LoadingPanel.Instance.gameObject.activeInHierarchy &&
+            (!HeroDualCombatBridge.DualActive || HeroDualCombatBridge.GuestInitReady) &&
             Boss.Instance && CoopSession.NativeBattleControlsOpen)
         {
             if (Phase==CampPhase.Loading) run.Endgame.Snapshot();
@@ -730,7 +745,23 @@ internal sealed partial class HeroCamp
     internal void StartBattleScene(HeroRun run, RowCfgLevel row)
     {
         var room=NetworkSession.Instance!;
+        // RoomSelected can dispatch the scene synchronously, before its postfix commits.
+        // Commit changes the phase, so the postfix cannot commit this departure twice.
+        if (run.Shared.Out.Count > 0 && Committing) Commit();
         if (Phase!=CampPhase.Departing) throw new InvalidOperationException("战斗场景缺少已提交的电梯出发");
+        if (!run.FirstGrants.NoteSceneTransition(row.id))
+        {
+            Plugin.Log.LogInfo($"HERO first-battle scene transition deferred pending grants level={row.id} epoch={room.Epoch}");
+            return;
+        }
+        ConfirmBattleScene(run,row);
+    }
+
+    internal void ConfirmBattleScene(HeroRun run, RowCfgLevel row)
+    {
+        var room=NetworkSession.Instance!;
+        if (Phase!=CampPhase.Departing || !run.FirstGrants.CanAssembleCombatActor)
+            throw new InvalidOperationException("首战发放尚未完成或出发已失效");
         var guest=run.Personal(2);
         guest.CurTaskID=run.Shared.CurTaskID;
         guest.CurDataIndex=run.Shared.CurDataIndex;
@@ -742,6 +773,7 @@ internal sealed partial class HeroCamp
         run.Scene++; run.Level=row.id; run.CampEntered=false; Phase=CampPhase.Loading; IntroSeen=false; CoopSession.Starting=true;
         HideHints();
         HeroRun.StopTracking(); room.ResetScene(epoch);
+        HeroDualCombatBridge.Begin(room,run);
         BattleResources=Task.WhenAll(EquipmentVisuals.LoadHeroAuxiliaries(),CombatTips.LoadHeroDeclarations(row,run.BossPath));
     }
     internal static void Receive(NetworkSession room,Message type,NetDataReader r)
@@ -774,8 +806,22 @@ internal sealed partial class HeroCamp
             var cfg=BaseSingleTon<ConfigManager>.Instance;
             if (level==-1 && next==epoch+1 && camp.Phase==CampPhase.Rewards)
             {
+                if (HeroDualCombatBridge.DualActive)
+                {
+                    CoopSession.Starting = true;
+                    run.Rewards.Close();
+                    HeroDualCombatBridge.StopGuestPlayer();
+                    room.ResetScene(next);
+                    run.Shared.CurTaskID = task;
+                    HeroDualCombatBridge.AfterGuestCleanup(room, run, () =>
+                    {
+                        run.Bind(1);
+                        BaseSingleTon<FsmManager>.Instance.ChangeState<ChangeScenePrucedure>("GamePrucedure", true, cfg.cfgLevel[-1]);
+                    });
+                    return;
+                }
                 run.Rewards.Close(); run.Bind(1);
-            room.ResetScene(next);
+                room.ResetScene(next);
                 run.Shared.CurTaskID=task;
                 BaseSingleTon<FsmManager>.Instance.ChangeState<ChangeScenePrucedure>("GamePrucedure",true,cfg.cfgLevel[-1]);
                 return;
@@ -1175,8 +1221,16 @@ internal static class HeroTargetSelected
 {
     private static void Postfix()
     {
-        if (CoopSession.HeroInFlow is HeroRun run && run.Camp.Committing)
-            run.Camp.Commit();
+        if (CoopSession.HeroInFlow is not HeroRun run) return;
+        // Reimu is picked directly from the difficulty, outside the six random slots.
+        // Commit the challenge row before the pair snapshot, without raising the run difficulty.
+        if (HeroBaseRoute.AllChallenge && run.Shared.CurTaskID==10006)
+        {
+            var challenge=BaseSingleTon<ConfigManager>.Instance.cfgHeroModeLevelAward[14];
+            run.Shared.CurDataIndex=challenge.id;
+            run.Shared.CurTaskID=challenge.taskID;
+        }
+        if (run.Camp.Committing) run.Camp.Commit();
     }
 }
 [HarmonyPatch(typeof(RoomSelected),nameof(RoomSelected.出发))]
@@ -1195,7 +1249,24 @@ internal static class HeroRoomDepart
 internal static class HeroFirstGrants
 {
     private static bool personal;
-    private static bool Prefix() => !CoopSession.HeroHooksActive || CoopSession.Host && !Plugin.Instance.LeavingRoom && CoopSession.RequireHeroFlow().Leaving==false;
+    private static bool Prefix(out HeroRun? __state)
+    {
+        __state=null;
+        if (!CoopSession.HeroHooksActive) return true;
+        if (!CoopSession.Host || Plugin.Instance.LeavingRoom) return false;
+        var run=CoopSession.RequireHeroFlow();
+        if (run.Leaving) return false;
+        if (!personal) __state=run;
+        if (!personal && run.Shared.Out.Count==0 && NetworkSession.Instance is NetworkSession room)
+            run.FirstGrants.BeginFirstBattle(room.Epoch);
+        return true;
+    }
+    private static void ClampPostGrantLevel(PlayerData d)
+    {
+        int clamped=HeroFirstGrantBarrier.ClampHeroLevel(d.HeroLevel,d.勇者模式等级上限,d.勇者模式等级上限1);
+        if (d.HeroLevel!=clamped) d.HeroLevel=clamped;
+        d.CurLevelSave1=d.HeroLevel;
+    }
     private static void Next() { if (!personal) DataMgr.RealNextLevel(); }
     private static void Hide(LevelSelected panel) { if (!personal) panel.Hide(); }
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
@@ -1209,16 +1280,39 @@ internal static class HeroFirstGrants
             yield return c;
         }
     }
-    private static void Postfix(LevelSelected __instance)
+    private static void Postfix(LevelSelected __instance, HeroRun? __state)
     {
-        if (personal || CoopSession.HeroInFlow is not HeroRun run || !CoopSession.Host || run.Leaving || Plugin.Instance.LeavingRoom) return;
+        if (__state is not HeroRun run || CoopSession.HeroInFlow!=run || run.Leaving || Plugin.Instance.LeavingRoom) return;
+        ClampPostGrantLevel(run.Shared);
+        run.FirstGrants.CompleteHostGrant();
         var second=ActorContexts.Actors[1];
         using(second.Enter())
         {
             second.Data.CurHots=run.Shared.CurHots.ToList();
             personal=true;
             try {__instance.AAA();} finally {personal=false;}
+            ClampPostGrantLevel(second.Data);
+            second.Data.CurTaskID=run.Shared.CurTaskID;
+            second.Data.CurDataIndex=run.Shared.CurDataIndex;
+            second.Data.CurData3=run.Shared.CurData3;
+            second.Data.CurLevel=run.Shared.CurLevel;
         }
-        Plugin.Log.LogInfo($"HERO first grants task={run.Shared.CurTaskID} snapshot Q={run.Shared.QUniID1}/{second.Data.QUniID1}");
+        bool readyAfterDefer=run.FirstGrants.CompleteGuestGrant();
+        if (readyAfterDefer && run.FirstGrants.DeferredBattleLevel is int level)
+            run.Camp.ConfirmBattleScene(run,BaseSingleTon<ConfigManager>.Instance.cfgLevel[level]);
+        Plugin.Log.LogInfo($"HERO first grants task={run.Shared.CurTaskID} snapshot Q={run.Shared.QUniID1}/{second.Data.QUniID1} deferredReady={readyAfterDefer}");
+    }
+
+    // Harmony protects the original AAA and the entire postfix. Only the outer call owns teardown.
+    private static Exception? Finalizer(Exception? __exception, HeroRun? __state)
+    {
+        if (__exception!=null && __state is HeroRun run)
+        {
+            run.FirstGrants.Reset();
+            run.Camp.AbortDeparture();
+            CoopSession.Starting=false;
+            if (!Plugin.Instance.LeavingRoom && !run.Leaving) Plugin.Instance.LeaveRoom();
+        }
+        return __exception;
     }
 }

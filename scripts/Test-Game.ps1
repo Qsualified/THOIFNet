@@ -5,7 +5,7 @@ param(
     [ValidateSet('AB','BA','AC')][string]$PairRound,
     [string]$PairProfiles,
     [ValidateSet('Before','After','AfterStale','TwoBattles','RewardCut','CampCut','Trade','TradeResume','TradeCut','TradeNpc','EndRetry','EndEmpty','EndCrash','EndRecover','EndBattleCut','EndDeath','EndHidden','EndHiddenCut','EndWin','EndHostCrash','EndSettings','EndRetryCut','EndPauseCut','EndEncounter','EndHazards','EndIntroCut','Route','Experience','Stability','Playtest','Interactions','PairHistory','Visual','Compass','Expedition')][string]$CampStop,
-    [ValidateSet('Normal','Extra','Hidden','Six','Sources','ExtraEnd','HiddenEnd')][string]$HeroRoute='Normal',
+    [ValidateSet('Normal','Challenge','Dlc','ChallengeDlc','Extra','Hidden','Six','Sources','ExtraEnd','HiddenEnd')][string]$HeroRoute='Normal',
     [switch]$Benchmark,
     [string]$PublishedPlugin,
     [ValidateSet('default','laser','room','aya-slash')][string]$ValidationScenario='default',
@@ -14,14 +14,17 @@ param(
     [switch]$ValidationCapture,
     [ValidateSet('host','client')][string]$DisconnectRole,
     [string]$ReportPath,
-    [string]$RunRoot
+    [string]$RunRoot,
+    [switch]$FastBoot
 )
 $ErrorActionPreference='Stop'
+$pilotRun=$Mode -eq 'Network' -and $env:THOIFNET_MOVEMENT_PILOT -eq '1' -and !$Benchmark -and !$Validation
+if($FastBoot -and !$pilotRun) {throw 'FastBoot requires an isolated Network movement pilot without benchmarking or validation'}
 $projectRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $gameRoot=(Resolve-Path -LiteralPath $GamePath).Path
 $dataDir=Get-ChildItem -LiteralPath $gameRoot -Directory -Filter '*_Data' | Select-Object -First 1
 $assembly=Join-Path $dataDir.FullName 'Managed/Assembly-CSharp.dll'
-if((Get-FileHash -LiteralPath $assembly -Algorithm SHA256).Hash -ne '3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb') {
+if((Get-FileHash -LiteralPath $assembly -Algorithm SHA256).Hash -ne '80cb9821baea5df435ad1708d90372dfc0254af451ffb7a4006d2cc6f2e1974b') {
     throw 'Unsupported game Assembly-CSharp.dll SHA256'
 }
 $gameExe=Get-ChildItem -LiteralPath $gameRoot -File -Filter '*.exe' | Where-Object {$_.Name -notmatch '^Unity'} | Select-Object -First 1
@@ -39,7 +42,7 @@ if($Validation) {
     $env:THOIFNET_VALIDATION_WIDTH=[string]$Width
     $env:THOIFNET_VALIDATION_CAPTURE=if($ValidationCapture) {'1'} else {'0'}
 }
-$roles=if($Mode -in @('Network','Flow','Equipment','Response','MotionShadow','FireStartup','Input','Visual','Laser','Content','Frontend','HeroLifecycle','HeroPair','HeroCamp')) {@('host','client')} else {@($Mode.ToLowerInvariant())}
+[string[]]$roles=if($Mode -in @('Network','Flow','Equipment','Response','MotionShadow','FireStartup','Input','Visual','Laser','Content','Frontend','HeroLifecycle','HeroPair','HeroCamp')) {@('host','client')} else {@($Mode.ToLowerInvariant())}
 if($Mode -eq 'Smoke' -and $env:THOIFNET_WP0 -in @('startup-cold','startup-warm')) {$roles=@('host','client')}
 $env:THOIFNET_TEST_WIDTH=if($PSBoundParameters.ContainsKey('Width')) { [string]$Width } else { $null }
 $env:THOIFNET_FRONTEND_RUN=[Guid]::NewGuid().ToString("N")
@@ -66,7 +69,8 @@ function Get-GameLogErrors([string]$Log) {
         if($line -match 'ISOLATED TEST START|Starting isolated cooperative|LOADOUTTEST START|HERO CAMP wait pair') {$started=$true}
         if(!$started -and $line -match $nativeMenuSprite) {
             [pscustomobject]@{Category='NativeMenuSprite';Line=$line;Fatal=$false}
-        } elseif($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'warm-fault' -and
+        } elseif((($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'warm-fault') -or
+                 ($Mode -eq 'Network' -and $env:THOIFNET_MOVEMENT_PILOT -eq '1' -and $env:THOIFNET_MOVEMENT_CASE -eq 'recovery')) -and
                  $line -match '^\[Error\s*:.*\] Equipment warmup failed: System\.InvalidOperationException: WP1 injected nested equipment preload failure$') {
             [pscustomobject]@{Category='ExpectedEquipmentFault';Line=$line;Fatal=$false}
         } elseif($CampStop -eq 'Expedition' -and $bossReturnFault -and
@@ -196,6 +200,11 @@ foreach($role in $roles) {
     if($Mode -eq 'Content') {$arguments+='--thoifnet-contenttest'}
     if($Mode -eq 'Frontend') {$arguments+='--thoifnet-frontendtest'}
     if($Benchmark) {$arguments+='--thoifnet-benchmark'}
+    if($pilotRun) {
+        if($FastBoot) {$arguments+='--thoifnet-fastboot'}
+        if($role -eq 'host') {$bootTicks=[DateTime]::UtcNow.Ticks}
+        $arguments+="--thoifnet-boot-ticks=$bootTicks"
+    }
     $process=Start-Process -FilePath (Join-Path $testRoot $gameExe.Name) -WorkingDirectory $testRoot -ArgumentList $arguments -WindowStyle Hidden -PassThru
     $processes+=$process
     Write-Output ($role+' PID '+$process.Id)
@@ -343,8 +352,13 @@ $report=for($i=0;$i -lt $processes.Count;$i++) {
             'Frontend' {'FRONTENDTEST EXIT READY'}
             {$_ -in @('Network','Flow','Equipment','Response','MotionShadow','FireStartup','Input','Visual','Laser','Content')} {"NETTEST $role cleanup completed"}
         })
-        if($role -eq 'host' -and $env:THOIFNET_REVIVE_PAUSE_MENU -eq '1') {
-            $completion+=@('REVIVEAUDIT PAUSE OWNER PASS P1','REVIVEAUDIT PAUSE OWNER PASS P2','REVIVEAUDIT HOST COMPLETE')
+        if($env:THOIFNET_REVIVE_PAUSE_MENU -eq '1') {
+            if($role -eq 'host') {
+                $completion+=@('REVIVEAUDIT PAUSE OWNER PASS P1','REVIVEAUDIT PAUSE OWNER PASS P2','REVIVEAUDIT HOST COMPLETE',
+                    'JUMP result edge=\d+ status=Accepted mode=Jump')
+            } else {
+                $completion+=@('REVIVEAUDIT guest spectator hiddenMs=','REVIVEAUDIT guest movement replicaMs=','REVIVEAUDIT guest sprint renderMs=','REVIVEAUDIT guest jump-visible ms=')
+            }
         }
     }
     if($null -ne $expectedExit) {$cleanup+=@('ISOLATED TEST QUIT')}

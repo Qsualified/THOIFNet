@@ -42,7 +42,7 @@ DIRECTIONS = {"uplink": "client_to_host", "downlink": "host_to_client"}
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-path", required=True)
-    parser.add_argument("--mode", choices=("Network", "Flow", "Response", "FireStartup", "Equipment", "Input", "HeroCamp"), default="Flow")
+    parser.add_argument("--mode", choices=("Network", "Flow", "Response", "MotionShadow", "FireStartup", "Equipment", "Input", "HeroCamp"), default="Flow")
     parser.add_argument("--published-plugin")
     parser.add_argument("--camp-stop", choices=("TwoBattles", "CampCut", "RewardCut", "Trade", "EndBattleCut", "EndWin", "Experience", "Playtest", "Expedition", "Stability"))
     parser.add_argument("--profile", choices=PROFILES, default="legacy",
@@ -121,6 +121,56 @@ class Impairment:
                 "mean_injected_delay_ms": self.delay_total_ms / self.forwarded if self.forwarded else None}
 
 
+def compare_movement(samples):
+    # The first room runs without peer poses. Compare both runs against local P1.
+    baseline = samples["host"][0]["transitions"]
+    result = {}
+    for role, peer in (("host", "client"), ("client", "host")):
+        local, linked = samples[role]
+        if not local["LocalControl"] or linked["LocalControl"]:
+            raise ValueError("Expected local control followed by linked practice")
+        runs = []
+        for sample in (local, linked):
+            changes = sample["transitions"]
+            same = len(changes) == len(baseline) and all(
+                all(a[key] == b[key] for key in ("state", "air", "tookOff"))
+                for a, b in zip(changes, baseline))
+            delta = {key: max(abs(a[key] - b[key]) for a, b in zip(changes, baseline))
+                     for key in ("steps", "Energy", "SprintCD")} if same else None
+            if same:
+                # PlayerNormal allows sprint once SprintCD <= 0. The native timer keeps decreasing.
+                delta["RemainingCooldown"] = max(abs(max(0, a["SprintCD"]) - max(0, b["SprintCD"]))
+                                                 for a, b in zip(changes, baseline))
+            runs.append({"SameTransitions": same, "MaxAbsoluteDelta": delta})
+
+        # Source steps are distinct sampled animations, not rendered frame counts.
+        visible = set(linked["visibleSteps"])
+        changes = samples[peer][1]["transitions"]
+        actions = []
+        for i, start in enumerate(changes):
+            state = start["state"]
+            if start["tookOff"]:
+                name = "Jump"
+                end = next((t for t in changes[i+1:] if not t["air"]), None)
+            elif state in ("Sprint", "Fly") and (not i or changes[i-1]["state"] != state):
+                name = state
+                end = next((t for t in changes[i+1:] if t["state"] != state), None)
+            else:
+                continue
+            if end is None:
+                break
+            steps = range(start["steps"], end["steps"])
+            shown = (set(linked["visibleFlight"]) if name == "Fly" else visible).intersection(steps)
+            actions.append({"Action": name, "Start": steps.start, "EndExclusive": steps.stop,
+                            "VisibleSteps": len(shown), "FirstVisibleStep": min(shown, default=None)})
+            if name == "Fly":
+                received = set(linked["receivedFlight"]).intersection(steps)
+                actions[-1].update(ReceivedSteps=len(received), FirstReceivedStep=min(received, default=None),
+                                   ReceivedNotShown=sorted(received - shown))
+        result[role] = {"Runs": runs, "PeerActions": actions}
+    return result
+
+
 def main():
     args, links = parse_args()
     root = Path(__file__).resolve().parent.parent
@@ -137,9 +187,14 @@ def main():
     relay_error = None
     env = dict(os.environ, THOIFNET_TEST_REMOTE_PORT="17778")
     timeout_seconds = "900" if args.mode in ("Equipment", "Input") or args.camp_stop else "250"
+    movement = args.mode == "Network" and env.get("THOIFNET_MOVEMENT_PILOT") == "1"
+    if movement:
+        timeout_seconds = "110"
     command = ["pwsh", "-NoProfile", "-File", str(root / "scripts" / "Test-Game.ps1"),
                "-GamePath", args.game_path, "-Mode", args.mode, "-TimeoutSeconds", timeout_seconds,
                "-ReportPath", str(game_report), "-RunRoot", str(report_dir / "instances")]
+    if movement:
+        command.extend(("-Width", "1280"))
     if args.camp_stop:
         command.extend(("-CampStop", args.camp_stop))
     if args.published_plugin:
@@ -195,6 +250,18 @@ def main():
               "RelayError": str(relay_error) if relay_error else None,
               "Profile": args.profile, "Parameters": {key: asdict(link) for key, link in links.items()},
               "Seed": args.seed, "Directions": stats, "Game": data}
+    if report["GamePassed"] and movement and env.get("THOIFNET_MOVEMENT_CASE") == "compare":
+        samples = {}
+        for role in ("host", "client"):
+            with (report_dir / "instances" / role / "unity.log").open(encoding="utf-8", errors="replace") as log:
+                samples[role] = [json.loads(line.split("PILOT comparison ", 1)[1])
+                                 for line in log if "PILOT comparison " in line]
+        comparison = compare_movement(samples)
+        report["MovementComparison"] = comparison
+        report["GamePassed"] = all(
+            all(run["SameTransitions"] for run in side["Runs"]) and
+            len(side["PeerActions"]) == 5 and all(action["VisibleSteps"] for action in side["PeerActions"])
+            for side in comparison.values())
     if links["client_to_host"] == links["host_to_client"]:
         link = links["client_to_host"]
         report.update(OneWayDelayMs=link.delay_ms, JitterMs=link.jitter_ms, LossPercent=link.loss_percent,
@@ -205,7 +272,7 @@ def main():
     print(json.dumps({"GamePassed": report["GamePassed"], "Directions": stats}), flush=True)
     if relay_error:
         raise relay_error
-    return process.returncode if data is not None else 1
+    return process.returncode or int(not report["GamePassed"])
 
 
 if __name__ == "__main__":

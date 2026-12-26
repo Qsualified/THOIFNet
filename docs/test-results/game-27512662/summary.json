@@ -1,0 +1,439 @@
+{
+  "Scope": "1.0.98 → 1.0.99，本机 Steam 清单、程序集、资源目录及正式联机 DLL 静态核对。未启动游戏、执行联机或更改 Mod。",
+  "Announcement": {
+    "LastSeenLocalDate": "2026-12-18",
+    "CheckedDateUTC8": "2026-12-19",
+    "URL": "https://steamcommunity.com/games/1955830/announcements/detail/760708993051001240?l=schinese"
+  },
+  "Steam": {
+    "AppID": 1955830,
+    "UpdatesUTC8": [
+      {
+        "LocalTime": "2026-12-17 13:31:40",
+        "BuildID": 27451519,
+        "Depots": {
+          "1955831": "7063046638205128008",
+          "3213970": "2570944442668429649",
+          "3858250": "7347670373316946976"
+        }
+      },
+      {
+        "LocalTime": "2026-12-18 11:18:46",
+        "BuildID": 27485331,
+        "Depots": {
+          "1955831": "8109732286632483765",
+          "3213970": "2570944442668429649",
+          "3858250": "7347670373316946976"
+        }
+      },
+      {
+        "LocalTime": "2026-12-19 11:21:13",
+        "BuildID": 27512662,
+        "Depots": {
+          "1955831": "3584065462144781036",
+          "3213970": "2570944442668429649",
+          "3858250": "7347670373316946976"
+        }
+      }
+    ],
+    "DownloadBytes": 91751360,
+    "StagedBytes": 548976267,
+    "Depot1955831": {
+      "OldBytes": 4340633243,
+      "NewBytes": 4345848541,
+      "DeltaBytes": 5215298,
+      "OldFileCount": 1662,
+      "NewFileCount": 1666,
+      "Modified": 110,
+      "Added": 6,
+      "Removed": 2,
+      "InstalledMatchesBySizeAndContentHash": 116,
+      "RemovedAbsent": 2,
+      "ModifiedBundles": 103,
+      "OtherModified": [
+        "Assembly-CSharp.dll",
+        "link.xml",
+        "catalog.json",
+        "settings.json",
+        "packageConfig.json",
+        "boot.config",
+        "data.unity3d"
+      ],
+      "RemovedFiles": [
+        "catalog_1.0.98.hash",
+        "catalog_1.0.98.json"
+      ],
+      "AddedFiles": [
+        "1a276eabf07f4da16540578910cc77fb.bundle",
+        "5e6ed50afb4404ce304627d4fc9cbe2a.bundle",
+        "ad5440c4bc8137c2c8784818a0299081.bundle",
+        "ca7b148021cfe186ac98956e55a1ba4e.bundle",
+        "catalog_1.0.99.hash",
+        "catalog_1.0.99.json"
+      ]
+    }
+  },
+  "Versions": {
+    "1.0.91": {
+      "AssemblyBytes": 4561920,
+      "SHA256": "3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb",
+      "BuildID": 23940636,
+      "Mod": "1.2.1",
+      "Identifiers": {
+        "appVersion": "1.0.91",
+        "resVersion": "1.0.49",
+        "UnityPlayerSettings": "1.0.49",
+        "AddressablesCatalog": "1.0.49"
+      },
+      "VersionSources": [
+        "StreamingAssets/packageConfig.json",
+        "data.unity3d/globalgamemanagers",
+        "StreamingAssets/aa/StandaloneWindows64/catalog_1.0.49.json"
+      ]
+    },
+    "1.0.96": {
+      "AssemblyBytes": 6576128,
+      "SHA256": "944b4d9edb4f122e6e1aa0f5fc82544528973fd600a5c6bd4eb77ad1e3208278",
+      "BuildID": 27451519,
+      "Mod": "1.2.3",
+      "Identifiers": {
+        "appVersion": null,
+        "resVersion": "1.0.95",
+        "UnityPlayerSettings": null,
+        "AddressablesCatalog": null
+      },
+      "VersionSources": [
+        "docs/COMPATIBILITY-1.2.3.md",
+        "docs/test-results/1.2.3/verification.json"
+      ]
+    },
+    "1.0.98": {
+      "AssemblyBytes": 6580736,
+      "SHA256": "5d228caa72c0f871b668438a6a8baeccc9931702d28e2f23464bd74f602fae73",
+      "BuildID": 27485331,
+      "Mod": "1.2.4",
+      "Identifiers": {
+        "appVersion": null,
+        "resVersion": null,
+        "UnityPlayerSettings": null,
+        "AddressablesCatalog": "1.0.98"
+      },
+      "VersionSources": [
+        "docs/test-results/1.2.4/build.json",
+        "Steam depot 1955831 manifest 8109732286632483765"
+      ]
+    },
+    "1.0.99": {
+      "AssemblyBytes": 6857216,
+      "SHA256": "80cb9821baea5df435ad1708d90372dfc0254af451ffb7a4006d2cc6f2e1974b",
+      "BuildID": 27512662,
+      "Mod": null,
+      "VersionSources": [
+        "StreamingAssets/packageConfig.json",
+        "data.unity3d/globalgamemanagers",
+        "StreamingAssets/aa/StandaloneWindows64/catalog_1.0.99.json"
+      ],
+      "Identifiers": {
+        "appVersion": "1.0.183",
+        "resVersion": "1.0.98",
+        "UnityPlayerSettings": "1.0.99",
+        "AddressablesCatalog": "1.0.99"
+      }
+    }
+  },
+  "Comparison98to99": {
+    "Old": 4382,
+    "New": 4540,
+    "Added": 448,
+    "Removed": 290,
+    "Changed": 164,
+    "AddedTopLevel": [
+      "Dlc3BossRetry",
+      "Dlc3RoomSound",
+      "Dlc3RoomSoundRelay",
+      "FireDragonFlight",
+      "ISummonReceiver",
+      "ISummonShotVisual",
+      "RandomAppearance",
+      "RoomAcoustics",
+      "RoomTone",
+      "SpatialClipBank",
+      "SpatialMix",
+      "SpatialPreset",
+      "SpatialSettings",
+      "SunnyEdgeEmitter",
+      "SunnyEdgeLight",
+      "SunnyEdgeSkill",
+      "SunnyNeedleArt",
+      "SunnyPinEmitter",
+      "SunnyPlatformEmitter",
+      "SunnyRibbonArt",
+      "SunnyRibbonField",
+      "SunnySeekEmitter",
+      "SunnySeekingSun",
+      "SunnyServeDirection",
+      "SunnyShadeEmitter",
+      "SunnySkipArt",
+      "SunnySkipEmitter",
+      "SunnySkipMotion",
+      "SunnySnitch",
+      "SunnySnitchPair",
+      "SunnySparkEmitter",
+      "SunnySunstrikeBeam",
+      "SunnyVolleyBall",
+      "SunnyVolleyEmitter",
+      "WorldCue",
+      "WorldCueMap",
+      "WorldFeedback",
+      "WorldSfx",
+      "WorldSfxPlayer",
+      "WorldSoundHandle"
+    ],
+    "RemovedTopLevel": [],
+    "ChangedTopLevel": [
+      "<PrivateImplementationDetails>",
+      "AIEmitter",
+      "ActionFactory",
+      "ActionManager",
+      "AdaptiveLight2D",
+      "AudioMgr",
+      "BECreateAux",
+      "BattleManager",
+      "BattlePanel",
+      "BattleStartAction",
+      "Boss",
+      "BossEnterAction",
+      "BossPerformance_Doremy",
+      "BossPerformance_Sunny",
+      "BossSkillBase",
+      "BossSpine",
+      "BossStageBase",
+      "BuffContainer",
+      "BuffEffectTrigger",
+      "Bullet",
+      "BulletEmitter",
+      "BulletPropertyTrackingComp",
+      "CameraFollow",
+      "CameraMotionAction",
+      "CoinController",
+      "CommonRangeEmitter",
+      "CultistController",
+      "DLC3",
+      "DialogueMgr",
+      "DialoguePanel",
+      "Dlc3BossEncounter",
+      "Dlc3CultistBasicProjectile",
+      "Dlc3CultistHomingFlameProjectile",
+      "Dlc3ExplosionEffect",
+      "Dlc3GroundFire",
+      "Dlc3GroundFireSurface",
+      "Dlc3KakaRollingBomb",
+      "Dlc3LobbedFireball",
+      "Dlc3SourceContext",
+      "Emitter",
+      "EmitterA",
+      "EnumBullet",
+      "EventAction",
+      "FireDragonController",
+      "FireDragonMoveMode",
+      "FireDragonSegment",
+      "GhostController",
+      "GhostPathController",
+      "GroundTrailSpawner",
+      "HallLightning",
+      "InputMgr",
+      "LaserEmitter",
+      "LineEmitter",
+      "MagicPlatform",
+      "MagicPlatformSummon",
+      "MainMenuPanel",
+      "MoveMode",
+      "NewBossSkillBase",
+      "NewBossStageBase",
+      "ObjectPoolManager",
+      "Patrol",
+      "PausePanel",
+      "PhotoFocus",
+      "Player",
+      "PlayerAttack",
+      "PlayerEmitter",
+      "PlayerEmitterA",
+      "PlayerFallThrough",
+      "PlayerFlow",
+      "PlayerFly",
+      "PlayerJump",
+      "PlayerLedgeProbe",
+      "PlayerMove",
+      "PlayerNormal",
+      "PlayerSprint",
+      "PlayerXuLiEmitter",
+      "Rabi.InteractableObject",
+      "Rabi.IntermissionManager",
+      "RangeEmitter",
+      "RevivalFridge",
+      "RoomManager",
+      "Save1Data",
+      "Save3Data",
+      "SaveManager",
+      "SnowBootSlam",
+      "SpellChange",
+      "SpineBase",
+      "SpineSkinMerger",
+      "SummonEmitter",
+      "SunnyConfig",
+      "SunnyRainSun",
+      "SunnySkill",
+      "SunnySpine",
+      "TC",
+      "TilemapAutoClimb_Complete",
+      "TilemapLedgeGrab",
+      "Tool040",
+      "Tool055_1",
+      "Tool066",
+      "Tool067",
+      "UnitySourceGeneratedAssemblyMonoScriptTypes_v1"
+    ],
+    "ChangedReferencedBy124": [
+      "ActionManager",
+      "AudioMgr",
+      "BattleManager",
+      "BattlePanel",
+      "Boss",
+      "BossSkillBase",
+      "BossStageBase",
+      "BuffContainer",
+      "Bullet",
+      "BulletEmitter",
+      "CameraFollow",
+      "DialogueMgr",
+      "DialoguePanel",
+      "Emitter",
+      "EnumBullet",
+      "InputMgr",
+      "MainMenuPanel",
+      "NewBossSkillBase",
+      "Patrol",
+      "PausePanel",
+      "Player",
+      "PlayerAttack",
+      "PlayerEmitterA",
+      "PlayerFly",
+      "PlayerJump",
+      "PlayerMove",
+      "PlayerNormal",
+      "PlayerSprint",
+      "Rabi.InteractableObject",
+      "Rabi.IntermissionManager",
+      "RangeEmitter",
+      "Save1Data",
+      "Save3Data",
+      "SaveManager",
+      "SpellChange",
+      "SpineBase",
+      "TC",
+      "Tool040"
+    ]
+  },
+  "Addressables": {
+    "NewBundleExamples": {
+      "1a276eabf07f4da16540578910cc77fb.bundle": {
+        "Paths": 5,
+        "Example": "Assets/AddressableAssets/Mix/类银房间/魔女区域装修物资/白筹码.png"
+      },
+      "5e6ed50afb4404ce304627d4fc9cbe2a.bundle": {
+        "Paths": 29,
+        "Example": "Assets/AddressableAssets/Mix/Emitter/DLC3相关发射器/桑尼BOSS/太阳跳绳/光绳_三列宽窗.prefab"
+      },
+      "ad5440c4bc8137c2c8784818a0299081.bundle": {
+        "Paths": 6,
+        "Example": "Assets/AddressableAssets/Spine/4K/桑尼/char_sangni.atlas.txt"
+      },
+      "ca7b148021cfe186ac98956e55a1ba4e.bundle": {
+        "Paths": 1,
+        "Example": "Assets/AddressableAssets/Mix/Emitter/DLC3相关发射器/桑尼BOSS/金色飞贼/金色飞贼.prefab"
+      }
+    },
+    "WingSkin": {
+      "Name": "冰晶/全冰晶",
+      "Bundle": "99b82eee71ef6ed36c1d6087cea0b42b.bundle",
+      "MatchesPreviousManifest": true,
+      "UnchangedMethods": [
+        "Player.UpdateSkin",
+        "Player.ApplyWingSkin"
+      ]
+    },
+    "PlayerJump": {
+      "Prefab": "Assets/AddressableAssets/Prefabs/琪露诺.prefab",
+      "Bundle": "7a222b9029b75375d2ce9bb28e665c82.bundle",
+      "GroundGraceMs": 80.0,
+      "PreInputMs": 160.0,
+      "DropBufferMsDlc3Only": 150,
+      "JumpResistance": 4.5,
+      "DownSpeed": 3.5,
+      "MaxHoldSeconds": 0.3,
+      "Source": "1.0.99 角色序列化数据及 PlayerJump 指令。没有 1.0.98 同版预设对照，非实测按键延时。"
+    }
+  },
+  "Mod": {
+    "ReleaseDLLSha256": {
+      "1.2.1": "b174b9c320168c45a4bf137a25962580299560d5adadf7330f16d8cbc44da05f",
+      "1.2.3": "802d40f70a923b89e5d2fed719cf484db61466b1e98c69bf58ace2268d7d619f",
+      "1.2.4": "247e3d319712e38ae77ef06b71b6a114f5a5a442e421bd3afd0597e5f9a71e02"
+    },
+    "ReferencesAgainst1099": [
+      {
+        "Version": "1.2.1.0",
+        "Types": 269,
+        "Methods": 340,
+        "Fields": 963,
+        "UnityReferences": 592,
+        "Failures": [
+          "System.Void Player::Hit(UnityEngine.Collider2D,System.Int32,System.Boolean)",
+          "System.Void BattleManager::GotoIntermission(System.Boolean,System.Int32)",
+          "System.Void ToolFun::ExecuteEvents(System.String,System.Collections.Generic.List`1<System.Int32>)",
+          "System.Boolean ToolFun::ExecuteJudgeEvents(System.String)",
+          "System.Void DynamicPanel::ShowAwardFrame(System.Int32)",
+          "Cysharp.Threading.Tasks.UniTask`1<UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1<!!0>> AssetManager::LoadAssetAsync(System.String,System.Boolean,System.Threading.CancellationToken)",
+          "System.Collections.IEnumerator BattleManager::ReStart(System.Boolean)"
+        ],
+        "TestFixtures": [],
+        "AuditOnlyClasses": []
+      },
+      {
+        "Version": "1.2.3.0",
+        "Types": 273,
+        "Methods": 343,
+        "Fields": 967,
+        "UnityReferences": 592,
+        "Failures": [],
+        "TestFixtures": [],
+        "AuditOnlyClasses": []
+      },
+      {
+        "Version": "1.2.4.0",
+        "Types": 273,
+        "Methods": 343,
+        "Fields": 967,
+        "UnityReferences": 592,
+        "Failures": [],
+        "TestFixtures": [],
+        "AuditOnlyClasses": []
+      }
+    ],
+    "SupportedBy124": false,
+    "RequiredGameSha256": "5d228caa72c0f871b668438a6a8baeccc9931702d28e2f23464bd74f602fae73",
+    "MissingNamedTargets": [
+      {
+        "Patch": "EncounterArenaEntry",
+        "Removed": "BattleManager.<OnEnterAsync>b__89_2(Int32)",
+        "RelatedIn1099": "BattleManager.<OnEnterAsync>b__96_2(Int32)"
+      },
+      {
+        "Patch": "HeroLifeline",
+        "Removed": "Player.GZZY(String)",
+        "RelatedIn1099": "Player.Revive(RevivalSource, String) / ReviveAsync"
+      }
+    ]
+  },
+  "IdentifierNote": "版本键沿用项目简称。null 表示没有对应证据，Mod 为 null 表示没有已适配的正式包。Unity 内部版本取自 globalgamemanagers，不代表引擎版本。"
+}

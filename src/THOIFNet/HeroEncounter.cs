@@ -97,6 +97,7 @@ internal static class HeroEncounterBuff
     private static void Postfix(BattleEvent1 __instance)
     {
         if(!CoopSession.Host || !CoopSession.HeroHooksActive) return;
+        if (HeroDualCombatBridge.HostSingleP1Active) return;
         var guest=ActorContexts.Actors[1];
         using(guest.Enter())
             foreach(var buff in __instance.BuffList) guest.Player.BuffContainer.TryAddBuff(buff,guest.Player);
@@ -135,21 +136,41 @@ internal static class HeroRetrySummonDeath
     private static void Postfix(Patrol __instance,bool __state)=>__instance.DontScale=__state;
 }
 
-// DataMgr.NextLevel still owns difficulty, groups, exclusion and route ends.
-// The installed game's three DLC eligibility reads only gate optional rows.
+// Keep native groups, random draws, floor restrictions and history exclusions.
 [HarmonyPatch(typeof(DataMgr),nameof(DataMgr.NextLevel))]
 internal static class HeroBaseRoute
 {
-    private static bool Available(bool installed)=>!CoopSession.HeroHooksActive && installed;
+    internal static bool AllChallenge=>CoopSession.HeroHooksActive &&
+        (NetworkSession.Instance!.Rules & HeroRules.Challenge)!=0;
+
+    private static bool Challenge(List<bool> schedule,int index)=>AllChallenge || schedule[index];
+
+    private static bool Available(bool installed,HeroDlc pack)
+    {
+        if(!installed || !CoopSession.HeroHooksActive) return installed;
+        var room=NetworkSession.Instance!;
+        return (room.Rules & HeroRules.Dlc)!=0 && (room.Pair!.SharedDlc & pack)!=0;
+    }
+
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
     {
-        var gates=new[]{nameof(GameManager.恋恋DLC),nameof(GameManager.妹红辉夜DLC),nameof(GameManager.未确定DLC)}
-            .Select(name=>AccessTools.PropertyGetter(typeof(GameManager),name)).ToArray();
-        foreach(var instruction in code)
+        var gates=new Dictionary<MethodInfo,HeroDlc>
+        {
+            [AccessTools.PropertyGetter(typeof(GameManager),nameof(GameManager.恋恋DLC))]=HeroDlc.Koishi,
+            [AccessTools.PropertyGetter(typeof(GameManager),nameof(GameManager.妹红辉夜DLC))]=HeroDlc.MokouKaguya,
+            [AccessTools.PropertyGetter(typeof(GameManager),nameof(GameManager.未确定DLC))]=HeroDlc.Third
+        };
+        var scheduled=AccessTools.PropertyGetter(typeof(List<bool>),"Item");
+        var challenge=AccessTools.Method(typeof(HeroBaseRoute),nameof(Challenge));
+        var available=AccessTools.Method(typeof(HeroBaseRoute),nameof(Available));
+        foreach(var instruction in Transpilers.MethodReplacer(code,scheduled,challenge))
         {
             yield return instruction;
-            if(gates.Any(method=>instruction.Calls(method)))
-                yield return new CodeInstruction(System.Reflection.Emit.OpCodes.Call,AccessTools.Method(typeof(HeroBaseRoute),nameof(Available)));
+            if(instruction.operand is MethodInfo call && gates.TryGetValue(call,out var pack))
+            {
+                yield return new CodeInstruction(System.Reflection.Emit.OpCodes.Ldc_I4,(int)pack);
+                yield return new CodeInstruction(System.Reflection.Emit.OpCodes.Call,available);
+            }
         }
     }
 }

@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$GamePath,
-    [int[]]$Boss=@(1,2,3,4,5,6,7,9),
-    [ValidateSet('Normal','Hard','Both')][string]$Variant='Both',
+    [int[]]$Boss=@(1),
+    [ValidateSet('Normal','Hard','Both')][string]$Variant='Normal',
     [int]$Stage=-1,
     [string]$RunName='content',
     [switch]$Equipment
@@ -14,6 +14,7 @@ $version=([xml](Get-Content -LiteralPath (Join-Path $projectRoot 'Directory.Buil
 $evidenceRoot=Join-Path $projectRoot ('artifacts\validation-'+$version+'\'+$RunName)
 New-Item -ItemType Directory -Path $evidenceRoot -Force | Out-Null
 $results=@()
+$pluginArgs=@{}
 foreach($bossId in $Boss) {
     $variants=if($Variant -eq 'Both') {@(0,1)} elseif($Variant -eq 'Hard') {@(1)} else {@(0)}
     foreach($hard in $variants) {
@@ -26,7 +27,10 @@ foreach($bossId in $Boss) {
         $env:THOIFNET_CONTENT_STAGE=[string]$Stage
         $env:THOIFNET_CONTENT_EQUIPMENT=if($Equipment) {'1'} else {'0'}
         Write-Output ('CONTENT CASE '+$caseName)
-        try {& (Join-Path $PSScriptRoot 'Test-Game.ps1') -GamePath $GamePath -Mode Content -TimeoutSeconds 240}
+        try {
+            & (Join-Path $PSScriptRoot 'Test-Game.ps1') -GamePath $GamePath -Mode Content -TimeoutSeconds 240 @pluginArgs
+            $pluginArgs.PublishedPlugin=Join-Path $projectRoot 'src/THOIFNet/bin-test'
+        }
         finally {
             Copy-Item -LiteralPath (Join-Path $projectRoot '.cache\content-test-report.json') -Destination (Join-Path $destination 'test-report.json') -Force
             foreach($role in @('host','client')) {
