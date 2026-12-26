@@ -238,6 +238,12 @@ internal sealed class ClientInputs : IDisposable
         Time.timeScale==0 || RoundPresentation.Blocked || CoopSession.HeroBlocksInput(2);
     internal void Tick()
     {
+        // A late Hero init can arrive after SceneReady attached the legacy handlers.
+        if (HeroDualCombatBridge.DualActive)
+        {
+            if (attached) Dispose();
+            return;
+        }
         session.FireStartup.Tick(FireBlocked);
         actions.Expire(Time.realtimeSinceStartup,finish);
     }

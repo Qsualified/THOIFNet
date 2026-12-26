@@ -19,7 +19,8 @@ internal sealed class HeroEndgame
     private readonly List<List<VectorInt7>> equippedProps=new List<List<VectorInt7>>(2);
     private readonly List<List<VectorInt7>> equippedSpells=new List<List<VectorInt7>>(2);
 
-    internal bool CanRetry(HeroRun run)=>HeroRetryCoordinator.CanRetry(run.Shared.重开次数,run.Level);
+    internal bool CanRetry(HeroRun run)=>!run.PairBoundary.P1Submitted &&
+        HeroRetryCoordinator.CanRetry(run.Shared.重开次数,run.Level);
 
     internal static void SavePersonalSnapshot(PlayerData d)
     {
@@ -50,7 +51,8 @@ internal sealed class HeroEndgame
 
     internal void ResolveDown(HeroRun run)
     {
-        if (HeroDualCombatBridge.TerminalDecided) return;
+        // A simultaneous down can arrive while the host is waiting for P2's victory result.
+        if (HeroDualCombatBridge.TerminalDecided || run.PairBoundary.P1Submitted) return;
         if (Plugin.Instance.Paused || Time.frameCount==TeamDownFrame) return;
         if (CanRetry(run)) Retry(run);
         else Conclude(run,"failure");
@@ -64,7 +66,7 @@ internal sealed class HeroEndgame
         var open=room.Pair!.Store.Current?.Open;
         if (HeroDualCombatBridge.TerminalDecided) return;
         bool dualRetry=HeroDualCombatBridge.DualActive;
-        if (HeroDualCombatBridge.Enabled && dualRetry!=run.PairBoundary.Diverged) return;
+        if (dualRetry!=run.PairBoundary.Diverged) return;
         if (dualRetry && open?.Attempt!=run.PairBoundary.ActiveAttempt) return;
         if (open==null || run.PairBoundary.DecideCapture(open,true,room.Host,passive:false,preserveScores:run.PairBoundary.Diverged)!=HeroCaptureDecision.Write) return;
         if (dualRetry && !HeroDualCombatBridge.RequestRetry(room,run)) return;
@@ -128,7 +130,9 @@ internal sealed class HeroEndgame
 
     internal void Abandon(HeroRun run)
     {
-        var room=NetworkSession.Instance!;
+        if(NetworkSession.Instance is not {Connected:true} room || CoopSession.HeroInFlow!=run ||
+            run.Leaving || Plugin.Instance.LeavingRoom || CoopSession.Starting || run.PairBoundary.P1Submitted ||
+            run.Camp.Phase is CampPhase.Loading or CampPhase.Retrying or CampPhase.Terminal) return;
         if(room.Host)
         {
             var open=room.Pair!.Store.Current!.Open;
@@ -146,10 +150,10 @@ internal sealed class HeroEndgame
 #if THOIFNET_TEST
         using var wp0=new Wp0MeasurementTest.Segment("Settlement.Decision");
 #endif
-        if (HeroDualCombatBridge.Enabled && (!room.Connected || HeroDualCombatBridge.TerminalDecided)) return;
+        if (!room.Connected || HeroDualCombatBridge.TerminalDecided) return;
         if (!run.PairBoundary.AllowExplicitCapture(true,preserveScores:reason!="victory" && run.PairBoundary.Diverged)) return;
         if (reason=="victory" && (run.Camp.Phase!=CampPhase.Fighting || !run.PrepareBattleFacts())) return;
-        if (HeroDualCombatBridge.Enabled && !HeroDualCombatBridge.TryDecide()) return;
+        if (!HeroDualCombatBridge.TryDecide()) return;
         var ending=new HeroEnding { Reason=reason, Difficulty=run.Shared.CurLevel };
         if(reason=="victory")
         {
@@ -201,7 +205,7 @@ internal sealed class HeroEndgame
         var room=NetworkSession.Instance!;
         var pair=room.Pair!;
         var record=pair.Store.Current!.Final!;
-        if (!room.Host && HeroDualCombatBridge.Enabled)
+        if (!room.Host)
         {
             // Preserve the personal binding for JieSuan_Final. Leave destroys
             // the inactive P2 in its own scope after both players dismiss.
@@ -211,6 +215,7 @@ internal sealed class HeroEndgame
         var score=record.Basis.Scores[pair.Store.Index(pair.Local)];
         int actor=room.Host?1:2;
         Plugin.Instance.ClosePause();
+        run.Rewards.Close();
         run.Trade.Exit();
         run.Camp.CloseSelection(leaving:true);
         run.Camp.HideHints();
@@ -306,22 +311,16 @@ internal sealed class HeroEndgame
         var run=CoopSession.HeroInFlow;
         Protocol.Require(reader,type==Message.HeroRetry?9:5);
         var epoch=reader.GetUInt();
-        if (HeroDualCombatBridge.Enabled && (epoch!=room.Epoch || run==null || run.Leaving))
+        if (epoch!=room.Epoch || run==null || run.Leaving)
         {
             reader.SkipBytes(type==Message.HeroRetry ? 5 : 1);
             return;
         }
-        if(epoch!=room.Epoch || run==null || run.Leaving) return;
         if(type==Message.HeroRetry)
         {
             uint next=reader.GetUInt();
-            if (HeroDualCombatBridge.Enabled && (HeroDualCombatBridge.TerminalDecided || room.Host || next!=epoch+1))
-            {
-                reader.GetBool();
-                return;
-            }
-            if(room.Host || next!=epoch+1) return;
             bool playDefeat=reader.GetBool();
+            if (HeroDualCombatBridge.TerminalDecided || room.Host || next!=epoch+1) return;
             room.ResetScene(next,sameScene:true); run.Scene++;
             if(playDefeat)
             {

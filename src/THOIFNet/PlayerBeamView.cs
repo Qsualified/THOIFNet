@@ -63,8 +63,18 @@ internal sealed class PlayerBeamView
     {
         var t=controls[i];var p=world[i]?t.position:t.localPosition;var r=world[i]?t.rotation:t.localRotation;var s=world[i]?t.lossyScale:t.localScale;
         var result=new BeamState {Pose=new SnapshotPose {X=p.x,Y=p.y,Z=p.z,Qx=r.x,Qy=r.y,Qz=r.z,Qw=r.w,ScaleX=s.x,ScaleY=s.y,ScaleZ=s.z,Color=uint.MaxValue,Flags=(byte)(t.gameObject.activeSelf?16:0)}};
-        if(world[i] && owner==2 && t.IsChildOf(ActorContexts.Actors[1].Root.transform))
-        {var origin=ActorContexts.Actors[1].Player.transform.position;result.Pose.X-=origin.x;result.Pose.Y-=origin.y;result.Pose.Z-=origin.z;result.Phase|=16;}
+        if(world[i] && owner==2 && ActorContexts.Actors.Count==2)
+        {
+            var actor=ActorContexts.Actors[1];
+            if(actor.Root && actor.Player && t.IsChildOf(actor.Root.transform))
+            {
+                var origin=actor.Player.transform.position;
+                result.Pose.X-=origin.x;
+                result.Pose.Y-=origin.y;
+                result.Pose.Z-=origin.z;
+                result.Phase|=16;
+            }
+        }
         var beam=beams[i];
         if(beam!=null)
         {

@@ -16,6 +16,7 @@ internal sealed class HeroPairSession
     private readonly string directory;
     internal readonly string Local;
     internal string Remote { get; private set; } = "";
+    internal bool LocalDualCombat { get; } = HeroDualCombatBridge.CanEnable;
     internal bool PeerDualCombat { get; private set; }
     internal HeroPairStore Store { get; private set; } = null!;
     private bool offered, reconciled;
@@ -71,7 +72,7 @@ internal sealed class HeroPairSession
         if(game.恋恋DLC) SharedDlc|=HeroDlc.Koishi;
         if(game.妹红辉夜DLC) SharedDlc|=HeroDlc.MokouKaguya;
         if(game.未确定DLC) SharedDlc|=HeroDlc.Third;
-        room.Send(Message.PairHello, w => Protocol.WritePairHello(w, Local, SharedDlc, HeroDualCombatBridge.Enabled));
+        room.Send(Message.PairHello, w => Protocol.WritePairHello(w, Local, SharedDlc, LocalDualCombat));
     }
 
     internal void Poll()
@@ -462,7 +463,7 @@ internal sealed class HeroPairSession
             {
                 // A reward/camp interruption may occur between native changes and
                 // their checkpoint. Only committed choices may change the scores.
-                Capture(run,preserveScores:HeroDualCombatBridge.Enabled && open.Phase is ("reward" or "camp"));
+                Capture(run,preserveScores:open.Phase is "reward" or "camp");
             }
             Store.Finish(open.Run);
         }

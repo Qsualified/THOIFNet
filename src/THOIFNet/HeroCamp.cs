@@ -93,7 +93,7 @@ internal static class HeroBattleSceneResources
         if(run.Level>=0 && run.Camp.Phase==CampPhase.Loading && scenePath==ToolFun.Get1K2K4KPath(DataMgr.AssetPathDic[run.Row.sceneId]))
             __result=Task.WhenAll(__result,run.Camp.BattleResources);
         else if(run.Level==-1 && scenePath==ToolFun.Get1K2K4KPath(HeroCampPreload.ScenePath))
-            __result=FinishCampLoad(__result,run,NetworkSession.Instance!.TakeCampPreload());
+            __result=FinishCampLoad(__result,run,NetworkSession.Instance?.TakeCampPreload());
     }
 
     private static async Task FinishCampLoad(Task scene,HeroRun run,HeroCampPreload? preload)
@@ -311,6 +311,8 @@ internal sealed partial class HeroCamp
         run.FirstGrants.Reset();
         run.PairBoundary.Reset();
         run.BattleFacts[0]=run.BattleFacts[1]=null;
+        // A last-frame team down must not trigger a retry in the next battle.
+        run.Endgame.TeamDown=false;
         ResetCompass();
         ClearTargetCache();
         run.Trade.NewVisit();
@@ -745,7 +747,7 @@ internal sealed partial class HeroCamp
         var room=NetworkSession.Instance!;
         // RoomSelected can dispatch the scene synchronously, before its postfix commits.
         // Commit changes the phase, so the postfix cannot commit this departure twice.
-        if (HeroDualCombatBridge.Enabled && run.Shared.Out.Count > 0 && Committing) Commit();
+        if (run.Shared.Out.Count > 0 && Committing) Commit();
         if (Phase!=CampPhase.Departing) throw new InvalidOperationException("战斗场景缺少已提交的电梯出发");
         if (!run.FirstGrants.NoteSceneTransition(row.id))
         {

@@ -257,7 +257,9 @@ internal static class BuffEventPatch
     }
     private static void Prefix(ref Action<object[]> __1,MethodBase __originalMethod)
     {
-        if(!CoopSession.Active || !CoopSession.Host) return;
+        if(!CoopSession.Active) return;
+        bool removal=__1.Target is BuffContainer && __1.Method.Name is "OnBuffRemoved" or "OnBuffRemovedByBuffID";
+        if(!CoopSession.Host && (!removal || ActorContexts.Primary is not {Id:2})) return;
 #if THOIFNET_TEST
         // OnEnable subscribes before InitFinish assigns a shooter. OnDisable must
         // remove the same native delegate even if this pool loan now belongs to P1.
@@ -271,7 +273,15 @@ internal static class BuffEventPatch
             if(__originalMethod.Name==nameof(EventManager.UnRegisterEvent)) return;
             var original=__1;
             wrapper=args=>{
-                if(owner.Player==null || owner.Dead || (ActorContexts.Current!=null && ActorContexts.Current!=owner)) return;
+                if(owner.Player==null || (ActorContexts.Current!=null && ActorContexts.Current!=owner)) return;
+                if(owner.Dead)
+                {
+                    // Buff expiration is a one-shot event. Deliver only to the
+                    // original container once its actor can run removal hooks.
+                    if(removal && HeroDualCombatBridge.DualActive && owner==ActorContexts.Primary)
+                        owner.FinishEffectsOnRevive += () => original(args);
+                    return;
+                }
                 using(owner.Enter()) original(args);
             };
             wrappers.Add(key,wrapper);

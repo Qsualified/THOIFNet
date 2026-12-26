@@ -508,10 +508,14 @@ internal sealed partial class NetworkSession : IDisposable
         });
         listener.PeerDisconnectedEvent += (source,info) => {
             if(Host && source!=peer) return;
-            if (source==peer) HeroDualCombatBridge.Disconnect();
             var reason=info.Reason;
             byte detail=info.AdditionalData?.AvailableBytes==1?info.AdditionalData.GetByte():(byte)0;
-            RunAfterPhysics(()=>OnLobbyPeerLost(source,reason,(LobbyDisconnect)detail));
+            RunAfterPhysics(() => {
+                // Pre-physics polling must not remove the mirror or change the
+                // number of actors the current physics step expects.
+                if (source==peer) HeroDualCombatBridge.Disconnect();
+                OnLobbyPeerLost(source,reason,(LobbyDisconnect)detail);
+            });
         };
         listener.NetworkReceiveEvent += Receive;
         listener.NetworkErrorEvent += (_,error) => RunAfterPhysics(() => {
@@ -924,7 +928,8 @@ internal sealed partial class NetworkSession : IDisposable
         CountTraffic(type,channel,true,writer.Length,true);
         CountPriority(writer.Length);
         if(channel is Protocol.InputChannel or Protocol.ActionChannel or Protocol.PairChannel ||
-            type is Message.Pause or Message.PauseRequest or Message.HeroScene or Message.Leave) needsSend=true;
+            type is Message.Pause or Message.PauseRequest or Message.HeroScene or Message.Leave or
+                Message.HeroCombatInit or Message.HeroCombatReady or Message.HeroCombatResult or Message.HeroCombatSync) needsSend=true;
     }
 
     // Latest-state packets are best effort. Throwing here used to abort the whole frame from inside
@@ -999,7 +1004,8 @@ internal sealed partial class NetworkSession : IDisposable
         // Inputs wait behind deferred gameplay controls. History cannot change their frame gate.
         if(pollingBeforePhysics && (deferredControl || source!=peer || !Connected || reader.AvailableBytes==0 ||
             !((channel==0 && delivery==DeliveryMethod.Unreliable && reader.PeekByte()==(byte)Message.Input) ||
-              (channel==Protocol.InputChannel && delivery==DeliveryMethod.ReliableOrdered && reader.PeekByte()==(byte)Message.InputEdges))))
+              (channel==Protocol.InputChannel && delivery==DeliveryMethod.ReliableOrdered && reader.PeekByte()==(byte)Message.InputEdges) ||
+              (channel==Protocol.ControlChannel && delivery==DeliveryMethod.Sequenced && reader.PeekByte()==(byte)Message.HeroCombatPose))))
         {
             if(channel!=Protocol.PairChannel || delivery!=DeliveryMethod.ReliableOrdered) deferredControl=true;
             var length=reader.AvailableBytes;
@@ -1091,7 +1097,12 @@ internal sealed partial class NetworkSession : IDisposable
                 Pair.Read(type,reader);
             }
             else if (type is Message.HeroCombatPose or Message.HeroCombatSync)
-                HeroDualCombatSync.Receive(this, type, reader);
+            {
+                // Time in the Unity event queue counts against the age of the guest pose.
+                var arrival = socketAt == 0 ? Time.realtimeSinceStartupAsDouble :
+                    NetworkTiming.SocketTime(socketAt, clockOriginTicks, clockOriginSeconds);
+                HeroDualCombatSync.Receive(this, type, reader, arrival);
+            }
             else if (type is Message.HeroCombatInit or Message.HeroCombatReady or Message.HeroCombatResult)
                 HeroDualCombatBridge.Receive(this,type,revision,reader.GetRemainingBytes());
             else if (type==Message.TradeAction || type==Message.TradeState)
@@ -1191,7 +1202,8 @@ internal sealed partial class NetworkSession : IDisposable
                     if(request.Paused && Pilot?.RejectTerminal(type,true)==true) SendPause(Plugin.Instance.Paused,rejected:true);
                     else
 #endif
-                    if(MustRejectGuestPause()) SendPause(Plugin.Instance.Paused,rejected:true);
+                    if(MustRejectGuestPause() || request.Paused && CoopPausePanel.BlocksOpen)
+                        SendPause(Plugin.Instance.Paused,rejected:true);
                     else Plugin.Instance.SetPauseFromGuest(request.Paused);
                 }
                 // A restart is only meaningful for the round the guest is actually in, and only
@@ -1398,6 +1410,16 @@ internal sealed partial class NetworkSession : IDisposable
         sprintResults.Clear();jumpIntent=shootIntent=spellIntent=0;defaultShootIntent=false;activeSprint=activeShoot=default;
     }
 
+    // Both control models report the guest clock and downlink pressure. Measure
+    // the sample against the previous clock bound before incorporating it.
+    internal float ObserveGuestSample(float sampled, float arrival, float now, byte growth)
+    {
+        delayGrowthMs = growth;
+        float age = Timing.GuestAgeLowerBound(sampled, arrival, now);
+        Timing.ObserveGuestClock(sampled, arrival);
+        return age;
+    }
+
     private void ReadInputs(NetDataReader reader,long socketAt)
     {
         Protocol.Require(reader,6);
@@ -1423,9 +1445,7 @@ internal sealed partial class NetworkSession : IDisposable
         if(lastContinuousInput is not uint previous || Protocol.Newer(latest.Sequence,previous))
         {
             lastContinuousInput=latest.Sequence;
-            delayGrowthMs=growth;
-            var age=Timing.GuestAgeLowerBound(sampled,arrival,now);
-            Timing.ObserveGuestClock(sampled,arrival);
+            var age=ObserveGuestSample(sampled,arrival,now,growth);
             if(age<=InputEdgeDelivery.HoldTimeout && remoteInput.ReceiveContinuous(latest,now,transitions))
             {
                 decodedInputAt=Stopwatch.GetTimestamp();decodedInputSocketAt=socketAt;
@@ -1723,6 +1743,11 @@ internal sealed partial class NetworkSession : IDisposable
             if(CoopSession.Finished || Plugin.Instance.Paused || RoundPresentation.Frozen || (!CoopSession.Starting && !RemoteReady)) Time.timeScale=0;
             else if(RemoteReady && !CoopSession.Starting && !CoopSession.Finished && !Plugin.Instance.Paused) Time.timeScale=1;
         }
+        else if (Connected && HeroDualCombatBridge.DualActive)
+        {
+            // P2 runs locally. Its pose already carries clock and congestion feedback.
+            FlushLatencySensitive();
+        }
         else if(Connected && !CoopSession.Starting && !RoundPresentation.Blocked)
         {
 #if THOIFNET_TEST
@@ -1846,8 +1871,11 @@ internal sealed partial class NetworkSession : IDisposable
 
     internal void BeforePhysics()
     {
-        if(!CanApplyMovement) return;
-        if(CanDeliverBeforePhysics && !deferredControl)
+        // Dual combat has no second host actor, but P2 contacts still need the
+        // latest pose before the physics step. Defer gameplay controls as usual.
+        bool pollPose = Host && RemoteReady && !disposed && !pairSaveFailed && HeroDualCombatSync.CanPollPose;
+        if(!CanApplyMovement && !pollPose) return;
+        if((pollPose || CanDeliverBeforePhysics) && !deferredControl)
         {
             pollingBeforePhysics=true;
             try {manager.PollEvents();}
@@ -1869,7 +1897,9 @@ internal sealed partial class NetworkSession : IDisposable
 
     internal void SceneReady()
     {
-        if(!Host) {Inputs.Attach();Send(Message.Ready,w=>w.Put(Epoch));}
+        if (Host) return;
+        if (!HeroDualCombatBridge.DualActive) Inputs.Attach();
+        Send(Message.Ready, w => w.Put(Epoch));
     }
 
     // Restart = reload the same encounter for both peers. The host owns the reload; a guest

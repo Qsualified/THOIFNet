@@ -15,10 +15,14 @@ namespace THOIFNet;
 // Rigidbody or colliders. Native enemies and player-shot contacts live on host.
 internal static class HeroDualCombatSync
 {
-    private static uint epoch, lifeSeq, lastHit, lastShot;
+    private static uint epoch, lifeSeq, lastHit, lastShot, lastEffect;
+    private static bool listeningForSpells;
     private static HeroDualLifeState? life;
     private static HeroPeerPosePacket pose;
-    private static double receivedAt, nextPose;
+    private static HeroExperienceCredit stageCredit;
+    private const double PoseTimeout = .5;
+    private static double receivedAt;
+    private static float nextPose;
     private static bool poseRejected;
     private static CircleCollider2D? core;
     private static SkeletonAnimation? mirror;
@@ -29,12 +33,13 @@ internal static class HeroDualCombatSync
     private static bool Fighting => life != null && !life.TeamDown && !CoopSession.Starting &&
         !Plugin.Instance.LeavingRoom && CoopSession.HeroInFlow is { Leaving:false, Camp.Phase: CampPhase.Fighting } &&
         NetworkSession.Instance is { Connected:true } room && epoch == room.Epoch;
-    private static bool Fresh => pose.LifeSeq != 0 && Time.realtimeSinceStartupAsDouble - receivedAt <= .5;
-    internal static bool RemoteDead => !Fresh || pose.Dead;
+    internal static bool CanPollPose => Fighting && !Plugin.Instance.Paused && HeroDualCombatBridge.HostSingleP1Active;
+    private static bool Fresh => pose.LifeSeq != 0 && Time.realtimeSinceStartupAsDouble - receivedAt <= PoseTimeout;
+    internal static bool RemoteDead => life?.GuestDead == true || !Fresh || pose.Dead;
     internal static Vector3? Anchor => Fresh ? new Vector3(pose.PosX, pose.PosY, 0) : null;
-    internal static Transform? Survivor => Fighting && life!.HostDead && !RemoteDead && mirror ? mirror!.transform : null;
+    internal static Transform? LiveGuestTarget => Fighting && !RemoteDead && mirror ? mirror!.transform : null;
     internal static PlayerHud RemoteHud => new() {
-        Hp = pose.Hp, MaxHp = pose.MaxHp, Level = pose.Level, Fragments = pose.Fragments, Coins = pose.Coins,
+        Hp = life?.GuestDead == true ? 0 : pose.Hp, MaxHp = pose.MaxHp, Level = pose.Level, Fragments = pose.Fragments, Coins = pose.Coins,
         Dead = RemoteDead, Q = pose.LifeSeq == 0 ? -1 : pose.Q, E = pose.LifeSeq == 0 ? -1 : pose.E,
         QTimes = pose.QTimes, ETimes = pose.ETimes, CostQ = "", CostE = ""
     };
@@ -56,20 +61,37 @@ internal static class HeroDualCombatSync
         life = lives;
     }
 
-    internal static void Prepared(Player player)
+    internal static bool Prepare(Player player)
     {
         core = player.GetComponentsInChildren<CircleCollider2D>(true).FirstOrDefault(c => c.CompareTag("PlayerCore"));
         if (!core && ActorContexts.Primary is { Id:2 } actor)
             core = actor.Root.GetComponentsInChildren<CircleCollider2D>(true).FirstOrDefault(c => c.CompareTag("PlayerCore"));
+        if (!core) return false;
+        if (!listeningForSpells)
+        {
+            EventMgr.RegisterEvent(EventName.DesPlayerRadiusEnemyBullets, PlayerClear);
+            EventMgr.RegisterEvent(EventName.QLBJZD, AuxiliaryClear);
+            EventMgr.RegisterEvent(EventName.JueDuiLingDu, AbsoluteZero);
+            listeningForSpells = true;
+        }
         nextPose = 0;
+        return true;
     }
 
     internal static void Reset()
     {
+        if (listeningForSpells)
+        {
+            EventMgr.UnRegisterEvent(EventName.DesPlayerRadiusEnemyBullets, PlayerClear);
+            EventMgr.UnRegisterEvent(EventName.QLBJZD, AuxiliaryClear);
+            EventMgr.UnRegisterEvent(EventName.JueDuiLingDu, AbsoluteZero);
+            listeningForSpells = false;
+        }
         life = null;
         epoch = lifeSeq = 0;
         core = null;
-        nextPose = receivedAt = 0;
+        nextPose = 0;
+        receivedAt = 0;
         poseRejected = false;
         clips = null;
         ClearLife();
@@ -84,8 +106,11 @@ internal static class HeroDualCombatSync
     private static void ClearLife()
     {
         pose = default;
-        lastHit = lastShot = 0;
+        lastHit = lastShot = lastEffect = 0;
+        stageCredit = default;
         contacts.Reset();
+        overlaps.Clear();
+        waitingForPose.Clear();
         revive.Reset();
         var bullets = hostPeerShots.Values.Concat(guestLocalShots.Values).Concat(pendingShots).ToArray();
         pendingShots.Clear();
@@ -104,11 +129,11 @@ internal static class HeroDualCombatSync
         }
         if (!room.Host)
         {
-            if (HeroDualCombatBridge.GuestLocalCombatActive && ActorContexts.Primary is { Id:2 } actor &&
-                actor.Player && actor.Initialized)
+            if (Fighting && HeroDualCombatBridge.GuestLocalCombatActive && ActorContexts.Primary is { Id:2 } actor &&
+                actor.Player && actor.Initialized && !actor.Dead)
             {
                 SendPose(room, actor);
-                if (Fighting) SendShots(room, actor);
+                SendShots(room, actor);
             }
             return;
         }
@@ -118,9 +143,15 @@ internal static class HeroDualCombatSync
             return;
         }
         Present();
+        FlushWaitingShots(room);
+        // The downed host still owns PausePanel, but no longer runs Player.Update.
+        if (host.Dead && !Plugin.Instance.Paused && host.Player.CanOpenPauseTime > 0)
+            host.Player.CanOpenPauseTime -= TimeManager.DeltaTime;
         // A death pose and its reliable result can arrive in either order.
         // Retire the submitted result before advancing the life sequence.
-        bool allyAlive = host.Dead ? Fresh && !life.GuestDead :
+        // A temporary gap in poses suspends revival instead of losing its progress.
+        if (host.Dead && !life.GuestDead && !Fresh) return;
+        bool allyAlive = host.Dead ? !life.GuestDead :
             !life.HostDead && HeroDualCombatBridge.DownedGuestSubmitted;
         if (!revive.Tick(Time.unscaledDeltaTime, Plugin.Instance.Paused, fighting:true,
                 dead:host.Dead || life.GuestDead, allyAlive:allyAlive)) return;
@@ -159,14 +190,15 @@ internal static class HeroDualCombatSync
 
     private static void SendPose(NetworkSession room, CoopActor actor)
     {
-        double now = Time.realtimeSinceStartupAsDouble;
+        float now = Time.realtimeSinceStartup;
         using var scope = actor.Enter();
         var p = actor.Player;
         var state = (byte)(Player.CurrentState?.State ?? State.None);
         if (!actor.Dead) life!.ObserveGuestAlive();
         if (now < nextPose && (poseRejected || pose.Dead == actor.Dead && pose.StateByte == state &&
             pose.Invincible == p.Invincible)) return;
-        nextPose = now + 1.0 / 60;
+        // Keep the 60 Hz deadline even when one frame is late or a state change sends early.
+        if (now >= nextPose) nextPose = Protocol.NextTick(nextPose, now, 1f / 60);
         if (!core) return;
         var position = p.transform.position;
         var rig = Player.Spine.Anim;
@@ -180,19 +212,31 @@ internal static class HeroDualCombatSync
         var sample = new HeroPeerPosePacket {
             Epoch = epoch, LifeSeq = lifeSeq, PosX = position.x, PosY = position.y,
             VelX = velocity.x, VelY = velocity.y, CoreX = center.x, CoreY = center.y,
-            CoreRadius = WorldRadius(core!), FacingRight = rig.Skeleton.ScaleX >= 0,
+            CoreRadius = WorldRadius(core!),
+            // Native movement turns the player transform around Y as well as flipping Spine.
+            FacingRight = rig.transform.TransformVector(Vector3.right).x * rig.Skeleton.ScaleX >= 0,
             ClipIndex = clip, ClipTime = track?.TrackTime ?? 0, ClipLoop = track?.Loop ?? false,
-            Hp = actor.Dead ? 0 : p.CurHP, MaxHp = p.MaxHP, Level = p.CurLevel,
-            Fragments = p.SnowflakeFragment, Coins = actor.Data.CoinInner, Q = actor.Data.Q, E = actor.Data.E,
-            QTimes = spell ? spell.QTimes : 0, ETimes = spell ? spell.ETimes : 0,
-            Invincible = p.Invincible, InvincibleTime = Mathf.Max(0, Mathf.Max(p.InvincibleTime, p.SpecialInvincibleTime)),
-            Dead = actor.Dead, StateByte = state
+            // Hero healing clamps to the run cap after item bonuses, which can exceed Player.MaxHP.
+            Hp = actor.Dead ? 0 : p.CurHP, MaxHp = actor.Data.勇者模式血量上限, Level = p.CurLevel,
+            Fragments = actor.Dead ? 0 : Mathf.Min(2, p.SnowflakeFragment),
+            Coins = Mathf.Max(0, actor.Data.CoinInner), Q = actor.Data.Q, E = actor.Data.E,
+            QTimes = spell ? Mathf.Clamp(spell.QTimes, -1, 9_999_999) : 0,
+            ETimes = spell ? Mathf.Clamp(spell.ETimes, -1, 9_999_999) : 0,
+            Invincible = p.Invincible, InvincibleTime = Mathf.Clamp(Mathf.Max(p.InvincibleTime, p.SpecialInvincibleTime), 0, 10000),
+            Dead = actor.Dead, StateByte = state, SampleTime = now, DelayGrowthMs = room.Timing.DelayGrowthMs,
+            EnemyBulletSpeedRate = actor.Dead ? 1 : Mathf.Clamp01(p.EnemyBulletSpeedRate),
+            Disarm = actor.Dead ? 0 : Mathf.Max(0, p.JiaoXie)
         };
         poseRejected = !HeroCombatSyncCodec.IsValid(sample);
         if (poseRejected) return;
         HeroCombatSyncCodec.WritePose(room.BeginMessage(Message.HeroCombatPose), sample);
         if (room.SendLatestWritten(Message.HeroCombatPose)) pose = sample;
     }
+
+    // Use the same short extrapolation window for the visible target and the
+    // contact center. A stalled packet stream must not carry P2 across the arena.
+    private static Vector2 MotionOffset(float age) => new Vector2(pose.VelX, pose.VelY) *
+        Mathf.Clamp(age * Time.timeScale, 0, PoseHistory.ExtrapolationLimit);
 
     private static void Present()
     {
@@ -201,7 +245,8 @@ internal static class HeroDualCombatSync
             if (mirror) mirror!.gameObject.SetActive(false);
             return;
         }
-        var at = new Vector3(pose.PosX, pose.PosY, 0);
+        var at = new Vector3(pose.PosX, pose.PosY, 0) +
+            (Vector3)MotionOffset((float)(Time.realtimeSinceStartupAsDouble - receivedAt));
         if (!mirror)
         {
             var rig = Player.Spine.Anim;
@@ -210,7 +255,8 @@ internal static class HeroDualCombatSync
             mirror.timeScale = 0;
             mirror.Skeleton.SetSkin(rig.Skeleton.Skin);
             mirror.Skeleton.SetSlotsToSetupPose();
-            mirror.transform.localScale = rig.transform.lossyScale;
+            var scale = rig.transform.lossyScale;
+            mirror.transform.localScale = new Vector3(Mathf.Abs(scale.x), scale.y, scale.z);
             mirror.transform.position = at;
             mirror.gameObject.layer = rig.gameObject.layer;
             var source = rig.GetComponent<MeshRenderer>();
@@ -234,6 +280,71 @@ internal static class HeroDualCombatSync
         mirror.Update(0);
     }
 
+    // Continuous effects expire with the pose. One-off spell events use the
+    // ordered channel so a missed pose cannot lose a clear or repeat a freeze.
+    internal static void MergeGuestEffects(ref float speed, ref float disarm)
+    {
+        if (!Fighting || RemoteDead || pose.Hp <= 0) return;
+        speed = Mathf.Min(speed, pose.EnemyBulletSpeedRate);
+        disarm = Mathf.Max(disarm, pose.Disarm);
+    }
+
+    private static object PlayerClear(object[] args)
+    {
+        if (Player.Heart && args is { Length: > 0 })
+            SendClear(HeroCombatSyncKind.PeerClear, Player.Heart.position, args[args.Length > 1 ? 1 : 0]);
+        return null!;
+    }
+
+    private static object AuxiliaryClear(object[] args)
+    {
+        if (args is { Length: >= 2 } && args[0] is Vector3 at)
+            SendClear(HeroCombatSyncKind.PeerAuxiliaryClear, at, args[1]);
+        return null!;
+    }
+
+    private static void SendClear(HeroCombatSyncKind kind, Vector3 at, object radius)
+    {
+        if (radius == null) return;
+        SendEffect(new HeroPeerAction {
+            Kind = kind, PosX = at.x, PosY = at.y,
+            ClearRadius = radius is float value ? value : ToolFun.SoraToFloat(radius.ToString())
+        });
+    }
+
+    private static readonly Action<Bullet> ClearByStages = AccessTools.MethodDelegate<Action<Bullet>>(
+        AccessTools.Method(typeof(Bullet), "ClearByStages"));
+
+    // OnDestoryEnemyBulletsByRadius reads the local Player.Heart and also clears
+    // JuanRu bullets. Only an auxiliary's QLBJZD event can use its point directly.
+    internal static int ClearPlayerRadius(Bullet[] bullets, Vector2 center, float radius)
+    {
+        int count = 0;
+        foreach (var bullet in bullets)
+        {
+            if (!bullet || !(bullet.isFromEnemy || bullet.JuanRu) || bullet.isDestoryed ||
+                !bullet.gameObject.activeInHierarchy || Vector2.Distance(bullet.transform.position, center) >= radius) continue;
+            ClearByStages(bullet);
+            if (bullet.isDestoryed) count++;
+        }
+        return count;
+    }
+
+    private static object AbsoluteZero(object[] args)
+    {
+        SendEffect(new HeroPeerAction { Kind = HeroCombatSyncKind.PeerFreeze });
+        return null!;
+    }
+
+    private static void SendEffect(HeroPeerAction effect)
+    {
+        if (!Fighting || !HeroDualCombatBridge.GuestLocalCombatActive || life!.GuestDead) return;
+        effect.Epoch = epoch;
+        effect.LifeSeq = lifeSeq;
+        effect.EffectId = lastEffect + 1;
+        if (Send(NetworkSession.Instance!, effect)) lastEffect = effect.EffectId;
+    }
+
     private static bool Send(NetworkSession room, HeroPeerAction a)
     {
         if (!room.Connected || room.Epoch != a.Epoch || !HeroCombatSyncCodec.IsValid(a)) return false;
@@ -242,12 +353,15 @@ internal static class HeroDualCombatSync
         return true;
     }
 
-    internal static void Receive(NetworkSession room, Message type, NetDataReader reader)
+    internal static void Receive(NetworkSession room, Message type, NetDataReader reader, double arrival)
     {
         if (type == Message.HeroCombatPose)
         {
             if (!HeroCombatSyncCodec.ReadPose(reader, epoch, lifeSeq, out var sample) || !room.Host ||
-                room.Epoch != epoch || life == null || life.TeamDown) return;
+                room.Epoch != epoch || life == null || life.TeamDown || sample.SampleTime < pose.SampleTime) return;
+            float now = Time.realtimeSinceStartup;
+            float age = room.ObserveGuestSample(sample.SampleTime, (float)arrival, now, sample.DelayGrowthMs);
+            if (age > PoseTimeout) return;
             if (!sample.Dead && life.GuestDead)
             {
                 if (HeroDualCombatBridge.DownedGuestSubmitted) return;
@@ -255,7 +369,7 @@ internal static class HeroDualCombatSync
                 revive.Reset();
             }
             pose = sample;
-            receivedAt = Time.realtimeSinceStartupAsDouble;
+            receivedAt = Math.Min(arrival, now - age);
             if (sample.Dead && !life.GuestDead && CoopSession.HeroInFlow is HeroRun run)
                 HeroDualCombatBridge.RecordDeath(run, host:false);
             return;
@@ -263,7 +377,34 @@ internal static class HeroDualCombatSync
         if (!HeroCombatSyncCodec.Read(reader, epoch, lifeSeq, out var a) || !Fighting) return;
         if (room.Host)
         {
-            if (a.Kind == HeroCombatSyncKind.PeerShot && HeroDualCombatBridge.HostSingleP1Active)
+            if (!HeroDualCombatBridge.HostSingleP1Active) return;
+            if (a.Kind is HeroCombatSyncKind.PeerClear or HeroCombatSyncKind.PeerAuxiliaryClear or HeroCombatSyncKind.PeerFreeze)
+            {
+                // A death pose may overtake the last cast. Its ordered death
+                // report shares this channel and is the boundary for effects.
+                if (a.EffectId <= lastEffect || !HeroDualCombatBridge.GuestInitReady ||
+                    HeroDualCombatBridge.DownedGuestSubmitted) return;
+                lastEffect = a.EffectId;
+                if (a.Kind == HeroCombatSyncKind.PeerClear)
+                    ClearPlayerRadius(Object.FindObjectsByType<Bullet>(FindObjectsSortMode.None),
+                        new Vector2(a.PosX, a.PosY), a.ClearRadius);
+                else if (a.Kind == HeroCombatSyncKind.PeerAuxiliaryClear)
+                    EventMgr.ExecuteEvent(EventName.QLBJZD, new object[] { new Vector3(a.PosX, a.PosY, 0), a.ClearRadius });
+                else
+                    EventMgr.ExecuteEvent(EventName.JueDuiLingDu);
+                return;
+            }
+            if (a.Kind != HeroCombatSyncKind.PeerShot || a.ShotId <= lastShot) return;
+            lastShot = a.ShotId;
+            // Reliable shots can overtake the first sequenced pose, including after a revive.
+            // The mirror is created in Tick, after the current batch of packets is drained.
+            // As with a cast, a shot received before the ordered death report
+            // was fired while alive even if the death pose arrived first.
+            if (HeroDualCombatBridge.DownedGuestSubmitted || waitingForPose.Count >= LiteNetLib.NetConstants.DefaultWindowSize)
+                EndShot(room, a.ShotId);
+            else if (!Fresh || !mirror || waitingForPose.Count != 0)
+                waitingForPose.Enqueue((a, arrival));
+            else
                 SpawnProxy(room, a);
             return;
         }
@@ -278,6 +419,10 @@ internal static class HeroDualCombatSync
                 {
                     if (actor.Player.Invincible || Player.CurrentState?.State != State.Normal) return;
                     if (a.InstantKill) actor.Player.DieFun(null, hitEffect:true);
+                    else if (a.HitKind == HeroHitKind.Body)
+                    {
+                        if (actor.Player.当前持续伤害CD <= 0) actor.Player.NewHit();
+                    }
                     else actor.Player.Hit(null, a.Amount);
                 }
                 break;
@@ -299,79 +444,98 @@ internal static class HeroDualCombatSync
                     actor.Player.增加氛围(delta);
                 }
                 break;
+            case HeroCombatSyncKind.PeerStageCredit:
+                // Boss.Next grants stage XP without the shot's atmosphere bonus.
+                float gain = stageCredit.Receive(a.Exp);
+                if (gain > 0)
+                    using (actor.Enter()) actor.Player.CurExp += gain;
+                break;
             case HeroCombatSyncKind.PeerShotEnd:
                 if (guestLocalShots.Remove(a.ShotId, out var shot)) shot.Recycle();
                 break;
         }
     }
 
-    [HarmonyPatch(typeof(Plugin), "FixedUpdate")]
-    private static class CheckGuestContacts
+    private static readonly List<Collider2D> overlaps = new(16);
+
+    internal static void CheckGuestContacts()
     {
-        private static void Postfix()
+        if (!Fighting || RemoteDead || Plugin.Instance.Paused) return;
+        float age = Mathf.Max(0, (float)(Time.realtimeSinceStartupAsDouble - receivedAt));
+        var center = new Vector2(pose.CoreX, pose.CoreY) + MotionOffset(age);
+        double now = Time.timeAsDouble;
+        // Timed immunity ages with the pose. Some native states instead grant
+        // immunity with both counters at zero, until the next state sample.
+        float remaining = pose.InvincibleTime - age;
+        bool protectedByPose = pose.Invincible && (pose.InvincibleTime == 0 || remaining > 0);
+        contacts.BeginStep(now, protectedByPose, remaining);
+        if (pose.StateByte != (byte)State.Normal) return;
+        // P2 uses the same PlayerCore as P1. Trigger events follow the contact
+        // matrix, independently of raycast visibility and queriesHitTriggers.
+        var filter = new ContactFilter2D { useTriggers = true };
+        if (Player.Heart)
+            filter.SetLayerMask(Physics2D.GetLayerCollisionMask(Player.Heart.gameObject.layer));
+        Physics2D.OverlapCircle(center, pose.CoreRadius, filter, overlaps);
+        for (int i = 0; i < overlaps.Count; i++)
         {
-            if (!Fighting || !HeroDualCombatBridge.HostSingleP1Active || RemoteDead || Plugin.Instance.Paused) return;
-            float age = (float)(Time.realtimeSinceStartupAsDouble - receivedAt);
-            var center = new Vector2(pose.CoreX, pose.CoreY) + new Vector2(pose.VelX, pose.VelY) * Mathf.Clamp(age, 0, .25f);
-            double now = Time.timeAsDouble;
-            contacts.BeginStep(now, pose.Invincible, pose.InvincibleTime - age);
-            if (pose.StateByte != (byte)State.Normal) return;
-            foreach (var collider in Physics2D.OverlapCircleAll(center, pose.CoreRadius))
+            var collider = overlaps[i];
+            if (!collider || !collider.isActiveAndEnabled) continue;
+            var bullet = ProjectileOwners.FindBullet(collider);
+            bool instant = collider.CompareTag("秒杀");
+            int amount = 1;
+            Patrol? ram = null;
+            if (bullet)
             {
-                if (!collider || !collider.isActiveAndEnabled) continue;
-                var bullet = ProjectileOwners.FindBullet(collider);
-                bool instant = collider.CompareTag("秒杀");
-                int amount = 1;
-                Patrol? ram = null;
-                if (bullet)
-                {
-                    if (!bullet!.isFromEnemy || !bullet.CanInteraction || !bullet.CanHitTarget || bullet.isDestoryed) continue;
-                    amount = Mathf.Max(1, Mathf.CeilToInt(bullet.Damage));
-                }
-                else if (!instant && !Contact(collider, out amount, out ram)) continue;
-                if (!contacts.Enter(collider.GetInstanceID(), bullet ? bullet!.LifecycleVersion : 0, now)) continue;
-                Send(NetworkSession.Instance!, new HeroPeerAction { Kind = HeroCombatSyncKind.PeerHit,
-                    Epoch = epoch, LifeSeq = lifeSeq, HitId = ++lastHit, Amount = amount, InstantKill = instant });
-                if (bullet && bullet!.CanBeBlockByPlayer) AssetUtil.Recycle(bullet);
-                if (ram) ram!.Hit(9999f);
+                if (!bullet!.isFromEnemy || !bullet.CanInteraction || !bullet.CanHitTarget || bullet.isDestoryed) continue;
+                amount = ProjectileDamagePatch.Amount(bullet.Damage);
             }
+            else if (!instant && !Contact(collider, out amount, out ram)) continue;
+            bool continuous = !bullet && !ram;
+            bool body = continuous && !instant && (collider.CompareTag("BossCore") || collider.CompareTag("EnemyClone"));
+            if (!contacts.Enter(collider.GetInstanceID(), bullet ? bullet!.LifecycleVersion : 0, now, continuous, body)) continue;
+            Send(NetworkSession.Instance!, new HeroPeerAction { Kind = HeroCombatSyncKind.PeerHit,
+                Epoch = epoch, LifeSeq = lifeSeq, HitId = ++lastHit, Amount = amount,
+                HitKind = instant ? HeroHitKind.InstantKill : body ? HeroHitKind.Body : HeroHitKind.Damage });
+            if (bullet && bullet!.CanBeBlockByPlayer) AssetUtil.Recycle(bullet);
+            if (ram) ram!.Hit(9999f);
         }
+        overlaps.Clear();
+    }
 
-        // PlayerHeart.OnTriggerStay2D and Patrol.OnTriggerEnter2D. Body
-        // colliders and attacks have different exclusions in the native game.
-        private static readonly Func<Patrol, bool> Excluded = AccessTools.MethodDelegate<Func<Patrol, bool>>(
-            AccessTools.PropertyGetter(typeof(Patrol), "IsEncounterExcluded"));
+    // PlayerHeart.OnTriggerStay2D and Patrol.OnTriggerEnter2D. Body
+    // colliders and attacks have different exclusions in the native game.
+    private static readonly Func<Patrol, bool> Excluded = AccessTools.MethodDelegate<Func<Patrol, bool>>(
+        AccessTools.PropertyGetter(typeof(Patrol), "IsEncounterExcluded"));
 
-        private static bool Contact(Collider2D c, out int amount, out Patrol? ram)
+    private static bool Contact(Collider2D c, out int amount, out Patrol? ram)
+    {
+        ram = null;
+        amount = 1;
+        var patrol = c.GetComponentInParent<Patrol>();
+        if (patrol && !patrol!.SuppressesBodyContactDamage && patrol.name.Contains("撞击型"))
         {
-            ram = null;
-            amount = 1;
-            var patrol = c.GetComponentInParent<Patrol>();
-            if (patrol && !patrol!.SuppressesBodyContactDamage && patrol.name.Contains("撞击型"))
-            {
-                ram = patrol;
+            ram = patrol;
+            return true;
+        }
+        if (c.name.Contains("击飞")) return false;
+        switch (c.tag)
+        {
+            case "EnemyAttack":
+                return !(patrol && Excluded(patrol!)) &&
+                    !(c.GetComponentInParent<Boss>() && Boss.Instance && Boss.Instance.CantHitPlayer);
+            case "EnemyClone":
+            case "BossCore":
+                if (c.name.Contains("不对主角造成伤害") || patrol && patrol!.SuppressesBodyContactDamage) return false;
+                if ((c.CompareTag("BossCore") || c.GetComponentInParent<BossPart>()) &&
+                    Boss.Instance && Boss.Instance.CantHitPlayer) return false;
+                if (c.CompareTag("BossCore")) return true;
+                var cultist = c.GetComponentInParent<CultistController>();
+                return !(patrol && Excluded(patrol!)) && !(cultist && cultist!.SuppressesBodyContactDamage);
+            case "EnemyLaser":
+                if (c.name.Contains("哆来咪高伤害激光")) amount = 2;
                 return true;
-            }
-            if (c.name.Contains("击飞")) return false;
-            switch (c.tag)
-            {
-                case "EnemyAttack":
-                    return !(patrol && Excluded(patrol!)) &&
-                        !(c.GetComponentInParent<Boss>() && Boss.Instance && Boss.Instance.CantHitPlayer);
-                case "EnemyClone":
-                case "BossCore":
-                    if (c.name.Contains("不对主角造成伤害") || patrol && patrol!.SuppressesBodyContactDamage) return false;
-                    if ((c.CompareTag("BossCore") || c.GetComponentInParent<BossPart>()) &&
-                        Boss.Instance && Boss.Instance.CantHitPlayer) return false;
-                    if (c.CompareTag("BossCore")) return true;
-                    var cultist = c.GetComponentInParent<CultistController>();
-                    return !(patrol && Excluded(patrol!)) && !(cultist && cultist!.SuppressesBodyContactDamage);
-                case "EnemyLaser":
-                    if (c.name.Contains("哆来咪高伤害激光")) amount = 2;
-                    return true;
-                case "Bomb": return true;
-                default: return false;
-            }
+            case "Bomb": return true;
+            default: return false;
         }
     }
 
@@ -380,10 +544,11 @@ internal static class HeroDualCombatSync
         internal readonly Bullet Bullet;
         internal readonly uint Lifetime;
         internal uint Id;
-        internal float Rate;
+        internal float Rate, TypeRate;
+        internal DamageType DamageType;
         internal Vector2 Origin;
         internal float Angle;
-        internal HeroShotCredit Credit;
+        internal HeroExperienceCredit Credit;
         internal int ContactDepth;
         internal bool Retired;
 
@@ -405,6 +570,7 @@ internal static class HeroDualCombatSync
     private static readonly AccessTools.FieldRef<Bullet, bool> affectedBySpeedRate =
         AccessTools.FieldRefAccess<Bullet, bool>("affectedBySpeedRate");
     private static readonly List<Shot> pendingShots = new();
+    private static readonly Queue<(HeroPeerAction Shot, double Arrival)> waitingForPose = new();
     private static readonly Dictionary<uint, Shot> guestLocalShots = new();
     private static readonly Dictionary<Bullet, Shot> hostPeerShots = new();
     private static Shot? contact;
@@ -437,6 +603,7 @@ internal static class HeroDualCombatSync
                     PosX = shot.Origin.x, PosY = shot.Origin.y, Angle = shot.Angle,
                     Speed = HeroShotSpeed.Effective(bullet.Velocity, affectedBySpeedRate(bullet), actor.Player.PlayerBulletSpeedRate),
                     Damage = bullet.Damage, Exp = bullet.Exp, DamageRate = actor.Player.DamageRate,
+                    DamageType = (byte)bullet.DamageType, TypeRate = ToolFun.GetDamageRate(bullet.DamageType),
                     Scale = Mathf.Abs(bullet.transform.localScale.x)
                 };
                 if (!Send(room, packet)) continue;
@@ -450,13 +617,24 @@ internal static class HeroDualCombatSync
     private static void EndShot(NetworkSession room, uint id) =>
         Send(room, new HeroPeerAction { Kind = HeroCombatSyncKind.PeerShotEnd, Epoch = epoch, LifeSeq = lifeSeq, ShotId = id });
 
+    private static void FlushWaitingShots(NetworkSession room)
+    {
+        while (waitingForPose.Count != 0)
+        {
+            var (shot, arrival) = waitingForPose.Peek();
+            bool expired = Time.realtimeSinceStartupAsDouble - arrival > PoseTimeout;
+            if (!expired && !Fresh && !HeroDualCombatBridge.DownedGuestSubmitted) break;
+            waitingForPose.Dequeue();
+            if (expired || !Fresh || !mirror) EndShot(room, shot.ShotId);
+            else SpawnProxy(room, shot);
+        }
+    }
+
     private static void SpawnProxy(NetworkSession room, HeroPeerAction a)
     {
-        if (a.ShotId <= lastShot) return;
-        lastShot = a.ShotId;
         var type = (EnumBullet)a.BulletType;
         var at = new Vector2(a.PosX, a.PosY);
-        if (RemoteDead || Vector2.Distance(at, new Vector2(pose.PosX, pose.PosY)) > 20 ||
+        if (!Fresh || Vector2.Distance(at, new Vector2(pose.PosX, pose.PosY)) > 20 ||
             !Enum.IsDefined(typeof(EnumBullet), type) || !DataMgr.BulletPathDic.ContainsKey(type))
         {
             EndShot(room, a.ShotId);
@@ -477,12 +655,14 @@ internal static class HeroDualCombatSync
                 EndShot(room, a.ShotId);
                 return;
             }
-            hostPeerShots.Add(bullet, new Shot(bullet) { Id = a.ShotId, Rate = a.DamageRate });
+            hostPeerShots.Add(bullet, new Shot(bullet) {
+                Id = a.ShotId, Rate = a.DamageRate, DamageType = (DamageType)a.DamageType, TypeRate = a.TypeRate
+            });
             bullet.BulletType = type;
             bullet.isFromEnemy = false;
             bullet.持有者 = mirror!.name;
             bullet.临时伤害倍率 = 1;
-            bullet.DamageType = DamageType.Normal;
+            bullet.DamageType = (DamageType)a.DamageType;
             bullet.Damage = a.Damage;
             bullet.Exp = a.Exp;
             bullet.Velocity = a.Speed;
@@ -536,6 +716,16 @@ internal static class HeroDualCombatSync
         }
     }
 
+    internal static void CreditStage(float amount)
+    {
+        if (!Fighting) return;
+        var credit = stageCredit;
+        if (!credit.Add(amount)) return;
+        if (Send(NetworkSession.Instance!, new HeroPeerAction {
+            Kind = HeroCombatSyncKind.PeerStageCredit, Epoch = epoch, LifeSeq = lifeSeq, Exp = credit.Total
+        })) stageCredit = credit;
+    }
+
     internal static void Credit(float amount)
     {
         if (contact is not Shot shot || !Fighting) return;
@@ -552,7 +742,7 @@ internal static class HeroDualCombatSync
     [HarmonyPatch]
     private static class ProxySpeed
     {
-        private static bool Prepare() => HeroDualCombatBridge.Enabled;
+        private static bool Prepare() => HeroDualCombatBridge.EnabledAtStartup;
         private static IEnumerable<MethodBase> TargetMethods()
         {
             yield return AccessTools.Method(typeof(Bullet), "Move");
@@ -574,6 +764,19 @@ internal static class HeroDualCombatSync
                 yield return new CodeInstruction(OpCodes.Ldarg_0);
                 yield return new CodeInstruction(OpCodes.Call, rate);
             }
+        }
+    }
+
+    // Boss.Hit and Patrol.Hit read both DamageRate and the attack-specific
+    // multiplier from Player.Instance. Keep the target's own spell coefficient.
+    [HarmonyPatch(typeof(ToolFun), nameof(ToolFun.GetDamageRate))]
+    private static class PeerAttackRate
+    {
+        private static bool Prefix(DamageType __0, float __1, ref float __result)
+        {
+            if (contact == null || contact.DamageType != __0 || __0 == DamageType.None) return true;
+            __result = __0 == DamageType.SpellCard ? contact.TypeRate * __1 : contact.TypeRate;
+            return false;
         }
     }
 

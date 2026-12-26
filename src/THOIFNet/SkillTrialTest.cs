@@ -323,13 +323,7 @@ internal sealed partial class MovementPilotTest
         var bullets=Object.FindObjectsByType<Bullet>(FindObjectsSortMode.None);
         bool InRadius(Bullet b)=>Vector2.Distance(b.transform.position,clearOrigin)<clearRadius;
         if(!bullets.Any(b=>ActiveFireball(b) && InRadius(b))) return;
-        var clear=AccessTools.MethodDelegate<Action<Bullet>>(AccessTools.Method(typeof(Bullet),"ClearByStages"));
-        foreach(var b in bullets)
-        {
-            if(!(b.isFromEnemy || b.JuanRu) || !b.gameObject.activeInHierarchy || b.isDestoryed || !InRadius(b)) continue;
-            clear(b);
-            if(b.isDestoryed) hostGuestClearCount++;
-        }
+        hostGuestClearCount+=HeroDualCombatSync.ClearPlayerRadius(bullets,clearOrigin,clearRadius);
         RequireSkill(hostGuestClearCount>0,"no native clear");
     }
 

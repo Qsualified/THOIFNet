@@ -58,6 +58,7 @@ internal static class CoopPauseTasks
 
     internal static void Reset()
     {
+        HeroNativeAbandon.Cancel();
         var panel=current?.Panel;
         current=null;
         if(pausedActor!=null) pausedActor.PauseOpen=false;
@@ -163,6 +164,12 @@ internal static class CoopPauseTasks
     private static void Run(Attempt attempt,Action callback)
     {
         if(!attempt.Current) return;
+        if(attempt.Opening && CoopSession.Host && CoopPausePanel.BlocksOpen)
+        {
+            CancelOpening();
+            Plugin.Instance.RejectPendingPause();
+            return;
+        }
         attempt.Started=true;
         var previous=dispatch;
         dispatch=attempt;
@@ -219,6 +226,9 @@ internal static class CoopPauseNativeTimers
 
     private static float StartForActor()
     {
+        // The guest already polls Start in InputMgr.Update. Also consume the
+        // press which just closed the menu, including a host revived mid-press.
+        if(HeroDualCombatBridge.DualActive && CoopGuestPause.ConsumePlayerStart) return 0;
 #if THOIFNET_TEST
         if(NetworkSession.Instance?.Pilot is {DemoPlay:true} && CoopGuestPause.ConsumePlayerStart) return 0;
 #endif

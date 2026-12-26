@@ -15,6 +15,14 @@ internal enum HeroFallbackReason
 
 internal static class HeroCombatModeGate
 {
+    // PlayerJG beams and host-owned supply drops do not emit peer shots.
+    // Dream Diary can draw either effect after departure.
+    internal static bool RequiresHostSimulation(int weapon, int q, int e)
+    {
+        static bool UnsupportedSpell(int id) => id is 2 or 16 or 10 or 25 or 13 or 23;
+        return weapon == 103 || UnsupportedSpell(q) || UnsupportedSpell(e);
+    }
+
     internal static HashSet<(int Level, int Task, int Award, int Encounter)> DefaultRoutes() => new()
     {
         (5001, 10000, 1, -1),
@@ -49,7 +57,7 @@ internal sealed class HeroCombatInitPayload
     internal int PairRevision, Level, TaskId, AwardIndex, CurData3;
     internal float Hp, HeroExp;
     internal int SnowflakeFragment, HeroLevel, CoinInner, CoinTotal, UniqueIdIndex;
-    internal int HeroLevelCap, HeroLevelCap1;
+    internal int HeroHpCap, HeroLevelCap, HeroLevelCap1;
     internal HeroPropRecord[] Knapsack = Array.Empty<HeroPropRecord>();
     // Native starting equipment may exist outside CurKnapsack.
     internal HeroPropRecord[] StartingSlots = Array.Empty<HeroPropRecord>();
@@ -59,6 +67,11 @@ internal sealed class HeroCombatInitPayload
     internal int[] CurseUniqueIds = Array.Empty<int>();
     internal int[] HotIds = Array.Empty<int>();
     internal int[] AromaIds = Array.Empty<int>();
+    internal int[] HotPropIds = Array.Empty<int>();
+    internal int[] LockedAromaIds = Array.Empty<int>();
+    internal bool HealingDisabled, MinimumLevelThree;
+    internal float CoinRate = 1, FreeSpellChance;
+    internal int StageDeaths;
     internal bool LifelineAvailable;
 }
 
@@ -196,8 +209,8 @@ internal sealed class HeroDualLifeState
     internal static int ExpectedHostActorCount(bool dualActive, int level) =>
         dualActive && level >= 0 ? 1 : 2;
 
-    internal static bool SuppressNativeEnemy(bool host, bool enabledGuestBattle, bool battleScene) =>
-        !host && enabledGuestBattle && battleScene;
+    internal static bool SuppressNativeEnemy(bool host, bool dualActive, bool battleScene) =>
+        !host && dualActive && battleScene;
 
     internal static bool BossHudOnly(bool host, bool dualActive, int level) =>
         !host && dualActive && level >= 0;
@@ -247,16 +260,12 @@ internal sealed class HeroGuestCombatGate
         return true;
     }
 
-    // A cooperative revive stays in the same attempt. Only the reliable
-    // next-life message may reopen a downed guest's frozen simulation.
+    // A provisional death keeps Fighting so outstanding XP can still arrive.
+    // The final victory report closes the actor even if it is still down.
     internal bool ResumeGuestLife(uint incoming, Guid id, HeroDualLifeState life, ref uint current, uint next)
     {
-        if (incoming != epoch || id != attempt || Waiting ||
-            State is not (GuestCombatState.Fighting or GuestCombatState.ResultSent) ||
-            State == GuestCombatState.ResultSent && !life.GuestDead ||
-            !life.AdoptGuestRevive(ref current, next)) return false;
-        State = GuestCombatState.Fighting;
-        return true;
+        return incoming == epoch && id == attempt && !Waiting && State == GuestCombatState.Fighting &&
+            life.AdoptGuestRevive(ref current, next);
     }
 
     internal bool Advance(uint incoming, Guid id, GuestCombatState next)
@@ -329,7 +338,8 @@ internal static class HeroCombatInitCodec
     {
         HeroPacketFields.ValidateVitals(p.Attempt, p.Hp, p.SnowflakeFragment, p.HeroLevel, p.HeroExp);
         // Match the pose level bound and reject snapshots the native setter would truncate.
-        HeroPacketFields.Require(p.HeroLevelCap is >= 0 and <= 100 && p.HeroLevelCap1 is >= 0 and <= 100 &&
+        HeroPacketFields.Require(p.HeroHpCap is > 0 and <= 100 && p.Hp <= p.HeroHpCap &&
+            p.HeroLevelCap is >= 0 and <= 100 && p.HeroLevelCap1 is >= 0 and <= 100 &&
             p.HeroLevel <= Math.Min(p.HeroLevelCap, p.HeroLevelCap1));
         HeroPacketFields.Require(p.PairRevision >= 0 && p.Level >= 0 && p.TaskId >= 0 && p.AwardIndex >= 0 &&
             p.CurData3 >= -1 && p.CoinInner >= 0 && p.CoinTotal >= 0 && p.UniqueIdIndex >= 0 &&
@@ -349,6 +359,10 @@ internal static class HeroCombatInitCodec
             HeroPacketFields.Require(spells[0] == spells[1]);
         HeroPacketFields.Require(p.HotIds.Length <= HeroPacketFields.MaxItems && p.AromaIds.Length <= HeroPacketFields.MaxItems &&
             p.HotIds.All(id => id >= 0) && p.AromaIds.All(id => id >= 0));
+        HeroPacketFields.Require(p.HotPropIds.Length <= HeroPacketFields.MaxItems && p.HotPropIds.All(id => id >= -1) &&
+            p.LockedAromaIds.Length <= HeroPacketFields.MaxItems && p.LockedAromaIds.All(id => id >= 0) &&
+            p.CoinRate is >= 0 and <= 1000 && p.FreeSpellChance is >= 0 and <= 1000 &&
+            p.StageDeaths is >= 0 and <= HeroPacketFields.MaxItems);
     }
 
     private static void WriteProps(BinaryWriter writer, HeroPropRecord[] props)
@@ -405,6 +419,14 @@ internal static class HeroCombatInitCodec
         HeroPacketFields.WriteIds(writer, p.HotIds);
         HeroPacketFields.WriteIds(writer, p.AromaIds);
         writer.Write(p.LifelineAvailable);
+        HeroPacketFields.WriteIds(writer, p.HotPropIds);
+        HeroPacketFields.WriteIds(writer, p.LockedAromaIds);
+        writer.Write(p.HealingDisabled);
+        writer.Write(p.MinimumLevelThree);
+        writer.Write(p.CoinRate);
+        writer.Write(p.FreeSpellChance);
+        writer.Write(p.StageDeaths);
+        writer.Write(p.HeroHpCap);
         writer.Write(p.HeroLevelCap);
         writer.Write(p.HeroLevelCap1);
         return stream.ToArray();
@@ -422,8 +444,12 @@ internal static class HeroCombatInitCodec
             SpellCardUniqueIds = HeroPacketFields.ReadIds(reader), CurEquipPropUniqueIds = HeroPacketFields.ReadIds(reader),
             CurEquipSpellUniqueIds = HeroPacketFields.ReadIds(reader), CurseUniqueIds = HeroPacketFields.ReadIds(reader),
             HotIds = HeroPacketFields.ReadIds(reader), AromaIds = HeroPacketFields.ReadIds(reader),
-            LifelineAvailable = HeroPacketFields.ReadFlag(reader)
+            LifelineAvailable = HeroPacketFields.ReadFlag(reader),
+            HotPropIds = HeroPacketFields.ReadIds(reader), LockedAromaIds = HeroPacketFields.ReadIds(reader),
+            HealingDisabled = HeroPacketFields.ReadFlag(reader), MinimumLevelThree = HeroPacketFields.ReadFlag(reader),
+            CoinRate = reader.ReadSingle(), FreeSpellChance = reader.ReadSingle(), StageDeaths = reader.ReadInt32()
         };
+        p.HeroHpCap = reader.ReadInt32();
         p.HeroLevelCap = reader.ReadInt32();
         p.HeroLevelCap1 = reader.ReadInt32();
         Validate(p);
@@ -487,9 +513,14 @@ internal sealed class HeroBattleResultPacket
     internal Guid Attempt;
     internal HeroBattleFacts Facts = new HeroBattleFacts();
     internal float FinalHp, FinalExp;
-    internal int FinalFragment, FinalLevel;
-    internal bool Dead, LifelineAvailable;
+    internal int FinalFragment, FinalLevel, FinalCoinInner, FinalCoinTotal;
+    internal bool Dead, LifelineAvailable, Provisional;
     internal int[] EquipSpellTimes1 = new int[4];
+
+    // Native income increases both counters. Spending only reduces the wallet.
+    internal bool ValidWallet(int initialInner, int initialTotal) =>
+        FinalCoinInner >= 0 && FinalCoinTotal >= initialTotal &&
+        (long)FinalCoinInner - initialInner <= (long)FinalCoinTotal - initialTotal;
 }
 
 internal static class HeroBattleResultCodec
@@ -498,7 +529,9 @@ internal static class HeroBattleResultCodec
     {
         HeroPacketFields.ValidateVitals(p.Attempt, p.FinalHp, p.FinalFragment, p.FinalLevel, p.FinalExp);
         var facts = p.Facts;
-        HeroPacketFields.Require(facts.HitTimes >= 0 && facts.AllStageNoHit is 0 or 1 &&
+        HeroPacketFields.Require(p.FinalCoinInner >= 0 && p.FinalCoinTotal >= 0 &&
+            p.FinalHp <= 100 && (!p.Dead || p.FinalHp == 0) && (!p.Provisional || p.Dead) && p.FinalLevel <= 100 &&
+            facts.HitTimes >= 0 && facts.AllStageNoHit is 0 or 1 &&
             facts.AllStageNoKill is 0 or 1 && facts.HeroPropAward >= 0 &&
             facts.DelItemID.Length <= HeroPacketFields.MaxItems && facts.DelItemID.All(id => id >= 0) &&
             p.EquipSpellTimes1.Length == 4 && p.EquipSpellTimes1.All(count => count >= 0));
@@ -525,6 +558,9 @@ internal static class HeroBattleResultCodec
         writer.Write(p.Dead);
         writer.Write(p.LifelineAvailable);
         HeroPacketFields.WriteIds(writer, p.EquipSpellTimes1);
+        writer.Write(p.Provisional);
+        writer.Write(p.FinalCoinInner);
+        writer.Write(p.FinalCoinTotal);
         return stream.ToArray();
     }
 
@@ -539,7 +575,8 @@ internal static class HeroBattleResultCodec
             },
             FinalHp = reader.ReadSingle(), FinalFragment = reader.ReadInt32(), FinalLevel = reader.ReadInt32(),
             FinalExp = reader.ReadSingle(), Dead = HeroPacketFields.ReadFlag(reader),
-            LifelineAvailable = HeroPacketFields.ReadFlag(reader), EquipSpellTimes1 = HeroPacketFields.ReadIds(reader)
+            LifelineAvailable = HeroPacketFields.ReadFlag(reader), EquipSpellTimes1 = HeroPacketFields.ReadIds(reader),
+            Provisional = HeroPacketFields.ReadFlag(reader), FinalCoinInner = reader.ReadInt32(), FinalCoinTotal = reader.ReadInt32()
         };
         Validate(p);
         return p;
@@ -616,12 +653,14 @@ internal sealed class HeroResultHandoverLatch
         Decided = true;
         return true;
     }
-    internal const double PeerWaitSeconds = 3;
+    // A native hit can still be resolving a lifeline when victory is announced.
+    internal const double PeerWaitSeconds = 5;
     private double deadline = double.PositiveInfinity;
+    private double? pausedAt;
 
     internal bool ReleaseDeadGuest(HeroBattleResultPacket? staged, HeroPairBoundary boundary)
     {
-        if (Decided || P1Ready || !P2Ready || staged is not { Dead:true } ||
+        if (Decided || P1Ready || !P2Ready || staged is not { Dead:true, Provisional:true } ||
             !Matches(staged.Epoch, staged.Attempt) || !boundary.Diverged ||
             boundary.ActiveAttempt != Attempt.ToString("N") || boundary.P1Submitted || !boundary.P2Submitted)
             return false;
@@ -635,9 +674,20 @@ internal sealed class HeroResultHandoverLatch
         if (P1Ready && !P2Ready) deadline = now + PeerWaitSeconds;
     }
 
-    internal bool TakeTimeout(double now)
+    internal bool TakeTimeout(double now, bool paused = false)
     {
-        if (!P1Ready || P2Ready || now < deadline) return false;
+        if (!P1Ready || P2Ready || double.IsPositiveInfinity(deadline)) return false;
+        if (paused)
+        {
+            pausedAt ??= now;
+            return false;
+        }
+        if (pausedAt is double start)
+        {
+            deadline += Math.Max(0, now - start);
+            pausedAt = null;
+        }
+        if (now < deadline) return false;
         deadline = double.PositiveInfinity;
         return true;
     }
@@ -651,6 +701,7 @@ internal sealed class HeroResultHandoverLatch
     {
         Decided = false;
         deadline = double.PositiveInfinity;
+        pausedAt = null;
         Epoch = epoch;
         Attempt = attempt;
         PendingVictoryKind = HeroVictoryKind.None;
@@ -671,7 +722,7 @@ internal sealed class HeroResultHandoverLatch
 
     internal (HeroHandoverStatus, HeroVictoryKind) Receive(HeroBattleResultPacket packet)
     {
-        if (!Matches(packet.Epoch, packet.Attempt) || P2Ready)
+        if (!Matches(packet.Epoch, packet.Attempt) || P2Ready || P1Ready && packet.Provisional)
             return (HeroHandoverStatus.Ignored, HeroVictoryKind.None);
         P2Ready = true;
         return Advance();
@@ -688,8 +739,10 @@ internal sealed class HeroResultHandoverLatch
 
 internal enum HeroCombatSyncKind : byte
 {
-    PeerShot = 1, PeerShotEnd, PeerCredit, PeerHit, PeerRevive
+    PeerShot = 1, PeerShotEnd, PeerCredit, PeerHit, PeerRevive, PeerStageCredit, PeerClear, PeerFreeze, PeerAuxiliaryClear
 }
+
+internal enum HeroHitKind : byte { Damage, InstantKill, Body }
 
 internal struct HeroPeerPosePacket
 {
@@ -705,16 +758,23 @@ internal struct HeroPeerPosePacket
     internal float InvincibleTime;
     internal bool Dead;
     internal byte StateByte;
+    internal float SampleTime;
+    internal byte DelayGrowthMs;
+    internal float EnemyBulletSpeedRate, Disarm;
 }
 
 // Fixed layouts share the epoch and the guest's life. Only a revive advances it.
 internal struct HeroPeerAction
 {
     internal HeroCombatSyncKind Kind;
-    internal uint Epoch, LifeSeq, ShotId, HitId;
+    internal uint Epoch, LifeSeq, ShotId, HitId, EffectId;
+    internal float ClearRadius;
     internal int BulletType, Amount;
+    internal byte DamageType;
+    internal float TypeRate;
     internal float PosX, PosY, Angle, Speed, Damage, Exp, DamageRate, Scale, Hp;
-    internal bool InstantKill;
+    internal HeroHitKind HitKind;
+    internal readonly bool InstantKill => HitKind == HeroHitKind.InstantKill;
 }
 
 internal static class HeroCombatSyncCodec
@@ -722,6 +782,8 @@ internal static class HeroCombatSyncCodec
     private static bool Bounded(float n, float min = 0, float max = 1000000) => n >= min && n <= max;
     private static bool Coord(float n) => Bounded(n, -1000000);
     private static bool Card(int n) => n >= -1 && n <= 1000000;
+    // SpellChange starts unlimited cards at 9,999,999 and can decrement them.
+    private static bool Uses(int n) => n is >= -1 and <= 9_999_999;
     private static bool Flag(NetDataReader r)
     {
         byte value = r.GetByte();
@@ -730,13 +792,14 @@ internal static class HeroCombatSyncCodec
     }
 
     internal static bool IsValid(in HeroPeerPosePacket p) =>
-            p.Epoch != 0 && p.LifeSeq != 0 &&
+            p.Epoch != 0 && p.LifeSeq != 0 && float.IsFinite(p.SampleTime) && p.SampleTime >= 0 &&
+            Bounded(p.EnemyBulletSpeedRate, 0, 1) && Bounded(p.Disarm) &&
             Coord(p.PosX) && Coord(p.PosY) && Coord(p.CoreX) && Coord(p.CoreY) &&
             Bounded(p.VelX, -1000, 1000) && Bounded(p.VelY, -1000, 1000) &&
             Bounded(p.CoreRadius, .001f, 5) && Bounded(p.ClipTime) &&
             Bounded(p.MaxHp, .001f, 100) && Bounded(p.Hp, 0, p.MaxHp) && (!p.Dead || p.Hp == 0) &&
             p.Level is >= 0 and <= 100 && p.Fragments is >= -1 and <= 2 &&
-            p.Coins >= 0 && Card(p.Q) && Card(p.E) && Card(p.QTimes) && Card(p.ETimes) &&
+            p.Coins >= 0 && Card(p.Q) && Card(p.E) && Uses(p.QTimes) && Uses(p.ETimes) &&
             Bounded(p.InvincibleTime, 0, 10000) &&
             p.StateByte is 0 or 10 or 11 or 12 or 13 or 14 or 20 or 30 or 40 or 50 or 60 or 70 or 80 or 90 or 100 or 110;
 
@@ -750,11 +813,13 @@ internal static class HeroCombatSyncCodec
         w.Put(p.Hp); w.Put(p.MaxHp); w.Put(p.Level); w.Put(p.Fragments); w.Put(p.Coins);
         w.Put(p.Q); w.Put(p.QTimes); w.Put(p.E); w.Put(p.ETimes);
         w.Put(p.Invincible); w.Put(p.InvincibleTime); w.Put(p.Dead); w.Put(p.StateByte);
+        w.Put(p.SampleTime); w.Put(p.DelayGrowthMs);
+        w.Put(p.EnemyBulletSpeedRate); w.Put(p.Disarm);
     }
 
     internal static bool ReadPose(NetDataReader r, uint epoch, uint life, out HeroPeerPosePacket p)
     {
-        HeroPacketFields.Require(r.AvailableBytes == 87);
+        HeroPacketFields.Require(r.AvailableBytes == 100);
         p = new HeroPeerPosePacket {
             Epoch = r.GetUInt(), LifeSeq = r.GetUInt(),
             PosX = r.GetFloat(), PosY = r.GetFloat(), VelX = r.GetFloat(), VelY = r.GetFloat(),
@@ -762,7 +827,9 @@ internal static class HeroCombatSyncCodec
             FacingRight = Flag(r), ClipIndex = r.GetUShort(), ClipTime = r.GetFloat(), ClipLoop = Flag(r),
             Hp = r.GetFloat(), MaxHp = r.GetFloat(), Level = r.GetInt(), Fragments = r.GetInt(), Coins = r.GetInt(),
             Q = r.GetInt(), QTimes = r.GetInt(), E = r.GetInt(), ETimes = r.GetInt(),
-            Invincible = Flag(r), InvincibleTime = r.GetFloat(), Dead = Flag(r), StateByte = r.GetByte()
+            Invincible = Flag(r), InvincibleTime = r.GetFloat(), Dead = Flag(r), StateByte = r.GetByte(),
+            SampleTime = r.GetFloat(), DelayGrowthMs = r.GetByte(),
+            EnemyBulletSpeedRate = r.GetFloat(), Disarm = r.GetFloat()
         };
         HeroPacketFields.Require(IsValid(p));
         return p.Epoch == epoch && p.LifeSeq == life;
@@ -773,10 +840,16 @@ internal static class HeroCombatSyncCodec
         {
             HeroCombatSyncKind.PeerShot => a.ShotId != 0 && a.BulletType is > 0 and <= 200005 and not 999 &&
                 Coord(a.PosX) && Coord(a.PosY) && Bounded(a.Angle, 0, 360) && Bounded(a.Speed, -1000, 1000) &&
-                Bounded(a.Damage) && Bounded(a.Exp) && Bounded(a.DamageRate, 0, 1000) && Bounded(a.Scale, .001f, 100),
+                Bounded(a.Damage) && Bounded(a.Exp) && Bounded(a.DamageRate, 0, 1000) && Bounded(a.Scale, .001f, 100) &&
+                a.DamageType <= 3 && Bounded(a.TypeRate, 0, 1000),
             HeroCombatSyncKind.PeerShotEnd => a.ShotId != 0,
             HeroCombatSyncKind.PeerCredit => a.ShotId != 0 && Bounded(a.Exp) && a.Exp > 0,
-            HeroCombatSyncKind.PeerHit => a.HitId != 0 && a.Amount is > 0 and <= 1000000,
+            HeroCombatSyncKind.PeerStageCredit => Bounded(a.Exp) && a.Exp > 0,
+            HeroCombatSyncKind.PeerClear or HeroCombatSyncKind.PeerAuxiliaryClear =>
+                a.EffectId != 0 && Coord(a.PosX) && Coord(a.PosY) && Bounded(a.ClearRadius) && a.ClearRadius > 0,
+            HeroCombatSyncKind.PeerFreeze => a.EffectId != 0,
+            HeroCombatSyncKind.PeerHit => a.HitId != 0 && a.Amount is >= 0 and <= 1000000 &&
+                (a.HitKind is HeroHitKind.Damage or HeroHitKind.InstantKill || a.HitKind == HeroHitKind.Body && a.Amount == 1),
             HeroCombatSyncKind.PeerRevive => a.LifeSeq > 1 && Coord(a.PosX) && Coord(a.PosY) && a.Hp == 1,
             _ => false
         });
@@ -790,7 +863,7 @@ internal static class HeroCombatSyncCodec
             case HeroCombatSyncKind.PeerShot:
                 w.Put(a.ShotId); w.Put(a.BulletType); w.Put(a.PosX); w.Put(a.PosY);
                 w.Put(a.Angle); w.Put(a.Speed); w.Put(a.Damage); w.Put(a.Exp);
-                w.Put(a.DamageRate); w.Put(a.Scale);
+                w.Put(a.DamageRate); w.Put(a.Scale); w.Put(a.DamageType); w.Put(a.TypeRate);
                 break;
             case HeroCombatSyncKind.PeerShotEnd:
                 w.Put(a.ShotId);
@@ -798,8 +871,18 @@ internal static class HeroCombatSyncCodec
             case HeroCombatSyncKind.PeerCredit:
                 w.Put(a.ShotId); w.Put(a.Exp);
                 break;
+            case HeroCombatSyncKind.PeerStageCredit:
+                w.Put(a.Exp);
+                break;
+            case HeroCombatSyncKind.PeerClear:
+            case HeroCombatSyncKind.PeerAuxiliaryClear:
+                w.Put(a.EffectId); w.Put(a.PosX); w.Put(a.PosY); w.Put(a.ClearRadius);
+                break;
+            case HeroCombatSyncKind.PeerFreeze:
+                w.Put(a.EffectId);
+                break;
             case HeroCombatSyncKind.PeerHit:
-                w.Put(a.HitId); w.Put(a.Amount); w.Put(a.InstantKill);
+                w.Put(a.HitId); w.Put(a.Amount); w.Put((byte)a.HitKind);
                 break;
             case HeroCombatSyncKind.PeerRevive:
                 w.Put(a.PosX); w.Put(a.PosY); w.Put(a.Hp);
@@ -813,9 +896,12 @@ internal static class HeroCombatSyncCodec
         var kind = (HeroCombatSyncKind)r.GetByte();
         HeroPacketFields.Require(r.AvailableBytes == (kind switch
         {
-            HeroCombatSyncKind.PeerShot => 48,
+            HeroCombatSyncKind.PeerShot => 53,
             HeroCombatSyncKind.PeerShotEnd => 12,
             HeroCombatSyncKind.PeerCredit => 16,
+            HeroCombatSyncKind.PeerStageCredit => 12,
+            HeroCombatSyncKind.PeerClear or HeroCombatSyncKind.PeerAuxiliaryClear => 24,
+            HeroCombatSyncKind.PeerFreeze => 12,
             HeroCombatSyncKind.PeerHit => 17,
             HeroCombatSyncKind.PeerRevive => 20,
             _ => -1
@@ -827,6 +913,7 @@ internal static class HeroCombatSyncCodec
                 a.ShotId = r.GetUInt(); a.BulletType = r.GetInt();
                 a.PosX = r.GetFloat(); a.PosY = r.GetFloat(); a.Angle = r.GetFloat(); a.Speed = r.GetFloat();
                 a.Damage = r.GetFloat(); a.Exp = r.GetFloat(); a.DamageRate = r.GetFloat(); a.Scale = r.GetFloat();
+                a.DamageType = r.GetByte(); a.TypeRate = r.GetFloat();
                 break;
             case HeroCombatSyncKind.PeerShotEnd:
                 a.ShotId = r.GetUInt();
@@ -834,8 +921,18 @@ internal static class HeroCombatSyncCodec
             case HeroCombatSyncKind.PeerCredit:
                 a.ShotId = r.GetUInt(); a.Exp = r.GetFloat();
                 break;
+            case HeroCombatSyncKind.PeerStageCredit:
+                a.Exp = r.GetFloat();
+                break;
+            case HeroCombatSyncKind.PeerClear:
+            case HeroCombatSyncKind.PeerAuxiliaryClear:
+                a.EffectId = r.GetUInt(); a.PosX = r.GetFloat(); a.PosY = r.GetFloat(); a.ClearRadius = r.GetFloat();
+                break;
+            case HeroCombatSyncKind.PeerFreeze:
+                a.EffectId = r.GetUInt();
+                break;
             case HeroCombatSyncKind.PeerHit:
-                a.HitId = r.GetUInt(); a.Amount = r.GetInt(); a.InstantKill = Flag(r);
+                a.HitId = r.GetUInt(); a.Amount = r.GetInt(); a.HitKind = (HeroHitKind)r.GetByte();
                 break;
             case HeroCombatSyncKind.PeerRevive:
                 a.PosX = r.GetFloat(); a.PosY = r.GetFloat(); a.Hp = r.GetFloat();
@@ -848,9 +945,9 @@ internal static class HeroCombatSyncCodec
 }
 
 
-// PeerCredit carries the running total for one shot. Repeating an earlier
-// credit cannot award a second time, even across multiple native hit paths.
-internal struct HeroShotCredit
+// Keep a separate running total per shot and for stage awards in this life.
+// A repeated or older packet must never add experience a second time.
+internal struct HeroExperienceCredit
 {
     internal float Total { get; private set; }
 
@@ -892,14 +989,17 @@ internal sealed class HeroProxyHitFilter
         (previous, current) = (current, previous);
         current.Clear();
         protectedByPose = invincible;
-        if (remaining > 0) immuneUntil = Math.Max(immuneUntil, now + remaining);
+        // Long scripted immunity may end early. New poses renew the protection.
+        if (remaining > 0) immuneUntil = Math.Max(immuneUntil, now + Math.Min(2, remaining));
     }
 
-    internal bool Enter(int collider, uint lifetime, double now)
+    internal bool Enter(int collider, uint lifetime, double now, bool continuous = false, bool body = false)
     {
         var key = (collider, lifetime);
-        if (!current.Add(key) || previous.Contains(key) || protectedByPose || now < immuneUntil) return false;
-        immuneUntil = now + 2;
+        if (!current.Add(key) || !continuous && previous.Contains(key) || protectedByPose || now < immuneUntil) return false;
+        // NewHit can stun for a body contact with a one-second cooldown.
+        // Actual damage also reports the longer native immunity in the guest pose.
+        immuneUntil = now + (body ? 1 : 2);
         return true;
     }
 

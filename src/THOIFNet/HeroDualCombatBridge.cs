@@ -9,31 +9,37 @@ namespace THOIFNet;
 internal static class HeroDualCombatBridge
 {
     private static ConfigEntry<bool> configEnabled = null!;
+    internal static bool EnabledAtStartup { get; private set; }
 
     internal static void Configure(ConfigFile config)
     {
         configEnabled = config.Bind("Coop", "HeroDualCombat", true,
-            "Enable dual-client Hero combat on verified routes. Set false on either peer before connecting to use legacy host simulation.");
+            "Enable dual-client Hero combat on verified routes. Reconnect to apply changes. Restart if disabled at startup.");
+        EnabledAtStartup = ReadSetting();
     }
 
-    internal static bool Enabled
+    // ProxySpeed is installed once. Bind the advertised capability to this
+    // connection so a config reload cannot switch actor layouts mid-battle.
+    internal static bool CanEnable => EnabledAtStartup && ReadSetting();
+    internal static bool Enabled => NetworkSession.Instance?.Pair?.LocalDualCombat ?? CanEnable;
+
+    private static bool ReadSetting()
     {
-        get
-        {
 #if THOIFNET_TEST
-            if (Environment.GetEnvironmentVariable("THOIFNET_HERO_DUAL") is string value)
-                return value == "1";
-            if (Plugin.Isolated) return false;
+        if (Environment.GetEnvironmentVariable("THOIFNET_HERO_DUAL") is string value)
+            return value == "1";
+        if (Plugin.Isolated) return false;
 #endif
-            return configEnabled.Value;
-        }
+        return configEnabled.Value;
     }
 
     private static readonly HeroResultHandoverLatch latch = new();
     private static HeroChunkAssembler? assembler;
     private static HeroBattleResultPacket? staged;
     private static HeroBattleResultPacket? hostSnapshot;
-    private static bool resultRequested;
+    private static bool resultRequested, reportedDown;
+    private static HeroVictoryKind pendingSettlement;
+    private static float hostWait;
     private static readonly HeroRetryCoordinator retryCoordinator = new();
     private static readonly HeroGuestCombatGate guestGate = new();
     private static readonly HeroDualLifeState life = new();
@@ -43,7 +49,7 @@ internal static class HeroDualCombatBridge
         CoopSession.HeroInFlow is HeroRun run && HeroDualLifeState.GuestLocalSimulationAllowed(DualActive, run.Level, guestGate.State);
 
     // The scene can be active before the first init chunk, including on the fallback path.
-    internal static bool GuestBattle => Enabled && !CoopSession.Host && CoopSession.HeroInFlow is {Level: >= 0};
+    internal static bool GuestBattle => !CoopSession.Host && CoopSession.HeroInFlow is {Level: >= 0} && Enabled;
 
     internal static bool GuestPlayerStopped => GuestBattle && !GuestLocalCombatActive &&
         ActorContexts.Primary is { Id: 2 } guest && guest.Player == Player.Instance;
@@ -59,14 +65,20 @@ internal static class HeroDualCombatBridge
         run.Endgame.TeamDownFrame = UnityEngine.Time.frameCount;
     }
 
-    internal static bool DownedGuestSubmitted => staged is { Dead:true } && latch.P2Ready;
+    internal static bool DownedGuestSubmitted => staged is { Provisional:true } && latch.P2Ready;
+
+    private static bool RetireDeathReport(HeroRun run)
+    {
+        if (!latch.ReleaseDeadGuest(staged, run.PairBoundary)) return false;
+        staged = null;
+        run.BattleFacts[1] = null;
+        return true;
+    }
 
     internal static bool BeginGuestRevive(HeroRun run)
     {
-        if (!HostSingleP1Active || life.TeamDown || !life.GuestDead || !latch.ReleaseDeadGuest(staged, run.PairBoundary))
+        if (!HostSingleP1Active || life.TeamDown || !life.GuestDead || !RetireDeathReport(run))
             return false;
-        staged = null;
-        run.BattleFacts[1] = null;
         life.Revive(host:false);
         return true;
     }
@@ -76,7 +88,7 @@ internal static class HeroDualCombatBridge
         if (!GuestBattle || !DualActive || TerminalDecided ||
             CoopSession.HeroInFlow?.Camp.Phase != CampPhase.Fighting ||
             !guestGate.ResumeGuestLife(epoch, latch.Attempt, life, ref current, next)) return false;
-        resultRequested = false;
+        reportedDown = resultRequested = false;
         return true;
     }
 
@@ -85,6 +97,8 @@ internal static class HeroDualCombatBridge
     private static bool? pendingLifeline;
     internal static bool DualActive => latch.Attempt != Guid.Empty;
     internal static bool TerminalDecided => latch.Decided;
+    internal static bool WaitingForResult => DualActive && CoopSession.HeroInFlow?.Camp.Phase == CampPhase.Fighting &&
+        (latch.P1Ready || resultRequested || guestGate.State == GuestCombatState.ResultSent);
     internal static bool GuestInitReady => retryCoordinator.GuestReady(latch.Epoch, latch.Attempt);
 
     internal static void Reset()
@@ -179,7 +193,9 @@ internal static class HeroDualCombatBridge
         assembler = null;
         staged = null;
         hostSnapshot = null;
-        resultRequested = false;
+        reportedDown = resultRequested = false;
+        pendingSettlement = HeroVictoryKind.None;
+        hostWait = 0;
         pendingLifeline = null;
     }
 
@@ -203,6 +219,13 @@ internal static class HeroDualCombatBridge
     }
 
     private static CoopActor? GuestActor => ActorContexts.Actors.Find(actor => actor.Id == 2);
+
+    private static bool RequiresHostSimulation(PlayerData guest)
+    {
+        var slots = guest.CurEquipSpellCards;
+        if (guest.CurEquipProps.Count != 4 || slots.Count != 4) return true;
+        return HeroCombatModeGate.RequiresHostSimulation(slots[2].ID, slots[0].ID, slots[1].ID);
+    }
 
     private static void Fallback(HeroRun run, string reason)
     {
@@ -238,8 +261,7 @@ internal static class HeroDualCombatBridge
             var reason = HeroCombatModeGate.Evaluate(run.Level, d.CurTaskID, open.Level, d.CurData3,
                 run.Shared.Out.Count == 0, run.FirstGrants.CanAssembleCombatActor, Enabled,
                 room.Pair!.PeerDualCombat, VerifiedRoutes(),
-                hasUnverifiedEncounter:false, hasUnverifiedLifelineOrLoadout:
-                    d.CurEquipProps.Count != 4 || d.CurEquipSpellCards.Count != 4);
+                hasUnverifiedEncounter:false, hasUnverifiedLifelineOrLoadout:RequiresHostSimulation(d));
             if (reason != HeroFallbackReason.None)
             {
                 Fallback(run, reason.ToString());
@@ -255,6 +277,8 @@ internal static class HeroDualCombatBridge
             {
                 if (!retryCoordinator.Restart(room.Epoch, attempt, store.Lines.Count, out payload) || payload == null)
                     throw new InvalidDataException("Invalid dual retry");
+                // Native Again increments this after sending init, before P1 spawns.
+                payload.StageDeaths = run.Shared.本关死亡次数 + 1;
             }
             else
             {
@@ -302,13 +326,16 @@ internal static class HeroDualCombatBridge
             Epoch=epoch, Attempt=attempt, PairRevision=revision, Level=run.Level, TaskId=d.CurTaskID,
             AwardIndex=award, CurData3=d.CurData3, Hp=d.HeroHp, HeroExp=d.HeroExp,
             SnowflakeFragment=d.HeroSnowflakeFragment, HeroLevel=d.HeroLevel, CoinInner=d.CoinInner,
-            HeroLevelCap=d.勇者模式等级上限, HeroLevelCap1=d.勇者模式等级上限1,
+            HeroHpCap=d.勇者模式血量上限, HeroLevelCap=d.勇者模式等级上限, HeroLevelCap1=d.勇者模式等级上限1,
             CoinTotal=d.CoinTotal, UniqueIdIndex=run.OwnerUniqueIdIndex(2),
             Knapsack=d.CurKnapsack.Select(Record).ToArray(), StartingSlots=starting,
             SpellCardUniqueIds=d.CurSpellCard.Select(Id).ToArray(), CurseUniqueIds=d.Zuzhou.Select(Id).ToArray(),
             CurEquipPropUniqueIds=d.CurEquipProps.Select(Id).ToArray(),
             CurEquipSpellUniqueIds=d.CurEquipSpellCards.Select(Id).ToArray(),
             HotIds=d.CurHots.Select(h => h.id).ToArray(), AromaIds=d.当前香薰.ToArray(),
+            HotPropIds=d.HotProp.ToArray(), LockedAromaIds=d.当前已锁香薰.Select(row => row.id).ToArray(),
+            HealingDisabled=d.勇者模式禁疗 == 1, MinimumLevelThree=d.战前等级不低于3 == 1,
+            CoinRate=d.局内代币获取倍率, FreeSpellChance=d.不消耗符卡概率, StageDeaths=run.Shared.本关死亡次数,
             LifelineAvailable=GuestActor?.LifelineAvailable ?? true
         };
     }
@@ -377,6 +404,9 @@ internal static class HeroDualCombatBridge
 
     private static void AcceptResult(HeroRun run, HeroBattleResultPacket packet)
     {
+        if (packet.Epoch != latch.Epoch || packet.Attempt != latch.Attempt || latch.P2Ready) return;
+        var d = run.Personal(2);
+        HeroPacketFields.Require(packet.ValidWallet(d.CurCoin1, d.CurTotalCoin1));
         var (status, kind) = latch.Receive(packet);
 #if THOIFNET_TEST
         if (HeroPhase6ObsTest.Active) HeroPhase6ObsTest.Record("latch.Receive", new {
@@ -398,20 +428,21 @@ internal static class HeroDualCombatBridge
         Prop Resolve(int id) => id > 0 ? items[id] : new Prop(-1, 0);
         var cfg = BaseSingleTon<ConfigManager>.Instance;
         var hots = p.HotIds.Select(id => cfg.cfgHot[id]).ToList();
+        var lockedAromas = p.LockedAromaIds.Select(id => cfg.cfgAromaTherapy[id]).ToList();
         var d = run.Personal(2);
         d.CurTaskID = p.TaskId;
         d.CurDataIndex = p.AwardIndex;
         d.CurData3 = p.CurData3;
-        d.HeroHp = p.Hp;
+        // Native setters also update Player.Instance, which may still be the
+        // previous scene's player. Player.Init consumes the snapshot below.
+        d.勇者模式血量上限 = p.HeroHpCap;
+        d.m_HeroHp = p.Hp;
         d.HeroExp = p.HeroExp;
-        // Player.Init applies CurLevelSave1 through the native two-cap clamp.
-        // Restore both caps before activation. Avoid the ambient HeroLevel
-        // setter while the previous scene may still own Player.Instance.
         d.勇者模式等级上限 = p.HeroLevelCap;
         d.勇者模式等级上限1 = p.HeroLevelCap1;
         d.m_HeroLevel = p.HeroLevel;
-        d.HeroSnowflakeFragment = p.SnowflakeFragment;
-        d.CoinInner = p.CoinInner;
+        d.m_HeroSnowflakeFragment = p.SnowflakeFragment;
+        d.CoinInner = d.CoinInner1 = p.CoinInner;
         d.CoinTotal = p.CoinTotal;
         d.CurKnapsack = p.Knapsack.Select(x => items[x.UniqueId]).ToList();
         d.CurSpellCard = p.SpellCardUniqueIds.Select(Resolve).ToList();
@@ -420,6 +451,15 @@ internal static class HeroDualCombatBridge
         d.CurEquipSpellCards = p.CurEquipSpellUniqueIds.Select(Resolve).ToList();
         d.CurHots = hots;
         d.当前香薰 = p.AromaIds.ToList();
+        // Player.Init reads the applied effects separately from the menu lists.
+        // Replaying the departure routine here would grant starting items twice.
+        d.HotProp = p.HotPropIds.ToList();
+        d.当前已锁香薰 = lockedAromas;
+        d.勇者模式禁疗 = p.HealingDisabled ? 1 : 0;
+        d.战前等级不低于3 = p.MinimumLevelThree ? 1 : 0;
+        d.局内代币获取倍率 = p.CoinRate;
+        d.不消耗符卡概率 = p.FreeSpellChance;
+        d.本关死亡次数 = p.StageDeaths;
         run.OwnerUniqueIdIndex(2) = p.UniqueIdIndex;
         HeroEndgame.SavePersonalSnapshot(d);
         pendingLifeline = p.LifelineAvailable;
@@ -456,7 +496,16 @@ internal static class HeroDualCombatBridge
     {
         // A scene-first fallback frame may already have disabled the native panel and spell controls.
         CoopHud.Clear();
-        Plugin.Instance.StartCoroutine(SpawnAfterCleanup(run, latch.Attempt, retry));
+        var attempt = latch.Attempt;
+        // An exception after the first yield otherwise leaves the host waiting
+        // forever for a HeroCombatReady that the guest cannot send.
+        Plugin.Instance.StartCoroutine(TransitionCoroutine.Run(SpawnAfterCleanup(run, attempt, retry), error =>
+        {
+            if (attempt != latch.Attempt || CoopSession.HeroInFlow != run || run.Leaving) return;
+            Plugin.Log.LogError("HERO local P2 initialization failed: " + error);
+            CoopSession.Starting = false;
+            Plugin.Instance.LeaveRoom();
+        }).GetEnumerator());
     }
 
     private static System.Collections.IEnumerator SpawnAfterCleanup(HeroRun run, Guid attempt, bool retry)
@@ -467,7 +516,8 @@ internal static class HeroDualCombatBridge
         if (!PreparingGuest || attempt != latch.Attempt || run.Leaving || Plugin.Instance.LeavingRoom ||
             CoopSession.HeroInFlow != run || NetworkSession.Instance?.Epoch != latch.Epoch) yield break;
         if (ActorContexts.Primary != null && !ActorContexts.Primary.Player) ActorContexts.Reset();
-        if (ActorContexts.Primary != null) yield break;
+        if (ActorContexts.Primary is { Id:2 }) yield break; // Duplicate OnEnter before Player.Start.
+        if (ActorContexts.Primary != null) throw new InvalidOperationException("Unexpected actor before Hero P2 spawn");
         run.Bind(2);
         // ClientBattlePatch skips the host encounter and intro. Player.Start
         // and PlayerNormal must already see a battle when P2 is activated.
@@ -486,6 +536,10 @@ internal static class HeroDualCombatBridge
             var player = root.GetComponentInChildren<Player>(true);
             var actor = ActorContexts.Register(player, 2);
             actor.Data = run.Personal(2);
+            // The sole actor takes Enter's ambient fast path. Install P2's
+            // clean player state (including shield slots) before activation,
+            // without overwriting this machine's focus or input state.
+            ActorFields.ApplyPlayer(actor.State);
             var position = retry ? row.playerRestartPos : row.playerInitPos;
             if (!string.IsNullOrEmpty(position)) player.transform.position = ToolFun.StringToV2(position);
             using (actor.Enter()) root.transform.SetParent(null, true);
@@ -498,10 +552,18 @@ internal static class HeroDualCombatBridge
 
     internal static void Prepared(Player player)
     {
-        if (!PreparingGuest || player != Player.Instance ||
-            !guestGate.Advance(latch.Epoch, latch.Attempt, GuestCombatState.LocalP2Prepared)) return;
+        if (!PreparingGuest || player != Player.Instance) return;
+        // A guest without a damage collider cannot publish any poses. Do not
+        // acknowledge readiness and leave the host with an invisible partner.
+        if (!HeroDualCombatSync.Prepare(player))
+        {
+            Plugin.Log.LogError("HERO local P2 has no PlayerCore collider");
+            CoopSession.Starting = false;
+            Plugin.Instance.LeaveRoom();
+            return;
+        }
+        if (!guestGate.Advance(latch.Epoch, latch.Attempt, GuestCombatState.LocalP2Prepared)) return;
         localPlayer = player;
-        HeroDualCombatSync.Prepared(player);
         var ready = HeroCombatWire.WriteReady(latch.Epoch, latch.Attempt);
         NetworkSession.Instance!.Send(Message.HeroCombatReady, writer => writer.Put(ready));
         var battle = BaseSingleTon<BattleManager>.Instance;
@@ -518,62 +580,62 @@ internal static class HeroDualCombatBridge
     {
         using var scope = guest.Enter();
         var player = guest.Player;
+        var d = run.Personal(2);
+        bool dead = guest.Dead || !CoopSession.Host && (life.GuestDead || player.IsDie);
+        // HeroLifeline swaps the native flag for host actors only.
+        bool lifeline = CoopSession.Host ? guest.LifelineAvailable : BaseSingleTon<BattleManager>.Instance.GZZY;
         return new HeroBattleResultPacket {
-            Epoch=latch.Epoch, Attempt=latch.Attempt, Facts=Facts(guest), Dead=guest.Dead,
-            FinalHp=guest.Dead ? 0 : player.CurHP, FinalLevel=player.CurLevel, FinalExp=player.CurExp,
-            FinalFragment=player.SnowflakeFragment, LifelineAvailable=guest.LifelineAvailable,
-            EquipSpellTimes1=run.Personal(2).CurEquipSpellCards.Select(p => p.Times1).ToArray()
+            Epoch=latch.Epoch, Attempt=latch.Attempt, Facts=Facts(guest), Dead=dead,
+            FinalHp=dead ? 0 : player.CurHP, FinalLevel=player.CurLevel, FinalExp=player.CurExp,
+            FinalFragment=Math.Max(0, player.SnowflakeFragment), LifelineAvailable=lifeline,
+            FinalCoinInner=Math.Max(0, d.CoinInner), FinalCoinTotal=d.CoinTotal,
+            EquipSpellTimes1=d.CurEquipSpellCards.Take(4).Select(p => Math.Max(0, p.Times1)).ToArray()
         };
     }
 
     internal static bool SendGuestResult(NetworkSession room, HeroRun run)
     {
         if (!Enabled || room.Host || !DualActive || guestGate.State == GuestCombatState.ResultSent ||
+            !resultRequested && (!life.GuestDead || reportedDown) ||
             room.Epoch != latch.Epoch || run.Camp.Phase != CampPhase.Fighting || !room.Connected) return false;
-        if (!localPlayer || localPlayer != Player.Instance || guestGate.State < GuestCombatState.LocalP2Prepared)
+        if (!localPlayer || localPlayer != Player.Instance || guestGate.State < GuestCombatState.LocalP2Prepared ||
+            GuestActor is not CoopActor guest || guest.Player != localPlayer)
         {
             Plugin.Log.LogInfo("HERO dual fallback: replica-only guest has no local P2 facts");
             return false;
         }
+        // ResolveHitAsync waits before applying damage and HitTimes. A result
+        // request can follow the hit in the same network poll. Freeze P2 only
+        // after that hit or its native lifeline has actually settled.
+        if (!life.GuestDead && (guest.Player.m_Hiting || guest.Player.复活中))
+        {
+            resultRequested = true;
+            return false;
+        }
         if (guestGate.State == GuestCombatState.LocalP2Prepared)
             guestGate.Advance(room.Epoch, latch.Attempt, GuestCombatState.Fighting);
-        var player = localPlayer!;
-        var battle = BaseSingleTon<BattleManager>.Instance;
-        bool dead = life.GuestDead || player.IsDie;
-        var packet = new HeroBattleResultPacket {
-            Epoch = latch.Epoch, Attempt = latch.Attempt,
-            Facts = new HeroBattleFacts {
-                HitTimes = Player.HitTimes, AllStageNoHit = Player.AllStageNoHit, AllStageNoKill = Player.AllStageNoKill,
-                HeroPropAward = JieSuan_Temp.m_Instance?.PropAward ?? 0, UsedDreamDiary = battle.用过梦日记,
-                DelItemID = Player.DelItemID.ToArray()
-            },
-            Dead = dead, FinalHp = dead ? 0 : player.CurHP,
-            FinalLevel = player.CurLevel, FinalExp = player.CurExp, FinalFragment = player.SnowflakeFragment,
-            LifelineAvailable = battle.GZZY,
-            EquipSpellTimes1 = run.Personal(2).CurEquipSpellCards.Take(4).Select(p => p.Times1).ToArray()
-        };
+        // A downed player still earns XP from a stage break and shots in flight.
+        // Keep the actor's property setters available until the ordered victory request.
+        var packet = CaptureResult(run, guest);
+        packet.Provisional = !resultRequested;
         var bytes = HeroCombatWire.WriteResult(packet);
         room.Send(Message.HeroCombatResult, writer => writer.Put(bytes));
-        guestGate.Advance(room.Epoch, latch.Attempt, GuestCombatState.ResultSent);
-        // Preserve epoch, core and life sequence for the host's 15s revive.
-        if (!dead) HeroDualCombatSync.Reset();
+        resultRequested = false;
+        if (packet.Provisional) reportedDown = true;
+        else
+        {
+            guestGate.Advance(room.Epoch, latch.Attempt, GuestCombatState.ResultSent);
+            HeroDualCombatSync.Reset();
+        }
 #if THOIFNET_TEST
-        if (HeroPhase6ObsTest.Active) HeroPhase6ObsTest.Record("HeroCombatResult.sent", new { latch.Attempt, dead });
+        if (HeroPhase6ObsTest.Active) HeroPhase6ObsTest.Record("HeroCombatResult.sent", new { latch.Attempt, dead = packet.Dead });
 #endif
         return true;
     }
 
-    // WorldReplication already interpolates the host anchor for the guest.
-    // The native intro transports P1 from playerInitPos into the arena, but
-    // it never runs on the guest. Join P1 once when controls open.
-    private static readonly Func<WorldReplication, int, float, UnityEngine.Vector3> anchor =
-        HarmonyLib.AccessTools.MethodDelegate<Func<WorldReplication, int, float, UnityEngine.Vector3>>(
-            HarmonyLib.AccessTools.Method(typeof(WorldReplication), "Reference"));
-
     internal static void Tick(NetworkSession room, HeroRun run)
     {
         if (run.Leaving || Plugin.Instance.LeavingRoom || room.Epoch != latch.Epoch || !room.Connected) return;
-        HeroDualCombatSync.Tick(room, run);
         if (!room.Host)
         {
             if (run.Camp.Phase == CampPhase.Fighting && guestGate.State == GuestCombatState.LocalP2Prepared &&
@@ -585,23 +647,34 @@ internal static class HeroDualCombatBridge
                 Player.PlayerCantOprate = localPlayer!.CantOparate = localPlayer.StaticTime = 0;
                 Player.CanShoot = Player.CanLevelShoot = Player.CanFukaShoot = true;
                 localPlayer.CanFly = 1;
-                var at = anchor(room.World, 1, room.Timing.RenderTime);
+                // The guest skips P1's native intro transport into the arena.
+                var at = room.World.Reference(1, room.Timing.RenderTime);
                 localPlayer.transform.position = at;
                 Player.Rigidbody2D.position = at;
                 Player.Rigidbody2D.linearVelocity = UnityEngine.Vector2.zero;
                 localPlayer.Free(true, false);
                 BattlePanel.Instance.Show();
             }
+            // The host must never use P2's pre-intro spawn as a collision target.
+            if (guestGate.State >= GuestCombatState.Fighting) HeroDualCombatSync.Tick(room, run);
             // Send the downed life reliably even if its last pose was lost.
-            if ((resultRequested || life.GuestDead && guestGate.State == GuestCombatState.Fighting) &&
+            if ((resultRequested || life.GuestDead && !reportedDown && guestGate.State == GuestCombatState.Fighting) &&
                 run.Camp.Phase == CampPhase.Fighting)
-            {
-                resultRequested = false;
                 SendGuestResult(room, run);
+            return;
+        }
+        HeroDualCombatSync.Tick(room, run);
+        if (pendingSettlement != HeroVictoryKind.None)
+        {
+            if (!Plugin.Instance.Paused && run.Camp.Phase == CampPhase.Fighting)
+            {
+                hostWait += UnityEngine.Time.unscaledDeltaTime;
+                Settle(run, pendingSettlement);
             }
             return;
         }
-        if (run.Camp.Phase != CampPhase.Fighting || !latch.TakeTimeout(UnityEngine.Time.realtimeSinceStartupAsDouble)) return;
+        if (run.Camp.Phase != CampPhase.Fighting ||
+            !latch.TakeTimeout(UnityEngine.Time.realtimeSinceStartupAsDouble, Plugin.Instance.Paused)) return;
         if (hostSnapshot == null)
         {
             Plugin.Log.LogError("HERO dual result timeout: neither peer supplied P2 facts, closing without live capture");
@@ -621,8 +694,14 @@ internal static class HeroDualCombatBridge
             run.PairBoundary.ActiveAttempt != latch.Attempt.ToString("N")) return false;
         if (latch.P1Ready) return true;
         HeroDualCombatSync.Reset();
-        var host = ActorContexts.Actors[0];
-        using (host.Enter()) run.BattleFacts[0] = Facts(host);
+        // Even a downed peer must report again after the last XP credit.
+        // A late provisional result cannot satisfy the victory latch.
+        if (DownedGuestSubmitted && !RetireDeathReport(run))
+        {
+            Plugin.Log.LogError("HERO stale death report at victory");
+            Plugin.Instance.LeaveRoom();
+            return true;
+        }
         run.PairBoundary.RecordPeerResult(1, run.PairBoundary.ActiveAttempt);
         var (status, kind) = latch.Victory(room.Epoch, latch.Attempt,
             isFinal ? HeroVictoryKind.Final : HeroVictoryKind.Ordinary);
@@ -645,12 +724,32 @@ internal static class HeroDualCombatBridge
 
     private static void Settle(HeroRun run, HeroVictoryKind kind)
     {
+        var host = ActorContexts.Actors[0];
+        // The last projectile and the boss defeat may share a frame. Let
+        // ResolveHitAsync finish and account for any native revival before payout.
+        if (!host.Dead && (host.Player.复活中 || host.Player.m_Hiting && host.Player.CurHP > 0) &&
+            hostWait < HeroResultHandoverLatch.PeerWaitSeconds)
+        {
+            pendingSettlement = kind;
+            return;
+        }
+        pendingSettlement = HeroVictoryKind.None;
+        using (host.Enter()) run.BattleFacts[0] = Facts(host);
         var packet = staged!;
         var d = run.Personal(2);
-        d.HeroHp = packet.FinalHp;
+        // Only the host runs Boss. A broken stage rules out a no-attack
+        // bonus for both players, even if P2 submitted before the break.
+        if (run.BattleFacts[0]?.AllStageNoKill == 0) packet.Facts.AllStageNoKill = 0;
+        // After the first battle, native setters also change Player.Instance
+        // (P1) and clamp against the ambient save. Keep P2's caps and match
+        // RestoreActor's one HP when a downed player survives a normal victory.
+        float hp = packet.Dead && kind == HeroVictoryKind.Ordinary ? 1 : packet.FinalHp;
+        d.m_HeroHp = UnityEngine.Mathf.Clamp(hp, 0, d.勇者模式血量上限);
         d.HeroExp = packet.FinalExp;
-        d.HeroSnowflakeFragment = packet.FinalFragment;
-        d.HeroLevel = packet.FinalLevel;
+        d.m_HeroSnowflakeFragment = packet.FinalFragment;
+        d.m_HeroLevel = UnityEngine.Mathf.Clamp(packet.FinalLevel, 0, Math.Min(d.勇者模式等级上限, d.勇者模式等级上限1));
+        d.CoinInner = d.CoinInner1 = packet.FinalCoinInner;
+        d.CoinTotal = packet.FinalCoinTotal;
         for (int i = 0; i < 4; i++) d.CurEquipSpellCards[i].Times1 = packet.EquipSpellTimes1[i];
         if (GuestActor is CoopActor guest)
         {

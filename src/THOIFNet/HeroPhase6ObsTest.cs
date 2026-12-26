@@ -20,7 +20,7 @@ internal static class HeroPhase6ObsTest
     private static bool fighting;
     private static bool guestHudSeen;
     private static bool twoBattles, smoke;
-    private static bool disconnect;
+    private static bool disconnect, effects;
     private static int captures, captureCalls, closeCalls, scaleUpdatesSkipped, scaleShowsSkipped, scaleUnexpected;
     private static CoopActor? guestP2;
 
@@ -75,6 +75,8 @@ internal static class HeroPhase6ObsTest
     private static void ResultWire(Message type, byte[] bytes)
     {
         if (smoke && CoopSession.Host && type == Message.HeroCombatResult) CombatSmoke.Result(bytes);
+        if (effects && CoopSession.Host && type == Message.HeroCombatResult)
+            Record("worldUses", new { HeroCombatWire.ReadResult(bytes).EquipSpellTimes1 });
         if (type == Message.HeroCombatResult)
             Record("resultWire", new { message = (int)type, length = bytes.Length });
     }
@@ -90,6 +92,7 @@ internal static class HeroPhase6ObsTest
             Knapsack = d.CurKnapsack.Select(p => new { p.ID, p.UniqueID }).ToArray(),
             CurEquipProps = d.CurEquipProps.Select(Slot).ToArray(),
             CurEquipSpellCards = d.CurEquipSpellCards.Select(Slot).ToArray(),
+            spellUses = d.CurEquipSpellCards.Select(p => p?.Times1).ToArray(),
             d.HeroHp, d.HeroLevel, d.CoinInner, d.CoinTotal });
     }
 
@@ -179,6 +182,7 @@ internal static class HeroPhase6ObsTest
             "AAA" => gate.HostGrantDone ? "AAA.P2" : "AAA.P1",
             _ => __originalMethod.Name
         };
+        if (effects && name == nameof(HeroFirstGrantBarrier.CompleteGuestGrant)) WorldEffects.Equip();
         Record(name, new { gate.PendingFirstGrants, gate.HostGrantDone, gate.GuestGrantDone,
             gate.DeferredBattleLevel, P1 = Snapshot(run.Personal(1)), P2 = Snapshot(run.Personal(2)) });
     }
@@ -394,6 +398,9 @@ internal static class HeroPhase6ObsTest
         private static float damage;
         private static Bullet? contact;
         private static uint contactLife, bulletHitId;
+        private static uint receivingHitId, nativeHitId;
+        private static float hpBeforeHit;
+        private static int countBeforeHit;
         private static bool blockable, recycled;
         private static int realGuest78HitTimes = -1, allStageNoHit = -1;
         private static int calcMatches, walletMatches;
@@ -471,6 +478,7 @@ internal static class HeroPhase6ObsTest
 
         private static void AfterReceive()
         {
+            receivingHitId = 0;
             if (!driving || guestRevived || (uint)Field("lifeSeq") != 2) return;
             guestRevived = true;
             var actor = ActorContexts.Actors.Single();
@@ -600,19 +608,18 @@ internal static class HeroPhase6ObsTest
         private static void Entered(int collider, uint lifetime, bool __result)
         {
             if (!driving || !__result) return;
-            contact = null;
-            foreach (var bullet in UnityEngine.Object.FindObjectsByType<Bullet>(FindObjectsSortMode.None))
+            var source = ((List<Collider2D>)Field("overlaps")).First(c => c && c.GetInstanceID() == collider);
+            var bullet = source.GetComponentInParent<Bullet>();
+            contact = bullet && bullet.isFromEnemy && bullet.LifecycleVersion == lifetime ? bullet : null;
+            if (contact)
             {
-                if (!bullet.isFromEnemy || bullet.LifecycleVersion != lifetime ||
-                    !bullet.GetComponentsInChildren<Collider2D>().Any(c => c.GetInstanceID() == collider)) continue;
-                contact = bullet;
                 contactLife = lifetime;
-                blockable = bullet.CanBeBlockByPlayer;
+                blockable = contact!.CanBeBlockByPlayer;
                 recycled = false;
-                break;
             }
             var pose = (HeroPeerPosePacket)AccessTools.Field(sync, "pose").GetValue(null);
-            Record("contactEdge", new { collider, lifetime, enemyBullet = contact != null, bullet = contact?.name,
+            Record("contactEdge", new { collider, source.name, source.tag, source.gameObject.layer, source.isTrigger,
+                lifetime, enemyBullet = contact != null, bullet = contact?.name,
                 blockable = contact && blockable, pose.CoreX, pose.CoreY, pose.CoreRadius, pose.Invincible, pose.InvincibleTime });
         }
 
@@ -649,8 +656,13 @@ internal static class HeroPhase6ObsTest
             if (a.Kind == HeroCombatSyncKind.PeerHit)
             {
                 hits++;
-                if (contact) bulletHitId = a.HitId;
-                Record("peerHitSent", new { a.Epoch, a.LifeSeq, a.HitId, a.Amount, a.InstantKill, enemyBullet = contact != null });
+                if (contact)
+                {
+                    bulletHitId = a.HitId;
+                    Mark("smokeBullet" + bulletHitId);
+                }
+                Record("peerHitSent", new { a.Epoch, a.LifeSeq, a.HitId, a.Amount, a.InstantKill,
+                    kind = a.HitKind.ToString(), enemyBullet = contact != null });
             }
         }
 
@@ -667,6 +679,8 @@ internal static class HeroPhase6ObsTest
                 Record("creditReceived", new { a.ShotId, a.Exp });
             if (a.Kind == HeroCombatSyncKind.PeerHit)
             {
+                receivingHitId = a.HitId;
+                nativeHitId = 0;
                 receivedHits++;
                 Record("peerHitReceived", new { a.HitId, a.Amount, a.InstantKill });
             }
@@ -674,9 +688,12 @@ internal static class HeroPhase6ObsTest
 
         private static void NativeHit(Collider2D collision, int damage)
         {
-            if (!seeking || collision != null) return;
+            if (!seeking || collision != null || receivingHitId == 0) return;
+            nativeHitId = receivingHitId;
+            hpBeforeHit = Player.Instance.CurHP;
+            countBeforeHit = Player.HitTimes;
             nativeHits++;
-            Record("nativeHit", new { damage, Player.HitTimes, Player.Instance.CurHP, Player.Instance.Invincible });
+            Record("nativeHit", new { nativeHitId, damage, Player.HitTimes, Player.Instance.CurHP, Player.Instance.Invincible });
         }
 
         internal static void Result(byte[] bytes)
@@ -788,7 +805,7 @@ internal static class HeroPhase6ObsTest
                     proxyShotsSpawned = proxies, peerDamage, damage, echoChecks, echoes, shotPassed });
                 Mark("smokeSeek");
                 yield return Wait("P2 hit probe", () => Seen("smokeHit"));
-                hitPassed = hits > 0 && bulletHitId > 0 && (!blockable || recycled);
+                hitPassed = hits > 0 && bulletHitId > 0 && Seen("smokeDamage" + bulletHitId) && (!blockable || recycled);
                 Record("hostHit", new { proxyHitsSent = hits, bulletHitId, blockable, recycled, hitPassed });
                 Mark("smokeDone");
             }
@@ -856,7 +873,22 @@ internal static class HeroPhase6ObsTest
                 player.Invincible = false;
                 int moves = 0;
                 float begin = Time.realtimeSinceStartup;
-                while (Time.realtimeSinceStartup - begin < 24 && player.CurHP >= p2HpBefore)
+                // An environmental hit is a real HP loss, but it proves nothing
+                // about bullet contact. Keep the original time budget and leave
+                // one HP for the separate death/revival probe.
+                uint checkedHit = 0;
+                bool bulletDamage = false;
+                bool BulletDamagedP2()
+                {
+                    if (nativeHitId == 0) return false;
+                    if (nativeHitId != checkedHit && player.CurHP < hpBeforeHit && Player.HitTimes > countBeforeHit)
+                    {
+                        checkedHit = nativeHitId;
+                        bulletDamage = Seen("smokeBullet" + checkedHit);
+                    }
+                    return bulletDamage;
+                }
+                while (Time.realtimeSinceStartup - begin < 24 && player.CurHP > 1 && !BulletDamagedP2())
                 {
                     Vector2 center = Player.Heart.position;
                     if (Time.realtimeSinceStartup - begin > .45f && NearestBullet(room.World, center) is Vector2 target)
@@ -869,9 +901,10 @@ internal static class HeroPhase6ObsTest
                 }
                 var p2HpAfter = player.CurHP;
                 var p2HitTimesAfter = Player.HitTimes;
-                hitPassed = receivedHits > 0 && nativeHits > 0 && p2HpAfter < p2HpBefore &&
+                hitPassed = BulletDamagedP2() && receivedHits > 0 && nativeHits > 0 && p2HpAfter < p2HpBefore &&
                     p2HitTimesAfter > p2HitTimesBefore && player.InvincibleTime > 0;
-                Record("guestHit", new { p2HpBefore, p2HpAfter, p2HitTimesBefore, p2HitTimesAfter, moves,
+                if (hitPassed) Mark("smokeDamage" + nativeHitId);
+                Record("guestHit", new { p2HpBefore, p2HpAfter, p2HitTimesBefore, p2HitTimesAfter, moves, nativeHitId,
                     receivedHits, nativeHits, player.InvincibleTime, Player.AllStageNoHit, hitPassed });
                 seeking = false;
                 player.InvincibleTime = 3;
@@ -900,6 +933,181 @@ internal static class HeroPhase6ObsTest
         }
     }
 
+    // Exercise the live dual-client path before the normal 6g-cut transition.
+    // Only the guest triggers events. Count removals inside Receive so unrelated
+    // collisions, offscreen recycling and later frames cannot satisfy the probe.
+    private static class WorldEffects
+    {
+        private static int cleared, auxiliary, freezeEvents, frozen;
+        private static bool observingFreeze, passed;
+        private static readonly FieldInfo focus = AccessTools.Field(typeof(InputMgr), "s_WindowFocused");
+
+        internal static void Equip()
+        {
+            var guest = ActorContexts.Actors.Single(a => a.Id == 2);
+            using var scope = guest.Enter();
+            // Reward generation looks up every item in the Hero shop. The
+            // corresponding base-game spells (5 and 9) are not Hero items.
+            const int stormId = 19, zeroId = 22;
+            var shop = BaseSingleTon<ConfigManager>.Instance.cfgShopItem.AllConfigs;
+            Check(shop.Any(row => row.id == stormId && row.type == 3) &&
+                shop.Any(row => row.id == zeroId && row.type == 3), "Hero spell shop rows");
+            var storm = Player.AddItem(stormId, autoEquip:false);
+            var zero = Player.AddItem(zeroId, autoEquip:false);
+            Record("worldLoadout", new { stormId, zeroId, stormUses = storm.Times1, zeroUses = zero.Times1 });
+            guest.Data.CurEquipSpellCards[0] = storm;
+            guest.Data.CurEquipSpellCards[1] = zero;
+        }
+
+        internal static void Observe(Harmony harmony)
+        {
+            harmony.Patch(AccessTools.Method(typeof(HeroDualCombatSync), "Receive"),
+                new HarmonyMethod(typeof(WorldEffects), nameof(BeforeEffect)),
+                new HarmonyMethod(typeof(WorldEffects), nameof(AfterEffect)));
+            harmony.Patch(AccessTools.Method(typeof(Bullet), "JueDuiLingDu"),
+                new HarmonyMethod(typeof(WorldEffects), nameof(BeforeFreeze)),
+                new HarmonyMethod(typeof(WorldEffects), nameof(AfterFreeze)));
+        }
+
+        // A disarm pose can arrive before the freeze event. In either order,
+        // require the native handler to retire an actual, eligible enemy bullet.
+        private static void BeforeFreeze(Bullet __instance, out bool __state) =>
+            __state = observingFreeze && __instance.isFromEnemy && __instance.CanBeDestoryByShockwave &&
+                !__instance.isDestoryed && __instance.gameObject.activeInHierarchy;
+
+        private static void AfterFreeze(Bullet __instance, bool __state)
+        {
+            if (__state && (!__instance || __instance.isDestoryed || !__instance.gameObject.activeInHierarchy))
+                frozen++;
+        }
+
+        private static Bullet[] Targets() => UnityEngine.Object.FindObjectsByType<Bullet>(FindObjectsSortMode.None)
+            .Where(b => b && b.isFromEnemy && !b.isDestoryed && b.gameObject.activeInHierarchy).ToArray();
+
+        private static void BeforeEffect(NetworkSession room, Message type, LiteNetLib.Utils.NetDataReader reader,
+            out (HeroPeerAction action, Bullet[]? targets) __state)
+        {
+            __state = default;
+            if (type != Message.HeroCombatSync || CoopSession.Hero?.Level != 5001) return;
+            var copy = new byte[reader.AvailableBytes];
+            Buffer.BlockCopy(reader.RawData, reader.Position, copy, 0, copy.Length);
+            if (HeroCombatSyncCodec.Read(new LiteNetLib.Utils.NetDataReader(copy), room.Epoch, 1, out var action) &&
+                action.Kind is HeroCombatSyncKind.PeerClear or HeroCombatSyncKind.PeerAuxiliaryClear or HeroCombatSyncKind.PeerFreeze)
+                __state = (action, Targets());
+        }
+
+        private static void AfterEffect((HeroPeerAction action, Bullet[]? targets) __state)
+        {
+            var (action, targets) = __state;
+            if (targets == null) return;
+            int removed = targets.Count(b => !b || b.isDestoryed || !b.gameObject.activeInHierarchy);
+            if (action.Kind == HeroCombatSyncKind.PeerClear && action.ClearRadius == 32) cleared += removed;
+            if (action.Kind == HeroCombatSyncKind.PeerAuxiliaryClear && action.ClearRadius == 31) auxiliary += removed;
+            if (action.Kind == HeroCombatSyncKind.PeerFreeze) freezeEvents++;
+            Record("worldEffect", new { kind = action.Kind.ToString(), action.EffectId, action.PosX, action.PosY,
+                action.ClearRadius, before = targets.Length, removed });
+        }
+
+        private static IEnumerator Cast(CoopActor actor, int slot)
+        {
+            var player = actor.Player;
+            var normal = player.PlayerNormal;
+            using (actor.Enter())
+            {
+                player.FreeSpellCardTimes = 1;
+                normal.FukaCdQ = normal.FukaCdE = -1;
+            }
+            float deadline = Time.realtimeSinceStartup + 10;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                using (actor.Enter())
+                    if (normal.SkillReady(slot) && !player.IsSpellActionBlocked) break;
+                yield return null;
+            }
+            if (slot == 1)
+            {
+                // Wait out the storm animation before the host looks for targets.
+                Mark("freezeReady");
+                yield return Wait("absolute zero targets", () => Seen("freeze"));
+            }
+            using var scope = actor.Enter();
+            bool oldFocus = InputMgr.m_Focus;
+            var oldWindow = focus.GetValue(null);
+            try
+            {
+                InputMgr.m_Focus = true;
+                focus.SetValue(null, true);
+                Record("worldCast", new { slot, actor.Data.Q, actor.Data.E, ready = normal.SkillReady(slot),
+                    player.IsSpellActionBlocked, InputMgr.AcceptsBackgroundInput });
+                AccessTools.Method(typeof(PlayerNormal), "ReleaseSkill", new[] { typeof(int), typeof(bool) })
+                    .Invoke(normal, new object[] { slot, false });
+                Record("worldCastResult", new { slot, PlayerNormal.Q, PlayerNormal.E, player.EnemyBulletSpeedRate,
+                    player.JiaoXie, uses = actor.Data.CurEquipSpellCards[slot].Times1 });
+            }
+            finally
+            {
+                InputMgr.m_Focus = oldFocus;
+                focus.SetValue(null, oldWindow);
+            }
+        }
+
+        internal static IEnumerator Run(bool host)
+        {
+            var actor = ActorContexts.Actors.Single();
+            using (actor.Enter()) actor.Player.InvincibleTime = 100;
+            if (!host)
+            {
+                yield return Wait("player clear targets", () => Seen("playerClear"));
+                using (actor.Enter()) EventMgr.ExecuteEvent(EventName.DesPlayerRadiusEnemyBullets, new object[] { 32f });
+                yield return Wait("auxiliary clear targets", () => Seen("auxiliaryClear"));
+                using (actor.Enter()) EventMgr.ExecuteEvent(EventName.QLBJZD, new object[] { new Vector3(2, 1, 0), 31f });
+                yield return Wait("storm", () => Seen("storm"));
+                yield return Cast(actor, 0);
+                yield return Cast(actor, 1);
+                yield return Wait("host observed effects", () => Seen("effectsDone"));
+                yield break;
+            }
+
+            IEnumerator WithTargets(string signal, Func<bool> observed)
+            {
+                float deadline = Time.realtimeSinceStartup + 12;
+                while (Time.realtimeSinceStartup < deadline && !Targets().Any(b => b.CanBeDestoryByShockwave))
+                    yield return new WaitForSecondsRealtime(.05f);
+                Mark(signal);
+                deadline = Time.realtimeSinceStartup + 3;
+                while (!observed() && Time.realtimeSinceStartup < deadline) yield return null;
+            }
+
+            yield return WithTargets("playerClear", () => cleared > 0);
+            yield return WithTargets("auxiliaryClear", () => auxiliary > 0);
+            Mark("storm");
+            float until = Time.realtimeSinceStartup + 14;
+            while (Player.Instance.EnemyBulletSpeedRate >= 1 && Time.realtimeSinceStartup < until) yield return null;
+            float speed = Player.Instance.EnemyBulletSpeedRate;
+            yield return Wait("guest ready for absolute zero", () => Seen("freezeReady"));
+            observingFreeze = true;
+            float disarm = 0;
+            yield return WithTargets("freeze", () =>
+            {
+                disarm = Mathf.Max(disarm, Player.Instance.JiaoXie);
+                return disarm > 0 && freezeEvents > 0 && frozen > 0;
+            });
+            observingFreeze = false;
+            float ownSpeed, ownDisarm;
+            using (actor.Enter())
+            {
+                ownSpeed = actor.Player.EnemyBulletSpeedRate;
+                ownDisarm = actor.Player.JiaoXie;
+            }
+            passed = cleared > 0 && auxiliary > 0 && speed < ownSpeed && disarm > ownDisarm &&
+                freezeEvents == 1 && frozen > 0;
+            Record("worldChecks", new { cleared, auxiliary, speed, disarm, ownSpeed, ownDisarm, freezeEvents, frozen, passed });
+            Mark("effectsDone");
+        }
+
+        internal static void Verify() => Check(passed, "5001 remote clear, storm and absolute zero");
+    }
+
     private static void Install(bool host)
     {
         Active = true;
@@ -908,6 +1116,7 @@ internal static class HeroPhase6ObsTest
             Environment.GetEnvironmentVariable("THOIFNET_PHASE6_TRACE_TWEEN") == "1")
             TweenTrace.Install(harmony);
         if (smoke) CombatSmoke.Install(harmony, host);
+        if (effects && host) WorldEffects.Observe(harmony);
         HarmonyMethod Hook(string name) => new(typeof(HeroPhase6ObsTest), name);
         harmony.Patch(AccessTools.Method(typeof(HeroPairStore), "Adopt"), Hook(nameof(BeforeAdopt)), Hook(nameof(Revision)));
         harmony.Patch(AccessTools.Method(typeof(HeroPairStore), "Persist"), Hook(nameof(StartWrite)), Hook(nameof(Persist)));
@@ -1083,6 +1292,7 @@ internal static class HeroPhase6ObsTest
         CheckSettlement(restored);
         Mark("diskChecked" + room.Host);
         yield return Wait("both journals checked", () => Seen("diskChecked" + !room.Host));
+        if (effects && room.Host) WorldEffects.Verify();
         Complete(restored);
 
         void CheckSettlement(HeroPairStore journal)
@@ -1180,7 +1390,8 @@ internal static class HeroPhase6ObsTest
         var scenario = Environment.GetEnvironmentVariable("THOIFNET_PHASE6_OBS") == "1"
             ? Environment.GetEnvironmentVariable("THOIFNET_PHASE6_SCENARIO") : null;
         smoke = scenario == "6h-smoke";
-        disconnect = scenario == "6g-cut";
+        effects = scenario == "6g-effects";
+        disconnect = effects || scenario == "6g-cut";
         twoBattles = disconnect || scenario == "6df";
         Install(room.Host);
         Record("start", new { Stopwatch.Frequency, AudioListener.volume, room.Host });
@@ -1235,6 +1446,7 @@ internal static class HeroPhase6ObsTest
             Mark("battle1" + room.Host);
             yield return Wait("both first battles", () => Seen("battle1" + !room.Host));
             if (smoke) yield return CombatSmoke.Run(room);
+            if (effects) yield return WorldEffects.Run(room.Host);
         }
         else if (twoBattles) yield return RetryBattle(room, run);
         // Match HeroTwoBattlesTest's controlled win.

@@ -19,6 +19,21 @@ void Reject(Action action,string name)
     catch(InvalidDataException) {assertions++;return;}
     throw new Exception("FAIL: "+name+" was accepted");
 }
+var writer=new NetDataWriter();
+if (args is ["--hero-packets"])
+{
+    HeroCombatSyncChecks(packetsOnly:true);
+    Console.WriteLine("PASS: "+assertions+" Hero combat packet assertions");
+    return;
+}
+if (args is ["--hero-dual"])
+{
+    HeroGuestRevivalChecks();
+    HeroCombatSyncChecks();
+    HeroHandoverChecks();
+    Console.WriteLine("PASS: "+assertions+" Hero dual combat assertions");
+    return;
+}
 if(args is ["--pair-startup-fixtures",var fixtureDirectory])
 {
     PairStoreChecks.CreateStartupFixtures(fixtureDirectory);
@@ -274,7 +289,6 @@ try
 }
 finally {isolatedRevision.Delete(recursive:true);}
 var sample=new InputSample(uint.MaxValue,1023,-32767,32767,0,16384,-100,100,-12.5f,4);
-var writer=new NetDataWriter();
 Protocol.WriteInput(writer,sample);
 Check(writer.Length==Protocol.InputSize,"wire size");
 var bytes=writer.CopyData();
@@ -302,7 +316,6 @@ writer.Reset();writer.Put("abc");
 var malformed=writer.CopyData();Array.Resize(ref malformed,malformed.Length-1);
 Reject(()=>Protocol.ReadString(new NetDataReader(malformed),32),"truncated string");
 
-Check(Protocol.Version==33,"protocol version 33");
 foreach(byte flags in new byte[]{0,1,2,3})
     Check((byte)Protocol.ReadHeroRules(new NetDataReader(new[]{flags}))==flags,"room challenge/DLC settings "+flags);
 foreach(byte flags in new byte[]{0,1,2,3,4,5,6,7})
@@ -1163,24 +1176,25 @@ void HeroGuestRevivalChecks()
         !gate.ResumeGuestLife(epoch, attempt, guest, ref seq, 2) &&
         gate.Advance(epoch, attempt, GuestCombatState.Fighting), "revival requires a started life");
 
-    var dead = new HeroBattleResultPacket { Epoch = epoch, Attempt = attempt, Dead = true, FinalHp = 0 };
+    var dead = new HeroBattleResultPacket { Epoch = epoch, Attempt = attempt, Dead = true, FinalHp = 0, Provisional = true };
     var live = new HeroBattleResultPacket { Epoch = epoch, Attempt = attempt, FinalHp = 1,
         Facts = new HeroBattleFacts { HitTimes = 1, AllStageNoHit = 0 } };
     for (uint next = 2; next <= 3; next++)
     {
         guest.RecordDeath(host:false);
-        Check(gate.Advance(epoch, attempt, GuestCombatState.ResultSent) &&
-            !HeroDualLifeState.GuestLocalSimulationAllowed(true, 5001, gate.State), "downed simulation suspended");
+        Check(gate.State == GuestCombatState.Fighting && guest.GuestDead,
+            "downed player can still receive stage XP before victory");
         Check(latch.Receive(dead).Item1 == HeroHandoverStatus.WaitingForPeer &&
             latch.Receive(dead).Item1 == HeroHandoverStatus.Ignored, "single death result per life");
         boundary.RecordPeerResult(2, attempt.ToString("N"));
         Check(!latch.ReleaseDeadGuest(live, boundary) && !latch.ReleaseDeadGuest(null, boundary) &&
-            !latch.ReleaseDeadGuest(new HeroBattleResultPacket { Epoch = epoch, Attempt = other, Dead = true }, boundary) &&
+            !latch.ReleaseDeadGuest(new HeroBattleResultPacket { Epoch = epoch, Attempt = other, Dead = true, Provisional = true }, boundary) &&
+            !latch.ReleaseDeadGuest(new HeroBattleResultPacket { Epoch = epoch, Attempt = attempt, Dead = true }, boundary) &&
             latch.P2Ready && boundary.P2Submitted, "only staged matching death can be retired");
         Check(!gate.ResumeGuestLife(epoch - 1, attempt, guest, ref seq, next) &&
             !gate.ResumeGuestLife(epoch, other, guest, ref seq, next) &&
             !gate.ResumeGuestLife(epoch, attempt, guest, ref seq, next + 1) &&
-            guest.GuestDead && seq == next - 1 && gate.State == GuestCombatState.ResultSent, "reject unrelated revive");
+            guest.GuestDead && seq == next - 1 && gate.State == GuestCombatState.Fighting, "reject unrelated revive");
         var timer = new HeroReviveTracker();
         Check(!timer.Tick(14.9f, false, true, true, true) && timer.Tick(.11f, false, true, true, true),
             "guest revive delay");
@@ -1197,6 +1211,8 @@ void HeroGuestRevivalChecks()
         !boundary.RecordPeerResult(1, attempt.ToString("N")) && !boundary.AllowExplicitCapture(true), "victory needs fresh P2 facts");
     Check(gate.Advance(epoch, attempt, GuestCombatState.ResultSent) &&
         !gate.ResumeGuestLife(epoch, attempt, guest, ref seq, seq + 1), "live victory result is final");
+    Check(latch.Receive(dead).Item1 == HeroHandoverStatus.Ignored && !latch.P2Ready,
+        "an in-flight death report cannot replace final XP and wallet");
     Check(latch.Receive(live) == (HeroHandoverStatus.ReadyToSettle, HeroVictoryKind.Ordinary) &&
         boundary.RecordPeerResult(2, attempt.ToString("N")) && boundary.AllowExplicitCapture(true) &&
         !latch.ReleaseDeadGuest(dead, boundary) && latch.Receive(live).Item1 == HeroHandoverStatus.Ignored,
@@ -1210,7 +1226,7 @@ void HeroGuestRevivalChecks()
 }
 HeroGuestRevivalChecks();
 
-void HeroCombatSyncChecks()
+void HeroCombatSyncChecks(bool packetsOnly = false)
 {
     const uint epoch = 31, life = 4;
     var pose = new HeroPeerPosePacket {
@@ -1218,7 +1234,8 @@ void HeroCombatSyncChecks()
         CoreX = -23, CoreY = 4.5f, CoreRadius = .15f, FacingRight = true,
         ClipIndex = 513, ClipTime = .25f, ClipLoop = true, Hp = 2, MaxHp = 3, Level = 4,
         Fragments = 2, Coins = 42, Q = -1, QTimes = 0, E = 24, ETimes = 3,
-        Invincible = true, InvincibleTime = 1.5f, StateByte = 10
+        Invincible = true, InvincibleTime = 1.5f, StateByte = 10,
+        SampleTime = 123.25f, DelayGrowthMs = 47, EnemyBulletSpeedRate = .4f, Disarm = 1
     };
     byte[] Pose(HeroPeerPosePacket p)
     {
@@ -1251,44 +1268,71 @@ void HeroCombatSyncChecks()
             }
     }
     var bytes = Pose(pose);
-    Check(bytes.Length == 87 && HeroCombatSyncCodec.ReadPose(new(bytes), epoch, life, out var copy) &&
+    var unlimited = pose with { QTimes = 9_999_999, ETimes = 9_999_998 };
+    Check(HeroCombatSyncCodec.ReadPose(new(Pose(unlimited)), epoch, life, out var withUses) &&
+        withUses.Equals(unlimited), "unlimited spell uses cannot suppress movement and hit detection");
+    Check(bytes.Length == 100 && HeroCombatSyncCodec.ReadPose(new(bytes), epoch, life, out var copy) &&
         copy.Equals(pose), "pose full round trip");
     foreach (var pair in new[] { (epoch - 1,life), (epoch + 1,life), (epoch,life - 1), (epoch,life + 1) })
         Check(!HeroCombatSyncCodec.ReadPose(new(bytes),pair.Item1,pair.Item2,out _), "pose stale or future");
     Corrupt(bytes, b => HeroCombatSyncCodec.ReadPose(new(b), epoch, life, out _),
-        new[] { 8,12,16,20,24,28,32,39,44,48,81 }, 36,43,80,85);
+        new[] { 8,12,16,20,24,28,32,39,44,48,81,92,96 }, 36,43,80,85);
+    foreach (float invalidTime in new[] { -1f, float.NaN, float.PositiveInfinity })
+    {
+        var invalidPose = bytes.ToArray();
+        BitConverter.GetBytes(invalidTime).CopyTo(invalidPose, 87);
+        Reject(() => HeroCombatSyncCodec.ReadPose(new(invalidPose), epoch, life, out _), "invalid guest clock");
+    }
     foreach (var bad in new[] {
         pose with { Epoch = 0 }, pose with { LifeSeq = 0 }, pose with { Dead = true },
         pose with { Hp = 4 }, pose with { MaxHp = 0 }, pose with { CoreRadius = 0 },
         pose with { VelY = 1001 }, pose with { ClipTime = -1 }, pose with { Level = -1 },
         pose with { Q = -2 }, pose with { E = -100 }, pose with { QTimes = -2 },
+        pose with { QTimes = 10_000_000 }, pose with { ETimes = 10_000_000 },
         pose with { Fragments = -2 }, pose with { Fragments = 3 }, pose with { Level = 101 },
         pose with { MaxHp = 101 }, pose with { Coins = -1 }, pose with { StateByte = 255 },
-        pose with { InvincibleTime = float.NaN }
+        pose with { InvincibleTime = float.NaN }, pose with { SampleTime = float.NaN },
+        pose with { SampleTime = -1 }, pose with { SampleTime = float.PositiveInfinity },
+        pose with { EnemyBulletSpeedRate = -1 }, pose with { EnemyBulletSpeedRate = 1.01f }, pose with { Disarm = -1 }
     }) Reject(() => Pose(bad), "pose write bounds");
     var dead = pose with { Hp = 0, Dead = true, Fragments = -1 };
     Check(HeroCombatSyncCodec.ReadPose(new(Pose(dead)),epoch,life,out var down) && down.Equals(dead), "dead pose");
 
     var shot = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerShot, Epoch = epoch, LifeSeq = life,
         ShotId = 41, BulletType = 50, PosX = 2, PosY = -2, Angle = 255, Speed = 20, Damage = 6, Exp = .1f,
-        DamageRate = 1.2f, Scale = .75f };
+        DamageRate = 1.2f, Scale = .75f, DamageType = 2, TypeRate = 1.75f };
     var end = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerShotEnd, Epoch = epoch, LifeSeq = life, ShotId = 41 };
     var credit = end with { Kind = HeroCombatSyncKind.PeerCredit, Exp = 2 };
     var hit = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerHit, Epoch = epoch, LifeSeq = life,
-        HitId = 9, Amount = 2, InstantKill = true };
+        HitId = 9, Amount = 2, HitKind = HeroHitKind.InstantKill };
+    var bodyHit = hit with { Amount = 1, HitKind = HeroHitKind.Body };
     var revive = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerRevive, Epoch = epoch, LifeSeq = life + 1,
         PosX = -9, PosY = 12, Hp = 1 };
-    foreach (var a in new[] { shot, end, credit, hit, revive })
+    var stage = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerStageCredit, Epoch = epoch, LifeSeq = life, Exp = 5 };
+    var freeze = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerFreeze, Epoch = epoch, LifeSeq = life, EffectId = 1 };
+    var clear = freeze with { Kind = HeroCombatSyncKind.PeerClear, EffectId = 2, PosX = -4.5f, PosY = 1, ClearRadius = 10 };
+    foreach (var a in new[] { shot, end, credit, hit, bodyHit, hit with { Amount = 0, HitKind = HeroHitKind.Damage },
+        revive, stage, clear, freeze, clear with { Kind = HeroCombatSyncKind.PeerAuxiliaryClear } })
     {
         var packet = ActionBytes(a);
         int id = (int)a.Kind;
-        Check(packet[0] == id && packet.Length == new[] { 0,49,13,17,18,21 }[id] &&
+        Check(packet[0] == id && packet.Length == new[] { 0,54,13,17,18,21,13,25,13,25 }[id] &&
             HeroCombatSyncCodec.Read(new(packet),epoch,life,out var decoded) && decoded.Equals(a), "sync round trip " + id);
         foreach (var pair in new[] { (epoch - 1,life), (epoch + 1,life), (epoch,life - 1), (epoch,life + 1) })
             Check(!HeroCombatSyncCodec.Read(new(packet),pair.Item1,pair.Item2,out _), "sync epoch and exact life " + id);
         Corrupt(packet, b => HeroCombatSyncCodec.Read(new(b),epoch,life,out _),
-            id switch { 1 => new[] {17,21,25,29,33,37,41,45}, 3 => new[] {13}, 5 => new[] {9,13,17}, _ => Array.Empty<int>() },
-            id == 4 ? new[] {17} : Array.Empty<int>());
+            id switch { 1 => new[] {17,21,25,29,33,37,41,45,50}, 3 => new[] {13}, 5 => new[] {9,13,17},
+                6 => new[] {9}, 7 or 9 => new[] {13,17,21}, _ => Array.Empty<int>() });
+        if (a.Kind == HeroCombatSyncKind.PeerShot)
+        {
+            packet[49] = 4;
+            Reject(() => HeroCombatSyncCodec.Read(new(packet),epoch,life,out _), "unknown damage type");
+        }
+        if (a.Kind == HeroCombatSyncKind.PeerHit)
+        {
+            packet[17] = 3;
+            Reject(() => HeroCombatSyncCodec.Read(new(packet),epoch,life,out _), "unknown hit kind");
+        }
         packet[0] = 255;
         Reject(() => HeroCombatSyncCodec.Read(new(packet),epoch,life,out _), "unknown sync kind");
         Reject(() => ActionBytes(a with { Epoch = 0 }), "zero epoch");
@@ -1298,18 +1342,22 @@ void HeroCombatSyncChecks()
         shot with { ShotId = 0 }, shot with { BulletType = 0 }, shot with { BulletType = 999 },
         shot with { BulletType = 200006 }, shot with { Damage = -1 }, shot with { Exp = -1 },
         shot with { Angle = 361 }, shot with { Speed = 1001 }, shot with { DamageRate = -1 },
+        shot with { DamageType = 4 }, shot with { TypeRate = -1 }, shot with { TypeRate = float.NaN },
         shot with { Scale = 0 }, end with { ShotId = 0 }, credit with { Exp = 0 }, credit with { ShotId = 0 },
-        hit with { HitId = 0 }, hit with { Amount = 0 }, revive with { LifeSeq = 1 }, revive with { Hp = 2 }
+        hit with { HitId = 0 }, hit with { Amount = -1 }, revive with { LifeSeq = 1 }, revive with { Hp = 2 },
+        stage with { Exp = 0 }, stage with { Exp = -1 }, bodyHit with { Amount = 2 }, hit with { HitKind = (HeroHitKind)3 },
+        clear with { EffectId = 0 }, freeze with { EffectId = 0 }, clear with { ClearRadius = 0 }, clear with { ClearRadius = -1 }
     }) Reject(() => ActionBytes(bad), "sync write bounds");
+    if (packetsOnly) return;
 
-    var awards = new HeroShotCredit();
-    var received = new HeroShotCredit();
+    var awards = new HeroExperienceCredit();
+    var received = new HeroExperienceCredit();
     Check(awards.Add(1.25f) && received.Receive(awards.Total) == 1.25f, "proxy contact hit XP");
     Check(awards.Add(5) && awards.Total == 6.25f && received.Receive(awards.Total) == 5, "proxy lethal DesExp");
     Check(received.Receive(awards.Total) == 0 && received.Receive(1.25f) == 0 &&
         received.Total == 6.25f, "duplicate or older credit ignored");
     Check(awards.Add(.5f) && received.Receive(awards.Total) == .5f, "later OnHit on same shot");
-    var delayed = new HeroShotCredit();
+    var delayed = new HeroExperienceCredit();
     Check(delayed.Receive(awards.Total) == 6.75f && delayed.Receive(1) == 0, "cumulative credit survives coalescing");
     foreach (float bad in new[] { 0, -1, float.NaN, float.PositiveInfinity, 1000001 })
         Check(!awards.Add(bad) && received.Receive(bad) == 0 && awards.Total == received.Total, "invalid XP ignored");
@@ -1371,6 +1419,18 @@ void HeroCombatSyncChecks()
     filter.Reset();
     filter.BeginStep(0, false, 0);
     Check(filter.Enter(4, 0, 0), "new life clears overlap and prediction");
+    filter.BeginStep(1, false, 0);
+    Check(!filter.Enter(4, 0, 1, continuous:true), "a lingering laser respects immunity");
+    filter.BeginStep(2, false, 0);
+    Check(filter.Enter(4, 0, 2, continuous:true), "a lingering laser hits again without leaving the collider");
+    filter.BeginStep(4, false, 0);
+    Check(filter.Enter(5, 0, 4, continuous:true, body:true), "body contact can enter stun");
+    filter.BeginStep(5, false, 0);
+    Check(filter.Enter(5, 0, 5, continuous:true, body:true), "native body cooldown expires during overlap");
+    filter.BeginStep(6, true, 9999);
+    Check(!filter.Enter(5, 0, 6, continuous:true), "scripted immunity blocks continuing damage");
+    filter.BeginStep(8, false, 0);
+    Check(filter.Enter(5, 0, 8, continuous:true), "cancelled scripted immunity cannot protect the rest of the round");
 
     var timer = new HeroReviveTracker();
     Check(!timer.Tick(14, false, true, true, true) && !timer.Tick(30, true, true, true, true) &&
@@ -1851,10 +1911,10 @@ foreach(var simulated in new[]{false,true})
     Check(server.Start(0) && client.Start(),"start UDP");
     if (!simulated)
     {
-        var oldKey=Protocol.Key(32,"game","mod");
+        var oldKey=Protocol.Key(33,"game","mod");
         DisconnectReason? rejected=null;
         clientEvents.PeerDisconnectedEvent+=(p,info)=>rejected=info.Reason;
-        foreach(var (hostKey,guestKey,versions) in new[]{(key,oldKey,"33 host / 32 guest"),(oldKey,key,"32 host / 33 guest")})
+        foreach(var (hostKey,guestKey,versions) in new[]{(key,oldKey,"34 host / 33 guest"),(oldKey,key,"33 host / 34 guest")})
         {
             listenerKey=hostKey;rejected=null;
             client.Connect("127.0.0.1",server.LocalPort,guestKey);
@@ -1868,7 +1928,7 @@ foreach(var simulated in new[]{false,true})
     client.Connect("127.0.0.1",server.LocalPort,key);
     var clock=Stopwatch.StartNew();
     while((serverPeer==null || clientPeer==null) && clock.ElapsedMilliseconds<8000) {server.PollEvents();client.PollEvents();Thread.Sleep(5);}
-    Check(serverPeer!=null && clientPeer!=null,"33 host / 33 guest connect UDP "+simulated);
+    Check(serverPeer!=null && clientPeer!=null,"34 host / 34 guest connect UDP "+simulated);
     for(uint i=1;i<=120;i++)
     {
         writer.Reset();Protocol.WriteInput(writer,new InputSample(i,64,0,0,0,0,32767,0,0,0));
@@ -2455,8 +2515,17 @@ foreach(var dropExitAck in new[]{false,true})
     Check(!boundary.Diverged && boundary.AllowAutoCapture && boundary.ShouldCaptureOnClose(),
         "P6-3 MarkSynchronized restores synchronized boundary");
 }
+HeroHandoverChecks();
+void HeroHandoverChecks()
 {
+    Check(Protocol.Version == 34 && Protocol.Key(Protocol.Version,"game","mod") != Protocol.Key(33,"game","mod"),
+        "protocol 34 separates HP and wallet snapshots from protocol 33");
     var verified = HeroCombatModeGate.DefaultRoutes();
+    Check(!HeroCombatModeGate.RequiresHostSimulation(102, 15, -1), "ordinary Hero loadout can use dual combat");
+    Check(HeroCombatModeGate.RequiresHostSimulation(103, 15, -1), "laser weapon needs host simulation");
+    foreach (int spell in new[] { 2, 16, 10, 25, 13, 23 })
+        Check(HeroCombatModeGate.RequiresHostSimulation(102, spell, -1) &&
+            HeroCombatModeGate.RequiresHostSimulation(102, 15, spell), "host-only spell in either slot " + spell);
     HeroFallbackReason Gate(int level = 5001, int task = 10000, int award = 1, int extra = -1,
         bool first = true, bool ready = true, bool enabled = true, bool peerEnabled = true,
         bool encounter = false, bool loadout = false) =>
@@ -2497,18 +2566,29 @@ foreach(var dropExitAck in new[]{false,true})
     var init = new HeroCombatInitPayload {
         Epoch=8, Attempt=attempt, PairRevision=12, Level=5001, TaskId=10, AwardIndex=2, CurData3=-1,
         Hp=3.5f, SnowflakeFragment=1, HeroLevel=4, HeroExp=1.25f, CoinInner=15, CoinTotal=90, UniqueIdIndex=150,
-        HeroLevelCap=5, HeroLevelCap1=4,
+        HeroHpCap=12, HeroLevelCap=5, HeroLevelCap1=4,
         Knapsack=Enumerable.Range(1,120).Select(i=>new HeroPropRecord {
             Id=i<=2 ? 28 : 7, UniqueId=i, Times=2, Times1=3, MaxTimes=8 }).ToArray(),
         StartingSlots=new[]{new HeroPropRecord {Id=3, UniqueId=130, Times=1}},
         SpellCardUniqueIds=new[]{1,2}, CurEquipPropUniqueIds=new[]{3,4,0,-1},
         CurEquipSpellUniqueIds=new[]{1,1,130,-1}, CurseUniqueIds=new[]{5},
-        HotIds=new[]{25}, AromaIds=new[]{11}, LifelineAvailable=true
+        HotIds=new[]{25}, AromaIds=new[]{11}, LifelineAvailable=true,
+        HotPropIds=new[]{116,-1,117}, LockedAromaIds=new[]{15,12}, HealingDisabled=true, MinimumLevelThree=true,
+        CoinRate=1.5f, FreeSpellChance=.25f, StageDeaths=2
     };
     var initBytes = HeroCombatInitCodec.Encode(init);
     {
         var caps = HeroCombatInitCodec.Decode(initBytes);
-        Check(caps.HeroLevelCap == 5 && caps.HeroLevelCap1 == 4 &&
+        Check(caps.HotPropIds.SequenceEqual(new[]{116,-1,117}) && caps.LockedAromaIds.SequenceEqual(new[]{15,12}) &&
+            caps.HealingDisabled && caps.MinimumLevelThree && caps.CoinRate==1.5f && caps.FreeSpellChance==.25f &&
+            caps.StageDeaths==2, "actual heat and locked fragrance effects are independent of menu selections");
+        var invalidEffect = HeroCombatInitCodec.Decode(initBytes);
+        invalidEffect.HotPropIds[1] = -2;
+        Reject(()=>HeroCombatInitCodec.Encode(invalidEffect), "invalid empty heat item");
+        invalidEffect.HotPropIds[1] = -1;
+        invalidEffect.CoinRate = float.NaN;
+        Reject(()=>HeroCombatInitCodec.Encode(invalidEffect), "invalid coin multiplier");
+        Check(caps.HeroHpCap == 12 && caps.HeroLevelCap == 5 && caps.HeroLevelCap1 == 4 &&
             HeroFirstGrantBarrier.ClampHeroLevel(caps.HeroLevel, caps.HeroLevelCap, caps.HeroLevelCap1) == 4,
             "HeroCombatInit distinct native caps survive the level clamp");
         caps.HeroLevel = 1;
@@ -2516,8 +2596,14 @@ foreach(var dropExitAck in new[]{false,true})
         var firstLevel = HeroCombatInitCodec.Decode(HeroCombatInitCodec.Encode(caps));
         Check(HeroFirstGrantBarrier.ClampHeroLevel(firstLevel.HeroLevel, firstLevel.HeroLevelCap, firstLevel.HeroLevelCap1) == 1,
             "HeroCombatInit first battle level stays one");
-        for (int missing = 1; missing <= 8; missing++)
+        for (int missing = 1; missing <= 12; missing++)
             Reject(() => HeroCombatInitCodec.Decode(initBytes[..^missing]), "HeroCombatInit incomplete cap fields");
+        foreach (int invalidHpCap in new[] { 0, 3, 101 })
+        {
+            var bad = (byte[])initBytes.Clone();
+            BitConverter.GetBytes(invalidHpCap).CopyTo(bad, bad.Length - 12);
+            Reject(() => HeroCombatInitCodec.Decode(bad), "cannot silently truncate P2 HP");
+        }
         foreach (bool firstCap in new[] { true, false })
         foreach (int value in new[] { -1, 0, 3, 101, int.MaxValue })
         {
@@ -2673,7 +2759,7 @@ foreach(var dropExitAck in new[]{false,true})
         Check(!HeroDualLifeState.GuestLocalSimulationAllowed(true, 5001, GuestCombatState.ResultSent) &&
             HeroDualLifeState.BossHudOnly(false, true, 5001), "6CD retain local HUD after result");
         Check(!HeroDualLifeState.GuestLocalSimulationAllowed(false, 5001, GuestCombatState.None) &&
-            HeroDualLifeState.SuppressNativeEnemy(false, true, true), "6CD suppress scene enemies before init");
+            !HeroDualLifeState.SuppressNativeEnemy(false, false, true), "6CD preserve scene renderers until dual mode is agreed");
         var life = new HeroDualLifeState();
         foreach (bool hostFirst in new[] {true, false})
         {
@@ -2820,7 +2906,7 @@ foreach(var dropExitAck in new[]{false,true})
 
     var result = new HeroBattleResultPacket {
         Epoch=8, Attempt=attempt, FinalHp=2.5f, FinalFragment=2, FinalLevel=5, FinalExp=3.25f,
-        LifelineAvailable=true, EquipSpellTimes1=new[]{1,2,3,4},
+        LifelineAvailable=true, EquipSpellTimes1=new[]{1,2,3,4}, FinalCoinInner=5, FinalCoinTotal=90,
         Facts=new HeroBattleFacts { HitTimes=3, AllStageNoKill=1, HeroPropAward=17, UsedDreamDiary=true, DelItemID=new[]{15,16} }
     };
     var packet = HeroBattleResultCodec.Encode(result);
@@ -2830,6 +2916,9 @@ foreach(var dropExitAck in new[]{false,true})
     timeoutLatch.Victory(8,attempt,HeroVictoryKind.Final);
     timeoutLatch.WaitForResult(10);
     double deadline = 10 + HeroResultHandoverLatch.PeerWaitSeconds;
+    Check(!timeoutLatch.TakeTimeout(11, paused:true) && !timeoutLatch.TakeTimeout(31, paused:true) &&
+        !timeoutLatch.TakeTimeout(31, paused:false), "pausing a pending hit preserves the result window");
+    deadline += 20;
     Check(!timeoutLatch.TakeTimeout(deadline-0.01) && timeoutLatch.TakeTimeout(deadline) &&
         !timeoutLatch.TakeTimeout(deadline+1),"bounded P2 fallback fires once");
     Check(timeoutLatch.Receive(result)==(HeroHandoverStatus.ReadyToSettle,HeroVictoryKind.Final) &&
@@ -2838,6 +2927,7 @@ foreach(var dropExitAck in new[]{false,true})
     timeoutLatch.Reset(8,attempt);
     timeoutLatch.Victory(8,attempt,HeroVictoryKind.Ordinary);
     timeoutLatch.WaitForResult(10);
+    deadline = 10 + HeroResultHandoverLatch.PeerWaitSeconds;
     Check(timeoutLatch.Receive(result).Item1==HeroHandoverStatus.ReadyToSettle &&
         !timeoutLatch.TakeTimeout(deadline),"guest facts cancel timeout");
     timeoutLatch.Reset(9,stale);
@@ -2875,6 +2965,35 @@ foreach(var dropExitAck in new[]{false,true})
     wireResult[36]=2;
     Reject(()=>HeroCombatWire.ReadResult(wireResult),"invalid result flag");
     var decoded = HeroBattleResultCodec.Decode(packet);
+    Check(decoded.FinalCoinInner == 5 && decoded.FinalCoinTotal == 90 &&
+        decoded.ValidWallet(15, 90) && decoded.ValidWallet(1, 86) &&
+        !decoded.ValidWallet(15, 91) && !decoded.ValidWallet(4, 90),
+        "P2 spell spending survives handover, total earnings cannot retreat or be bypassed");
+    Reject(() => HeroBattleResultCodec.Decode(packet[..^9]), "protocol 33 result has no wallet or provisional flag");
+    var provisional = HeroBattleResultCodec.Decode(packet);
+    provisional.Provisional = true;
+    Reject(()=>HeroBattleResultCodec.Encode(provisional), "a living player cannot send a death report");
+    provisional.Dead = true;
+    provisional.FinalHp = 0;
+    var downedReport = HeroCombatWire.ReadResult(HeroCombatWire.WriteResult(provisional));
+    var pending = new HeroResultHandoverLatch();
+    pending.Reset(8,attempt);
+    var deathBoundary = new HeroPairBoundary();
+    deathBoundary.BeginDualClientBattle(attempt.ToString("N"));
+    Check(downedReport.Provisional && pending.Receive(downedReport).Item1 == HeroHandoverStatus.WaitingForPeer &&
+        !deathBoundary.RecordPeerResult(2,attempt.ToString("N")) && pending.ReleaseDeadGuest(downedReport, deathBoundary) &&
+        !deathBoundary.P2Submitted, "retire a staged death before asking for final progression");
+    provisional.Provisional = false;
+    provisional.FinalExp += 5;
+    Check(pending.Victory(8,attempt,HeroVictoryKind.Ordinary).Item1 == HeroHandoverStatus.WaitingForPeer &&
+        pending.Receive(downedReport).Item1 == HeroHandoverStatus.Ignored &&
+        pending.Receive(provisional).Item1 == HeroHandoverStatus.ReadyToSettle, "only final downed progression can settle");
+    foreach (int offset in new[] { 8, 4 })
+    {
+        var bad = (byte[])packet.Clone();
+        BitConverter.GetBytes(-1).CopyTo(bad, bad.Length - offset);
+        Reject(() => HeroBattleResultCodec.Decode(bad), "negative P2 wallet");
+    }
     Check(HeroBattleResultCodec.Encode(decoded).SequenceEqual(packet) && decoded.Facts.UsedDreamDiary &&
         decoded.Facts.DelItemID.SequenceEqual(new[]{15,16}) && decoded.FinalExp==3.25f,"6E round trip");
     Reject(()=>HeroBattleResultCodec.Decode(packet[..^1]),"6E truncated");

@@ -135,8 +135,10 @@ internal static class ActorTimerPatch
         if (!CoopSession.Active) return;
         bool isResolveHit=__0.Method.DeclaringType?.DeclaringType==typeof(Player) &&
             __0.Method.Name.StartsWith("<ResolveHitAsync>",StringComparison.Ordinal);
-        if (!CoopSession.Host && !isResolveHit) return;
-        var owner=ActorContexts.Current;var phaseFlow=EncounterFlow.Depth>0;
+        var owner=ActorContexts.Current;
+        bool guestTimer = !CoopSession.Host && owner is {Id:2} && HeroDualCombatBridge.GuestLocalCombatActive;
+        if (!CoopSession.Host && !isResolveHit && !guestTimer) return;
+        var phaseFlow=EncounterFlow.Depth>0;
         var heroOwner=HeroOwnerScope.ActiveOwner;
         if (heroOwner.HasValue && owner?.Id!=heroOwner.Value.OwnerId) owner=null;
         var run = CoopSession.HeroInFlow;
@@ -144,12 +146,24 @@ internal static class ActorTimerPatch
         var youmu=__0.Target as SummonPerformanceYoumu;
         if(owner==null && !heroOwner.HasValue && !phaseFlow && !isResolveHit && (run == null || run.Leaving) && youmu is null) return;
         var original=__0;
+        bool spellExpiry = guestTimer && original.Method.DeclaringType?.DeclaringType == typeof(PlayerNormal) &&
+            original.Method.Name.StartsWith("<ReleaseSkill>", StringComparison.Ordinal);
         var session=isResolveHit?NetworkSession.Instance:null;
         uint epoch=session?.Epoch??0;
         bool hitAnim=isResolveHit && original.Target?.GetType().Name=="<>c";
         __0=value => {
             if(run != null && (CoopSession.HeroInFlow != run || run.Scene != scene || run.Leaving)) return;
+            // Same-scene retries can replace P2 before Player.Init's delayed
+            // EnterLevelScene callback or an equipment timer runs.
+            if(guestTimer && (owner != ActorContexts.Primary || !HeroDualCombatBridge.GuestLocalCombatActive)) return;
             if(owner!=null && owner.Player==null) return;
+            // ReleaseSkill keeps both slots locked until its duration callback
+            // installs the real cooldown. A downed actor cannot run it yet.
+            if(spellExpiry && owner is {Dead:true})
+            {
+                owner.FinishEffectsOnRevive += () => original(value);
+                return;
+            }
             // The dash recovery timer can outlive Youmu's summon within the same scene.
             if(youmu is not null && !youmu.Summon) return;
             if(phaseFlow) EncounterFlow.Depth++;
@@ -550,9 +564,10 @@ internal static class CoopTargetPatch
             var next=(candidate.Player.transform.position-origin).sqrMagnitude;
             if(next<distance) {actor=candidate;distance=next;}
         }
-        if (actor == null && HeroDualCombatSync.Survivor is Transform survivor)
+        // Keep the same nearest-living-player rule when P2 is a mirror.
+        if (HeroDualCombatSync.LiveGuestTarget is Transform peer && (peer.position - origin).sqrMagnitude < distance)
         {
-            __result = survivor;
+            __result = peer;
             return false;
         }
 #if THOIFNET_TEST
@@ -658,7 +673,10 @@ internal static class ActorTweenCreation
     private static void Prefix(DG.Tweening.Tween t)
     {
         ActorTweenContext.Owners.Remove(t);
-        if(CoopSession.Active && CoopSession.Host && ActorContexts.Current!=null) ActorTweenContext.Owners.Add(t,ActorContexts.Current);
+        // StopActors must retire P2's child and untargeted tweens on retry too.
+        if(CoopSession.Active && ActorContexts.Current is CoopActor owner &&
+            (CoopSession.Host || owner.Id == 2 && HeroDualCombatBridge.GuestLocalCombatActive))
+            ActorTweenContext.Owners.Add(t,owner);
     }
 }
 [HarmonyPatch]

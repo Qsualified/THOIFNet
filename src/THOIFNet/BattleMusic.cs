@@ -33,7 +33,7 @@ internal static class BattleMusic
     private static readonly List<ushort> removed=new List<ushort>();
     private static GameObject? root;
     private static float nextSend;
-    private static string sentBanner="",appliedBanner="";
+    private static string sentName="",appliedBanner="";
 #if THOIFNET_TEST
     private static readonly float[] probe=new float[256];
     private static float nextProbe;
@@ -109,22 +109,22 @@ internal static class BattleMusic
             var ui=UIMgr.Instance;
             var name=ui && ui.BgmNameGo && ui.BgmNameGo.activeInHierarchy && MonoSingleton<AudioMgr>.Instance!=null
                 ? MonoSingleton<AudioMgr>.Instance.CurBgmName : null;
-            var banner=string.IsNullOrEmpty(name) || name!.Length>126 ? "" : name+"名字";
-            if(banner!=sentBanner) dirty=true;
-            if(!session.RemoteReady || (!dirty && Time.realtimeSinceStartup<nextSend)) return;
+            if(name==null || name.Length>126) name="";
+            if(name!=sentName) dirty=true;
+            if(!session.Connected || !session.RemoteReady || (!dirty && Time.realtimeSinceStartup<nextSend)) return;
             nextSend=Time.realtimeSinceStartup+1;dirty=false;
-            sentBanner=banner;
-            session.Send(Message.Music,w=>{
-                w.Put(session.Epoch);w.Put(++revision);w.Put(Time.realtimeSinceStartup);w.Put(paused);
-                w.Put(banner);
-                w.Put((ushort)host.Count(t=>t.Source!.clip!=null));
-                foreach(var t in host)
-                {
-                    var source=t.Source!;if(source.clip==null) continue;
-                    t.Playing=Playing(t);t.Mute=source.mute;t.Loop=source.loop;t.Volume=source.volume;
-                    w.Put(t.Id);w.Put(t.Key);w.Put(source.timeSamples);w.Put(t.Playing);w.Put(t.Volume);w.Put(source.pitch);w.Put(t.Loop);w.Put(t.Mute);
-                }
-            });
+            sentName=name;
+            var w=session.BeginMessage(Message.Music);
+            w.Put(session.Epoch);w.Put(++revision);w.Put(Time.realtimeSinceStartup);w.Put(paused);
+            w.Put(name.Length==0 ? "" : name+"名字");
+            w.Put((ushort)host.Count(t=>t.Source!.clip!=null));
+            foreach(var t in host)
+            {
+                var source=t.Source!;if(source.clip==null) continue;
+                t.Playing=Playing(t);t.Mute=source.mute;t.Loop=source.loop;t.Volume=source.volume;
+                w.Put(t.Id);w.Put(t.Key);w.Put(source.timeSamples);w.Put(t.Playing);w.Put(t.Volume);w.Put(source.pitch);w.Put(t.Loop);w.Put(t.Mute);
+            }
+            session.SendWritten(Message.Music);
         }
         else
         {
@@ -132,8 +132,18 @@ internal static class BattleMusic
             {
                 if(track.Source==null)
                 {
-                    if(!track.Loading!.IsCompleted) continue;
-                    var clip=track.Loading.GetAwaiter().GetResult();
+                    var loading=track.Loading;
+                    if(loading==null || !loading.IsCompleted) continue;
+                    var clip=loading.IsCompletedSuccessfully ? loading.Result : null;
+                    if(clip==null || clip.samples<=0)
+                    {
+                        // A failed Addressables task stays completed. Do not throw
+                        // on every frame or starve the other music sources.
+                        track.Loading=null;
+                        Plugin.Log.LogWarning("Skipping unavailable music "+track.Key+": "+
+                            (loading.Exception?.GetBaseException().Message ?? "clip unavailable"));
+                        continue;
+                    }
                     if(root==null) {root=new GameObject("THOIFNet-Music");Object.DontDestroyOnLoad(root);}
                     var source=root.AddComponent<AudioSource>();source.clip=clip;source.outputAudioMixerGroup=BaseMonoSingleTon<GameManager>.Instance.音乐;source.playOnAwake=false;
                     track.Source=source;Apply(track,true);
@@ -197,7 +207,7 @@ internal static class BattleMusic
             if(ui.BgmNameGo.activeSelf) ui.BgmNameGo.SetActive(false);
             appliedBanner="";
         }
-        else if(DataMgr.AssetPathDic.ContainsKey(banner))
+        else if(ui.BgmNameImage && DataMgr.AssetPathDic.ContainsKey(banner))
         {
             ui.BgmNameImage.SetSpriteAsync(banner);
             if(!ui.BgmNameGo.activeSelf) ui.BgmNameGo.SetActive(true);
@@ -223,7 +233,7 @@ internal static class BattleMusic
     {
         if(appliedBanner.Length!=0 && UIMgr.Instance && UIMgr.Instance.BgmNameGo) UIMgr.Instance.BgmNameGo.SetActive(false);
         appliedBanner="";
-        sentBanner="";
+        sentName="";
 #if THOIFNET_TEST
         demoMusicFailed=false;
 #endif

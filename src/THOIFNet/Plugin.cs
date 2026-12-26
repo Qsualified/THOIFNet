@@ -22,12 +22,15 @@ public sealed class Plugin : BaseUnityPlugin
     internal const string Version=ModVersion.Value;
     internal static Plugin Instance=null!;
     internal static ManualLogSource Log=null!;
-#if THOIFNET_TEST
     private void FixedUpdate()
     {
+#if THOIFNET_TEST
         if(SuikaPatternTest.Enabled && CoopSession.Host) SuikaPatternTest.BeforeSolver();
         if(network?.Pilot is {HitPilot:true,Open:true} pilot) pilot.PositionForHit();
+#endif
+        if (HeroDualCombatBridge.HostSingleP1Active) HeroDualCombatSync.CheckGuestContacts();
     }
+#if THOIFNET_TEST
     internal static readonly bool ClientTest=Environment.GetCommandLineArgs().Contains("--thoifnet-clienttest");
     internal static readonly bool LoopbackTest=Environment.GetCommandLineArgs().Contains("--thoifnet-loopback");
     internal static readonly bool Isolated=Environment.GetCommandLineArgs().Contains("--thoifnet-isolated");
@@ -848,6 +851,13 @@ public sealed class Plugin : BaseUnityPlugin
             network?.SendPause(true);
             return;
         }
+        // A closing panel is still active. Its pending DelayHide would undo a
+        // newly confirmed pause and leave the guest frozen with no host menu.
+        if(PausePanel.m_Instance && PausePanel.m_Instance.HideDuration)
+        {
+            network?.SendPause(false,rejected:true);
+            return;
+        }
         var attempt=++remotePauseAttempt;
         RemotePausePending=true;
         // The opening must not be suppressed: this request is the one that has to be published.
@@ -883,6 +893,7 @@ public sealed class Plugin : BaseUnityPlugin
     // own guards still decide whether a menu can appear.
     internal void HidePausePanelIfOpen()
     {
+        HeroNativeAbandon.Cancel();
         var panel=PausePanel.m_Instance;
         if(!CoopSession.Active || panel==null || !panel.gameObject.activeInHierarchy) return;
         SuppressPauseBroadcast=true;
@@ -917,6 +928,12 @@ public sealed class Plugin : BaseUnityPlugin
         session.SendPause(false);
         Status="暂停菜单未能打开，已恢复战斗";
     }
+    internal void RejectPendingPause()
+    {
+        if(!RemotePausePending) return;
+        CancelRemotePauseOpening();
+        network?.SendPause(Paused,rejected:true);
+    }
     private void CancelRemotePauseOpening()
     {
         RemotePausePending=false;remotePauseAttempt++;
@@ -934,6 +951,7 @@ public sealed class Plugin : BaseUnityPlugin
     // Leaving the menu must resume the clock the same way it was suspended.
     internal void ClosePause()
     {
+        HeroNativeAbandon.Cancel();
         if(SuppressPauseBroadcast || network is {Editing:true}) return;
         // An open that has not been confirmed yet is abandoned here: closing the menu while the
         // native path is still pending must not let its late DelayShow confirm a pause nobody wants.

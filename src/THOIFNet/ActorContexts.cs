@@ -26,6 +26,7 @@ internal sealed class CoopActor
     internal bool Dead;
     internal bool LifelineAvailable=true;
     internal Coroutine? Revival;
+    internal Action? FinishEffectsOnRevive;
     internal bool Destroying;
     internal Collider2D[] DeathColliders = System.Array.Empty<Collider2D>();
     internal Renderer[] DeathRenderers = System.Array.Empty<Renderer>();
@@ -168,7 +169,7 @@ internal static class ActorContexts
                 if(bullet!=null && ProjectileOwners.Owners.TryGetValue(bullet.GetInstanceID(),out var collisionOwner)) return collisionOwner;
             }
             if(components.TryGetValue(id,out var mapped)) return mapped;
-            if (HeroDualCombatBridge.GuestBattle && Primary is {Id: 2} guest)
+            if (Primary is {Id: 2} guest && HeroDualCombatBridge.GuestBattle)
             {
                 var bulletOwner = component.GetComponentInParent<Bullet>(true);
                 if (bulletOwner != null)
@@ -277,6 +278,8 @@ internal static class ActorMethodPatch
     private static readonly MethodInfo emitterUpdate=AccessTools.DeclaredMethod(typeof(Emitter),"Update");
     private static readonly AccessTools.FieldRef<Emitter,bool> autoShot=AccessTools.FieldRefAccess<Emitter,bool>("_isAutoShoot");
     private static readonly AccessTools.FieldRef<Emitter,bool> autoArmed=AccessTools.FieldRefAccess<Emitter,bool>("auto");
+    private static readonly AccessTools.FieldRef<Player,BuffContainer> playerBuffs =
+        AccessTools.FieldRefAccess<Player,BuffContainer>("_buffContainer");
 #if THOIFNET_TEST
     private static readonly bool profile=Environment.GetEnvironmentVariable("THOIFNET_CONTEXT_PROFILE")=="1";
     private static readonly Dictionary<MethodBase,int> switches=new();
@@ -310,8 +313,14 @@ internal static class ActorMethodPatch
                     yield return method;
             foreach (var nested in NestedTypes(root))
                 foreach (var method in nested.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                {
+                    // These two completion handlers only forward a delegate.
+                    // The player's actual callback retains its own owner check.
+                    if (root == typeof(SpineBase) && (method.Name.StartsWith("<SetAnim>", StringComparison.Ordinal) ||
+                        method.Name.StartsWith("<SetAnimForce>", StringComparison.Ordinal))) continue;
                     if (!nested.IsValueType && !method.ContainsGenericParameters && method.GetMethodBody() is MethodBody body && !PureInstanceMethod(method,body))
                         yield return method;
+                }
         }
     }
     private static bool PureInstanceMethod(MethodInfo method,MethodBody body)
@@ -397,17 +406,35 @@ internal static class ActorMethodPatch
         if(NetworkSession.Instance?.Pilot is {} pilot)
             return pilot.AllowLocalMethod(__instance,__originalMethod.Name);
 #endif
+        CoopActor? actor;
         if (!CoopSession.Host)
         {
             var local = ActorContexts.Primary;
-            bool owned = local is {Id: 2} && ActorContexts.Resolve(__instance) == local;
+            actor = local is {Id: 2} ? ActorContexts.Resolve(__instance) : null;
+            // Player stores its new container before Attach sets the owner.
+            // Without this first call, all later buff methods appear unowned.
+            if (actor == null && __instance is BuffContainer container &&
+                __originalMethod.Name == nameof(BuffContainer.Attach) && local is { Id: 2 } &&
+                local.Player && ReferenceEquals(playerBuffs(local.Player), container))
+                actor = local;
+            bool owned = actor != null && actor == local;
+            // These ForEach callbacks do not capture their owner. The enclosing
+            // buff operation or the bound timer already entered this exact P2.
+            if (actor == null && local is {Id:2} && ActorContexts.Current == local)
+            {
+                var enclosing = __instance.GetType().DeclaringType;
+                if (enclosing == typeof(BuffContainer) || enclosing == typeof(BuffEffectPropertyBuff) ||
+                    enclosing == typeof(PlayerXuLiEmitter1) && __originalMethod.Name.StartsWith("<Update>", StringComparison.Ordinal) ||
+                    enclosing == typeof(Emitter) && __originalMethod.Name.StartsWith("<StopShoot>", StringComparison.Ordinal))
+                    return true;
+            }
             if (HeroDualLifeState.AllowGuestCleanup(owned, __originalMethod.Name))
             {
                 if (__instance is Player player && __originalMethod.Name == "OnDestroy")
                 {
                     local!.Destroying = true;
-                    // DoScaleAnim targets the P2 transform directly. Neither the host-only
-                    // tween registry nor Player.OnDestroy's Tween1 owns that tween.
+                    // DoScaleAnim can target the P2 transform outside the
+                    // actor scope. Player.OnDestroy only kills Tween1.
                     if (HeroDualCombatBridge.GuestBattle && player == local.Player)
                         DG.Tweening.DOTween.Kill(player.transform, complete: false);
                 }
@@ -434,7 +461,7 @@ internal static class ActorMethodPatch
                 return owned && __instance is Player && HeroDualCombatBridge.GuestBattle &&
                     __originalMethod.Name is "get_PlayerShoot" or "get_PlayerNormal" or "get_PlayerJump" or "get_PlayerMove";
         }
-        var actor = ActorContexts.Resolve(__instance);
+        else actor = ActorContexts.Resolve(__instance);
         if (!CoopSession.Host && actor?.Id != 2)
         {
             // Native FSM states and noncapturing callbacks have no component hierarchy.

@@ -1,0 +1,166 @@
+{
+  "Version": "2.0.1",
+  "Status": "candidate",
+  "AssemblyVersion": "2.0.1.0",
+  "Protocol": 34,
+  "Game": "1.0.99",
+  "SteamBuild": 27512662,
+  "VerifiedGameAssemblySha256": "80cb9821baea5df435ad1708d90372dfc0254af451ffb7a4006d2cc6f2e1974b",
+  "PairFormat": 1,
+  "PairRules": "1.0.91/camp-1",
+  "DotnetSdk": "10.0.401",
+  "ModSha256": "02073558a6e551299758a0e3093b8ed6eeddf74a6dda35c818bed78b4b837e6e",
+  "LiteNetLibSha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165",
+  "TestModSha256": "30839d65bff36c8703b6e2f5671a488d48407e562527ef6d6c5282768e149508",
+  "Build": [
+    {
+      "Mode": "Release, THOIFNET_TEST=false",
+      "Target": "netstandard2.1",
+      "ModSha256": "02073558a6e551299758a0e3093b8ed6eeddf74a6dda35c818bed78b4b837e6e",
+      "SizeBytes": 1492992,
+      "Warnings": 0,
+      "Errors": 0
+    },
+    {
+      "Mode": "Release, THOIFNET_TEST=true",
+      "Target": "netstandard2.1",
+      "ModSha256": "30839d65bff36c8703b6e2f5671a488d48407e562527ef6d6c5282768e149508",
+      "SizeBytes": 3984384,
+      "Warnings": 0,
+      "Errors": 0
+    },
+    {
+      "Mode": "Release, PureDotNet=true",
+      "Target": "net10.0",
+      "Warnings": 0,
+      "Errors": 0
+    }
+  ],
+  "Delivery": [
+    {
+      "Path": "artifacts/2.0.1/THOIFNet.dll",
+      "SizeBytes": 1492992,
+      "Sha256": "02073558a6e551299758a0e3093b8ed6eeddf74a6dda35c818bed78b4b837e6e"
+    },
+    {
+      "Path": "artifacts/2.0.1/LiteNetLib.dll",
+      "SizeBytes": 126464,
+      "Sha256": "df047c5742efd67bb5a329a3913935001d63ffa99b88ace32590f32203c9c165"
+    },
+    {
+      "Path": "artifacts/2.0.1/THOIFNet-2.0.0-to-2.0.1.patch",
+      "SizeBytes": 205392,
+      "Sha256": "f7d5b605eaad22705ae55ab3398b28607651d48e4c81d80620a8b1a004996016",
+      "Base": "THOIFNet-2.0.0-source.zip",
+      "AppliedFilesByteIdentical": 30
+    }
+  ],
+  "SourceBaselines": [
+    {
+      "Version": "1.2.5",
+      "Protocol": 31,
+      "SourceZipSha256": "993d697946f740a7ad482cfecb99210afeadb0385d4fc5e0156ed90aef7ec34d",
+      "ModSha256": "5ed44d28a2d360a40556c39aaca54ca957c552c1a8345c478777a140abf691e6"
+    },
+    {
+      "Version": "2.0.0",
+      "Protocol": 33,
+      "SourceZipSha256": "ac518b890f1f2908ba9e32e1e677e96af560f00ab45574c741bd0ec18d4edcf7",
+      "ModSha256": "08efd8165ce559dc2222cae16e5e6e0df6244b7af818169b351d9d48030d39a0"
+    }
+  ],
+  "StaticMetadata": {
+    "Scope": "仅核对 HarmonyPatch 属性中可定位到游戏或插件程序集的类型和方法名，包含属性访问器。未解析动态目标，也未证明重载、补丁注入或实机加载成功。",
+    "ReleaseAssemblies": [
+      {
+        "Version": "1.2.5",
+        "Attributes": 203,
+        "CheckedNames": 137,
+        "Other": 66,
+        "Missing": [],
+        "FixedUpdateContacts": 0
+      },
+      {
+        "Version": "2.0.0",
+        "Attributes": 215,
+        "CheckedNames": 145,
+        "Other": 70,
+        "Missing": [
+          "CheckGuestContacts -> THOIFNet.Plugin.FixedUpdate"
+        ],
+        "FixedUpdateContacts": 0
+      },
+      {
+        "Version": "2.0.1",
+        "Attributes": 216,
+        "CheckedNames": 145,
+        "Other": 71,
+        "Missing": [],
+        "FixedUpdateContacts": 1,
+        "ContainsHeroPhase6ObsTest": false,
+        "ContainsIntegrationTest": false
+      }
+    ]
+  },
+  "TargetedChecks": [
+    {
+      "Args": [
+        "--hero-dual"
+      ],
+      "Phase": "受击、交接和复活修复后，追加世界效果字段之前",
+      "Runs": 1,
+      "Passed": true,
+      "Assertions": 919
+    },
+    {
+      "Args": [
+        "--hero-packets"
+      ],
+      "Phase": "最终报文，含减速、缴械、玩家消弹、辅助消弹和冻结",
+      "Runs": 1,
+      "Passed": true,
+      "Assertions": 673
+    }
+  ],
+  "IsolatedRuns": [
+    {
+      "Scenario": "6h-smoke",
+      "TestModSha256": "6994aabb70fb3e387f3c32b385092fb1c716961755af8089e0c16199be226784",
+      "ScriptPassed": false,
+      "Record": "verification.json"
+    },
+    {
+      "Scenario": "6h-smoke",
+      "TestModSha256": "0234a42a78017997aaa1e1adfcc69ad11437625ed040276fa02ff921ec9ccd01",
+      "ScriptPassed": true,
+      "Record": "5001-recheck.json"
+    },
+    {
+      "Scenario": "6g-effects",
+      "TestModSha256": "df5690173b5b266eb965a1f1ceaa0a56f5090b81113bf545a1437632ab82ec12",
+      "ScriptPassed": true,
+      "Limit": "本体卡试验，已核对 5002 主动断线后的隔离档。未证实冻结转化。",
+      "Record": "effects-checks.json"
+    },
+    {
+      "Scenario": "6g-effects",
+      "TestModSha256": "360a9be0814d1195eaac8298436644b47ff10d9707cdd61e9b0413d87d2087e9",
+      "ScriptPassed": false,
+      "Limit": "本体卡试验，冻结处理 2 发敌弹。测试卡 5 不适用勇者模式奖励计算。",
+      "Record": "effects-checks.json"
+    },
+    {
+      "Scenario": "6g-effects",
+      "TestModSha256": "30839d65bff36c8703b6e2f5671a488d48407e562527ef6d6c5282768e149508",
+      "ScriptPassed": true,
+      "Scope": "勇者卡 19、22 实机施法、消弹事件、5001 奖励和 5002 断线重连。两端重新读取隔离配对档。",
+      "Record": "hero-effects-recovery.json"
+    }
+  ],
+  "Notes": [
+    "两组断言存在重叠，不合计。未运行全量测试。",
+    "早期双开见 verification.json。敌弹判定失败后，用测试 DLL 0234a42a… 完成 5001 复测，见 5001-recheck.json。正式插件未经实机验证。",
+    "5001 复测后只修改 HeroPhase6ObsTest.cs 和记录。该测试源码排除在正式插件之外，正式 DLL 保持不变。测试构建使用勇者卡 19 和 22 的原版次数。",
+    "交付正式插件、复用的 LiteNetLib.dll 与相对 2.0.0 源码包的补丁。未制作安装包，未安装。"
+  ]
+}

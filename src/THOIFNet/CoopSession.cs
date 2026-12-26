@@ -446,6 +446,13 @@ internal static class CoopSession
         Plugin.Log.LogInfo("Actor " + actor.Id + " started: HP=" + player.CurHP);
         if (HeroDualCombatBridge.HostSingleP1Active || HeroDualCombatBridge.GuestLocalCombatActive)
         {
+            if (actor.Id == 2)
+            {
+                // The guest skips Boss.Start and the opening BossStageBase.Enter.
+                // Start a clean grade once per attempt, never on cooperative revive.
+                Player.AllStageNoHit = Player.AllStageNoKill = 1;
+                player.StageNoHit = 1;
+            }
             actor.Ready = true;
             if (Hero is not {RestoringCamp:true}) Starting = false;
             Plugin.Instance.Status = "勇者战斗 P" + actor.Id;
@@ -600,6 +607,9 @@ internal static class CoopSession
             var player = actor.Player;
             player.Die = false;
             player.IsDie = false;
+            var finishEffects = actor.FinishEffectsOnRevive;
+            actor.FinishEffectsOnRevive = null;
+            finishEffects?.Invoke();
             if(InHeroFlow) lethalContact(Player.Heart.GetComponent<PlayerHeart>())=false;
             Player.Rigidbody2D.simulated = true;
             Player.Rigidbody2D.linearVelocity = Vector2.zero;
@@ -678,7 +688,11 @@ internal static class CoopSession
                 var state=Player.CurrentState;
                 if(state!=null && (state.State==State.Sprint || state.State==State.Fly)) displacing=true;
             }
-        if (single) return;
+        if (single)
+        {
+            HeroDualCombatSync.MergeGuestEffects(ref WorldBulletSpeed, ref WorldDisarm);
+            return;
+        }
 #if THOIFNET_TEST
         displacing|=HeroCampTest.HoldingOverlap;
 #endif
@@ -794,7 +808,7 @@ internal static class CoopSession
         if(network?.Pilot is {MovingPlay:true} pilot) pilot.Stop();
 #endif
         // Finish P2 cleanup while the personal save and actor mappings are still available.
-        if (!Host && HeroDualCombatBridge.Enabled && hero != null && ActorContexts.Primary is {Id: 2} guest)
+        if (!Host && hero != null && ActorContexts.Primary is {Id: 2} guest)
         {
             StopActors();
             if (guest.Root) UnityEngine.Object.Destroy(guest.Root);

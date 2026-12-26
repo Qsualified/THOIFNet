@@ -76,7 +76,7 @@ internal readonly struct HudAppearance
 
 internal static class Protocol
 {
-    internal const int Version=33;
+    internal const int Version=34;
     internal const byte DefaultBossHp=10,MinBossHp=1,MaxBossHp=50;
 
     internal static HeroRules ReadHeroRules(NetDataReader reader)

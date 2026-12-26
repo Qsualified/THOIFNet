@@ -107,7 +107,18 @@ internal sealed class BattleHud
             using(actor.Enter())
             {
                 var p=actor.Player;var normal=p.PlayerNormal;
-                Players[i]=new PlayerHud {Hp=actor.Dead && CoopSession.InHeroFlow?0:p.CurHP,MaxHp=p.MaxHP,Dead=actor.Dead,Energy=p.Energy,MaxEnergy=p.MaxEnergy,Level=p.CurLevel,Coins=actor.Data.CoinInner,Experience=p.CurLevel>=p.MaxLevel || p.CurLevel>=Player.NeedExp.Count?1:p.CurExp/Player.NeedExp[p.CurLevel],Fragments=actor.Dead && CoopSession.InHeroFlow?0:p.SnowflakeFragment,Q=actor.Data.Q,E=actor.Data.E,QTimes=SpellChange.Instance.QTimes,ETimes=SpellChange.Instance.ETimes,CdQ=normal.FukaCdQ,CdE=normal.FukaCdE,FullCdQ=normal.FullCDQ,FullCdE=normal.FullCDE,ReadyQ=!actor.Dead && normal.SkillReady(),ReadyE=!actor.Dead && normal.SkillReady(1)};
+                bool hero=CoopSession.InHeroFlow;
+                bool downed=hero && actor.Dead;
+                Players[i]=new PlayerHud {
+                    Hp=downed?0:p.CurHP, MaxHp=hero?actor.Data.勇者模式血量上限:p.MaxHP, Dead=actor.Dead,
+                    Energy=p.Energy, MaxEnergy=p.MaxEnergy, Level=p.CurLevel, Coins=actor.Data.CoinInner,
+                    Experience=p.CurLevel>=p.MaxLevel || p.CurLevel>=Player.NeedExp.Count?1:p.CurExp/Player.NeedExp[p.CurLevel],
+                    // DoubleCure can briefly increment the raw fragment field past the last HUD sprite.
+                    Fragments=downed?0:Mathf.Min(2,p.SnowflakeFragment),
+                    Q=actor.Data.Q, E=actor.Data.E, QTimes=SpellChange.Instance.QTimes, ETimes=SpellChange.Instance.ETimes,
+                    CdQ=normal.FukaCdQ, CdE=normal.FukaCdE, FullCdQ=normal.FullCDQ, FullCdE=normal.FullCDE,
+                    ReadyQ=!actor.Dead && normal.SkillReady(), ReadyE=!actor.Dead && normal.SkillReady(1)
+                };
                 drawCosts(costView);
                 var hud=Players[i];hud.CostQ=costQ(costView)??"";hud.CostE=costE(costView)??"";
                 var rowQ=actor.Data.Q<0?null:(actor.Data.Q==13 || actor.Data.Q==23) && !normal.First?normal.Row:DataMgr.SpellCardDic[actor.Data.Q];
@@ -490,6 +501,8 @@ internal static class CoopHud
         {
             hostPlayer=null;
             if(!CoopSession.Host && panel) panel!.gameObject.SetActive(false);
+            if(!CoopSession.Host && ActorContexts.Primary is { Id:2 } && BattlePanel.m_Instance)
+                SetActive(BattlePanel.m_Instance.gameObject,false);
             if(healthCanvas!=null && healthCanvas.activeSelf) healthCanvas.SetActive(false);
             if(HeroWallet!=null && HeroWallet.gameObject.activeSelf) HeroWallet.gameObject.SetActive(false);
             return;

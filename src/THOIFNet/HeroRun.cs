@@ -521,7 +521,11 @@ internal static class HeroGuestPreload
     private static bool Prefix(Rabi.IntermissionManager __instance,ref System.Threading.Tasks.Task __result)
     {
         if (CoopSession.Host || (CoopSession.CampScene ?? CoopSession.HeroInFlow) is not HeroRun run) return true;
-        __result = run.Level==-1 ? NetworkSession.Instance!.World.PrewarmCamp() : System.Threading.Tasks.Task.CompletedTask;
+        // A disconnect may dispose the transport while the native scene is still loading.
+        __result = System.Threading.Tasks.Task.CompletedTask;
+        if (NetworkSession.Instance is not { } room ||
+            !run.RestoringCamp && (run.Leaving || Plugin.Instance.LeavingRoom || !room.Connected)) return false;
+        if (run.Level==-1) __result=room.World.PrewarmCamp();
         if(CampCompass.FirstCamp(run)) __result=CampCompass.Create(__instance,run,__result);
         return false;
     }
@@ -561,8 +565,10 @@ internal static class HeroCampEntry
         if (CoopSession.Host) return true;
         if (run.RestoringCamp) return false;
         CoopSession.Starting = false;
+        if (run.Leaving || Plugin.Instance.LeavingRoom || NetworkSession.Instance is not { Connected:true } room)
+            return false;
         MainMenuPanel.Instance.gameObject.SetActive(false);
-        NetworkSession.Instance!.SceneReady();
+        room.SceneReady();
         return false;
     }
 }

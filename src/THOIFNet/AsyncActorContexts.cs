@@ -15,6 +15,8 @@ namespace THOIFNet;
 [HarmonyPatch]
 internal static class AsyncActorContexts
 {
+    private static readonly AccessTools.FieldRef<PlayerNormal,bool> skillActive =
+        AccessTools.FieldRefAccess<PlayerNormal,bool>("m_SkillDuration");
     private static IEnumerable<MethodBase> TargetMethods()
     {
 #if THOIFNET_TEST
@@ -54,10 +56,11 @@ internal static class AsyncActorContexts
         if(owner is TestRocket rocket && !rocket.gameObject.activeInHierarchy) return false;
         if(owner is BaseBuffEffect effect && effect.BaseBuff.Owner.Mono==null) return false;
         if(!CoopSession.Active || CoopSession.Movement) return true;
+        var actor = CoopSession.Host || ActorContexts.Primary is { Id:2 } ? ActorContexts.Resolve(owner) : null;
         if (!CoopSession.Host)
         {
             var local = ActorContexts.Primary;
-            if (HeroDualLifeState.AllowGuestCleanup(local is {Id: 2} && ActorContexts.Resolve(owner) == local, method))
+            if (HeroDualLifeState.AllowGuestCleanup(local is {Id: 2} && actor == local, method))
             {
                 scope = local!.Enter();
                 return true;
@@ -65,12 +68,15 @@ internal static class AsyncActorContexts
             if (!HeroDualCombatBridge.GuestLocalCombatActive) return false;
             if (owner is PlayerStateBase && local is { Id: 2 })
             {
+                // ReleaseSkill can await a flash asset before registering any
+                // cooldown timer. Cancelling that continuation must release its lock.
+                if (local.Dead && method == "ReleaseSkill" && owner is PlayerNormal normal && actor == local)
+                    skillActive(normal) = false;
                 if (local.Dead || local.Player == null) return false;
                 scope = local.Enter();
                 return true;
             }
         }
-        var actor=ActorContexts.Resolve(owner);
         if (!CoopSession.Host && actor?.Id != 2) return false;
         if(actor==null) return true;
         if(actor.Dead || actor.Player==null) return false;

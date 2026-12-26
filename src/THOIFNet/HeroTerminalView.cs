@@ -94,7 +94,13 @@ internal static class HeroHotelNotice
 [HarmonyPatch]
 internal static class HeroNativeAbandon
 {
-    private static readonly AccessTools.FieldRef<DynamicPanel,float> previousClock=AccessTools.FieldRefAccess<DynamicPanel,float>("OldTimeScale");
+    private static bool confirming;
+    internal static void Cancel()
+    {
+        if (!confirming) return;
+        confirming=false;
+        HeroConfirmation.Close();
+    }
     private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
     {
         yield return AccessTools.Method(typeof(PausePanel),nameof(PausePanel.立即结算1));
@@ -104,18 +110,26 @@ internal static class HeroNativeAbandon
     private static bool Prefix(System.Reflection.MethodBase __originalMethod)
     {
         if(CoopSession.HeroInFlow is not HeroRun run) return true;
+        if(NetworkSession.Instance is not {Connected:true} room || !Plugin.Instance.Paused ||
+            CoopSession.Starting || Plugin.Instance.LeavingRoom || confirming) return false;
+        uint epoch=room.Epoch;
         if(__originalMethod.Name==nameof(PausePanel.立即结算))
         {
             DynamicPanel.Instance.CCCCD=0.1f;
-            DynamicPanel.Instance.ShowComfirm(110501,Accept,pause:true);
+            confirming=true;
+            HeroConfirmation.Show(110501,accepted=>{
+                confirming=false;
+                if(accepted) Accept();
+            });
         }
         else Accept();
         return false;
 
         void Accept()
         {
-            if(CoopSession.HeroInFlow!=run || run.Leaving) return;
-            if(DynamicPanel.Instance.ExistFrame) previousClock(DynamicPanel.Instance)=0;
+            if(CoopSession.HeroInFlow!=run || run.Leaving || NetworkSession.Instance!=room ||
+                !room.Connected || room.Epoch!=epoch || !Plugin.Instance.Paused ||
+                CoopSession.Starting || Plugin.Instance.LeavingRoom || run.PairBoundary.P1Submitted) return;
             if(PausePanel.Instance.gameObject.activeInHierarchy) PausePanel.Instance.Hide();
             AudioMgr.PlaySound(EnumBind.PlayerHit);
             run.Endgame.Abandon(run);

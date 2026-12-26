@@ -397,6 +397,7 @@ internal static class PlayerMarkers
             bool showWaiting=(waitMask&(1<<i))!=0;
             var dead=
                 i == 1 && HeroDualCombatBridge.HostSingleP1Active ? HeroDualCombatSync.RemoteDead :
+                i == 1 && HeroDualCombatBridge.GuestLocalCombatActive ? ActorContexts.Primary?.Dead != false :
 #if THOIFNET_TEST
                 room.Pilot is {} pilot ? pilot.MarkerDead(i+1) :
 #endif

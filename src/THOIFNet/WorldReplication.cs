@@ -356,7 +356,7 @@ internal sealed class WorldReplication
     private float sampleTime;
     private readonly PoseBuffer[] actorAnchors={new PoseBuffer(PoseHistory.CriticalCapacity),new PoseBuffer(PoseHistory.CriticalCapacity)};
     internal readonly (int Direction,bool Dead,bool Movable)[] BeamActorStatus=new (int,bool,bool)[2];
-    private Vector3 Reference(int actor,float time)=>actorAnchors[actor-1].Ready?actorAnchors[actor-1].Sample(time).Position:Vector3.zero;
+    internal Vector3 Reference(int actor,float time)=>actorAnchors[actor-1].Ready?actorAnchors[actor-1].Sample(time).Position:Vector3.zero;
 
     internal WorldReplication(NetworkSession session) { this.session=session; }
 #if THOIFNET_TEST
@@ -509,6 +509,14 @@ internal sealed class WorldReplication
     }
 #endif
 
+    // A pooled P2 effect can outlive the second host actor during a Hero transition.
+    private static bool AttachedToActor(GameObject root, int actor)
+    {
+        if (actor < 1 || actor > ActorContexts.Actors.Count) return false;
+        var owner = ActorContexts.Actors[actor - 1];
+        return owner.Id == actor && owner.Root && root.transform.IsChildOf(owner.Root.transform);
+    }
+
     internal void Update()
     {
         cameraPrepared=false;
@@ -547,7 +555,7 @@ internal sealed class WorldReplication
             for(int i=0;i<attachedEntities.Count;)
             {
                 var entity=attachedEntities[i];
-                if(!entity.Root.transform.IsChildOf(ActorContexts.Actors[entity.Variant-1].Root.transform))
+                if(!AttachedToActor(entity.Root, entity.Variant))
                 {
                     attachedEntities.RemoveAt(i);
                     entity.Attached=false;entity.DetachTime=now;
@@ -1526,7 +1534,7 @@ internal sealed class WorldReplication
         var previousId=entity.Id;
 #endif
         entity.Id=++nextId;entity.Beam=beam;
-        entity.Attached=(kind==EntityKind.BattleVisual || kind==EntityKind.Equipment) && variant>0 && root.transform.IsChildOf(ActorContexts.Actors[variant-1].Root.transform);
+        entity.Attached=(kind==EntityKind.BattleVisual || kind==EntityKind.Equipment) && AttachedToActor(root, variant);
         entity.DetachTime=float.PositiveInfinity;entity.Draining=false;entity.BeamWasActive=false;
         entity.BindVisual();
         for(var i=0;i<nodes.Length;i++)
@@ -1640,8 +1648,7 @@ internal sealed class WorldReplication
         packet.Put(camera.orthographicSize);
         // Terminal clears the dual attempt before world replication stops.
         // ReadSnapshot still consumes two anchors while only P1 exists here.
-        if (HeroDualCombatBridge.Enabled && (CoopSession.InHeroFlow || CoopSession.CampOverlay) &&
-            ActorContexts.Actors.Count < 2)
+        if ((CoopSession.InHeroFlow || CoopSession.CampOverlay) && ActorContexts.Actors.Count < 2)
         {
             var player = ActorContexts.Primary?.Player;
             var first = player != null ? player.transform.position : Vector3.zero;
