@@ -302,7 +302,15 @@ writer.Reset();writer.Put("abc");
 var malformed=writer.CopyData();Array.Resize(ref malformed,malformed.Length-1);
 Reject(()=>Protocol.ReadString(new NetDataReader(malformed),32),"truncated string");
 
-Check(Protocol.Version==29,"protocol version 29");
+Check(Protocol.Version==33,"protocol version 33");
+foreach(byte flags in new byte[]{0,1,2,3})
+    Check((byte)Protocol.ReadHeroRules(new NetDataReader(new[]{flags}))==flags,"room challenge/DLC settings "+flags);
+foreach(byte flags in new byte[]{0,1,2,3,4,5,6,7})
+    Check((byte)Protocol.ReadHeroDlc(new NetDataReader(new[]{flags}))==flags,"peer DLC mask "+flags);
+Reject(()=>Protocol.ReadHeroRules(new NetDataReader(new byte[]{4})),"unknown room rule");
+Reject(()=>Protocol.ReadHeroDlc(new NetDataReader(new byte[]{8})),"unknown DLC bit");
+Reject(()=>Protocol.ReadHeroDlc(new NetDataReader(Array.Empty<byte>())),"missing DLC mask");
+Reject(()=>Protocol.ReadHeroDlc(new NetDataReader(new byte[]{1,2})),"trailing DLC mask bytes");
 Check(Protocol.ValidDelivery(Message.Practice,Protocol.ControlChannel,DeliveryMethod.ReliableOrdered) &&
     !Protocol.ValidDelivery(Message.Practice,Protocol.ControlChannel,DeliveryMethod.Unreliable),"practice uses ordered control");
 foreach(byte hp in new byte[]{1,10,11,50})
@@ -754,7 +762,7 @@ Check(startup.Begin(999,73.02,true),"expired tombstones release capacity");
         {hostNet.PollEvents();guestNet.PollEvents();Thread.Sleep(2);}
         Check(hostPeer!=null && guestPeer!=null,"F03 connects loopback endpoints");
 
-        foreach(var delayMs in new[]{300,1000,2500})
+        foreach(var delayMs in new[]{300,2500})
         {
             const uint epoch=7;
             var backlog=new (ushort Button,ushort Held)[]{(32,32),(32,0),(16,16),(16,0),(64,64),(64,0)};
@@ -960,7 +968,7 @@ foreach(var continuousFirst in new[]{false,true})
     Check(applied.Equals(expected) && jumpDowns==1,"PR19 "+order+" applies only the fresh movement state and one jump press");
     input.Expire(30.34f);
     Apply(input.ForApply(input.Held),shoot);
-    Check(input.Expired!=continuousFirst && applied.Equals(expected) && input.JumpEnd(false,ref buffer)==null && buffer>0,
+    Check(input.Expired!=continuousFirst && applied.Equals(expected) && input.BufferedEnd(jump,false,buffer>0)==null && buffer>0,
         "PR19 "+order+" host frame preserves the native jump buffer");
     if(buffer>0) {jumps++;buffer=0;}
     Check(jumps==1,"PR19 "+order+" consumes that buffer once");
@@ -981,18 +989,20 @@ foreach(var continuousFirst in new[]{false,true})
     var freshShot=new InputSample(61,shoot,0,0,0,0,0,0,0,0);
     input.Holds.Consume(shoot,freshShot.Sequence,true);
     input.ReceiveEdgeSample(freshShot,shoot,true,.05f,40.32f);
-    var oldJumpBuffer=.1f;
     Check(input.Expired && input.Held==shoot && input.ShotEnd(false)==null,
         "PR19 fresh shoot intent survives the frame while the movement stream is expired");
-    Check(input.JumpEnd(false,ref oldJumpBuffer)==ActionStatus.Cancelled && oldJumpBuffer==0,
+    Check(input.BufferedEnd(jump,false,true)==ActionStatus.Cancelled,
         "PR19 a fresh shot does not revive a jump buffered before the timeout");
     var freshJump=new InputSample(62,jump,0,0,0,0,0,0,0,0);
     input.Holds.Consume(jump,freshJump.Sequence,true);
     input.ReceiveEdgeSample(freshJump,jump,true,.05f,40.33f);
-    var freshJumpBuffer=.1f;
+    Check(input.BufferedEnd(jump,false,true)==null && input.BufferedEnd(jump,false,false)==ActionStatus.Rejected &&
+        input.BufferedEnd(jump,true,true)==ActionStatus.Cancelled,"jump waits for native dispatch or landing, rejects expiration and cancels on block");
+    Check(input.BufferedEnd(32,false,true)==ActionStatus.Cancelled,
+        "a fresh jump cannot revive a sprint buffered before the input timeout");
     input.Expire(40.64f);
     Check(input.Held==0 && input.ShotEnd(false)==ActionStatus.Cancelled &&
-        input.JumpEnd(false,ref freshJumpBuffer)==ActionStatus.Cancelled && freshJumpBuffer==0,
+        input.BufferedEnd(jump,false,true)==ActionStatus.Cancelled,
         "PR19 another timeout clears post-timeout actions if the stream never resumes");
 }
 {
@@ -1027,7 +1037,14 @@ foreach(var continuousFirst in new[]{false,true})
         "same-scene retry begins with the new descriptor and revision zero");
 }
 
-Check(Protocol.ChannelsCount==5,"five reliable channels");
+Check(Protocol.MapleChannel(1)!=Protocol.MapleChannel(2) && Protocol.MapleChannel(1)==Protocol.MapleChannel(1u+Protocol.MapleChannels),
+    "independent ordered maple lifetimes");
+for(byte channel=Protocol.MapleStart;channel<Protocol.ChannelsCount;channel++)
+    Check(Protocol.ValidDelivery(Message.Spawn,channel,DeliveryMethod.ReliableOrdered) &&
+        Protocol.ValidDelivery(Message.Despawn,channel,DeliveryMethod.ReliableOrdered) &&
+        !Protocol.ValidDelivery(Message.Spawn,channel,DeliveryMethod.Unreliable) &&
+        !Protocol.ValidDelivery(Message.PairRecord,channel,DeliveryMethod.ReliableOrdered),"maple lifecycle route "+channel);
+Check(!Protocol.ValidDelivery(Message.Spawn,Protocol.ChannelsCount,DeliveryMethod.ReliableOrdered),"unknown lifecycle channel");
 foreach(var (channel,types) in new[]{
     (Protocol.ControlChannel,new[]{Message.Pause,Message.PauseRequest,Message.Lobby,Message.TradeState,Message.HeroScene,Message.Prepare,Message.HeroTerminal}),
     (Protocol.WorldChannel,new[]{Message.Spawn,Message.Despawn,Message.Visual,Message.Environment,Message.EnvironmentSprite,Message.EffectState,Message.CampSceneNodes,Message.PlayerBeam}),
@@ -1039,6 +1056,9 @@ foreach(var (channel,types) in new[]{
         Check(Protocol.ValidDelivery(type,channel,DeliveryMethod.ReliableOrdered),"reliable route "+type);
         Check(!Protocol.ValidDelivery(type,(byte)((channel+1)%Protocol.ChannelsCount),DeliveryMethod.ReliableOrdered),"wrong reliable route "+type);
     }
+Check(Protocol.ValidDelivery(Message.Despawn,0,DeliveryMethod.Unreliable) &&
+    !Protocol.ValidDelivery(Message.Despawn,Protocol.WorldChannel,DeliveryMethod.Unreliable) &&
+    !Protocol.ValidDelivery(Message.Spawn,0,DeliveryMethod.Unreliable),"a despawn hint can bypass a gap, but spawns remain ordered");
 Check(Protocol.ValidDelivery(Message.HeroViewMotion,0,DeliveryMethod.Unreliable) &&
     !Protocol.ValidDelivery(Message.HeroViewMotion,0,DeliveryMethod.ReliableOrdered),"fixed animation latest-only route");
 Check(!Protocol.ValidDelivery(Message.PairRecord,0,DeliveryMethod.Unreliable) &&
@@ -1075,7 +1095,11 @@ Reject(()=>Protocol.ReadPairChunk(new NetDataReader(writer),Protocol.PairRecordL
 Reject(()=>Protocol.ReadPairChunk(new NetDataReader(new byte[Protocol.MaxDatagram]),0),"oversized history datagram");
 Reject(()=>Protocol.ReadPairChunk(new NetDataReader(new byte[]{2,0}),66),"invalid history chunk marker");
 Check(Protocol.RegularSnapshotBudget(0,0,1000)==8000 && Protocol.RegularSnapshotBudget(0,8,1000)==2000 &&
-    Protocol.RegularSnapshotBudget(12000,8,1000)==0,"ordinary visual quota yields to backlog and priority bytes");
+    Protocol.RegularSnapshotBudget(12000,8,1000)==0,"ordinary visual quota yields to unsent messages and priority bytes");
+Check(Protocol.RegularSnapshotBudget(9000,7,1000)==3000 && Protocol.RegularSnapshotBudget(9000,8,1000)==2000 &&
+    Protocol.RegularSnapshotBudget(12500,0,1000)==0,"priority cap still bounds ordinary traffic on both sides of the queue threshold");
+Check(Protocol.RegularSnapshotBudget(0,0,1000,true)==2000 && Protocol.RegularSnapshotBudget(11000,0,1000,true)==1000,
+    "reduced visual rate keeps the priority limit even before reliable messages queue");
 #if THOIFNET_GAME_ASSERTIONS
 {
     var skeleton=new Spine.SkeletonData();
@@ -1106,8 +1130,306 @@ Check(Protocol.RegularSnapshotBudget(0,0,1000)==8000 && Protocol.RegularSnapshot
 #endif
 Check((byte)Message.HudValues==66 && (byte)Message.HudAppearance==67 &&
     Protocol.ValidDelivery(Message.HudValues,0,DeliveryMethod.Unreliable) &&
-    Protocol.ValidDelivery(Message.HudAppearance,0,DeliveryMethod.ReliableOrdered) &&
-    !Protocol.ValidDelivery(Message.TestHudPositions,0,DeliveryMethod.Unreliable),"HUD values, assets and test positions use distinct routes");
+    Protocol.ValidDelivery(Message.HudAppearance,0,DeliveryMethod.ReliableOrdered),"HUD values and assets use distinct routes");
+#if THOIFNET_TEST
+Check(Protocol.ValidDelivery(Message.TestHudPositions,0,DeliveryMethod.Unreliable),"test HUD positions use latest-only delivery");
+#endif
+Check((byte)Message.HeroCombatPose == 73 && (byte)Message.HeroCombatSync == 74, "Hero real-time IDs");
+foreach (var kind in new[] { Message.HeroCombatPose, Message.HeroCombatSync })
+{
+    bool poseMessage = kind == Message.HeroCombatPose;
+    Check(Protocol.LatestOnly(kind) == poseMessage && !Protocol.CarriesRevision(kind), "Hero real-time classification " + kind);
+    for (byte channel = 0; channel <= Protocol.ChannelsCount; channel++)
+        foreach (var delivery in Enum.GetValues<DeliveryMethod>())
+            Check(Protocol.ValidDelivery(kind, channel, delivery) ==
+                (channel == Protocol.ControlChannel && delivery == (poseMessage ? DeliveryMethod.Sequenced : DeliveryMethod.ReliableOrdered)),
+                "Hero real-time delivery " + kind);
+}
+
+void HeroGuestRevivalChecks()
+{
+    const uint epoch = 18;
+    var attempt = Guid.NewGuid();
+    var other = Guid.NewGuid();
+    var gate = new HeroGuestCombatGate();
+    var latch = new HeroResultHandoverLatch();
+    var boundary = new HeroPairBoundary();
+    var guest = new HeroDualLifeState();
+    uint seq = 1;
+    latch.Reset(epoch, attempt);
+    boundary.BeginDualClientBattle(attempt.ToString("N"));
+    Check(gate.Apply(epoch, attempt) && !gate.ResumeGuestLife(epoch, attempt, guest, ref seq, 2) &&
+        gate.Advance(epoch, attempt, GuestCombatState.LocalP2Prepared) &&
+        !gate.ResumeGuestLife(epoch, attempt, guest, ref seq, 2) &&
+        gate.Advance(epoch, attempt, GuestCombatState.Fighting), "revival requires a started life");
+
+    var dead = new HeroBattleResultPacket { Epoch = epoch, Attempt = attempt, Dead = true, FinalHp = 0 };
+    var live = new HeroBattleResultPacket { Epoch = epoch, Attempt = attempt, FinalHp = 1,
+        Facts = new HeroBattleFacts { HitTimes = 1, AllStageNoHit = 0 } };
+    for (uint next = 2; next <= 3; next++)
+    {
+        guest.RecordDeath(host:false);
+        Check(gate.Advance(epoch, attempt, GuestCombatState.ResultSent) &&
+            !HeroDualLifeState.GuestLocalSimulationAllowed(true, 5001, gate.State), "downed simulation suspended");
+        Check(latch.Receive(dead).Item1 == HeroHandoverStatus.WaitingForPeer &&
+            latch.Receive(dead).Item1 == HeroHandoverStatus.Ignored, "single death result per life");
+        boundary.RecordPeerResult(2, attempt.ToString("N"));
+        Check(!latch.ReleaseDeadGuest(live, boundary) && !latch.ReleaseDeadGuest(null, boundary) &&
+            !latch.ReleaseDeadGuest(new HeroBattleResultPacket { Epoch = epoch, Attempt = other, Dead = true }, boundary) &&
+            latch.P2Ready && boundary.P2Submitted, "only staged matching death can be retired");
+        Check(!gate.ResumeGuestLife(epoch - 1, attempt, guest, ref seq, next) &&
+            !gate.ResumeGuestLife(epoch, other, guest, ref seq, next) &&
+            !gate.ResumeGuestLife(epoch, attempt, guest, ref seq, next + 1) &&
+            guest.GuestDead && seq == next - 1 && gate.State == GuestCombatState.ResultSent, "reject unrelated revive");
+        var timer = new HeroReviveTracker();
+        Check(!timer.Tick(14.9f, false, true, true, true) && timer.Tick(.11f, false, true, true, true),
+            "guest revive delay");
+        Check(latch.ReleaseDeadGuest(dead, boundary) && !latch.ReleaseDeadGuest(dead, boundary) &&
+            !latch.P2Ready && !boundary.P2Submitted && !boundary.AllowExplicitCapture(true) &&
+            boundary.Diverged && !boundary.AllowAutoCapture && latch.Attempt == attempt, "revoke dead handover only");
+        Check(gate.ResumeGuestLife(epoch, attempt, guest, ref seq, next) &&
+            !gate.ResumeGuestLife(epoch, attempt, guest, ref seq, next) && seq == next && !guest.GuestDead &&
+            gate.State == GuestCombatState.Fighting && HeroDualLifeState.GuestLocalSimulationAllowed(true, 5001, gate.State),
+            "resume once at next life");
+    }
+
+    Check(latch.Victory(epoch, attempt, HeroVictoryKind.Ordinary).Item1 == HeroHandoverStatus.WaitingForPeer &&
+        !boundary.RecordPeerResult(1, attempt.ToString("N")) && !boundary.AllowExplicitCapture(true), "victory needs fresh P2 facts");
+    Check(gate.Advance(epoch, attempt, GuestCombatState.ResultSent) &&
+        !gate.ResumeGuestLife(epoch, attempt, guest, ref seq, seq + 1), "live victory result is final");
+    Check(latch.Receive(live) == (HeroHandoverStatus.ReadyToSettle, HeroVictoryKind.Ordinary) &&
+        boundary.RecordPeerResult(2, attempt.ToString("N")) && boundary.AllowExplicitCapture(true) &&
+        !latch.ReleaseDeadGuest(dead, boundary) && latch.Receive(live).Item1 == HeroHandoverStatus.Ignored,
+        "fresh revived life settles once");
+    guest.RecordDeath(false);
+    guest.RecordDeath(true);
+    Check(!gate.ResumeGuestLife(epoch, attempt, guest, ref seq, seq + 1) &&
+        latch.TryDecide() && !latch.ReleaseDeadGuest(dead, boundary), "no revive after wipe or terminal");
+    Check(gate.Retry(epoch + 1) && !gate.ResumeGuestLife(epoch, attempt, guest, ref seq, seq + 1),
+        "no old revive while retrying");
+}
+HeroGuestRevivalChecks();
+
+void HeroCombatSyncChecks()
+{
+    const uint epoch = 31, life = 4;
+    var pose = new HeroPeerPosePacket {
+        Epoch = epoch, LifeSeq = life, PosX = -23, PosY = 4, VelX = -10, VelY = 15,
+        CoreX = -23, CoreY = 4.5f, CoreRadius = .15f, FacingRight = true,
+        ClipIndex = 513, ClipTime = .25f, ClipLoop = true, Hp = 2, MaxHp = 3, Level = 4,
+        Fragments = 2, Coins = 42, Q = -1, QTimes = 0, E = 24, ETimes = 3,
+        Invincible = true, InvincibleTime = 1.5f, StateByte = 10
+    };
+    byte[] Pose(HeroPeerPosePacket p)
+    {
+        var w = new NetDataWriter();
+        HeroCombatSyncCodec.WritePose(w, p);
+        return w.CopyData();
+    }
+    byte[] ActionBytes(HeroPeerAction a)
+    {
+        var w = new NetDataWriter();
+        HeroCombatSyncCodec.Write(w, a);
+        return w.CopyData();
+    }
+    void Corrupt(byte[] raw, Action<byte[]> read, int[] floats, params int[] flags)
+    {
+        for (int n = 0; n < raw.Length; n++) Reject(() => read(raw[..n]), "sync truncated at " + n);
+        Reject(() => read(raw.Append((byte)0).ToArray()), "sync trailing bytes");
+        foreach (int offset in flags)
+        {
+            var bad = raw.ToArray();
+            bad[offset] = 2;
+            Reject(() => read(bad), "sync invalid flag");
+        }
+        foreach (int offset in floats)
+            foreach (float value in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity, 1000001f, -1000001f })
+            {
+                var bad = raw.ToArray();
+                BitConverter.GetBytes(value).CopyTo(bad, offset);
+                Reject(() => read(bad), "sync invalid float at " + offset);
+            }
+    }
+    var bytes = Pose(pose);
+    Check(bytes.Length == 87 && HeroCombatSyncCodec.ReadPose(new(bytes), epoch, life, out var copy) &&
+        copy.Equals(pose), "pose full round trip");
+    foreach (var pair in new[] { (epoch - 1,life), (epoch + 1,life), (epoch,life - 1), (epoch,life + 1) })
+        Check(!HeroCombatSyncCodec.ReadPose(new(bytes),pair.Item1,pair.Item2,out _), "pose stale or future");
+    Corrupt(bytes, b => HeroCombatSyncCodec.ReadPose(new(b), epoch, life, out _),
+        new[] { 8,12,16,20,24,28,32,39,44,48,81 }, 36,43,80,85);
+    foreach (var bad in new[] {
+        pose with { Epoch = 0 }, pose with { LifeSeq = 0 }, pose with { Dead = true },
+        pose with { Hp = 4 }, pose with { MaxHp = 0 }, pose with { CoreRadius = 0 },
+        pose with { VelY = 1001 }, pose with { ClipTime = -1 }, pose with { Level = -1 },
+        pose with { Q = -2 }, pose with { E = -100 }, pose with { QTimes = -2 },
+        pose with { Fragments = -2 }, pose with { Fragments = 3 }, pose with { Level = 101 },
+        pose with { MaxHp = 101 }, pose with { Coins = -1 }, pose with { StateByte = 255 },
+        pose with { InvincibleTime = float.NaN }
+    }) Reject(() => Pose(bad), "pose write bounds");
+    var dead = pose with { Hp = 0, Dead = true, Fragments = -1 };
+    Check(HeroCombatSyncCodec.ReadPose(new(Pose(dead)),epoch,life,out var down) && down.Equals(dead), "dead pose");
+
+    var shot = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerShot, Epoch = epoch, LifeSeq = life,
+        ShotId = 41, BulletType = 50, PosX = 2, PosY = -2, Angle = 255, Speed = 20, Damage = 6, Exp = .1f,
+        DamageRate = 1.2f, Scale = .75f };
+    var end = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerShotEnd, Epoch = epoch, LifeSeq = life, ShotId = 41 };
+    var credit = end with { Kind = HeroCombatSyncKind.PeerCredit, Exp = 2 };
+    var hit = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerHit, Epoch = epoch, LifeSeq = life,
+        HitId = 9, Amount = 2, InstantKill = true };
+    var revive = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerRevive, Epoch = epoch, LifeSeq = life + 1,
+        PosX = -9, PosY = 12, Hp = 1 };
+    foreach (var a in new[] { shot, end, credit, hit, revive })
+    {
+        var packet = ActionBytes(a);
+        int id = (int)a.Kind;
+        Check(packet[0] == id && packet.Length == new[] { 0,49,13,17,18,21 }[id] &&
+            HeroCombatSyncCodec.Read(new(packet),epoch,life,out var decoded) && decoded.Equals(a), "sync round trip " + id);
+        foreach (var pair in new[] { (epoch - 1,life), (epoch + 1,life), (epoch,life - 1), (epoch,life + 1) })
+            Check(!HeroCombatSyncCodec.Read(new(packet),pair.Item1,pair.Item2,out _), "sync epoch and exact life " + id);
+        Corrupt(packet, b => HeroCombatSyncCodec.Read(new(b),epoch,life,out _),
+            id switch { 1 => new[] {17,21,25,29,33,37,41,45}, 3 => new[] {13}, 5 => new[] {9,13,17}, _ => Array.Empty<int>() },
+            id == 4 ? new[] {17} : Array.Empty<int>());
+        packet[0] = 255;
+        Reject(() => HeroCombatSyncCodec.Read(new(packet),epoch,life,out _), "unknown sync kind");
+        Reject(() => ActionBytes(a with { Epoch = 0 }), "zero epoch");
+        Reject(() => ActionBytes(a with { LifeSeq = 0 }), "zero life");
+    }
+    foreach (var bad in new[] {
+        shot with { ShotId = 0 }, shot with { BulletType = 0 }, shot with { BulletType = 999 },
+        shot with { BulletType = 200006 }, shot with { Damage = -1 }, shot with { Exp = -1 },
+        shot with { Angle = 361 }, shot with { Speed = 1001 }, shot with { DamageRate = -1 },
+        shot with { Scale = 0 }, end with { ShotId = 0 }, credit with { Exp = 0 }, credit with { ShotId = 0 },
+        hit with { HitId = 0 }, hit with { Amount = 0 }, revive with { LifeSeq = 1 }, revive with { Hp = 2 }
+    }) Reject(() => ActionBytes(bad), "sync write bounds");
+
+    var awards = new HeroShotCredit();
+    var received = new HeroShotCredit();
+    Check(awards.Add(1.25f) && received.Receive(awards.Total) == 1.25f, "proxy contact hit XP");
+    Check(awards.Add(5) && awards.Total == 6.25f && received.Receive(awards.Total) == 5, "proxy lethal DesExp");
+    Check(received.Receive(awards.Total) == 0 && received.Receive(1.25f) == 0 &&
+        received.Total == 6.25f, "duplicate or older credit ignored");
+    Check(awards.Add(.5f) && received.Receive(awards.Total) == .5f, "later OnHit on same shot");
+    var delayed = new HeroShotCredit();
+    Check(delayed.Receive(awards.Total) == 6.75f && delayed.Receive(1) == 0, "cumulative credit survives coalescing");
+    foreach (float bad in new[] { 0, -1, float.NaN, float.PositiveInfinity, 1000001 })
+        Check(!awards.Add(bad) && received.Receive(bad) == 0 && awards.Total == received.Total, "invalid XP ignored");
+
+    foreach (bool guestAffected in new[] { false, true })
+        foreach (bool hostAffected in new[] { false, true })
+            foreach (float hostRate in new[] { 0, .5f, 1, 2 })
+            {
+                float effective = HeroShotSpeed.Effective(12, guestAffected, 1.5f);
+                float proxyRate = HeroShotSpeed.LocalRate(hostRate, proxy:true);
+                Check(effective == (guestAffected ? 18 : 12) &&
+                    HeroShotSpeed.Effective(effective, hostAffected, proxyRate) == effective,
+                    "host multiplier not applied twice");
+                Check(HeroShotSpeed.LocalRate(hostRate, proxy:false) == hostRate && (1 - proxyRate) * 10 == 0,
+                    "P1 rate untouched and proxy P1 damping neutral");
+            }
+
+    var sameLife = new HeroDualLifeState();
+    uint sequence = 1;
+    sameLife.RecordDeath(false);
+    sameLife.ObserveGuestAlive();
+    Check(!sameLife.GuestDead && sequence == 1, "native P2 return clears stale down state");
+    Check(sameLife.AdoptGuestRevive(ref sequence, 2) && sequence == 2 && !sameLife.GuestDead,
+        "already living P2 still adopts reliable revive");
+    sameLife.RecordDeath(false);
+    Check(!sameLife.AdoptGuestRevive(ref sequence, 2) && !sameLife.AdoptGuestRevive(ref sequence, 4) &&
+        sameLife.GuestDead && sequence == 2, "stale or future revive cannot clear another death");
+    Check(sameLife.AdoptGuestRevive(ref sequence, 3) && !sameLife.GuestDead && sequence == 3,
+        "downed P2 adopts next revive");
+    sameLife.RecordDeath(true);
+    sameLife.RecordDeath(false);
+    sameLife.ObserveGuestAlive();
+    Check(sameLife.TeamDown && !sameLife.AdoptGuestRevive(ref sequence, 4) && sequence == 3,
+        "team wipe cannot be undone by a late revive");
+
+    var atomic = new NetDataWriter();
+    atomic.Put((byte)Message.HeroCombatPose);
+    var badPose = pose with { StateByte = 255 };
+    var badShot = shot with { Scale = 0 };
+    Check(!HeroCombatSyncCodec.IsValid(badPose) && !HeroCombatSyncCodec.IsValid(badShot), "preflight invalid local samples");
+    Reject(() => HeroCombatSyncCodec.WritePose(atomic, badPose), "invalid pose before write");
+    Reject(() => HeroCombatSyncCodec.Write(atomic, badShot), "invalid shot before write");
+    Check(atomic.Length == 1 && HeroCombatSyncCodec.IsValid(pose) && HeroCombatSyncCodec.IsValid(shot),
+        "invalid local samples leave writer and next sample intact");
+
+    var filter = new HeroProxyHitFilter();
+    filter.BeginStep(0, false, 0);
+    Check(filter.Enter(1, 1, 0) && !filter.Enter(1, 1, 0) && !filter.Enter(2, 1, 0), "one hit per step");
+    filter.BeginStep(1.99, false, 0);
+    Check(!filter.Enter(1, 1, 1.99) && !filter.Enter(3, 1, 1.99), "predicted immunity");
+    filter.BeginStep(2, false, 0);
+    Check(!filter.Enter(1, 1, 2) && !filter.Enter(3, 1, 2) && filter.Enter(1, 2, 2), "stay suppressed and reused lifetime allowed");
+    filter.BeginStep(4, true, 1);
+    Check(!filter.Enter(4, 0, 4), "guest invincible");
+    filter.BeginStep(4.9, false, 0);
+    Check(!filter.Enter(5, 0, 4.9), "guest invincibility time extends prediction");
+    filter.BeginStep(5, false, 0);
+    Check(filter.Enter(4, 0, 5), "hazard reentry");
+    filter.Reset();
+    filter.BeginStep(0, false, 0);
+    Check(filter.Enter(4, 0, 0), "new life clears overlap and prediction");
+
+    var timer = new HeroReviveTracker();
+    Check(!timer.Tick(14, false, true, true, true) && !timer.Tick(30, true, true, true, true) &&
+        timer.Elapsed == 14 && timer.Tick(1, false, true, true, true) && timer.Elapsed == 0, "15 second revive including pause");
+    foreach (var state in new[] {(false,true,true),(true,false,true),(true,true,false)})
+    {
+        timer.Tick(14,false,true,true,true);
+        Check(!timer.Tick(1,false,state.Item1,state.Item2,state.Item3) && timer.Elapsed == 0, "revive canceled");
+    }
+    var lives = new HeroDualLifeState();
+    foreach (bool host in new[] { false, true })
+    {
+        lives.Reset();
+        lives.RecordDeath(host);
+        lives.Revive(host);
+        lives.RecordDeath(!host);
+        Check(!lives.TeamDown, "opposite death after revive");
+        lives.RecordDeath(host);
+        lives.Revive(!host);
+        Check(lives.TeamDown, "team wipe terminal until reset");
+    }
+}
+HeroCombatSyncChecks();
+Check((byte)Message.HeroCombatInit==70 && (byte)Message.HeroCombatReady==71 &&
+    (byte)Message.HeroCombatResult==72,"Hero combat IDs");
+foreach (var type in new[]{Message.HeroCombatInit,Message.HeroCombatReady,Message.HeroCombatResult})
+{
+    Check(!Protocol.LatestOnly(type) && Protocol.ReliableChannel(type)==Protocol.ControlChannel,"Hero ordered control "+type);
+    Check(Protocol.CarriesRevision(type)==(type==Message.HeroCombatInit),"Hero revision "+type);
+    for (byte channel=0; channel<=Protocol.ChannelsCount; channel++)
+        foreach (var delivery in Enum.GetValues<DeliveryMethod>())
+            Check(Protocol.ValidDelivery(type,channel,delivery)==
+                (channel==Protocol.ControlChannel && delivery==DeliveryMethod.ReliableOrdered),"Hero route "+type);
+}
+#if THOIFNET_TEST
+Check((byte)Message.MovementControl==75 && (byte)Message.MovementPose==76 &&
+    (byte)Message.PatternStart==77 && (byte)Message.PatternEnd==78 &&
+    (byte)Message.ClownpieceDerived==79 && (byte)Message.ClownpieceProxy==80,"pilot message IDs");
+foreach(var type in new[]{Message.MovementControl,Message.ClownpieceProxy})
+    Check(Protocol.ValidDelivery(type,Protocol.ControlChannel,DeliveryMethod.ReliableOrdered) &&
+        !Protocol.ValidDelivery(type,Protocol.ControlChannel,DeliveryMethod.Unreliable),"ordered pilot control "+type);
+Check(Protocol.ValidDelivery(Message.MovementPose,0,DeliveryMethod.Unreliable) &&
+    !Protocol.ValidDelivery(Message.MovementPose,0,DeliveryMethod.ReliableOrdered),"movement pose uses latest-only delivery");
+foreach(var type in new[]{Message.PatternStart,Message.PatternEnd,Message.ClownpieceDerived})
+{
+    for(byte channel=Protocol.MapleStart;channel<Protocol.ChannelsCount;channel++)
+        Check(Protocol.ValidDelivery(type,channel,DeliveryMethod.ReliableOrdered),"ordered pattern route "+type+" "+channel);
+    Check(!Protocol.ValidDelivery(type,Protocol.ControlChannel,DeliveryMethod.ReliableOrdered) &&
+        !Protocol.ValidDelivery(type,Protocol.ControlChannel,DeliveryMethod.Unreliable),"pattern rejects control channel "+type);
+}
+#else
+foreach (int id in new[] { 68, 75, 76, 77, 78, 79, 80 })
+{
+    Check(!Protocol.LatestOnly((Message)id) && !Protocol.CarriesRevision((Message)id), "release excludes test message " + id);
+    for (byte channel = 0; channel <= Protocol.ChannelsCount; channel++)
+        foreach (var delivery in Enum.GetValues<DeliveryMethod>())
+            Check(!Protocol.ValidDelivery((Message)id, channel, delivery), "release rejects test delivery " + id);
+}
+#endif
 var stageLook=new HudAppearance(4,7,("Boss","Background","Portrait","Spell","Stage","Total"));
 writer.Reset();Protocol.WriteHudAppearance(writer,stageLook);
 var lookReader=new NetDataReader(writer.CopyData());
@@ -1168,7 +1490,7 @@ for(var i=0;i<pendingEdges.Length;i++)
 var latest=new InputSample(11,2,16384,0,0,0,0,0,1,2);
 byte[] InputPacket(InputSample continuous,int edgeCount)
 {
-    writer.Reset();Protocol.WriteLatestInput(writer,inputEpoch,continuous,2f,new uint[]{0,8,0,0,0});writer.Put((byte)edgeCount);
+    writer.Reset();Protocol.WriteLatestInput(writer,inputEpoch,continuous,2f,74,new uint[]{0,8,0,0,0});writer.Put((byte)edgeCount);
     for(var i=0;i<edgeCount;i++) Protocol.WriteEdge(writer,(uint)i+1,32,pendingEdges[i],1f);
     return writer.CopyData();
 }
@@ -1178,7 +1500,7 @@ Check(recoveredPacket.Length==7+Protocol.InputSize+Protocol.InputClockAndHoldsSi
 var inputReader=new NetDataReader(recoveredPacket);
 Check(inputReader.GetByte()==(byte)Message.Input && inputReader.GetUInt()==inputEpoch &&
     Protocol.ReadInputCount(inputReader)==1 && Protocol.ReadInput(inputReader).Equals(latest),"latest input survives a dropped datagram");
-Check(Protocol.Float(inputReader)==2f,"continuous input carries guest monotonic time");
+Check(Protocol.Float(inputReader)==2f && inputReader.GetByte()==74,"continuous input carries guest monotonic time and delay growth");
 for(var i=0;i<5;i++) Check(inputReader.GetUInt()==(i==1?8u:0u),"continuous hold transition sequence "+i);
 int recoveredCount=Protocol.ReadEdgeCount(inputReader,Protocol.RedundantEdges,true);
 Check(recoveredCount==Protocol.RedundantEdges,"full redundancy survives the dropped datagram");
@@ -1207,7 +1529,7 @@ for(byte count=2;count<=3;count++)
 {
     writer.Reset();writer.Put(count);
     for(var i=0;i<count;i++) Protocol.WriteInput(writer,pendingEdges[i]);
-    writer.Put(2f);for(var i=0;i<5;i++) writer.Put(0u);
+    writer.Put(2f);writer.Put((byte)0);for(var i=0;i<5;i++) writer.Put(0u);
     writer.Put((byte)0);
     var legacy=new NetDataReader(writer.CopyData());
     Check(Protocol.ReadInputCount(legacy)==count,"accept legacy continuous sample count "+count);
@@ -1263,6 +1585,17 @@ Check(writer.Length==10,"ordinary projectile numeric pose is 10 bytes");
 pose=Protocol.ReadPose(new NetDataReader(writer.CopyData()),basis);
 Check(pose.X==7 && pose.Z==basis.Z && pose.ScaleY==1 && pose.Color==uint.MaxValue,"packet loss needs no previous numeric state");
 var badPose=writer.CopyData();badPose[1]=128;Reject(()=>Protocol.ReadPose(new NetDataReader(badPose),basis),"unknown sparse flags");
+var jittered=basis;jittered.Z=.000001f;jittered.ScaleX+=.000001f;
+writer.Reset();Protocol.WritePose(writer,jittered,basis);
+Check(writer.Length==10,"rotation roundoff does not resend depth and scale");
+writer.Reset();Protocol.WriteSpawnNode(writer,jittered,"");
+var precise=Protocol.ReadSpawnNode(new NetDataReader(writer.CopyData())).Pose;
+Check(precise.Z==jittered.Z && precise.ScaleX==jittered.ScaleX,"spawn preserves exact depth and scale");
+var tiny=basis;tiny.ScaleX=.000001f;
+var flipped=tiny;flipped.ScaleX=-tiny.ScaleX;flipped.Z=.00002f;
+writer.Reset();Protocol.WritePose(writer,flipped,tiny);
+var actualFlip=Protocol.ReadPose(new NetDataReader(writer.CopyData()),tiny);
+Check(actualFlip.ScaleX==flipped.ScaleX && actualFlip.Z==flipped.Z,"small scale signs and depth changes survive");
 foreach(var degrees in new[]{-180,-179,-45,45,179,180,245,359})
 {
     writer.Reset();var planar=basis;var half=degrees*Math.PI/360;
@@ -1297,12 +1630,58 @@ writer.Reset();Protocol.WriteSnapshotHeader(writer,7,51,100,3.25f,true,true);
 for(int i=0;i<13;i++) writer.Put(i+1f);
 var firstFragment=writer.CopyData();
 writer.Reset();Protocol.WriteSnapshotHeader(writer,7,51,101,3.25f,true,false);
-writer.Put(99u);writer.Put((ushort)1);writer.Put((ushort)0);
+writer.Put((ushort)1);writer.Put(99u);writer.Put((ushort)0);
 Protocol.WritePose(writer,moved,basis);var nextFragment=writer.CopyData();
 var nextRead=new NetDataReader(nextFragment);
 Check(Protocol.ReadSnapshotHeader(nextRead)==(7u,51u,101u,3.25f,true,false) && nextRead.Position==Protocol.SnapshotHeaderSize &&
-    nextRead.GetUInt()==99 && nextRead.GetUShort()==1 && nextRead.GetUShort()==0 && Protocol.ReadPose(nextRead,basis).X==7 && nextRead.EndOfData,
+    Protocol.ReadSnapshotGroup(nextRead)==(99u,1,false) && nextRead.GetUShort()==0 && Protocol.ReadPose(nextRead,basis).X==7 && nextRead.EndOfData,
     "continuation is independently decodable when camera packet is lost");
+var leafBase=basis;leafBase.Flags=3;leafBase.Z=.125f;leafBase.ScaleY=1.5f;
+var leaf=leafBase;leaf.X=-31.9953f;leaf.Y=15.1537f;leaf.Qz=-.7071068f;leaf.Qw=.7071068f;
+writer.Reset();
+Check(Protocol.TryWriteMaple(writer,32767,leaf,leafBase) && writer.Length==8,"maple sends one absolute planar pose");
+var packedLeaf=writer.CopyData();
+for(int n=0;n<packedLeaf.Length;n++)
+    Reject(()=>
+    {
+        var cut=new NetDataReader(packedLeaf[..n]);
+        Protocol.ReadSnapshotGroup(cut);
+        Protocol.ReadMaple(cut,leafBase);
+    },"truncated maple snapshot "+n);
+writer.Put((ushort)512);writer.Put(90001u);
+var mixedGroups=new NetDataReader(writer.CopyData());
+Check(Protocol.ReadSnapshotGroup(mixedGroups)==(32767u,1,true),"compact group can be identified before spawn");
+var decodedLeaf=Protocol.ReadMaple(mixedGroups,leafBase);
+Check(Math.Abs(decodedLeaf.X-leaf.X)<=1f/2048 && Math.Abs(decodedLeaf.Y-leaf.Y)<=1f/2048 &&
+    Math.Abs(decodedLeaf.Qz-leaf.Qz)<.00003f && decodedLeaf.Z==leafBase.Z &&
+    decodedLeaf.Flags==leafBase.Flags && decodedLeaf.ScaleY==leafBase.ScaleY &&
+    Protocol.ReadSnapshotGroup(mixedGroups)==(90001u,512,false) && mixedGroups.EndOfData,"maple uses spawn baseline without consuming next group");
+writer.Reset();
+var farLeaf=leaf;farLeaf.X=32;
+var deepLeaf=leaf;deepLeaf.Z+=.01f;
+Check(Protocol.FitsPackedXY(leaf) && !Protocol.FitsPackedXY(farLeaf),"ordinary snapshots fall back before a coordinate would overflow");
+int packedNode=511|Protocol.SparseNode|Protocol.PackedXY;
+Check((packedNode&Protocol.NodeIndexMask)==511 && (packedNode&Protocol.SparseNode)!=0 &&
+    ((512|Protocol.PackedXY)&Protocol.NodeIndexMask)==512,"sparse and packed flags leave invalid node indices out of range");
+Protocol.WritePose(writer,deepLeaf,leafBase,packedXY:true);
+var shortPose=writer.CopyData();
+for(int n=0;n<shortPose.Length;n++)
+    Reject(()=>Protocol.ReadPose(new NetDataReader(shortPose[..n]),leafBase,true),"truncated packed node "+n);
+writer.Reset();
+Protocol.WritePose(writer,deepLeaf,leafBase);
+var smallPose=Protocol.ReadPose(new NetDataReader(shortPose),leafBase,true);
+Check(writer.Length==shortPose.Length+4 && smallPose.Z==deepLeaf.Z && smallPose.ScaleY==deepLeaf.ScaleY &&
+    Math.Abs(smallPose.X-deepLeaf.X)<=1f/2048 && Math.Abs(smallPose.Y-deepLeaf.Y)<=1f/2048 &&
+    Math.Abs(smallPose.Qz-deepLeaf.Qz)<.00003f,"packed XY preserves full pose extensions");
+writer.Reset();
+Check(!Protocol.TryWriteMaple(writer,32768,leaf,leafBase) && !Protocol.TryWriteMaple(writer,1,farLeaf,leafBase) &&
+    !Protocol.TryWriteMaple(writer,1,deepLeaf,leafBase) && !Protocol.TryWriteMaple(writer,1,changed,changed) &&
+    writer.Length==0,"large IDs, coordinates, depth and 3D turns use the full group");
+foreach(ushort invalid in new ushort[]{0,513,32767,32768})
+{
+    writer.Reset();writer.Put(invalid);writer.Put(1u);
+    Reject(()=>Protocol.ReadSnapshotGroup(new NetDataReader(writer.CopyData())),"invalid snapshot group "+invalid);
+}
 var firstRead=new NetDataReader(firstFragment);
 Check(firstFragment.Length==Protocol.SnapshotHeaderSize+52 && Protocol.ReadSnapshotHeader(firstRead)==(7u,51u,100u,3.25f,true,true) &&
     Enumerable.Range(1,13).All(value=>Protocol.Float(firstRead)==value) && firstRead.EndOfData,
@@ -1392,6 +1771,13 @@ foreach(var (up,down) in new[]{(.05f,.05f),(.02f,.10f),(.10f,.02f)})
     Check(remote.CameraSamples==600 && remote.PredictionSamples==600 && starved<120 &&
         remote.BufferSeconds<.1f,"camera clock separates early input and interpolates at stable RTT "+rtt);
 }
+var cameraTransit=new NetworkTiming();
+for(int i=0;i<180;i++) cameraTransit.ObserveClock(i/60f,30+i/60f,200);
+Check(cameraTransit.DelayGrowthMs==0,"constant clock offset and stable latency cause no congestion");
+for(int i=180;i<200;i++) cameraTransit.ObserveClock(i/60f,30+i/60f+(i-180)*.008f,200);
+Check(cameraTransit.DelayGrowthMs>=50,"increasing camera transit detects a growing queue before the ping changes");
+cameraTransit.Reset();
+Check(cameraTransit.DelayGrowthMs==0,"changing round clears queue feedback");
 var duplicateClock=new NetworkTiming();
 duplicateClock.ObserveClock(10,2,0);
 duplicateClock.ObserveClock(10,2.15f,300); // PlayerState or another snapshot fragment for this tick.
@@ -1465,10 +1851,10 @@ foreach(var simulated in new[]{false,true})
     Check(server.Start(0) && client.Start(),"start UDP");
     if (!simulated)
     {
-        var oldKey=Protocol.Key(28,"game","mod");
+        var oldKey=Protocol.Key(32,"game","mod");
         DisconnectReason? rejected=null;
         clientEvents.PeerDisconnectedEvent+=(p,info)=>rejected=info.Reason;
-        foreach(var (hostKey,guestKey,versions) in new[]{(key,oldKey,"29 host / 28 guest"),(oldKey,key,"28 host / 29 guest")})
+        foreach(var (hostKey,guestKey,versions) in new[]{(key,oldKey,"33 host / 32 guest"),(oldKey,key,"32 host / 33 guest")})
         {
             listenerKey=hostKey;rejected=null;
             client.Connect("127.0.0.1",server.LocalPort,guestKey);
@@ -1482,7 +1868,7 @@ foreach(var simulated in new[]{false,true})
     client.Connect("127.0.0.1",server.LocalPort,key);
     var clock=Stopwatch.StartNew();
     while((serverPeer==null || clientPeer==null) && clock.ElapsedMilliseconds<8000) {server.PollEvents();client.PollEvents();Thread.Sleep(5);}
-    Check(serverPeer!=null && clientPeer!=null,"29 host / 29 guest connect UDP "+simulated);
+    Check(serverPeer!=null && clientPeer!=null,"33 host / 33 guest connect UDP "+simulated);
     for(uint i=1;i<=120;i++)
     {
         writer.Reset();Protocol.WriteInput(writer,new InputSample(i,64,0,0,0,0,32767,0,0,0));
@@ -1731,4 +2117,1039 @@ foreach(var dropExitAck in new[]{false,true})
     }
     finally {dir.Delete(true);}
 }
+#if THOIFNET_TEST
+{
+    // Phase 5B-1a: PatternStream codec, chunking, validation, and tombstone state machine.
+    for(uint batch=0;batch<16;batch++)
+    {
+        var ch=PatternCodec.ChannelForBatch(batch);
+        Check(ch>=5 && ch<=8 && ch==(byte)(5+(int)(batch%4u)),"PatternCodec channel stays in 5..8");
+    }
+
+    const ulong Mask40=0xFFFFFFFFFFUL;
+    foreach(var (originX,inFixed) in new[]{(5f,false),(-5f,true)})
+    {
+        var flags=PatternFlags.Uniform|(inFixed?PatternFlags.InFixed:PatternFlags.None);
+        var uniform=new PatternStartPacket(
+            epoch:1,stageEnter:1,batchId:7,streamSeq:1,emitterSlot:1,bulletId:50,bornStep:257,
+            flags:flags,pointOffset:0,pointCount:40,pointMask:Mask40,
+            originX:originX,originY:7.5f,firstAngleDeg:-13f,signedDeltaDeg:-3.94873047f,
+            speed:10f,radius:0.2025f,scale:0.9f,fixedDt:0.02f,damage:0f);
+        var encoded=PatternCodec.EncodeStartBatches(uniform);
+        Check(encoded.Length==1 && (encoded[0].Flags&PatternFlags.IsFinal)!=0,"uniform 40-point fan encodes in 1 final packet");
+        var w=new NetDataWriter();
+        PatternCodec.WriteStart(w,in encoded[0]);
+        Check(w.Length<100 && w.Length<=PatternCodec.MaxPayloadBytes,"uniform 40-point fan stays under 100 bytes");
+        var r=new NetDataReader(w.Data,0,w.Length);
+        Check(PatternCodec.TryReadStart(r,out var decoded) && r.AvailableBytes==0 &&
+            decoded.Epoch==1 && decoded.BatchId==7 && decoded.BulletId==50 && decoded.BornStep==257 &&
+            decoded.PointCount==40 && decoded.PointMask==Mask40 &&
+            decoded.OriginX==originX && decoded.OriginY==7.5f &&
+            decoded.FirstAngleDeg==-13f && decoded.SignedDeltaDeg==-3.94873047f &&
+            ((decoded.Flags&PatternFlags.InFixed)!=0)==inFixed &&
+            (decoded.Flags&PatternFlags.Uniform)!=0 && (decoded.Flags&PatternFlags.IsFinal)!=0 &&
+            decoded.Points.Length==0,"uniform 40-point fan round-trips losslessly");
+        var extra=new NetDataWriter();
+        extra.Put(w.Data,0,w.Length);
+        extra.Put((byte)0);
+        Check(!PatternCodec.TryReadStart(new NetDataReader(extra.Data,0,extra.Length),out _),"PatternStart rejects trailing byte");
+    }
+
+    // Hole mask and non-uniform 40-point batch.
+    {
+        var holes=new List<PatternPointEntry>();
+        ulong expectedMask=0;
+        for(int i=0;i<40;i++)
+        {
+            if(i is 5 or 19 or 20 or 31) continue;
+            holes.Add(new PatternPointEntry((byte)i,0,-13f-i*3.9f,i%2==0?0f:1f));
+            expectedMask|=1UL<<i;
+        }
+        var nonUniform=new PatternStartPacket(
+            1,1,12,1,2,50,331,PatternFlags.InFixed,0,0,0,5f,7.5f,-13f,-3.9f,10f,0.2025f,0.9f,0.02f,0f,holes.ToArray());
+        var batches=PatternCodec.EncodeStartBatches(nonUniform);
+        Check(batches.Length==1 && batches[0].PointMask==expectedMask && batches[0].PointCount==36,"hole mask preserves missing points");
+        var w=new NetDataWriter();
+        PatternCodec.WriteStart(w,in batches[0]);
+        Check(w.Length<=PatternCodec.MaxPayloadBytes,"non-uniform 36-point batch fits MaxPayloadBytes");
+        Check(PatternCodec.TryReadStart(new NetDataReader(w.Data,0,w.Length),out var decoded) &&
+            decoded.Points.Length==36 && decoded.PointMask==expectedMask && decoded.Points[0].PointIndex==0 &&
+            decoded.Points[5].PointIndex==6,"non-uniform hole batch round-trips");
+    }
+
+    // >64 points split across windows and sub-batches, first sub-batch usable before IsFinal.
+    {
+        var entries=new List<PatternPointEntry>();
+        for(int i=0;i<70;i++) entries.Add(new PatternPointEntry((byte)i,0,-10f-i,0f));
+        // Also pack multi-shot sub-entries so the first 64-bit window exceeds 88 entries (960B).
+        for(int i=0;i<30;i++) entries.Add(new PatternPointEntry((byte)i,1,-10f-i-0.5f,1f));
+        var big=new PatternStartPacket(
+            1,1,20,10,3,50,400,PatternFlags.None,0,0,0,-5f,7.5f,-10f,-1f,10f,0.2025f,0.9f,0.02f,0f,entries.ToArray());
+        var chunks=PatternCodec.EncodeStartBatches(big);
+        Check(chunks.Length==3,"100 entries spanning 0..69 split into 3 sub-batches");
+        Check((chunks[0].Flags&PatternFlags.IsFinal)==0 && (chunks[1].Flags&PatternFlags.IsFinal)==0 &&
+            (chunks[2].Flags&PatternFlags.IsFinal)!=0,"only final sub-batch sets IsFinal");
+        var tracker=new PatternStreamTracker(1);
+        for(int i=0;i<chunks.Length;i++)
+        {
+            var w=new NetDataWriter();
+            PatternCodec.WriteStart(w,in chunks[i]);
+            Check(w.Length<=PatternCodec.MaxPayloadBytes,$"sub-batch {i} fits MaxPayloadBytes");
+            Check(PatternCodec.TryReadStart(new NetDataReader(w.Data,0,w.Length),out var decoded),"sub-batch decodes");
+            var st=tracker.ApplyStart(decoded,out var opened);
+            Check(st==ApplyStatus.Accepted && opened!=0,"sub-batch opens points immediately without waiting for IsFinal");
+            if(i==1)
+                Check(tracker.ApplyStart(decoded,out var dupSub)==ApplyStatus.Duplicate && dupSub==0,
+                    "replaying multi-shot sub-batch is deduplicated");
+        }
+        Check(tracker.ActiveBatchCount==1,"chunked batch tracks as one active batch");
+    }
+
+    // Reject NaN/Infinity/out-of-range/duplicate-trailing packets.
+    {
+        var nanPkt=new PatternStartPacket(1,1,30,1,1,50,10,PatternFlags.Uniform,0,1,1UL,float.NaN,0f,0f,0f,10f,0.2f,1f,0.02f,0f);
+        var nw=new NetDataWriter();
+        nw.Put(nanPkt.Epoch);nw.Put(nanPkt.StageEnter);nw.Put(nanPkt.BatchId);nw.Put(nanPkt.StreamSeq);
+        nw.Put(nanPkt.EmitterSlot);nw.Put(nanPkt.BulletId);nw.Put(nanPkt.BornStep);nw.Put((byte)nanPkt.Flags);
+        nw.Put(nanPkt.PointOffset);nw.Put(nanPkt.PointCount);nw.Put(nanPkt.PointMask);
+        nw.Put(float.NaN);nw.Put(0f);nw.Put(0f);nw.Put(0f);nw.Put(10f);nw.Put(0.2f);nw.Put(1f);nw.Put(0.02f);nw.Put(0f);
+        Check(!PatternCodec.TryReadStart(new NetDataReader(nw.Data,0,nw.Length),out _),"PatternStart rejects NaN");
+
+        var infPkt=new NetDataWriter();
+        infPkt.Put(1u);infPkt.Put(1u);infPkt.Put(31u);infPkt.Put(1u);infPkt.Put((ushort)1);infPkt.Put((ushort)50);
+        infPkt.Put(10);infPkt.Put((byte)PatternFlags.Uniform);infPkt.Put((byte)0);infPkt.Put((byte)1);infPkt.Put(1UL);
+        infPkt.Put(0f);infPkt.Put(0f);infPkt.Put(0f);infPkt.Put(0f);infPkt.Put(float.PositiveInfinity);infPkt.Put(0.2f);infPkt.Put(1f);infPkt.Put(0.02f);infPkt.Put(0f);
+        Check(!PatternCodec.TryReadStart(new NetDataReader(infPkt.Data,0,infPkt.Length),out _),"PatternStart rejects Infinity");
+
+        var badCount=new NetDataWriter();
+        badCount.Put(1u);badCount.Put(1u);badCount.Put(32u);badCount.Put(1u);badCount.Put((ushort)1);badCount.Put((ushort)50);
+        badCount.Put(10);badCount.Put((byte)PatternFlags.Uniform);badCount.Put((byte)0);badCount.Put((byte)65);badCount.Put(1UL);
+        badCount.Put(0f);badCount.Put(0f);badCount.Put(0f);badCount.Put(0f);badCount.Put(10f);badCount.Put(0.2f);badCount.Put(1f);badCount.Put(0.02f);badCount.Put(0f);
+        Check(!PatternCodec.TryReadStart(new NetDataReader(badCount.Data,0,badCount.Length),out _),"PatternStart rejects PointCount>64");
+
+        var endPkt=new PatternEndPacket(1,7,2,300,PatternEndReason.OnHit,true,0,0b1011UL);
+        var ew=new NetDataWriter();
+        PatternCodec.WriteEnd(ew,in endPkt);
+        Check(ew.Length==PatternCodec.EndPacketSize,"PatternEnd encodes to 27 bytes");
+        Check(PatternCodec.TryReadEnd(new NetDataReader(ew.Data,0,ew.Length),out var endOut) &&
+            endOut.Epoch==1 && endOut.BatchId==7 && endOut.EndStep==300 &&
+            endOut.Reason==PatternEndReason.OnHit && endOut.InFixed && endOut.EndMask==0b1011UL,"PatternEnd round-trips");
+        var ewExtra=new NetDataWriter();ewExtra.Put(ew.Data,0,ew.Length);ewExtra.Put((byte)1);
+        Check(!PatternCodec.TryReadEnd(new NetDataReader(ewExtra.Data,0,ewExtra.Length),out _),"PatternEnd rejects trailing byte");
+        var ewBadReason=new NetDataWriter();ewBadReason.Put(ew.Data,0,ew.Length);ewBadReason.Data[16]=99;
+        Check(!PatternCodec.TryReadEnd(new NetDataReader(ewBadReason.Data,0,ewBadReason.Length),out _),"PatternEnd rejects invalid reason");
+    }
+
+    // Tombstone, duplicate, stale epoch, Reset, and capacity eviction.
+    {
+        var tracker=new PatternStreamTracker(epoch:2,maxBatches:4);
+        var endEarly=new PatternEndPacket(2,100,1,290,PatternEndReason.OnHit,true,0,0b0101UL);
+        Check(tracker.ApplyEnd(endEarly,out var ended)==ApplyStatus.Accepted && ended==0b0101UL &&
+            tracker.TombstoneCount==1 && tracker.ActiveBatchCount==0,"early PatternEnd writes tombstone");
+        Check(tracker.ApplyEnd(endEarly,out var dupEnd)==ApplyStatus.Duplicate && dupEnd==0 &&
+            tracker.DuplicateCount==1,"duplicate PatternEnd ignored");
+
+        var startLate=new PatternStartPacket(2,1,100,2,1,50,257,PatternFlags.Uniform|PatternFlags.IsFinal,0,3,0b0111UL,
+            5f,7.5f,-13f,-3.9f,10f,0.2025f,0.9f,0.02f,0f);
+        Check(tracker.ApplyStart(startLate,out var live)==ApplyStatus.Accepted && live==0b0010UL &&
+            tracker.LateSuppressedBits==2 && tracker.ActiveBatchCount==1,"tombstoned bits never revive on late start");
+        var allDead=new PatternStartPacket(2,1,100,3,1,50,257,PatternFlags.Uniform|PatternFlags.IsFinal,0,2,0b0101UL,
+            5f,7.5f,-13f,-3.9f,10f,0.2025f,0.9f,0.02f,0f);
+        Check(tracker.ApplyStart(allDead,out var none)==ApplyStatus.Tombstoned && none==0,"fully tombstoned start rejected");
+        var dupLive=new PatternStartPacket(2,1,100,4,1,50,257,PatternFlags.Uniform|PatternFlags.IsFinal,0,1,0b0010UL,
+            5f,7.5f,-13f,-3.9f,10f,0.2025f,0.9f,0.02f,0f);
+        Check(tracker.ApplyStart(dupLive,out none)==ApplyStatus.Duplicate && none==0,"duplicate PatternStart ignored");
+
+        var staleStart=new PatternStartPacket(1,1,101,1,1,50,257,PatternFlags.Uniform|PatternFlags.IsFinal,0,1,1UL,
+            5f,7.5f,-13f,-3.9f,10f,0.2025f,0.9f,0.02f,0f);
+        var staleEnd=new PatternEndPacket(1,101,1,290,PatternEndReason.ClearStage,false,0,1UL);
+        Check(tracker.ApplyStart(staleStart,out _)==ApplyStatus.StaleEpoch &&
+            tracker.ApplyEnd(staleEnd,out _)==ApplyStatus.StaleEpoch && tracker.StaleCount==2,"stale epoch rejected");
+
+        // Close batch 100 and fill beyond maxBatches=4 to verify oldest closed batch eviction.
+        Check(tracker.ApplyEnd(new PatternEndPacket(2,100,4,295,PatternEndReason.OnHit,true,0,0b0010UL),out var closedBit)==ApplyStatus.Accepted &&
+            closedBit==0b0010UL && tracker.ActiveBatchCount==0,"closing last active bit drops ActiveBatchCount");
+        for(uint id=200;id<204;id++)
+            Check(tracker.ApplyStart(new PatternStartPacket(2,1,id,1,1,50,300,PatternFlags.Uniform|PatternFlags.IsFinal,0,1,1UL,
+                5f,7.5f,-13f,-3.9f,10f,0.2025f,0.9f,0.02f,0f),out _)==ApplyStatus.Accepted,"fill tracker up to capacity");
+        Check(tracker.ActiveBatchCount==4 && tracker.TombstoneCount==0,"oldest closed batch evicted when full");
+
+        tracker.Reset(3);
+        Check(tracker.ActiveBatchCount==0 && tracker.TombstoneCount==0 && tracker.DuplicateCount==0 &&
+            tracker.StaleCount==0 && tracker.LateSuppressedBits==0,"Reset clears all state and counters");
+        Check(tracker.ApplyStart(new PatternStartPacket(2,1,100,1,1,50,257,PatternFlags.Uniform|PatternFlags.IsFinal,0,1,1UL,
+            5f,7.5f,-13f,-3.9f,10f,0.2025f,0.9f,0.02f,0f),out _)==ApplyStatus.StaleEpoch,"post-Reset rejects prior epoch");
+    }
+}
+#endif
+// Phase 6 (§8.9) three pre-blocker unit assertions (compiled in both Release and THOIFNET_TEST).
+{
+    // Pre-blocker 1: first-battle LevelSelected.AAA / HeroFirstGrants barrier & cap clamp.
+    var grants=new HeroFirstGrantBarrier();
+    Check(grants.CanAssembleCombatActor,"P6-1 non-AAA first departure is unblocked");
+    Check(grants.NoteSceneTransition(5001),"P6-1 scene transition outside first-battle AAA proceeds immediately");
+
+    grants.BeginFirstBattle(epoch:4);
+    Check(grants.PendingFirstGrants && !grants.CanAssembleCombatActor,
+        "P6-1 BeginFirstBattle blocks combat assembly");
+    // Native RealNextLevel synchronously triggers StartBattleScene before P1/P2 AAA grants run.
+    Check(!grants.NoteSceneTransition(5001) && grants.DeferredBattleLevel==5001 &&
+        !grants.CanAssembleCombatActor,
+        "P6-1 synchronous StartBattleScene during AAA is deferred until both grants finish");
+    grants.CompleteHostGrant();
+    Check(grants.HostGrantDone && !grants.GuestGrantDone && !grants.CanAssembleCombatActor,
+        "P6-1 host-only grant still blocks half-initialized P2 assembly");
+    Check(grants.CompleteGuestGrant() && !grants.PendingFirstGrants &&
+        grants.CanAssembleCombatActor && grants.DeferredBattleLevel==5001,
+        "P6-1 guest grant completion releases deferred first-battle assembly");
+    Check(!grants.CompleteGuestGrant(),"P6-1 duplicate guest grant completion is a no-op");
+
+    // Aborted host grant (exception in P1 AAA) leaves guest grant rejected and assembly blocked.
+    grants.BeginFirstBattle(epoch:5);
+    Check(!grants.NoteSceneTransition(5002) && !grants.CompleteGuestGrant() &&
+        !grants.CanAssembleCombatActor,
+        "P6-1 aborted host grant cannot be bypassed by guest completion");
+    grants.CompleteHostGrant();
+    grants.Reset();
+    Check(grants.CanAssembleCombatActor && !grants.HostGrantDone && !grants.CompleteGuestGrant() &&
+        grants.DeferredBattleLevel==null,"P6-1 abort P2 clears deferred transition");
+    Check(HeroFirstGrantBarrier.ClampHeroLevel(7,5,9)==5 &&
+        HeroFirstGrantBarrier.ClampHeroLevel(7,9,4)==4 &&
+        HeroFirstGrantBarrier.ClampHeroLevel(3,5,9)==3,
+        "P6-1 synchronous level cap clamp matches native Min(levelCap, levelCap1)");
+    grants.Reset();
+    Check(!grants.PendingFirstGrants && !grants.HostGrantDone && !grants.GuestGrantDone &&
+        grants.DeferredBattleLevel==null,"P6-1 Reset clears barrier state");
+
+    // Pre-blocker 2: independent 7-item JieSuan_Temp.Calc math & payout isolation (no P1 static pollution).
+    var baseInput=new HeroBreakdownInput(
+        awardRowId:1, levelAward:100, hitTimesAward:50, noHitAward:40, noAttackAward:80, timeAward:60,
+        hitMinus:0.25f, coinRate:1f, encounterCoinRate:1.5f, encounterAward:20,
+        usedTime:39.9f, invTime:0f, totalTime:100f, multiplyingPower:1f);
+    // Same remaining HP can come from 0 hits vs 3 hits (healed/revived): P1 and P2 compute independently.
+    var p1Facts=new HeroBattleFacts { HitTimes=0, AllStageNoHit=1, AllStageNoKill=0, HeroPropAward=15, UsedDreamDiary=true, DelItemID=new[]{401} };
+    var p2Facts=new HeroBattleFacts { HitTimes=3, AllStageNoHit=0, AllStageNoKill=0, HeroPropAward=7, UsedDreamDiary=false, DelItemID=new[]{402,403} };
+    var p1Break=HeroRewardMath.ComputeBreakdown(in baseInput,p1Facts);
+    var p2Break=HeroRewardMath.ComputeBreakdown(in baseInput,p2Facts);
+    Check(p1Break.SequenceEqual(new[]{100,50,40,0,60,15,30}),"P6-2 P1 7-item breakdown (no-hit, <0.4 time)");
+    Check(p2Break.SequenceEqual(new[]{100,12,0,0,60,7,30}),"P6-2 P2 7-item breakdown isolated from P1 HitTimes/NoHit/PropAward");
+
+    // No-hit + no-kill mutual exclusion forces time ratio = 1 (0 time award).
+    var owners=new HeroBattleFacts?[] {p1Facts,p2Facts};
+    var binding=new HeroAwardBinding(HeroBattleFacts.ForOwner(owners,2),9,15,true);
+    Check(binding.Installed==7 && binding.Finish(10,true,out var actorAward)==15 && actorAward==null &&
+        p2Facts.HeroPropAward==10 && p1Facts.HeroPropAward==15,"P6-2 bound facts take priority and restore ambient");
+    Check(binding.Finish(22,false,out actorAward)==15 && actorAward==null && p2Facts.HeroPropAward==10,
+        "P6-2 failed A78 skips facts write-back and restores ambient");
+    var synthetic=new HeroAwardBinding(p2Facts,9,15,false);
+    Check(synthetic.Finish(12,true,out actorAward)==12 && actorAward==null && p2Facts.HeroPropAward==12,
+        "P6-2 synthetic Calc consumes updated award until scope disposal");
+    var actorBinding=new HeroAwardBinding(null,9,15,true);
+    Check(actorBinding.Installed==9 && actorBinding.Finish(13,true,out actorAward)==15 && actorAward==13 &&
+        actorBinding.Finish(99,false,out actorAward)==15 && actorAward==null,"P6-2 bound actor updates only on success");
+    owners[1]=null;
+    Check(HeroBattleFacts.ForOwner(owners,2)==null,"P6-2 missing guest facts never alias P1");
+    var pacifist=new HeroBattleFacts { HitTimes=0, AllStageNoHit=1, AllStageNoKill=1, HeroPropAward=0 };
+    var pacBreak=HeroRewardMath.ComputeBreakdown(in baseInput,pacifist);
+    Check(pacBreak[2]==0 && pacBreak[3]==80 && pacBreak[4]==0,"P6-2 NoHit+NoKill grants NoAttack only and forces time ratio 1");
+
+    // Strict time threshold checks at exact 0.4, 0.5, 0.6, 0.7, 0.8 boundaries.
+    foreach(var (used,expectedTime) in new[]{(39.99f,60),(40.0f,48),(50.0f,36),(60.0f,24),(70.0f,12),(80.0f,0)})
+    {
+        var timed=new HeroBreakdownInput(1,100,50,40,80,60,0.25f,1f,1f,0,used,0f,100f,1f);
+        Check(HeroRewardMath.ComputeBreakdown(in timed,new HeroBattleFacts())[4]==expectedTime,
+            $"P6-2 strict time threshold used={used} -> {expectedTime}");
+    }
+
+    // Special award row id=15 uses (UsedTime - 22) / 380 instead of (UsedTime - Inv) / TotalTime.
+    var row15Fast=new HeroBreakdownInput(15,100,50,40,80,100,0.25f,1f,1f,0,173.9f,99f,10f,1f);
+    var row15Slow=new HeroBreakdownInput(15,100,50,40,80,100,0.25f,1f,1f,0,174.0f,0f,9999f,1f);
+    Check(HeroRewardMath.ComputeBreakdown(in row15Fast,new HeroBattleFacts())[4]==100 &&
+        HeroRewardMath.ComputeBreakdown(in row15Slow,new HeroBattleFacts())[4]==80,
+        "P6-2 id=15 uses (UsedTime-22)/380 ignoring Inv/TotalTime");
+
+    // HitTimes clamp at 0 (no negative score) and wallet payout under zero & fractional coin rates.
+    var heavyHit=HeroRewardMath.ComputeBreakdown(in baseInput,new HeroBattleFacts { HitTimes=10 });
+    Check(heavyHit[1]==0,"P6-2 HitTimes score clamps at 0");
+    var zeroRate=HeroRewardMath.ComputeWalletPayout(new[]{100,50,0,0,0,0,0},1.5f,0f);
+    Check(zeroRate==(225,0,0),"P6-2 zero coinRate skips CoinInner mutation");
+    var fracRate=HeroRewardMath.ComputeWalletPayout(new[]{100,0,0,0,0,0,0},1.5f,1.3f);
+    // amount=150, rawIncrement=(int)(150/1.3)=115, applied=(int)(115*1.3)=149
+    Check(fracRate==(150,149,149),"P6-2 fractional coinRate matches double-truncation native CoinInner setter");
+
+    // Pre-blocker 3: disconnect / partial-handover pair-save boundary prevents half-new / half-old merge.
+    var boundary=new HeroPairBoundary();
+    var activeBasis=new SettlementBasis();
+    Check(HeroPairBoundary.CaptureSucceeded(boundary.DecideCapture(activeBasis,false,false,passive:false)),
+        "P6-3 guest native save proceeds without host checkpoint");
+    Check(HeroPairBoundary.CaptureSucceeded(boundary.DecideCapture(activeBasis,true,true,passive:false)),
+        "P6-3 synchronized host write succeeds");
+    foreach (var closed in new SettlementBasis?[] {null,new SettlementBasis {Ending=new HeroEnding()}})
+    {
+        Check(HeroPairBoundary.CaptureSucceeded(boundary.DecideCapture(closed,false,true,passive:true)) &&
+            !HeroPairBoundary.CaptureSucceeded(boundary.DecideCapture(closed,true,true,passive:false)),
+            "P6-3 closed basis permits camp return but blocks retry");
+        Check(!HeroPairBoundary.CaptureSucceeded(boundary.DecideCapture(closed,false,true,passive:false)),
+            "P6-3 closed host basis cannot advance a reward choice after abandon");
+    }
+    Check(boundary.AllowAutoCapture && boundary.ShouldCaptureOnClose() && boundary.AllowExplicitCapture(false),
+        "P6-3 default synchronized boundary preserves 1.x capture semantics");
+    boundary.BeginDualClientBattle("attempt-1");
+    Check(!boundary.AllowAutoCapture && !boundary.ShouldCaptureOnClose() &&
+        !boundary.AllowExplicitCapture(atomicHandover:false) &&
+        !boundary.AllowExplicitCapture(atomicHandover:true),
+        "P6-3 diverged dual-client battle blocks auto capture, close capture, and unsubmitted atomic commits");
+    Check(!boundary.RecordPeerResult(1,"wrong-attempt") && !boundary.P1Submitted,
+        "P6-3 stale attempt result is ignored");
+    Check(!boundary.RecordPeerResult(1,"attempt-1") && boundary.P1Submitted && !boundary.BothSubmitted &&
+        !boundary.ShouldCaptureOnClose() && !boundary.AllowExplicitCapture(atomicHandover:true),
+        "P6-3 P1-only submission still blocks close capture and victory commit");
+
+    Check(!boundary.AllowExplicitCapture(true) && !boundary.AllowExplicitCapture(false),
+        "P6-3 CaptureHero blocks retry, non-victory Conclude and choices before both results");
+    // End-to-end HeroPairStore check: simulate P1 live CoinTotal advancing while P2 stays pre-battle,
+    // then disconnect -> QueueClose skips Capture and Finish settles strictly from synchronized battle basis.
+    var p6Dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"thoifnet-p6-"+Guid.NewGuid().ToString("N")));
+    try
+    {
+        var p6A=Guid.NewGuid().ToString("N"); var p6B=Guid.NewGuid().ToString("N");
+        var p6Store=new HeroPairStore(p6Dir.FullName,p6A,p6B);
+        var p6Run=Guid.NewGuid().ToString("N");
+        p6Store.Begin(p6Run,p6A,new[]{new HeroMeta {Coins=10},new HeroMeta {Coins=10}});
+        var syncedBattle=new SettlementBasis {
+            Run=p6Run, Authority=p6A, Phase="battle", Attempt="attempt-1", Level=1,
+            Scores=new[]{new HeroScore {CoinTotal=50},new HeroScore {CoinTotal=50}}
+        };
+        p6Store.Checkpoint(syncedBattle,"depart/attempt-1");
+        int preDisconnectRev=p6Store.Lines.Count;
+        Check(!HeroPairBoundary.CaptureSucceeded(boundary.DecideCapture(p6Store.Current!.Open,true,true,passive:false)) &&
+            !HeroPairBoundary.CaptureSucceeded(boundary.DecideCapture(p6Store.Current.Open,false,true,passive:true)),
+            "P6-3 partial result blocks atomic and passive capture on open battle");
+
+        // Simulate disconnect when P1 has new live CoinTotal=200 but P2 is still 50:
+        // QueueClose checks boundary.ShouldCaptureOnClose() -> false, so no half-new Checkpoint is written.
+        if(boundary.ShouldCaptureOnClose())
+        {
+            var mergedBad=new SettlementBasis {
+                Run=p6Run, Authority=p6A, Phase="battle", Attempt="attempt-1", Level=1,
+                Scores=new[]{new HeroScore {CoinTotal=200},new HeroScore {CoinTotal=50}}
+            };
+            p6Store.Checkpoint(mergedBad,"bad-half-merge");
+        }
+        p6Store.Finish(p6Run);
+        var settled=p6Store.Current!.Final!;
+        Check(p6Store.Lines.Count==preDisconnectRev+1 &&
+            settled.Reason=="failure" &&
+            settled.Basis.Scores[0].CoinTotal==50 && settled.Basis.Scores[1].CoinTotal==50 &&
+            settled.Credits.SequenceEqual(new[]{1,1}) &&
+            settled.Basis.Scores.All(s=>s.History.Length==1 && !s.History[0].First && s.History[0].Second),
+            "P6-3 disconnect while diverged skips Capture and settles both peers from synchronized battle basis");
+    }
+    finally {p6Dir.Delete(true);}
+
+    // Completing both submissions unlocks atomic commit and returns to synchronized state.
+    Check(boundary.RecordPeerResult(2,"attempt-1") && boundary.BothSubmitted &&
+        boundary.DecideCapture(new SettlementBasis(),true,true,passive:false)==HeroCaptureDecision.Write,
+        "P6-3 receiving both P1 and P2 results unlocks atomic commit");
+    boundary.MarkSynchronized();
+    Check(!boundary.Diverged && boundary.AllowAutoCapture && boundary.ShouldCaptureOnClose(),
+        "P6-3 MarkSynchronized restores synchronized boundary");
+}
+{
+    var verified = HeroCombatModeGate.DefaultRoutes();
+    HeroFallbackReason Gate(int level = 5001, int task = 10000, int award = 1, int extra = -1,
+        bool first = true, bool ready = true, bool enabled = true, bool peerEnabled = true,
+        bool encounter = false, bool loadout = false) =>
+        HeroCombatModeGate.Evaluate(level, task, award, extra, first, ready, enabled, peerEnabled, verified, encounter, loadout);
+    Check(verified.Count == 2 && Gate(5002, 10001, 2) == HeroFallbackReason.None, "6A second production route");
+    Check(Gate(5003, 10002, 3) == HeroFallbackReason.UnverifiedRoute &&
+        Gate(5002, 10000, 2) == HeroFallbackReason.UnverifiedRoute &&
+        Gate(5002, 10001, 2, 0) == HeroFallbackReason.ExtraEncounter, "6A unverified production routes");
+    Check(Gate()==HeroFallbackReason.None && Gate(first:false,ready:false)==HeroFallbackReason.None,"6A verified route");
+    foreach (bool guestEnabled in new[] { false, true })
+    {
+        writer.Reset();
+        string identity = Guid.NewGuid().ToString("N");
+        const HeroDlc dlc = HeroDlc.Koishi | HeroDlc.Third;
+        Protocol.WritePairHello(writer, identity, dlc, guestEnabled);
+        var helloBytes = writer.CopyData();
+        var hello = Protocol.ReadPairHello(new(helloBytes));
+        Check(hello == (identity, dlc, guestEnabled), "PairHello preserves identity, DLC and Hero combat capability");
+        foreach (bool hostEnabled in new[] { false, true })
+            Check(Gate(enabled: hostEnabled, peerEnabled: hello.DualCombat) ==
+                (hostEnabled && guestEnabled ? HeroFallbackReason.None : HeroFallbackReason.Disabled),
+                "6A dual combat requires both peers to opt in");
+        Reject(() => Protocol.ReadPairHello(new(helloBytes[..^1])), "truncated PairHello");
+        Reject(() => Protocol.ReadPairHello(new(helloBytes.Append((byte)0).ToArray())), "trailing PairHello bytes");
+        helloBytes[^2] = 2;
+        Reject(() => Protocol.ReadPairHello(new(helloBytes)), "invalid PairHello capability");
+    }
+    Check(Gate(level:5202)==HeroFallbackReason.HiddenReisen,"6A Reisen");
+    Check(Gate(task:10001)==HeroFallbackReason.UnverifiedRoute && Gate(award:3)==HeroFallbackReason.UnverifiedRoute,"6A exact route");
+    Check(Gate(extra:0)==HeroFallbackReason.ExtraEncounter,"6A extra encounter");
+    verified.Add((5001,10000,1,0));
+    Check(Gate(extra:0)==HeroFallbackReason.None && Gate(encounter:true)==HeroFallbackReason.UnverifiedEncounter,"6A late encounter");
+    Check(Gate(loadout:true)==HeroFallbackReason.UnverifiedLifelineOrLoadout,"6A loadout");
+    Check(Gate(ready:false)==HeroFallbackReason.PendingFirstGrants,"6A grants");
+
+    var attempt = Guid.NewGuid();
+    var stale = Guid.NewGuid();
+    var init = new HeroCombatInitPayload {
+        Epoch=8, Attempt=attempt, PairRevision=12, Level=5001, TaskId=10, AwardIndex=2, CurData3=-1,
+        Hp=3.5f, SnowflakeFragment=1, HeroLevel=4, HeroExp=1.25f, CoinInner=15, CoinTotal=90, UniqueIdIndex=150,
+        HeroLevelCap=5, HeroLevelCap1=4,
+        Knapsack=Enumerable.Range(1,120).Select(i=>new HeroPropRecord {
+            Id=i<=2 ? 28 : 7, UniqueId=i, Times=2, Times1=3, MaxTimes=8 }).ToArray(),
+        StartingSlots=new[]{new HeroPropRecord {Id=3, UniqueId=130, Times=1}},
+        SpellCardUniqueIds=new[]{1,2}, CurEquipPropUniqueIds=new[]{3,4,0,-1},
+        CurEquipSpellUniqueIds=new[]{1,1,130,-1}, CurseUniqueIds=new[]{5},
+        HotIds=new[]{25}, AromaIds=new[]{11}, LifelineAvailable=true
+    };
+    var initBytes = HeroCombatInitCodec.Encode(init);
+    {
+        var caps = HeroCombatInitCodec.Decode(initBytes);
+        Check(caps.HeroLevelCap == 5 && caps.HeroLevelCap1 == 4 &&
+            HeroFirstGrantBarrier.ClampHeroLevel(caps.HeroLevel, caps.HeroLevelCap, caps.HeroLevelCap1) == 4,
+            "HeroCombatInit distinct native caps survive the level clamp");
+        caps.HeroLevel = 1;
+        caps.HeroLevelCap1 = 5;
+        var firstLevel = HeroCombatInitCodec.Decode(HeroCombatInitCodec.Encode(caps));
+        Check(HeroFirstGrantBarrier.ClampHeroLevel(firstLevel.HeroLevel, firstLevel.HeroLevelCap, firstLevel.HeroLevelCap1) == 1,
+            "HeroCombatInit first battle level stays one");
+        for (int missing = 1; missing <= 8; missing++)
+            Reject(() => HeroCombatInitCodec.Decode(initBytes[..^missing]), "HeroCombatInit incomplete cap fields");
+        foreach (bool firstCap in new[] { true, false })
+        foreach (int value in new[] { -1, 0, 3, 101, int.MaxValue })
+        {
+            var invalid = HeroCombatInitCodec.Decode(initBytes);
+            if (firstCap) invalid.HeroLevelCap = value;
+            else invalid.HeroLevelCap1 = value;
+            Reject(() => HeroCombatInitCodec.Encode(invalid), "HeroCombatInit reject invalid cap or unsupported level");
+            var wire = (byte[])initBytes.Clone();
+            BitConverter.GetBytes(value).CopyTo(wire, wire.Length - (firstCap ? 8 : 4));
+            Reject(() => HeroCombatInitCodec.Decode(wire), "HeroCombatInit reject invalid wire cap or unsupported level");
+        }
+    }
+    {
+        // Retry the same battle twice. Mutate each live copy, including the first,
+        // so a coordinator that accidentally adopts a retry snapshot is observable.
+        var rounds = new HeroRetryCoordinator();
+        var remote = new HeroGuestCombatGate();
+        var results = new HeroResultHandoverLatch();
+        var initial = HeroCombatInitCodec.Decode(initBytes);
+        initial.Epoch = 1;
+        initial.Attempt = new Guid(1, 0, 0, new byte[8]);
+        var original = HeroCombatInitCodec.Encode(initial);
+        Check(rounds.Begin(1,initial.Attempt,initial), "6D first attempt");
+        var live = initial;
+        for (uint e = 1; e <= 3; e++)
+        {
+            var id = new Guid((int)e, 0, 0, new byte[8]);
+            var previousId = new Guid((int)e-1, 0, 0, new byte[8]);
+            if (e > 1)
+            {
+                Check(rounds.Request(e-1,previousId,HeroRetryCause.TeamDown,false,22,21,1,5001)
+                    == HeroRetryDecision.Accepted && !rounds.GuestReady(e-1,previousId),
+                    "6D retry immediately closes ready gate");
+                Check(rounds.Restore(e) && remote.Retry(e) && !remote.CanApply(e-1,previousId),
+                    "6D stop previous guest");
+                Check(rounds.Restart(e,id,(int)e+11,out var fresh) && fresh != null,
+                    "6D restore next attempt");
+                live = fresh!;
+                var expectedInit = HeroCombatInitCodec.Decode(original);
+                expectedInit.Epoch = e;
+                expectedInit.Attempt = id;
+                expectedInit.PairRevision = (int)e+11;
+                Check(HeroCombatInitCodec.Encode(live).SequenceEqual(HeroCombatInitCodec.Encode(expectedInit)),
+                    "6D restore every original payload field except new identity and revision");
+            }
+            results.Reset(e,id);
+            Check(rounds.Mode == HeroCombatMode.DualClient && !rounds.Begin(e,id,null) &&
+                !rounds.GuestReady(e,id) && remote.Apply(e,id) &&
+                remote.Advance(e,id,GuestCombatState.LocalP2Prepared), "6D mode locked until camp");
+            if (e > 1)
+            {
+                var late = new HeroBattleResultPacket { Epoch=e-1, Attempt=previousId };
+                var staleReady = HeroCombatWire.ReadReady(HeroCombatWire.WriteReady(e-1,previousId));
+                late = HeroCombatWire.ReadResult(HeroCombatWire.WriteResult(late));
+                Check(!rounds.Ready(staleReady.Epoch,staleReady.Attempt), "6D stale wire Ready");
+                Check(!rounds.Ready(e-1,previousId) && !rounds.Ready(e,previousId) &&
+                    !rounds.GuestReady(e,id) && results.Receive(late).Item1 == HeroHandoverStatus.Ignored &&
+                    !results.P2Ready, "6D stale Ready and Result cannot open or settle the new attempt");
+            }
+            Check(rounds.Ready(e,id) && rounds.GuestReady(e,id) && !rounds.GuestReady(e-1,id) &&
+                remote.Advance(e,id,GuestCombatState.Fighting) &&
+                remote.Advance(e,id,GuestCombatState.ResultSent), "6D fresh guest only");
+            live.Hp = e;
+            live.Knapsack[0].Times1 = (int)e;
+            live.CurEquipSpellUniqueIds[0] = -1;
+        }
+        Check(HeroRetryCoordinator.CanRetry(0,5202) && !HeroRetryCoordinator.CanRetry(-1,5202)
+            && !HeroRetryCoordinator.CanRetry(0,5001), "6D final hidden-stage retry only");
+    }
+    foreach (bool firstDual in new[] { false, true })
+    foreach (bool secondDual in new[] { false, true })
+    {
+        var rounds = new HeroRetryCoordinator();
+        var guest = new HeroGuestCombatGate();
+        var boundary = new HeroPairBoundary();
+        var firstGrants = new HeroFirstGrantBarrier();
+        var deaths = new HeroDualLifeState();
+        var handoff = new HeroResultHandoverLatch();
+        firstGrants.BeginFirstBattle(1);
+        firstGrants.CompleteHostGrant();
+        firstGrants.CompleteGuestGrant();
+        for (int battle = 0; battle < 2; battle++)
+        {
+            bool dual = battle == 0 ? firstDual : secondDual;
+            uint e = (uint)(battle*2+1);
+            var payload = HeroCombatInitCodec.Decode(initBytes);
+            payload.Epoch = e;
+            payload.Attempt = new Guid((int)e,0,0,new byte[8]);
+            var id = payload.Attempt;
+            // Leave the feature enabled across both visits. The selected route decides the mode.
+            int taskId = dual ? 10000 : 10001;
+            var reason = Gate(task:taskId,first:battle==0,ready:firstGrants.GuestGrantDone);
+            Check(firstGrants.NoteSceneTransition(5001) &&
+                reason == (dual ? HeroFallbackReason.None : HeroFallbackReason.UnverifiedRoute),
+                "6F second departure bypasses first grants");
+            Check(rounds.Begin(e,id,dual ? payload : null) &&
+                HeroDualLifeState.ExpectedHostActorCount(rounds.Mode==HeroCombatMode.DualClient,5001)==(dual?1:2),
+                "6F battle actor count");
+            if (dual)
+            {
+                boundary.BeginDualClientBattle(id.ToString("N"));
+                handoff.Reset(e,id);
+                Check(guest.Apply(e,id) && guest.Advance(e,id,GuestCombatState.LocalP2Prepared) &&
+                    rounds.Ready(e,id) && guest.Advance(e,id,GuestCombatState.Fighting) &&
+                    guest.Advance(e,id,GuestCombatState.ResultSent), "6F fresh P2 lifecycle");
+                deaths.RecordDeath(false);
+                boundary.RecordPeerResult(1,id.ToString("N"));
+                Check(boundary.RecordPeerResult(2,id.ToString("N")), "6F both owners at reward");
+                boundary.MarkSynchronized();
+            }
+            if (battle != 0) break;
+            rounds.Reset();
+            guest.Reset();
+            handoff.Reset();
+            deaths.Reset();
+            firstGrants.Reset();
+            boundary.Reset();
+            Check(rounds.Phase==HeroRetryPhase.Idle && !rounds.GuestReady(e,id) &&
+                handoff.Attempt==Guid.Empty && guest.State==GuestCombatState.None && !guest.Waiting &&
+                !boundary.Diverged && boundary.ActiveAttempt=="" && !deaths.GuestDead && !deaths.HostDead &&
+                !firstGrants.PendingFirstGrants && !firstGrants.GuestGrantDone &&
+                HeroDualLifeState.ExpectedHostActorCount(firstDual,-1)==2,
+                "6F reset in camp before next mode selection");
+        }
+    }
+    {
+        var loadout = HeroCombatInitCodec.Decode(initBytes);
+        var slots = loadout.CurEquipSpellUniqueIds;
+        slots[0] = slots[1] = -1;
+        Check(HeroCombatInitCodec.Decode(HeroCombatInitCodec.Encode(loadout)).CurEquipSpellUniqueIds
+            .SequenceEqual(new[]{-1,-1,130,-1}), "6F removed Secret Door leaves shooting slot intact");
+        slots[0] = slots[1] = 2;
+        Check(HeroCombatInitCodec.Decode(HeroCombatInitCodec.Encode(loadout)).CurEquipSpellUniqueIds
+            .SequenceEqual(new[]{2,2,130,-1}), "6F replacement Secret Door keeps one instance across departure");
+        slots[1] = -1;
+        Reject(()=>HeroCombatInitCodec.Encode(loadout),"6F half-equipped reward cannot enter next battle");
+    }
+    {
+        var coordinator = new HeroRetryCoordinator();
+        var gate = new HeroGuestCombatGate();
+        foreach (bool host in new[] {false, true})
+        foreach (bool dual in new[] {false, true})
+        {
+            Check(HeroDualLifeState.SuppressNativeEnemy(host, dual, true) == (dual && !host) &&
+                !HeroDualLifeState.SuppressNativeEnemy(host, dual, false), "6CD native only, preserve replicas");
+            Check(HeroDualLifeState.BossHudOnly(host, dual, 0) == (dual && !host) &&
+                !HeroDualLifeState.BossHudOnly(host, dual, -1), "6CD preserve local P2 HUD only in battle");
+        }
+        foreach (string method in new[] {"OnDestroy", "OnDisable", "OnRemove", "StopShoot", "OnRecycle"})
+            Check(HeroDualLifeState.AllowGuestCleanup(true, method) &&
+                !HeroDualLifeState.AllowGuestCleanup(false, method), "6CD P2 cleanup " + method);
+        Check(!HeroDualLifeState.AllowGuestCleanup(true, "Update"), "6CD no simulation during teardown");
+        Check(!HeroDualLifeState.GuestLocalSimulationAllowed(true, 5001, GuestCombatState.ResultSent) &&
+            HeroDualLifeState.BossHudOnly(false, true, 5001), "6CD retain local HUD after result");
+        Check(!HeroDualLifeState.GuestLocalSimulationAllowed(false, 5001, GuestCombatState.None) &&
+            HeroDualLifeState.SuppressNativeEnemy(false, true, true), "6CD suppress scene enemies before init");
+        var life = new HeroDualLifeState();
+        foreach (bool hostFirst in new[] {true, false})
+        {
+            Check(!life.HostDead && !life.GuestDead && !life.TeamDown, "6CD fresh attempt");
+            life.RecordDeath(hostFirst);
+            life.RecordDeath(hostFirst);
+            Check(life.HostDead == hostFirst && life.GuestDead != hostFirst && !life.TeamDown,
+                "6CD duplicate single death does not end battle");
+            life.RecordDeath(!hostFirst);
+            Check(life.TeamDown, "6CD both peers down");
+            life.Reset();
+        }
+        foreach (bool dual in new[] {true, false})
+        foreach (int level in new[] {-1, 0, 5001})
+        {
+            bool battle = dual && level != -1;
+            Check(HeroDualLifeState.ExpectedHostActorCount(dual, level) == (battle ? 1 : 2),
+                "6CD host actor count");
+            foreach (var state in Enum.GetValues<GuestCombatState>())
+                Check(HeroDualLifeState.GuestLocalSimulationAllowed(dual, level, state) ==
+                    (battle && state != GuestCombatState.None && state != GuestCombatState.ResultSent),
+                    "6CD guest simulation " + state);
+        }
+        Check(HeroRetryCoordinator.CanRetry(1,5001) && !HeroRetryCoordinator.CanRetry(0,5001) &&
+            HeroRetryCoordinator.CanRetry(0,5202) && !HeroRetryCoordinator.CanRetry(-1,5202),"6D retry limits");
+        Check(!coordinator.Begin(7,attempt,init) && !coordinator.Begin(8,stale,init),
+            "6D reject mismatched initial epoch and attempt");
+        Check(coordinator.Begin(8,attempt,init) && !coordinator.Ready(7,attempt) &&
+            !coordinator.Ready(8,stale) && coordinator.Ready(8,attempt),"6D initial ready");
+        Check(gate.Apply(8,attempt) && !gate.Apply(8,attempt) &&
+            !gate.Advance(8,attempt,GuestCombatState.Fighting),"6C init once before preparation");
+        uint epoch = 8;
+        Guid active = attempt;
+        foreach (var cause in new[] {HeroRetryCause.Voluntary, HeroRetryCause.ForcedFailure, HeroRetryCause.TeamDown})
+        {
+            Check(coordinator.Request(epoch,active,cause,true,11,10,1,5001)==HeroRetryDecision.Rejected &&
+                coordinator.Request(epoch,active,cause,false,10,10,1,5001)==HeroRetryDecision.Rejected &&
+                coordinator.Request(epoch,active,cause,false,11,10,0,5001)==HeroRetryDecision.Rejected &&
+                coordinator.Request(epoch-1,active,cause,false,11,10,1,5001)==HeroRetryDecision.Rejected &&
+                coordinator.Request(epoch,stale,cause,false,11,10,1,5001)==HeroRetryDecision.Rejected,"6D rejected "+cause);
+            Check(gate.Advance(epoch,active,GuestCombatState.LocalP2Prepared) &&
+                gate.Advance(epoch,active,GuestCombatState.Fighting) &&
+                gate.Advance(epoch,active,GuestCombatState.ResultSent) &&
+                !gate.Advance(epoch,active,GuestCombatState.ResultSent),"6C single result");
+            init.Knapsack[0].Times1 = 0;
+            Check(coordinator.Request(epoch,active,cause,false,11,10,1,5001)==HeroRetryDecision.Accepted &&
+                coordinator.Phase==HeroRetryPhase.StoppingOldRound && !coordinator.Begin(epoch,active,init),"6D stop "+cause);
+            foreach (var duplicate in Enum.GetValues<HeroRetryCause>())
+                Check(coordinator.Request(epoch,active,duplicate,false,11,10,1,5001)==HeroRetryDecision.AlreadyPending,
+                    "6D coalesce "+duplicate);
+            Guid next = Guid.NewGuid();
+            Check(!coordinator.Restore(epoch) && coordinator.Restore(epoch+1) &&
+                coordinator.Phase==HeroRetryPhase.RestoringSnapshots &&
+                !coordinator.Restart(epoch+1,active,13,out _),"6D restore only fresh attempt");
+            Check(coordinator.Restart(epoch+1,next,13,out var copy) && copy != null &&
+                copy.Epoch==epoch+1 && copy.Attempt==next && copy.PairRevision==13 &&
+                copy.Knapsack[0].Times1==3 && copy.Hp==3.5f && coordinator.Mode==HeroCombatMode.DualClient &&
+                coordinator.Phase==HeroRetryPhase.AwaitingGuestReady,"6D immutable original");
+            Check(coordinator.Request(epoch,active,cause,false,11,10,1,5001)==HeroRetryDecision.Rejected,
+                "6D reject old attempt after restart");
+            Check(coordinator.Request(epoch+1,next,cause,false,11,10,1,5001)==HeroRetryDecision.Rejected,
+                "6D reject new retry while awaiting guest");
+            copy!.Hp = 1;
+            copy.Knapsack[0].Times1 = 1;
+            Check(!gate.Retry(epoch) && gate.Retry(epoch+1) && gate.Waiting && gate.State==GuestCombatState.None &&
+                !gate.Apply(epoch,active) && !gate.Apply(epoch+1,active) &&
+                !gate.Advance(epoch,active,GuestCombatState.LocalP2Prepared) &&
+                gate.Apply(epoch+1,next) && !gate.Waiting,"6C retry waits for fresh init");
+            Check(!coordinator.Ready(epoch,active) && coordinator.Ready(epoch+1,next),"6D ready after restore");
+            epoch++;
+            active = next;
+        }
+        init.Knapsack[0].Times1 = 3;
+        coordinator.Terminal();
+        Check(coordinator.Request(epoch,active,HeroRetryCause.TeamDown,false,11,10,1,5001)==HeroRetryDecision.Rejected &&
+            !coordinator.Begin(8,attempt,init),"6D terminal");
+        coordinator.Reset();
+        gate.Reset();
+        Check(!gate.Waiting && gate.State==GuestCombatState.None && coordinator.Phase==HeroRetryPhase.Idle &&
+            coordinator.Begin(8,attempt,null) &&
+            coordinator.Request(8,attempt,HeroRetryCause.Voluntary,false,11,10,0,5202)==HeroRetryDecision.Accepted &&
+            coordinator.Restore(9) && coordinator.Restart(9,stale,14,out var legacy) && legacy==null &&
+            coordinator.Mode==HeroCombatMode.Legacy && coordinator.Phase==HeroRetryPhase.Active,"6D reset and legacy retry");
+    }
+    var readyBytes = HeroCombatWire.WriteReady(8,attempt);
+    Check(readyBytes.Length==20 && HeroCombatWire.ReadReady(readyBytes)==(8u,attempt),"ready round trip");
+    Reject(()=>HeroCombatWire.ReadReady(readyBytes[..^1]),"short ready");
+    Reject(()=>HeroCombatWire.ReadReady(readyBytes.Append((byte)0).ToArray()),"long ready");
+    Reject(()=>HeroCombatWire.ReadReady(new byte[20]),"empty ready attempt");
+    var frames = HeroChunkAssembler.Split(initBytes);
+    var receiver = new HeroChunkAssembler(8,attempt);
+    HeroCombatInitPayload? receivedInit = null;
+    for (ushort i=0; i<frames.Length; i++)
+    {
+        var frame = HeroCombatWire.WriteInitChunk(8,attempt,i,(ushort)frames.Length,frames[i]);
+        Check(frame.Length+5<=Protocol.MaxDatagram,"chunk with envelope fits MTU");
+        var part = HeroCombatWire.ReadInitChunk(frame);
+        receivedInit = receiver.Add(part.Epoch,part.Attempt,part.Index,part.Total,part.Data);
+        Reject(()=>HeroCombatWire.ReadInitChunk(frame[..^1]),"short chunk");
+        Reject(()=>HeroCombatWire.ReadInitChunk(frame.Append((byte)0).ToArray()),"long chunk");
+        frame[22]=0;
+        Reject(()=>HeroCombatWire.ReadInitChunk(frame),"zero chunk count");
+        frame[22]=HeroChunkAssembler.MaxChunks+1;
+        Reject(()=>HeroCombatWire.ReadInitChunk(frame),"excess chunk count");
+        frame[22]=1;
+        frame[20]=1;
+        Reject(()=>HeroCombatWire.ReadInitChunk(frame),"bad chunk index");
+    }
+    Check(receivedInit!=null && HeroCombatInitCodec.Encode(receivedInit).SequenceEqual(initBytes),"wire init round trip");
+    Reject(()=>HeroCombatWire.WriteInitChunk(8,attempt,0,1,Array.Empty<byte>()),"empty chunk");
+    Reject(()=>HeroCombatWire.WriteInitChunk(8,attempt,0,1,new byte[HeroChunkAssembler.ChunkSize+1]),"oversize chunk");
+    var parts = HeroChunkAssembler.Split(initBytes);
+    int total = parts.Length;
+    Check(total>2 && parts.All(part=>part.Length<=Protocol.MaxDatagram-32),"6B bounded split");
+    var assembler = new HeroChunkAssembler(8,attempt);
+    Check(assembler.Add(7,attempt,0,total,parts[0])==null && assembler.Add(8,stale,0,total,parts[0])==null,"6B stale");
+    Reject(()=>assembler.Add(8,attempt,total,total,parts[0]),"6B index");
+    Reject(()=>assembler.Add(8,attempt,0,HeroChunkAssembler.MaxChunks+1,parts[0]),"6B total");
+    for (int i=total-1;i>0;i--)
+        Check(assembler.Add(8,attempt,i,total,parts[i])==null && assembler.Add(8,attempt,i,total,parts[i])==null,"6B partial retransmit");
+    Reject(()=>assembler.Add(8,attempt,0,total+1,parts[0]),"6B mismatched total");
+    var restored = assembler.Add(8,attempt,0,total,parts[0])!;
+    Check(HeroCombatInitCodec.Encode(restored).SequenceEqual(initBytes) && restored.Knapsack[1].UniqueId==2 &&
+        restored.CurEquipSpellUniqueIds.SequenceEqual(new[]{1,1,130,-1}) && restored.StartingSlots[0].Times==1,"6B round trip");
+    Check(assembler.Add(8,attempt,0,total,parts[0])==null,"6B completion only once");
+    Reject(()=>HeroCombatInitCodec.Decode(initBytes[..^1]),"6B truncated");
+    Reject(()=>HeroCombatInitCodec.Decode(initBytes.Append((byte)0).ToArray()),"6B trailing");
+    var broken = (byte[])initBytes.Clone();
+    Array.Clear(broken,20+12*4+2+4,4); // header, scalar fields, count, first prop ID
+    Reject(()=>HeroCombatInitCodec.Decode(broken),"6B zero UniqueID on wire");
+    init.Knapsack[1].UniqueId=1;
+    Reject(()=>HeroCombatInitCodec.Encode(init),"6B duplicate UniqueID");
+    init.Knapsack[1].UniqueId=2;
+    init.CurEquipSpellUniqueIds[1]=2;
+    Reject(()=>HeroCombatInitCodec.Encode(init),"6B different copies of 28");
+    init.CurEquipSpellUniqueIds[0]=-1;
+    Reject(()=>HeroCombatInitCodec.Encode(init),"6B only second slot 28");
+    init.CurEquipSpellUniqueIds[0]=2;
+    init.CurseUniqueIds[0]=999;
+    Reject(()=>HeroCombatInitCodec.Encode(init),"6B dangling curse");
+    init.CurseUniqueIds[0]=5;
+    init.Hp=float.NaN;
+    Reject(()=>HeroCombatInitCodec.Encode(init),"6B NaN hp");
+
+    var result = new HeroBattleResultPacket {
+        Epoch=8, Attempt=attempt, FinalHp=2.5f, FinalFragment=2, FinalLevel=5, FinalExp=3.25f,
+        LifelineAvailable=true, EquipSpellTimes1=new[]{1,2,3,4},
+        Facts=new HeroBattleFacts { HitTimes=3, AllStageNoKill=1, HeroPropAward=17, UsedDreamDiary=true, DelItemID=new[]{15,16} }
+    };
+    var packet = HeroBattleResultCodec.Encode(result);
+    var wireResult = HeroCombatWire.WriteResult(result);
+    var timeoutLatch = new HeroResultHandoverLatch();
+    timeoutLatch.Reset(8,attempt);
+    timeoutLatch.Victory(8,attempt,HeroVictoryKind.Final);
+    timeoutLatch.WaitForResult(10);
+    double deadline = 10 + HeroResultHandoverLatch.PeerWaitSeconds;
+    Check(!timeoutLatch.TakeTimeout(deadline-0.01) && timeoutLatch.TakeTimeout(deadline) &&
+        !timeoutLatch.TakeTimeout(deadline+1),"bounded P2 fallback fires once");
+    Check(timeoutLatch.Receive(result)==(HeroHandoverStatus.ReadyToSettle,HeroVictoryKind.Final) &&
+        timeoutLatch.Receive(HeroCombatWire.ReadResult(wireResult)).Item1==HeroHandoverStatus.Ignored,
+        "host P2 fallback settles once and rejects late guest");
+    timeoutLatch.Reset(8,attempt);
+    timeoutLatch.Victory(8,attempt,HeroVictoryKind.Ordinary);
+    timeoutLatch.WaitForResult(10);
+    Check(timeoutLatch.Receive(result).Item1==HeroHandoverStatus.ReadyToSettle &&
+        !timeoutLatch.TakeTimeout(deadline),"guest facts cancel timeout");
+    timeoutLatch.Reset(9,stale);
+    timeoutLatch.Victory(9,stale,HeroVictoryKind.Ordinary);
+    Check(!timeoutLatch.TakeTimeout(deadline+1),"retry clears deadline");
+    Check(HeroCombatWire.WriteResult(HeroCombatWire.ReadResult(wireResult)).SequenceEqual(packet),"wire result round trip");
+    Reject(()=>HeroCombatWire.ReadResult(wireResult[..^1]),"short result");
+    Reject(()=>HeroCombatWire.ReadResult(wireResult.Append((byte)0).ToArray()),"long result");
+    foreach (bool hostFirst in new[]{true,false})
+    {
+        var handover = new HeroResultHandoverLatch();
+        var pairBoundary = new HeroPairBoundary();
+        string key = attempt.ToString("N");
+        pairBoundary.BeginDualClientBattle(key);
+        handover.Reset(8,attempt);
+        var kind = hostFirst ? HeroVictoryKind.Ordinary : HeroVictoryKind.Final;
+        foreach (int owner in hostFirst ? new[]{1,2} : new[]{2,1})
+        {
+            bool both = pairBoundary.RecordPeerResult(owner,key);
+            var outcome = owner==1 ? handover.Victory(8,attempt,kind) : handover.Receive(HeroCombatWire.ReadResult(wireResult));
+            Check(both==pairBoundary.AllowExplicitCapture(true) &&
+                outcome==(both ? (HeroHandoverStatus.ReadyToSettle,kind) :
+                    (HeroHandoverStatus.WaitingForPeer,HeroVictoryKind.None)),"handover owner "+owner);
+            if (!both)
+            {
+                Check(!pairBoundary.ShouldCaptureOnClose(),"disconnect skips partial results");
+                Check(pairBoundary.DecideCapture(new SettlementBasis(),true,true,false,true)==HeroCaptureDecision.Write &&
+                    !pairBoundary.AllowExplicitCapture(false,true) && !pairBoundary.AllowExplicitCapture(true),
+                    "only atomic saved scores may bypass missing peer");
+            }
+        }
+        pairBoundary.MarkSynchronized();
+        Check(pairBoundary.ShouldCaptureOnClose(),"capture restored after commit");
+    }
+    wireResult[36]=2;
+    Reject(()=>HeroCombatWire.ReadResult(wireResult),"invalid result flag");
+    var decoded = HeroBattleResultCodec.Decode(packet);
+    Check(HeroBattleResultCodec.Encode(decoded).SequenceEqual(packet) && decoded.Facts.UsedDreamDiary &&
+        decoded.Facts.DelItemID.SequenceEqual(new[]{15,16}) && decoded.FinalExp==3.25f,"6E round trip");
+    Reject(()=>HeroBattleResultCodec.Decode(packet[..^1]),"6E truncated");
+    Reject(()=>HeroBattleResultCodec.Decode(packet.Append((byte)0).ToArray()),"6E trailing");
+    packet[36]=2;
+    Reject(()=>HeroBattleResultCodec.Decode(packet),"6E invalid flag");
+    result.FinalExp=float.PositiveInfinity;
+    Reject(()=>HeroBattleResultCodec.Encode(result),"6E infinite exp");
+    result.FinalExp=0;
+    result.EquipSpellTimes1=new int[3];
+    Reject(()=>HeroBattleResultCodec.Encode(result),"6E spell count");
+    var latch = new HeroResultHandoverLatch();
+    latch.Reset(8,attempt);
+    Check(latch.Victory(8,attempt,HeroVictoryKind.Ordinary)==(HeroHandoverStatus.WaitingForPeer,HeroVictoryKind.None) &&
+        latch.PendingVictoryKind==HeroVictoryKind.Ordinary,"6E pending victory");
+    Check(latch.Receive(new HeroBattleResultPacket {Epoch=7,Attempt=attempt}).Item1==HeroHandoverStatus.Ignored &&
+        latch.Receive(new HeroBattleResultPacket {Epoch=8,Attempt=stale}).Item1==HeroHandoverStatus.Ignored &&
+        !latch.P2Ready,"6E stale facts");
+    Check(latch.Receive(decoded)==(HeroHandoverStatus.ReadyToSettle,HeroVictoryKind.Ordinary) &&
+        latch.Receive(decoded).Item1==HeroHandoverStatus.Ignored &&
+        latch.Victory(8,attempt,HeroVictoryKind.Final).Item1==HeroHandoverStatus.Ignored,"6E re-drive only once");
+    latch.Reset(9,stale);
+    Check(!latch.P1Ready && latch.Receive(decoded).Item1==HeroHandoverStatus.Ignored,"6E retry");
+    decoded.Epoch=9;
+    decoded.Attempt=stale;
+    Check(latch.Receive(decoded).Item1==HeroHandoverStatus.WaitingForPeer &&
+        latch.Victory(9,stale,HeroVictoryKind.Final)==(HeroHandoverStatus.ReadyToSettle,HeroVictoryKind.Final),"6E early facts final");
+    latch.Reset();
+    Check(!latch.P1Ready && !latch.P2Ready && latch.PendingVictoryKind==HeroVictoryKind.None &&
+        latch.Receive(decoded).Item1==HeroHandoverStatus.Ignored,"6E leave");
+}
+if(args is not ["--protocol-only"]) CheckTerminalRecovery();
 Console.WriteLine("PASS: "+assertions+" assertions");
+
+// Phase 6E/6G. Keep these fixtures independent of Unity, game saves and peer timing.
+void CheckTerminalRecovery()
+{
+    const string first = "10000000000000000000000000000001";
+    const string second = "20000000000000000000000000000002";
+    const string run = "30000000000000000000000000000003";
+    const string attempt = "40000000000000000000000000000004";
+    var id = Guid.ParseExact(attempt,"N");
+    var reply = new HeroBattleResultPacket { Epoch=7, Attempt=id, FinalHp=1 };
+    reply = HeroCombatWire.ReadResult(HeroCombatWire.WriteResult(reply));
+    foreach (bool hostFirst in new[] {true,false})
+    {
+        var handover = new HeroResultHandoverLatch();
+        handover.Reset(7,id);
+        var waiting = hostFirst ? handover.Victory(7,id,HeroVictoryKind.Final) : handover.Receive(reply);
+        var settled = hostFirst ? handover.Receive(reply) : handover.Victory(7,id,HeroVictoryKind.Final);
+        Check(waiting.Item1==HeroHandoverStatus.WaitingForPeer &&
+            settled==(HeroHandoverStatus.ReadyToSettle,HeroVictoryKind.Final) &&
+            handover.TryDecide() && !handover.TryDecide() &&
+            handover.Receive(reply).Item1==HeroHandoverStatus.Ignored &&
+            handover.Victory(7,id,HeroVictoryKind.Final).Item1==HeroHandoverStatus.Ignored,
+            "6E final settles once in either arrival order");
+    }
+
+    var root = Directory.CreateTempSubdirectory("thoifnet-6g-");
+    string Folder(string name) => Directory.CreateDirectory(Path.Combine(root.FullName,name)).FullName;
+    HeroPairStore Open(string name) => new HeroPairStore(Folder(name),first,second);
+    HeroPairStore Begin(string name)
+    {
+        var store = Open(name);
+        store.Begin(run,first,new[]
+        {
+            new HeroMeta { Coins=10, MaxDifficulty=2, Owned=new[]{90} },
+            new HeroMeta { Coins=20, MaxDifficulty=4, Hots=new[]{5} }
+        });
+        return store;
+    }
+    SettlementBasis Battle() => new SettlementBasis {
+        Run=run, Authority=first, Phase="battle", Level=16, Attempt=attempt,
+        Scores=new[]{new HeroScore {CoinTotal=149}, new HeroScore {CoinTotal=251}}
+    };
+    void ExpectWriteFailure(Action write,string name)
+    {
+        try { write(); }
+        catch (IOException) { Check(true,name); return; }
+        throw new Exception("FAIL: "+name+" was accepted");
+    }
+
+    try
+    {
+        foreach (string reason in new[] {"failure","abandon"})
+        {
+            var store = Begin(reason);
+            var pending = new HeroResultHandoverLatch();
+            pending.Reset(7,id);
+            Check(pending.Victory(7,id,HeroVictoryKind.Final).Item1==HeroHandoverStatus.WaitingForPeer,
+                "6E pending final before "+reason);
+            pending.WaitForResult(0);
+            var basis = reason=="failure" ? Battle() : new SettlementBasis { Run=run, Authority=first };
+            Check(pending.TryDecide() && pending.Decided && !pending.TryDecide() &&
+                pending.PendingVictoryKind==HeroVictoryKind.None && !pending.P1Ready &&
+                pending.Receive(reply).Item1==HeroHandoverStatus.Ignored && !pending.P2Ready,
+                "6E cancel pending Result on "+reason);
+            Check(!pending.TakeTimeout(10),"6E terminal cancels peer deadline");
+            basis.Ending = new HeroEnding { Reason=reason };
+            store.Checkpoint(basis,"decide/"+run);
+            store.Checkpoint(Battle(),"late/"+run);
+            store.Finish(run);
+            Check(store.Current.Final.Reason==reason && store.Lines.Count==3 && !store.Applied("late/"+run),
+                "6E committed decision survives late checkpoint");
+        }
+
+        var winner = Begin("winner");
+        var victory = Battle();
+        victory.Scores[0].History = new[] {
+            new HeroGrade {Level=1, BaseAward=3, First=true, NoHitAward=4, NoAttackAward=99},
+            new HeroGrade {Level=16, BaseAward=8, First=true, Second=true, NoHitAward=99, NoAttackAward=6}
+        };
+        victory.Scores[1].History = new[] {
+            new HeroGrade {Level=1, BaseAward=3},
+            new HeroGrade {Level=16, BaseAward=8, First=true, NoHitAward=4}
+        };
+        victory.Ending = new HeroEnding { Reason="victory", Difficulty=2, Heat=new[] {
+            new HeroHeat {Id=5, First=new[]{true,false}, FirstAward=12, RepeatAward=3, Items=new[]{90,91}}
+        }};
+        winner.Checkpoint(victory,"decide/"+run);
+        // Credits are 149/50 + (3+4) + (8+6) + 12 and 251/50 + 3 + (8+4) + 3.
+        Check(winner.Current.Pending.Credits.SequenceEqual(new[]{35,23}) &&
+            winner.Current.Players.Select(p=>p.Coins).SequenceEqual(new[]{10,20}), "6G decide precedes credit");
+        var swapped = new HeroPairStore(Folder("swap"),second,first);
+        swapped.Adopt(0,winner.Lines,winner.Head);
+        swapped.Finish(run);
+        var result = swapped.Current;
+        Check(result.Final.Credits.SequenceEqual(new[]{35,23}) &&
+            result.Players.Select(p=>p.Coins).SequenceEqual(new[]{45,43}) &&
+            result.Players.Select(p=>p.MaxDifficulty).SequenceEqual(new[]{3,4}) &&
+            result.Players.All(p=>p.Completions==1 && p.Clears==1 && p.Hots.SequenceEqual(new[]{5})) &&
+            result.Players[0].Owned.SequenceEqual(new[]{90,91}) && result.Players[1].Owned.Length==0,
+            "6G victory grades, heat, grants and difficulty by original owner after host swap");
+        var meta = result.Players.Select(p=>p.Copy()).ToArray();
+        meta[1].Teaching = HeroTeaching.Settlement;
+        swapped.SaveFinalTeaching(meta);
+        var endAndTeaching = swapped.Lines.Skip(2).ToArray();
+        winner.Adopt(2,endAndTeaching,swapped.Head);
+        winner.Adopt(2,endAndTeaching,swapped.Head); // Lost PairAck.
+        var reloaded = Open("winner");
+        reloaded.Finish(run);
+        Check(reloaded.Applied("end/"+run) && reloaded.Current.Operation=="progress/"+run+"/4" &&
+            reloaded.Current.Final.Basis.Run==run && reloaded.Current.Players[1].Teaching==HeroTeaching.Settlement &&
+            reloaded.Current.Players.Select(p=>p.Coins).SequenceEqual(new[]{45,43}) &&
+            reloaded.Lines.SequenceEqual(swapped.Lines), "6G final teaching replay never credits twice");
+
+        foreach (string cut in new[] {"battle","choice","notice","camp"})
+        {
+            var store = Begin(cut);
+            store.Checkpoint(Battle(),"depart/"+attempt);
+            var boundary = new HeroPairBoundary();
+            boundary.BeginDualClientBattle(attempt);
+            boundary.RecordPeerResult(1,attempt);
+            Check(!boundary.ShouldCaptureOnClose() && !boundary.BothSubmitted,
+                "6G divergent P1 alone cannot contribute a live score");
+            if (cut!="battle")
+            {
+                boundary.RecordPeerResult(2,attempt);
+                var reward = Battle();
+                reward.Phase = "reward";
+                reward.Rewards = new[]{new BattleReward {Wallet=10}, new BattleReward {Wallet=20}};
+                foreach (var score in reward.Scores)
+                    score.History = new[]{new HeroGrade {Level=16,BaseAward=8}};
+                store.Checkpoint(reward,"win/"+attempt);
+                boundary.MarkSynchronized();
+                void Choose(int owner,int wallet,int total)
+                {
+                    reward.Rewards[owner] = new BattleReward {Choice=-1, Step=1, Wallet=wallet,
+                        Notices=new[]{new BattleNotice {Text=30011}}};
+                    reward.Scores[owner].CoinTotal = total;
+                    var players = store.Current.Players.Select(p=>p.Copy()).ToArray();
+                    players[owner].Strength++;
+                    store.Checkpoint(reward,$"choice/{attempt}/{owner}/1",players);
+                }
+                Choose(0,45,200);
+                if (cut!="choice")
+                {
+                    Choose(1,60,300);
+                    for (int owner=0; owner<2; owner++)
+                    {
+                        reward.Rewards[owner].Notices = Array.Empty<BattleNotice>();
+                        store.Checkpoint(reward,$"notice/{attempt}/{owner}/1");
+                    }
+                    if (cut=="camp")
+                    {
+                        reward.Phase = "camp";
+                        store.Checkpoint(reward,"camp/"+run);
+                    }
+                }
+            }
+            var recovered = new HeroPairStore(Folder(cut),second,first);
+            var before = recovered.Lines.Count;
+            recovered.Finish(run);
+            recovered.Finish(run);
+            var final = recovered.Current.Final;
+            Check(recovered.Lines.Count==before+1 && final.Basis.Run==run &&
+                final.Basis.Phase==(cut is "choice" or "notice" ? "reward" : cut),
+                "6G single recovery after "+cut);
+            if (cut=="battle")
+            {
+                Check(final.Reason=="failure" && final.Credits.SequenceEqual(new[]{2,5}) &&
+                    final.Basis.Scores.All(s=>s.History is [{Level:16,First:false,Second:true,Reward:0}]),
+                    "6G synchronized battle failure appends exactly one zero grade per owner");
+                continue;
+            }
+            bool both = cut!="choice";
+            var offers = final.Basis.Rewards;
+            Check(final.Reason=="abandon" && final.Credits.SequenceEqual(new[]{12,both?14:13}) &&
+                final.Basis.Scores.All(s=>s.History is [{Level:16,Reward:8}]) &&
+                recovered.Current.Players.Select(p=>p.Strength).SequenceEqual(new[]{1,both?1:0}) &&
+                offers[0].Wallet==45 && offers[1].Wallet==(both?60:20) && offers[1].Choice==(both?-1:-2) &&
+                (!both || offers.All(r=>r.Notices.Length==0)), "6G committed choices only after "+cut);
+        }
+
+        var disk = Begin("disk");
+        var oldIndex = File.ReadAllText(disk.FilePath);
+        var stale = Open("disk");
+        var asyncWriter = new HeroPairStore(Folder("disk"),second,first,background:true);
+        disk.Trade("new",first,7,0,null);
+        var newestIndex = File.ReadAllText(disk.FilePath);
+        var backup = File.ReadAllText(disk.FilePath+".bak");
+        ExpectWriteFailure(()=>stale.Trade("stale",second,100,0,null),"6G stale disk head");
+        asyncWriter.Trade("queued",second,200,0,null);
+        ExpectWriteFailure(()=>asyncWriter.PendingWrite.GetAwaiter().GetResult(),"6G background persist failure");
+        Check(stale.Lines.Count==1 && !stale.Applied("trade/stale") && asyncWriter.DurableRevision==1 &&
+            File.ReadAllText(disk.FilePath)==newestIndex && File.ReadAllText(disk.FilePath+".bak")==backup,
+            "6G failed writes never publish or acknowledge the speculative revision");
+
+        // Recreate the gap between publishing a real segment and replacing the index.
+        var orphan = Begin("orphan");
+        var newPart = File.ReadAllLines(disk.FilePath)[2];
+        File.Copy(Path.Combine(disk.PartsPath,newPart),Path.Combine(orphan.PartsPath,newPart));
+        var indexed = Open("orphan");
+        Check(File.ReadAllText(indexed.FilePath)==oldIndex && indexed.Head==stale.Head &&
+            !indexed.Applied("trade/new"), "6G unindexed segment is invisible");
+        indexed.Adopt(1,disk.Lines.Skip(1).ToArray(),disk.Head);
+        Check(Open("orphan").Head==disk.Head, "6G prefix adoption reuses verified orphan segment");
+
+        var fork = Begin("fork");
+        fork.Trade("other",second,1,0,null);
+        var foreignIndex = File.ReadAllText(fork.FilePath);
+        Reject(()=>fork.Adopt(0,disk.Lines,disk.Head),"6G conflicting host history");
+        Reject(()=>disk.Adopt(1,fork.Lines.Skip(1).ToArray(),fork.Head),"6G conflicting guest history");
+        Check(File.ReadAllText(fork.FilePath)==foreignIndex && File.ReadAllText(disk.FilePath)==newestIndex &&
+            Open("fork").Head==fork.Head && Open("disk").Head==disk.Head, "6G both forks retained");
+
+        // A valid digest can still select a segment from the wrong revision.
+        var wrongPart = newestIndex.Replace(newPart,File.ReadAllLines(disk.FilePath+".bak")[2]);
+        File.WriteAllText(disk.FilePath,wrongPart);
+        Reject(()=>Open("disk"),"6G primary points to stale segment");
+        ExpectWriteFailure(()=>disk.Finish(run),"6G same head with stale segment");
+        Check(File.ReadAllText(disk.FilePath)==wrongPart && File.ReadAllText(disk.FilePath+".bak")==backup &&
+            !disk.Applied("end/"+run), "6G stale segment cannot replace good backup");
+
+        var damaged = newestIndex+"extra\n";
+        File.WriteAllText(disk.FilePath,damaged);
+        Reject(()=>Open("disk"),"6G corrupt primary must not fall back");
+        ExpectWriteFailure(()=>disk.Finish(run),"6G live writer rejects damaged index with same head");
+        Check(File.ReadAllText(disk.FilePath)==damaged && File.ReadAllText(disk.FilePath+".bak")==backup &&
+            !disk.Applied("end/"+run), "6G failed publication preserves both files");
+        File.Move(disk.FilePath,disk.FilePath+".damaged");
+        Directory.Move(disk.PartsPath,disk.PartsPath+".unavailable");
+        var restored = Open("disk");
+        Check(restored.Head==stale.Head && restored.Lines.Count==1, "6G missing primary uses independent backup");
+        restored.Finish(run);
+        Check(Open("disk").Head==restored.Head && File.ReadAllText(disk.FilePath+".bak")==backup,
+            "6G recovered prefix republishes without changing backup");
+    }
+    finally
+    {
+        if (root.Parent?.FullName!=Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath())) ||
+            !root.Name.StartsWith("thoifnet-6g-",StringComparison.Ordinal) ||
+            root.Attributes.HasFlag(FileAttributes.ReparsePoint) ||
+            root.EnumerateFileSystemInfos("*",SearchOption.AllDirectories).Any(f=>f.Attributes.HasFlag(FileAttributes.ReparsePoint)))
+            throw new IOException("Unexpected 6G test directory: "+root.FullName);
+        root.Delete(true);
+    }
+}

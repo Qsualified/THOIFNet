@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using HarmonyLib;
 
@@ -58,7 +60,11 @@ internal struct GameInput
     {
         if(ActorContexts.Current!=null) ActorContexts.Current.Input=input;
         InputMgr.IsKeyboard=input.MouseAim;
-        if(input.MouseAim && CoopSession.Host)
+        if(input.MouseAim && (CoopSession.Host
+#if THOIFNET_TEST
+            || NetworkSession.Instance?.Pilot is {OutputPilot:true}
+#endif
+            ))
         {
             input.Aim=input.Shoot>.1f
                 ? (input.MouseWorld-(Vector2)Player.Instance.PlayerShoot.ShootDataSetting.ShootCenter.position).normalized
@@ -115,21 +121,27 @@ internal static class RemoteSpellAim
         return false;
     }
 }
-[HarmonyLib.HarmonyPatch(typeof(PlayerShoot),nameof(PlayerShoot.OnUpdate))]
+[HarmonyPatch]
 internal static class RemoteShootFocus
 {
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.PropertyGetter(typeof(PlayerShoot),"CanReadShootInput");
+        yield return AccessTools.Method(typeof(PlayerShoot),"ShootHasHeadPriority");
+    }
+
     private static bool Focused()=>
 #if THOIFNET_TEST
         // Either of the two isolated game windows can own desktop focus.
-        HeroExpeditionTest.DrivingElevatorInput ||
+        NetworkSession.Instance?.Pilot is {OutputPilot:true,Open:true} || HeroExpeditionTest.DrivingElevatorInput ||
 #endif
         CoopSession.Active && CoopSession.Host && ActorContexts.Current?.Id==2 || Application.isFocused;
-    private static System.Collections.Generic.IEnumerable<HarmonyLib.CodeInstruction> Transpiler(System.Collections.Generic.IEnumerable<HarmonyLib.CodeInstruction> code)
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
     {
-        var getter=HarmonyLib.AccessTools.PropertyGetter(typeof(Application),nameof(Application.isFocused));
+        var getter=AccessTools.PropertyGetter(typeof(Application),nameof(Application.isFocused));
         foreach(var instruction in code)
         {
-            if(instruction.Calls(getter)) instruction.operand=HarmonyLib.AccessTools.Method(typeof(RemoteShootFocus),nameof(Focused));
+            if(instruction.Calls(getter)) instruction.operand=AccessTools.Method(typeof(RemoteShootFocus),nameof(Focused));
             yield return instruction;
         }
     }
@@ -143,22 +155,34 @@ internal sealed class NetworkInputPump : MonoBehaviour
     {
         NetworkSession.Instance?.BeforePhysics();
 #if THOIFNET_TEST
+        if(NetworkSession.Instance?.Pilot is {Open:true} pilot && Time.timeScale>0)
+        {
+            pilot.StartedSteps++;
+            if(pilot.WavePilot) pilot.BeginWaveStep();
+        }
+        if(SuikaPatternTest.Enabled && CoopSession.Host) SuikaPatternTest.BeforeStep();
         if(MotionShadowTest.Enabled) MotionShadowTest.BeforeStep(NetworkSession.Instance);
 #endif
     }
 }
 
 // Keep the native per-press debounce, without one player's dash suppressing the other.
-[HarmonyPatch(typeof(PlayerNormal),"SprintD")]
+[HarmonyPatch]
 internal static class ActorSprintDebounce
 {
-    internal static float Read(GameManager manager)=>CoopSession.Active && CoopSession.Host?Mathf.Max(manager.CantOpen,ActorContexts.Current!.SprintDebounceUntil-Time.time):manager.CantOpen;
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(PlayerNormal),"TryConsumeSprintInput");
+        yield return AccessTools.Method(typeof(PlayerNormal),"CheckFlyAndSprint");
+    }
+
+    internal static float Read(GameManager manager)=>CoopSession.Active && CoopSession.Host && !CoopSession.Movement?Mathf.Max(manager.CantOpen,ActorContexts.Current!.SprintDebounceUntil-Time.time):manager.CantOpen;
     private static void Write(GameManager manager,float delay)
     {
-        if(CoopSession.Active && CoopSession.Host) ActorContexts.Current!.SprintDebounceUntil=Time.time+delay;
+        if(CoopSession.Active && CoopSession.Host && !CoopSession.Movement) ActorContexts.Current!.SprintDebounceUntil=Time.time+delay;
         else manager.CantOpen=delay;
     }
-    private static System.Collections.Generic.IEnumerable<CodeInstruction> Transpiler(System.Collections.Generic.IEnumerable<CodeInstruction> code)
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
     {
         var field=AccessTools.Field(typeof(GameManager),nameof(GameManager.CantOpen));
         foreach(var instruction in code)

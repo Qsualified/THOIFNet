@@ -32,7 +32,7 @@ internal static class Wp0MeasurementTest
     private static readonly List<(string Name,long[]? Traffic)> traffic=new();
     private static NetworkSession? lastRoom;
     private static long sharedClockOffset;
-    private static long started,lastFrame,lastAllocation=-1,lastMemoryUpdate,rss;
+    private static long started,lastFrame,lastAllocation=-1,lastMemoryUpdate,rss,privateBytes;
     private static long updateStart,lateStart,update,late,resourceUpdate,resourceCallbacks,destroy;
     private static long fixedStart,physicsStart,frameEndStart,presentStart,fixedTicks,physicsTicks,frameEndTicks,presentTicks;
     private static int resourceCallbackCalls,lastGc0,lastGc1,lastGc2,fixedSteps;
@@ -44,7 +44,7 @@ internal static class Wp0MeasurementTest
     private struct ProcessMemoryCounters
     {
         internal uint Size,PageFaults;
-        internal UIntPtr PeakWorkingSet,WorkingSet,PeakPagedPool,PagedPool,PeakNonPagedPool,NonPagedPool,Pagefile,PeakPagefile;
+        internal UIntPtr PeakWorkingSet,WorkingSet,PeakPagedPool,PagedPool,PeakNonPagedPool,NonPagedPool,Pagefile,PeakPagefile,PrivateUsage;
     }
 
     [DllImport("kernel32.dll")]
@@ -62,8 +62,21 @@ internal static class Wp0MeasurementTest
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetProcessMemoryInfo(IntPtr process,ref ProcessMemoryCounters counters,uint size);
 
+    internal struct SnapshotSample
+    {
+        public bool Attempted,Cut,Resumed,Reduced;
+        public byte DelayGrowthMs;
+        public int InFlight,WorldInFlight,RttMs,Queued,WaitingForRevision,PriorityBytes,BudgetBytes,Mtu,RegularBytes;
+    }
+    internal static SnapshotSample Snapshots;
+    internal static long Context,Sync,Pose,Particle,Skeleton;
+    internal static int Switches;
+
     private struct Frame
     {
+        public SnapshotSample Snapshots;
+        public long PrivateBytes,Context,Sync,Pose,Particle,Skeleton;
+        public int Switches;
         public int Number,Gc0,Gc1,Gc2,Entities,ReliableBacklog,ResourceCallbackCalls,FixedSteps;
         public long Tick,Wall,AllocatedBytes,AllocationMarkerBytes,ResidentBytes,Update,LateUpdate,ResourceUpdate,ResourceCallbacks,ReplicaDestroy;
         public long FixedUpdate,Physics2D,PostLateUpdate,PresentAfterDraw,Probe,MonoUsedBytes,MonoHeapBytes;
@@ -224,6 +237,7 @@ internal static class Wp0MeasurementTest
             if(!GetProcessMemoryInfo(GetCurrentProcess(),ref counters,size))
                 throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
             rss=(long)counters.WorkingSet.ToUInt64();
+            privateBytes=(long)counters.PrivateUsage.ToUInt64();
             lastMemoryUpdate=now;
         }
         var room=NetworkSession.Instance;
@@ -232,7 +246,8 @@ internal static class Wp0MeasurementTest
         var frame=new Frame {Number=Time.frameCount,Tick=now,Wall=lastFrame==0?0:now-lastFrame,
             UnityMs=Time.unscaledDeltaTime*1000,AllocatedBytes=Performance.Wp0AllocationDelta(ref lastAllocation),
             AllocationMarkerBytes=TakeProfilerSample(allocationMarker),
-            ResidentBytes=rss,Gc0=gc0-lastGc0,Gc1=gc1-lastGc1,Gc2=gc2-lastGc2,
+            Context=Context,Sync=Sync,Pose=Pose,Particle=Particle,Skeleton=Skeleton,Switches=Switches,
+            PrivateBytes=privateBytes,Snapshots=Snapshots,ResidentBytes=rss,Gc0=gc0-lastGc0,Gc1=gc1-lastGc1,Gc2=gc2-lastGc2,
             Update=update,LateUpdate=late,ResourceUpdate=resourceUpdate,ResourceCallbacks=resourceCallbacks,
             ResourceCallbackCalls=resourceCallbackCalls,Entities=room?.World.EntityCount??0,
             ReliableBacklog=room?.ReliableBacklog??0,ReplicaCreateMs=creationMs,ReplicaDestroy=destroy,
@@ -249,6 +264,8 @@ internal static class Wp0MeasurementTest
         update=late=resourceUpdate=resourceCallbacks=destroy=0;
         fixedTicks=physicsTicks=frameEndTicks=presentTicks=0;
         fixedSteps=resourceCallbackCalls=0;creationMs=0;
+        Snapshots=default;
+        Context=Sync=Pose=Particle=Skeleton=Switches=0;
         CollisionQueries=CollisionCacheHits=CollisionBindings=CollisionLifetimes=0;
         CollisionAllocationBytes=0;
         frame.Probe=Stopwatch.GetTimestamp()-now;

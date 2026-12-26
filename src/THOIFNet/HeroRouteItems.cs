@@ -63,13 +63,13 @@ internal static class HeroSocketConfirmation
     private static IEnumerable<MethodBase> TargetMethods()=>AccessTools.GetDeclaredMethods(typeof(RoomSelected))
         .Where(m=>m.Name.StartsWith("<镶嵌宝石>b__",StringComparison.Ordinal) && m.GetParameters().Length==0 &&
             m.GetMethodBody()!=null && m.ReturnType==typeof(void));
-    private static void Spend(string events,List<int> tasks)
+    private static void Spend(string events,List<int> tasks,bool queueOnlyWaitForPerformanceAndDialogue)
     {
-        if(CoopSession.HeroInFlow is not HeroRun run || events!="【移除道具，454】") {ToolFun.ExecuteEvents(events,tasks);return;}
+        if(CoopSession.HeroInFlow is not HeroRun run || events!="【移除道具，454】") {ToolFun.ExecuteEvents(events,tasks,queueOnlyWaitForPerformanceAndDialogue);return;}
         var room=NetworkSession.Instance!;
         // The host supplies the stone when both owners have one.
         var owner=ActorContexts.Actors.First(a=>a.Data.CurKnapsack.Any(p=>p.ID==454));
-        using(owner.Enter()) ToolFun.ExecuteEvents(events,tasks);
+        using(owner.Enter()) ToolFun.ExecuteEvents(events,tasks,queueOnlyWaitForPerformanceAndDialogue);
         run.GemOwner=owner.Id==1?room.Pair!.Local:room.Pair!.Remote;
     }
     private static void Save(HoreModeSettings settings)

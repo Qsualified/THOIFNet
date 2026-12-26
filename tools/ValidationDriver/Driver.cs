@@ -41,10 +41,14 @@ public sealed class Driver : BaseUnityPlugin
         if(Environment.GetCommandLineArgs().Contains("--thoifnet-packaged-startup"))
         {
             var startup=new Harmony("org.dongfang.thoifnet.validation.startup");
+            startup.Patch(AccessTools.PropertyGetter(typeof(CrossPlatformFileManager),"SaveRoot"),
+                prefix:new HarmonyMethod(typeof(Driver),nameof(StartupSaveRoot)));
             startup.Patch(AccessTools.Method(typeof(CrossPlatformFileManager),nameof(CrossPlatformFileManager.GetSaveFilePath)),
                 prefix:new HarmonyMethod(typeof(Driver),nameof(StartupSavePath)));
             startup.Patch(AccessTools.Method(typeof(BackupManager),"InitializeBackupPath"),
                 prefix:new HarmonyMethod(typeof(Driver),nameof(StartupBackupPath)));
+            startup.Patch(AccessTools.Method(typeof(MainMenuPanel),"DelayShow"),
+                postfix:new HarmonyMethod(typeof(Driver),nameof(StartupMenu)));
             UnityEngine.Debug.Log("PACKAGED STARTUP save isolation ready");
             return;
         }
@@ -66,6 +70,19 @@ public sealed class Driver : BaseUnityPlugin
     }
 
     private static string StartupSaves=>Path.Combine(Paths.GameRootPath,"PackagedStartupSaves");
+
+    // The new game no longer logs the main menu transition in retail builds.
+    private static void StartupMenu(MainMenuPanel __instance)
+    {
+        if(__instance.gameObject.activeInHierarchy && __instance.m_Step==0)
+            UnityEngine.Debug.Log("PACKAGED STARTUP main menu ready");
+    }
+
+    private static bool StartupSaveRoot(ref string __result)
+    {
+        __result=StartupSaves;
+        return false;
+    }
 
     private static bool StartupSavePath(string fileName,ref string __result)
     {
@@ -158,6 +175,8 @@ public sealed class Driver : BaseUnityPlugin
         }
         var leaving=AccessTools.Field(T("Plugin"),"LeavingRoom");
         while((bool)active.GetValue(null)! || (bool)leaving.GetValue(plugin)!) yield return null;
+        // Cross the native camp achievement timer's 7 s delay after the room has closed.
+        yield return new WaitForSeconds(8);
         if(!ReferenceEquals(original,BaseSingleTon<SaveManager>.Instance.CurSave1Data) || (bool)active.GetValue(null)!) throw new InvalidOperationException("ROOMTEST final save restore failed");
         var directory=(string)AccessTools.Field(T("Plugin"),"SaveDirectory").GetValue(null)!;
         File.WriteAllText(Path.Combine(directory,"room-result.json"),JsonConvert.SerializeObject(new {Passed=true,Version=(string)AccessTools.Field(T("Plugin"),"Version").GetRawConstantValue()!,ModSha256=AccessTools.PropertyGetter(T("NetworkSession"),"ModHash").Invoke(null,null),Role=isHost?"host":"client",Epoch=(uint)epoch.GetValue(network)!,OriginalSaveRestored=true,ReadyReset=true,SecondBoss=2,Practice=true},Formatting.Indented));

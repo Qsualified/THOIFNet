@@ -4,7 +4,66 @@
 
 ## 一、当前验证范围
 
-### v1.2.1 本地发布候选 · 协议 29
+### v1.2.5 本地版 · 协议 32
+
+[优化方案](PLAN-1.2.5.md)定义比较条件和通过标准。[兼容性与实测](COMPATIBILITY-1.2.5.md)说明各轮结果、取舍和失败样本。[实验摘要](test-results/1.2.5/experiments.json)按开发构建与场景保留逐局指标。所有测量均在同机隔离进程中完成，模拟网络不代表真实公网。
+
+- [构建记录](test-results/1.2.5/build.json)列出游戏、生产与测试 DLL 指纹、断言数和输入文件校验值。
+- [最终验收记录](test-results/1.2.5/verification.json)单独区分正式构建和测试构建。测试 DLL 的脚本行为和计时用于回归，不把测试驱动当成玩家手动操作。
+- 复测弹幕时必须注明游戏指纹、分辨率和画质、测试 DLL、双方移动、网络参数、可见测量点和统计时间窗。既看有效移动样本的误差，也查整颗未呈现和晚消失。故意注入的断线、终止进程与恢复按剧本分别检查。
+
+### 1.2.4 复查后的测试选择
+
+普通开发运行 `scripts/Build.ps1 -GamePath $game`。只有需要测试插件和协议、存档断言时才加 `-Test`。打包仍独立核对源码、依赖与正式 DLL 指纹。一个本地样本中，生产构建约 2.8 秒，原先编译后单独执行已构建的断言约 23.4 秒。两项耗时分开测量，不含 Unity 启动。
+
+| 改动 | 优先验证 | 需要额外覆盖时 |
+| --- | --- | --- |
+| 纯文档、文案 | 校对内容、链接和打包路径 | 改动了 UI 排版再看对应界面 |
+| 角色显示、翅膀、HUD | 一组目标场景的房主和客机对照 | 涉及复用时补一次换场。切勿只看脚本 PASS |
+| 协议、跳跃与输入 | .NET 断言，再测一个对应的 Input、Response 或 MotionShadow 场景 | 改了网络时序再选择对应延迟或丢包条件 |
+| 配对档、结算与退出 | PairStoreChecks 与 HeroLifecycle | 改了恢复逻辑再测断线、换房主或缺档 |
+| 某个 Boss 或装备 | 指定 Boss、难度或阶段，检查相关特效 | 改动公共机制再扩大范围 |
+| 安装、升级、发布 | 运行 Test-Package 并核对实际发放的 DLL | 游戏版本变化时另核对本体指纹、引用和补丁 |
+
+`Test-Content.ps1` 默认仅跑普通皮丝一场。显式传 `-Boss 1,2,3,4,5,6,7,9 -Variant Both` 仍可覆盖原 15 场。同次调用首场构建，后续复用测试插件。调度检查用临时替身验证了 1 场、15 场和 14 次复用，没有重新实跑全部 15 场。WP0 性能采集默认 1 轮，需要统计离散程度时显式指定 `-Rounds`。单实例报告的角色名保留完整的 smoke、dual 或 loadout。
+
+已移除引用旧提交的 Gate8 对照脚本、报告生成器及测试补丁。网络卡顿回环保留 300 ms 与 2,500 ms，删除使用相同判定的中间 1,000 ms 轮次。精简后本机 .NET 本轮 4,160 条断言和 11 项 Python 测试通过。断言数可能随模拟丢包的实际接收数略有变化。生产 DLL 与已安装版本的 SHA256 完全一致。
+
+#### 本机测试集审查
+
+| 测试组 | 保留理由与处理 |
+| --- | --- |
+| .NET 协议、配对档 | 有真实 UDP 传输、时钟与过时输入、存档冲突、持久化和退出确认。取消普通构建附带运行，保留显式验证 |
+| Python 三组 | 弱网参数、包来源校验、性能报告的时钟对齐。共约 1.5 秒，有独立判定 |
+| Unity 测试文件 | 审查 46 个 *Test.cs 文件的入口与引用。保留角色及战斗、手账和配装、营地和路线、存档与结算、渲染和性能等独立检查及共享驱动。生产构建不编入这些文件 |
+| 旧性能对照与一次性诊断 | 移除旧 Gate8 流程。1.2.3 缓存中的 30 套临时注入配置及 65 个源码副本已校验压缩后撤出，保留程序集对比、引用解析、Harmony 审计与正式包双开驱动 |
+| 保存内容 | 保留正式存档、配对档、历史包、失败日志、截图、版本样本和验证结果。移除项目缓存和项目专属临时目录中 1,042 个隔离目录内的 28,957 个可生成文件，解除 2,703 个目录链接。文件逻辑大小共 40,502,434,962 字节，约 37.7 GiB，不包含链接目标 |
+
+依据 1.2.3 验证记录中的日志 SHA256 匹配 91 轮通过的流程。每轮从最早创建的对应日志到最后一次写入估算，多进程合为一轮。相加约 286.2 分钟，可能包含并行区间，不含另列的失败轮次和编译过程。早期与诊断轮次曾用于定位故障，不能把全部时间算作可节省时间。
+
+| 构建分类 | 轮数 | 累计分钟 |
+| --- | ---: | ---: |
+| 正式 DLL | 4 | 4.1 |
+| 标准测试 DLL | 18 | 43.9 |
+| 专项观测 | 38 | 125.8 |
+| 开发早期 | 31 | 112.3 |
+
+[逐轮估算和核验结果](test-results/1.2.4/recheck.json) · [四版本对比与 1.0.99 静态核对](COMPATIBILITY-1.2.4.md)
+
+### v1.2.4 本地版 · 协议 30
+
+Steam 1.0.98 的验证范围见[首营与战斗画面对照](COMPATIBILITY-1.2.4.md)和[构建记录](test-results/1.2.4/build.json)。
+
+### v1.2.3 本地版 · 协议 30
+
+验证针对 Steam 游戏 1.0.96。参阅[更新影响和实测数据](COMPATIBILITY-1.2.3.md)、[构建输入](test-results/1.2.3/build.json)和[逐轮结果](test-results/1.2.3/verification.json)。
+
+- 正式插件正常启动双开两次，启动限帧双开一次，受控延后初始化一次。检查首次点击、房间设置、客机短跳与长跳、首营直接退出。测试版另查第三人、准备锁定、重连及配装。
+- 覆盖直连、模拟往返 100 ms、延迟抖动、两种上下行非对称延迟和 1% 随机丢包。每轮检查六次跳跃、四次起飞和落地。另在 DLC 实战中核对房主、客机同时跳跃，验证落地预输入和过早按键。
+- 勇者模式实测两项新开关、三位可抽取的 DLC Boss 普通及挑战版本、灵梦终局、重试、立即结算与练习回营。七战路线加速了阶段推进，专项测试筛选了随机结果或直接进入目标战斗。
+- 记录中的 `Passed` 对应流程检查。报告另列离线回放 CPU 预算超出、妹红首轮出生到落地位置偏差、密集截图下的过时输入，以及领奖后才执行断线的测试脚本误判。未实测公网、两台独立电脑或全程手动游玩。
+
+### v1.2.1 历史验证 · 协议 29
 
 [构建记录](test-results/1.2.1/build.json)对应本地分支的 143 个输入。生产版和测试版各通过 4,163 条 .NET 断言，11 项 Python 测试通过。与上一版相比，隔离测试导出的 2,855 行 Harmony 补丁清单逐字节相同。[逐次记录](test-results/1.2.1/verification.json)保留各轮样本和测试文件指纹。
 
@@ -185,17 +244,7 @@
 
 **与 1.1.0 及更早版本不互通，双方需同步升级。** 生产与测试程序集均为 `1.2.0.0`。UDP 回环检查协议 25／26 双向拒绝，断言覆盖对话和 HUD 的编解码、乱序及丢包恢复。 [PR #1 构建与断言](test-results/1.2.0/build.json)
 
-PR #1 的复测在同一台 Windows 电脑运行两个隔离进程。运行目录保留日志和逐帧 `wp0.json`，汇总脚本核对安装 DLL 和采集文件指纹。复测前确认同机没有游戏进程在运行。
-
-```powershell
-scripts/Build.ps1 -GamePath $game -Test
-scripts/Build-WP0-Gate8.ps1 -GamePath $game -Worktree .cache/gate8-wp0 -Output .cache/gate8-baseline
-$candidate = 'src/THOIFNet/bin-test'
-scripts/Test-Gate8.ps1 -GamePath $game -Candidate $candidate -Suite warning -Rounds 1 -RunRoot .cache/gate8-warning
-scripts/Test-Gate8.ps1 -GamePath $game -Candidate $candidate -Baseline .cache/gate8-baseline -RunRoot .cache/gate8-core
-scripts/Test-Gate8.ps1 -GamePath $game -Candidate $candidate -Suite b11 -Scenes boss-6,boss-9 -Rounds 1 -RunRoot .cache/gate8-b11
-python scripts/report-gate8.py .cache/gate8-summary.json .cache/gate8-warning .cache/gate8-core .cache/gate8-b11
-```
+PR #1 的 Gate8 对照使用固定的历史提交与旧游戏接口。专用运行脚本、补丁和报告生成器已移除，历史结果保留在下方链接。
 
 另一次对照使用修复前后 PR 自身的测试 DLL，三场景各三对，逐轮记录包含双方 P95、P99、最长帧及离房峰值。射命丸文与离房实验另列诊断 DLL 的指纹。 [PR #1 逐帧复测](test-results/1.2.0/pr1-frame-retest.json)
 
@@ -205,7 +254,7 @@ python scripts/report-gate8.py .cache/gate8-summary.json .cache/gate8-warning .c
 $env:THOIFNET_WP0 = 'expedition'
 $env:THOIFNET_EXPEDITION_SCENARIO = 'elevator'
 $env:THOIFNET_WP3_BOSS = '6'
-scripts/Test-Game.ps1 -GamePath $game -PublishedPlugin $candidate -Mode HeroCamp -CampStop Expedition -Benchmark -Width 1920 -Validation -ValidationScenario aya-slash -RunRoot .cache/aya-slash-trace
+scripts/Test-Game.ps1 -GamePath $game -Mode HeroCamp -CampStop Expedition -Benchmark -Width 1920 -Validation -ValidationScenario aya-slash -RunRoot .cache/aya-slash-trace
 Remove-Item Env:THOIFNET_WP0, Env:THOIFNET_EXPEDITION_SCENARIO, Env:THOIFNET_WP3_BOSS
 ```
 

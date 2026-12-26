@@ -43,6 +43,14 @@ internal static class CoopPauseTasks
     {
         if(current is not {Opening:true,Started:false} pending) return;
         current=null;
+        // BeginPauseShow sets PauseOpen before PanelBase schedules DelayShow.
+        // Cancelling that task skips both native paths that normally release the input lock.
+#if THOIFNET_TEST
+        if(NetworkSession.Instance?.Pilot is {} pilot && pausedActor!=null && pausedActor.PauseOpen)
+            pilot.CancelledPendingPause=true;
+#endif
+        if(pausedActor!=null) pausedActor.PauseOpen=false;
+        pausedActor=null;
         if(pending.Panel==null) return;
         pending.Panel.ClearTasks();
         pending.Panel.ShowDuration=false;
@@ -63,6 +71,9 @@ internal static class CoopPauseTasks
             if(active) CloseSettingsPage(panel);
             HideImmediately(panel);
         }
+#if THOIFNET_TEST
+        if(Plugin.IsolatedQuitting) return;
+#endif
         if(guestPaused || CoopSession.Host && active) ResumeEffects();
     }
 
@@ -128,7 +139,7 @@ internal static class CoopPauseTasks
     {
         if(!CoopSession.Active) {player.PauseOpen=value;return;}
         if(value) pausedActor=player;
-        if(pausedActor!=null) pausedActor.PauseOpen=value;
+        (pausedActor!=null?pausedActor:player).PauseOpen=value;
     }
 
     internal static void SetCooldown(Player player,float seconds)
@@ -170,6 +181,7 @@ internal static class CoopPauseTasks
         {
             var attempt=new Attempt(menu,session,!menu.HideDuration);
             current=attempt;
+            if(attempt.Opening && CoopSession.Host) pausedActor=Player.Instance;
             var native=callback;
             callback=id=>Run(attempt,()=>native(id));
         }
@@ -207,6 +219,9 @@ internal static class CoopPauseNativeTimers
 
     private static float StartForActor()
     {
+#if THOIFNET_TEST
+        if(NetworkSession.Instance?.Pilot is {DemoPlay:true} && CoopGuestPause.ConsumePlayerStart) return 0;
+#endif
         // The host still owns its menu input while spectating. Only the surviving
         // Player runs the native ESC eligibility checks in this case.
         if(CoopSession.Active && CoopSession.Host && ActorContexts.Current is {Id:2} &&
@@ -268,7 +283,9 @@ internal static class CoopPauseNativeTimers
                     break;
                 case "DelayShow":
                     Replace(code.Single(i=>i.Calls(unscaled)),nameof(CoopPauseTasks.ScheduleDialogue));
-                    Replace(code.Single(i=>Equals(i.operand,pauseOpen)),nameof(CoopPauseTasks.SetPauseOpen));
+                    // A second store clears the native flag if the pause cooldown rejects Show.
+                    foreach(var store in code.Where(i=>i.StoresField(pauseOpen)))
+                        Replace(store,nameof(CoopPauseTasks.SetPauseOpen));
                     break;
                 case "DelayHide":
                     var cooldown=AccessTools.Field(typeof(Player),nameof(Player.CanOpenPauseTime));

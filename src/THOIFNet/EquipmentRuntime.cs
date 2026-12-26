@@ -217,6 +217,10 @@ internal static class SupplySpawnPatch
 {
     private static bool Prefix(string path)
     {
+#if THOIFNET_TEST
+        if(NetworkSession.Instance?.Pilot is {DropTrial:true} pilot && path=="物资预制体")
+        {pilot.OnSupplyCast();return false;}
+#endif
         if(!CoopSession.Active || path!="物资预制体") return true;
         if(CoopSession.Host) Spawn(ActorContexts.Current!,NetworkSession.Instance!.Epoch,path);
         return false;
@@ -237,6 +241,14 @@ internal static class SupplySpawnPatch
 internal static class BuffEventPatch
 {
     private static readonly Dictionary<(CoopActor,Delegate),Action<object[]>> wrappers=new Dictionary<(CoopActor,Delegate),Action<object[]>>();
+#if THOIFNET_TEST
+    internal static (CoopActor? Owner,Delegate Original) Inspect(Action<object[]> callback)
+    {
+        foreach(var pair in wrappers)
+            if(pair.Value==callback) return pair.Key;
+        return (ActorContexts.Resolve(callback.Target),callback);
+    }
+#endif
     internal static void Reset()=>wrappers.Clear();
     private static IEnumerable<MethodBase> TargetMethods()
     {
@@ -246,6 +258,11 @@ internal static class BuffEventPatch
     private static void Prefix(ref Action<object[]> __1,MethodBase __originalMethod)
     {
         if(!CoopSession.Active || !CoopSession.Host) return;
+#if THOIFNET_TEST
+        // OnEnable subscribes before InitFinish assigns a shooter. OnDisable must
+        // remove the same native delegate even if this pool loan now belongs to P1.
+        if(__1.Target is Bullet && NetworkSession.Instance?.Pilot is {OutputPilot:true}) return;
+#endif
         var owner=ActorContexts.Resolve(__1.Target)??ActorContexts.Current;
         if(owner==null) return;
         var key=(owner,(Delegate)__1);

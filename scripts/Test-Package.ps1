@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([Parameter(Mandatory=$true)][string]$GamePath,[string]$UpgradeFromArchive,[switch]$StartPackagedRuntime)
+param([Parameter(Mandatory=$true)][string]$GamePath,[string]$UpgradeFromArchive,[switch]$StartPackagedRuntime,[string]$UpgradeFromGameAssembly)
 
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -155,7 +155,7 @@ try {
                     throw "Packaged game stopped during startup; see $runtimeLog"
                 }
                 $ready=$log -match [regex]::Escape($loaded) -and $log -match 'Patches applied in' -and
-                    $log -match 'PACKAGED STARTUP save isolation ready' -and $log -match '显示主界面'
+                    $log -match 'PACKAGED STARTUP save isolation ready' -and $log -match 'PACKAGED STARTUP main menu ready'
             } until($ready -or [DateTime]::UtcNow -ge $deadline)
             if(!$ready) {throw "Packaged game did not reach the main menu; see $runtimeLog"}
         } finally {
@@ -173,7 +173,16 @@ try {
     if($UpgradeFromArchive) {
         $prior=Join-Path $stage 'prior-release'
         Expand-Archive -LiteralPath $UpgradeFromArchive -DestinationPath $prior
+        # The previous installer checks the previous Steam build. Only this fixture
+        # contains a private copy of the game assembly, never a runtime junction.
+        if($UpgradeFromGameAssembly) {
+            $upgradeAssembly=Join-Path $upgrade ($data.Name+'/Managed/Assembly-CSharp.dll')
+            Copy-Item -LiteralPath $UpgradeFromGameAssembly -Destination $upgradeAssembly -Force
+        }
         & (Join-Path $prior 'scripts/Install.ps1') -GamePath $upgrade
+        if($UpgradeFromGameAssembly) {
+            Copy-Item -LiteralPath $gameAssembly -Destination $upgradeAssembly -Force
+        }
         $priorVersion=[Reflection.AssemblyName]::GetAssemblyName((Join-Path $old 'THOIFNet.dll')).Version.ToString(3)
         if([version]$priorVersion -ge [version]$version) {throw 'The upgrade fixture must contain an older release'}
     } else {

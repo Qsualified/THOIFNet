@@ -1,0 +1,3900 @@
+{
+  "version": "2.0.0",
+  "protocol": 33,
+  "rules": "1.0.91/camp-1",
+  "format": 1,
+  "runs": 1,
+  "started": "2026-12-26T10:35:01.7260414+08:00",
+  "mode": "HeroCamp",
+  "scenario": "6df",
+  "network": "ideal loopback",
+  "width": 1280,
+  "timeoutSeconds": 360,
+  "publishedPlugin": "src/THOIFNet/bin-test",
+  "dllSha256": "CF59F3778F0E7FC817C720632A4CE4A9CC078F2730945E441EA079E236D79258",
+  "environment": {
+    "THOIFNET_HERO_DUAL": "1",
+    "THOIFNET_HERO_DUAL_ROUTES": "5001,10000,1,-1",
+    "THOIFNET_PHASE6_OBS": "1",
+    "THOIFNET_PHASE6_SCENARIO": "6df",
+    "THOIFNET_PHASE6_TRACE_TWEEN": null
+  },
+  "passed": true,
+  "report": [
+    {
+      "Role": "host",
+      "ExitCode": 0,
+      "ExitPassed": true,
+      "Passed": true,
+      "Errors": [],
+      "BattleErrors": [],
+      "MissingMarkers": [],
+      "Timeout": false,
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Role": "client",
+      "ExitCode": 0,
+      "ExitPassed": true,
+      "Passed": true,
+      "Errors": [],
+      "BattleErrors": [],
+      "MissingMarkers": [],
+      "Timeout": false,
+      "FormalSavesUnchanged": true
+    }
+  ],
+  "logAudit": [
+    {
+      "role": "host",
+      "source": "BepInEx",
+      "bytes": 44127,
+      "sha256": "C3B7D33134E780B9F9EF31200C7DE297CF0A8F952AD7E6A79037E73004862A85",
+      "counts": {
+        "NullReferenceException": 0,
+        "DOTween": 0,
+        "SafeMode": 0,
+        "SAFE MODE": 0,
+        "AdjustScaleJ": 0,
+        "Tool064": 0,
+        "SecretDoorSpell": 0,
+        "Exception": 0,
+        "[Warning": 0,
+        "Warning": 0
+      },
+      "diagnostics": []
+    },
+    {
+      "role": "host",
+      "source": "Unity",
+      "bytes": 56419,
+      "sha256": "46DFB62896B671DFE635ADE6A1A64D38FD41906F77DCAFEE470DEAD34034DAB4",
+      "counts": {
+        "NullReferenceException": 0,
+        "DOTween": 0,
+        "SafeMode": 0,
+        "SAFE MODE": 0,
+        "AdjustScaleJ": 0,
+        "Tool064": 0,
+        "SecretDoorSpell": 0,
+        "Exception": 0,
+        "[Warning": 0,
+        "Warning": 0
+      },
+      "diagnostics": []
+    },
+    {
+      "role": "client",
+      "source": "BepInEx",
+      "bytes": 29126,
+      "sha256": "91B9D14909876841219153689E6A507C475ABF07B76EBA0ACF6CB04D4415D0E1",
+      "counts": {
+        "NullReferenceException": 0,
+        "DOTween": 0,
+        "SafeMode": 0,
+        "SAFE MODE": 0,
+        "AdjustScaleJ": 0,
+        "Tool064": 0,
+        "SecretDoorSpell": 0,
+        "Exception": 0,
+        "[Warning": 0,
+        "Warning": 0
+      },
+      "diagnostics": []
+    },
+    {
+      "role": "client",
+      "source": "Unity",
+      "bytes": 40155,
+      "sha256": "C8BBD80743C7FAA11885AE46D831C3FD4FD714C1C9272CF2487E8F56C718DBC7",
+      "counts": {
+        "NullReferenceException": 0,
+        "DOTween": 0,
+        "SafeMode": 0,
+        "SAFE MODE": 0,
+        "AdjustScaleJ": 0,
+        "Tool064": 0,
+        "SecretDoorSpell": 0,
+        "Exception": 0,
+        "[Warning": 0,
+        "Warning": 0
+      },
+      "diagnostics": []
+    }
+  ],
+  "cleanup": {
+    "junctionsBefore": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "testSaveEntriesBefore": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "remainingMarkers": 0,
+    "junctionsAfter": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "testSaveEntries": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "preexistingCacheLogsPreserved": true,
+    "gameProcesses": 0,
+    "remaining": [],
+    "checkedAt": "2026-12-26T10:41:55.4565918+08:00",
+    "runCleanupCheckedAt": "2026-12-26T10:37:38.7454253+08:00"
+  },
+  "scriptExitCode": 0,
+  "stopped": "2026-12-26T10:37:38.1303218+08:00",
+  "processes": [
+    "host PID 34388",
+    "client PID 34960"
+  ],
+  "scriptDiagnostics": [],
+  "runId": "0cc41b1cb1ed410991b836d2ee4e8be0",
+  "host": {
+    "installedDllSha256": "CF59F3778F0E7FC817C720632A4CE4A9CC078F2730945E441EA079E236D79258",
+    "events": [
+      {
+        "name": "start",
+        "frame": 786,
+        "ticks": 201844978,
+        "phase": null,
+        "diverged": null,
+        "data": {
+          "Frequency": 10000000,
+          "volume": 0.0,
+          "Host": true
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 787,
+        "ticks": 202760027,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 1,
+          "Operation": "begin/2ac1d37ebd144bb9a6591e54feb7346a",
+          "Head": "98fedc5c9a725071e0aa0cba48c8f010948a7cfa44abdf7a1010457e856a7919",
+          "DurableRevision": 0,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 1216,
+        "ticks": 236535349,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 2,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/2",
+          "Head": "9c72d6bad08810f56813da56e47fa18842515dd31416646b06045a8e50d511d1",
+          "DurableRevision": 1,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 1216,
+        "ticks": 236537913,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 1,
+          "to": 2
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 1217,
+        "ticks": 239028168,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 3,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/3",
+          "Head": "e2fa4cc7c7775a9ac67c2468e78a5c925afe7c013b85e046ea54897aee52cab9",
+          "DurableRevision": 2,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 1217,
+        "ticks": 239029510,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 2,
+          "to": 3
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 1219,
+        "ticks": 239528968,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 4,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/4",
+          "Head": "5b3fe4d60a8edd46fd805150fbc2ef15696e8588a86801d4b895414c98a30acd",
+          "DurableRevision": 3,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 1219,
+        "ticks": 239530072,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 3,
+          "to": 4
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 5370,
+        "ticks": 640944387,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 5,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/5",
+          "Head": "9167d2948cfa64ffdab6100ba357c4701684700464f522b9b17a014b943f7f9b",
+          "DurableRevision": 4,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 5370,
+        "ticks": 640945578,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 4,
+          "to": 5
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 5446,
+        "ticks": 652193738,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "Revision": 6,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/6",
+          "Head": "8ac7dfddc67ff7b5cc8e94fffbed8b83463610094124705e184ff29777136f90",
+          "DurableRevision": 5,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 5446,
+        "ticks": 652195324,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 5,
+          "to": 6
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 5458,
+        "ticks": 653707902,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "Revision": 7,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/7",
+          "Head": "1a45d9b0412cfb65b9e3494ce10ac7fd8ed62148ee0564ede0d348539f30044d",
+          "DurableRevision": 6,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 5458,
+        "ticks": 653709217,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 6,
+          "to": 7
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 5489,
+        "ticks": 657263132,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "Revision": 8,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/8",
+          "Head": "cfaf6411cc5acfb5f8c3bbdb4513ef9ae5eb8ad3d8a9c171a8e84679c8a21369",
+          "DurableRevision": 7,
+          "attempt": "e11199b81f4f43d1afa7baf2fa0db15f",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "battle",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 5489,
+        "ticks": 657264306,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 7,
+          "to": 8
+        }
+      },
+      {
+        "name": "AAA.P1",
+        "frame": 6133,
+        "ticks": 722553295,
+        "phase": "Departing",
+        "diverged": false,
+        "data": {
+          "PendingFirstGrants": false,
+          "HostGrantDone": false,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": null,
+          "P1": {
+            "QUniID1": 0,
+            "EUniID1": 0,
+            "ShootUniID1": 0,
+            "knapsackCount": 0,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          },
+          "P2": {
+            "QUniID1": 0,
+            "EUniID1": 0,
+            "ShootUniID1": 0,
+            "knapsackCount": 0,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 0,
+            "CurTaskID": 0,
+            "CurData3": -1
+          }
+        }
+      },
+      {
+        "name": "BeginFirstBattle",
+        "frame": 6133,
+        "ticks": 722616382,
+        "phase": "Departing",
+        "diverged": false,
+        "data": {
+          "PendingFirstGrants": true,
+          "HostGrantDone": false,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": null,
+          "P1": {
+            "QUniID1": 0,
+            "EUniID1": 0,
+            "ShootUniID1": 0,
+            "knapsackCount": 0,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          },
+          "P2": {
+            "QUniID1": 0,
+            "EUniID1": 0,
+            "ShootUniID1": 0,
+            "knapsackCount": 0,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 0,
+            "CurTaskID": 0,
+            "CurData3": -1
+          }
+        }
+      },
+      {
+        "name": "NoteSceneTransition",
+        "frame": 6133,
+        "ticks": 722740280,
+        "phase": "Departing",
+        "diverged": false,
+        "data": {
+          "PendingFirstGrants": true,
+          "HostGrantDone": false,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": 5001,
+          "P1": {
+            "QUniID1": 27,
+            "EUniID1": 28,
+            "ShootUniID1": 29,
+            "knapsackCount": 0,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          },
+          "P2": {
+            "QUniID1": 0,
+            "EUniID1": 0,
+            "ShootUniID1": 0,
+            "knapsackCount": 0,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 0,
+            "CurTaskID": 0,
+            "CurData3": -1
+          }
+        }
+      },
+      {
+        "name": "CompleteHostGrant",
+        "frame": 6133,
+        "ticks": 722779079,
+        "phase": "Departing",
+        "diverged": false,
+        "data": {
+          "PendingFirstGrants": true,
+          "HostGrantDone": true,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": 5001,
+          "P1": {
+            "QUniID1": 30,
+            "EUniID1": 28,
+            "ShootUniID1": 31,
+            "knapsackCount": 2,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          },
+          "P2": {
+            "QUniID1": 0,
+            "EUniID1": 0,
+            "ShootUniID1": 0,
+            "knapsackCount": 0,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 0,
+            "CurTaskID": 0,
+            "CurData3": -1
+          }
+        }
+      },
+      {
+        "name": "AAA.P2",
+        "frame": 6133,
+        "ticks": 722783916,
+        "phase": "Departing",
+        "diverged": false,
+        "data": {
+          "PendingFirstGrants": true,
+          "HostGrantDone": true,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": 5001,
+          "P1": {
+            "QUniID1": 30,
+            "EUniID1": 28,
+            "ShootUniID1": 31,
+            "knapsackCount": 2,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          },
+          "P2": {
+            "QUniID1": 0,
+            "EUniID1": 0,
+            "ShootUniID1": 0,
+            "knapsackCount": 0,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 0,
+            "CurTaskID": 0,
+            "CurData3": -1
+          }
+        }
+      },
+      {
+        "name": "CompleteGuestGrant",
+        "frame": 6133,
+        "ticks": 722787649,
+        "phase": "Departing",
+        "diverged": false,
+        "data": {
+          "PendingFirstGrants": false,
+          "HostGrantDone": true,
+          "GuestGrantDone": true,
+          "DeferredBattleLevel": 5001,
+          "P1": {
+            "QUniID1": 30,
+            "EUniID1": 28,
+            "ShootUniID1": 31,
+            "knapsackCount": 2,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          },
+          "P2": {
+            "QUniID1": 22,
+            "EUniID1": 20,
+            "ShootUniID1": 23,
+            "knapsackCount": 2,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          }
+        }
+      },
+      {
+        "name": "ConfirmBattleScene",
+        "frame": 6133,
+        "ticks": 722788677,
+        "phase": "Departing",
+        "diverged": false,
+        "data": {
+          "PendingFirstGrants": false,
+          "HostGrantDone": true,
+          "GuestGrantDone": true,
+          "DeferredBattleLevel": 5001,
+          "P1": {
+            "QUniID1": 30,
+            "EUniID1": 28,
+            "ShootUniID1": 31,
+            "knapsackCount": 2,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          },
+          "P2": {
+            "QUniID1": 22,
+            "EUniID1": 20,
+            "ShootUniID1": 23,
+            "knapsackCount": 2,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          }
+        }
+      },
+      {
+        "name": "HeroCombatInit.sent",
+        "frame": 6133,
+        "ticks": 723545031,
+        "phase": "Loading",
+        "diverged": true,
+        "data": {
+          "epoch": 2,
+          "attempt": "e11199b8-1f4f-43d1-afa7-baf2fa0db15f",
+          "chunks": 1,
+          "Level": 5001,
+          "CurTaskID": 10000,
+          "CurDataIndex": 1,
+          "CurData3": -1,
+          "UniqueIdIndex": 23,
+          "knapsackCount": 2,
+          "Knapsack": [
+            {
+              "ID": 15,
+              "UniqueID": 22
+            },
+            {
+              "ID": 102,
+              "UniqueID": 23
+            }
+          ],
+          "CurEquipProps": [
+            14,
+            -1,
+            -1,
+            -1
+          ],
+          "CurEquipSpellCards": [
+            22,
+            -1,
+            23,
+            -1
+          ],
+          "HeroHp": 6.0,
+          "HeroLevel": 1,
+          "CoinInner": 0,
+          "CoinTotal": 0
+        }
+      },
+      {
+        "name": "HeroCombatReady",
+        "frame": 6226,
+        "ticks": 744287215,
+        "phase": "Loading",
+        "diverged": true,
+        "data": {
+          "attempt": "e11199b8-1f4f-43d1-afa7-baf2fa0db15f",
+          "GuestInitReady": true
+        }
+      },
+      {
+        "name": "OnEnter",
+        "frame": 6240,
+        "ticks": 745280457,
+        "phase": "Loading",
+        "diverged": true,
+        "data": {
+          "PendingFirstGrants": false,
+          "HostGrantDone": true,
+          "GuestGrantDone": true,
+          "DeferredBattleLevel": 5001,
+          "P1": {
+            "QUniID1": 30,
+            "EUniID1": 28,
+            "ShootUniID1": 31,
+            "knapsackCount": 2,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          },
+          "P2": {
+            "QUniID1": 22,
+            "EUniID1": 20,
+            "ShootUniID1": 23,
+            "knapsackCount": 2,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          }
+        }
+      },
+      {
+        "name": "Fighting",
+        "frame": 8565,
+        "ticks": 862418094,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "PendingFirstGrants": false,
+          "HostGrantDone": true,
+          "GuestGrantDone": true,
+          "DeferredBattleLevel": 5001,
+          "P1": {
+            "QUniID1": 30,
+            "EUniID1": 28,
+            "ShootUniID1": 31,
+            "knapsackCount": 2,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          },
+          "P2": {
+            "QUniID1": 22,
+            "EUniID1": 20,
+            "ShootUniID1": 23,
+            "knapsackCount": 2,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 1,
+            "CurTaskID": 10000,
+            "CurData3": -1
+          }
+        }
+      },
+      {
+        "name": "playable",
+        "frame": 8567,
+        "ticks": 862879655,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "DurableRevision": 8
+        }
+      },
+      {
+        "name": "hostActors",
+        "frame": 8567,
+        "ticks": 862888956,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "hostActorCount": 1,
+          "ids": [
+            1
+          ],
+          "hasP2": false
+        }
+      },
+      {
+        "name": "beforeRetry",
+        "frame": 8568,
+        "ticks": 863037361,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "Epoch": 2,
+          "Run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "Attempt": "e11199b81f4f43d1afa7baf2fa0db15f",
+          "Phase": "battle",
+          "level": 5001,
+          "taskId": 10000,
+          "scene": -37654,
+          "awardId": 1,
+          "encounterId": -1,
+          "重开次数": 1,
+          "history": 0,
+          "CampEntered": false,
+          "ActiveAttempt": "e11199b81f4f43d1afa7baf2fa0db15f",
+          "DualActive": true,
+          "GuestInitReady": true,
+          "gate": "None",
+          "Waiting": false,
+          "PendingFirstGrants": false,
+          "HostGrantDone": true,
+          "GuestGrantDone": true,
+          "DeferredBattleLevel": 5001,
+          "BossMax": 67.32,
+          "ids": [
+            1
+          ],
+          "ready": [
+            true
+          ],
+          "dead": [
+            false
+          ],
+          "hasP2": false,
+          "bosses": 0,
+          "performances": 0,
+          "Scores": [
+            {
+              "CoinTotal": 0,
+              "History": []
+            },
+            {
+              "CoinTotal": 0,
+              "History": []
+            }
+          ],
+          "volume": 0.0
+        }
+      },
+      {
+        "name": "deathLatch",
+        "frame": 8569,
+        "ticks": 863169960,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "host": true,
+          "TeamDown": false
+        }
+      },
+      {
+        "name": "death",
+        "frame": 8569,
+        "ticks": 863178033,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "Id": 1,
+          "Dead": true,
+          "TeamDown": false
+        }
+      },
+      {
+        "name": "deathLatch",
+        "frame": 8571,
+        "ticks": 863283193,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "host": false,
+          "TeamDown": true
+        }
+      },
+      {
+        "name": "resultWire",
+        "frame": 8573,
+        "ticks": 863409277,
+        "phase": "Retrying",
+        "diverged": true,
+        "data": {
+          "message": 72,
+          "length": 75
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 8573,
+        "ticks": 863461323,
+        "phase": "Retrying",
+        "diverged": true,
+        "data": {
+          "Revision": 9,
+          "Operation": "retry/e11199b81f4f43d1afa7baf2fa0db15f",
+          "Head": "32d30c6a49dde7bd2b3d38313ee0fc55634cc3b24d053e0df0343f319fd19b0a",
+          "DurableRevision": 8,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "battle",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 8573,
+        "ticks": 863462294,
+        "phase": "Retrying",
+        "diverged": true,
+        "data": {
+          "operation": "retry/e11199b81f4f43d1afa7baf2fa0db15f",
+          "atomic": true,
+          "from": 8,
+          "to": 9
+        }
+      },
+      {
+        "name": "HeroCombatInit.sent",
+        "frame": 8573,
+        "ticks": 863471488,
+        "phase": "Retrying",
+        "diverged": true,
+        "data": {
+          "epoch": 3,
+          "attempt": "f5d0c739-038a-4ad2-8996-63db36855586",
+          "chunks": 1,
+          "Level": 5001,
+          "CurTaskID": 10000,
+          "CurDataIndex": 1,
+          "CurData3": -1,
+          "UniqueIdIndex": 26,
+          "knapsackCount": 2,
+          "Knapsack": [
+            {
+              "ID": 15,
+              "UniqueID": 22
+            },
+            {
+              "ID": 102,
+              "UniqueID": 23
+            }
+          ],
+          "CurEquipProps": [
+            14,
+            -1,
+            -1,
+            -1
+          ],
+          "CurEquipSpellCards": [
+            22,
+            -1,
+            23,
+            -1
+          ],
+          "HeroHp": 6.0,
+          "HeroLevel": 1,
+          "CoinInner": 0,
+          "CoinTotal": 0
+        }
+      },
+      {
+        "name": "HeroCombatReady",
+        "frame": 8587,
+        "ticks": 864206205,
+        "phase": "Retrying",
+        "diverged": true,
+        "data": {
+          "attempt": "f5d0c739-038a-4ad2-8996-63db36855586",
+          "GuestInitReady": true
+        }
+      },
+      {
+        "name": "afterRetry",
+        "frame": 9732,
+        "ticks": 922192922,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "Epoch": 3,
+          "Run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "Attempt": "f5d0c739038a4ad2899663db36855586",
+          "Phase": "battle",
+          "level": 5001,
+          "taskId": 10000,
+          "scene": -37654,
+          "awardId": 1,
+          "encounterId": -1,
+          "重开次数": 0,
+          "history": 0,
+          "CampEntered": false,
+          "ActiveAttempt": "f5d0c739038a4ad2899663db36855586",
+          "DualActive": true,
+          "GuestInitReady": true,
+          "gate": "None",
+          "Waiting": false,
+          "PendingFirstGrants": false,
+          "HostGrantDone": true,
+          "GuestGrantDone": true,
+          "DeferredBattleLevel": 5001,
+          "BossMax": 67.32,
+          "ids": [
+            1
+          ],
+          "ready": [
+            true
+          ],
+          "dead": [
+            false
+          ],
+          "hasP2": false,
+          "bosses": 0,
+          "performances": 0,
+          "Scores": [
+            {
+              "CoinTotal": 0,
+              "History": []
+            },
+            {
+              "CoinTotal": 0,
+              "History": []
+            }
+          ],
+          "volume": 0.0
+        }
+      },
+      {
+        "name": "Boss.Hit",
+        "frame": 10115,
+        "ticks": 942284182,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "CurHP": 67.32
+        }
+      },
+      {
+        "name": "Boss.Hit",
+        "frame": 10494,
+        "ticks": 962300488,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "CurHP": 74.8
+        }
+      },
+      {
+        "name": "Boss.Hit",
+        "frame": 10856,
+        "ticks": 982305388,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "CurHP": 93.5
+        }
+      },
+      {
+        "name": "Boss.Hit",
+        "frame": 13524,
+        "ticks": 1139182285,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "CurHP": 112.200005
+        }
+      },
+      {
+        "name": "TryHandleVictory",
+        "frame": 15180,
+        "ticks": 1222656864,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "isFinal": false,
+          "status": "WaitingForPeer"
+        }
+      },
+      {
+        "name": "HeroCombatResult.request",
+        "frame": 15180,
+        "ticks": 1222671833,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "Attempt": "f5d0c739-038a-4ad2-8996-63db36855586"
+        }
+      },
+      {
+        "name": "resultWire",
+        "frame": 15182,
+        "ticks": 1222773590,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "message": 72,
+          "length": 75
+        }
+      },
+      {
+        "name": "latch.Receive",
+        "frame": 15182,
+        "ticks": 1222790443,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "Attempt": "f5d0c739-038a-4ad2-8996-63db36855586",
+          "status": "ReadyToSettle",
+          "kind": "Ordinary",
+          "source": "guest"
+        }
+      },
+      {
+        "name": "PrepareBattleFacts",
+        "frame": 15182,
+        "ticks": 1222815503,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "ready": true
+        }
+      },
+      {
+        "name": "Calc",
+        "frame": 15182,
+        "ticks": 1222889100,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "id": 1,
+          "CurData3": -1,
+          "ambientCurData3": -1,
+          "ambientAward": 0,
+          "scope": "facts",
+          "input": {
+            "AwardRowId": 1,
+            "LevelAward": 20,
+            "HitTimesAward": 10,
+            "NoHitAward": 5,
+            "NoAttackAward": 15,
+            "TimeAward": 10,
+            "HitMinus": 0.2,
+            "CoinRate": 1.0,
+            "EncounterCoinRate": 1.0,
+            "EncounterAward": 0,
+            "UsedTime": 21.4103489,
+            "InvTime": 12.5999994,
+            "TotalTime": 206.0,
+            "MultiplyingPower": 1.0
+          },
+          "facts": {
+            "HitTimes": 0,
+            "AllStageNoHit": 1,
+            "AllStageNoKill": 0,
+            "HeroPropAward": 0
+          },
+          "native": [
+            20,
+            10,
+            5,
+            0,
+            10,
+            0,
+            0
+          ],
+          "expected": [
+            20,
+            10,
+            5,
+            0,
+            10,
+            0,
+            0
+          ],
+          "equal": true,
+          "CoinInner": 0,
+          "CoinTotal": 0
+        }
+      },
+      {
+        "name": "Calc",
+        "frame": 15182,
+        "ticks": 1223139417,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "id": 2,
+          "CurData3": -1,
+          "ambientCurData3": -1,
+          "ambientAward": 0,
+          "scope": "facts",
+          "input": {
+            "AwardRowId": 1,
+            "LevelAward": 20,
+            "HitTimesAward": 10,
+            "NoHitAward": 5,
+            "NoAttackAward": 15,
+            "TimeAward": 10,
+            "HitMinus": 0.2,
+            "CoinRate": 1.0,
+            "EncounterCoinRate": 1.0,
+            "EncounterAward": 0,
+            "UsedTime": 21.4103489,
+            "InvTime": 12.5999994,
+            "TotalTime": 206.0,
+            "MultiplyingPower": 1.0
+          },
+          "facts": {
+            "HitTimes": 0,
+            "AllStageNoHit": 0,
+            "AllStageNoKill": 0,
+            "HeroPropAward": 0
+          },
+          "native": [
+            20,
+            10,
+            0,
+            0,
+            10,
+            0,
+            0
+          ],
+          "expected": [
+            20,
+            10,
+            0,
+            0,
+            10,
+            0,
+            0
+          ],
+          "equal": true,
+          "CoinInner": 0,
+          "CoinTotal": 0
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 15182,
+        "ticks": 1223198279,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "Revision": 10,
+          "Operation": "win/f5d0c739038a4ad2899663db36855586",
+          "Head": "cbf0caface0a324a9700aec56b05dd9a3663603e1b3c9dcd53c18b1e3f332851",
+          "DurableRevision": 9,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "reward",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "offers",
+        "frame": 15182,
+        "ticks": 1223205174,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "Revision": 10,
+          "Operation": "win/f5d0c739038a4ad2899663db36855586",
+          "offers": [
+            {
+              "Choice": -2,
+              "Step": 0,
+              "Finished": false,
+              "Wallet": 45,
+              "EquipPrompt": 0,
+              "ExtraItem": -1,
+              "Notices": []
+            },
+            {
+              "Choice": -2,
+              "Step": 0,
+              "Finished": false,
+              "Wallet": 40,
+              "EquipPrompt": 0,
+              "ExtraItem": -1,
+              "Notices": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 15182,
+        "ticks": 1223245376,
+        "phase": "Fighting",
+        "diverged": true,
+        "data": {
+          "operation": "win/f5d0c739038a4ad2899663db36855586",
+          "atomic": true,
+          "from": 9,
+          "to": 10
+        }
+      },
+      {
+        "name": "payout",
+        "frame": 15182,
+        "ticks": 1223263868,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "id": 1,
+          "Multiplier": 1.0,
+          "Breakdown": [
+            20,
+            10,
+            5,
+            0,
+            10,
+            0,
+            0
+          ],
+          "coinRate": 1.0,
+          "CoinInner": 45,
+          "CoinTotal": 45,
+          "inner": 45,
+          "total": 45,
+          "TotalDisplay": 45,
+          "WalletDelta": 45,
+          "CoinTotalDelta": 45,
+          "Coins": 45,
+          "Wallet": 45,
+          "equal": true
+        }
+      },
+      {
+        "name": "payout",
+        "frame": 15182,
+        "ticks": 1223295795,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "id": 2,
+          "Multiplier": 1.0,
+          "Breakdown": [
+            20,
+            10,
+            0,
+            0,
+            10,
+            0,
+            0
+          ],
+          "coinRate": 1.0,
+          "CoinInner": 40,
+          "CoinTotal": 40,
+          "inner": 40,
+          "total": 40,
+          "TotalDisplay": 40,
+          "WalletDelta": 40,
+          "CoinTotalDelta": 40,
+          "Coins": 40,
+          "Wallet": 40,
+          "equal": true
+        }
+      },
+      {
+        "name": "choose",
+        "frame": 15192,
+        "ticks": 1223901973,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "actor": 1,
+          "owner": 0,
+          "Items": [
+            174,
+            426,
+            446
+          ],
+          "choice": 174
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 15192,
+        "ticks": 1223953055,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "Revision": 11,
+          "Operation": "choice/f5d0c739038a4ad2899663db36855586/0/1",
+          "Head": "bb4d449cddaf7f3bbe296d2689cb40357ba5f7dcc41ccdc9baffbd74780b8384",
+          "DurableRevision": 10,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "reward",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "offers",
+        "frame": 15192,
+        "ticks": 1223953965,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "Revision": 11,
+          "Operation": "choice/f5d0c739038a4ad2899663db36855586/0/1",
+          "offers": [
+            {
+              "Choice": 174,
+              "Step": 1,
+              "Finished": true,
+              "Wallet": 45,
+              "EquipPrompt": 0,
+              "ExtraItem": -1,
+              "Notices": []
+            },
+            {
+              "Choice": -2,
+              "Step": 0,
+              "Finished": false,
+              "Wallet": 40,
+              "EquipPrompt": 0,
+              "ExtraItem": -1,
+              "Notices": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 15192,
+        "ticks": 1223954357,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "operation": "choice/f5d0c739038a4ad2899663db36855586/0/1",
+          "atomic": false,
+          "from": 10,
+          "to": 11
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 15193,
+        "ticks": 1224008058,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "Revision": 12,
+          "Operation": "choice/f5d0c739038a4ad2899663db36855586/1/1",
+          "Head": "d5fc2c0c5872b30c6453de47807e9478ab576326ee49003505136963377161a0",
+          "DurableRevision": 10,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "reward",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "offers",
+        "frame": 15193,
+        "ticks": 1224009041,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "Revision": 12,
+          "Operation": "choice/f5d0c739038a4ad2899663db36855586/1/1",
+          "offers": [
+            {
+              "Choice": 174,
+              "Step": 1,
+              "Finished": true,
+              "Wallet": 45,
+              "EquipPrompt": 0,
+              "ExtraItem": -1,
+              "Notices": []
+            },
+            {
+              "Choice": 414,
+              "Step": 1,
+              "Finished": true,
+              "Wallet": 40,
+              "EquipPrompt": 0,
+              "ExtraItem": -1,
+              "Notices": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 15193,
+        "ticks": 1224009446,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "operation": "choice/f5d0c739038a4ad2899663db36855586/1/1",
+          "atomic": false,
+          "from": 11,
+          "to": 12
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 15193,
+        "ticks": 1224085156,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "Revision": 13,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/13",
+          "Head": "214886b6b7ee618d254837339c2d522d350cb693f97c8052dca8e05be979a578",
+          "DurableRevision": 10,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 15193,
+        "ticks": 1224086293,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 12,
+          "to": 13
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 15527,
+        "ticks": 1251152673,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 14,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/14",
+          "Head": "e48b7e387df2bdaffcc48baa17b1e9c0a3056add0682b8a9ab13282476afc8a4",
+          "DurableRevision": 13,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 15527,
+        "ticks": 1251153793,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 13,
+          "to": 14
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 15530,
+        "ticks": 1251927232,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 15,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/15",
+          "Head": "5fb2f06e451204b14b4eee5d43475b97bc4cb57d2c24fdf22cf353a6419efb11",
+          "DurableRevision": 14,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 15530,
+        "ticks": 1251928509,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 14,
+          "to": 15
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 15532,
+        "ticks": 1252198715,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 16,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/16",
+          "Head": "949e8b3751e5c7860b0ac041bb588ce19bef8bfb785cb3e759f7fda72198539e",
+          "DurableRevision": 14,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 15532,
+        "ticks": 1252199734,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 15,
+          "to": 16
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 16699,
+        "ticks": 1371780407,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 17,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/17",
+          "Head": "e42b266239b7d14679425173f869505956b139fa0d4397f63677b698afacd069",
+          "DurableRevision": 16,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 16699,
+        "ticks": 1371781784,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 16,
+          "to": 17
+        }
+      },
+      {
+        "name": "returnCamp",
+        "frame": 16773,
+        "ticks": 1379318562,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Epoch": 4,
+          "Run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "Attempt": "f5d0c739038a4ad2899663db36855586",
+          "Phase": "camp",
+          "level": -1,
+          "taskId": 10001,
+          "scene": -204064,
+          "awardId": 1,
+          "encounterId": -1,
+          "重开次数": 0,
+          "history": 1,
+          "CampEntered": true,
+          "ActiveAttempt": "",
+          "DualActive": false,
+          "GuestInitReady": false,
+          "gate": "None",
+          "Waiting": false,
+          "PendingFirstGrants": false,
+          "HostGrantDone": false,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": null,
+          "BossMax": 0.0,
+          "ids": [
+            1,
+            2
+          ],
+          "ready": [
+            false,
+            true
+          ],
+          "dead": [
+            false,
+            false
+          ],
+          "hasP2": true,
+          "bosses": 0,
+          "performances": 0,
+          "Scores": [
+            {
+              "CoinTotal": 45,
+              "History": [
+                {
+                  "Level": 1,
+                  "BaseAward": 3,
+                  "NoAttackAward": 1,
+                  "NoHitAward": 1,
+                  "First": true,
+                  "Second": false
+                }
+              ]
+            },
+            {
+              "CoinTotal": 40,
+              "History": [
+                {
+                  "Level": 1,
+                  "BaseAward": 3,
+                  "NoAttackAward": 1,
+                  "NoHitAward": 1,
+                  "First": false,
+                  "Second": false
+                }
+              ]
+            }
+          ],
+          "volume": 0.0
+        }
+      },
+      {
+        "name": "depart2",
+        "frame": 16841,
+        "ticks": 1387694939,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "history": 1,
+          "PendingFirstGrants": false
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 16841,
+        "ticks": 1387721384,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "Revision": 18,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/18",
+          "Head": "4471641f0f58b676b56c7bf33d35d71f37a7f39307e42e43f40167bf6400de3d",
+          "DurableRevision": 17,
+          "attempt": "dbe5c3cef95844f4bcdeeb955c1f4d25",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "battle",
+          "level": 2,
+          "ending": null
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 16841,
+        "ticks": 1387722839,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "operation": null,
+          "atomic": false,
+          "from": 17,
+          "to": 18
+        }
+      },
+      {
+        "name": "NoteSceneTransition",
+        "frame": 17006,
+        "ticks": 1404242809,
+        "phase": "Departing",
+        "diverged": false,
+        "data": {
+          "PendingFirstGrants": false,
+          "HostGrantDone": false,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": null,
+          "P1": {
+            "QUniID1": 30,
+            "EUniID1": 28,
+            "ShootUniID1": 31,
+            "knapsackCount": 3,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 2,
+            "CurTaskID": 10001,
+            "CurData3": -1
+          },
+          "P2": {
+            "QUniID1": 22,
+            "EUniID1": 20,
+            "ShootUniID1": 23,
+            "knapsackCount": 3,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 2,
+            "CurTaskID": 10001,
+            "CurData3": -1
+          }
+        }
+      },
+      {
+        "name": "ConfirmBattleScene",
+        "frame": 17006,
+        "ticks": 1404244448,
+        "phase": "Departing",
+        "diverged": false,
+        "data": {
+          "PendingFirstGrants": false,
+          "HostGrantDone": false,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": null,
+          "P1": {
+            "QUniID1": 30,
+            "EUniID1": 28,
+            "ShootUniID1": 31,
+            "knapsackCount": 3,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 2,
+            "CurTaskID": 10001,
+            "CurData3": -1
+          },
+          "P2": {
+            "QUniID1": 22,
+            "EUniID1": 20,
+            "ShootUniID1": 23,
+            "knapsackCount": 3,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 2,
+            "CurTaskID": 10001,
+            "CurData3": -1
+          }
+        }
+      },
+      {
+        "name": "OnEnter",
+        "frame": 17164,
+        "ticks": 1423133953,
+        "phase": "Loading",
+        "diverged": false,
+        "data": {
+          "PendingFirstGrants": false,
+          "HostGrantDone": false,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": null,
+          "P1": {
+            "QUniID1": 30,
+            "EUniID1": 28,
+            "ShootUniID1": 31,
+            "knapsackCount": 3,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 2,
+            "CurTaskID": 10001,
+            "CurData3": -1
+          },
+          "P2": {
+            "QUniID1": 22,
+            "EUniID1": 20,
+            "ShootUniID1": 23,
+            "knapsackCount": 3,
+            "HeroHp": 6.0,
+            "HeroLevel": 1,
+            "cap": 5,
+            "alternateCap": 5,
+            "CurDataIndex": 2,
+            "CurTaskID": 10001,
+            "CurData3": -1
+          }
+        }
+      },
+      {
+        "name": "battle2",
+        "frame": 18814,
+        "ticks": 1506162415,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "Epoch": 5,
+          "Run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "Attempt": "dbe5c3cef95844f4bcdeeb955c1f4d25",
+          "Phase": "battle",
+          "level": 5002,
+          "taskId": 10001,
+          "scene": -209560,
+          "awardId": 2,
+          "encounterId": -1,
+          "重开次数": 0,
+          "history": 1,
+          "CampEntered": false,
+          "ActiveAttempt": "",
+          "DualActive": false,
+          "GuestInitReady": false,
+          "gate": "None",
+          "Waiting": false,
+          "PendingFirstGrants": false,
+          "HostGrantDone": false,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": null,
+          "BossMax": 75.24,
+          "ids": [
+            1,
+            2
+          ],
+          "ready": [
+            false,
+            true
+          ],
+          "dead": [
+            false,
+            false
+          ],
+          "hasP2": true,
+          "bosses": 0,
+          "performances": 0,
+          "Scores": [
+            {
+              "CoinTotal": 45,
+              "History": [
+                {
+                  "Level": 1,
+                  "BaseAward": 3,
+                  "NoAttackAward": 1,
+                  "NoHitAward": 1,
+                  "First": true,
+                  "Second": false
+                }
+              ]
+            },
+            {
+              "CoinTotal": 40,
+              "History": [
+                {
+                  "Level": 1,
+                  "BaseAward": 3,
+                  "NoAttackAward": 1,
+                  "NoHitAward": 1,
+                  "First": false,
+                  "Second": false
+                }
+              ]
+            }
+          ],
+          "volume": 0.0
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 18815,
+        "ticks": 1506274215,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "Revision": 19,
+          "Operation": "decide/2ac1d37ebd144bb9a6591e54feb7346a",
+          "Head": "1b2974c464833f40172c4ebc231292faa6460fbbbb4b352bc2a484abf62828d4",
+          "DurableRevision": 18,
+          "attempt": "dbe5c3cef95844f4bcdeeb955c1f4d25",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "battle",
+          "level": 2,
+          "ending": "failure"
+        }
+      },
+      {
+        "name": "Capture",
+        "frame": 18815,
+        "ticks": 1506275166,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "operation": "decide/2ac1d37ebd144bb9a6591e54feb7346a",
+          "atomic": true,
+          "from": 18,
+          "to": 19
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 18816,
+        "ticks": 1506374675,
+        "phase": "Terminal",
+        "diverged": false,
+        "data": {
+          "Revision": 20,
+          "Operation": "end/2ac1d37ebd144bb9a6591e54feb7346a",
+          "Head": "6f82d55148c48708cbdd408e0b27a66b9f8714a0cb4139a2e27beb460af44b6f",
+          "DurableRevision": 18,
+          "attempt": "dbe5c3cef95844f4bcdeeb955c1f4d25",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "battle",
+          "level": 2,
+          "ending": "failure"
+        }
+      },
+      {
+        "name": "terminal",
+        "frame": 18853,
+        "ticks": 1508986564,
+        "phase": "Terminal",
+        "diverged": false,
+        "data": {
+          "Head": "6f82d55148c48708cbdd408e0b27a66b9f8714a0cb4139a2e27beb460af44b6f",
+          "DurableRevision": 20
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 18867,
+        "ticks": 1509865939,
+        "phase": "Terminal",
+        "diverged": false,
+        "data": {
+          "Revision": 21,
+          "Operation": "progress/2ac1d37ebd144bb9a6591e54feb7346a/21",
+          "Head": "2cbde3cafd483a68f7661e5b97c38bc555f0a30d943c2b731d7d8d1c26dacb6b",
+          "DurableRevision": 20,
+          "attempt": "dbe5c3cef95844f4bcdeeb955c1f4d25",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "battle",
+          "level": 2,
+          "ending": "failure"
+        }
+      },
+      {
+        "name": "cleanup",
+        "frame": 19267,
+        "ticks": 1538661997,
+        "phase": null,
+        "diverged": null,
+        "data": {
+          "DurableRevision": 21,
+          "Head": "2cbde3cafd483a68f7661e5b97c38bc555f0a30d943c2b731d7d8d1c26dacb6b",
+          "writes": [
+            {
+              "end": "98fedc5c9a725071e0aa0cba48c8f010948a7cfa44abdf7a1010457e856a7919",
+              "start": 202754279,
+              "startPhase": null,
+              "finish": 203048870,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "9c72d6bad08810f56813da56e47fa18842515dd31416646b06045a8e50d511d1",
+              "start": 236535520,
+              "startPhase": "Free",
+              "finish": 237149147,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "e2fa4cc7c7775a9ac67c2468e78a5c925afe7c013b85e046ea54897aee52cab9",
+              "start": 239028321,
+              "startPhase": "Free",
+              "finish": 239346946,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "5b3fe4d60a8edd46fd805150fbc2ef15696e8588a86801d4b895414c98a30acd",
+              "start": 239529032,
+              "startPhase": "Free",
+              "finish": 239810376,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "9167d2948cfa64ffdab6100ba357c4701684700464f522b9b17a014b943f7f9b",
+              "start": 640944656,
+              "startPhase": "Free",
+              "finish": 641275857,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "8ac7dfddc67ff7b5cc8e94fffbed8b83463610094124705e184ff29777136f90",
+              "start": 652193945,
+              "startPhase": "Selecting",
+              "finish": 652577605,
+              "phase": "Selecting",
+              "diverged": false
+            },
+            {
+              "end": "1a45d9b0412cfb65b9e3494ce10ac7fd8ed62148ee0564ede0d348539f30044d",
+              "start": 653708220,
+              "startPhase": "Selecting",
+              "finish": 654094521,
+              "phase": "Selecting",
+              "diverged": false
+            },
+            {
+              "end": "cfaf6411cc5acfb5f8c3bbdb4513ef9ae5eb8ad3d8a9c171a8e84679c8a21369",
+              "start": 657263234,
+              "startPhase": "Selecting",
+              "finish": 657625950,
+              "phase": "Departing",
+              "diverged": false
+            },
+            {
+              "end": "32d30c6a49dde7bd2b3d38313ee0fc55634cc3b24d053e0df0343f319fd19b0a",
+              "start": 863461494,
+              "startPhase": "Retrying",
+              "finish": 863771344,
+              "phase": "Retrying",
+              "diverged": true
+            },
+            {
+              "end": "cbf0caface0a324a9700aec56b05dd9a3663603e1b3c9dcd53c18b1e3f332851",
+              "start": 1223198449,
+              "startPhase": "Fighting",
+              "finish": 1223539477,
+              "phase": "Rewards",
+              "diverged": false
+            },
+            {
+              "end": "bb4d449cddaf7f3bbe296d2689cb40357ba5f7dcc41ccdc9baffbd74780b8384",
+              "start": 1223953181,
+              "startPhase": "Rewards",
+              "finish": 1224280017,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "d5fc2c0c5872b30c6453de47807e9478ab576326ee49003505136963377161a0",
+              "start": 1224285081,
+              "startPhase": "Free",
+              "finish": 1224626565,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "214886b6b7ee618d254837339c2d522d350cb693f97c8052dca8e05be979a578",
+              "start": 1224626798,
+              "startPhase": "Free",
+              "finish": 1224991151,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "e48b7e387df2bdaffcc48baa17b1e9c0a3056add0682b8a9ab13282476afc8a4",
+              "start": 1251152832,
+              "startPhase": "Free",
+              "finish": 1251482586,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "5fb2f06e451204b14b4eee5d43475b97bc4cb57d2c24fdf22cf353a6419efb11",
+              "start": 1251927399,
+              "startPhase": "Free",
+              "finish": 1252222691,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "949e8b3751e5c7860b0ac041bb588ce19bef8bfb785cb3e759f7fda72198539e",
+              "start": 1252222804,
+              "startPhase": "Free",
+              "finish": 1252527958,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "e42b266239b7d14679425173f869505956b139fa0d4397f63677b698afacd069",
+              "start": 1371780598,
+              "startPhase": "Free",
+              "finish": 1372141967,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "4471641f0f58b676b56c7bf33d35d71f37a7f39307e42e43f40167bf6400de3d",
+              "start": 1387721644,
+              "startPhase": "Selecting",
+              "finish": 1388142669,
+              "phase": "Departing",
+              "diverged": false
+            },
+            {
+              "end": "1b2974c464833f40172c4ebc231292faa6460fbbbb4b352bc2a484abf62828d4",
+              "start": 1506274331,
+              "startPhase": "Fighting",
+              "finish": 1506598077,
+              "phase": "Terminal",
+              "diverged": false
+            },
+            {
+              "end": "6f82d55148c48708cbdd408e0b27a66b9f8714a0cb4139a2e27beb460af44b6f",
+              "start": 1506598222,
+              "startPhase": "Terminal",
+              "finish": 1506962913,
+              "phase": "Terminal",
+              "diverged": false
+            },
+            {
+              "end": "2cbde3cafd483a68f7661e5b97c38bc555f0a30d943c2b731d7d8d1c26dacb6b",
+              "start": 1509866065,
+              "startPhase": "Terminal",
+              "finish": 1510239954,
+              "phase": "Terminal",
+              "diverged": false
+            }
+          ],
+          "actors": 0,
+          "timeScale": 1.0,
+          "volume": 0.0
+        }
+      }
+    ],
+    "markers": [
+      "[Info   :THOIFNet 双人合作] Isolated audio listener volume=0",
+      "[Info   :THOIFNet 双人合作] THOIFNet 2.0.0 loaded; isolated=True",
+      "[Info   :THOIFNet 双人合作] HERO CAMP checked listen",
+      "[Info   :THOIFNet 双人合作] HERO CAMP checked muted dual scenario",
+      "[Info   :THOIFNet 双人合作] HERO CAMP checked native death of local actor",
+      "[Info   :THOIFNet 双人合作] HERO CAMP wait second lift",
+      "[Info   :THOIFNet 双人合作] HERO CAMP wait second battle playable",
+      "[Info   :THOIFNet 双人合作] HERO dual fallback UnverifiedRoute",
+      "[Info   :THOIFNet 双人合作] HERO CAMP checked 6df both peers reached battle 2",
+      "[Info   :THOIFNet 双人合作] HERO CAMP wait terminal page",
+      "[Info   :THOIFNet 双人合作] HERO terminal failure run=2ac1d37ebd144bb9a6591e54feb7346a credit=4 head=6f82d55148c48708cbdd408e0b27a66b9f8714a0cb4139a2e27beb460af44b6f",
+      "[Info   :THOIFNet 双人合作] HERO CAMP wait both terminal",
+      "[Info   :THOIFNet 双人合作] HERO CAMP wait terminal disconnect",
+      "[Info   :THOIFNet 双人合作] HERO CAMP PASS Phase6Obs",
+      "[Info   :THOIFNet 双人合作] ISOLATED TEST QUIT"
+    ]
+  },
+  "client": {
+    "installedDllSha256": "CF59F3778F0E7FC817C720632A4CE4A9CC078F2730945E441EA079E236D79258",
+    "events": [
+      {
+        "name": "start",
+        "frame": 831,
+        "ticks": 201497213,
+        "phase": null,
+        "diverged": null,
+        "data": {
+          "Frequency": 10000000,
+          "volume": 0.0,
+          "Host": false
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 865,
+        "ticks": 203362823,
+        "phase": null,
+        "diverged": null,
+        "data": {
+          "Revision": 1,
+          "Operation": "begin/2ac1d37ebd144bb9a6591e54feb7346a",
+          "Head": "98fedc5c9a725071e0aa0cba48c8f010948a7cfa44abdf7a1010457e856a7919",
+          "DurableRevision": 0,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 1349,
+        "ticks": 239038819,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 2,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/2",
+          "Head": "9c72d6bad08810f56813da56e47fa18842515dd31416646b06045a8e50d511d1",
+          "DurableRevision": 1,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 1360,
+        "ticks": 239583189,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 3,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/3",
+          "Head": "e2fa4cc7c7775a9ac67c2468e78a5c925afe7c013b85e046ea54897aee52cab9",
+          "DurableRevision": 2,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 1370,
+        "ticks": 240085101,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 4,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/4",
+          "Head": "5b3fe4d60a8edd46fd805150fbc2ef15696e8588a86801d4b895414c98a30acd",
+          "DurableRevision": 3,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 9379,
+        "ticks": 641379465,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 5,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/5",
+          "Head": "9167d2948cfa64ffdab6100ba357c4701684700464f522b9b17a014b943f7f9b",
+          "DurableRevision": 4,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 9589,
+        "ticks": 652665332,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "Revision": 6,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/6",
+          "Head": "8ac7dfddc67ff7b5cc8e94fffbed8b83463610094124705e184ff29777136f90",
+          "DurableRevision": 5,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 9620,
+        "ticks": 654206700,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "Revision": 7,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/7",
+          "Head": "1a45d9b0412cfb65b9e3494ce10ac7fd8ed62148ee0564ede0d348539f30044d",
+          "DurableRevision": 6,
+          "attempt": "",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": -1,
+          "ending": null
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 9690,
+        "ticks": 657706456,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "Revision": 8,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/8",
+          "Head": "cfaf6411cc5acfb5f8c3bbdb4513ef9ae5eb8ad3d8a9c171a8e84679c8a21369",
+          "DurableRevision": 7,
+          "attempt": "e11199b81f4f43d1afa7baf2fa0db15f",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "battle",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "initPayload",
+        "frame": 10997,
+        "ticks": 723655440,
+        "phase": "Loading",
+        "diverged": false,
+        "data": {
+          "Epoch": 2,
+          "Attempt": "e11199b8-1f4f-43d1-afa7-baf2fa0db15f",
+          "PairRevision": 8,
+          "snapshot": {
+            "Level": 5001,
+            "TaskId": 10000,
+            "AwardIndex": 1,
+            "CurData3": -1,
+            "Hp": 6.0,
+            "HeroExp": 0.0,
+            "SnowflakeFragment": 0,
+            "HeroLevel": 1,
+            "CoinInner": 0,
+            "CoinTotal": 0,
+            "UniqueIdIndex": 23,
+            "knapsack": [
+              {
+                "Id": 15,
+                "UniqueId": 22,
+                "Times": 6,
+                "Times1": 6,
+                "MaxTimes": 6
+              },
+              {
+                "Id": 102,
+                "UniqueId": 23,
+                "Times": 0,
+                "Times1": 0,
+                "MaxTimes": 0
+              }
+            ],
+            "startingSlots": [
+              {
+                "Id": 102,
+                "UniqueId": 14,
+                "Times": 0,
+                "Times1": 0,
+                "MaxTimes": 0
+              }
+            ],
+            "SpellCardUniqueIds": [
+              22
+            ],
+            "CurEquipPropUniqueIds": [
+              14,
+              -1,
+              -1,
+              -1
+            ],
+            "CurEquipSpellUniqueIds": [
+              22,
+              -1,
+              23,
+              -1
+            ],
+            "CurseUniqueIds": [],
+            "HotIds": [],
+            "AromaIds": [],
+            "LifelineAvailable": true
+          }
+        }
+      },
+      {
+        "name": "HeroCombatInit.applied",
+        "frame": 10997,
+        "ticks": 723791101,
+        "phase": "Loading",
+        "diverged": false,
+        "data": {
+          "epoch": 2,
+          "attempt": "e11199b8-1f4f-43d1-afa7-baf2fa0db15f",
+          "chunks": 1,
+          "Level": 5001,
+          "CurTaskID": 10000,
+          "CurDataIndex": 1,
+          "CurData3": -1,
+          "UniqueIdIndex": 23,
+          "knapsackCount": 2,
+          "Knapsack": [
+            {
+              "ID": 15,
+              "UniqueID": 22
+            },
+            {
+              "ID": 102,
+              "UniqueID": 23
+            }
+          ],
+          "CurEquipProps": [
+            14,
+            -1,
+            -1,
+            -1
+          ],
+          "CurEquipSpellCards": [
+            22,
+            -1,
+            23,
+            -1
+          ],
+          "HeroHp": 6.0,
+          "HeroLevel": 1,
+          "CoinInner": 0,
+          "CoinTotal": 0
+        }
+      },
+      {
+        "name": "guestState",
+        "frame": 10997,
+        "ticks": 723862068,
+        "phase": "Loading",
+        "diverged": false,
+        "data": {
+          "guestCombatState": "InitApplied",
+          "guestHudSeen": false,
+          "guestResultSent": false,
+          "guestActorCount": 0,
+          "ids": [],
+          "localP2": false
+        }
+      },
+      {
+        "name": "guestState",
+        "frame": 11119,
+        "ticks": 743857415,
+        "phase": "Loading",
+        "diverged": false,
+        "data": {
+          "guestCombatState": "LocalP2Prepared",
+          "guestHudSeen": false,
+          "guestResultSent": false,
+          "guestActorCount": 1,
+          "ids": [
+            2
+          ],
+          "localP2": true
+        }
+      },
+      {
+        "name": "guestState",
+        "frame": 13472,
+        "ticks": 862478702,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "guestCombatState": "Fighting",
+          "guestHudSeen": false,
+          "guestResultSent": false,
+          "guestActorCount": 1,
+          "ids": [
+            2
+          ],
+          "localP2": true
+        }
+      },
+      {
+        "name": "playable",
+        "frame": 13474,
+        "ticks": 862915732,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "DurableRevision": 8
+        }
+      },
+      {
+        "name": "guestEnemies",
+        "frame": 13474,
+        "ticks": 862954060,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "bosses": 0,
+          "performances": 0
+        }
+      },
+      {
+        "name": "DrawBoss",
+        "frame": 13474,
+        "ticks": 862989042,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "localP2": true,
+          "guestHudSeen": true
+        }
+      },
+      {
+        "name": "beforeRetry",
+        "frame": 13475,
+        "ticks": 863069639,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "Epoch": 2,
+          "Run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "Attempt": "e11199b81f4f43d1afa7baf2fa0db15f",
+          "Phase": "battle",
+          "level": 5001,
+          "taskId": 10000,
+          "scene": -43732,
+          "awardId": 1,
+          "encounterId": -1,
+          "重开次数": 1,
+          "history": 0,
+          "CampEntered": false,
+          "ActiveAttempt": "",
+          "DualActive": true,
+          "GuestInitReady": false,
+          "gate": "Fighting",
+          "Waiting": false,
+          "PendingFirstGrants": false,
+          "HostGrantDone": false,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": null,
+          "BossMax": 67.32,
+          "ids": [
+            2
+          ],
+          "ready": [
+            true
+          ],
+          "dead": [
+            false
+          ],
+          "hasP2": false,
+          "bosses": 0,
+          "performances": 0,
+          "Scores": [
+            {
+              "CoinTotal": 0,
+              "History": []
+            },
+            {
+              "CoinTotal": 0,
+              "History": []
+            }
+          ],
+          "volume": 0.0
+        }
+      },
+      {
+        "name": "deathLatch",
+        "frame": 13476,
+        "ticks": 863237817,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "host": false,
+          "TeamDown": false
+        }
+      },
+      {
+        "name": "death",
+        "frame": 13476,
+        "ticks": 863248198,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "Id": 2,
+          "Dead": true,
+          "TeamDown": false
+        }
+      },
+      {
+        "name": "guestState",
+        "frame": 13477,
+        "ticks": 863318227,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "guestCombatState": "ResultSent",
+          "guestHudSeen": true,
+          "guestResultSent": true,
+          "guestActorCount": 1,
+          "ids": [
+            2
+          ],
+          "localP2": true
+        }
+      },
+      {
+        "name": "HeroCombatResult.sent",
+        "frame": 13477,
+        "ticks": 863320016,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "Attempt": "e11199b8-1f4f-43d1-afa7-baf2fa0db15f",
+          "dead": true
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 13485,
+        "ticks": 863858853,
+        "phase": "Retrying",
+        "diverged": false,
+        "data": {
+          "Revision": 9,
+          "Operation": "retry/e11199b81f4f43d1afa7baf2fa0db15f",
+          "Head": "32d30c6a49dde7bd2b3d38313ee0fc55634cc3b24d053e0df0343f319fd19b0a",
+          "DurableRevision": 8,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "battle",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "guestCleanup",
+        "frame": 13488,
+        "ticks": 864026517,
+        "phase": "Retrying",
+        "diverged": false,
+        "data": {
+          "before": "ApplyInit",
+          "onDestroy": true,
+          "playerGone": true,
+          "rootGone": true,
+          "unregistered": true
+        }
+      },
+      {
+        "name": "initPayload",
+        "frame": 13488,
+        "ticks": 864036987,
+        "phase": "Retrying",
+        "diverged": false,
+        "data": {
+          "Epoch": 3,
+          "Attempt": "f5d0c739-038a-4ad2-8996-63db36855586",
+          "PairRevision": 9,
+          "snapshot": {
+            "Level": 5001,
+            "TaskId": 10000,
+            "AwardIndex": 1,
+            "CurData3": -1,
+            "Hp": 6.0,
+            "HeroExp": 0.0,
+            "SnowflakeFragment": 0,
+            "HeroLevel": 1,
+            "CoinInner": 0,
+            "CoinTotal": 0,
+            "UniqueIdIndex": 23,
+            "knapsack": [
+              {
+                "Id": 15,
+                "UniqueId": 22,
+                "Times": 6,
+                "Times1": 6,
+                "MaxTimes": 6
+              },
+              {
+                "Id": 102,
+                "UniqueId": 23,
+                "Times": 0,
+                "Times1": 0,
+                "MaxTimes": 0
+              }
+            ],
+            "startingSlots": [
+              {
+                "Id": 102,
+                "UniqueId": 14,
+                "Times": 0,
+                "Times1": 0,
+                "MaxTimes": 0
+              }
+            ],
+            "SpellCardUniqueIds": [
+              22
+            ],
+            "CurEquipPropUniqueIds": [
+              14,
+              -1,
+              -1,
+              -1
+            ],
+            "CurEquipSpellUniqueIds": [
+              22,
+              -1,
+              23,
+              -1
+            ],
+            "CurseUniqueIds": [],
+            "HotIds": [],
+            "AromaIds": [],
+            "LifelineAvailable": true
+          }
+        }
+      },
+      {
+        "name": "HeroCombatInit.applied",
+        "frame": 13488,
+        "ticks": 864038256,
+        "phase": "Retrying",
+        "diverged": false,
+        "data": {
+          "epoch": 3,
+          "attempt": "f5d0c739-038a-4ad2-8996-63db36855586",
+          "chunks": 1,
+          "Level": 5001,
+          "CurTaskID": 10000,
+          "CurDataIndex": 1,
+          "CurData3": -1,
+          "UniqueIdIndex": 23,
+          "knapsackCount": 2,
+          "Knapsack": [
+            {
+              "ID": 15,
+              "UniqueID": 22
+            },
+            {
+              "ID": 102,
+              "UniqueID": 23
+            }
+          ],
+          "CurEquipProps": [
+            14,
+            -1,
+            -1,
+            -1
+          ],
+          "CurEquipSpellCards": [
+            22,
+            -1,
+            23,
+            -1
+          ],
+          "HeroHp": 6.0,
+          "HeroLevel": 1,
+          "CoinInner": 0,
+          "CoinTotal": 0
+        }
+      },
+      {
+        "name": "guestState",
+        "frame": 13488,
+        "ticks": 864038909,
+        "phase": "Retrying",
+        "diverged": false,
+        "data": {
+          "guestCombatState": "InitApplied",
+          "guestHudSeen": false,
+          "guestResultSent": false,
+          "guestActorCount": 0,
+          "ids": [],
+          "localP2": false
+        }
+      },
+      {
+        "name": "guestState",
+        "frame": 13489,
+        "ticks": 864149400,
+        "phase": "Retrying",
+        "diverged": false,
+        "data": {
+          "guestCombatState": "LocalP2Prepared",
+          "guestHudSeen": false,
+          "guestResultSent": false,
+          "guestActorCount": 1,
+          "ids": [
+            2
+          ],
+          "localP2": true
+        }
+      },
+      {
+        "name": "guestState",
+        "frame": 14642,
+        "ticks": 921862978,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "guestCombatState": "Fighting",
+          "guestHudSeen": false,
+          "guestResultSent": false,
+          "guestActorCount": 1,
+          "ids": [
+            2
+          ],
+          "localP2": true
+        }
+      },
+      {
+        "name": "DrawBoss",
+        "frame": 14646,
+        "ticks": 922120201,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "localP2": true,
+          "guestHudSeen": true
+        }
+      },
+      {
+        "name": "afterRetry",
+        "frame": 14647,
+        "ticks": 922207652,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "Epoch": 3,
+          "Run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "Attempt": "f5d0c739038a4ad2899663db36855586",
+          "Phase": "battle",
+          "level": 5001,
+          "taskId": 10000,
+          "scene": -43732,
+          "awardId": 1,
+          "encounterId": -1,
+          "重开次数": 0,
+          "history": 0,
+          "CampEntered": false,
+          "ActiveAttempt": "",
+          "DualActive": true,
+          "GuestInitReady": false,
+          "gate": "Fighting",
+          "Waiting": false,
+          "PendingFirstGrants": false,
+          "HostGrantDone": false,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": null,
+          "BossMax": 67.32,
+          "ids": [
+            2
+          ],
+          "ready": [
+            true
+          ],
+          "dead": [
+            false
+          ],
+          "hasP2": false,
+          "bosses": 0,
+          "performances": 0,
+          "Scores": [
+            {
+              "CoinTotal": 0,
+              "History": []
+            },
+            {
+              "CoinTotal": 0,
+              "History": []
+            }
+          ],
+          "volume": 0.0
+        }
+      },
+      {
+        "name": "resultWire",
+        "frame": 20484,
+        "ticks": 1222710673,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "message": 72,
+          "length": 20
+        }
+      },
+      {
+        "name": "HeroCombatResult.requestReceived",
+        "frame": 20484,
+        "ticks": 1222728097,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "attempt": "f5d0c739-038a-4ad2-8996-63db36855586",
+          "resultRequested": true
+        }
+      },
+      {
+        "name": "guestState",
+        "frame": 20484,
+        "ticks": 1222742777,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "guestCombatState": "ResultSent",
+          "guestHudSeen": true,
+          "guestResultSent": true,
+          "guestActorCount": 1,
+          "ids": [
+            2
+          ],
+          "localP2": true
+        }
+      },
+      {
+        "name": "HeroCombatResult.sent",
+        "frame": 20484,
+        "ticks": 1222743534,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "Attempt": "f5d0c739-038a-4ad2-8996-63db36855586",
+          "dead": false
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 20500,
+        "ticks": 1223602253,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "Revision": 10,
+          "Operation": "win/f5d0c739038a4ad2899663db36855586",
+          "Head": "cbf0caface0a324a9700aec56b05dd9a3663603e1b3c9dcd53c18b1e3f332851",
+          "DurableRevision": 9,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "reward",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "offers",
+        "frame": 20500,
+        "ticks": 1223607088,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "Revision": 10,
+          "Operation": "win/f5d0c739038a4ad2899663db36855586",
+          "offers": [
+            {
+              "Choice": -2,
+              "Step": 0,
+              "Finished": false,
+              "Wallet": 45,
+              "EquipPrompt": 0,
+              "ExtraItem": -1,
+              "Notices": []
+            },
+            {
+              "Choice": -2,
+              "Step": 0,
+              "Finished": false,
+              "Wallet": 40,
+              "EquipPrompt": 0,
+              "ExtraItem": -1,
+              "Notices": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "choose",
+        "frame": 20504,
+        "ticks": 1223943363,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "actor": 2,
+          "owner": 1,
+          "Items": [
+            414,
+            411,
+            115
+          ],
+          "choice": 414
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 20529,
+        "ticks": 1225183032,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "Revision": 11,
+          "Operation": "choice/f5d0c739038a4ad2899663db36855586/0/1",
+          "Head": "bb4d449cddaf7f3bbe296d2689cb40357ba5f7dcc41ccdc9baffbd74780b8384",
+          "DurableRevision": 10,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "reward",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "offers",
+        "frame": 20529,
+        "ticks": 1225184372,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "Revision": 11,
+          "Operation": "choice/f5d0c739038a4ad2899663db36855586/0/1",
+          "offers": [
+            {
+              "Choice": 174,
+              "Step": 1,
+              "Finished": true,
+              "Wallet": 45,
+              "EquipPrompt": 0,
+              "ExtraItem": -1,
+              "Notices": []
+            },
+            {
+              "Choice": -2,
+              "Step": 0,
+              "Finished": false,
+              "Wallet": 40,
+              "EquipPrompt": 0,
+              "ExtraItem": -1,
+              "Notices": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 20529,
+        "ticks": 1225186940,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "Revision": 12,
+          "Operation": "choice/f5d0c739038a4ad2899663db36855586/1/1",
+          "Head": "d5fc2c0c5872b30c6453de47807e9478ab576326ee49003505136963377161a0",
+          "DurableRevision": 10,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "reward",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "offers",
+        "frame": 20529,
+        "ticks": 1225187498,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "Revision": 12,
+          "Operation": "choice/f5d0c739038a4ad2899663db36855586/1/1",
+          "offers": [
+            {
+              "Choice": 174,
+              "Step": 1,
+              "Finished": true,
+              "Wallet": 45,
+              "EquipPrompt": 0,
+              "ExtraItem": -1,
+              "Notices": []
+            },
+            {
+              "Choice": 414,
+              "Step": 1,
+              "Finished": true,
+              "Wallet": 40,
+              "EquipPrompt": 0,
+              "ExtraItem": -1,
+              "Notices": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 20529,
+        "ticks": 1225187812,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "Revision": 13,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/13",
+          "Head": "214886b6b7ee618d254837339c2d522d350cb693f97c8052dca8e05be979a578",
+          "DurableRevision": 10,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "guestCleanup",
+        "frame": 20537,
+        "ticks": 1225713666,
+        "phase": "Rewards",
+        "diverged": false,
+        "data": {
+          "before": "NewVisit",
+          "onDestroy": true,
+          "playerGone": true,
+          "rootGone": true,
+          "unregistered": true
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 20856,
+        "ticks": 1251740168,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 14,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/14",
+          "Head": "e48b7e387df2bdaffcc48baa17b1e9c0a3056add0682b8a9ab13282476afc8a4",
+          "DurableRevision": 13,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "returnCamp",
+        "frame": 20864,
+        "ticks": 1252140646,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Epoch": 4,
+          "Run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "Attempt": "f5d0c739038a4ad2899663db36855586",
+          "Phase": "camp",
+          "level": -1,
+          "taskId": 10001,
+          "scene": -226106,
+          "awardId": 1,
+          "encounterId": -1,
+          "重开次数": 0,
+          "history": 0,
+          "CampEntered": true,
+          "ActiveAttempt": "",
+          "DualActive": false,
+          "GuestInitReady": false,
+          "gate": "None",
+          "Waiting": false,
+          "PendingFirstGrants": false,
+          "HostGrantDone": false,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": null,
+          "BossMax": 0.0,
+          "ids": [],
+          "ready": [],
+          "dead": [],
+          "hasP2": false,
+          "bosses": 0,
+          "performances": 0,
+          "Scores": [
+            {
+              "CoinTotal": 45,
+              "History": [
+                {
+                  "Level": 1,
+                  "BaseAward": 3,
+                  "NoAttackAward": 1,
+                  "NoHitAward": 1,
+                  "First": true,
+                  "Second": false
+                }
+              ]
+            },
+            {
+              "CoinTotal": 40,
+              "History": [
+                {
+                  "Level": 1,
+                  "BaseAward": 3,
+                  "NoAttackAward": 1,
+                  "NoHitAward": 1,
+                  "First": false,
+                  "Second": false
+                }
+              ]
+            }
+          ],
+          "volume": 0.0
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 20875,
+        "ticks": 1252680831,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 15,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/15",
+          "Head": "5fb2f06e451204b14b4eee5d43475b97bc4cb57d2c24fdf22cf353a6419efb11",
+          "DurableRevision": 14,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 20875,
+        "ticks": 1252682003,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 16,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/16",
+          "Head": "949e8b3751e5c7860b0ac041bb588ce19bef8bfb785cb3e759f7fda72198539e",
+          "DurableRevision": 14,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 23261,
+        "ticks": 1372230387,
+        "phase": "Free",
+        "diverged": false,
+        "data": {
+          "Revision": 17,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/17",
+          "Head": "e42b266239b7d14679425173f869505956b139fa0d4397f63677b698afacd069",
+          "DurableRevision": 16,
+          "attempt": "f5d0c739038a4ad2899663db36855586",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "camp",
+          "level": 1,
+          "ending": null
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 23580,
+        "ticks": 1388286562,
+        "phase": "Selecting",
+        "diverged": false,
+        "data": {
+          "Revision": 18,
+          "Operation": "basis/2ac1d37ebd144bb9a6591e54feb7346a/18",
+          "Head": "4471641f0f58b676b56c7bf33d35d71f37a7f39307e42e43f40167bf6400de3d",
+          "DurableRevision": 17,
+          "attempt": "dbe5c3cef95844f4bcdeeb955c1f4d25",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "battle",
+          "level": 2,
+          "ending": null
+        }
+      },
+      {
+        "name": "battle2",
+        "frame": 25754,
+        "ticks": 1506113819,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "Epoch": 5,
+          "Run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "Attempt": "dbe5c3cef95844f4bcdeeb955c1f4d25",
+          "Phase": "battle",
+          "level": 5002,
+          "taskId": 10001,
+          "scene": -244036,
+          "awardId": 2,
+          "encounterId": -1,
+          "重开次数": 0,
+          "history": 0,
+          "CampEntered": false,
+          "ActiveAttempt": "",
+          "DualActive": false,
+          "GuestInitReady": false,
+          "gate": "None",
+          "Waiting": false,
+          "PendingFirstGrants": false,
+          "HostGrantDone": false,
+          "GuestGrantDone": false,
+          "DeferredBattleLevel": null,
+          "BossMax": 75.24,
+          "ids": [],
+          "ready": [],
+          "dead": [],
+          "hasP2": false,
+          "bosses": 0,
+          "performances": 0,
+          "Scores": [
+            {
+              "CoinTotal": 45,
+              "History": [
+                {
+                  "Level": 1,
+                  "BaseAward": 3,
+                  "NoAttackAward": 1,
+                  "NoHitAward": 1,
+                  "First": true,
+                  "Second": false
+                }
+              ]
+            },
+            {
+              "CoinTotal": 40,
+              "History": [
+                {
+                  "Level": 1,
+                  "BaseAward": 3,
+                  "NoAttackAward": 1,
+                  "NoHitAward": 1,
+                  "First": false,
+                  "Second": false
+                }
+              ]
+            }
+          ],
+          "volume": 0.0
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 25775,
+        "ticks": 1507271478,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "Revision": 19,
+          "Operation": "decide/2ac1d37ebd144bb9a6591e54feb7346a",
+          "Head": "1b2974c464833f40172c4ebc231292faa6460fbbbb4b352bc2a484abf62828d4",
+          "DurableRevision": 18,
+          "attempt": "dbe5c3cef95844f4bcdeeb955c1f4d25",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "battle",
+          "level": 2,
+          "ending": "failure"
+        }
+      },
+      {
+        "name": "adopt",
+        "frame": 25775,
+        "ticks": 1507272700,
+        "phase": "Fighting",
+        "diverged": false,
+        "data": {
+          "Revision": 20,
+          "Operation": "end/2ac1d37ebd144bb9a6591e54feb7346a",
+          "Head": "6f82d55148c48708cbdd408e0b27a66b9f8714a0cb4139a2e27beb460af44b6f",
+          "DurableRevision": 18,
+          "attempt": "dbe5c3cef95844f4bcdeeb955c1f4d25",
+          "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+          "basisPhase": "battle",
+          "level": 2,
+          "ending": "failure"
+        }
+      },
+      {
+        "name": "terminal",
+        "frame": 25821,
+        "ticks": 1509638706,
+        "phase": "Terminal",
+        "diverged": false,
+        "data": {
+          "Head": "6f82d55148c48708cbdd408e0b27a66b9f8714a0cb4139a2e27beb460af44b6f",
+          "DurableRevision": 20
+        }
+      },
+      {
+        "name": "cleanup",
+        "frame": 26220,
+        "ticks": 1537798151,
+        "phase": null,
+        "diverged": null,
+        "data": {
+          "DurableRevision": 20,
+          "Head": "6f82d55148c48708cbdd408e0b27a66b9f8714a0cb4139a2e27beb460af44b6f",
+          "writes": [
+            {
+              "end": "98fedc5c9a725071e0aa0cba48c8f010948a7cfa44abdf7a1010457e856a7919",
+              "start": 203358306,
+              "startPhase": null,
+              "finish": 203501036,
+              "phase": null,
+              "diverged": null
+            },
+            {
+              "end": "9c72d6bad08810f56813da56e47fa18842515dd31416646b06045a8e50d511d1",
+              "start": 239038951,
+              "startPhase": "Free",
+              "finish": 239158539,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "e2fa4cc7c7775a9ac67c2468e78a5c925afe7c013b85e046ea54897aee52cab9",
+              "start": 239583381,
+              "startPhase": "Free",
+              "finish": 239676536,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "5b3fe4d60a8edd46fd805150fbc2ef15696e8588a86801d4b895414c98a30acd",
+              "start": 240085274,
+              "startPhase": "Free",
+              "finish": 240206093,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "9167d2948cfa64ffdab6100ba357c4701684700464f522b9b17a014b943f7f9b",
+              "start": 641379670,
+              "startPhase": "Free",
+              "finish": 641526543,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "8ac7dfddc67ff7b5cc8e94fffbed8b83463610094124705e184ff29777136f90",
+              "start": 652665322,
+              "startPhase": "Selecting",
+              "finish": 652844836,
+              "phase": "Selecting",
+              "diverged": false
+            },
+            {
+              "end": "1a45d9b0412cfb65b9e3494ce10ac7fd8ed62148ee0564ede0d348539f30044d",
+              "start": 654206961,
+              "startPhase": "Selecting",
+              "finish": 654353898,
+              "phase": "Selecting",
+              "diverged": false
+            },
+            {
+              "end": "cfaf6411cc5acfb5f8c3bbdb4513ef9ae5eb8ad3d8a9c171a8e84679c8a21369",
+              "start": 657706616,
+              "startPhase": "Selecting",
+              "finish": 657838755,
+              "phase": "Selecting",
+              "diverged": false
+            },
+            {
+              "end": "32d30c6a49dde7bd2b3d38313ee0fc55634cc3b24d053e0df0343f319fd19b0a",
+              "start": 863859202,
+              "startPhase": "Retrying",
+              "finish": 863970360,
+              "phase": "Retrying",
+              "diverged": false
+            },
+            {
+              "end": "cbf0caface0a324a9700aec56b05dd9a3663603e1b3c9dcd53c18b1e3f332851",
+              "start": 1223602413,
+              "startPhase": "Fighting",
+              "finish": 1223714096,
+              "phase": "Fighting",
+              "diverged": false
+            },
+            {
+              "end": "214886b6b7ee618d254837339c2d522d350cb693f97c8052dca8e05be979a578",
+              "start": 1225181094,
+              "startPhase": "Rewards",
+              "finish": 1225515504,
+              "phase": "Rewards",
+              "diverged": false
+            },
+            {
+              "end": "e48b7e387df2bdaffcc48baa17b1e9c0a3056add0682b8a9ab13282476afc8a4",
+              "start": 1251740298,
+              "startPhase": "Free",
+              "finish": 1252035675,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "949e8b3751e5c7860b0ac041bb588ce19bef8bfb785cb3e759f7fda72198539e",
+              "start": 1252679795,
+              "startPhase": "Free",
+              "finish": 1252999310,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "e42b266239b7d14679425173f869505956b139fa0d4397f63677b698afacd069",
+              "start": 1372230552,
+              "startPhase": "Free",
+              "finish": 1372561850,
+              "phase": "Free",
+              "diverged": false
+            },
+            {
+              "end": "4471641f0f58b676b56c7bf33d35d71f37a7f39307e42e43f40167bf6400de3d",
+              "start": 1388286747,
+              "startPhase": "Selecting",
+              "finish": 1388648817,
+              "phase": "Selecting",
+              "diverged": false
+            },
+            {
+              "end": "6f82d55148c48708cbdd408e0b27a66b9f8714a0cb4139a2e27beb460af44b6f",
+              "start": 1507270251,
+              "startPhase": "Fighting",
+              "finish": 1507656643,
+              "phase": "Fighting",
+              "diverged": false
+            }
+          ],
+          "actors": 0,
+          "timeScale": 1.0,
+          "volume": 0.0
+        }
+      }
+    ],
+    "markers": [
+      "[Info   :THOIFNet 双人合作] Isolated audio listener volume=0",
+      "[Info   :THOIFNet 双人合作] THOIFNet 2.0.0 loaded; isolated=True",
+      "[Info   :THOIFNet 双人合作] HERO CAMP checked connect",
+      "[Info   :THOIFNet 双人合作] HERO CAMP checked muted dual scenario",
+      "[Info   :THOIFNet 双人合作] HERO CAMP checked native death of local actor",
+      "[Info   :THOIFNet 双人合作] HERO CAMP wait second lift",
+      "[Info   :THOIFNet 双人合作] HERO CAMP wait second battle playable",
+      "[Info   :THOIFNet 双人合作] HERO CAMP checked 6df both peers reached battle 2",
+      "[Info   :THOIFNet 双人合作] HERO CAMP wait terminal page",
+      "[Info   :THOIFNet 双人合作] HERO terminal failure run=2ac1d37ebd144bb9a6591e54feb7346a credit=3 head=6f82d55148c48708cbdd408e0b27a66b9f8714a0cb4139a2e27beb460af44b6f",
+      "[Info   :THOIFNet 双人合作] HERO CAMP wait both terminal",
+      "[Info   :THOIFNet 双人合作] HERO CAMP wait terminal disconnect",
+      "[Info   :THOIFNet 双人合作] HERO CAMP PASS Phase6Obs",
+      "[Info   :THOIFNet 双人合作] ISOLATED TEST QUIT"
+    ]
+  },
+  "logAuditAt": "2026-12-26T10:37:38.4688126+08:00",
+  "formalSaveHashes": {
+    "before": [
+      {
+        "Sha256": "4F92D4FFE655E7C8475A0916E99065657D04A6A81ABD9D63628B167D2B09B30B",
+        "Name": "Save1.xml"
+      },
+      {
+        "Sha256": "DE7F70D6C64E2FCF81E044DBB96069171D4B58A4F77D7D5A0E687800C6714EA9",
+        "Name": "Save2.xml"
+      },
+      {
+        "Sha256": "DA9A292910790460EDD7FE2042743DA1B4BC92F36612D45EB14077F69DEC7549",
+        "Name": "Save3.xml"
+      },
+      {
+        "Sha256": "3B1923CA92D5BDC38CA2A1675715CB3158CE1F53901F9EA0DE7987387FD0F5EB",
+        "Name": "Save4.xml"
+      }
+    ],
+    "after": [
+      {
+        "Sha256": "4F92D4FFE655E7C8475A0916E99065657D04A6A81ABD9D63628B167D2B09B30B",
+        "Name": "Save1.xml"
+      },
+      {
+        "Sha256": "DE7F70D6C64E2FCF81E044DBB96069171D4B58A4F77D7D5A0E687800C6714EA9",
+        "Name": "Save2.xml"
+      },
+      {
+        "Sha256": "DA9A292910790460EDD7FE2042743DA1B4BC92F36612D45EB14077F69DEC7549",
+        "Name": "Save3.xml"
+      },
+      {
+        "Sha256": "3B1923CA92D5BDC38CA2A1675715CB3158CE1F53901F9EA0DE7987387FD0F5EB",
+        "Name": "Save4.xml"
+      }
+    ]
+  },
+  "checks": {
+    "PairHello": {
+      "bothEnabled": true,
+      "evidence": "Both peers passed the muted dual scenario assertion. The host began dual combat, which requires the peer capability. Handshake bytes were not captured. Mixed settings were checked in pure .NET only."
+    },
+    "6B": {
+      "passed": true,
+      "route": [
+        5001,
+        10000,
+        1,
+        -1
+      ],
+      "initMessage": 70,
+      "initSnapshotEqual": true,
+      "heroLevel": [
+        1,
+        1
+      ],
+      "readyMessage": 71,
+      "ready": [
+        {
+          "attempt": "e11199b8-1f4f-43d1-afa7-baf2fa0db15f",
+          "GuestInitReady": true
+        },
+        {
+          "attempt": "f5d0c739-038a-4ad2-8996-63db36855586",
+          "GuestInitReady": true
+        }
+      ]
+    },
+    "6D_retry": {
+      "passed": true,
+      "sameScene": true,
+      "epochs": [
+        2,
+        3
+      ],
+      "retry": {
+        "Revision": 9,
+        "Operation": "retry/e11199b81f4f43d1afa7baf2fa0db15f",
+        "Head": "32d30c6a49dde7bd2b3d38313ee0fc55634cc3b24d053e0df0343f319fd19b0a",
+        "DurableRevision": 8,
+        "attempt": "f5d0c739038a4ad2899663db36855586",
+        "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+        "basisPhase": "battle",
+        "level": 1,
+        "ending": null
+      },
+      "retryHostLiveVsGuestRestored": {
+        "UniqueIdIndex": [
+          26,
+          23
+        ]
+      }
+    },
+    "6E_postRetryWin": {
+      "passed": true,
+      "controlledBossHits": 4,
+      "guestResultPacket": {
+        "message": 72,
+        "length": 75
+      },
+      "result": {
+        "Attempt": "f5d0c739-038a-4ad2-8996-63db36855586",
+        "status": "ReadyToSettle",
+        "kind": "Ordinary",
+        "source": "guest"
+      },
+      "usedHostFallback": false,
+      "win": {
+        "Revision": 10,
+        "Operation": "win/f5d0c739038a4ad2899663db36855586",
+        "Head": "cbf0caface0a324a9700aec56b05dd9a3663603e1b3c9dcd53c18b1e3f332851",
+        "DurableRevision": 9,
+        "attempt": "f5d0c739038a4ad2899663db36855586",
+        "run": "2ac1d37ebd144bb9a6591e54feb7346a",
+        "basisPhase": "reward",
+        "level": 1,
+        "ending": null
+      },
+      "winHeadMatch": true,
+      "sevenItemParity": [
+        true,
+        true
+      ],
+      "walletParity": [
+        true,
+        true
+      ],
+      "walletDeltaByActor": [
+        45,
+        40
+      ]
+    },
+    "6F_choicesAndCamp": {
+      "passed": true,
+      "choices": [
+        {
+          "actor": 1,
+          "owner": 0,
+          "Items": [
+            174,
+            426,
+            446
+          ],
+          "choice": 174
+        },
+        {
+          "actor": 2,
+          "owner": 1,
+          "Items": [
+            414,
+            411,
+            115
+          ],
+          "choice": 414
+        }
+      ],
+      "hostCampActors": [
+        1,
+        2
+      ]
+    },
+    "6F_battle2": {
+      "passed": true,
+      "route": [
+        5002,
+        10001,
+        2,
+        -1
+      ],
+      "enabled": true,
+      "mode": "Legacy",
+      "reason": "UnverifiedRoute under test-only one-route override",
+      "bothFighting": true,
+      "hostActors": [
+        1,
+        2
+      ],
+      "guestActors": [],
+      "guestNativeBosses": 0,
+      "guestNativePerformances": 0
+    },
+    "terminal": {
+      "passed": true,
+      "hostAbandonAfterBattle2Entry": true,
+      "headMatch": true,
+      "operation": "end/2ac1d37ebd144bb9a6591e54feb7346a",
+      "ending": "failure",
+      "terminal": {
+        "Head": "6f82d55148c48708cbdd408e0b27a66b9f8714a0cb4139a2e27beb460af44b6f",
+        "DurableRevision": 20
+      },
+      "afterDisconnectHostOperation": "progress/2ac1d37ebd144bb9a6591e54feb7346a/21",
+      "cleanupHeadsMatch": false
+    }
+  },
+  "limitations": [
+    "One scripted loopback run of bin-test, not the production DLL or installer. No remote, impaired network or full campaign test.",
+    "The test override removes route 5002 only for this run. Production allows both 5001 and 5002.",
+    "The host intentionally abandoned after both peers reached battle 2. Terminal end/Run matched before disconnect. A subsequent host-only progress write changed its cleanup head.",
+    "Retry uses the restored starting snapshot. The host live UniqueIdIndex and guest restored value are recorded separately."
+  ]
+}

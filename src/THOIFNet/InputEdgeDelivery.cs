@@ -93,14 +93,10 @@ internal sealed class RemoteInputState
         if(down && (held&changed)==0) apply(ForApply(held),InputHolds.Shoot);
     }
 
-    internal ActionStatus? JumpEnd(bool blocked,ref float buffer)
+    internal ActionStatus? BufferedEnd(ushort button,bool blocked,bool pending)
     {
-        if(blocked || (expiredActions&16)!=0)
-        {
-            buffer=0;
-            return ActionStatus.Cancelled;
-        }
-        return buffer<=0?ActionStatus.Rejected:null;
+        if(blocked || (expiredActions&button)!=0) return ActionStatus.Cancelled;
+        return pending?null:ActionStatus.Rejected;
     }
 
     internal ActionStatus? ShotEnd(bool blocked)=>blocked || Expired && (expiredActions&InputHolds.Shoot)!=0?ActionStatus.Cancelled:

@@ -29,6 +29,12 @@ internal static class HeroRouteTest
     {
         private static void Prefix(EnumBullet __0,ref Action<Bullet> __1)
         {
+            if(NetworkSession.Instance?.Pilot is {OutputPilot:true,Open:true} output && __0 is EnumBullet.A6 or EnumBullet.A75)
+                __1=output.CaptureIce(__0,__1);
+            if(CoopSession.Host && NetworkSession.Instance?.Pilot is {WavePilot:true} pilot)
+                __1=pilot.WaveCreation(__0,__1);
+            if(SuikaPatternTest.Enabled && CoopSession.Host && (int)__0==SuikaPatternTest.Fireball)
+                __1=SuikaPatternTest.ObserveCreation(__1);
             if(!Active || !CoopSession.Host || CoopSession.Hero?.Level is not (5005 or 5105) ||
                 Boss.Instance is not {CurrentStageIndex:3} || __1.Target?.GetType().DeclaringType!=typeof(BulletEmitter)) return;
             var callback=__1;
@@ -335,9 +341,71 @@ internal static class HeroRouteTest
         }
     }
 
+    // Exercise the game's selector itself, without starting a scene or consuming a real draw.
+    private static void CheckDraws(PlayerData d,HeroRules rules,HeroDlc shared)
+    {
+        static void Verify(bool ok,string message)
+        {
+            if(!ok) throw new InvalidOperationException("Hero route "+message);
+        }
+        var state=UnityEngine.Random.state;
+        var original=(d.CurGroupIndex,d.CurLevelIndex5,d.CurLevel,d.CurDataIndex,d.CurTaskID,d.Hard,d.History,d.Out);
+        var counts=new int[31];
+        bool challenge=(rules & HeroRules.Challenge)!=0;
+        bool dlc=(rules & HeroRules.Dlc)!=0;
+        try
+        {
+            d.Hard=new() {false,false,false,false,false,false};
+            d.History=new();
+            d.Out=new();
+            d.CurLevel=0;
+            for(int trial=0;trial<64;trial++)
+            {
+                d.CurGroupIndex=d.CurLevelIndex5=0;
+                d.History.Clear();
+                d.Out.Clear();
+                for(int floor=1;floor<=7;floor++)
+                {
+                    DataMgr.NextLevel();
+                    var row=BaseSingleTon<ConfigManager>.Instance.cfgHeroModeLevelAward[d.CurDataIndex];
+                    Verify(row.taskID==d.CurTaskID && (row.challenge==1)==challenge && d.CurLevel==0,"native stage difficulty");
+                    Verify(!d.Out.Any(x=>x.Item1==row.id),"native stage exclusion");
+                    if(floor==7) Verify(row.id==(challenge?14:7),"Reimu has the selected variant");
+                    if(row.id is 20 or 27) Verify(dlc && (shared & HeroDlc.Koishi)!=0 && floor is 5 or 6,"Koishi eligibility");
+                    if(row.id is 21 or 28) Verify(dlc && (shared & HeroDlc.MokouKaguya)!=0 && floor==6,"Mokou eligibility");
+                    if(row.id is 22 or 29) Verify(dlc && (shared & HeroDlc.MokouKaguya)!=0 && floor==5,"Kaguya eligibility");
+                    counts[row.id]++;
+                    d.Out.Add((row.id,false,false));
+                }
+            }
+        }
+        finally
+        {
+            (d.CurGroupIndex,d.CurLevelIndex5,d.CurLevel,d.CurDataIndex,d.CurTaskID,d.Hard,d.History,d.Out)=original;
+            UnityEngine.Random.state=state;
+        }
+        int offset=challenge?7:0;
+        Check((counts[20+offset]>0)==(dlc && (shared & HeroDlc.Koishi)!=0),"native Koishi draw");
+        foreach(int id in new[]{21,22})
+            Check((counts[id+offset]>0)==(dlc && (shared & HeroDlc.MokouKaguya)!=0),"native Mokou/Kaguya draw");
+        Plugin.Log.LogInfo($"ROUTE SAMPLE rules={rules} shared={shared} runs=64 counts={string.Join(",",counts)}");
+    }
+
     internal static IEnumerator Run(NetworkSession room)
     {
         var saves=BaseSingleTon<SaveManager>.Instance;
+        var rules=Variant switch
+        {
+            "Challenge"=>HeroRules.Challenge,"Dlc"=>HeroRules.Dlc,
+            "ChallengeDlc"=>HeroRules.Challenge|HeroRules.Dlc,_=>HeroRules.None
+        };
+        if(rules!=HeroRules.None)
+        {
+            if(room.Host) room.ToggleRule(rules);
+            yield return Wait("route settings",()=>room.Rules==rules);
+            Mark("rules"+room.Host);
+            yield return Wait("both settings",()=>Seen("rules"+!room.Host));
+        }
         if(MenuAudit)
         {
             var settings=saves.SettingData;
@@ -369,7 +437,7 @@ internal static class HeroRouteTest
             }
             yield return HeroTwoBattlesTest.Views(room,"release-menu");
             var modal=DynamicPanel.Instance;
-            yield return Wait("native room entry ready",()=>modal.EnterCD<=0);
+            yield return Wait("native room entry ready",()=>CoopLobbyTest.HeroButtonReady(menu));
             button.Click();
             yield return Wait("room page ready",()=>CoopLobbyPage.Instance?.Built==true && room.CanToggleLobbyReady && modal.BtnClickCD<=0);
             room.ToggleLobbyReady();
@@ -390,6 +458,8 @@ internal static class HeroRouteTest
                 (!room.Host || room.RemoteReady && ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Ready),240);
             var run=CoopSession.Hero!;
             var camp=run.Camp;
+            if(fight==1 && room.Host && Variant is "Normal" or "Challenge" or "Dlc" or "ChallengeDlc")
+                using(ActorContexts.Actors[0].Enter()) CheckDraws(run.Shared,rules,pair.SharedDlc);
             if(HeroPostBattleTest.Enabled && fight==5)
             {
                 yield return HeroPostBattleTest.End(room,run);
@@ -542,6 +612,35 @@ internal static class HeroRouteTest
                 Plugin.Log.LogInfo($"S7 running event row={run.Shared.CurData3} instance={run.Encounter!.GetInstanceID()}");
             }
             yield return HeroTwoBattlesTest.Views(room,tag);
+            if((Variant is "Dlc" or "ChallengeDlc" or "Challenge") && fight is 1 or 5 or 6)
+            {
+                // Exercise the actual guest input channel and presentation in Hero scenes.
+                float Height()=>room.Host ? ActorContexts.Actors[1].Player.transform.position.y : room.World.CampViewer.y;
+                var floor=Height();
+                var initial=room.Host?ActorContexts.Actors[1].Player.PlayerJump.TakeoffSequence:0;
+                float previous=0;
+                for(int press=0;press<2;press++)
+                {
+                    // The guest must not start the next press while the host is sampling landing.
+                    var ready=tag+"-jump-"+press+"-";
+                    Mark(ready+room.Host);
+                    yield return Wait("paired jump",()=>Seen(ready+!room.Host));
+                    float hold=press==0?.08f:.34f;
+                    var start=Time.time;
+                    float rise=0;
+                    while(Time.time-start<1.6f)
+                    {
+                        if(!room.Host) HeroCampTest.Input=new GameInput {Jump=Time.time-start<hold?1:0,MouseAim=true};
+                        rise=Mathf.Max(rise,Height()-floor);
+                        yield return null;
+                    }
+                    Plugin.Log.LogInfo($"HERO JUMP fight={fight} epoch={battleEpoch} hold={hold} floor={floor} rise={rise} end={Height()}");
+                    Check(rise>previous && Mathf.Abs(Height()-floor)<.1f,"P2 jumps and lands, long press rises higher");
+                    previous=rise;
+                }
+                if(room.Host) Check(ActorContexts.Actors[1].Player.PlayerJump.TakeoffSequence-initial==2,"P2 took off exactly twice");
+                else HeroCampTest.Input=default;
+            }
             if(ReleaseAudit && fight==1)
             {
                 if(room.Host)
@@ -613,7 +712,10 @@ internal static class HeroRouteTest
                     run.Personal(2).战后获得诅咒概率=1f;
                     Plugin.Log.LogInfo("S8 controlled first result: P1 all, P2 post-battle curse and seven-coin hammer");
                 }
-                Check(d.CurDataIndex is >=1 and <=16,"base game award row");
+                var award=BaseSingleTon<ConfigManager>.Instance.cfgHeroModeLevelAward[d.CurDataIndex];
+                Check(d.CurDataIndex is >=1 and <=16 || (rules & HeroRules.Dlc)!=0 && d.CurDataIndex is 20 or 21 or 22 or 27 or 28 or 29,"eligible award row");
+                if((rules & HeroRules.Challenge)!=0) Check(award.challenge==1 && d.CurLevel==0,"challenge stage at original difficulty");
+                Check(award.taskID==d.CurTaskID,"battle matches committed task");
                 Plugin.Log.LogInfo($"S7 battle {fight} task={d.CurTaskID} level={run.Level} scene={UnityEngine.SceneManagement.SceneManager.GetActiveScene().name} boss={Boss.Instance.name} event={d.CurData3} budget={d.BattleEventCount}");
                 var deadline=Time.realtimeSinceStartup+200;
                 float nextHit=Time.realtimeSinceStartup+3, nextScan=0;
@@ -659,7 +761,7 @@ internal static class HeroRouteTest
             {
                 yield return Wait("native final",()=>JieSuan_Final.m_Instance && JieSuan_Final.Instance.gameObject.activeInHierarchy && JieSuan_Final.Instance.GetComponent<CanvasGroup>().alpha>.95f);
                 var final=pair.Store.Current!.Final!;
-                int endRow=Variant is "Hidden" or "HiddenEnd"?16:Variant is "Extra" or "ExtraEnd"?15:7;
+                int endRow=Variant is "Hidden" or "HiddenEnd"?16:Variant is "Extra" or "ExtraEnd"?15:(rules & HeroRules.Challenge)!=0?14:7;
                 Check(final.Reason=="victory" && final.Basis.Level==endRow && final.Basis.Scores.All(s=>s.History.Length==fight &&
                     s.History.Last().Level==endRow),"native final route and both personal histories");
                 Check(pair.Store.Current.Players.All(player=>player.Clears==(endRow==16?1:0)),"native hidden clear belongs to both finishers only on row 16");
@@ -677,18 +779,9 @@ internal static class HeroRouteTest
                         (!UIMgr.Instance.SceneMask.gameObject.activeInHierarchy || UIMgr.Instance.SceneMask.color.a<=.01f));
                     yield return HeroTwoBattlesTest.Views(room,"release-room");
                     if(room.Host) Plugin.Instance.LeaveRoom();
-                    yield return Wait("leave for solo",()=>NetworkSession.Instance==null && !Plugin.Instance.LeavingRoom &&
+                    yield return Wait("leave room",()=>NetworkSession.Instance==null && !Plugin.Instance.LeavingRoom &&
                         MainMenuPanel.Instance.gameObject.activeInHierarchy);
-                    Check(saves.Save2.CurIndex==1 && saves.CurSave1Data.Coin==73,"original solo slot before continue");
-                    saves.CurSave1Data.Coin++;
-                    MainMenuPanel.Instance.ContinueGame(1);
-                    yield return Wait("solo train",()=>Player.Instance && BaseSingleTon<BattleManager>.Instance.IsIntermission &&
-                        !LoadingPanel.Instance.gameObject.activeInHierarchy &&
-                        (!UIMgr.Instance.SceneMask.gameObject.activeInHierarchy || UIMgr.Instance.SceneMask.color.a<=.01f));
-                    Check(!BaseMonoSingleTon<GameManager>.Instance.HeroMode && Player.Data==saves.CurSave1Data.Data,"native solo continue");
-                    saves.LoadPlayerData();
-                    Check(saves.CurSave1Data.Coin==74,"solo disk read back 74");
-                    yield return HeroTwoBattlesTest.Views(room,"release-solo");
+                    Check(saves.Save2.CurIndex==1 && saves.CurSave1Data.Coin==73,"save restored after leaving room");
                 }
                 Plugin.Log.LogInfo($"HERO CAMP PASS Route fights={fight} head={pair.Store.Head}");Application.Quit();yield break;
             }

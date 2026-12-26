@@ -15,7 +15,7 @@ internal enum RoundDisplay : byte { Loading,Intro,Combat,Win,Defeat }
 internal static class RoundPresentation
 {
 #if THOIFNET_TEST
-    internal static bool Enabled=>!Plugin.Isolated || FrontendTest.Enabled || HeroExpeditionTest.Enabled ||
+    internal static bool Enabled=>NetworkSession.Instance?.Pilot is {MovingPlay:true} || !Plugin.Isolated || FrontendTest.Enabled || HeroExpeditionTest.Enabled ||
         Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP")=="Compass" || DeveloperOverlayTest.Manual;
 #else
     internal static bool Enabled=>true;
@@ -49,8 +49,17 @@ internal static class RoundPresentation
         var session=NetworkSession.Instance;if(!CoopSession.InBossFlow || !Enabled || session==null || !session.InBattle || CoopSession.Starting || Plugin.Instance.LeavingRoom) return;
         if(!session.Host) return;
         if(Phase==RoundDisplay.Loading && session.RemoteReady) Change(session,RoundDisplay.Intro);
-        if(Phase==RoundDisplay.Intro && introStarted && ActorContexts.Actors[1].Ready && CoopSession.NativeBattleControlsOpen)
-            Change(session,RoundDisplay.Combat);
+        if(Phase==RoundDisplay.Intro && introStarted)
+        {
+#if THOIFNET_TEST
+            if(session.Pilot is {MovingPlay:true} pilot)
+            {
+                if(pilot.Open && Boss.Instance && Boss.Instance.InCombat) Change(session,RoundDisplay.Combat);
+            }
+            else
+#endif
+            if(ActorContexts.Actors[1].Ready && CoopSession.NativeBattleControlsOpen) Change(session,RoundDisplay.Combat);
+        }
         if(Phase is RoundDisplay.Win or RoundDisplay.Defeat && LocalDone && RemoteDone)
         {
             LocalDone=RemoteDone=false;

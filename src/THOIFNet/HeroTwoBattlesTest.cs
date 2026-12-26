@@ -71,7 +71,8 @@ internal static class HeroTwoBattlesTest
     internal static IEnumerator Views(NetworkSession room,string step)
     {
         Check(AudioListener.volume==0,"isolated audio muted");
-        bool battleView=step.StartsWith("fight",StringComparison.Ordinal) || step.StartsWith("battle-",StringComparison.Ordinal);
+        bool battleView=step.StartsWith("fight",StringComparison.Ordinal) || step.StartsWith("battle-",StringComparison.Ordinal) ||
+            step.StartsWith("route-",StringComparison.Ordinal) && CoopSession.Hero?.Camp.Phase==CampPhase.Fighting;
         if (battleView)
         {
             var nativeGroups=BattlePanel.Instance.GetComponents<CanvasGroup>();

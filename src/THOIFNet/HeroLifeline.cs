@@ -7,7 +7,7 @@ using HarmonyLib;
 
 namespace THOIFNet;
 
-// Both Hit and the native lifeline await Task.Delay before they next read
+// Both ResolveHitAsync and the native lifeline await Task.Delay before they next read
 // Player statics. Resume on Unity's own context with the original owner bound.
 [HarmonyPatch]
 internal sealed class HeroLifeline : SynchronizationContext
@@ -22,7 +22,7 @@ internal sealed class HeroLifeline : SynchronizationContext
 
     private static IEnumerable<MethodBase> TargetMethods()
     {
-        foreach(string name in new[]{"Hit","GZZY","能复活","消耗血量"}) yield return AccessTools.Method(typeof(Player),name);
+        foreach(string name in new[]{"ResolveHitAsync","ReviveAsync","能复活","消耗血量"}) yield return AccessTools.Method(typeof(Player),name);
     }
 
     private readonly struct Binding : IDisposable

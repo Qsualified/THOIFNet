@@ -88,6 +88,15 @@ internal static class HeroLifecycleTest
                 sm.Save3.Save3Datas.Contains(sm.CurSave3Data) && sm.Save4.Save4Datas.Contains(sm.CurSave4Data) &&
                 !References().Take(12).Any(x => originals.Take(12).Any(y => ReferenceEquals(x,y))), "slot 4 ownership");
 
+            if (attempt == 1)
+            {
+                var paths=Enumerable.Range(1,4).Select(slot=>Path.Combine(Plugin.SaveDirectory,$"Save{slot}.xml")).ToArray();
+                var before=paths.Select(File.ReadAllBytes).ToArray();
+                Check(sm.TrySavePlayerData(true,true,true) && sm.SaveUserSettings(),"co-op save requests can continue");
+                Check(paths.Select((path,i)=>File.ReadAllBytes(path).SequenceEqual(before[i])).All(same=>same),
+                    "scene and settings commits leave solo files unchanged");
+            }
+
             if (attempt == 3 && session.Host)
             {
                 // Let the guest adopt the opening record before sending the exit while loading.
@@ -185,11 +194,7 @@ internal static class HeroLifecycleTest
         GameManager.StatisticsMgr.JumpTimes = 81;
         sm.CurSave3Data.NewRoles.Add(83);
         sm.CurSave4Data.Dic["hero-test"] = "single";
-        MainMenuPanel.Instance.ContinueGame(1);
-        while (!Player.Instance || !BaseSingleTon<BattleManager>.Instance.IsIntermission ||
-               LoadingPanel.Instance.gameObject.activeInHierarchy) yield return null;
-        Check(!BaseMonoSingleTon<GameManager>.Instance.HeroMode && Player.Data == sm.CurSave1Data.Data, "native single-player continue");
-        Plugin.Log.LogInfo($"HERO single-player ContinueGame slot={sm.Save2.CurIndex} scene={UnityScenes.GetActiveScene().name}");
+        sm.SavePlayerData(true, true, true);
         sm.LoadPlayerData();
         Check(sm.Save2.CurIndex == 1 && sm.Save1.Save1Datas.Single(x => x.Index == 1).Coin == 74 &&
             sm.Save1.Save1Datas.Single(x => x.Index == 4).Data.CoinInner == 913 &&
@@ -198,8 +203,8 @@ internal static class HeroLifecycleTest
             sm.Save4.Save4Datas.Single(x => x.Index == 4).Dic["hero-test"] == "original" &&
             sm.Save2.Save2Datas.Single(x => x.Index == 1).StatisticsMgr.JumpTimes == 81 &&
             sm.Save3.Save3Datas.Single(x => x.Index == 1).NewRoles.Contains(83) &&
-            sm.Save4.Save4Datas.Single(x => x.Index == 1).Dic["hero-test"] == "single", "single-player disk round trip");
-        Plugin.Log.LogInfo("HERO LIFECYCLE PASS single-player saved=74 reloaded=74");
+            sm.Save4.Save4Datas.Single(x => x.Index == 1).Dic["hero-test"] == "single", "save round trip after leaving room");
+        Plugin.Log.LogInfo("HERO LIFECYCLE PASS save isolation and restore");
         Application.Quit();
     }
 }

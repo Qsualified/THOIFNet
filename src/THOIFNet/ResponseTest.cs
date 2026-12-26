@@ -132,7 +132,7 @@ internal static class ConcurrentSprintTest
 {
     private static bool injected;
     internal static readonly bool Requested=Environment.GetEnvironmentVariable("THOIFNET_RESPONSE_CONCURRENT")=="1";
-    private static bool primaryEntered;
+    private static bool primaryEntered, buffered;
     internal static void Capture(CoopActor actor)
     {
         if(!ResponseTest.Enabled || !Requested || !injected || actor.Id!=1 || Player.CurrentState.State!=State.Sprint) return;
@@ -141,10 +141,20 @@ internal static class ConcurrentSprintTest
     internal static void Verify()
     {
         if(Requested && (!injected || !primaryEntered)) throw new InvalidOperationException("Concurrent P1 sprint never entered its actual state");
+        if(Requested && !buffered) throw new InvalidOperationException("Missing P2 sprint during cooldown");
     }
-    private static void Prefix()
+    private static void Prefix(PlayerSprint ___m_Sprint)
     {
-        if(!ResponseTest.Enabled || !Requested || !CoopSession.Host || ActorContexts.Current?.Id!=2 || injected || !Player.IsGround || InputMgr.JumpDown) return;
+        if(!ResponseTest.Enabled || !Requested || !CoopSession.Host || ActorContexts.Current?.Id!=2 || !Player.IsGround || InputMgr.JumpDown) return;
+        if(injected)
+        {
+            if(buffered) return;
+            buffered=true;
+            // The next ground tap must survive a cooldown shorter than the native buffer.
+            ___m_Sprint.SprintCD=___m_Sprint.SprintDataSetting.InputBufferTime/3;
+            Plugin.Log.LogInfo($"RESPONSETEST P2 tap with {___m_Sprint.SprintCD:F3}s cooldown left");
+            return;
+        }
         injected=true;
         var first=ActorContexts.Actors[0];
         using(first.Enter())

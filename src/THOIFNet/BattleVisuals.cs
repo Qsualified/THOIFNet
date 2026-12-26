@@ -21,6 +21,7 @@ internal static class BattleVisuals
     private static readonly Dictionary<int,string> sources=new Dictionary<int,string>();
     private static readonly Dictionary<string,string> paths=new Dictionary<string,string>();
     private static readonly HashSet<int> runtimeIds=new();
+    private static readonly List<Transform> bindingNodes=new();
 #if THOIFNET_TEST
     private static readonly Dictionary<GameObject,(string Key,(string Name,int Ordinal)[] Path)[]> bindingPaths=new();
     private static readonly HashSet<RuntimeVisualBinding> runtimeBindings=new();
@@ -136,13 +137,15 @@ internal static class BattleVisuals
             return;
         }
 #endif
-        foreach(var source in prefab.GetComponentsInChildren<Transform>(true))
+        prefab.GetComponentsInChildren(true,bindingNodes);
+        foreach(var source in bindingNodes)
             if(sources.TryGetValue(source.gameObject.GetInstanceID(),out var key) &&
                 WorldReplication.TryCorresponding(source,prefab.transform,runtime.transform,out var match))
             {
                 var id=match.gameObject.GetInstanceID();
                 if(runtimeIds.Add(id) || sources[id]!=key) sources[id]=key;
             }
+        bindingNodes.Clear();
     }
 
 #if THOIFNET_TEST
@@ -220,6 +223,7 @@ internal static class BattleVisuals
         return path.Contains("/FlyDataSetting/FlyEffect");
     }
     internal static string Source(string key)=>paths[key];
+    internal static string SourcePath(string key)=>paths.TryGetValue(key,out var path)?path:"";
     internal static void TrackKnown(GameObject prefab,GameObject clone,bool enemyProjectile=false)
     {
         if(!CoopSession.Active || !CoopSession.Host || NetworkSession.Instance?.WorldActive!=true || prefab==null || clone==null || !TrySource(prefab,out var key) || clone.transform is RectTransform) return;
@@ -227,7 +231,12 @@ internal static class BattleVisuals
         var flightTrail=FlightTrail(key);
         if(flightTrail) actor=ActorContexts.Resolve(clone.transform)??actor;
         if(EquipmentVisuals.Known(prefab) && actor!=null) return;
-        if(clone.GetComponent<BattleVisualLifetime>()!=null) return;
+        // OnEnable already queues a pooled instance in its current battle. After a
+        // retry the same object needs fresh bindings and the new battle epoch.
+        if(clone.TryGetComponent<BattleVisualLifetime>(out var lifetime) && lifetime.Epoch==NetworkSession.Instance.Epoch) return;
+#if THOIFNET_TEST
+        if(ClownpieceDerivedTest.TryCaptureEffect(prefab,clone)) return;
+#endif
         if(actor!=null) ActorContexts.Bind(clone,actor);
         // Aya's shadow prefab retains a Boss controller alongside its Summon controller.
         // Only SummonPerformance_Aya owns this object; the Boss controller has no Boss owner.
@@ -239,14 +248,12 @@ internal static class BattleVisuals
             var body=clone.GetComponent<Rigidbody2D>();
             if(body.simulated) {pendingSummons.Add(body);body.simulated=false;}
         }
+        if(lifetime==null) lifetime=clone.AddComponent<BattleVisualLifetime>();
 #if THOIFNET_TEST
-        var lifetime=clone.AddComponent<BattleVisualLifetime>();
         if(cacheBindings) BindCachedRuntime(prefab,clone,lifetime);
-        else BindRuntime(prefab,clone);
-#else
-        BindRuntime(prefab,clone);
-        var lifetime=clone.AddComponent<BattleVisualLifetime>();
+        else
 #endif
+            BindRuntime(prefab,clone);
         lifetime.Key=key;lifetime.Actor=(paths[key].Contains("/PlayerSprint/") || paths[key].Contains("/PlayerFly/"))?actor?.Id??0:0;lifetime.Epoch=NetworkSession.Instance!.Epoch;
         if(flightTrail) clone.AddComponent<BattleVisualTrailDrain>();
         NetworkSession.Instance!.World.SpawnBattleVisual(clone,key,lifetime.Actor,clone.GetComponent<Patrol>()!=null);Spawned++;
@@ -358,6 +365,8 @@ internal static class BattleVisualNativeEffect
 {
     private static IEnumerable<MethodBase> TargetMethods()
     {
+        // 1.0.96 moved laser impacts and boss afterimages to this pool-aware factory.
+        yield return AccessTools.Method(typeof(AssetUtil),nameof(AssetUtil.SpawnBySwitch));
         yield return AccessTools.Method(typeof(ToolFun),nameof(ToolFun.ShowEffect),new[]{typeof(GameObject),typeof(Vector3),typeof(bool),typeof(Transform)});
         foreach(var method in typeof(UnityExtensions).GetMethods(BindingFlags.Public|BindingFlags.Static)) if(method.Name=="Instantiate" && method.ReturnType==typeof(GameObject)) yield return method;
     }

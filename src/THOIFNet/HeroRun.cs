@@ -153,6 +153,9 @@ internal sealed class HeroRun
     internal readonly HeroTrade Trade = new HeroTrade();
     internal readonly HeroFixedView FixedView = new();
     internal readonly HeroCamp Camp = new HeroCamp();
+    internal readonly HeroFirstGrantBarrier FirstGrants = new();
+    internal readonly HeroPairBoundary PairBoundary = new();
+    internal readonly HeroBattleFacts?[] BattleFacts = new HeroBattleFacts?[2];
     internal HeroTeaching SentTeaching;
     internal readonly System.Collections.Generic.HashSet<string> SentPopups=new();
     internal string GemOwner="";
@@ -175,6 +178,9 @@ internal sealed class HeroRun
     internal void Initialize(GameManager gm)
     {
         var index = sm.Save2.CurIndex == 4 ? sm.Save2.Old : sm.Save2.CurIndex;
+        // 1.0.96 leaves the menu at -1 before any slot is selected. Only the
+        // private co-op graph needs a valid return slot. Restore the original graph on exit.
+        if (index == -1) index = 0;
         var previous = sm.OldIndex;
         var settings = sm.SettingData;
         // Initialize the guest owner first. Leave the host's graph bound for
@@ -199,7 +205,31 @@ internal sealed class HeroRun
         if (FuKaDaoJuPanel.m_Instance) FuKaDaoJuPanel.m_Instance.Data = Shared;
     }
 
+    internal bool PrepareBattleFacts()
+    {
+        // Check both owners before any settlement side effects. A remote owner needs submitted facts.
+        for (int i=0; i<BattleFacts.Length; i++)
+        {
+            if (BattleFacts[i]!=null || i<ActorContexts.Actors.Count) continue;
+            Plugin.Log.LogError($"HERO settlement missing battle facts for P{i+1}");
+            return false;
+        }
+        for (int i=0; i<BattleFacts.Length; i++)
+        {
+            if (BattleFacts[i]!=null) continue;
+            var actor=ActorContexts.Actors[i];
+            using (actor.Enter())
+                BattleFacts[i]=new HeroBattleFacts {
+                    HitTimes=Player.HitTimes, AllStageNoHit=Player.AllStageNoHit,
+                    AllStageNoKill=Player.AllStageNoKill, HeroPropAward=actor.HeroPropAward,
+                    UsedDreamDiary=actor.UsedDreamDiary, DelItemID=Player.DelItemID.ToArray()
+                };
+        }
+        return true;
+    }
+
     internal PlayerData Personal(int owner) => owners[owner - 1].Slot.Data;
+    internal ref int OwnerUniqueIdIndex(int owner) => ref owners[owner - 1].Current3.m_UniqueIDIndex;
     private static bool CampPerformance(string key) =>
         key.StartsWith("勇者模式演出",StringComparison.Ordinal) || key=="解锁香薰演出";
 
@@ -349,6 +379,10 @@ internal sealed class HeroRun
 
     internal void Restore()
     {
+        HeroDualCombatBridge.Reset();
+        FirstGrants.Reset();
+        PairBoundary.Reset();
+        BattleFacts[0] = BattleFacts[1] = null;
         Rewards.Close();
         Camp.HideHints();
         FixedView.Clear();
@@ -461,6 +495,13 @@ internal static class HeroRetryCleanup
         if (CoopSession.HeroInFlow is HeroRun run)
         {
             run.Scene++;
+            if (run.Camp.Phase == CampPhase.Retrying && HeroDualCombatBridge.DualActive &&
+                ActorContexts.Actors.Count == 1)
+            {
+                CoopSession.StopActors();
+                ActorContexts.Reset();
+                return;
+            }
             if(run.Camp.Phase==CampPhase.Retrying && ActorContexts.Actors.Count==2)
             {
                 var guest=ActorContexts.Actors[1].Root;

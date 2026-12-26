@@ -23,6 +23,11 @@ public sealed class Plugin : BaseUnityPlugin
     internal static Plugin Instance=null!;
     internal static ManualLogSource Log=null!;
 #if THOIFNET_TEST
+    private void FixedUpdate()
+    {
+        if(SuikaPatternTest.Enabled && CoopSession.Host) SuikaPatternTest.BeforeSolver();
+        if(network?.Pilot is {HitPilot:true,Open:true} pilot) pilot.PositionForHit();
+    }
     internal static readonly bool ClientTest=Environment.GetCommandLineArgs().Contains("--thoifnet-clienttest");
     internal static readonly bool LoopbackTest=Environment.GetCommandLineArgs().Contains("--thoifnet-loopback");
     internal static readonly bool Isolated=Environment.GetCommandLineArgs().Contains("--thoifnet-isolated");
@@ -33,7 +38,20 @@ public sealed class Plugin : BaseUnityPlugin
 #endif
     internal string Status="正在初始化游戏";
     internal string PairNotice="";
+#if THOIFNET_TEST
+    private bool paused;
+    internal bool Paused
+    {
+        get=>paused;
+        set
+        {
+            if(paused!=value) network?.Pilot?.Pause(value);
+            paused=value;
+        }
+    }
+#else
     internal bool Paused;
+#endif
     internal bool LeavingRoom;
     // A leave that could not be completed safely latches here. Room creation, joining and any new
     // round are refused until the game is restarted: the session may still own the battle scene and
@@ -43,12 +61,24 @@ public sealed class Plugin : BaseUnityPlugin
     private ConfigEntry<bool> debugOverlay=null!;
     private bool debugVisible;
     private bool ready,patchesReady;
+    private (MainMenuPanel Menu,int Step)? pendingLobby;
     private int connectionRequest;
     private bool connectionPending;
 #if THOIFNET_TEST
+    private static readonly bool PilotTest=Isolated && LoopbackTest &&
+        Environment.GetEnvironmentVariable("THOIFNET_MOVEMENT_PILOT")=="1";
+    private static readonly bool FastBoot=PilotTest && Environment.GetCommandLineArgs().Contains("--thoifnet-fastboot");
+    private static long bootTicks;
+    internal static void BootMark(string phase)
+    {
+        if(bootTicks==0) return;
+        long ms=(DateTime.UtcNow.Ticks-bootTicks)/TimeSpan.TicksPerMillisecond;
+        Log.LogInfo($"PILOT BOOT fast={FastBoot} {phase} ms={ms}");
+    }
     internal int LateCalls;
     internal bool TestRunning;
     internal static bool IsolatedQuitting {get;private set;}
+    internal Action? VerifyPilotQuit;
 #endif
     private ConfigEntry<string> recentRooms=null!;
     private (string Address,int Port)? joining;
@@ -62,14 +92,23 @@ public sealed class Plugin : BaseUnityPlugin
     private void Awake()
     {
         Instance=this; Log=Logger;
+        HeroDualCombatBridge.Configure(Config);
         FireStartupFeedback.Enabled=Config.Bind("Prediction","DefaultFireStartup",true,
             "Show the guest's default-weapon startup before host confirmation.").Value;
 #if THOIFNET_TEST
+        const string clock="--thoifnet-boot-ticks=";
+        if(PilotTest && Environment.GetCommandLineArgs().FirstOrDefault(arg=>arg.StartsWith(clock,StringComparison.Ordinal)) is string start)
+        {
+            bootTicks=long.Parse(start.Substring(clock.Length));
+            BootMark("awake");
+        }
         if(FireStartupTest.Enabled) FireStartupFeedback.Enabled=Environment.GetEnvironmentVariable("THOIFNET_FIRE_STARTUP")!="0";
         if (Isolated)
         {
             Application.quitting+=()=>IsolatedQuitting=true;
-            AudioListener.volume=0f;
+            bool demoHostAudio=Environment.GetEnvironmentVariable("THOIFNET_DEMO_PLAY")=="1" &&
+                Environment.GetCommandLineArgs().Contains("--thoifnet-hosttest");
+            AudioListener.volume=demoHostAudio?0.7f:0f;
             Log.LogInfo($"Isolated audio listener volume={AudioListener.volume}");
         }
         if(HeroModeFlowTest.TryStart(this)) return;
@@ -77,7 +116,8 @@ public sealed class Plugin : BaseUnityPlugin
         debugOverlay=Config.Bind("Diagnostics","DebugOverlay",false,"Enable the F9 diagnostics overlay.");
         gameObject.AddComponent<NetworkInputPump>();
 #if THOIFNET_TEST
-        if(Isolated) Application.logMessageReceived+=(condition,stack,type)=>{if(TestRunning && type==LogType.Exception) {TestRunning=false;Log.LogError("Isolated verification aborted: "+condition);Application.Quit(1);}};
+        if(Isolated && Environment.GetEnvironmentVariable("THOIFNET_DEMO_PLAY")!="1")
+            Application.logMessageReceived+=(condition,stack,type)=>{if(TestRunning && type==LogType.Exception) {TestRunning=false;Log.LogError("Isolated verification aborted: "+condition+"\n"+stack);Application.Quit(1);}};
 #endif
         var fingerprints=NetworkSession.Fingerprints;
         var harmony=new Harmony("org.dongfang.thoifnet");
@@ -87,12 +127,14 @@ public sealed class Plugin : BaseUnityPlugin
         if(Isolated)
         {
             Directory.CreateDirectory(SaveDirectory);
+            harmony.Patch(AccessTools.PropertyGetter(typeof(CrossPlatformFileManager),"SaveRoot"),prefix:new HarmonyMethod(typeof(IsolatedSavePath),nameof(IsolatedSavePath.Root)));
             harmony.Patch(AccessTools.Method(typeof(CrossPlatformFileManager),nameof(CrossPlatformFileManager.GetSaveFilePath)),prefix:new HarmonyMethod(typeof(IsolatedSavePath),nameof(IsolatedSavePath.Prefix)));
             harmony.Patch(AccessTools.Method(typeof(BackupManager),"InitializeBackupPath"),prefix:new HarmonyMethod(typeof(IsolatedSavePath),nameof(IsolatedSavePath.Backup)));
             harmony.Patch(AccessTools.Method(typeof(SaveManager),nameof(SaveManager.LoadPlayerData)),postfix:new HarmonyMethod(typeof(IsolatedFirstRun),nameof(IsolatedFirstRun.Loaded)));
             if(CoopLobbyTest.Enabled || HeroCampTest.Enabled)
                 harmony.Patch(AccessTools.Method(typeof(MainMenuPanel),nameof(MainMenuPanel.Step0_1)),prefix:new HarmonyMethod(typeof(IsolatedFirstRun),nameof(IsolatedFirstRun.AllowMenuInput)));
             Log.LogInfo("ISOLATION ready: "+SaveDirectory);
+            Log.LogInfo("Game version: "+Application.version);
             if(Environment.GetEnvironmentVariable("THOIFNET_TEST_FAIL_AFTER_ISOLATION")=="1") throw new InvalidOperationException("Injected test failure after save isolation");
         }
 #endif
@@ -108,7 +150,7 @@ public sealed class Plugin : BaseUnityPlugin
             Log.LogError(fingerprints.Exception);
             yield break;
         }
-        if(fingerprints.GetAwaiter().GetResult().Game!="3d75ea6939c9c939a94ca8024fae29ed31d0594e90fb52d4cbe3b3b84824a7bb")
+        if(fingerprints.GetAwaiter().GetResult().Game!="80cb9821baea5df435ad1708d90372dfc0254af451ffb7a4006d2cc6f2e1974b")
         {Status="当前游戏版本不受支持，请使用说明中列出的版本。";Log.LogError(Status);yield break;}
         string pairDirectory=HeroPairSession.ProfileDirectory();
 #if THOIFNET_TEST
@@ -226,12 +268,12 @@ public sealed class Plugin : BaseUnityPlugin
     {
         while(UIMgr.Instance==null) yield return null;
 #if THOIFNET_TEST
-        if(Isolated)
+        BootMark("ui");
+        if(Isolated && !FastBoot)
         {
-            Directory.CreateDirectory(SaveDirectory);
             var config=BaseSingleTon<ConfigManager>.Instance;
             File.WriteAllText(Path.Combine(SaveDirectory,"config-map.json"),JsonConvert.SerializeObject(
-                new {PracticeGroups=config.cfgPracticeGroup.AllConfigs,PracticeModes=config.cfgPracticeMode.AllConfigs,Bosses=config.cfgBoss.AllConfigs,Tasks=config.cfgTask.AllConfigs,Levels=config.cfgLevel.AllConfigs,Props=config.cfgProps.AllConfigs,SpellCards=config.cfgSpellCard.AllConfigs,Buffs=config.cfgBuff.AllConfigs,Events=config.cfgEvents.AllConfigs,Assets=DataMgr.AssetPathDic,Initial=new{BaseMonoSingleTon<GameManager>.Instance.InitData.StrengthValue,BaseMonoSingleTon<GameManager>.Instance.InitData.PropSlotCountMain,BaseMonoSingleTon<GameManager>.Instance.InitData.CurEquipPropsMain,BaseMonoSingleTon<GameManager>.Instance.InitData.CurEquipSpellCardsMain}},Formatting.Indented));
+                new {HeroAwards=config.cfgHeroModeLevelAward.AllConfigs,PracticeGroups=config.cfgPracticeGroup.AllConfigs,PracticeModes=config.cfgPracticeMode.AllConfigs,Bosses=config.cfgBoss.AllConfigs,Tasks=config.cfgTask.AllConfigs,Levels=config.cfgLevel.AllConfigs,Props=config.cfgProps.AllConfigs,SpellCards=config.cfgSpellCard.AllConfigs,Buffs=config.cfgBuff.AllConfigs,Events=config.cfgEvents.AllConfigs,Assets=DataMgr.AssetPathDic,Initial=new{BaseMonoSingleTon<GameManager>.Instance.InitData.StrengthValue,BaseMonoSingleTon<GameManager>.Instance.InitData.PropSlotCountMain,BaseMonoSingleTon<GameManager>.Instance.InitData.CurEquipPropsMain,BaseMonoSingleTon<GameManager>.Instance.InitData.CurEquipSpellCardsMain}},Formatting.Indented));
         }
 #endif
         EquipmentCatalog.Initialize();
@@ -242,6 +284,7 @@ public sealed class Plugin : BaseUnityPlugin
 #if THOIFNET_TEST
         if(!Isolated) yield break;
         while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy) yield return null;
+        BootMark("menu");
         Log.LogInfo("ISOLATED TEST START");
         Wp0MeasurementTest.Mark("startup.ready");
         Wp3ProjectileTest.Start();
@@ -263,6 +306,7 @@ public sealed class Plugin : BaseUnityPlugin
                 PairStartupTest.CheckMenu(PairNotice);
             }
             yield return new WaitForSecondsRealtime(5);
+            if(Wp0MeasurementTest.Scenario=="menu") yield return Wp0ScenarioTest.OpenRoomPage();
             if(Environment.GetEnvironmentVariable("THOIFNET_VISUAL_PREFABS")=="1") yield return VisualTest.AuditPrefabs();
             if(IntegrationTest.AutomaticCapture("smoke")) ScreenCapture.CaptureScreenshot(Path.Combine(SaveDirectory,"smoke.png"));
             yield return new WaitForSecondsRealtime(2);
@@ -273,7 +317,7 @@ public sealed class Plugin : BaseUnityPlugin
 #endif
     }
 #if THOIFNET_TEST
-    private IEnumerator NetworkTest(bool host)
+    private IEnumerator NetworkTest(bool host,bool legacy=false,bool repeat=false)
     {
         while(MainMenuPanel.Instance==null || !MainMenuPanel.Instance.gameObject.activeInHierarchy) yield return null;
         var testWidth=Environment.GetEnvironmentVariable("THOIFNET_TEST_WIDTH");
@@ -282,11 +326,25 @@ public sealed class Plugin : BaseUnityPlugin
             IntegrationTest.Benchmark && benchmarkWidth!=null?int.Parse(benchmarkWidth):2560;
         Screen.SetResolution(width,width*9/16,FullScreenMode.Windowed);
         if(FireStartupTest.Enabled) {QualitySettings.vSyncCount=0;Application.targetFrameRate=60;}
-        yield return new WaitForSecondsRealtime(2);
+        if(FastBoot)
+        {
+            // SetResolution takes effect at the end of the frame.
+            yield return null;
+            var ui=UIMgr.Instance;
+            yield return HeroCampTest.Wait("pilot menu ready",()=>
+                Screen.width==width && Screen.height==width*9/16 && !Screen.fullScreen &&
+                MainMenuPanel.Instance.gameObject.activeInHierarchy && !MainMenuPanel.Instance.ShowDuration &&
+                (!ui.SceneMask.isActiveAndEnabled || ui.SceneMask.color.a<=.01f) &&
+                (!ui.PanelFadeMask.isActiveAndEnabled || ui.PanelFadeMask.color.a<=.01f),10);
+        }
+        else yield return new WaitForSecondsRealtime(2);
+        BootMark("network");
         var originalSave=BaseSingleTon<SaveManager>.Instance.CurSave1Data;
         if(Wp0MeasurementTest.Scenario=="expedition") yield return Wp0ScenarioTest.OpenRoomPage();
         if(FrontendTest.Enabled) yield return FrontendTest.Probe();
         var session=new NetworkSession(host);network=session;
+        if(!legacy && PilotTest)
+            session.Pilot=new MovementPilotTest(session,repeat);
         if (HeroCampTest.Enabled) { yield return HeroCampTest.Run(session); yield break; }
         if (HeroPairTest.Enabled) { yield return HeroPairTest.Run(session); yield break; }
         if (HeroLifecycleTest.Enabled) { yield return HeroLifecycleTest.Run(session); yield break; }
@@ -296,12 +354,25 @@ public sealed class Plugin : BaseUnityPlugin
         if(host)
         {
             if(!network.Listen(17777)) throw new IOException("Test port is occupied");
-            if(FrontendTest.Enabled) File.WriteAllText(testListening,"");
+            if(FrontendTest.Enabled || legacy || repeat) File.WriteAllText(testListening,"");
         }
         else
         {
-            if(FrontendTest.Enabled) while(!File.Exists(testListening)) yield return null;
+            if(FrontendTest.Enabled) {while(!File.Exists(testListening)) yield return null;}
+            else if(legacy || repeat) yield return HeroCampTest.Wait("loopback listener",()=>File.Exists(testListening),30);
             if(!network.Connect("127.0.0.1",int.Parse(Environment.GetEnvironmentVariable("THOIFNET_TEST_REMOTE_PORT")??"17777"))) throw new IOException("Client network could not start");
+        }
+        if(legacy)
+        {
+            yield return MovementPilotTest.CheckLegacy(session,originalSave);
+            yield break;
+        }
+        if(session.Pilot is {} pilot)
+        {
+            yield return pilot.Run(originalSave);
+            if(pilot.InterruptLoading) yield return NetworkTest(host,true);
+            else if(pilot.LocalControl || pilot.ReconnectProxy) yield return NetworkTest(host,repeat:true);
+            yield break;
         }
         yield return HeroExpeditionTest.EnterFromRoom(session);
         if(FrontendTest.Enabled) {yield return FrontendTest.Run(session);yield break;}
@@ -310,7 +381,7 @@ public sealed class Plugin : BaseUnityPlugin
         {
             if(ContentTest.Enabled) session.Lobby.SelectEncounter(ContentTest.Selection);
             if(VisualTest.Repair) session.Lobby.SelectEncounter(VisualTest.Selection);
-            if(ContentTest.Enabled && ContentTest.Dynamic) session.Lobby.SetLocal(ContentTest.Choice(0));
+            if(ContentTest.Enabled && (ContentTest.Dynamic || ContentTest.Baseline)) session.Lobby.SetLocal(ContentTest.Choice(0));
             if(EquipmentTest.Enabled) network.Lobby.SetLocal(EquipmentTest.Choice(EquipmentTest.StartRound,0));
             if(InputTest.Enabled) network.Lobby.SetLocal(InputTest.Choice(0));
             if(LaserTest.Enabled) network.Lobby.SetLocal(new LoadoutSelection(103,2,-1));
@@ -342,7 +413,7 @@ public sealed class Plugin : BaseUnityPlugin
                 if(Time.realtimeSinceStartup>selectUntil) throw new TimeoutException("Guest waited for the host to leave selection: connected="+network.Connected+" configuration="+network.Lobby.ConfigurationReceived+" selecting="+network.Lobby.Selecting);
                 yield return null;
             }
-            if(ContentTest.Enabled && ContentTest.Dynamic) network.Lobby.SetLocal(ContentTest.Choice(1));if(EquipmentTest.Enabled) network.Lobby.SetLocal(EquipmentTest.Choice(EquipmentTest.StartRound,1));if(InputTest.Enabled) network.Lobby.SetLocal(InputTest.Choice(0));if(LaserTest.Enabled) network.Lobby.SetLocal(new LoadoutSelection(103,2,-1));
+            if(ContentTest.Enabled && (ContentTest.Dynamic || ContentTest.Baseline)) network.Lobby.SetLocal(ContentTest.Choice(1));if(EquipmentTest.Enabled) network.Lobby.SetLocal(EquipmentTest.Choice(EquipmentTest.StartRound,1));if(InputTest.Enabled) network.Lobby.SetLocal(InputTest.Choice(0));if(LaserTest.Enabled) network.Lobby.SetLocal(new LoadoutSelection(103,2,-1));
             if(FireStartupTest.Enabled)
                 network.Lobby.SetLocal(new LoadoutSelection(network.Lobby.Choices[1].Props.Select(_=>-1).ToArray(),new[]{-1,-1,-1,-1}));
             if(MotionShadowTest.Enabled)
@@ -368,6 +439,8 @@ public sealed class Plugin : BaseUnityPlugin
             Application.Quit();
             yield break;
         }
+        if(SuikaPatternTest.Enabled) StartCoroutine(SuikaPatternTest.Observe(session));
+        if(ContentTest.Enabled) session.World.StartProjectileTrace();
         var until=Time.realtimeSinceStartup+(ContentTest.Enabled?260:VisualTest.Enabled?300:LaserTest.Enabled?160:InputTest.Enabled?400:EquipmentTest.Enabled?850:IntegrationTest.Flow?210:ResponseTest.Enabled?200:MotionShadowTest.Enabled || FireStartupTest.Enabled?90:ReviveAuditTest.Enabled?130:50);
         uint preparedEpoch=0;
         var lastStage=0;var audioPauseChecked=false;var deathCaptured=false;
@@ -378,24 +451,21 @@ public sealed class Plugin : BaseUnityPlugin
             if(expectDisconnect && everConnected && !session.Connected) break;
             if(!host && network.InBattle && !CoopSession.Starting)
             {
-                if(InputTest.Enabled)
+                if(InputTest.Enabled || EquipmentTest.Enabled)
                 {
                     if(CoopSession.Finished)
                     {
-                        if(network.Epoch>=InputTest.Rounds) break;
-                        if(preparedEpoch!=network.Epoch) {preparedEpoch=network.Epoch;network.InBattle=false;network.Lobby.SetLocal(InputTest.Choice((int)network.Epoch));network.Lobby.ToggleReady();}
-                    }
-                }
-                else if(EquipmentTest.Enabled)
-                {
-                    if(CoopSession.Finished)
-                    {
-                        if(network.Epoch>=firstBossEpoch+EquipmentTest.Rounds-EquipmentTest.StartRound-1) break;
+                        // Camp has its own epoch. Count only battles from the first Boss.
+                        int nextRound=(int)(network.Epoch-firstBossEpoch)+1;
+                        if(EquipmentTest.Enabled) nextRound+=EquipmentTest.StartRound;
+                        if(nextRound>=(InputTest.Enabled?InputTest.Rounds:EquipmentTest.Rounds)) break;
                         if(preparedEpoch!=network.Epoch)
                         {
-                            preparedEpoch=network.Epoch;network.InBattle=false;
-                            Diagnostics.Capture("equipment-"+network.Epoch+".json");
-                            network.Lobby.SetLocal(EquipmentTest.Choice((int)network.Epoch+EquipmentTest.StartRound,1));network.Lobby.ToggleReady();
+                            preparedEpoch=network.Epoch;
+                            network.InBattle=false;
+                            if(EquipmentTest.Enabled) Diagnostics.Capture("equipment-"+network.Epoch+".json");
+                            network.Lobby.SetLocal(InputTest.Enabled?InputTest.Choice(nextRound):EquipmentTest.Choice(nextRound,1));
+                            network.Lobby.ToggleReady();
                         }
                     }
                 }
@@ -440,6 +510,8 @@ public sealed class Plugin : BaseUnityPlugin
             if(!session.Connected) break;
             yield return null;
         }
+        if(ContentTest.Enabled) session.World.StopProjectileTrace();
+        if(!host && ContentTest.Baseline) ContentTest.WriteBaseline(session);
         if(expectDisconnect)
         {
             if(!everConnected || session.Connected)
@@ -491,7 +563,15 @@ public sealed class Plugin : BaseUnityPlugin
             Log.LogInfo("NETTEST client cleanup completed; original save and native HUD restored");
             Application.Quit(passed?0:1);
         }
-        else {while(CoopSession.Active) yield return null; Log.LogInfo("NETTEST host cleanup completed"); yield return new WaitForSecondsRealtime(1);Application.Quit();}
+        else
+        {
+            while(CoopSession.Active) yield return null;
+            if(SuikaPatternTest.Enabled)
+                yield return HeroCampTest.Wait("Suika collision scene cleanup",()=>SuikaPatternTest.ReplayReleased);
+            Log.LogInfo("NETTEST host cleanup completed");
+            yield return new WaitForSecondsRealtime(1);
+            Application.Quit();
+        }
     }
     private IEnumerator LoadoutUITest()
     {
@@ -651,9 +731,15 @@ public sealed class Plugin : BaseUnityPlugin
     // request is forwarded and applied when the host echoes Message.Pause back.
     internal void OpenPause()
     {
+#if THOIFNET_TEST
+        if(network?.Pilot?.RejectTerminal(Message.PauseRequest,false)==true) return;
+#endif
         if(RoundPresentation.Blocked) return;
         if(CoopSession.Host)
         {
+#if THOIFNET_TEST
+            if(network?.Pilot?.DeferRevivePause()==true) return;
+#endif
             Paused=true;Time.timeScale=0;BattleMusic.SetPaused(true);
             network?.SendPause(true);
         }
@@ -747,6 +833,9 @@ public sealed class Plugin : BaseUnityPlugin
             network?.SendPause(false);
             return;
         }
+#if THOIFNET_TEST
+        if(network?.Pilot?.DeferRevivePause(true)==true) return;
+#endif
         // A second pause request while the native panel is still opening is the same intent; opening
         // again would queue a second DelayShow and double the confirmation.
         if(RemotePausePending) return;
@@ -786,7 +875,7 @@ public sealed class Plugin : BaseUnityPlugin
         ApplyPauseState(true);
         network?.SendPause(true);
     }
-    private void ApplyPauseState(bool pause)
+    internal void ApplyPauseState(bool pause)
     {
         Paused=pause;Time.timeScale=pause?0:1;BattleMusic.SetPaused(pause);
     }
@@ -870,6 +959,13 @@ public sealed class Plugin : BaseUnityPlugin
     internal void RoomError(string message)
     {
         Status=message;
+#if THOIFNET_TEST
+        if(Isolated && LoopbackTest && network?.Pilot!=null)
+        {
+            Log.LogInfo("Loopback room status: "+message);
+            return;
+        }
+#endif
         roomError=message;
     }
 
@@ -1003,6 +1099,9 @@ public sealed class Plugin : BaseUnityPlugin
         using var wp0=new Wp0MeasurementTest.Segment("Leave.Total");
 #endif
         LeavingRoom=true;var previous=network!;var battle=CoopSession.Active;
+#if THOIFNET_TEST
+        previous.Pilot?.Stop();
+#endif
         // Leaving abandons any open still in flight, so a late native confirmation cannot resurrect a
         // pause in the room that is being torn down.
         ClosePause();
@@ -1020,6 +1119,10 @@ public sealed class Plugin : BaseUnityPlugin
     }
     private IEnumerator ExitRoomBody(NetworkSession previous,bool battle,bool notify)
     {
+#if THOIFNET_TEST
+        if(battle && CoopSession.Starting && previous.Pilot is {} pilot)
+            yield return pilot.DrainInitialization();
+#endif
         previous.ResetBattleBook();
         bool inLobbyPage=!battle && CoopLobbyPage.IsOpen && previous.LobbyRoomIdle;
         joining=null;
@@ -1041,8 +1144,8 @@ public sealed class Plugin : BaseUnityPlugin
             foreach(var frame in previous.SyncHeroExit()) yield return frame;
         }
         if(notify) {previous.Send(Message.Leave);previous.FlushLatencySensitive();}
-        bool finishingExpedition = CoopSession.Hero is {Suspended:true};
-        if(!finishingExpedition) {previous.DisposeAfterPairWrites();network=null;}
+        bool deferDispose = CoopSession.Hero is {Suspended:true} || battle && CoopSession.Movement;
+        if(!deferDispose) {previous.DisposeAfterPairWrites();network=null;}
         if(inLobbyPage)
         {
             if(notify) CoopLobbyPage.Hide(true);
@@ -1061,7 +1164,7 @@ public sealed class Plugin : BaseUnityPlugin
             finally
             {
                 (leave as IDisposable)?.Dispose();
-                if(finishingExpedition) {previous.DisposeAfterPairWrites();network=null;}
+                if(deferDispose) {previous.DisposeAfterPairWrites();network=null;}
             }
             if (CoopSession.Active) yield break;
         }
@@ -1123,8 +1226,30 @@ public sealed class Plugin : BaseUnityPlugin
         PairStartupTest.Published(result,apply,PairNotice);
 #endif
     }
+    internal void OpenHeroLobby(MainMenuPanel menu)
+    {
+        if(LeaveFailed) {RequireRestart();return;}
+        if(CoopSession.Active || LeavingRoom || CoopLobbyPage.NativeModalOpen) return;
+        AudioMgr.PlaySound(menu.ClickClip);
+        if(ready) CoopLobbyPage.Show(menu);
+        else pendingLobby=(menu,menu.m_Step);
+    }
+
     private void Update()
     {
+        // The native button can be clicked before the last batch of Harmony patches finishes.
+        if(pendingLobby is { } click)
+        {
+            var menu=click.Menu;
+            if(!menu || !menu.isActiveAndEnabled || menu.m_Step!=click.Step ||
+                CoopLobbyPage.NativeModalOpen || UIMgr.NeedReturn(menu.gameObject))
+                pendingLobby=null;
+            else if(LobbyAvailable)
+            {
+                pendingLobby=null;
+                CoopLobbyPage.Show(menu);
+            }
+        }
         if(pairStartup?.Completed==true
 #if THOIFNET_TEST
             && PairStartupTest.CanPublish
@@ -1151,24 +1276,37 @@ public sealed class Plugin : BaseUnityPlugin
 #if THOIFNET_TEST
         DeveloperOverlayTest.Toggle();
 #endif
+        if(CoopSession.Movement) return;
         CoopCamera.Update();
 
         Stage(ref updateFailed,"Update",()=>{CoopSession.Update();RoundPresentation.Update();});
     }
     private void LateUpdate()
     {
-        if(LeaveFailed) return;
+        if(!ready || LeaveFailed) return;
 #if THOIFNET_TEST
         LateCalls++;
+        if(network?.Pilot is {} pilot)
+        {
+            pilot.Present();
+            if(pilot.DemoPlay && pilot.Open) BattleMusic.UpdateDemo();
+            if((pilot.BossPilot || pilot.ClownpiecePattern) && pilot.Open)
+            {
+                network.World.Update();
+                if(!network.Host) network.World.PresentCamera();
+            }
+            return;
+        }
 #endif
         var start=System.Diagnostics.Stopwatch.GetTimestamp();
-        Stage(ref worldFailed,"World",()=>{network?.World.Update();BattleMusic.Update();});
+        Stage(ref worldFailed,"World",static ()=>{Instance.network?.World.Update();BattleMusic.Update();});
         Performance.SyncTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-start;
         start=System.Diagnostics.Stopwatch.GetTimestamp();
         Stage(ref backgroundFailed,"Background",SceneEnvironment.Present);
         Performance.BackgroundTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-start;
         start=System.Diagnostics.Stopwatch.GetTimestamp();
-        Stage(ref hudFailed,"Hud",()=>{
+        Stage(ref hudFailed,"Hud",static ()=>{
+            var network=Instance.network;
             if(network is {Host:false})
             {
                 network.World.PresentCamera();
@@ -1204,9 +1342,21 @@ public sealed class Plugin : BaseUnityPlugin
     {
         Performance.Save();
         Performance.WaitForSaves();
-        if(CoopSession.Active && CoopSession.Host) CoopSession.StopActors();
-        if(CoopSession.BossReturnFailed) ActorContexts.Reset();
 #if THOIFNET_TEST
+        network?.Pilot?.Stop();
+#endif
+        if(CoopSession.Active && (CoopSession.Host || CoopSession.Movement)) CoopSession.StopActors();
+        if(CoopSession.Active && CoopSession.Movement) CoopSession.RestorePlayerBindings(BaseSingleTon<SaveManager>.Instance);
+        // Actor teardown must not re-enter a player scope after the HUD has unloaded.
+        // Capturing SpellChange would ask BattlePanel.Instance to load the HUD again.
+        if(CoopSession.Active || CoopSession.BossReturnFailed) ActorContexts.Reset();
+#if THOIFNET_TEST
+        if(VerifyPilotQuit!=null)
+        {
+            VerifyPilotQuit();
+            Log.LogInfo("NETTEST client passed=True");
+            Log.LogInfo("NETTEST client cleanup completed");
+        }
         if(Isolated) Log.LogInfo("ISOLATED TEST QUIT");
 #endif
     }
@@ -1223,6 +1373,7 @@ public sealed class Plugin : BaseUnityPlugin
         }
 #if THOIFNET_TEST
         DeveloperOverlayTest.Draw();
+        network?.Pilot?.DrawDemoOverlay();
 #endif
         // IMGUI ignores Time.timeScale, so the overlay must be hidden explicitly while paused.
         if(CoopSession.Active && !CoopSession.Starting && !Paused && CoopSession.InBossFlow) DrawHealth();
@@ -1233,6 +1384,9 @@ public sealed class Plugin : BaseUnityPlugin
 
     private void DrawHealth()
     {
+#if THOIFNET_TEST
+        if(CoopSession.Movement) return;
+#endif
         var world=network?.World;if(world==null || !world.Hud.Ready) return;
         var other=CoopSession.Host?1:0;var data=world.Hud.Players[other];
         var vitals=(other,data.Dead,Mathf.CeilToInt(data.Hp),Mathf.CeilToInt(data.MaxHp),CoopText.English);
@@ -1263,6 +1417,12 @@ internal static class IsolatedCameraShutdownTest
 
 internal static class IsolatedSavePath
 {
+    // 1.0.96 takes an exclusive lock on SaveRoot before resolving individual files.
+    internal static bool Root(ref string __result)
+    {
+        __result=Plugin.SaveDirectory;
+        return false;
+    }
     internal static bool Prefix(string fileName,ref string __result)
     {
         __result=Path.GetFullPath(Path.IsPathRooted(fileName)?fileName:Path.Combine(Plugin.SaveDirectory,fileName));

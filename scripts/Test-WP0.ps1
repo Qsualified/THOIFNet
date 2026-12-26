@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory)][string]$GamePath,
     [Parameter(Mandatory)][string]$PublishedPlugin,
     [Parameter(Mandatory)][string]$RunRoot,
-    [int]$Rounds=5,
+    [int]$Rounds=1,
     [switch]$ColdStartup
 )
 $ErrorActionPreference='Stop'

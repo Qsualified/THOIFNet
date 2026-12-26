@@ -28,6 +28,8 @@ internal static class HeroModeFlowTest
             var seed = Environment.GetEnvironmentVariable("THOIFNET_HERO_SEED");
             Directory.CreateDirectory(Plugin.SaveDirectory);
             var harmony = new Harmony("org.dongfang.thoifnet.hero-flow-test");
+            harmony.Patch(AccessTools.PropertyGetter(typeof(CrossPlatformFileManager), "SaveRoot"),
+                prefix: new HarmonyMethod(typeof(IsolatedSavePath), nameof(IsolatedSavePath.Root)));
             harmony.Patch(AccessTools.Method(typeof(CrossPlatformFileManager), nameof(CrossPlatformFileManager.GetSaveFilePath)),
                 prefix: new HarmonyMethod(typeof(IsolatedSavePath), nameof(IsolatedSavePath.Prefix)));
             harmony.Patch(Required(typeof(BackupManager), "InitializeBackupPath"),
@@ -58,7 +60,7 @@ internal static class HeroModeFlowTest
             foreach (var (type, methods) in new (Type, string[])[]
             {
                 (typeof(MainMenuPanel), new[] { "StartHeroMode" }),
-                (typeof(HoreModeSettings), new[] { "AA7", "CreateTip", "GoToInitialCamp" }),
+                (typeof(HoreModeSettings), new[] { "CreateTip", "GoToInitialCamp" }),
                 (typeof(GameManager), new[] { "HeroModeSetting", "ExitHeroMode", "Back" }),
                 (typeof(DataMgr), new[] { "InitHeroMode", "NextLevel", "RealNextLevel" }),
                 (typeof(LevelSelected), new[] { "Check", "BBB", "AAA" }),
@@ -70,7 +72,7 @@ internal static class HeroModeFlowTest
                     "GotoIntermission", "SaveBattleData", "SetData", "ResetData", "重置数据", "ReStart", "Again" }),
                 (typeof(ShopInner), new[] { "Buy", "Refresh", "Lock1", "Lock2", "Lock3" }),
                 (typeof(PausePanel), new[] { "Show", "DelayShow", "DelayHide", "ReStartBattle" }),
-                (typeof(Player), new[] { "DieFun", "GZZY" }),
+                (typeof(Player), new[] { "DieFun", "ReviveAsync" }),
                 (typeof(JieSuan_Final), new[] { "InitItem", "HideInterval" }),
                 (typeof(SaveManager), new[] { "SetCurSaveData", "SavePlayerData" })
             })
@@ -100,7 +102,7 @@ internal static class HeroModeFlowTest
                     (typeof(Rabi.IntermissionManager), new[] { "OnEnter" }),
                     (typeof(JieSuan_Temp), new[] { "InitItem", "Close" }),
                     (typeof(JieSuan_Final), new[] { "InitItem" }),
-                    (typeof(Player), new[] { "GZZY", "Init" }),
+                    (typeof(Player), new[] { "ReviveAsync", "Init" }),
                     (typeof(SaveManager), new[] { "SavePlayerData" })
                 })
                     foreach (var name in names)
@@ -282,9 +284,6 @@ internal static class HeroModeFlowTest
             case "aim":
                 SetAim(int.Parse(command[1]));
                 break;
-            case "story-task4":
-                StartStoryTask4();
-                break;
             case "seed-endgame":
                 SeedEndgame(command[1]);
                 break;
@@ -426,24 +425,6 @@ internal static class HeroModeFlowTest
         Snapshot("seed-endgame-" + route);
     }
 
-    private static void StartStoryTask4()
-    {
-        var game = BaseMonoSingleTon<GameManager>.Instance;
-        var save = BaseSingleTon<SaveManager>.Instance;
-        if (game.HeroMode || !BaseSingleTon<BattleManager>.Instance.IsIntermission)
-            throw new InvalidOperationException("Start the Task 4 observation from the story train.");
-        foreach (var slot in save.Save1.Save1Datas.Where(slot => slot != null))
-            slot.TaskStateDic[4] = new Save1Data.KV(4, 0, 0f);
-        foreach (var slot in save.Save3.Save3Datas.Where(slot => slot != null))
-            slot.Reimu1 = false;
-        save.SettingData.UnlockHeroMode = false;
-        save.SettingData.HeroModeJuTouTip = false;
-        save.CurSave4Data.Dic.Remove("看完解锁勇者模式演出");
-        save.CurSave1Data.CurrentIntermission = 3;
-        Plugin.Log.LogInfo($"HERO task4 before={save.CurSave1Data.TaskDic[4]} unlocked={DataMgr.UnlockHeroMode()} frame={Time.frameCount}");
-        game.GotoTargetTask(new object[] { 4 });
-    }
-
     private static bool samplingEvents;
 
     private static void SampleEvents(int seed)
@@ -565,7 +546,7 @@ internal static class HeroModeFlowTest
             $"death={(player ? player.IsDie : null)} reversibleGZZY={battle.GZZY} " +
             $"locks={string.Join(",", data.Lock1)} freeRefresh={data.RefreshTime} freePurchase={data.FreeTimes} " +
             $"difficulty={data.CurLevel} group={data.CurGroupIndex}/{data.CurLevelIndex5} award={data.CurDataIndex} " +
-            $"clears={data.通关次数} event={data.CurData3} fromTrain={HoreModeSettings.Instance.从列车进入} " +
+            $"clears={data.通关次数} event={data.CurData3} " +
             $"hero={manager.HeroMode} finished={battle.BattleFinish} combatClock={(panel ? panel.TimeStart : null)} " +
             $"elapsed={(panel ? panel.UsedTime : null):F3} storedElapsed={data.UsedTime:F3} " +
             $"retry={data.CurHp1}/{data.CurHpClip1}/{data.CurLevelSave1}/{data.CurExp1}/{data.CurCoin1}/{data.CurTotalCoin1} " +

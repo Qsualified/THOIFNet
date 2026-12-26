@@ -21,7 +21,7 @@ internal static class RoomBossHealth
 
     private static void SetStageHealth(Boss boss,float health)
     {
-        float factor=CoopSession.Active && CoopSession.Host?NetworkSession.Instance!.BossHp/10f:1f;
+        float factor=CoopSession.Active && NetworkSession.Instance is {Host:true} room ? room.BossHp/10f : 1f;
         boss.MaxHP=health*factor;
 #if THOIFNET_TEST
         if(Plugin.Isolated)
@@ -82,9 +82,8 @@ internal sealed class BattleHud
     }
     internal uint Revision=>CoopSession.Host?tick:lastTick;
     internal bool ShowBoss(bool host)=>host?BossMax>0:receivedAppearance.ShowBoss(BossMax,epoch,expectedAppearance);
-    internal void Capture(WorldReplication world)
+    private void CapturePlayers()
     {
-        epoch=NetworkSession.Instance!.Epoch;tick++;Phase=Performance.Phase;
         if(costView==null)
         {
             costRoot=new GameObject("THOIFNet-ReadonlyCosts");costRoot.SetActive(false);costRoot.transform.SetParent(Plugin.Instance.transform,false);
@@ -99,6 +98,11 @@ internal sealed class BattleHud
         }
         for(var i=0;i<2;i++)
         {
+            if (HeroDualCombatBridge.HostSingleP1Active && i >= ActorContexts.Actors.Count)
+            {
+                Players[i] = HeroDualCombatSync.RemoteHud;
+                continue;
+            }
             var actor=ActorContexts.Actors[i];
             using(actor.Enter())
             {
@@ -113,6 +117,16 @@ internal sealed class BattleHud
                 hud.MarksQ=Marks(costView.L);hud.MarksE=Marks(costView.R);hud.DangerQ=costView.LD.activeSelf;hud.DangerE=costView.RD.activeSelf;Players[i]=hud;
             }
         }
+    }
+    internal void Capture(WorldReplication world)
+    {
+        epoch=NetworkSession.Instance!.Epoch;tick++;Phase=Performance.Phase;
+#if THOIFNET_TEST
+        // Each movement peer owns one native player. Keep the two wire slots empty.
+        if(CoopSession.Movement) Array.Clear(Players,0,Players.Length);
+        else
+#endif
+        CapturePlayers();
         var boss=Boss.Instance;
 #if THOIFNET_TEST
         if(ConsolidationTest.SkipEarlyBoss(epoch)) boss=null;
@@ -168,7 +182,7 @@ internal sealed class BattleHud
             session.SendWritten(Message.HudAppearance);
         }
 #if THOIFNET_TEST
-        HudPositionTest.Send(session,tick);
+        if(!CoopSession.Movement && !HeroDualCombatBridge.HostSingleP1Active) HudPositionTest.Send(session,tick);
 #endif
         sample.Reset();
         Write(sample);
@@ -489,7 +503,25 @@ internal static class CoopHud
             SetActive(ui.BattleTime.gameObject,visible);SetEnabled(ui.BattleTime,visible);SetText(ui.BattleTime,current.BattleTime);
             SetActive(ui.BattleTimeTip.gameObject,tipVisible);SetEnabled(ui.BattleTimeTip,tipVisible);
         }
-        var host=CoopSession.Host;var hud=world.Hud;var own=hud.Players[host?0:1];
+        var host=CoopSession.Host;var hud=world.Hud;
+        if (CoopSession.HeroInFlow is HeroRun run &&
+            HeroDualLifeState.BossHudOnly(host, HeroDualCombatBridge.DualActive, run.Level))
+        {
+            var native = BattlePanel.Instance;
+            SetActive(native.gameObject, !hud.EncounterDark && run.FixedView.HudVisible);
+            if (!hud.EncounterDark) DrawBoss(native, hud, hud.ShowBoss(false) && run.FixedView.BossHudVisible);
+            return;
+        }
+#if THOIFNET_TEST
+        if(CoopSession.Movement)
+        {
+            // BattlePanel.DelayShow can hide BossFade without a native boss.
+            // Keep the local player panel intact and restore only the host-owned UI.
+            if(!host) DrawBoss(BattlePanel.Instance,hud,hud.ShowBoss(false));
+            return;
+        }
+#endif
+        var own=hud.Players[host?0:1];
         if(!host)
         {
             if(Time.realtimeSinceStartup<nextUpdate && lastUpdateRevision==hud.Revision) return;
@@ -601,28 +633,31 @@ internal static class CoopHud
             for(var i=0;i<spell.R.Count;i++) SetActive(spell.R[i],own.E>=0 && (own.MarksE&(1<<i))!=0);
             SetActive(spell.LD,own.Q>=0 && own.DangerQ);SetActive(spell.RD,own.E>=0 && own.DangerE);
 
-            var hasBoss=hud.ShowBoss(host) && (hero?.FixedView.BossHudVisible??true);
-            if(panel.BossFade.gameObject.activeSelf!=hasBoss)
-            {
-                panel.BossFade.gameObject.SetActive(hasBoss);
-                if(hasBoss) panel.BossFade.FadeIn(0,true);
-            }
-            if(hasBoss)
-            {
-                var fill=hud.BossHp/hud.BossMax;
-                SetFill(panel.BossHPImage,fill);SetFill(panel.BossHPDelayImage,fill);SetFill(panel.BossHPImage1,fill);SetFill(panel.BossHPDelayImage1,fill);
-                Image(panel.BossName,hud.BossName,hideWhileLoading:true);Image(panel.BossNameBG,hud.BossBackground,hideWhileLoading:true);Image(panel.BossPortrait,hud.Portrait,hideWhileLoading:true);
-                if(panel.CurrentStageNum.transId!=hud.StageIcon) panel.CurrentStageNum.UpdateTrans(hud.StageIcon);
-                if(panel.TotalStageNum.transId!=hud.StageCountIcon) panel.TotalStageNum.UpdateTrans(hud.StageCountIcon);
-                SetText(panel.StageName,hud.StageName);bossCountdown.Draw(panel.CountDownText,Mathf.CeilToInt(hud.Countdown));SetActive(panel.CountDownText.gameObject,hud.CountdownVisible);
-                Image(panel.BossHPImage,hud.Invincible?panel.InvincibleHP:panel.NormalHP);
-                SetEnabled(panel.Chain,hud.Invincible);SetActive(panel.Chain.gameObject,hud.Invincible);
-            }
-            SetActive(panel.Parent,hud.IndicatorsVisible);SetActive(panel.WarningL,hud.WarningLeft);SetActive(panel.WarningR,hud.WarningRight);
-            SetPosition(panel.Up,hud.Up);SetPosition(panel.Left,hud.Left);SetPosition(panel.Right,hud.Right);
-            SetActive(panel.Up.gameObject,(hud.Directions&1)!=0);SetActive(panel.Left.gameObject,(hud.Directions&2)!=0);SetActive(panel.Right.gameObject,(hud.Directions&4)!=0);
+            DrawBoss(panel,hud,hud.ShowBoss(host) && (hero?.FixedView.BossHudVisible??true));
         }
         if(host) {hostPlayer=player;lastUpdateRevision=hud.Revision;}
+    }
+    private static void DrawBoss(BattlePanel panel,BattleHud hud,bool hasBoss)
+    {
+        if(panel.BossFade.gameObject.activeSelf!=hasBoss)
+        {
+            panel.BossFade.gameObject.SetActive(hasBoss);
+            if(hasBoss) panel.BossFade.FadeIn(0,true);
+        }
+        if(hasBoss)
+        {
+            var fill=hud.BossHp/hud.BossMax;
+            SetFill(panel.BossHPImage,fill);SetFill(panel.BossHPDelayImage,fill);SetFill(panel.BossHPImage1,fill);SetFill(panel.BossHPDelayImage1,fill);
+            Image(panel.BossName,hud.BossName,hideWhileLoading:true);Image(panel.BossNameBG,hud.BossBackground,hideWhileLoading:true);Image(panel.BossPortrait,hud.Portrait,hideWhileLoading:true);
+            if(panel.CurrentStageNum.transId!=hud.StageIcon) panel.CurrentStageNum.UpdateTrans(hud.StageIcon);
+            if(panel.TotalStageNum.transId!=hud.StageCountIcon) panel.TotalStageNum.UpdateTrans(hud.StageCountIcon);
+            SetText(panel.StageName,hud.StageName);bossCountdown.Draw(panel.CountDownText,Mathf.CeilToInt(hud.Countdown));SetActive(panel.CountDownText.gameObject,hud.CountdownVisible);
+            Image(panel.BossHPImage,hud.Invincible?panel.InvincibleHP:panel.NormalHP);
+            SetEnabled(panel.Chain,hud.Invincible);SetActive(panel.Chain.gameObject,hud.Invincible);
+        }
+        SetActive(panel.Parent,hud.IndicatorsVisible);SetActive(panel.WarningL,hud.WarningLeft);SetActive(panel.WarningR,hud.WarningRight);
+        SetPosition(panel.Up,hud.Up);SetPosition(panel.Left,hud.Left);SetPosition(panel.Right,hud.Right);
+        SetActive(panel.Up.gameObject,(hud.Directions&1)!=0);SetActive(panel.Left.gameObject,(hud.Directions&2)!=0);SetActive(panel.Right.gameObject,(hud.Directions&4)!=0);
     }
     private static void Slot(SpellChange spell,bool q,int id,int times,float cd,float full,bool ready)
     {

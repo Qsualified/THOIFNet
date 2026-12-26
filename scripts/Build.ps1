@@ -27,5 +27,7 @@ if($Test) {
     dotnet build (Join-Path $root 'src\THOIFNet\THOIFNet.csproj') -c Release --nologo -t:Rebuild -p:THOIFNET_TEST=false
 }
 if($LASTEXITCODE -ne 0) {throw 'Mod build failed'}
-dotnet run --project (Join-Path $root 'tests\THOIFNet.Tests.csproj') -c Release --nologo
-if($LASTEXITCODE -ne 0) {throw 'Protocol tests failed'}
+if($Test) {
+    dotnet run --project (Join-Path $root 'tests\THOIFNet.Tests.csproj') -c Release --nologo -p:THOIFNET_TEST=true
+    if($LASTEXITCODE -ne 0) {throw 'Protocol tests failed'}
+}

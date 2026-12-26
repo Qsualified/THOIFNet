@@ -6,7 +6,19 @@ using LiteNetLib.Utils;
 
 namespace THOIFNet;
 
-internal enum Message : byte { Begin=1, Ready=2, Input=3, Spawn=4, Despawn=5, Snapshot=6, Result=7, Leave=8, Pause=9, Visual=10, Environment=12, InputEdges=13, InputAck=14, Action=15, PlayerState=16, Loadout=17, Lobby=18, EquipmentReady=19, Music=20, Prepare=21, CombatTip=22, EffectState=23, TestCue=24, PlayerBeam=25, EnvironmentSprite=26, PreparationBack=27, Presentation=28, PresentationDone=29, PauseRequest=30, RestartRequest=31, BeginHero=32, HeroReturned=33, EndHero=34, PairHello=35, PairOffer=36, PairFetch=37, PairRecord=38, PairEnd=39, PairAck=40, CampAction=41, CampState=42, HeroScene=43, HeroIntro=46, RewardChoice=47, TradeAction=48, TradeState=49, HeroRetry=50, HeroTerminal=51, HeroEncounterTip=52, HeroTeaching=54, CampSceneNodes=55, ActionResult=57, LobbyReady=58, LobbyState=59, CompassInvite=60, CompassAnswer=61, HeroToBoss=62, BossToHero=63, HeroViewDelta=64, HeroViewMotion=65, HudValues=66, HudAppearance=67, TestHudPositions=68, Practice=69 }
+[Flags]
+internal enum HeroRules : byte { None=0, Challenge=1, Dlc=2 }
+
+[Flags]
+internal enum HeroDlc : byte { None=0, Koishi=1, MokouKaguya=2, Third=4 }
+
+
+internal enum Message : byte { Begin=1, Ready=2, Input=3, Spawn=4, Despawn=5, Snapshot=6, Result=7, Leave=8, Pause=9, Visual=10, Environment=12, InputEdges=13, InputAck=14, Action=15, PlayerState=16, Loadout=17, Lobby=18, EquipmentReady=19, Music=20, Prepare=21, CombatTip=22, EffectState=23, TestCue=24, PlayerBeam=25, EnvironmentSprite=26, PreparationBack=27, Presentation=28, PresentationDone=29, PauseRequest=30, RestartRequest=31, BeginHero=32, HeroReturned=33, EndHero=34, PairHello=35, PairOffer=36, PairFetch=37, PairRecord=38, PairEnd=39, PairAck=40, CampAction=41, CampState=42, HeroScene=43, HeroIntro=46, RewardChoice=47, TradeAction=48, TradeState=49, HeroRetry=50, HeroTerminal=51, HeroEncounterTip=52, HeroTeaching=54, CampSceneNodes=55, ActionResult=57, LobbyReady=58, LobbyState=59, CompassInvite=60, CompassAnswer=61, HeroToBoss=62, BossToHero=63, HeroViewDelta=64, HeroViewMotion=65, HudValues=66, HudAppearance=67, TestHudPositions=68, Practice=69,
+    HeroCombatInit=70, HeroCombatReady=71, HeroCombatResult=72, HeroCombatPose=73, HeroCombatSync=74
+#if THOIFNET_TEST
+    , MovementControl=75, MovementPose=76, PatternStart=77, PatternEnd=78, ClownpieceDerived=79, ClownpieceProxy=80
+#endif
+}
 internal enum EntityKind : byte { Player=1, Boss=2, Bullet=3, Effect=4, Hazard=5, Equipment=6, BattleVisual=7, CampObject=8, HeroEncounter=9 }
 
 internal readonly struct InputSample
@@ -64,8 +76,39 @@ internal readonly struct HudAppearance
 
 internal static class Protocol
 {
-    internal const int Version=29;
+    internal const int Version=33;
     internal const byte DefaultBossHp=10,MinBossHp=1,MaxBossHp=50;
+
+    internal static HeroRules ReadHeroRules(NetDataReader reader)
+    {
+        var value=(HeroRules)reader.GetByte();
+        if((value & ~(HeroRules.Challenge|HeroRules.Dlc))!=0) throw new InvalidDataException("勇者关卡设置无效");
+        return value;
+    }
+
+    internal static void WritePairHello(NetDataWriter writer, string identity, HeroDlc dlc, bool dualCombat)
+    {
+        writer.Put(identity);
+        writer.Put(dualCombat);
+        writer.Put((byte)dlc);
+    }
+
+    internal static (string Identity, HeroDlc Dlc, bool DualCombat) ReadPairHello(NetDataReader reader)
+    {
+        var identity = ReadString(reader, 32);
+        Require(reader, 2);
+        byte dualCombat = reader.GetByte();
+        if (dualCombat > 1) throw new InvalidDataException("勇者双端战斗标记无效");
+        return (identity, ReadHeroDlc(reader), dualCombat == 1);
+    }
+
+    internal static HeroDlc ReadHeroDlc(NetDataReader reader)
+    {
+        if(reader.AvailableBytes!=1) throw new InvalidDataException("勇者 DLC 标记长度错误");
+        var value=(HeroDlc)reader.GetByte();
+        if((value & ~(HeroDlc.Koishi|HeroDlc.MokouKaguya|HeroDlc.Third))!=0) throw new InvalidDataException("勇者 DLC 标记无效");
+        return value;
+    }
 
     internal static byte ReadBossHp(NetDataReader reader)
     {
@@ -74,7 +117,12 @@ internal static class Protocol
         if(value<MinBossHp || value>MaxBossHp) throw new InvalidDataException("房间血量倍率越界");
         return value;
     }
-    internal const byte ControlChannel=0, WorldChannel=1, InputChannel=2, ActionChannel=3, PairChannel=4, ChannelsCount=5;
+    internal const byte ControlChannel=0, WorldChannel=1, InputChannel=2, ActionChannel=3, PairChannel=4;
+    internal const byte MapleStart=5, MapleChannels=4, ChannelsCount=MapleStart+MapleChannels;
+
+    // Keep each leaf's birth and removal in order without blocking the
+    // whole pattern on one lost world packet.
+    internal static byte MapleChannel(uint id)=>(byte)(MapleStart+id%MapleChannels);
     internal static byte ReliableChannel(Message type) => type switch
     {
         Message.Spawn or Message.Despawn or Message.Visual or Message.Environment or Message.EnvironmentSprite or
@@ -85,23 +133,36 @@ internal static class Protocol
         _ => ControlChannel
     };
     internal static bool LatestOnly(Message type) =>
-        type is Message.Input or Message.Snapshot or Message.PlayerState or Message.HudValues or Message.HeroViewMotion
+        type is Message.Input or Message.Snapshot or Message.PlayerState or Message.HudValues or Message.HeroViewMotion or Message.HeroCombatPose
 #if THOIFNET_TEST
-            or Message.TestHudPositions
+            or Message.TestHudPositions or Message.MovementPose
 #endif
         ;
     internal static bool ValidDelivery(Message type,byte channel,DeliveryMethod delivery) =>
         (byte)type is not (11 or 53 or 56)
 #if !THOIFNET_TEST
-        && type!=Message.TestHudPositions
+        && type!=Message.TestHudPositions && type<=Message.HeroCombatSync
 #endif
         && delivery switch
     {
-        DeliveryMethod.ReliableOrdered => !LatestOnly(type) && channel==ReliableChannel(type),
-        DeliveryMethod.Unreliable => channel==0 && (LatestOnly(type) || type is Message.Environment or Message.PlayerBeam),
+        DeliveryMethod.ReliableOrdered => channel>=MapleStart
+            ? channel<ChannelsCount && (type is Message.Spawn or Message.Despawn
+#if THOIFNET_TEST
+                or Message.PatternStart or Message.PatternEnd or Message.ClownpieceDerived
+#endif
+                )
+            : !LatestOnly(type)
+#if THOIFNET_TEST
+                && type is not (Message.PatternStart or Message.PatternEnd or Message.ClownpieceDerived)
+#endif
+                && channel==ReliableChannel(type),
+        DeliveryMethod.Sequenced => channel==ControlChannel && type==Message.HeroCombatPose,
+        DeliveryMethod.Unreliable when type==Message.HeroCombatPose => false,
+        DeliveryMethod.Unreliable => channel==0 && (LatestOnly(type) || type is Message.Environment or Message.PlayerBeam or Message.Despawn),
         _ => false
     };
     internal static bool CarriesRevision(Message type) => type is
+        Message.HeroCombatInit or
         Message.BeginHero or Message.HeroScene or Message.HeroIntro or Message.CampState or Message.CampAction or
         Message.RewardChoice or Message.TradeAction or Message.TradeState or Message.HeroRetry or Message.HeroTerminal or
         Message.EndHero or Message.Prepare or Message.HeroReturned or Message.HeroTeaching or Message.HeroEncounterTip or
@@ -128,8 +189,8 @@ internal static class Protocol
             throw new InvalidDataException("配对档分块标记错误");
         return last==1;
     }
-    internal static int RegularSnapshotBudget(int priorityBytes,int reliableBacklog,int mtu) =>
-        Math.Max(0,Math.Min((reliableBacklog>=PairWindow?2:8)*mtu,12*mtu-priorityBytes));
+    internal static int RegularSnapshotBudget(int priorityBytes,int unsentReliable,int mtu,bool reduced=false) =>
+        Math.Max(0,Math.Min((reduced || unsentReliable>=PairWindow?2:8)*mtu,12*mtu-priorityBytes));
     internal const int HeroMotionHeaderSize=17, HeroNodeMotionSize=27;
 
     internal static void WriteHeroMotion(NetDataWriter w,HeroViewMotion motion)
@@ -206,13 +267,13 @@ internal static class Protocol
     internal const int InputSize=26;
     internal const int InputEdgeSize=36, RedundantEdges=8;
     internal const ushort ActionMask=16|32|64|128|256;
-    internal const int InputClockAndHoldsSize=4+5*4;
-    internal static void WriteLatestInput(NetDataWriter w,uint epoch,InputSample sample,float sampled,uint[] transitions)
+    internal const int InputClockAndHoldsSize=4+1+5*4;
+    internal static void WriteLatestInput(NetDataWriter w,uint epoch,InputSample sample,float sampled,byte delayGrowthMs,uint[] transitions)
     {
         w.Put((byte)Message.Input);w.Put(epoch);w.Put((byte)1);
         WriteInput(w,sample);
-        // Guest monotonic sample time followed by the last transition's sample sequence per button.
-        w.Put(sampled);
+        // Guest clock, downlink feedback and the last transition per button.
+        w.Put(sampled);w.Put(delayGrowthMs);
         foreach(var transition in transitions) w.Put(transition);
     }
     internal static int ReadInputCount(NetDataReader r)
@@ -361,7 +422,7 @@ internal static class Protocol
     internal static readonly SnapshotPose DefaultPose=new() {Qw=1,ScaleX=1,ScaleY=1,ScaleZ=1,Color=uint.MaxValue};
     internal static void WriteSpawnNode(NetDataWriter w,SnapshotPose pose,string sprite)
     {
-        WritePose(w,pose,DefaultPose);
+        WritePose(w,pose,DefaultPose,spawn:true);
         w.Put(sprite.Length!=0);
         if(sprite.Length!=0) w.Put(sprite);
     }
@@ -414,28 +475,81 @@ internal static class Protocol
     {
         if(reader.AvailableBytes<bytes) throw new InvalidDataException("数据包被截断");
     }
+    // Groups start with a node count (1..512), or a high bit and a 15-bit maple ID.
+    // The short form carries absolute X/Y and a planar turn. No preceding packet is needed.
+    internal static (uint Id,int Count,bool Maple) ReadSnapshotGroup(NetDataReader r)
+    {
+        Require(r,2);
+        int tag=r.GetUShort();
+        if(tag>32768) return ((uint)(tag&32767),1,true);
+        if(tag==0 || tag>512) throw new InvalidDataException("Invalid snapshot group count");
+        Require(r,4);
+        return (r.GetUInt(),tag,false);
+    }
+    // The two highest bits of a normal node index describe timing and XY.
+    // The remaining value is still checked against the 512-node limit.
+    internal const int SparseNode=1<<15, PackedXY=1<<14, NodeIndexMask=PackedXY-1;
+    private const int PositionUnits=1024;
+    internal static bool FitsPackedXY(in SnapshotPose p)=>
+        Math.Abs(p.X*PositionUnits)<=short.MaxValue && Math.Abs(p.Y*PositionUnits)<=short.MaxValue;
+    private static void WritePackedXY(NetDataWriter w,in SnapshotPose p)
+    {
+        w.Put((short)Math.Round(p.X*PositionUnits));
+        w.Put((short)Math.Round(p.Y*PositionUnits));
+    }
+    private static void ReadPackedXY(NetDataReader r,ref SnapshotPose p)
+    {
+        p.X=(float)r.GetShort()/PositionUnits;
+        p.Y=(float)r.GetShort()/PositionUnits;
+    }
+    internal static bool TryWriteMaple(NetDataWriter w,uint id,SnapshotPose p,SnapshotPose basis)
+    {
+        if(id>32767 || !Planar(p) || Math.Abs(p.Z-basis.Z)>.00001f || !FitsPackedXY(p)) return false;
+        w.Put((ushort)(32768|id));
+        WritePackedXY(w,p);
+        WriteRotation(w,p,true);
+        return true;
+    }
+    internal static SnapshotPose ReadMaple(NetDataReader r,SnapshotPose basis)
+    {
+        Require(r,6);
+        ReadPackedXY(r,ref basis);
+        ReadRotation(r,ref basis,true);
+        return basis;
+    }
     // Omitted components always refer to the immutable spawn baseline, never a previous packet.
-    internal static void WritePose(NetDataWriter w,SnapshotPose p,SnapshotPose basis)
+    internal static void WritePose(NetDataWriter w,SnapshotPose p,SnapshotPose basis,bool spawn=false,bool packedXY=false)
     {
         ushort flags=(ushort)(p.Flags&15);
         if((p.Flags&16)!=0) flags|=512;
-        if(p.Z!=basis.Z) flags|=16;
+        // Keep the exact spawn baseline. World transforms acquire small rounding
+        // errors during rotation, even for a fixed depth and scale.
+        float tolerance=spawn?0:.00001f;
+        if(Math.Abs(p.Z-basis.Z)>tolerance) flags|=16;
         if(p.Qx!=basis.Qx || p.Qy!=basis.Qy || p.Qz!=basis.Qz || p.Qw!=basis.Qw)
             flags|=(ushort)(Planar(p)?32|32768:32);
-        if(p.ScaleX!=basis.ScaleX || p.ScaleY!=basis.ScaleY || p.ScaleZ!=basis.ScaleZ) flags|=64;
+        if(Math.Abs(p.ScaleX-basis.ScaleX)>tolerance*Math.Abs(basis.ScaleX) ||
+            Math.Abs(p.ScaleY-basis.ScaleY)>tolerance*Math.Abs(basis.ScaleY) ||
+            Math.Abs(p.ScaleZ-basis.ScaleZ)>tolerance*Math.Abs(basis.ScaleZ)) flags|=64;
         if(p.Color!=basis.Color) flags|=128;
         if(p.AnimationId!=0) flags|=256;
         flags|=(ushort)(p.Particles<<10);
-        w.Put(flags);w.Put(p.X);w.Put(p.Y);
+        w.Put(flags);
+        if(packedXY) WritePackedXY(w,p);
+        else {w.Put(p.X);w.Put(p.Y);}
         if((flags&16)!=0) w.Put(p.Z);
         if((flags&32)!=0) WriteRotation(w,p,(flags&32768)!=0);
         if((flags&64)!=0) {w.Put(p.ScaleX);w.Put(p.ScaleY);w.Put(p.ScaleZ);}
         if((flags&128)!=0) w.Put(p.Color);
         if((flags&256)!=0) {w.Put(p.AnimationId);w.Put(p.AnimationTime);}
     }
-    internal static SnapshotPose ReadPose(NetDataReader r,SnapshotPose basis)
+    internal static SnapshotPose ReadPose(NetDataReader r,SnapshotPose basis,bool packedXY=false)
     {
-        Require(r,10);var flags=r.GetUShort();var p=basis;p.Flags=(byte)((flags&15)|((flags&512)!=0?16:0));p.X=Float(r);p.Y=Float(r);
+        Require(r,packedXY?6:10);
+        var flags=r.GetUShort();var p=basis;
+        p.Flags=(byte)((flags&15)|((flags&512)!=0?16:0));
+        if(packedXY) ReadPackedXY(r,ref p);
+        else {p.X=Float(r);p.Y=Float(r);}
         p.Particles=(byte)((flags>>10)&31);
         if((flags&16)!=0) p.Z=Float(r);
         if((flags&32)!=0) ReadRotation(r,ref p,(flags&32768)!=0);

@@ -1,0 +1,763 @@
+{
+  "Version": "1.2.5",
+  "Protocol": 31,
+  "Game": "1.0.99",
+  "SteamBuild": 27512662,
+  "ModSha256": "5ed44d28a2d360a40556c39aaca54ca957c552c1a8345c478777a140abf691e6",
+  "TestSha256": "35fc24e5eefa95dd83754d4248b66af5216c49df0b1fb4db996e52562f8e0908",
+  "status": "partial",
+  "scope": "Only previously recorded runs. Stopped during finalGuest6. No full acceptance or package verification. Raw test copies and logs removed at user request.",
+  "results": {
+    "qaSmoke6": {
+      "reportSha256": "35c591aa4a2b2be4d8dcae5154870f72aed579a679a44d2bf1d7fbaa1ceab452",
+      "roles": {
+        "smoke": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "d3d3f400e58a7e6006d6e2708f20db4e16b13dbed0fa745490e3df8abcd69824",
+          "selected": [
+            "SMOKETEST main menu ready"
+          ],
+          "patches": {
+            "rows": 4344,
+            "targets": 2294,
+            "cooldown": 8
+          }
+        }
+      }
+    },
+    "qaLaserv6": {
+      "reportSha256": "dfb32d0dd8b20c98608f47e04d30b69749776d4ead6e11a0179e3e7f65fe2a98",
+      "roles": {
+        "host": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "8e9cfdaed0f3cb45d8627fb4acab43e03d42a43d218a50a9837b71a579db35d3",
+          "selected": [
+            "2121=[21]"
+          ]
+        },
+        "client": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "6307620a9e8236b3f86ffe3c124f8d3d15092cd1154c665bea91c5a15a3d57f1",
+          "selected": []
+        }
+      }
+    },
+    "qaInputv6": {
+      "reportSha256": "4032ece2f6c84e5538770be0c30f3dd977cdcf03aa0e31f9f3a1d38991a06a94",
+      "roles": {
+        "host": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "04307ee9f86abb6729964e1e12a763e2201b733db3710445330237928fe5d4c2",
+          "selected": [
+            "INPUTTEST PASS weapon=103 shots=55/56 damage=49.27502/40.72496 focused=True",
+            "INPUTTEST PASS weapon=102 shots=55/55 damage=49.31997/45.04004 focused=True",
+            "INPUTTEST PASS weapon=104 shots=55/55 damage=64.31027/60.39678 focused=True",
+            "INPUTTEST PASS weapon=118 shots=17/18 damage=46.07999/52.2 focused=True",
+            "INPUTTEST PASS weapon=119 shots=55/56 damage=47.47504/42.52477 focused=True",
+            "INPUTTEST PASS weapon=142 shots=32/32 damage=48.001/50.39879 focused=True",
+            "INPUTTEST PASS weapon=171 shots=48/49 damage=49.09004/49.32985 focused=True"
+          ],
+          "weapons": [
+            {
+              "Round": 1,
+              "Weapon": 103,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 56,
+              "DamageP1": 49.2750168,
+              "DamageP2": 40.72496
+            },
+            {
+              "Round": 2,
+              "Weapon": 102,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 55,
+              "DamageP1": 49.319973,
+              "DamageP2": 45.04004
+            },
+            {
+              "Round": 3,
+              "Weapon": 104,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 55,
+              "DamageP1": 64.31027,
+              "DamageP2": 60.3967819
+            },
+            {
+              "Round": 4,
+              "Weapon": 118,
+              "HostFocused": true,
+              "ShotsP1": 17,
+              "ShotsP2": 18,
+              "DamageP1": 46.0799942,
+              "DamageP2": 52.1999969
+            },
+            {
+              "Round": 5,
+              "Weapon": 119,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 56,
+              "DamageP1": 47.47504,
+              "DamageP2": 42.524765
+            },
+            {
+              "Round": 6,
+              "Weapon": 142,
+              "HostFocused": true,
+              "ShotsP1": 32,
+              "ShotsP2": 32,
+              "DamageP1": 48.001,
+              "DamageP2": 50.3987923
+            },
+            {
+              "Round": 7,
+              "Weapon": 171,
+              "HostFocused": true,
+              "ShotsP1": 48,
+              "ShotsP2": 49,
+              "DamageP1": 49.09004,
+              "DamageP2": 49.3298531
+            }
+          ]
+        },
+        "client": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "1b354e03a5f0daa065e5496299b5ddfb6eecb936f39da1de76beea9a62e17618",
+          "selected": []
+        }
+      }
+    },
+    "qaInput100v6": {
+      "reportSha256": "8c995e5cec3d633659c03f6cdf11b20b9faec0758b3182e78f8c051abc6f20c0",
+      "roles": {
+        "host": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "6a4a608114b718902c4ab0e661f8455566cea79618023e20d28f116b1a0fcd7e",
+          "selected": [
+            "INPUTTEST PASS weapon=103 shots=55/55 damage=49.27502/40.72496 focused=True",
+            "INPUTTEST PASS weapon=102 shots=55/55 damage=49.31997/46.35004 focused=True",
+            "INPUTTEST PASS weapon=104 shots=54/55 damage=66.52157/58.18549 focused=True",
+            "INPUTTEST PASS weapon=118 shots=17/18 damage=46.07999/52.2 focused=True",
+            "INPUTTEST PASS weapon=119 shots=55/55 damage=47.69968/42.75012 focused=True",
+            "INPUTTEST PASS weapon=142 shots=32/32 damage=50.3988/48.001 focused=True",
+            "INPUTTEST PASS weapon=171 shots=48/49 damage=49.32984/49.60005 focused=True"
+          ],
+          "weapons": [
+            {
+              "Round": 1,
+              "Weapon": 103,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 55,
+              "DamageP1": 49.2750168,
+              "DamageP2": 40.72496
+            },
+            {
+              "Round": 2,
+              "Weapon": 102,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 55,
+              "DamageP1": 49.319973,
+              "DamageP2": 46.3500443
+            },
+            {
+              "Round": 3,
+              "Weapon": 104,
+              "HostFocused": true,
+              "ShotsP1": 54,
+              "ShotsP2": 55,
+              "DamageP1": 66.52157,
+              "DamageP2": 58.1854858
+            },
+            {
+              "Round": 4,
+              "Weapon": 118,
+              "HostFocused": true,
+              "ShotsP1": 17,
+              "ShotsP2": 18,
+              "DamageP1": 46.0799942,
+              "DamageP2": 52.1999969
+            },
+            {
+              "Round": 5,
+              "Weapon": 119,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 55,
+              "DamageP1": 47.6996841,
+              "DamageP2": 42.75012
+            },
+            {
+              "Round": 6,
+              "Weapon": 142,
+              "HostFocused": true,
+              "ShotsP1": 32,
+              "ShotsP2": 32,
+              "DamageP1": 50.3988,
+              "DamageP2": 48.001
+            },
+            {
+              "Round": 7,
+              "Weapon": 171,
+              "HostFocused": true,
+              "ShotsP1": 48,
+              "ShotsP2": 49,
+              "DamageP1": 49.3298378,
+              "DamageP2": 49.6000481
+            }
+          ]
+        },
+        "client": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "e3099a208d21043bca142da22e72cafe8042e80b2c2a0514825625316c53d634",
+          "selected": []
+        }
+      }
+    },
+    "qaInputRepeatv6": {
+      "reportSha256": "86e78b35d0184bcf1b9d2aab9edd7d8a86a97da53aa42311fd53fd767d6b1b6f",
+      "roles": {
+        "host": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "0ae615503c23c87efb53b7d97cb2bf32ac350cc779f490e98ddf77ab888bf25b",
+          "selected": [
+            "INPUTTEST PASS weapon=103 shots=55/55 damage=49.49995/40.50002 focused=True",
+            "INPUTTEST PASS weapon=102 shots=55/56 damage=48.87997/46.36005 focused=True",
+            "INPUTTEST PASS weapon=104 shots=54/54 damage=64.99038/59.71667 focused=True",
+            "INPUTTEST PASS weapon=118 shots=17/18 damage=52.92/53.27999 focused=True",
+            "INPUTTEST PASS weapon=119 shots=55/55 damage=47.70004/42.29977 focused=True",
+            "INPUTTEST PASS weapon=142 shots=32/32 damage=48.001/50.3988 focused=True",
+            "INPUTTEST PASS weapon=171 shots=47/48 damage=49.09004/48.81986 focused=True"
+          ],
+          "weapons": [
+            {
+              "Round": 1,
+              "Weapon": 103,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 55,
+              "DamageP1": 49.4999542,
+              "DamageP2": 40.5000229
+            },
+            {
+              "Round": 2,
+              "Weapon": 102,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 56,
+              "DamageP1": 48.87997,
+              "DamageP2": 46.3600464
+            },
+            {
+              "Round": 3,
+              "Weapon": 104,
+              "HostFocused": true,
+              "ShotsP1": 54,
+              "ShotsP2": 54,
+              "DamageP1": 64.99038,
+              "DamageP2": 59.7166748
+            },
+            {
+              "Round": 4,
+              "Weapon": 118,
+              "HostFocused": true,
+              "ShotsP1": 17,
+              "ShotsP2": 18,
+              "DamageP1": 52.92,
+              "DamageP2": 53.279995
+            },
+            {
+              "Round": 5,
+              "Weapon": 119,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 55,
+              "DamageP1": 47.70004,
+              "DamageP2": 42.2997665
+            },
+            {
+              "Round": 6,
+              "Weapon": 142,
+              "HostFocused": true,
+              "ShotsP1": 32,
+              "ShotsP2": 32,
+              "DamageP1": 48.0009956,
+              "DamageP2": 50.3987961
+            },
+            {
+              "Round": 7,
+              "Weapon": 171,
+              "HostFocused": true,
+              "ShotsP1": 47,
+              "ShotsP2": 48,
+              "DamageP1": 49.09004,
+              "DamageP2": 48.81986
+            }
+          ]
+        },
+        "client": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "17939d345a0fb74f47f19b3ed45449f90d5f52d480fc5238b2319526c709d5d0",
+          "selected": []
+        }
+      }
+    },
+    "qaGapLocalv6": {
+      "reportSha256": "511ca2e14de3f5498023a4469e1f7c88c665b05d24265a21be082464f855eb00",
+      "roles": {
+        "host": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "a7b8b80675fdb67277827ff893826d9e397a5ae0278d5de4c4c8f9665bc5db21",
+          "selected": [],
+          "inputRecovery": {
+            "GuestRounds": 1,
+            "Stability": true,
+            "EdgesAfterPress": 0,
+            "DroppedForMs": 710.4149,
+            "Resumed": true,
+            "ShotsBeforeDrop": 26,
+            "ShotsWhileDropped": 1,
+            "ShotsAfterResume": 1,
+            "HostHeld": 1.0
+          },
+          "intervalsMsAroundExpiry": [
+            125.64,
+            774.46,
+            136.84
+          ]
+        },
+        "client": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "2274ae471e8086f8cc2fc0515a0270db8e497fc634e0da082ee4bc1bdb0ce4e4",
+          "selected": [
+            "INPUTSTAB guest blackout=True t=3.00 seq=1",
+            "INPUTSTAB guest blackout=False t=4.01 seq=1"
+          ]
+        }
+      }
+    },
+    "qaGapLossv6": {
+      "reportSha256": "ab1e28cb8d5ec5708754cbb9d6eff926678dad5199668e254af0bfca7bf9cf50",
+      "roles": {
+        "host": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "e4dff293031d19130fd94e144effc12fa133438e2ac8a032449ffdbc3e5962fb",
+          "selected": [],
+          "inputRecovery": {
+            "GuestRounds": 1,
+            "Stability": true,
+            "EdgesAfterPress": 0,
+            "DroppedForMs": 713.2263,
+            "Resumed": true,
+            "ShotsBeforeDrop": 26,
+            "ShotsWhileDropped": 1,
+            "ShotsAfterResume": 1,
+            "HostHeld": 1.0
+          },
+          "intervalsMsAroundExpiry": [
+            130.17,
+            773.36,
+            130.65
+          ]
+        },
+        "client": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "87fe42b5b301972cdd66609394e76b33e72b7bbf0ccb6eb0ee39cb8ef9356cb9",
+          "selected": [
+            "INPUTSTAB guest blackout=True t=3.01 seq=1",
+            "INPUTSTAB guest blackout=False t=4.01 seq=1"
+          ]
+        }
+      }
+    },
+    "finalArena6": {
+      "reportSha256": "ba2c09062047be31ec7bc24d810059a7ee92e40cab9bb1c2ea768ab9d0eefdc1",
+      "roles": {
+        "host": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "cf87c8eda188697e35a48be095d490319654d3ab2221ef0eaee070c96d5bab7c",
+          "selected": [],
+          "arena": {
+            "round": 2,
+            "hp": 156.0,
+            "updates": 2699
+          }
+        },
+        "client": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "56833ddb05cba35787aab2600f290e8f68cfe08a52a2d236cf267a96d842ee48",
+          "selected": [],
+          "arena": {
+            "round": 2,
+            "hp": 156.0,
+            "updates": 710
+          }
+        }
+      }
+    }
+  },
+  "earlier": {
+    "qaInput": {
+      "reportSha256": "95dddf6d9e3986ac41ed94c66902464dacd99f77f741bdb99aa654902654346c",
+      "roles": {
+        "host": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "5b12051d015db21f0a040ce653d0f82acb08a73988750658823bc81a6ad463e3",
+          "selected": [
+            "INPUTTEST PASS weapon=103 shots=55/56 damage=51.30009/8.099991 focused=True",
+            "INPUTTEST PASS weapon=102 shots=55/56 damage=49.31997/45.92004 focused=True",
+            "INPUTTEST PASS weapon=104 shots=55/55 damage=65.50077/58.18548 focused=True",
+            "INPUTTEST PASS weapon=118 shots=17/18 damage=52.92/53.27999 focused=True",
+            "INPUTTEST PASS weapon=119 shots=55/55 damage=47.47504/42.52477 focused=True",
+            "INPUTTEST PASS weapon=142 shots=32/32 damage=48.001/50.39879 focused=True",
+            "INPUTTEST PASS weapon=171 shots=48/49 damage=49.32984/49.60005 focused=True"
+          ],
+          "weapons": [
+            {
+              "Round": 1,
+              "Weapon": 103,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 56,
+              "DamageP1": 51.300087,
+              "DamageP2": 8.099991
+            },
+            {
+              "Round": 2,
+              "Weapon": 102,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 56,
+              "DamageP1": 49.319973,
+              "DamageP2": 45.9200439
+            },
+            {
+              "Round": 3,
+              "Weapon": 104,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 55,
+              "DamageP1": 65.50077,
+              "DamageP2": 58.185482
+            },
+            {
+              "Round": 4,
+              "Weapon": 118,
+              "HostFocused": true,
+              "ShotsP1": 17,
+              "ShotsP2": 18,
+              "DamageP1": 52.92,
+              "DamageP2": 53.279995
+            },
+            {
+              "Round": 5,
+              "Weapon": 119,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 55,
+              "DamageP1": 47.47504,
+              "DamageP2": 42.524765
+            },
+            {
+              "Round": 6,
+              "Weapon": 142,
+              "HostFocused": true,
+              "ShotsP1": 32,
+              "ShotsP2": 32,
+              "DamageP1": 48.001,
+              "DamageP2": 50.3987923
+            },
+            {
+              "Round": 7,
+              "Weapon": 171,
+              "HostFocused": true,
+              "ShotsP1": 48,
+              "ShotsP2": 49,
+              "DamageP1": 49.3298378,
+              "DamageP2": 49.6000481
+            }
+          ]
+        },
+        "client": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "30cb63b61fdff3bd546a53b8effec0582a8e24c2953d3a8e30c975d6772f92eb",
+          "selected": []
+        }
+      }
+    },
+    "qaInput100": {
+      "reportSha256": "2d09590e7727de240ea5352f48db669d4d428e2620b4bc4342807f2f9021dc64",
+      "roles": {
+        "host": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "6c79384216fc6a4a66d170a6342091f6db4597293cd5f2cdb5fa5fbf9475892f",
+          "selected": [
+            "INPUTTEST PASS weapon=103 shots=55/55 damage=51.30009/4.724995 focused=True",
+            "INPUTTEST PASS weapon=102 shots=55/55 damage=49.75997/45.91005 focused=True",
+            "INPUTTEST PASS weapon=104 shots=55/55 damage=66.52157/58.18549 focused=True",
+            "INPUTTEST PASS weapon=118 shots=17/18 damage=48.96/49.32 focused=True",
+            "INPUTTEST PASS weapon=119 shots=54/55 damage=47.24969/43.20012 focused=True",
+            "INPUTTEST PASS weapon=142 shots=32/32 damage=50.3988/48.001 focused=True",
+            "INPUTTEST PASS weapon=171 shots=48/48 damage=49.49984/48.92006 focused=True"
+          ],
+          "weapons": [
+            {
+              "Round": 1,
+              "Weapon": 103,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 55,
+              "DamageP1": 51.300087,
+              "DamageP2": 4.72499466
+            },
+            {
+              "Round": 2,
+              "Weapon": 102,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 55,
+              "DamageP1": 49.75997,
+              "DamageP2": 45.9100456
+            },
+            {
+              "Round": 3,
+              "Weapon": 104,
+              "HostFocused": true,
+              "ShotsP1": 55,
+              "ShotsP2": 55,
+              "DamageP1": 66.52157,
+              "DamageP2": 58.1854858
+            },
+            {
+              "Round": 4,
+              "Weapon": 118,
+              "HostFocused": true,
+              "ShotsP1": 17,
+              "ShotsP2": 18,
+              "DamageP1": 48.96,
+              "DamageP2": 49.3199959
+            },
+            {
+              "Round": 5,
+              "Weapon": 119,
+              "HostFocused": true,
+              "ShotsP1": 54,
+              "ShotsP2": 55,
+              "DamageP1": 47.2496872,
+              "DamageP2": 43.2001152
+            },
+            {
+              "Round": 6,
+              "Weapon": 142,
+              "HostFocused": true,
+              "ShotsP1": 32,
+              "ShotsP2": 32,
+              "DamageP1": 50.3988,
+              "DamageP2": 48.001
+            },
+            {
+              "Round": 7,
+              "Weapon": 171,
+              "HostFocused": true,
+              "ShotsP1": 48,
+              "ShotsP2": 48,
+              "DamageP1": 49.49984,
+              "DamageP2": 48.9200554
+            }
+          ]
+        },
+        "client": {
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "ExitCode": 0,
+          "Timeout": false,
+          "logSha256": "adaf504a0962bcad4e8df378e0b1e9b6ee1fe8137267077c740564ec5b47d100",
+          "selected": []
+        }
+      }
+    },
+    "laserControl": {
+      "reportSha256": "5350936779092b4290400144f46b70257fe758a57550a031661e7b85ee2eab8b",
+      "roles": {
+        "host": {
+          "Passed": false,
+          "FormalSavesUnchanged": true,
+          "ExitCode": -1,
+          "Timeout": false,
+          "logSha256": "0645dfa888a643428889936bfee10cd61d31adde4778e11bc893307d3536ef7d",
+          "selected": [
+            "2121=[2]",
+            "2121=[2]"
+          ]
+        },
+        "client": {
+          "Passed": false,
+          "FormalSavesUnchanged": true,
+          "ExitCode": -1,
+          "Timeout": false,
+          "logSha256": "9927310fc8072bdf9a8f0a7705c6bd6ffb3711570bce6662fed17235300b05e7",
+          "selected": []
+        }
+      }
+    },
+    "qaLaserv5": {
+      "reportSha256": "8c9cd5db371d295220afd98a9a6faf9b7c56d9ad1d4aec26d26751f2260cfae4",
+      "roles": {
+        "host": {
+          "Passed": false,
+          "FormalSavesUnchanged": true,
+          "ExitCode": -1,
+          "Timeout": false,
+          "logSha256": "6a1e4ba70077ef1a923ddbc1f2a784a8c1e71edd2dd1e367ef98413383b8e94d",
+          "selected": [
+            "PATCHFAIL GuestHitCooldown: HarmonyLib.HarmonyException: IL Compile Error (unknown location) ---> HarmonyLib.HarmonyException: IL Compile Error (unknown location) ---> "
+          ]
+        },
+        "client": {
+          "Passed": false,
+          "FormalSavesUnchanged": true,
+          "ExitCode": -1,
+          "Timeout": false,
+          "logSha256": "fba8e1c7ca47dbb6fc4beee6df7c0007f8369669911310cdc8a3d3a042cce991",
+          "selected": [
+            "PATCHFAIL GuestHitCooldown: HarmonyLib.HarmonyException: IL Compile Error (unknown location) ---> HarmonyLib.HarmonyException: IL Compile Error (unknown location) ---> "
+          ]
+        }
+      }
+    },
+    "qaHiddenEnd": {
+      "reportSha256": "404d115cfb5a16b8ee8b64129e381b0069ceaece0dfca82e4a5911b0d18af685",
+      "roles": {
+        "host": {
+          "Passed": false,
+          "FormalSavesUnchanged": true,
+          "ExitCode": -1,
+          "Timeout": false,
+          "logSha256": "ce3b2ce7e562db396436b0e7b3564780f1000049877c1597a5a5aa81f289768d",
+          "selected": []
+        },
+        "client": {
+          "Passed": false,
+          "FormalSavesUnchanged": true,
+          "ExitCode": -1,
+          "Timeout": false,
+          "logSha256": "1f6d7aca5774ec4bb99df8e4708ef227dbb24b954ef68e180a86e815ea76e4a1",
+          "selected": []
+        }
+      }
+    },
+    "qaRoom": {
+      "reportSha256": "2d3998922ad252b572322e321845a67de331a17aa990e68b4e8198078a67c189",
+      "roles": {
+        "host": {
+          "Passed": false,
+          "FormalSavesUnchanged": true,
+          "ExitCode": -1,
+          "Timeout": false,
+          "logSha256": "c5d5d378db5ea56168e92fd75bd1b36b2d06cf1e2b33605da8fa3d7f85441d44",
+          "selected": []
+        },
+        "client": {
+          "Passed": false,
+          "FormalSavesUnchanged": true,
+          "ExitCode": -1,
+          "Timeout": false,
+          "logSha256": "85c6ec6aab076479af50828cc7836c8ee31b005f7173787d79d4b44aa83eab2f",
+          "selected": []
+        }
+      }
+    },
+    "qaDual": {
+      "reportSha256": "2a0b588971304cf079e34746a0d031d43ca6243c8ce13554b1baf9c5644de523",
+      "roles": {
+        "dual": {
+          "Passed": false,
+          "FormalSavesUnchanged": true,
+          "ExitCode": -1,
+          "Timeout": false,
+          "logSha256": "d2beebabaa7d9703376dc50fe4b37daf3fd823a4e027bee6c9b126c84996a16f",
+          "selected": []
+        }
+      }
+    },
+    "qaEndRetry": {
+      "reportSha256": "c12699bbc7e53fcb0b195091da28ce51b6c2189b955dadd4cde62bc85e7beb62",
+      "roles": {
+        "host": {
+          "Passed": false,
+          "FormalSavesUnchanged": true,
+          "ExitCode": -1,
+          "Timeout": false,
+          "logSha256": "50fa4e40b7abb747ff021f1dfc7dc91c16e2c3a209d8a36d5915271ebc1ee454",
+          "selected": []
+        },
+        "client": {
+          "Passed": false,
+          "FormalSavesUnchanged": true,
+          "ExitCode": -1,
+          "Timeout": false,
+          "logSha256": "6ad6d4cda1546655b58ee92c69cba26221cfd0e7b345c56855c71e4e05d6b932",
+          "selected": []
+        }
+      }
+    }
+  }
+}

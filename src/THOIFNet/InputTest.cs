@@ -142,6 +142,8 @@ internal static class InputTest
                 session.Begin();
             }
             while(CoopSession.Starting || !session.RemoteReady || ActorContexts.Actors.Count!=2 || !ActorContexts.Actors[1].Ready || Boss.Instance==null || !Boss.Instance.InCombat) yield return null;
+            if(session.Lobby.Choices[0].Weapon!=weapons[round] || session.Lobby.Choices[1].Weapon!=weapons[round])
+                throw new InvalidOperationException($"INPUTTEST round {round+1} expected both weapons to be {weapons[round]}");
             if(round==0)
             {
                 var texts=Resources.FindObjectsOfTypeAll<UnityEngine.UI.Text>().Select(t=>new {t.name,t.text,t.enabled,t.gameObject.activeInHierarchy,Color=t.color.ToString(),Path=TextPath(t.transform)}).ToArray();
@@ -184,7 +186,10 @@ internal static class InputDamageTrace
 [HarmonyPatch(typeof(InputMgr),"Event",new[]{typeof(UnityEngine.InputSystem.InputAction.CallbackContext)})]
 internal static class IsolatedDeviceInput
 {
-    private static readonly bool Replaying=Plugin.Isolated && (Environment.GetCommandLineArgs().Contains("--thoifnet-hosttest") || Environment.GetCommandLineArgs().Contains("--thoifnet-clienttest"));
+    private static readonly bool Replaying=Plugin.Isolated &&
+        Environment.GetEnvironmentVariable("THOIFNET_DEMO_PLAY")!="1" &&
+        Environment.GetEnvironmentVariable("THOIFNET_MOVEMENT_MANUAL")!="1" &&
+        (Environment.GetCommandLineArgs().Contains("--thoifnet-hosttest") || Environment.GetCommandLineArgs().Contains("--thoifnet-clienttest"));
     private static bool Prefix()=>(!Replaying || HeroInteractionTest.CheckingElevator) &&
         (!RoundPresentation.Blocked || CoopSession.Starting);
 }

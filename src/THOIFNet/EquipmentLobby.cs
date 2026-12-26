@@ -179,7 +179,7 @@ internal sealed class EquipmentLobby
     internal void Tick()
     {
         EnsureWarm();
-        if(session.Host && BothReady && !session.InBattle && RoundPresentation.Enabled) session.Begin();
+        if(session.Host && BothReady && !session.InBattle && !CoopSession.Movement && RoundPresentation.Enabled) session.Begin();
     }
     internal void ResetExpedition()
     {
@@ -478,6 +478,17 @@ internal sealed class EquipmentLobby
         // token must be exactly one newer than the one it knows: anything else is a stale or
         // replayed Begin, which used to be accepted because the check compared the token to itself.
         if(revision!=Revision+1 || encounter.Boss!=Encounter.Boss || encounter.Challenge!=Encounter.Challenge || encounter.Stage!=Encounter.Stage || Warmed[Local]!=Revision) throw new InvalidDataException("Battle configuration was not prepared");
+#if THOIFNET_TEST
+        if(session.Pilot is {} pilot)
+        {
+            pilot.CheckConfiguration();
+            for(int i=0;i<2;i++)
+                if(!LoadoutSelection.Read(r).SameEquipment(Choices[i])) throw new InvalidDataException("Movement loadout changed");
+            if(r.AvailableBytes!=0) throw new InvalidDataException("Unexpected movement begin payload");
+            NewRound();
+            return;
+        }
+#endif
         Revision=revision;Warmed[0]=Warmed[1]=revision;
         for(var i=0;i<2;i++) {var value=LoadoutSelection.Read(r);if(EquipmentCatalog.Validate(value).Length>0) throw new InvalidDataException("Invalid battle loadout");Choices[i]=value;}
     }

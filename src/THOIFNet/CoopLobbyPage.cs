@@ -1,7 +1,7 @@
 using System;
 using LobbyRefreshState = (
     (THOIFNet.NetworkSession? Session, int Page, bool Connecting, bool Leaving, bool LeaveFailed) View,
-    (bool Connected, bool P1Ready, bool P2Ready, bool CanReady, bool CanKick, bool HostUnlocked, bool PairReady, bool PairStoreReady, bool Starting, byte BossHp, bool CanEditHp, bool SoloUnlocked) Room,
+    (bool Connected, bool P1Ready, bool P2Ready, bool CanReady, bool CanKick, bool HostUnlocked, bool PairReady, bool PairStoreReady, bool Starting, byte BossHp, THOIFNet.HeroRules Rules, bool CanEdit, bool SoloUnlocked) Room,
     (int Seconds, int Ping, int LocalPort, int RemotePort, string Status, string Notice) Footer,
     (bool Tint, bool Arrows, bool Outline, int Palette) Appearance);
 using System.Collections;
@@ -57,7 +57,8 @@ internal sealed class CoopLobbyPage : MonoBehaviour
     private Image paletteSwatch=null!;
     private InputField address=null!,hostPort=null!,guestPort=null!;
     private Focus create=null!,join=null!,ready=null!,kick=null!;
-    private Text hpValue=null!,soloLock=null!;
+    private Text hpValue=null!,soloLock=null!,challengeValue=null!,dlcValue=null!;
+    private Focus challenge=null!,dlc=null!;
     private Focus less=null!,more=null!,solo=null!;
     private readonly Seat[] seats=new Seat[2];
     private readonly CoopLobbyArt.Portrait[] previewPlayers=new CoopLobbyArt.Portrait[2];
@@ -284,12 +285,20 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         yield return null;
         BuildRoom(pages[(int)Page.Room]);
         var coop=pages[(int)Page.CoopSettings];
-        Rules(coop,101);
+        Rules(coop,101,21,-59);
         LeftLabel(coop,"lobby.bossHp",-125,139,262,44,28,ink,true);
         less=Button(coop,"lobby.less",40,139,54,46,()=>Plugin.Instance.Room!.ChangeBossHp(-1),out _);
         hpValue=Label(coop,null,139,139,130,46,30,ink,true);
         more=Button(coop,"lobby.more",238,139,54,46,()=>Plugin.Instance.Room!.ChangeBossHp(1),out _);
-        Label(coop,"lobby.hpRule",0,58,546,52,21,ink);
+        LeftLabel(coop,"lobby.challenge",-125,61,262,44,28,ink,true);
+        challenge=Button(coop,null,139,61,252,46,()=>Plugin.Instance.Room!.ToggleRule(HeroRules.Challenge),out challengeValue);
+        challenge.Hit.name="Challenge";
+        LeftLabel(coop,"lobby.dlc",-125,-19,262,44,28,ink,true);
+        dlc=Button(coop,null,139,-19,252,46,()=>Plugin.Instance.Room!.ToggleRule(HeroRules.Dlc),out dlcValue);
+        dlc.Hit.name="DLC";
+        Label(coop,"lobby.challengeRule",0,-96,682,36,21,ink);
+        Label(coop,"lobby.dlcRule",0,-132,682,36,21,ink);
+        Label(coop,"lobby.hpRule",0,-187,682,40,20,ink);
 
         var single=pages[(int)Page.Solo];
         soloLock=Label(single,"lobby.soloLocked",0,73,530,54,24,warning);
@@ -612,7 +621,7 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         LobbyRefreshState next=((session,(int)page,connecting,plugin.LeavingRoom,plugin.LeaveFailed),(connected,
             session?.P1Ready==true,session?.P2Ready==true,session?.CanToggleLobbyReady==true,session?.CanKick==true,
             session?.LobbyHostUnlocked==true,session?.LobbyPairReady==true,session?.Pair?.Ready==true,session?.StartingLobby==true,
-            session?.BossHp??Protocol.DefaultBossHp,session?.CanEditBossHp==true,DataMgr.UnlockHeroMode()),
+            session?.BossHp??Protocol.DefaultBossHp,session?.Rules??HeroRules.None,session?.CanEditRoomSettings==true,DataMgr.UnlockHeroMode()),
             (session?.LobbySeconds??0,session?.Ping??0,session?.LocalPort??0,connected && !session!.Host?session.RemotePort:0,
             plugin.Status,plugin.PairNotice),visual);
         if(lastRefresh==next && appearance!=null) return;
@@ -652,10 +661,14 @@ internal sealed class CoopLobbyPage : MonoBehaviour
         {
             var current=session!;
             hpValue.text=(current.BossHp/10f).ToString("0.0",CultureInfo.InvariantCulture)+"×";
-            less.Enabled=current.CanEditBossHp && current.BossHp>Protocol.MinBossHp;
-            more.Enabled=current.CanEditBossHp && current.BossHp<Protocol.MaxBossHp;
+            less.Enabled=current.CanEditRoomSettings && current.BossHp>Protocol.MinBossHp;
+            more.Enabled=current.CanEditRoomSettings && current.BossHp<Protocol.MaxBossHp;
             less.Hit.gameObject.SetActive(less.Enabled);
             more.Hit.gameObject.SetActive(more.Enabled);
+            challengeValue.text=ToggleLabel((current.Rules & HeroRules.Challenge)!=0);
+            dlcValue.text=ToggleLabel((current.Rules & HeroRules.Dlc)!=0);
+            challenge.Enabled=dlc.Enabled=current.CanEditRoomSettings;
+            challenge.Hit.color=dlc.Hit.color=challenge.Enabled?cream:new Color32(235,213,188,255);
             var localReady=current.Host?current.P1Ready:current.P2Ready;
             UpdateSeat(0,current,true,current.P1Ready);
             UpdateSeat(1,current,connected,current.P2Ready);

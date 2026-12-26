@@ -48,16 +48,6 @@ internal static class HeroEndgameTest
             }
         }
     }
-    private static readonly int[] lowHpEvents=new int[2];
-    [HarmonyPatch(typeof(EventManager),nameof(EventManager.ExecuteEvent))]
-    private static class LowHpEvent
-    {
-        private static void Prefix(EventId __0)
-        {
-            if(Enabled && Mode=="EndDeath" && __0==EventId.HpEqual1 && ActorContexts.Current is CoopActor actor)
-                lowHpEvents[actor.Id-1]++;
-        }
-    }
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DG.Tweening.Tween,string> tweenOrigins=new();
     [HarmonyPatch]
     private static class TraceTweenOrigin
@@ -239,8 +229,22 @@ internal static class HeroEndgameTest
         yield return Wait("both native camp actors ready",()=>Seen("camp-actors-"+!room.Host));
         if(Mode=="EndEmpty")
         {
+            var saves=BaseSingleTon<SaveManager>.Instance;
+            string savePath=Path.Combine(Plugin.SaveDirectory,"Save3.xml");
+            var before=File.ReadAllBytes(savePath);
+            AccessTools.Method(typeof(SaveManager),"WriteCurrentSave3Field").Invoke(saves,new object[]{"DefaultBGM","coop-save-probe"});
+            Check(before.SequenceEqual(File.ReadAllBytes(savePath)),"co-op blocks standalone Save3 field writes");
             if(!room.Host)
             {
+                var data=saves.CurSave1Data.Data;
+                data.上一轮自杀的营地=-1;
+                var openHead=pair.Store.Head;
+                PausePanel.Instance.立即结算();
+                yield return Wait("abandon cancel button",()=>DynamicPanel.Instance.ComfirmNoBtn.isActiveAndEnabled);
+                DynamicPanel.Instance.ComfirmNoBtn.onClick.Invoke();
+                yield return Wait("abandon dialog closed",()=>!DynamicPanel.Instance.ExistFrame && DynamicPanel.Instance.BtnClickCD<=0);
+                Check(data.上一轮自杀的营地==-1 && pair.Store.Head==openHead && pair.Store.Current!.Open!.Ending==null,
+                    "cancel leaves camp and pair progress unchanged");
                 PausePanel.Instance.立即结算();
                 yield return Wait("original abandon confirmation",()=>DynamicPanel.Instance.ComfrimYesBtn.isActiveAndEnabled);
                 DynamicPanel.Instance.ComfrimYesBtn.onClick.Invoke();
@@ -533,7 +537,13 @@ internal static class HeroEndgameTest
                     }
                     yield return Wait("ordinary native lethal hit",()=>b.Dead);
                     var survivor=a.Player.CurHP;
-                    int fragments=b.Player.SnowflakeFragment, lowBefore=lowHpEvents[1], survivorLow=lowHpEvents[0];
+                    int fragments=b.Player.SnowflakeFragment;
+                    int lowHpEvents=0, survivorEvents=0;
+                    void OnOwnerLow(object[] args) { if((Player)args[0]==b.Player) lowHpEvents++; }
+                    void OnSurvivorLow(object[] args) { if((Player)args[0]==a.Player) survivorEvents++; }
+                    var events=BaseSingleTon<EventManager>.Instance;
+                    using(a.Enter()) events.RegisterEvent(EventId.HpEqual1,OnSurvivorLow);
+                    using(b.Enter()) events.RegisterEvent(EventId.HpEqual1,OnOwnerLow);
                     b.Data.勇者模式禁疗=1; b.Player.DoubleCure=1;
                     Plugin.Log.LogInfo($"S6 before cooperative revival hp={b.Player.CurHP} fragment={fragments}");
                     yield return new WaitForSecondsRealtime(12);
@@ -544,7 +554,9 @@ internal static class HeroEndgameTest
                     yield return Wait("revival after resume",()=>!b.Dead);
                     Check(b.Player.CurHP==1 && a.Player.CurHP==survivor && a.LifelineAvailable,"resume revived only P2");
                     Plugin.Log.LogInfo($"S6 after cooperative revival hp={b.Player.CurHP} fragments={b.Player.SnowflakeFragment} individualLifeline={b.Data.复活次数}");
-                    Check(lowHpEvents[1]==lowBefore+1 && lowHpEvents[0]==survivorLow,"cooperative one-HP event only for revived owner");
+                    using(a.Enter()) events.UnRegisterEvent(EventId.HpEqual1,OnSurvivorLow);
+                    using(b.Enter()) events.UnRegisterEvent(EventId.HpEqual1,OnOwnerLow);
+                    Check(lowHpEvents==1 && survivorEvents==0,"cooperative one-HP event only for revived owner");
                     using(a.Enter()) ToolFun.ExecuteEvents("【消耗血量，99】");
                     Check(a.Dead && !b.Dead,"direct HP cost scoped to P1");
                     run.Shared.重开次数=0; b.Player.San值=100;
@@ -698,7 +710,7 @@ internal static class HeroEndgameTest
                         Player.AllStageNoHit=noHit;
                         var performance=Boss.Instance.Performance;
                         var method=AccessTools.Method(typeof(BossPerformanceBase),"InstantiateGo");
-                        var task=(Cysharp.Threading.Tasks.UniTask)method.Invoke(performance,null)!;
+                        var task=(Cysharp.Threading.Tasks.UniTask)method.Invoke(performance,new object?[]{null})!;
                         Player.AllStageNoHit=original;
                         var awaiter=task.GetAwaiter();
                         while(!awaiter.IsCompleted) yield return null;

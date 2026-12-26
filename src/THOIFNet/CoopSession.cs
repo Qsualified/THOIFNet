@@ -1,7 +1,11 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 
@@ -135,10 +139,7 @@ internal static class CoopSession
             StopActors();
             BaseSingleTon<BattleManager>.Instance.ClearEnemy();
             foreach (var boss in UnityEngine.Object.FindObjectsByType<Boss>(FindObjectsInactive.Include,FindObjectsSortMode.None))
-            {
-                PresentationBossCleanup.Close(boss.Performance);
-                UnityEngine.Object.Destroy(boss.gameObject);
-            }
+                PresentationBossCleanup.Destroy(boss);
             yield return new WaitForEndOfFrame();
             foreach (var actor in ActorContexts.Actors)
             {
@@ -211,6 +212,12 @@ internal static class CoopSession
     }
 
     internal static bool Active;
+    internal static bool Movement =>
+#if THOIFNET_TEST
+        NetworkSession.Instance?.Pilot!=null;
+#else
+        false;
+#endif
     internal static bool Host;
     internal static bool Starting;
     internal static bool Finished;
@@ -300,6 +307,13 @@ internal static class CoopSession
         StartStage();
     }
 
+    internal static void RestorePlayerBindings(SaveManager saves)
+    {
+        originalSaves!.Bind(saves);
+        Player.Data = originalPlayer!;
+        if (FuKaDaoJuPanel.m_Instance) FuKaDaoJuPanel.m_Instance.Data = originalPanel!;
+    }
+
     internal static void StopActors()
     {
         if (InHeroFlow) HeroRun.StopTracking();
@@ -339,7 +353,8 @@ internal static class CoopSession
         if(Host && ActorContexts.Actors.Count>0)
         {
             StopActors();
-            foreach(var boss in UnityEngine.Object.FindObjectsByType<Boss>(FindObjectsInactive.Include,FindObjectsSortMode.None)) {PresentationBossCleanup.Close(boss.Performance);UnityEngine.Object.Destroy(boss.gameObject);}
+            foreach(var boss in UnityEngine.Object.FindObjectsByType<Boss>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+                PresentationBossCleanup.Destroy(boss);
             yield return new WaitForEndOfFrame();
             // Leaving during this frame used to let Reload carry on: it re-configured the encounter
             // and drove a native scene change back into the battle after Leave had already cleaned
@@ -363,12 +378,21 @@ internal static class CoopSession
         }
         StopActors();
         var oldActors=ActorContexts.Actors.ToArray();
-        foreach(var actor in oldActors) if(actor.Root!=null) UnityEngine.Object.Destroy(actor.Root);
-        if(fromCamp)
+        foreach(var actor in oldActors)
+        {
+            if(!fromCamp && actor.Id==2 && !Movement) UnityEngine.Object.Destroy(actor.Data);
+            if(actor.Root!=null) UnityEngine.Object.Destroy(actor.Root);
+        }
+        // Old player callbacks bind their save on exit. Finish destruction before
+        // swapping the slot to the next battle's PlayerData.
+        if(fromCamp || oldActors.Length!=0)
         {
             yield return new WaitForEndOfFrame();
-            if(leaving || Plugin.Instance.LeavingRoom) {Starting=false;yield break;}
+            if(!Active || leaving || Plugin.Instance.LeavingRoom) {Starting=false;yield break;}
             ActorContexts.Reset();
+        }
+        if(fromCamp)
+        {
             Hero!.CampEntered = false;
             Hero.RestoreBindings();
         }
@@ -382,7 +406,8 @@ internal static class CoopSession
             sm.CurSave1Data.Data = bossData;
             Player.Data = bossData;
             if(FuKaDaoJuPanel.m_Instance) FuKaDaoJuPanel.m_Instance.Data = bossData;
-            EquipmentCatalog.Apply(bossData,NetworkSession.Instance?.Lobby.Choices[0]??EquipmentCatalog.Default,1);
+            int slot=Movement && !Host ? 1 : 0;
+            EquipmentCatalog.Apply(bossData,NetworkSession.Instance?.Lobby.Choices[slot]??EquipmentCatalog.Default,slot+1);
             UnityEngine.Object.Destroy(previous);
         };
         Time.timeScale=1;BattleMusic.Clear();EncounterFlow.Clear();
@@ -405,7 +430,8 @@ internal static class CoopSession
         if (Host && NetworkSession.Instance is {} room)
         {
             room.Send(Message.Result,w=>{w.Put(room.Epoch);w.Put(won);});
-            if(RoundPresentation.Enabled) RoundPresentation.Finish(won);
+            // The movement pilot drains guest physics before starting the result animation.
+            if(RoundPresentation.Enabled && !Movement) RoundPresentation.Finish(won);
         }
         Plugin.Log.LogInfo("Cooperative result: " + (won ? "WIN" : "DEFEAT"));
         Plugin.Instance.Status = Result;
@@ -415,8 +441,16 @@ internal static class CoopSession
     {
         var actor = ActorContexts.Resolve(player)!;
         actor.Initialized = true;
+        if(Movement) return;
         PlayerMarkers.Bind(actor.Id,Player.Spine.Anim);
         Plugin.Log.LogInfo("Actor " + actor.Id + " started: HP=" + player.CurHP);
+        if (HeroDualCombatBridge.HostSingleP1Active || HeroDualCombatBridge.GuestLocalCombatActive)
+        {
+            actor.Ready = true;
+            if (Hero is not {RestoringCamp:true}) Starting = false;
+            Plugin.Instance.Status = "勇者战斗 P" + actor.Id;
+            return;
+        }
         if (actor.Id == 1)
         {
             var level = (CampScene ?? HeroInFlow)?.Row ?? EncounterCatalog.Level;
@@ -438,19 +472,25 @@ internal static class CoopSession
         }
     }
 
-    private const float ReviveDelay=15f;
+    internal const float ReviveDelay=15f;
+    private static readonly AccessTools.FieldRef<Player,Coroutine?> postPhysics=AccessTools.FieldRefAccess<Player,Coroutine?>("postPhysics");
     private static readonly AccessTools.FieldRef<PlayerHeart,bool> lethalContact=AccessTools.FieldRefAccess<PlayerHeart,bool>("die");
 
     internal static void Die(Player player)
     {
         var actor = ActorContexts.Resolve(player)!;
+        if (actor == null) return;
         var hero = HeroInFlow;
         if (actor.Dead || hero?.Camp.Phase is CampPhase.Retrying or CampPhase.Terminal) return;
 #if THOIFNET_TEST
         ReviveAuditTest.Trace(actor,"die-entry");
 #endif
+#if THOIFNET_TEST
+        // ResolveHitAsync queues a static Animator callback. End it while this life still owns the rig.
+        if(NetworkSession.Instance?.Pilot is {Rescue:true}) player.重置受击动画();
+#endif
         // Enter before changing which living actor owns the ambient statics. This also
-        // covers DieFun calls where our death prefix runs before the actor prefix.
+        // covers DieFunAtOrigin calls where our death prefix runs before the actor prefix.
         using (actor.Enter())
         {
             actor.Dead = true;
@@ -476,7 +516,21 @@ internal static class CoopSession
         foreach (var collider in actor.DeathColliders) collider.enabled = false;
         foreach (var renderer in actor.DeathRenderers) renderer.enabled = false;
         foreach (var behaviour in actor.Root.GetComponentsInChildren<MonoBehaviour>()) behaviour.StopAllCoroutines();
+        // Like Player.OnDisable, release the stopped coroutine. BeginSupportStep
+        // starts AfterPlayerPhysics again on the first fixed step after revival.
+        postPhysics(player)=null;
         Plugin.Log.LogInfo("Actor " + actor.Id + " died; reviving in " + ReviveDelay + "s unless both are down");
+        if (HeroDualCombatBridge.DualActive && hero is {Level: >= 0} && ActorContexts.Actors.Count == 1)
+        {
+            HeroDualCombatBridge.RecordDeath(hero, Host);
+            BaseMonoSingleTon<GameManager>.Instance.CanOparte = true;
+            return;
+        }
+#if THOIFNET_TEST
+        // This process owns only one actor. The host waits for the completed hit before deciding.
+        if(NetworkSession.Instance?.Pilot is {Rescue:true}) return;
+        if(Host && ClownpiecePatternTest.LiveGuestTarget!=null) return;
+#endif
         // A simultaneous knock-out still ends the round; a lone death now only costs ReviveDelay.
         if (ActorContexts.Actors.All(a => a.Dead))
         {
@@ -489,7 +543,8 @@ internal static class CoopSession
         }
         else if (Host)
         {
-            if(InHeroFlow) BaseMonoSingleTon<GameManager>.Instance.CanOparte=true;
+            // BeginLethalDamage closes the shared gate in both modes. Only the fallen actor stays locked.
+            BaseMonoSingleTon<GameManager>.Instance.CanOparte=true;
             actor.Revival=Plugin.Instance.StartCoroutine(Revive(actor));
         }
     }
@@ -530,13 +585,8 @@ internal static class CoopSession
             Plugin.Instance.StopCoroutine(actor.Revival);
             actor.Revival=null;
         }
-        // PROTO B (evaluated): the native revive is Player.GZZY(), a private async void driven by the
-        // GZZY item and 蓬莱之药. Calling it by reflection was tried here. It is not a drop-in: it
-        // assumes the death path already ran (Die set, CanOparte false, shoot state exited), reads
-        // Data.复活次数, plays the native resurgence effect and waits on Task.Delay, and the two
-        // callers gate it on item state the co-op session does not set. Driving it would mean
-        // synthesising that whole precondition set, which is more coupling than the explicit list
-        // below. See docs/NATIVE-REUSE-0.5.3.md for the measured details.
+        // Player.ReviveAsync consumes the victim's native revival source. The
+        // 15-second cooperative revival must leave both players' items and counters intact.
 #if THOIFNET_TEST
         ReviveAuditTest.Trace(actor,"revive-before-scope");
 #endif
@@ -613,7 +663,9 @@ internal static class CoopSession
 
     internal static void Update()
     {
-        if (!Active || !Host || Starting || Finished || CampOverlay || ActorContexts.Actors.Count != 2) return;
+        if (!Active || !Host || Starting || Finished || CampOverlay) return;
+        bool single = HeroDualCombatBridge.HostSingleP1Active;
+        if (ActorContexts.Actors.Count != (single ? 1 : 2)) return;
         if(!RoundPresentation.Blocked) EncounterFlow.Update();
         WorldBulletSpeed=1;WorldDisarm=0;
         // Sprint and fly are read here because the state machine is static and only valid
@@ -626,6 +678,7 @@ internal static class CoopSession
                 var state=Player.CurrentState;
                 if(state!=null && (state.State==State.Sprint || state.State==State.Fly)) displacing=true;
             }
+        if (single) return;
 #if THOIFNET_TEST
         displacing|=HeroCampTest.HoldingOverlap;
 #endif
@@ -716,6 +769,9 @@ internal static class CoopSession
                 var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
                 foreach(var emitter in UnityEngine.Object.FindObjectsByType<Emitter>(FindObjectsSortMode.None))
                     if(emitter.gameObject.scene==scene && emitter.朝向目标方向) emitter.enabled=false;
+                // Eientei's robots still aim in LateUpdate after the Player target is retired.
+                foreach(var robot in UnityEngine.Object.FindObjectsByType<Robot2>(FindObjectsSortMode.None))
+                    if(robot.gameObject.scene==scene) robot.enabled=false;
             }
             if (hero.Level==-1)
             {
@@ -734,19 +790,31 @@ internal static class CoopSession
         BattlePanel.Instance.gameObject.SetActive(false);
         ClientSceneLogic.Clear();BattleMusic.Clear();EncounterFlow.Clear();PlayerCollision.Restore();
         var network=NetworkSession.Instance;
+#if THOIFNET_TEST
+        if(network?.Pilot is {MovingPlay:true} pilot) pilot.Stop();
+#endif
+        // Finish P2 cleanup while the personal save and actor mappings are still available.
+        if (!Host && HeroDualCombatBridge.Enabled && hero != null && ActorContexts.Primary is {Id: 2} guest)
+        {
+            StopActors();
+            if (guest.Root) UnityEngine.Object.Destroy(guest.Root);
+            while (guest.Player) yield return null;
+        }
         if(network!=null) {network.Inputs.Dispose();network.InBattle=false;network.RemoteReady=false;network.World.Clear();}
-        if(Host)
+        if(Host || Movement)
         {
             StopActors();
             // Homing bullets may update until scene unload. Retire the native enemy
             // registry before destroying the Boss objects referenced by its IEnemy entries.
             if (Mode==CoopMode.BossBattle || hero?.Level>=0) BaseSingleTon<BattleManager>.Instance.ClearEnemy();
             // Native Boss cleanup (e.g. Suika attraction) still accesses the living Player singleton.
-            foreach(var boss in UnityEngine.Object.FindObjectsByType<Boss>(FindObjectsInactive.Include,FindObjectsSortMode.None)) {PresentationBossCleanup.Close(boss.Performance);UnityEngine.Object.Destroy(boss.gameObject);}
+            foreach(var boss in UnityEngine.Object.FindObjectsByType<Boss>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+                PresentationBossCleanup.Destroy(boss);
             yield return new WaitForEndOfFrame();
         }
-        if(Host)
+        if(Host || Movement)
             foreach(var actor in ActorContexts.Actors) if(actor.Root!=null) UnityEngine.Object.Destroy(actor.Root);
+        if(Movement) yield return new WaitForEndOfFrame();
         if (hero != null)
         {
             // Player.OnDestroy runs in its owner's scope and rebinds that
@@ -804,9 +872,7 @@ internal static class CoopSession
         BattleExitTraceTest.Trace("CoopSession.Leave gates passed before save restore lastState="+lastWait);
 #endif
         var sm=BaseSingleTon<SaveManager>.Instance;
-        originalSaves!.Bind(sm);
-        Player.Data = originalPlayer!;
-        if (FuKaDaoJuPanel.m_Instance) FuKaDaoJuPanel.m_Instance.Data = originalPanel!;
+        RestorePlayerBindings(sm);
         var gm=BaseMonoSingleTon<GameManager>.Instance;gm.PracticeMode=originalPractice;gm.HeroMode=originalHero;gm.BossMake=originalBossMake;gm.Challenge=originalChallenge;
         BaseSingleTon<BattleManager>.Instance.Step=originalBattleStep;TaskId(gm)=originalTask;gm.CurTaskLevels=originalLevels;gm.CurLevelIndex=originalLevel;gm.CurPracticeGroupIndex=originalGroup;gm.CurPracticeStageIndex=originalStage;gm.CurIndex=originalIndex;gm.Cur=originalPracticeConfig;sm.SettingData.DRM=originalDrm;
         if (hero != null)
@@ -920,9 +986,13 @@ internal static class PlayerStartPatch
     private static void Prefix(Player __instance, out ActorScope __state)
     {
         __state = default;
-        if (!CoopSession.Active || !CoopSession.Host) return;
+        if (!CoopSession.Active || CoopSession.Movement) return;
+        int id = 1;
+        if (HeroDualCombatBridge.GuestLocalCombatActive) id = 2;
+        else if (!CoopSession.Host) return;
         if(ActorContexts.Primary!=null && ActorContexts.Primary.Player==null) ActorContexts.Reset();
-        var actor = ActorContexts.Resolve(__instance) ?? ActorContexts.Register(__instance, 1);
+        var actor = ActorContexts.Resolve(__instance) ?? ActorContexts.Register(__instance, id);
+        if (id == 2) actor.Data = CoopSession.RequireHeroFlow().Personal(2);
         __state = actor.Enter();
         if (CoopSession.CampScene != null || CoopSession.InHeroFlow)
         {
@@ -936,7 +1006,13 @@ internal static class PlayerStartPatch
     }
     private static void Postfix(Player __instance)
     {
-        if (CoopSession.Active && CoopSession.Host) CoopSession.PlayerStarted(__instance);
+        if (!CoopSession.Active) return;
+        if (HeroDualCombatBridge.GuestLocalCombatActive)
+        {
+            CoopSession.PlayerStarted(__instance);
+            return;
+        }
+        if (CoopSession.Host || CoopSession.Movement) CoopSession.PlayerStarted(__instance);
     }
     private static Exception? Finalizer(Exception? __exception, ActorScope __state)
     {
@@ -945,20 +1021,49 @@ internal static class PlayerStartPatch
     }
 }
 
-[HarmonyPatch(typeof(Player), nameof(Player.DieFun))]
+[HarmonyPatch(typeof(Player), "DieFunAtOrigin")]
 internal static class PlayerDeathPatch
 {
     private static bool Prefix(Player __instance, ref bool __result)
     {
         if (!CoopSession.Active) return true;
+#if THOIFNET_TEST
+        if(CoopSession.Movement && NetworkSession.Instance!.Pilot is not ({Rescue:true,Open:true} or {ClownpieceBaseline:true} or {ClownpiecePattern:true}))
+            throw new InvalidOperationException("Unexpected death during movement observation");
+#endif
         CoopSession.Die(__instance);
         __result = true;
         return false;
     }
 }
 
-[HarmonyPatch(typeof(SaveManager), nameof(SaveManager.SavePlayerData))]
-internal static class SessionSaveGuard { private static bool Prefix() => !CoopSession.Active; }
+// 1.0.96 also commits through TrySavePlayerData (scene changes) and
+// SaveUserSettings (pause). All three paths must leave the solo files alone.
+[HarmonyPatch(typeof(SaveManager), "TrySavePlayerDataCore")]
+internal static class SessionSaveGuard
+{
+    private static bool Prefix(ref bool __result)
+    {
+        if (!CoopSession.Active) return true;
+        __result = true; // The temporary graph needs no disk commit to continue.
+        return false;
+    }
+}
+
+// The gramophone and DLC3 retry tip can write Save3 outside TrySavePlayerDataCore.
+[HarmonyPatch(typeof(SaveManager),"WriteCurrentSave3Field")]
+internal static class SessionSave3Guard
+{
+    private static bool Prefix()=>!CoopSession.Active;
+}
+
+// The guest has no native Player.Instance to snapshot. Co-op progress is
+// already committed to the pair store, not the temporary single-player slot.
+[HarmonyPatch(typeof(HoreModeSettings), "OnApplicationQuit")]
+internal static class HeroQuitSaveGuard
+{
+    private static bool Prefix() => !CoopSession.Active;
+}
 
 [HarmonyPatch(typeof(BattleManager), "SaveBattleData")]
 internal static class FailedBossReturnSaveGuard
@@ -1007,13 +1112,20 @@ internal static class StageCompletionPatch
 [HarmonyPatch]
 internal static class WorldSpellStatus
 {
+#if THOIFNET_TEST
+    internal static bool BypassRawRead;
+#endif
     private static System.Collections.Generic.IEnumerable<System.Reflection.MethodBase> TargetMethods()
     {
         yield return AccessTools.PropertyGetter(typeof(Player),nameof(Player.EnemyBulletSpeedRate));
         yield return AccessTools.PropertyGetter(typeof(Player),nameof(Player.JiaoXie));
     }
     [HarmonyPriority(Priority.First)]
-    private static void Prefix(out bool __state)=>__state=CoopSession.Active && CoopSession.Host && ActorContexts.Current==null;
+    private static void Prefix(out bool __state)=>__state=CoopSession.Active && CoopSession.Host && ActorContexts.Current==null
+#if THOIFNET_TEST
+        && !(CoopSession.Movement && BypassRawRead)
+#endif
+        ;
     private static void Postfix(System.Reflection.MethodBase __originalMethod,bool __state,ref float __result)
     {
         if(__state) __result=__originalMethod.Name=="get_EnemyBulletSpeedRate"?CoopSession.WorldBulletSpeed:CoopSession.WorldDisarm;
@@ -1031,7 +1143,9 @@ internal static class EncounterCompletionPatch
     {
         if(!CoopSession.Active || !CoopSession.Host || !CoopSession.InBossFlow) return true;
         var boss=__instance.Instance;
-        if(boss!=CoopSession.MainBoss && boss.name.Replace("(Clone)","").Trim()!=EncounterCatalog.Level.bossId) return true;
+        if(boss==null) return true;
+        var main=CoopSession.MainBoss;
+        if(main!=null ? boss!=main : boss.name.Replace("(Clone)","").Trim()!=EncounterCatalog.Level.bossId) return true;
         CoopSession.Complete(true);__result=Array.Empty<object>().GetEnumerator();return false;
     }
 }
@@ -1040,7 +1154,16 @@ internal static class EncounterCompletionPatch
 internal static class PresentationBossCleanup
 {
     private static readonly System.Collections.Generic.HashSet<int> closed=new System.Collections.Generic.HashSet<int>();
-    internal static void Close(BossPerformanceBase performance) {performance.Close(true);closed.Add(performance.GetInstanceID());}
+    internal static void Destroy(Boss boss)
+    {
+        var performance=boss.Performance;
+        performance.Close(true);
+        closed.Add(performance.GetInstanceID());
+        // An interrupted entrance skips BossStageBase.Exit, which normally
+        // stops MoveToFirstPoint on the boss transform.
+        DG.Tweening.ShortcutExtensions.DOKill(boss.transform);
+        UnityEngine.Object.Destroy(boss.gameObject);
+    }
     private static bool Prefix(BossPerformanceBase __instance)
     {
         if(closed.Remove(__instance.GetInstanceID())) return false;
@@ -1056,6 +1179,32 @@ internal static class PresentationBossCleanup
 }
 
 
+// OnEnterAsync schedules a seven-second achievement check. It reads the current
+// save before calling UnlockedAchievement, even if the room has already closed.
+[HarmonyPatch]
+internal static class CampAchievementTimer
+{
+    private static MethodBase TargetMethod()
+    {
+        var enter=AccessTools.Method(typeof(Rabi.IntermissionManager),"OnEnterAsync");
+        var state=enter.GetCustomAttribute<AsyncStateMachineAttribute>().StateMachineType;
+        return AccessTools.Method(state,"MoveNext");
+    }
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        var code=instructions.ToList();
+        var schedule=AccessTools.Method(typeof(PETimer),nameof(PETimer.AddTimeTask));
+        var achievement=code.Single(i=>i.Calls(schedule));
+        achievement.opcode=OpCodes.Call;
+        achievement.operand=AccessTools.Method(typeof(CampAchievementTimer),nameof(Schedule));
+        return code;
+    }
+
+    private static int Schedule(PETimer timer,Action<int> callback,double delay,TimeUnit unit,int count) =>
+        CoopSession.Active ? 0 : timer.AddTimeTask(callback,delay,unit,count);
+}
+
 // Reuse the native arena initializer without running task/story introduction actions.
 // PracticeMode itself remains false for a whole encounter so native stages keep advancing.
 [HarmonyPatch]
@@ -1063,15 +1212,31 @@ internal static class EncounterArenaEntry
 {
     internal static bool Started;
     internal static bool Initializing => Started && !BaseSingleTon<BattleManager>.Instance.AlreadyReStart;
-    private static System.Reflection.MethodBase TargetMethod()=>AccessTools.Method(typeof(BattleManager),"<OnEnter>b__74_2");
+    private static MethodBase TargetMethod()
+    {
+        var enter=AccessTools.Method(typeof(BattleManager),"OnEnterAsync");
+        var state=enter.GetCustomAttribute<AsyncStateMachineAttribute>().StateMachineType;
+        var practice=AccessTools.Method(typeof(GameManager),nameof(GameManager.InitPractice));
+        // Find the practice callback by its call site. Compiler-generated names drift across game builds.
+        return PatchProcessor.ReadMethodBody(AccessTools.Method(state,"MoveNext"))
+            .Where(i=>i.Key==OpCodes.Ldftn)
+            .Select(i=>(MethodInfo)i.Value).Distinct()
+            .Single(callback=>callback.DeclaringType==typeof(BattleManager) &&
+                PatchProcessor.ReadMethodBody(callback).Any(i=>Equals(i.Value,practice)));
+    }
     private static bool Prefix()
     {
         if(!CoopSession.Active || !CoopSession.Host || !CoopSession.InBossFlow) return true;
         if(Plugin.Instance.LeavingRoom) return false;
+        StartPractice();
+        return false;
+    }
+    internal static void StartPractice()
+    {
         Started=true;
         // The native initializer sets this after both of its awaits have finished.
         BaseSingleTon<BattleManager>.Instance.AlreadyReStart=false;
-        BaseMonoSingleTon<GameManager>.Instance.InitPractice();return false;
+        BaseMonoSingleTon<GameManager>.Instance.InitPractice();
     }
 }
 

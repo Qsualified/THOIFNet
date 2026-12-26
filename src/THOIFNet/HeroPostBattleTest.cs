@@ -270,7 +270,7 @@ internal static class HeroPostBattleTest
                     SpellChange.Instance.QTimes=5;
                     actor.Player.FreeSpellCardTimes=1;
                     Check(normal.SkillReady(0),"dream diary cast ready");
-                    AccessTools.Method(typeof(PlayerNormal),"ReleaseSkill").Invoke(normal,new object[]{0});
+                    AccessTools.Method(typeof(PlayerNormal),"ReleaseSkill").Invoke(normal,new object[]{0,false});
                     Check(actor.UsedDreamDiary && d.QP.Times1>0,"native dream diary cast sets owner marker with uses left");
                 }
             }

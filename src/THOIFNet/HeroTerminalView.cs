@@ -89,8 +89,8 @@ internal static class HeroHotelNotice
     }
 }
 
-// The pause menu confirms with its original dialog. The ice machine uses
-// the immediate variant. Both native callbacks otherwise run solo Again.
+// Keep the native dialog, but defer all run changes until acceptance. In 1.0.99
+// the solo method records the abandoned camp before the user can cancel.
 [HarmonyPatch]
 internal static class HeroNativeAbandon
 {
@@ -98,17 +98,28 @@ internal static class HeroNativeAbandon
     private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
     {
         yield return AccessTools.Method(typeof(PausePanel),nameof(PausePanel.立即结算1));
-        yield return AccessTools.GetDeclaredMethods(typeof(PausePanel)).Single(m=>m.Name.StartsWith("<立即结算>b__",StringComparison.Ordinal));
+        yield return AccessTools.Method(typeof(PausePanel),nameof(PausePanel.立即结算));
     }
 
-    private static bool Prefix(PausePanel __instance)
+    private static bool Prefix(System.Reflection.MethodBase __originalMethod)
     {
         if(CoopSession.HeroInFlow is not HeroRun run) return true;
-        if(DynamicPanel.Instance.ExistFrame) previousClock(DynamicPanel.Instance)=0;
-        if(__instance.gameObject.activeInHierarchy) __instance.Hide();
-        AudioMgr.PlaySound(EnumBind.PlayerHit);
-        run.Endgame.Abandon(run);
+        if(__originalMethod.Name==nameof(PausePanel.立即结算))
+        {
+            DynamicPanel.Instance.CCCCD=0.1f;
+            DynamicPanel.Instance.ShowComfirm(110501,Accept,pause:true);
+        }
+        else Accept();
         return false;
+
+        void Accept()
+        {
+            if(CoopSession.HeroInFlow!=run || run.Leaving) return;
+            if(DynamicPanel.Instance.ExistFrame) previousClock(DynamicPanel.Instance)=0;
+            if(PausePanel.Instance.gameObject.activeInHierarchy) PausePanel.Instance.Hide();
+            AudioMgr.PlaySound(EnumBind.PlayerHit);
+            run.Endgame.Abandon(run);
+        }
     }
 }
 

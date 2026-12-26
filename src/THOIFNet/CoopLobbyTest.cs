@@ -112,8 +112,19 @@ internal static class CoopLobbyTest
         }
     }
 
+    // The pointer delay uses real time. BindMainButton also checks the menu's scaled clock.
+    internal static bool HeroButtonReady(MainMenuPanel menu)=>
+        menu.m_Step is 1 or 4 or 6 && menu.MainBtnList2[2].isActiveAndEnabled &&
+        DynamicPanel.Instance.EnterCD<=0 && NativeLobbyPage.Field<float>(menu,"m_ChangeCD")<=0 &&
+        !CoopLobbyPage.NativeModalOpen && !UIMgr.NeedReturn(menu.gameObject) &&
+        !(bool)AccessTools.Property(typeof(MainMenuPanel),"MenuBlocked").GetValue(menu);
+
     private static IEnumerator Open(MainMenuPanel menu)
     {
+        yield return Wait("native menu ready",()=>menu.m_Step>=0 && NativeLobbyPage.Field<float>(menu,"m_ChangeCD")<=0 && !CoopLobbyPage.NativeModalOpen);
+        InputMgr.IdleTime=0;
+        if(menu.m_Step is 0 or 2) menu.Step0_1();
+        yield return Wait("native Hero button",()=>HeroButtonReady(menu));
         var timer=System.Diagnostics.Stopwatch.StartNew();
         menu.MainBtnList2[2].Click();
         yield return Wait("native scrapbook prefab",()=>CoopLobbyPage.Instance?.Built==true);
@@ -160,6 +171,12 @@ internal static class CoopLobbyTest
         yield return new WaitForEndOfFrame();
         var corners=new Vector3[4];
         var page=CoopLobbyPage.Instance!;
+        if(name.EndsWith("-coop-settings"))
+        {
+            var settings=page.transform.Find("CoopSettings");
+            foreach(var button in new[]{"Challenge","DLC"})
+                Check(settings.Find(button).GetComponentInChildren<Text>().text==CoopText.Get("visual.on"),name+" displays "+button+" enabled");
+        }
         foreach(var label in page.GetComponentsInChildren<Text>())
         {
             if(label.text.Length==0) continue;
@@ -193,6 +210,7 @@ internal static class CoopLobbyTest
         var menu=MainMenuPanel.Instance;
         yield return Wait("main menu ready",()=>plugin.LobbyAvailable && menu.m_Step==0 &&
             NativeLobbyPage.Field<float>(menu,"m_ChangeCD")<=0);
+        InputMgr.IdleTime=0;
         menu.Step0_1();
         yield return Wait("main menu options",()=>menu.m_CurBtnListY?.Contains(menu.MainBtnList2[2])==true &&
             menu.MainBtnList2[2].gameObject.activeInHierarchy && modal.EnterCD<=0);
@@ -351,7 +369,7 @@ internal static class CoopLobbyTest
             Click("lobby.create");
             yield return Wait("new room listening",()=>plugin.Room is {Host:true});
             var session=plugin.Room!;
-            Check(session.BossHp==10 && session.CanEditBossHp,"new room starts at 1.0x");
+            Check(session.BossHp==10 && session.CanEditRoomSettings,"new room starts at 1.0x");
             session.ChangeBossHp(-9);
             session.ChangeBossHp(-1);
             Check(session.BossHp==1,"room HP minimum");
@@ -363,8 +381,17 @@ internal static class CoopLobbyTest
             Click("Tab2");
             yield return Wait("HP controls ready",()=>page.transform.Find("CoopSettings/lobby.more").gameObject.activeInHierarchy);
             Check(!page.transform.Find("Solo").gameObject.activeSelf,"room replaces solo with co-op settings");
+            Check(session.Rules==HeroRules.None,"new room defaults to native difficulty and base stages");
+            Click("Challenge");
+            Check(session.Rules==HeroRules.Challenge,"challenge toggle is independent");
+            Click("DLC");
+            Click("Challenge");
+            Check(session.Rules==HeroRules.Dlc,"DLC toggle is independent");
+            Click("Challenge");
+            Check(session.Rules==(HeroRules.Challenge|HeroRules.Dlc),"both room settings enabled");
             Click("lobby.more");
             Check(session.BossHp==11,"host edits room HP before guest arrives");
+            yield return null; // Render the new values after the lobby's next refresh.
             yield return Capture("host-coop-settings");
             InputMgr.RTD?.Invoke(1);
             Check(page.transform.Find("Room").gameObject.activeSelf,"room tab cycles from co-op settings to seats");
@@ -379,7 +406,9 @@ internal static class CoopLobbyTest
             Mark("p2-abort");
             yield return Wait("second countdown",()=>session.LobbySeconds>0);
             session.ChangeBossHp(1);
-            Check(!session.CanEditBossHp && session.BossHp==11,"readiness locks room HP");
+            session.ToggleRule(HeroRules.Dlc);
+            Check(!session.CanEditRoomSettings && session.BossHp==11 && session.Rules==(HeroRules.Challenge|HeroRules.Dlc),
+                "readiness locks HP and both route settings");
             Ready();
             yield return Wait("host cancellation",()=>session.LobbySeconds==0 && !session.P1Ready);
             Check(CoopSession.Hero==null,"host cancellation aborts countdown");
@@ -389,7 +418,7 @@ internal static class CoopLobbyTest
             yield return Wait("third countdown",()=>session.LobbySeconds>0);
             yield return Wait("guest disconnected",()=>!session.Connected && !session.P1Ready && !session.P2Ready && session.LobbySeconds==0);
             Check(CoopSession.Hero==null && plugin.Room==session,"disconnect aborts countdown and host stays listening");
-            Check(session.CanEditBossHp && session.BossHp==11,"unready host keeps the room HP");
+            Check(session.CanEditRoomSettings && session.BossHp==11,"unready host keeps the room HP");
             Mark("disconnect-abort");
             yield return Wait("replacement guest ready first",()=>session.P2Ready);
             yield return EnterReady();
@@ -431,8 +460,17 @@ internal static class CoopLobbyTest
             Mark("banned");
             yield return Wait("new room available",()=>Seen("new-room"));
             Join(port);
+            yield return Wait("guest settings available",()=>plugin.Room?.CanToggleLobbyReady==true);
+            Click("Tab2");
+            Click("Challenge");
+            Click("DLC");
+            yield return null;
+            yield return Capture("guest-coop-settings");
+            Click("Tab0");
             yield return EnterReady();
-            Check(plugin.Room!.BossHp==11 && !plugin.Room.CanEditBossHp,"guest receives read-only Boss HP");
+            plugin.Room!.ToggleRule(HeroRules.Challenge);
+            Check(plugin.Room.BossHp==11 && !plugin.Room.CanEditRoomSettings && plugin.Room.Rules==(HeroRules.Challenge|HeroRules.Dlc),
+                "guest receives read-only Boss HP and both rule switches");
             Check(plugin.Room!.Epoch==3,"new guest adopts the active lobby epoch");
             yield return Wait("first countdown and host badge",()=>plugin.Room!.LobbySeconds>0 && HostBadge(true));
             Ready();

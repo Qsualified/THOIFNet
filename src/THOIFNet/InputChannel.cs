@@ -12,16 +12,15 @@ internal static class InputIntent
 {
     internal static readonly AsyncLocal<uint> Edge=new AsyncLocal<uint>();
     internal static readonly AsyncLocal<uint> Epoch=new AsyncLocal<uint>();
-    internal static void Completed(bool done,uint edge,object owner)
-    {
-        if(done && CoopSession.Host && ActorContexts.Resolve(owner) is {Id:2} actor &&
-            NetworkSession.Instance is NetworkSession session && session.Epoch==Epoch.Value)
-            session.FinishSprint(edge,actor.Dead || CoopSession.Finished?ActionStatus.Cancelled:ActionStatus.Rejected);
-    }
 }
 [HarmonyLib.HarmonyPatch(typeof(PlayerNormal),"Sprint")]
 internal static class SprintIntentPatch
 {
+    internal static readonly HarmonyLib.AccessTools.FieldRef<PlayerNormal,bool> Pending=
+        HarmonyLib.AccessTools.FieldRefAccess<PlayerNormal,bool>("m_SprintInputPending");
+    internal static readonly Action<PlayerNormal> Clear=HarmonyLib.AccessTools.MethodDelegate<Action<PlayerNormal>>(
+        HarmonyLib.AccessTools.Method(typeof(PlayerNormal),"ClearSprintInput"));
+
     private static bool Prefix()
     {
         if(!CoopSession.Active || !CoopSession.Host || ActorContexts.Current?.Id!=2 ||
@@ -31,9 +30,22 @@ internal static class SprintIntentPatch
     }
 }
 
-[HarmonyLib.HarmonyPatch(typeof(PlayerJump),"Jump")]
+[HarmonyLib.HarmonyPatch(typeof(PlayerJump),"ExecuteJump")]
 internal static class JumpIntentPatch
 {
+    // A press may wait for interaction arbitration before entering the native landing buffer.
+    private static readonly Func<PlayerJump,bool> Press=HarmonyLib.AccessTools.MethodDelegate<Func<PlayerJump,bool>>(
+        HarmonyLib.AccessTools.PropertyGetter(typeof(PlayerJump),"HasPendingJump"));
+    private static readonly Func<PlayerJump,bool> Buffered=HarmonyLib.AccessTools.MethodDelegate<Func<PlayerJump,bool>>(
+        HarmonyLib.AccessTools.PropertyGetter(typeof(PlayerJump),"Buffered"));
+    private static readonly HarmonyLib.AccessTools.FieldRef<PlayerJump,bool> LedgePress=
+        HarmonyLib.AccessTools.FieldRefAccess<PlayerJump,bool>("bufferedDuringLedgeGrab");
+    private static readonly Func<PlayerJump,bool> LedgeActive=HarmonyLib.AccessTools.MethodDelegate<Func<PlayerJump,bool>>(
+        HarmonyLib.AccessTools.PropertyGetter(typeof(PlayerJump),"LedgeProbeActive"));
+    internal static readonly Action<PlayerJump> Clear=HarmonyLib.AccessTools.MethodDelegate<Action<PlayerJump>>(
+        HarmonyLib.AccessTools.Method(typeof(PlayerJump),"ClearJumpBuffer"));
+    internal static bool Pending(PlayerJump jump)=>Press(jump) || Buffered(jump) || (LedgePress(jump) && LedgeActive(jump));
+
     private static void Postfix()
     {
         if(CoopSession.Active && CoopSession.Host && ActorContexts.Current?.Id==2)

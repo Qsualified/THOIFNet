@@ -26,7 +26,7 @@ $gameExe = Get-ChildItem -LiteralPath $gameRoot -File -Filter '*.exe' |
 $dataDir = Get-ChildItem -LiteralPath $gameRoot -Directory -Filter '*_Data' | Select-Object -First 1
 $managed = Join-Path $dataDir.FullName 'Managed'
 $gameHash = (Get-FileHash -LiteralPath (Join-Path $managed 'Assembly-CSharp.dll')).Hash
-if ($gameHash -ne '3D75EA6939C9C939A94CA8024FAE29ED31D0594E90FB52D4CBE3B3B84824A7BB') {
+if ($gameHash -ne '80CB9821BAEA5DF435AD1708D90372DFC0254AF451FFB7A4006D2CC6F2E1974B') {
     throw "Unsupported game assembly: $gameHash"
 }
 

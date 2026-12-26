@@ -29,8 +29,8 @@ internal static class BattleOpeningTest
     // Mono's Stopwatch starts from a process-local origin. Windows QPC is shared
     // by both isolated game processes on this machine.
     [DllImport("kernel32.dll")] private static extern int QueryPerformanceCounter(out long value);
-    [DllImport("kernel32.dll")] private static extern int QueryPerformanceFrequency(out long value);
-    private static long Timestamp() {QueryPerformanceCounter(out var value);return value;}
+    [DllImport("kernel32.dll")] internal static extern int QueryPerformanceFrequency(out long value);
+    internal static long Timestamp() {QueryPerformanceCounter(out var value);return value;}
 
     internal static void Bind(int actor,SkeletonAnimation rig)
     {

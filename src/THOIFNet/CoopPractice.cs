@@ -45,6 +45,12 @@ internal static class CoopPractice
     [HarmonyPrefix,HarmonyPatch(typeof(PausePanel),nameof(PausePanel.InitPracticePage))]
     private static bool Init(PausePanel __instance)
     {
+        // The pilot owns one fixed stage. The temporary Save2 has no solo unlock table.
+        if(CoopSession.Movement)
+        {
+            __instance.PracticePageAnim.gameObject.SetActive(false);
+            return false;
+        }
         if(!Active) return true;
         var panel=__instance;
         var room=NetworkSession.Instance!;
@@ -188,7 +194,7 @@ internal static class CoopPractice
     {
         private static IEnumerable<MethodBase> TargetMethods()
         {
-            foreach(var name in new[]{"XDown","MoveH","MoveV"})
+            foreach(var name in new[]{"XDown","MoveH","MoveVWithFeedback"})
                 yield return AccessTools.Method(typeof(PausePanel),name);
         }
 

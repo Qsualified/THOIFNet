@@ -185,6 +185,9 @@ internal sealed class HeroFixedView
         state.Put(tc ? tutorialKeys.GetValue(tc!,_=>throw new InvalidOperationException("原生教学缺少资源键")) : "");
         if(tc)
         {
+#if THOIFNET_TEST
+            if(tc!=publishedTutorial) Plugin.Log.LogInfo($"HERO TUTORIAL host {tc!.name} mask={tc.TryGetComponent<Image>(out _)}");
+#endif
             int index=tutorialPage(tc!);
             state.Put(tc!.Sprites[index]);
             state.Put(tc.Prefabs!=null && index<tc.Prefabs.Count ? tc.Prefabs[index]??"" : "");
@@ -223,8 +226,10 @@ internal sealed class HeroFixedView
         publishedRoom=room;publishedEpoch=room.Epoch;publishedSpeaking=speaking;
         publishedBalloon=balloon;publishedSpeaker=speaker;publishedTutorial=tc;
         var body=tc?tc!.transform.GetChild(0):null;
+        // TC.FadeMask only fades a root Image when the prefab has one.
+        float background=tc && tc!.TryGetComponent<Image>(out var mask) ? mask.color.a : 0f;
         var sample=new HeroViewMotion(rate,defeat,fade,(byte)Math.Max(0,selectionAlpha),body?body!.localScale.x:1f,
-            tc?tc!.GetComponent<Image>().color.a:0f,body?HeroDialogueView.Opacity(body!):(byte)255,
+            background,body?HeroDialogueView.Opacity(body!):(byte)255,
             speaking?HeroDialogueView.Opacity(native.transform):(byte)255);
         bool refresh=initialMotion>0 || Time.unscaledTime>=refreshMotionAt;
         if(initialMotion>0) initialMotion--;
@@ -366,6 +371,9 @@ internal sealed class HeroFixedView
             mirroredTutorials.Add(tutorial);
             tutorialBody=tutorial.transform.GetChild(0);
             tutorialBackground=tutorial.GetComponent<Image>();
+#if THOIFNET_TEST
+            Plugin.Log.LogInfo($"HERO TUTORIAL guest {tutorialKey} mask={tutorialBackground!=null}");
+#endif
             toUi=default;
             if(tutorial.MV) tutorial.video.SetDirectAudioVolume(0,AudioMgr.GlobalVolume*AudioMgr.MusicVolume*2.5f);
         }
@@ -431,8 +439,8 @@ internal sealed class HeroFixedView
             var target=((float)motion.TutorialScale,motion.TutorialBackground,motion.TutorialAlpha/255f,
                 motion.DialogueAlpha/255f,motion.SelectionAlpha/255f);
             if(toUi==target) return;
-            var body=tutorial?tutorial!.transform.GetChild(0):null;
-            fromUi=(body?body!.localScale.x:1f,tutorial?tutorial!.GetComponent<Image>().color.a:0f,
+            var body=tutorialBody;
+            fromUi=(body?body!.localScale.x:1f,tutorialBackground?tutorialBackground!.color.a:0f,
                 body?HeroDialogueView.Opacity(body!)/255f:1f,dialogue?HeroDialogueView.Opacity(dialogue!.transform)/255f:1f,
                 selectionVisible && camp.GuestSelection?HeroDialogueView.Opacity(camp.GuestSelection!.transform)/255f:1f);
             toUi=target;
@@ -644,10 +652,12 @@ internal sealed class HeroFixedView
                 var body=tutorialBody!;
                 var scale=Vector3.one*Mathf.Lerp(fromUi.Scale,toUi.Scale,t);
                 if(!body.localScale.Equals(scale)) body.localScale=scale;
-                var back=tutorialBackground!;
-                var color=back.color;
-                var alpha=Mathf.Lerp(fromUi.Background,toUi.Background,t);
-                if(color.a!=alpha) {color.a=alpha;back.color=color;}
+                if(tutorialBackground)
+                {
+                    var color=tutorialBackground!.color;
+                    var alpha=Mathf.Lerp(fromUi.Background,toUi.Background,t);
+                    if(color.a!=alpha) {color.a=alpha;tutorialBackground.color=color;}
+                }
                 HeroDialogueView.Alpha(body,Mathf.Lerp(fromUi.TutorialAlpha,toUi.TutorialAlpha,t));
             }
         }
