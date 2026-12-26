@@ -229,6 +229,18 @@ internal sealed class HeroRun
     }
 
     internal PlayerData Personal(int owner) => owners[owner - 1].Slot.Data;
+
+    // The guest movement actor temporarily borrows the native singletons.
+    // A trade page can own the P2 slot while the surrounding world still uses P1.
+    internal HeroSaveBindings BoundSave => sm.CurSave1Data == owners[0].Slot ? owners[0] :
+        sm.CurSave1Data == owners[1].Slot ? owners[1] : new HeroSaveBindings(sm);
+
+    internal HeroSaveBindings CopyGuestCampSave()
+    {
+        var previous = BoundSave;
+        try { return owners[1].CampCopy(sm); }
+        finally { previous.Bind(sm); }
+    }
     internal ref int OwnerUniqueIdIndex(int owner) => ref owners[owner - 1].Current3.m_UniqueIDIndex;
     private static bool CampPerformance(string key) =>
         key.StartsWith("勇者模式演出",StringComparison.Ordinal) || key=="解锁香薰演出";
@@ -469,12 +481,13 @@ internal static class HeroChasingSpiritScaleTargets
     }
 }
 
-// BossDes is broadcast in the same frame as retirement. The old BanLing is
-// still subscribed until OnDestroy and would schedule fades on its dead trail.
+// Again broadcasts BossDes while Youmu's old spirit can still be active.
+// Its trail and scale targets are destroyed before Hide's first tween update.
 [HarmonyPatch(typeof(BanLing), "BossDes")]
 internal static class HeroRetiredSpiritFade
 {
-    private static bool Prefix(BanLing __instance) => !CoopSession.HeroHooksActive || __instance.isActiveAndEnabled;
+    private static bool Prefix(BanLing __instance) => !CoopSession.HeroHooksActive ||
+        __instance.isActiveAndEnabled && CoopSession.HeroInFlow?.Camp.Phase != CampPhase.Retrying;
 }
 
 // Again clears native targets before the hidden boss dialogue and rebuilds

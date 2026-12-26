@@ -28,7 +28,7 @@ internal static class HeroEncounter
         if(CoopSession.Host && CoopSession.HeroInFlow is HeroRun run)
         {
             var room=NetworkSession.Instance!;
-            room.Send(Message.HeroEncounterTip,w=>{w.Put(room.Epoch);w.Put(run.Shared.CurData3);});
+            room.Send(Message.HeroEncounterTip,w=>{w.Put(room.Epoch);w.Put(run.Shared.CurData3);w.Put(false);});
         }
         return Object.Instantiate(prefab,parent);
     }
@@ -97,10 +97,21 @@ internal static class HeroEncounterBuff
     private static void Postfix(BattleEvent1 __instance)
     {
         if(!CoopSession.Host || !CoopSession.HeroHooksActive) return;
-        if (HeroDualCombatBridge.HostSingleP1Active) return;
-        var guest=ActorContexts.Actors[1];
-        using(guest.Enter())
-            foreach(var buff in __instance.BuffList) guest.Player.BuffContainer.TryAddBuff(buff,guest.Player);
+        if (HeroDualCombatBridge.HostSingleP1Active)
+        {
+            // CreateTip(false) re-creates the controller on retry without its
+            // warning. Announce the actual native grant, not the warning.
+            var room=NetworkSession.Instance!;
+            var row=CoopSession.RequireHeroFlow().Shared.CurData3;
+            room.Send(Message.HeroEncounterTip,w=>{w.Put(room.Epoch);w.Put(row);w.Put(true);});
+        }
+        else if (ActorContexts.Actors.Count==2) Apply(__instance,ActorContexts.Actors[1]);
+    }
+    internal static void Apply(BattleEvent1 effect,CoopActor actor)
+    {
+        if (effect.BuffList==null) return;
+        using(actor.Enter())
+            foreach(var buff in effect.BuffList) actor.Player.BuffContainer.TryAddBuff(buff,actor.Player);
     }
 }
 

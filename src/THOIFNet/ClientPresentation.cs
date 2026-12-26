@@ -6,6 +6,7 @@ using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace THOIFNet;
 
@@ -25,6 +26,11 @@ internal static class ClientBattlePatch
         if(Plugin.Instance.LeavingRoom || NetworkSession.Instance is not {Connected:true} room)
         {
             CoopSession.Starting=false;
+            return false;
+        }
+        if (HeroDualCombatBridge.ArenaActive)
+        {
+            HeroDualCombatBridge.SpawnArenaGuest(room);
             return false;
         }
         if (HeroDualCombatBridge.Enabled && CoopSession.HeroInFlow is { Level: >= 0 } run)
@@ -193,6 +199,19 @@ internal static class ClientSceneLogic
         SceneEnvironment.Loaded(scene);
         if(!CoopSession.Active) return;
         bool coopScene=EncounterCatalog.BattleScene(scene);
+        // ChangeScenePrucedure attaches the UI camera only after scene cleanup and
+        // preload. The new scene can already render while LoadingPanel is visible.
+        if(coopScene && mode==UnityEngine.SceneManagement.LoadSceneMode.Single && LoadingPanel.Instance &&
+            (CoopSession.Starting || LoadingPanel.Instance.gameObject.activeInHierarchy))
+        {
+            var main=Camera.main;
+            var ui=BaseMonoSingleTon<GameManager>.Instance.UiCamera;
+            if(main && main.gameObject.scene==scene && ui && ui!=main)
+            {
+                var stack=main.GetUniversalAdditionalCameraData().cameraStack;
+                if(stack!=null && !stack.Contains(ui)) stack.Add(ui);
+            }
+        }
         if(coopScene) CoopPauseMenu.PrepareWhileLoading();
         if(coopScene && CoopSession.HeroInFlow is {Level:>=0} hero) hero.FixedView.PrewarmVictories();
         if(CoopSession.Host && !CoopSession.Movement) return;
@@ -323,8 +342,6 @@ internal static class SecondarySpellHudPatch
 
 internal static class CoopCamera
 {
-    private static int targetFrame=-1;
-    private static Vector3 target;
     internal static void SnapCamp()
     {
         var follow=CameraFollow.Instance;
@@ -339,47 +356,52 @@ internal static class CoopCamera
         camera.transform.position=cameraPosition+shift;
     }
 
-    private static readonly Func<Player,Vector3> FollowPosition=AccessTools.MethodDelegate<Func<Player,Vector3>>(
+    internal static readonly Func<Player,Vector3> RenderPosition=AccessTools.MethodDelegate<Func<Player,Vector3>>(
+        AccessTools.PropertyGetter(typeof(Player),"RenderPosition"));
+    internal static readonly Func<Player,Vector3> FollowPosition=AccessTools.MethodDelegate<Func<Player,Vector3>>(
         AccessTools.PropertyGetter(typeof(Player),"CameraFollowPosition"));
     internal static Vector3 TargetPosition(Vector3 native)
     {
-        if(!CoopSession.Active || !CoopSession.Host || CoopSession.Starting) return native;
-        if(HeroDualCombatBridge.HostSingleP1Active && ActorContexts.Primary is { } host &&
-            HeroDualCombatSync.LiveGuestTarget is Transform peer)
-            return host.Dead ? peer.position : (FollowPosition(host.Player) + peer.position) * .5f;
-        if(ActorContexts.Actors.Count!=2) return native;
-        if (CoopSession.CampScene?.CampEntered==true) return FollowPosition(ActorContexts.Actors[0].Player);
-        if(targetFrame==Time.frameCount) return target;
-        targetFrame=Time.frameCount;var count=0;target=Vector3.zero;
-        foreach(var actor in ActorContexts.Actors) if(!actor.Dead) {target+=FollowPosition(actor.Player);count++;}
-        target=count>0?target/count:native;
-        return target;
+        if (!CoopSession.Active || !CoopSession.Host || CoopSession.Starting || CoopSession.Movement ||
+            ActorContexts.Primary is not { } host || !host.Player) return native;
+        if (!host.Dead) return FollowPosition(host.Player);
+        if (HeroDualCombatSync.LiveGuestTarget is Transform peer) return peer.position;
+        if (ActorContexts.Actors.Count == 2 && ActorContexts.Actors[1] is { Dead:false } other && other.Player)
+            return FollowPosition(other.Player);
+        return native;
     }
-    internal static void Update()
+
+    internal static bool InCombat => CoopSession.Active && !CoopSession.Starting && !CoopSession.Finished &&
+        !CoopSession.Movement && (CoopSession.InHeroFlow
+            ? CoopSession.HeroInFlow is { Level: >= 0, Leaving:false, Camp.Phase:CampPhase.Fighting }
+            : CoopSession.Mode == CoopMode.BossBattle && !RoundPresentation.Blocked);
+
+    internal static BattleFocus Capture(CameraFollow follow, Camera camera)
     {
-        if(!CoopSession.Active || CoopSession.Starting || CoopSession.CampScene?.CampEntered==true) return;
-        if(HeroDualCombatBridge.DualActive)
-        {
-            // Each peer can only constrain its own player to the shared view.
-            if(CoopSession.HeroInFlow?.Camp.Phase!=CampPhase.Fighting || ActorContexts.Actors.Count!=1 ||
-                !CoopSession.Host && (!HeroDualCombatBridge.GuestLocalCombatActive ||
-                    NetworkSession.Instance?.World.CampViewReady!=true)) return;
-        }
-        else if(!CoopSession.Host || ActorContexts.Actors.Count!=2) return;
-        if(Player.CurrentState?.State!=State.Normal || Camera.main==null) return;
-        var camera=Camera.main;var position=CameraFollow.Instance.transform.position;
-        var halfWidth=camera.orthographicSize*camera.aspect;
-        foreach(var actor in ActorContexts.Actors)
-        {
-            if(actor.Dead) continue;
-            var p=actor.Player.transform.position;
-            p.x=Mathf.Clamp(p.x,position.x-halfWidth+1,position.x+halfWidth-1);
-            actor.Player.transform.position=p;
-        }
+        var boss = Boss.Instance;
+        if (!InCombat || !boss || !boss.InCombat || boss.Die || boss.Nexting || !boss.isActiveAndEnabled ||
+            !follow || !follow.IsFollow || follow.Performance || follow.PageShow || follow.Des ||
+            !camera || !camera.orthographic || camera.aspect <= 0 || camera.orthographicSize <= 0)
+            return default;
+
+        var center = boss.中心点 ? boss.中心点.position : boss.transform.position;
+        var walls = HeroCamp.Walls;
+        float left = follow.GetL(walls.z), right = follow.GetR(walls.w);
+        if (left > right || walls.y > walls.x || follow.XRange.x > follow.XRange.y ||
+            follow.YRange.x > follow.YRange.y) return default;
+        // Some stage scripts park an inactive boss high above the arena.
+        if (walls.x > walls.y && (center.y > walls.x + camera.orthographicSize ||
+            center.y < walls.y - camera.orthographicSize)) return default;
+        return new BattleFocus {
+            BossX = center.x, BossY = center.y, MaxSize = Mathf.Max(camera.orthographicSize, follow.FovRange.y),
+            Left = left, Right = right, Bottom = walls.y, Top = walls.x,
+            MinX = follow.XRange.x, MaxX = follow.XRange.y, MinY = follow.YRange.x, MaxY = follow.YRange.y
+        };
     }
 }
 
-// Change only the native follow target; keep its bounds, zoom and cinematic rules.
+// Keep native follow and scripted shots. WorldReplication frames each player
+// with the current boss only during playable battle frames.
 [HarmonyPatch(typeof(CameraFollow),"StepFollow")]
 internal static class CoopCameraTarget
 {
@@ -424,8 +446,9 @@ internal static class ClientSceneAnimationQueue
 internal static class CoopPausePanel
 {
     internal static bool BlocksOpen => HeroDualCombatBridge.DualActive &&
-        (HeroDualCombatBridge.WaitingForResult || HeroDualCombatBridge.TeamDown ||
-            CoopSession.HeroInFlow?.Camp.Phase != CampPhase.Fighting);
+        (HeroDualCombatBridge.WaitingForResult || HeroDualCombatBridge.TeamDown || EncounterFlow.Frozen ||
+            (HeroDualCombatBridge.ArenaActive ? !HeroDualCombatBridge.ArenaFighting :
+                CoopSession.HeroInFlow?.Camp.Phase != CampPhase.Fighting));
     private static readonly AccessTools.FieldRef<PanelBase,bool> showing=AccessTools.FieldRefAccess<PanelBase,bool>("m_ShowDuration");
     private static readonly AccessTools.FieldRef<PanelBase,bool> hiding=AccessTools.FieldRefAccess<PanelBase,bool>("m_HideDuration");
     private static readonly AccessTools.FieldRef<PanelBase,float> hideCd=AccessTools.FieldRefAccess<PanelBase,float>("HideCD");

@@ -141,9 +141,14 @@ internal static class HeroRemoteOwnerVitals
         yield return AccessTools.PropertySetter(typeof(PlayerData), nameof(PlayerData.HeroLevel));
     }
 
-    private static Player? OwnerPlayer() =>
-        HeroOwnerScope.ActiveOwner?.OwnerId == 2 && CoopSession.Host && ActorContexts.Actors.Count == 1
-            ? null : Player.Instance;
+    private static Player? OwnerPlayer()
+    {
+        // TradeState updates the mirrored inventory, not the movement-only P2.
+        if (HeroDualCamp.Guest is { } guest && ActorContexts.Current != guest) return null;
+        if (HeroOwnerScope.ActiveOwner?.OwnerId == 2 && CoopSession.Host && ActorContexts.Actors.Count == 1)
+            return null;
+        return Player.Instance;
+    }
 
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
@@ -883,7 +888,7 @@ internal static class HeroStageExperience
     }
     private static void Grant(Player player,float next)
     {
-        if (!CoopSession.HeroHooksActive) { player.CurExp=next; return; }
+        if (!CoopSession.HeroHooksActive && !HeroDualCombatBridge.ArenaActive) { player.CurExp=next; return; }
         float gain=next-player.CurExp;
         foreach (var actor in ActorContexts.Actors)
             using(actor.Enter()) actor.Player.CurExp+=gain;
@@ -926,10 +931,6 @@ internal static class HeroGuestBattleGrowth
         battle.CurHp=d.CurHp1; battle.CurHpClip=d.CurHpClip1;
         battle.CurLevel=d.CurLevelSave1; battle.CurExp=d.CurExp1;
         return true;
-    }
-    private static void Postfix(Player __instance, bool __runOriginal)
-    {
-        if (__runOriginal) HeroDualCombatBridge.Prepared(__instance);
     }
     private static Exception? Finalizer(Exception? __exception,(bool,float,int,int,float) __state)
     {

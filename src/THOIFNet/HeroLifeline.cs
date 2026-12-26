@@ -13,11 +13,13 @@ namespace THOIFNet;
 internal sealed class HeroLifeline : SynchronizationContext
 {
     private readonly CoopActor owner;
-    private readonly HeroRun run;
+    private readonly HeroRun? run;
+    private readonly uint epoch;
     private readonly SynchronizationContext unity;
-    private HeroLifeline(CoopActor owner,HeroRun run,SynchronizationContext unity)
+    private HeroLifeline(CoopActor owner,HeroRun? run,SynchronizationContext unity)
     {
         this.owner=owner; this.run=run; this.unity=unity;
+        epoch=NetworkSession.Instance?.Epoch ?? 0;
     }
 
     private static IEnumerable<MethodBase> TargetMethods()
@@ -36,7 +38,7 @@ internal sealed class HeroLifeline : SynchronizationContext
             // A local guest has its own native GZZY flag. It only needs the
             // pause and lifetime checks, never a swap with the host's actors.
             previousAvailable=null;
-            if (CoopSession.Host)
+            if (CoopSession.Host && context.run != null)
             {
                 var battle=BaseSingleTon<BattleManager>.Instance;
                 previousAvailable=battle.GZZY;
@@ -65,8 +67,10 @@ internal sealed class HeroLifeline : SynchronizationContext
             else Resume();
         },null);
 
-        bool Valid()=>CoopSession.HeroInFlow==run && !run.Leaving && !Plugin.Instance.LeavingRoom &&
-            run.Camp.Phase is not (CampPhase.Terminal or CampPhase.Retrying or CampPhase.Rewards) &&
+        bool Valid()=>!Plugin.Instance.LeavingRoom && (run == null
+            ? HeroDualCombatBridge.ArenaFighting && NetworkSession.Instance?.Epoch == epoch
+            : CoopSession.HeroInFlow==run && !run.Leaving &&
+                run.Camp.Phase is not (CampPhase.Terminal or CampPhase.Retrying or CampPhase.Rewards)) &&
             (CoopSession.Host || HeroDualCombatBridge.GuestLocalCombatActive) &&
             owner.Player && !owner.Dead && ActorContexts.Actors.Contains(owner);
         void Resume()
@@ -86,7 +90,8 @@ internal sealed class HeroLifeline : SynchronizationContext
     private static void Prefix(Player __instance,out Binding __state)
     {
         __state=default;
-        if(CoopSession.HeroInFlow is not HeroRun run ||
+        var run=CoopSession.HeroInFlow;
+        if(run == null && !HeroDualCombatBridge.ArenaFighting ||
             (!CoopSession.Host && !HeroDualCombatBridge.GuestLocalCombatActive) ||
             ActorContexts.Resolve(__instance) is not CoopActor owner) return;
         var current=Current as HeroLifeline;

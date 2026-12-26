@@ -621,10 +621,9 @@ internal static class FrontendTest
             yield return Capture("combat-r1");Diagnostics.Capture("frontend-combat.json");
             // Dash pass-through runs here: the host owns both native Players during live combat.
             yield return CoopSession.PassThroughTest(ActorContexts.Actors[0],ActorContexts.Actors[1]);
-            // The sprint state clears on a later frame, so wait for it before asserting restore.
-            var restoreDeadline=Time.realtimeSinceStartup+2;
-            while(PlayerCollision.PassingThrough && Time.realtimeSinceStartup<restoreDeadline) yield return null;
-            Check(!PlayerCollision.PassingThrough,"dash pass-through restores collision after sprint");
+            // Sprint, landing and ordinary movement must all allow crossing.
+            yield return new WaitForFixedUpdate();
+            Check(PlayerCollision.PassingThrough,"player bodies remain independent after sprint");
             CoopSession.Complete(true);
             yield return Capture("victory-r1");yield return Selection(s);Check(!s.Lobby.Ready.Any(v=>v),"win automatically returns to Boss selection unconfirmed");
             Step(true,7);while(Other(true)<7) yield return null;

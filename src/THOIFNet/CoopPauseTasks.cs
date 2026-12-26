@@ -184,6 +184,8 @@ internal static class CoopPauseTasks
 
     internal static int Schedule(PETimer timer,Action<int> callback,double delay,TimeUnit unit,int count,PanelBase panel,bool unscaled)
     {
+        if(panel is LoadingPanel && CoopSession.Active)
+            return ActorTimerPatch.ScheduleLoading(timer,callback,delay,unit,count,unscaled);
         if(panel is PausePanel menu && CoopSession.Active && NetworkSession.Instance is {InBattle:true} session)
         {
             var attempt=new Attempt(menu,session,!menu.HideDuration);
@@ -221,6 +223,11 @@ internal static class CoopPauseTasks
 [HarmonyPatch]
 internal static class CoopPauseNativeTimers
 {
+    // PanelBase tracks scaled and unscaled task IDs in separate lists. Select
+    // the native unscaled branch before it registers the ID for ClearTasks.
+    private static float PanelTimeScale(PanelBase panel) =>
+        panel is LoadingPanel && CoopSession.Active ? 0f : Time.timeScale;
+
     private static readonly int startInput=Array.FindIndex(ActorContexts.Fields,
         field=>field.DeclaringType==typeof(InputMgr) && field.Name==nameof(InputMgr.Startt));
 
@@ -267,13 +274,20 @@ internal static class CoopPauseNativeTimers
         }
         else if(original.DeclaringType==typeof(PanelBase))
         {
-            foreach(var timer in new[]{scaled,unscaled})
+            var clock=AccessTools.PropertyGetter(typeof(Time),nameof(Time.timeScale));
+            foreach(var timer in new[]{scaled,unscaled,clock})
             {
                 var call=code.Single(i=>i.Calls(timer));
                 var panel=new CodeInstruction(OpCodes.Ldarg_0);
                 call.MoveLabelsTo(panel);
                 call.MoveBlocksTo(panel);
-                code.InsertRange(code.IndexOf(call),new[]{panel,new CodeInstruction(timer==unscaled?OpCodes.Ldc_I4_1:OpCodes.Ldc_I4_0)});
+                code.Insert(code.IndexOf(call),panel);
+                if(timer==clock)
+                {
+                    call.operand=AccessTools.Method(typeof(CoopPauseNativeTimers),nameof(PanelTimeScale));
+                    continue;
+                }
+                code.Insert(code.IndexOf(call),new CodeInstruction(timer==unscaled?OpCodes.Ldc_I4_1:OpCodes.Ldc_I4_0));
                 call.opcode=OpCodes.Call;
                 call.operand=AccessTools.Method(typeof(CoopPauseTasks),nameof(CoopPauseTasks.Schedule));
             }

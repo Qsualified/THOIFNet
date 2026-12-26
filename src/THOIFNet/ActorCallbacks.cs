@@ -20,6 +20,7 @@ internal static class ActorEventPatch
         {
             Callback=args=>{
                 if(owner.Dead || owner.Player==null || (ActorContexts.Current!=null && ActorContexts.Current!=owner)) return null!;
+                if(owner == HeroDualCamp.Guest && !HeroDualCamp.LocalActive) return null!;
                 using(owner.Enter()) return original(args);
             };
         }
@@ -56,7 +57,8 @@ internal static class ActorEventPatch
         if(__1.Target is Bullet && NetworkSession.Instance?.Pilot is {OutputPilot:true}) return;
 #endif
         bool registering=__originalMethod.Name==nameof(EventMgr.RegisterEvent);
-        if(registering && (!CoopSession.Active || !CoopSession.Host)) return;
+        if(registering && (!CoopSession.Active || !CoopSession.Host &&
+            (!HeroDualCamp.LocalActive || ActorContexts.Resolve(__1.Target) != HeroDualCamp.Guest))) return;
         if(!wrappers.TryGetValue(__0,out var handlers) && !registering) return;
         var owner=ActorContexts.Resolve(__1.Target)??ActorContexts.Current;
         var key=(Owner:owner!,Original:__1);
@@ -105,6 +107,17 @@ internal static class ActorDeleteAllEventsPatch
 [HarmonyPatch]
 internal static class ActorTimerPatch
 {
+    [ThreadStatic] private static bool schedulingLoading;
+
+    // LevelSelected.AAA queues LoadingPanel.Show before the second grant commits
+    // run.Scene. Losing that callback leaves m_WaitingForActivation set forever.
+    internal static int ScheduleLoading(PETimer timer,Action<int> callback,double delay,TimeUnit unit,int count,bool unscaled)
+    {
+        schedulingLoading=true;
+        try { return unscaled ? timer.AddUnscaledTimeTask(callback,delay,unit,count) : timer.AddTimeTask(callback,delay,unit,count); }
+        finally { schedulingLoading=false; }
+    }
+
     private static IEnumerable<MethodBase> TargetMethods() => typeof(PETimer).GetMethods()
         .Where(m => m.Name.StartsWith("Add",StringComparison.Ordinal) && m.GetParameters().Length > 0 && m.GetParameters()[0].ParameterType == typeof(Action<int>));
     private static bool CanRunResolveHitTimer(bool hitAnim,NetworkSession? session,uint epoch)
@@ -120,6 +133,7 @@ internal static class ActorTimerPatch
 
     private static void Prefix(ref Action<int> __0)
     {
+        if (schedulingLoading) return;
 #if THOIFNET_TEST
         if(__0.Target is BossPerformance_Youmu && NetworkSession.Instance?.Pilot is {BladeTrial:true} blade &&
             __0.Method.Name is "<Update>b__129_7" or "<Update>b__129_8")
@@ -136,8 +150,40 @@ internal static class ActorTimerPatch
         bool isResolveHit=__0.Method.DeclaringType?.DeclaringType==typeof(Player) &&
             __0.Method.Name.StartsWith("<ResolveHitAsync>",StringComparison.Ordinal);
         var owner=ActorContexts.Current;
-        bool guestTimer = !CoopSession.Host && owner is {Id:2} && HeroDualCombatBridge.GuestLocalCombatActive;
-        if (!CoopSession.Host && !isResolveHit && !guestTimer) return;
+        bool guestTimer = !CoopSession.Host && owner is {Id:2} && ActorContexts.LocalGuestActive;
+        if (!CoopSession.Host && !isResolveHit && !guestTimer)
+        {
+            // TempPlayerUI creates the row after 30 ms and fills its cells
+            // on subsequent timers. The trade has released P2's slot by then.
+            var type=__0.Method.DeclaringType;
+            if ((type==typeof(TempPlayerUI) || type?.DeclaringType==typeof(TempPlayerUI)) &&
+                CoopSession.HeroInFlow is {Level:-1} camp)
+            {
+                var draw=__0;
+                var visit=camp.Camp.Visit;
+                var cycle=camp.Camp.Cycle;
+                __0=id=>
+                {
+                    if (CoopSession.HeroInFlow!=camp || camp.Leaving || camp.Level!=-1 ||
+                        visit!=camp.Camp.Visit || cycle!=camp.Camp.Cycle) return;
+                    var previous=camp.BoundSave;
+                    var data=Player.Data;
+                    try
+                    {
+                        camp.Bind(2);
+                        draw(id);
+                        if (draw.Target is TempPlayerUI hud && hud && hud.gameObject==UIMgr.Instance.TempPlayerUI)
+                            PersonalCampVitals.RefreshRow(hud, camp.Personal(2));
+                    }
+                    finally
+                    {
+                        previous.Bind(BaseSingleTon<SaveManager>.Instance);
+                        Player.Data=data;
+                    }
+                };
+            }
+            return;
+        }
         var phaseFlow=EncounterFlow.Depth>0;
         var heroOwner=HeroOwnerScope.ActiveOwner;
         if (heroOwner.HasValue && owner?.Id!=heroOwner.Value.OwnerId) owner=null;
@@ -155,7 +201,7 @@ internal static class ActorTimerPatch
             if(run != null && (CoopSession.HeroInFlow != run || run.Scene != scene || run.Leaving)) return;
             // Same-scene retries can replace P2 before Player.Init's delayed
             // EnterLevelScene callback or an equipment timer runs.
-            if(guestTimer && (owner != ActorContexts.Primary || !HeroDualCombatBridge.GuestLocalCombatActive)) return;
+            if(guestTimer && (owner != ActorContexts.Primary || !ActorContexts.LocalGuestActive)) return;
             if(owner!=null && owner.Player==null) return;
             // ReleaseSkill keeps both slots locked until its duration callback
             // installs the real cooldown. A downed actor cannot run it yet.
@@ -614,18 +660,28 @@ internal static class EquipmentCollisionContext
         yield return AccessTools.Method(typeof(Patrol),"OnTriggerStay2D");
         yield return AccessTools.Method(typeof(Reward),"OnTriggerEnter2D");
     }
-    private static void Prefix(Collider2D collision,out ActorScope __state)
+    private static void Prefix(Collider2D collision,out (ActorScope Actor, HeroDualCombatSync.SupplyImpact Supply) __state)
     {
         __state=default;
         if(!CoopSession.Active || !CoopSession.Host) return;
+        if(HeroDualCombatBridge.DualActive)
+        {
+            __state.Supply=new HeroDualCombatSync.SupplyImpact(collision);
+            if(__state.Supply.Active) return;
+        }
         var owner=ActorContexts.Resolve(collision);
 #if THOIFNET_TEST
         if(EquipmentTest.Enabled && owner==null && collision.CompareTag("PlayerAttack"))
             throw new InvalidOperationException("Unowned equipment collider: "+string.Join("/",collision.GetComponentsInParent<Transform>(true).Select(t=>t.name+"["+string.Join(",",t.GetComponents<Component>().Select(c=>c.GetType().Name))+"]")));
 #endif
-        if(owner!=null) __state=owner.Enter();
+        if(owner!=null) __state.Actor=owner.Enter();
     }
-    private static Exception? Finalizer(Exception? __exception,ActorScope __state) {__state.Dispose();return __exception;}
+    private static Exception? Finalizer(Exception? __exception,(ActorScope Actor, HeroDualCombatSync.SupplyImpact Supply) __state)
+    {
+        __state.Supply.Dispose();
+        __state.Actor.Dispose();
+        return __exception;
+    }
 }
 
 [HarmonyPatch(typeof(Reward),"Start")]
@@ -660,7 +716,7 @@ internal static class ActorTweenContext
     }
     private static void Prefix(DG.Tweening.Tween t,out ActorScope __state)
     {
-        __state=default;if(!CoopSession.Active || !CoopSession.Host) return;
+        __state=default;if(!CoopSession.Active || !CoopSession.Host && !HeroDualCamp.LocalActive) return;
         var actor=Owner(t);if(actor!=null) __state=actor.Enter();
     }
     private static Exception? Finalizer(Exception? __exception,ActorScope __state) {__state.Dispose();return __exception;}
@@ -675,7 +731,7 @@ internal static class ActorTweenCreation
         ActorTweenContext.Owners.Remove(t);
         // StopActors must retire P2's child and untargeted tweens on retry too.
         if(CoopSession.Active && ActorContexts.Current is CoopActor owner &&
-            (CoopSession.Host || owner.Id == 2 && HeroDualCombatBridge.GuestLocalCombatActive))
+            (CoopSession.Host || owner.Id == 2 && ActorContexts.LocalGuestActive))
             ActorTweenContext.Owners.Add(t,owner);
     }
 }
@@ -685,7 +741,7 @@ internal static class ActorTweenDespawn
     private static MethodBase TargetMethod()=>AccessTools.Method(typeof(DG.Tweening.Tween).Assembly.GetType("DG.Tweening.Core.TweenManager"),"Despawn",new[]{typeof(DG.Tweening.Tween),typeof(bool)});
     private static void Prefix(DG.Tweening.Tween t,out ActorScope __state)
     {
-        __state=default;if(!CoopSession.Active || !CoopSession.Host) return;
+        __state=default;if(!CoopSession.Active || !CoopSession.Host && HeroDualCamp.Guest == null) return;
         var actor=ActorTweenContext.Owner(t);if(actor!=null) __state=actor.Enter();
     }
     private static Exception? Finalizer(DG.Tweening.Tween t,Exception? __exception,ActorScope __state)

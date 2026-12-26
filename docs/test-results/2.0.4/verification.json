@@ -1,0 +1,540 @@
+{
+  "version": "2.0.4",
+  "protocol": 36,
+  "date": "2026-12-26",
+  "modSha256": "8921d2e6359d7ded06c4df747954416c6bef8251e0c8632a2dca7cff454e7c90",
+  "testPluginSha256": "d4dd9ba75c0a72f7298c692afe58e4dbf7567c469c3c19322c72a81d8c539acf",
+  "releasePluginLaunched": false,
+  "offline": {
+    "args": [
+      "--hero-dual"
+    ],
+    "assertions": 2061,
+    "passed": true,
+    "sha256": "0169ecf3701dc24340a534e4148d5f9e62d519e5cbf79918704caeeb63bf326f"
+  },
+  "scope": "隔离测试构建，Windows Steam 1.0.99，1280×720 静音，同机双进程 UDP 回环，隔离配对档，正式四档只读锁和备份哈希核对。各轮互相独立。",
+  "metrics": {
+    "maxScreenStep": "客机本机 P2 或房主本机 P1 的渲染横坐标减去本机相机横坐标，相邻帧差的最大绝对值。每端往返各约 1.05 秒，单位为世界坐标。",
+    "totalScreenSteps": "两段内逐帧绝对差求和。不同帧数不能直接当作帧率或速度比较。",
+    "reversed": "朝行进反方向移动超过 0.01 个单位的采样帧数。",
+    "lost": "客机移动中失去本地 P2 控制的采样帧数。",
+    "camp": "整段营地含教学和界面。wallFps 为实际时间平均帧率，wallP95、wallMax、syncMs 为毫秒，wallOver50 为超过 50 ms 的帧数。各轮负载不受控。",
+    "guestRevival": "elapsed 为到复活的实际秒数，advanced 为复活后 PlayerRenderPose.stepTime 的推进秒数。CanShoot 为开关，未验证实际命中。"
+  },
+  "guestMaxScreenStepReductionPercent": 88.76,
+  "observations": [
+    "小图只看入营、同向移动和背包关闭后三个时点。基线和最终均为两个角色，基线能看到 P2 未装备的伞，最终不再显示。",
+    "只观测运行中的音乐音源和监听器。没有主观听音。两端都使用独立的 P2 染色设置，隔离档未触发前台礼物标识。",
+    "只核对 22 组原版配置，实战限妖梦与脚底抹油。未覆盖其他关卡、公网延迟、长时间游玩或同条件 1.2.x 对比。"
+  ],
+  "runs": [
+    {
+      "id": "baseline",
+      "plugin": "471e2ed1ad42eeb127c11abd8cb8fc8dfaa4b31cec582e2238e59c361a2b633e",
+      "seconds": 44.2,
+      "savesUnchanged": true,
+      "passed": false,
+      "roles": {
+        "host": {
+          "exit": -1,
+          "passed": false,
+          "errors": 0,
+          "timeout": false
+        },
+        "client": {
+          "exit": -1,
+          "passed": false,
+          "errors": 2,
+          "timeout": false
+        }
+      },
+      "source": "2.0.3",
+      "purpose": "初次基线。房主尚在教程，客机检查程序提前计时，15 秒等不到本机角色。没有移动样本，加入双端就绪等待后补测。"
+    },
+    {
+      "id": "paired",
+      "plugin": "fb1c3f5bbfbf4e609ba8a685552e2217cbc7628dd7d754347716861992af4474",
+      "seconds": 60.0,
+      "savesUnchanged": true,
+      "passed": true,
+      "roles": {
+        "host": {
+          "exit": 0,
+          "passed": true,
+          "errors": 0,
+          "timeout": false,
+          "camp": {
+            "frames": 2836,
+            "wallFps": 88.7291946,
+            "wallOver50": 3,
+            "syncMs": 0.366023064,
+            "queueMax": 8,
+            "wallP95": 14.4421,
+            "wallMax": 426.2536
+          },
+          "musicDuringCamp": [
+            "营地日_A"
+          ],
+          "menuMusicBeforeAndAfter": "盖儿BGM前奏",
+          "twoRigsNoSprintGhostSamples": 6,
+          "walk": {
+            "frames": 182,
+            "reversed": 0,
+            "lost": 0,
+            "maxScreenStep": 0.152961731,
+            "totalScreenSteps": 7.700725
+          },
+          "shopIconSamplesVisible": 0
+        },
+        "client": {
+          "exit": 0,
+          "passed": true,
+          "errors": 0,
+          "timeout": false,
+          "camp": {
+            "frames": 6244,
+            "wallFps": 190.817047,
+            "wallOver50": 8,
+            "syncMs": 1.18925941,
+            "queueMax": 1,
+            "wallP95": 7.0567,
+            "wallMax": 253.864
+          },
+          "musicDuringCamp": [
+            "盖儿BGM前奏",
+            "营地日_A"
+          ],
+          "menuMusicBeforeAndAfter": "盖儿BGM前奏",
+          "twoRigsNoSprintGhostSamples": 7,
+          "walk": {
+            "frames": 398,
+            "reversed": 0,
+            "lost": 0,
+            "maxScreenStep": 0.129951477,
+            "totalScreenSteps": 22.9721356
+          },
+          "noKasaButCanopy": true,
+          "bagSuspendsAndRestores": true
+        }
+      },
+      "source": "2.0.3",
+      "purpose": "等待两端就绪后补做基线",
+      "p2AbsXDifferenceAtSamples": {
+        "stop-out": 1e-06,
+        "stop-back": 0.0,
+        "resumed": 0.0
+      }
+    },
+    {
+      "id": "fixed",
+      "plugin": "f52fa6e5d0e113af07123be50adb5fed43b5d04b5ccbc8d9bae4933c980ae8e4",
+      "seconds": 60.5,
+      "savesUnchanged": true,
+      "passed": true,
+      "roles": {
+        "host": {
+          "exit": 0,
+          "passed": true,
+          "errors": 0,
+          "timeout": false,
+          "camp": {
+            "frames": 2860,
+            "wallFps": 89.55425,
+            "wallOver50": 5,
+            "syncMs": 0.360121042,
+            "queueMax": 8,
+            "wallP95": 14.4649,
+            "wallMax": 272.9455
+          },
+          "musicDuringCamp": [
+            "营地日_A"
+          ],
+          "menuMusicBeforeAndAfter": "盖儿BGM前奏",
+          "twoRigsNoSprintGhostSamples": 6,
+          "walk": {
+            "frames": 172,
+            "reversed": 0,
+            "lost": 0,
+            "maxScreenStep": 0.1313057,
+            "totalScreenSteps": 7.72121922
+          },
+          "shopIconSamplesVisible": 0
+        },
+        "client": {
+          "exit": 0,
+          "passed": true,
+          "errors": 0,
+          "timeout": false,
+          "camp": {
+            "frames": 6189,
+            "wallFps": 190.128,
+            "wallOver50": 9,
+            "syncMs": 1.20492983,
+            "queueMax": 1,
+            "wallP95": 7.3788,
+            "wallMax": 255.5246
+          },
+          "musicDuringCamp": [
+            "营地日_A"
+          ],
+          "menuMusicBeforeAndAfter": "盖儿BGM前奏",
+          "twoRigsNoSprintGhostSamples": 7,
+          "walk": {
+            "frames": 403,
+            "reversed": 0,
+            "lost": 0,
+            "maxScreenStep": 0.0119791031,
+            "totalScreenSteps": 0.14258814
+          },
+          "noKasaButCanopy": false,
+          "bagSuspendsAndRestores": true
+        }
+      },
+      "source": "2.0.4",
+      "purpose": "首轮修复验证",
+      "p2AbsXDifferenceAtSamples": {
+        "stop-out": 1e-06,
+        "stop-back": 1e-06,
+        "resumed": 0.0
+      }
+    },
+    {
+      "id": "hero",
+      "plugin": "d4dd9ba75c0a72f7298c692afe58e4dbf7567c469c3c19322c72a81d8c539acf",
+      "seconds": 148.0,
+      "savesUnchanged": true,
+      "passed": true,
+      "roles": {
+        "host": {
+          "exit": 0,
+          "passed": true,
+          "errors": 0,
+          "timeout": false,
+          "camp": {
+            "frames": 2030,
+            "wallFps": 69.06142,
+            "wallOver50": 6,
+            "syncMs": 0.6119788,
+            "queueMax": 8,
+            "wallP95": 19.2139,
+            "wallMax": 882.0
+          },
+          "combat": {
+            "phases": 6,
+            "frames": 6215,
+            "wallOver50": 2
+          },
+          "retryListeners": {
+            "Epoch": 3,
+            "previous": 4,
+            "remaining": 0
+          },
+          "postExitLocalRevision": 13
+        },
+        "client": {
+          "exit": 0,
+          "passed": true,
+          "errors": 0,
+          "timeout": false,
+          "camp": {
+            "frames": 5703,
+            "wallFps": 168.591049,
+            "wallOver50": 12,
+            "syncMs": 1.47237873,
+            "queueMax": 1,
+            "wallP95": 8.8238,
+            "wallMax": 842.5716
+          },
+          "combat": {
+            "phases": 6,
+            "frames": 7308,
+            "wallOver50": 1
+          },
+          "retryListeners": {
+            "Epoch": 3,
+            "previous": 4,
+            "remaining": 0
+          },
+          "postExitLocalRevision": 12
+        }
+      },
+      "source": "2.0.4",
+      "purpose": "首营至妖梦，P2 单独倒地复活，团灭重试，受控过关，双方进入奖励页，再放弃并显示结算，客机直接离房",
+      "loadedAwardTaskLevelBoth": [
+        [
+          1,
+          10000,
+          5001
+        ],
+        [
+          2,
+          10001,
+          5002
+        ],
+        [
+          3,
+          10002,
+          5003
+        ],
+        [
+          4,
+          10003,
+          5004
+        ],
+        [
+          5,
+          10004,
+          5005
+        ],
+        [
+          6,
+          10005,
+          5006
+        ],
+        [
+          7,
+          10006,
+          5007
+        ],
+        [
+          8,
+          11000,
+          5101
+        ],
+        [
+          9,
+          11001,
+          5102
+        ],
+        [
+          10,
+          11002,
+          5103
+        ],
+        [
+          11,
+          11003,
+          5104
+        ],
+        [
+          12,
+          11004,
+          5105
+        ],
+        [
+          13,
+          11005,
+          5106
+        ],
+        [
+          14,
+          11006,
+          5107
+        ],
+        [
+          15,
+          12000,
+          5201
+        ],
+        [
+          16,
+          13000,
+          5202
+        ],
+        [
+          20,
+          14000,
+          5301
+        ],
+        [
+          21,
+          15000,
+          5401
+        ],
+        [
+          22,
+          15001,
+          5402
+        ],
+        [
+          27,
+          14001,
+          5302
+        ],
+        [
+          28,
+          15002,
+          5403
+        ],
+        [
+          29,
+          15003,
+          5404
+        ]
+      ],
+      "playedLevel": 5003,
+      "encounter": 5,
+      "guestGate": [
+        "InitApplied",
+        "LocalP2Prepared",
+        "Fighting",
+        "InitApplied",
+        "LocalP2Prepared",
+        "Fighting",
+        "ResultSent"
+      ],
+      "attemptChanged": true,
+      "stages": [
+        {
+          "epoch": 2,
+          "readyBoth": true,
+          "hostActors": [
+            1
+          ],
+          "guestActors": [
+            2
+          ],
+          "retriesLeft": 1,
+          "walls": [
+            16.0,
+            -12.0,
+            -17.0,
+            17.0
+          ],
+          "buffsBoth": [
+            832006,
+            832007,
+            832008,
+            128001
+          ],
+          "p2LifelineAtInit": true
+        },
+        {
+          "epoch": 3,
+          "readyBoth": true,
+          "hostActors": [
+            1
+          ],
+          "guestActors": [
+            2
+          ],
+          "retriesLeft": 0,
+          "walls": [
+            16.0,
+            -12.0,
+            -17.0,
+            17.0
+          ],
+          "buffsBoth": [
+            832006,
+            832007,
+            832008,
+            128001
+          ],
+          "p2LifelineAtInit": true
+        }
+      ],
+      "guestCleanup": {
+        "before": "ApplyInit",
+        "onDestroy": true,
+        "playerGone": true,
+        "rootGone": true,
+        "unregistered": true
+      },
+      "guestRevival": {
+        "elapsed": 15.0411987,
+        "advanced": 0.039999985827662954,
+        "CurHP": 1.0,
+        "Dead": false,
+        "Ready": true,
+        "CanShoot": true,
+        "TeamDown": false,
+        "Epoch": 2
+      },
+      "hostSawRevival": {
+        "Dead": false,
+        "TeamDown": false,
+        "Epoch": 2
+      },
+      "bothRewards": true,
+      "terminalRevision": 12,
+      "terminalHeadsMatch": true,
+      "postExitHeadsMatch": false,
+      "postExitNote": "客机直接离房后，房主本地修订多 1 条。与首次显示结算教学后递交进度的路径相符，摘要未保留末条操作名，本轮没有重连。"
+    },
+    {
+      "id": "recheck",
+      "plugin": "d4dd9ba75c0a72f7298c692afe58e4dbf7567c469c3c19322c72a81d8c539acf",
+      "seconds": 79.0,
+      "savesUnchanged": true,
+      "passed": true,
+      "roles": {
+        "host": {
+          "exit": 0,
+          "passed": true,
+          "errors": 0,
+          "timeout": false,
+          "camp": {
+            "frames": 2407,
+            "wallFps": 69.58556,
+            "wallOver50": 7,
+            "syncMs": 0.5830874,
+            "queueMax": 6,
+            "wallP95": 19.9477,
+            "wallMax": 470.1305
+          },
+          "musicDuringCamp": [
+            "营地日_A"
+          ],
+          "menuMusicBeforeAndAfter": "盖儿BGM前奏",
+          "twoRigsNoSprintGhostSamples": 6,
+          "walk": {
+            "frames": 138,
+            "reversed": 0,
+            "lost": 0,
+            "maxScreenStep": 0.230815887,
+            "totalScreenSteps": 7.65987396
+          },
+          "shopIconSamplesVisible": 0
+        },
+        "client": {
+          "exit": 0,
+          "passed": true,
+          "errors": 0,
+          "timeout": false,
+          "camp": {
+            "frames": 5984,
+            "wallFps": 171.860413,
+            "wallOver50": 9,
+            "syncMs": 1.51502943,
+            "queueMax": 1,
+            "wallP95": 9.2171,
+            "wallMax": 326.4634
+          },
+          "musicDuringCamp": [
+            "营地日_A"
+          ],
+          "menuMusicBeforeAndAfter": "盖儿BGM前奏",
+          "twoRigsNoSprintGhostSamples": 7,
+          "walk": {
+            "frames": 359,
+            "reversed": 0,
+            "lost": 0,
+            "maxScreenStep": 0.0146098137,
+            "totalScreenSteps": 0.15900421
+          },
+          "noKasaButCanopy": false,
+          "bagSuspendsAndRestores": true
+        }
+      },
+      "source": "2.0.4",
+      "purpose": "排除原版显示协程拦截后复测",
+      "p2AbsXDifferenceAtSamples": {
+        "stop-out": 0.039999,
+        "stop-back": 0.019999,
+        "resumed": 0.0
+      }
+    }
+  ]
+}

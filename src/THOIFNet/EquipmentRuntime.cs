@@ -21,6 +21,7 @@ internal static class EquipmentVisuals
     private static readonly Dictionary<int,string> names=new Dictionary<int,string>();
     internal static readonly Dictionary<string,Sprite> Sprites=new Dictionary<string,Sprite>(StringComparer.Ordinal);
     internal static readonly HashSet<string> RewardKeys=new HashSet<string>();
+    internal static PlayerLaserEmitter[] PlayerLasers { get; private set; } = Array.Empty<PlayerLaserEmitter>();
     private static readonly Dictionary<(int Actor,string Key),int> spawned=new Dictionary<(int,string),int>();
     internal static int HeldResources=>handles.Count;
     internal static object Report=>new {HeldResources=handles.Count,Preloaded=prefabs.Count,Spawns=spawned.Select(p=>new {p.Key.Actor,p.Key.Key,Count=p.Value}).ToArray()};
@@ -38,8 +39,15 @@ internal static class EquipmentVisuals
         handle.Status==AsyncOperationStatus.Succeeded ? handle.Result :
             throw new InvalidOperationException("Prefab preload failed: "+path,handle.OperationException);
 
-    internal static Task LoadHeroAuxiliaries() =>
-        Task.WhenAll(Keys.Union(heroAuxiliaries,StringComparer.Ordinal).Select(key=>PreloadAsync(key,DataMgr.AssetPathDic[key])));
+    internal static async Task LoadHeroAuxiliaries()
+    {
+        uint current=generation;
+        await Task.WhenAll(Keys.Union(heroAuxiliaries,StringComparer.Ordinal).Select(key=>PreloadAsync(key,DataMgr.AssetPathDic[key])));
+        // WuZi only names its RewardTool. Resolve the actual drop prefabs on
+        // both peers before a roll, as in EquipmentLobby's preparation.
+        if(current==generation)
+            await Task.WhenAll(RewardKeys.ToArray().Select(key=>PreloadAsync(key,DataMgr.AssetPathDic[key])));
+    }
 
     internal static IEnumerator Preload(string key,string path)
     {
@@ -93,6 +101,7 @@ internal static class EquipmentVisuals
     private static void ClearRegistry()
     {
         prefabs.Clear();names.Clear();RewardKeys.Clear();Sprites.Clear();spawned.Clear();
+        PlayerLasers=Array.Empty<PlayerLaserEmitter>();
     }
     internal static void Cache(string key,GameObject prefab)
     {
@@ -126,7 +135,7 @@ internal static class EquipmentVisuals
     }
     internal static void RegisterPlayerLasers(GameObject playerPrefab)
     {
-        var lasers=playerPrefab.GetComponentsInChildren<PlayerLaserEmitter>(true);
+        var lasers=PlayerLasers=playerPrefab.GetComponentsInChildren<PlayerLaserEmitter>(true);
         for(var i=0;i<lasers.Length;i++) if(lasers[i].Prefab!=null) Cache("laser/"+i,lasers[i].Prefab);
         var hits=playerPrefab.GetComponentsInChildren<PlayerJG>(true);
         for(var i=0;i<hits.Length;i++) if(hits[i].HitEffectPrefab!=null) Cache("player-hit/"+i,hits[i].HitEffectPrefab);
@@ -155,7 +164,15 @@ internal static class EquipmentVisuals
         else if(clone.GetComponent<Thing>()!=null) NetworkSession.Instance!.World.Spawned(clone);
         else throw new InvalidOperationException("Equipment visual is not registered: "+prefab.name);
     }
-    internal static GameObject Spawn(GameObject prefab) {var clone=Object.Instantiate(prefab);Track(prefab,clone);if(ActorContexts.Current==null) BattleVisuals.TrackKnown(prefab,clone);return clone;}
+    internal static GameObject Spawn(GameObject prefab)
+    {
+        var clone=Object.Instantiate(prefab);
+        if(CoopSession.Host && HeroDualCombatBridge.DualActive &&
+            (HeroDualCombatSync.ProxyLaserHitEffect(prefab) || HeroDualCombatSync.TrackSupplyTool(prefab,clone))) return clone;
+        Track(prefab,clone);
+        if(ActorContexts.Current==null) BattleVisuals.TrackKnown(prefab,clone);
+        return clone;
+    }
     internal static GameObject Spawn(GameObject prefab,Transform parent) {var clone=Object.Instantiate(prefab,parent);Track(prefab,clone);if(ActorContexts.Current==null) BattleVisuals.TrackKnown(prefab,clone);return clone;}
     internal static GameObject Spawn(GameObject prefab,Transform parent,bool world) {var clone=Object.Instantiate(prefab,parent,world);Track(prefab,clone);if(ActorContexts.Current==null) BattleVisuals.TrackKnown(prefab,clone);return clone;}
     private static readonly AccessTools.FieldRef<BaseBulletPropertyComp,Bullet> propertyBullet=AccessTools.FieldRefAccess<BaseBulletPropertyComp,Bullet>("bullet");
@@ -174,9 +191,14 @@ internal static class EquipmentVisuals
 internal sealed class EquipmentLifetime : MonoBehaviour
 {
     internal string Key="";
+    internal Collider2D[]? SupplyColliders;
     private void OnEnable() {if(Key.Length>0) NetworkSession.Instance?.World.SpawnEquipment(gameObject,Key);}
     private void OnDisable()=>NetworkSession.Instance?.World.Recycled(gameObject);
-    private void OnDestroy()=>NetworkSession.Instance?.World.Recycled(gameObject);
+    private void OnDestroy()
+    {
+        if (SupplyColliders != null) HeroDualCombatSync.ReleaseSupply(gameObject, SupplyColliders);
+        NetworkSession.Instance?.World.Recycled(gameObject);
+    }
 }
 [HarmonyPatch]
 internal static class EquipmentInstantiationPatch
@@ -222,6 +244,11 @@ internal static class SupplySpawnPatch
         {pilot.OnSupplyCast();return false;}
 #endif
         if(!CoopSession.Active || path!="物资预制体") return true;
+        if(HeroDualCombatBridge.DualActive)
+        {
+            HeroDualCombatSync.CastSupply();
+            return false;
+        }
         if(CoopSession.Host) Spawn(ActorContexts.Current!,NetworkSession.Instance!.Epoch,path);
         return false;
     }
@@ -240,22 +267,31 @@ internal static class SupplySpawnPatch
 [HarmonyPatch]
 internal static class BuffEventPatch
 {
-    private static readonly Dictionary<(CoopActor,Delegate),Action<object[]>> wrappers=new Dictionary<(CoopActor,Delegate),Action<object[]>>();
+    private static readonly Dictionary<(EventManager Manager, EventId Id, CoopActor Owner, Action<object[]> Original),
+        (Action<object[]> Callback, int Count)> wrappers = new();
 #if THOIFNET_TEST
     internal static (CoopActor? Owner,Delegate Original) Inspect(Action<object[]> callback)
     {
         foreach(var pair in wrappers)
-            if(pair.Value==callback) return pair.Key;
+            if(pair.Value.Callback==callback) return (pair.Key.Owner, pair.Key.Original);
         return (ActorContexts.Resolve(callback.Target),callback);
     }
 #endif
-    internal static void Reset()=>wrappers.Clear();
+    internal static void Reset()
+    {
+        // A retry can retire the actor before Unity calls OnDestroy. Remove
+        // the actual registered delegates while we still have their identities.
+        foreach (var (key, registration) in wrappers)
+            for (int i = 0; i < registration.Count; i++)
+                key.Manager.UnRegisterEvent(key.Id, registration.Callback);
+        wrappers.Clear();
+    }
     private static IEnumerable<MethodBase> TargetMethods()
     {
         yield return AccessTools.Method(typeof(EventManager),nameof(EventManager.RegisterEvent));
         yield return AccessTools.Method(typeof(EventManager),nameof(EventManager.UnRegisterEvent));
     }
-    private static void Prefix(ref Action<object[]> __1,MethodBase __originalMethod)
+    private static void Prefix(EventManager __instance, EventId __0, ref Action<object[]> __1, MethodBase __originalMethod)
     {
         if(!CoopSession.Active) return;
         bool removal=__1.Target is BuffContainer && __1.Method.Name is "OnBuffRemoved" or "OnBuffRemovedByBuffID";
@@ -267,12 +303,13 @@ internal static class BuffEventPatch
 #endif
         var owner=ActorContexts.Resolve(__1.Target)??ActorContexts.Current;
         if(owner==null) return;
-        var key=(owner,(Delegate)__1);
-        if(!wrappers.TryGetValue(key,out var wrapper))
+        var key = (__instance, __0, owner, __1);
+        bool removing = __originalMethod.Name == nameof(EventManager.UnRegisterEvent);
+        if(!wrappers.TryGetValue(key,out var registration))
         {
-            if(__originalMethod.Name==nameof(EventManager.UnRegisterEvent)) return;
+            if(removing) return;
             var original=__1;
-            wrapper=args=>{
+            registration.Callback=args=>{
                 if(owner.Player==null || (ActorContexts.Current!=null && ActorContexts.Current!=owner)) return;
                 if(owner.Dead)
                 {
@@ -284,9 +321,11 @@ internal static class BuffEventPatch
                 }
                 using(owner.Enter()) original(args);
             };
-            wrappers.Add(key,wrapper);
         }
-        __1=wrapper;
+        __1=registration.Callback;
+        registration.Count += removing ? -1 : 1;
+        if (registration.Count == 0) wrappers.Remove(key);
+        else wrappers[key] = registration;
     }
 }
 

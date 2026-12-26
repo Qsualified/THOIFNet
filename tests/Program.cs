@@ -1271,7 +1271,7 @@ void HeroCombatSyncChecks(bool packetsOnly = false)
     var unlimited = pose with { QTimes = 9_999_999, ETimes = 9_999_998 };
     Check(HeroCombatSyncCodec.ReadPose(new(Pose(unlimited)), epoch, life, out var withUses) &&
         withUses.Equals(unlimited), "unlimited spell uses cannot suppress movement and hit detection");
-    Check(bytes.Length == 100 && HeroCombatSyncCodec.ReadPose(new(bytes), epoch, life, out var copy) &&
+    Check(bytes.Length == 101 && HeroCombatSyncCodec.ReadPose(new(bytes), epoch, life, out var copy) &&
         copy.Equals(pose), "pose full round trip");
     foreach (var pair in new[] { (epoch - 1,life), (epoch + 1,life), (epoch,life - 1), (epoch,life + 1) })
         Check(!HeroCombatSyncCodec.ReadPose(new(bytes),pair.Item1,pair.Item2,out _), "pose stale or future");
@@ -1297,6 +1297,61 @@ void HeroCombatSyncChecks(bool packetsOnly = false)
     }) Reject(() => Pose(bad), "pose write bounds");
     var dead = pose with { Hp = 0, Dead = true, Fragments = -1 };
     Check(HeroCombatSyncCodec.ReadPose(new(Pose(dead)),epoch,life,out var down) && down.Equals(dead), "dead pose");
+    var flight = pose with { StateByte = 20, ImpactDamage = 5, ImpactCooldown = .25f,
+        ImpactRate = 2, ImpactPropRate = 1.5f, FlightBomb = true };
+    var flightBytes = Pose(flight);
+    Check(flightBytes.Length == 118 && HeroCombatSyncCodec.ReadPose(new(flightBytes),epoch,life,out var fly) &&
+        fly.Equals(flight), "flight impact and bonus");
+    Corrupt(flightBytes, b => HeroCombatSyncCodec.ReadPose(new(b),epoch,life,out _),
+        new[] { 100,104,108,112 }, 116);
+    Reject(() => Pose(flight with { StateByte = 30 }), "sprint carrying flight bomb");
+    Reject(() => Pose(flight with { StateByte = 10, FlightBomb = false }), "impact in normal state");
+    var laser = new HeroPeerLaser { Emitter=0, PosX=2, PosY=-1, TypeRate=1 };
+    var lasers = new HeroPeerLasers { Count=2, Angle=30, DamageRate=1, IntervalRate=.5f, IceRate=2, Scale=1,
+        Active=new[] { laser, laser with { Emitter=2, PosY=5 } } };
+    var beamBytes = Pose(pose with { Lasers=lasers });
+    var reused = new HeroPeerLaser[HeroPeerLasers.Limit];
+    Check(beamBytes.Length == 147 &&
+        HeroCombatSyncCodec.ReadPose(new(beamBytes),epoch,life,out var beam,reused) && beam.Lasers.Count==2 &&
+        ReferenceEquals(beam.Lasers.Active,reused) && reused[0].Equals(laser) && reused[1].Equals(lasers.Active[1]) &&
+        beam.Lasers.Angle==30 && beam.Lasers.IntervalRate==.5f, "two active lasers reuse receive storage");
+    Check(lasers.TryGet(2,out var activeBeam) && activeBeam.PosY == 5 && !lasers.TryGet(1,out _) &&
+        !(lasers with { Count=1 }).TryGet(2,out _), "only the latest pose's active emitters hit");
+    // PlayerBeam also carries the host's visual obstruction result for P2.
+    // A miss must clear the previous endpoint without consuming the next emitter.
+    var replies = new NetDataWriter();
+    for (ushort index = 0; index < HeroPeerLasers.Limit; ++index)
+    {
+        var ray = Protocol.DefaultPose;
+        ray.Flags = 16;
+        ray.X = -3.25f;
+        ray.Y = index;
+        replies.Put(0u);
+        replies.Put(index);
+        Protocol.WriteBeam(replies, new BeamState { Pose = ray, Phase = (byte)(index % 2 == 0 ? 4 : 0),
+            HitX = 5.5f, HitY = -7 });
+    }
+    var replyReader = new NetDataReader(replies);
+    Check(replies.Length == 20 * HeroPeerLasers.Limit, "mixed laser replies fit one world packet");
+    for (ushort index = 0; index < HeroPeerLasers.Limit; ++index)
+    {
+        Check(replyReader.GetUInt() == 0 && replyReader.GetUShort() == index, "P2 laser emitter identity");
+        var ray = Protocol.ReadBeam(replyReader);
+        Check(ray.Pose.Flags == 16 && ray.Pose.X == -3.25f && ray.Pose.Y == index &&
+            (index % 2 == 0 ? ray.Phase == 4 && ray.HitX == 5.5f && ray.HitY == -7 :
+                ray.Phase == 0 && ray.HitX == 0 && ray.HitY == 0), "beam obstruction and clear");
+    }
+    Check(replyReader.AvailableBytes == 0, "no stale laser endpoint tail");
+    Corrupt(beamBytes, b => HeroCombatSyncCodec.ReadPose(new(b),epoch,life,out _),
+        new[] {101,105,109,113,117,122,126,130,135,139,143});
+    Check(HeroCombatSyncCodec.ReadPose(new(bytes),epoch,life,out var released,reused) && released.Lasers.Count==0,
+        "empty pose ends every laser even with a reused buffer");
+    Check(HeroCombatSyncCodec.ReadPose(new(Pose(flight with { Lasers=lasers })),epoch,life,out var combined) &&
+        combined.ImpactDamage==5 && combined.Lasers.Count==2, "laser tail follows movement impact");
+    Reject(() => Pose(dead with { Lasers=lasers }), "dead actor cannot fire laser");
+    Reject(() => Pose(pose with { Lasers=lasers with { Count=17 } }), "laser count cap");
+    Reject(() => Pose(pose with { Lasers=lasers with { Active=new[] {laser,laser} } }), "duplicate laser emitter");
+    Reject(() => Pose(pose with { Lasers=lasers with { IntervalRate=0 } }), "invalid laser fire interval");
 
     var shot = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerShot, Epoch = epoch, LifeSeq = life,
         ShotId = 41, BulletType = 50, PosX = 2, PosY = -2, Angle = 255, Speed = 20, Damage = 6, Exp = .1f,
@@ -1311,18 +1366,43 @@ void HeroCombatSyncChecks(bool packetsOnly = false)
     var stage = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerStageCredit, Epoch = epoch, LifeSeq = life, Exp = 5 };
     var freeze = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerFreeze, Epoch = epoch, LifeSeq = life, EffectId = 1 };
     var clear = freeze with { Kind = HeroCombatSyncKind.PeerClear, EffectId = 2, PosX = -4.5f, PosY = 1, ClearRadius = 10 };
+    var pull = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerAttraction, Epoch = epoch, LifeSeq = life,
+        PosX = 5, PullStrength = 12, PullMinDistance = 2, PullInterval = .1f };
+    var release = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerAttraction, Epoch = epoch, LifeSeq = life };
+    var walls = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerWalls, Epoch = epoch, LifeSeq = life,
+        WallMode=BattleWallMode.Centered, Top=9, Bottom=-6, Left=-12, Right=22 };
+    var noWalls = new HeroPeerAction { Kind = HeroCombatSyncKind.PeerWalls, Epoch = epoch, LifeSeq = life };
+    var bonus = freeze with { Kind=HeroCombatSyncKind.PeerFlightBomb };
+    var direct = stage with { Kind=HeroCombatSyncKind.PeerDirectCredit };
+    var supply = freeze with { Kind=HeroCombatSyncKind.PeerSupply, PosX=3.5f, DamageRate=2,
+        TypeRate=1.2f, NormalRate=.75f, PropRate=3.5f };
+    var pickup = freeze with { Kind=HeroCombatSyncKind.PeerPickup, RewardId=7 };
+    var downed = new HeroPeerAction { Kind=HeroCombatSyncKind.PeerDowned, Epoch=epoch, LifeSeq=life };
+    var stageLock = downed with { Kind=HeroCombatSyncKind.PeerStageLock, PosX=-2, PosY=5 };
+    Check(pull.AttractionAt(-3) == 12 && pull.AttractionAt(10) == -12, "Suika pulls each actor towards her own side");
+    Check(pull.AttractionAt(3) == 0 && pull.AttractionAt(6) == 0 && pull.AttractionAt(7) == 0,
+        "each actor has a separate attraction dead zone");
+    Check((pull with { PosX = 1000 }).AttractionAt(-5) == 12 && release.AttractionAt(-5) == 0,
+        "pull works off screen and ends on release");
     foreach (var a in new[] { shot, end, credit, hit, bodyHit, hit with { Amount = 0, HitKind = HeroHitKind.Damage },
-        revive, stage, clear, freeze, clear with { Kind = HeroCombatSyncKind.PeerAuxiliaryClear } })
+        revive, stage, clear, freeze, clear with { Kind = HeroCombatSyncKind.PeerAuxiliaryClear }, pull, release,
+        walls, noWalls, bonus, direct, supply, pickup, downed, stageLock,
+        stageLock with { Kind=HeroCombatSyncKind.PeerStageRelease }, downed with { Kind=HeroCombatSyncKind.PeerStageEntry } })
     {
         var packet = ActionBytes(a);
         int id = (int)a.Kind;
-        Check(packet[0] == id && packet.Length == new[] { 0,54,13,17,18,21,13,25,13,25 }[id] &&
+        int length = id switch {
+            1 => 54, 2 or 6 or 8 or 12 or 20 => 13, 3 or 22 or 41 or 42 => 17,
+            4 => 18, 5 => 21, 7 or 9 or 10 => 25, 11 => 26, 21 => 33, 40 or 43 => 9, _ => -1
+        };
+        Check(packet[0] == id && packet.Length == length &&
             HeroCombatSyncCodec.Read(new(packet),epoch,life,out var decoded) && decoded.Equals(a), "sync round trip " + id);
         foreach (var pair in new[] { (epoch - 1,life), (epoch + 1,life), (epoch,life - 1), (epoch,life + 1) })
             Check(!HeroCombatSyncCodec.Read(new(packet),pair.Item1,pair.Item2,out _), "sync epoch and exact life " + id);
         Corrupt(packet, b => HeroCombatSyncCodec.Read(new(b),epoch,life,out _),
             id switch { 1 => new[] {17,21,25,29,33,37,41,45,50}, 3 => new[] {13}, 5 => new[] {9,13,17},
-                6 => new[] {9}, 7 or 9 => new[] {13,17,21}, _ => Array.Empty<int>() });
+                6 or 20 => new[] {9}, 7 or 9 => new[] {13,17,21}, 10 => new[] {9,13,17,21},
+                11 => new[] {10,14,18,22}, 21 => new[] {13,17,21,25,29}, 41 or 42 => new[] {9,13}, _ => Array.Empty<int>() });
         if (a.Kind == HeroCombatSyncKind.PeerShot)
         {
             packet[49] = 4;
@@ -1340,15 +1420,40 @@ void HeroCombatSyncChecks(bool packetsOnly = false)
     }
     foreach (var bad in new[] {
         shot with { ShotId = 0 }, shot with { BulletType = 0 }, shot with { BulletType = 999 },
+        supply with { NormalRate = -1 }, supply with { PropRate = 1001 },
         shot with { BulletType = 200006 }, shot with { Damage = -1 }, shot with { Exp = -1 },
         shot with { Angle = 361 }, shot with { Speed = 1001 }, shot with { DamageRate = -1 },
         shot with { DamageType = 4 }, shot with { TypeRate = -1 }, shot with { TypeRate = float.NaN },
         shot with { Scale = 0 }, end with { ShotId = 0 }, credit with { Exp = 0 }, credit with { ShotId = 0 },
         hit with { HitId = 0 }, hit with { Amount = -1 }, revive with { LifeSeq = 1 }, revive with { Hp = 2 },
         stage with { Exp = 0 }, stage with { Exp = -1 }, bodyHit with { Amount = 2 }, hit with { HitKind = (HeroHitKind)3 },
-        clear with { EffectId = 0 }, freeze with { EffectId = 0 }, clear with { ClearRadius = 0 }, clear with { ClearRadius = -1 }
+        clear with { EffectId = 0 }, freeze with { EffectId = 0 }, clear with { ClearRadius = 0 }, clear with { ClearRadius = -1 },
+        pull with { PullStrength = -1 }, pull with { PullMinDistance = -1 }, pull with { PullInterval = -1 },
+        pull with { PullInterval = 0 }, pull with { PullInterval = 11 },
+        walls with { Left=22 }, walls with { Top=-7 }, walls with { WallMode=(BattleWallMode)3 },
+        noWalls with { Bottom=1 }, bonus with { EffectId=0 }, direct with { Exp=-1 },
+        supply with { EffectId=0 }, pickup with { RewardId=-1 }
     }) Reject(() => ActionBytes(bad), "sync write bounds");
     if (packetsOnly) return;
+
+    var impacts = new HeroMovementHitFilter();
+    impacts.BeginStep(30);
+    Check(impacts.Enter(1,0,0) && !impacts.Enter(1,0,0) && impacts.Enter(2,0,0), "one sprint hit per target");
+    impacts.BeginStep(30);
+    Check(!impacts.Enter(1,2,0), "continuous sprint does not hit twice");
+    impacts.BeginStep(10);
+    Check(!impacts.Enter(1,2,0), "ordinary movement cannot hit");
+    impacts.BeginStep(20);
+    Check(impacts.Enter(1,3,.25f), "flight enters collider");
+    impacts.BeginStep(20);
+    Check(!impacts.Enter(1,3.1,.25f), "flight cooldown");
+    Check(!impacts.BeginStep(20,.17f) && impacts.BeginStep(20,.01f) && !impacts.Enter(1,3.2,.25f),
+        "missing flight pose does not rearm contact damage");
+    impacts.BeginStep(20);
+    Check(impacts.Enter(1,3.3,.25f), "flight repeat after cooldown");
+    impacts.BeginStep(20);
+    impacts.BeginStep(20);
+    Check(impacts.Enter(1,3.4,.25f), "flight re-enters after exit");
 
     var awards = new HeroExperienceCredit();
     var received = new HeroExperienceCredit();
@@ -1686,9 +1791,6 @@ bareSpawn[^1]=2;Reject(()=>Protocol.ReadSpawnNode(new NetDataReader(bareSpawn)),
 writer.Reset();
 for(int i=0;i<20;i++) Protocol.WriteSpawnNode(writer,basis,"ice");
 Check(writer.Length==320 && writer.Length+128<reliableMtu,"20 common spawn nodes fit a reliable datagram with descriptor room");
-writer.Reset();Protocol.WriteSnapshotHeader(writer,7,51,100,3.25f,true,true);
-for(int i=0;i<13;i++) writer.Put(i+1f);
-var firstFragment=writer.CopyData();
 writer.Reset();Protocol.WriteSnapshotHeader(writer,7,51,101,3.25f,true,false);
 writer.Put((ushort)1);writer.Put(99u);writer.Put((ushort)0);
 Protocol.WritePose(writer,moved,basis);var nextFragment=writer.CopyData();
@@ -1742,11 +1844,6 @@ foreach(ushort invalid in new ushort[]{0,513,32767,32768})
     writer.Reset();writer.Put(invalid);writer.Put(1u);
     Reject(()=>Protocol.ReadSnapshotGroup(new NetDataReader(writer.CopyData())),"invalid snapshot group "+invalid);
 }
-var firstRead=new NetDataReader(firstFragment);
-Check(firstFragment.Length==Protocol.SnapshotHeaderSize+52 && Protocol.ReadSnapshotHeader(firstRead)==(7u,51u,100u,3.25f,true,true) &&
-    Enumerable.Range(1,13).All(value=>Protocol.Float(firstRead)==value) && firstRead.EndOfData,
-    "first fragment updates camera and both anchors even when continuations are lost");
-Reject(()=>Protocol.ReadSnapshotHeader(new NetDataReader(firstFragment[..^1])),"truncated critical camera body");
 Reject(()=>Protocol.ReadSnapshotHeader(new NetDataReader(nextFragment[..16])),"truncated short header");
 nextFragment[16]=2;Reject(()=>Protocol.ReadSnapshotHeader(new NetDataReader(nextFragment)),"ordinary snapshot cannot carry a camera header");
 nextFragment[16]=4;Reject(()=>Protocol.ReadSnapshotHeader(new NetDataReader(nextFragment)),"unknown snapshot flags");
@@ -2516,24 +2613,132 @@ foreach(var dropExitAck in new[]{false,true})
         "P6-3 MarkSynchronized restores synchronized boundary");
 }
 HeroHandoverChecks();
+void BattleCameraChecks()
+{
+    var focus = new BattleFocus { BossX = 8, BossY = 3, MaxSize = 8,
+        Left = -26, Right = 26, Bottom = -11, Top = 11, MinX = -19, MaxX = 19 };
+    var w = new NetDataWriter();
+    Protocol.WriteBattleFocus(w, focus);
+    byte[] raw = w.CopyData();
+    var reader = new NetDataReader(raw);
+    Check(raw.Length == 45 && Protocol.ReadBattleFocus(reader).Equals(focus) && reader.EndOfData,
+        "boss center, scene bounds and zoom limit in critical snapshot");
+    for (int n = 0; n < raw.Length; n++)
+        Reject(() => Protocol.ReadBattleFocus(new NetDataReader(raw[..n])), "truncated battle focus");
+    Reject(() => Protocol.ReadBattleFocus(new NetDataReader(new byte[] { 2 })), "bad camera flag");
+    foreach (var invalid in new[] { focus with { BossX = float.NaN }, focus with { MinX = 22 },
+        focus with { Top = -12 }, focus with { Left = 28 }, focus with { MinY = 9 } })
+    {
+        w.Reset();
+        Protocol.WriteBattleFocus(w,invalid);
+        Reject(() => Protocol.ReadBattleFocus(new NetDataReader(w.CopyData())), "invalid arena geometry");
+    }
+    w.Reset();
+    Protocol.WriteBattleFocus(w,default);
+    Check(w.Length == 1 && !Protocol.ReadBattleFocus(new NetDataReader(w.CopyData())).Active,
+        "no battle framing in camp or cinematics");
+
+    foreach (var framing in new[] { default(BattleFocus), focus })
+    {
+        w.Reset();
+        Protocol.WriteSnapshotHeader(w, 7, 51, 100, 3.25f, true, true);
+        for (int i = 1; i <= 7; i++) w.Put((float)i);
+        Protocol.WriteBattleFocus(w, framing);
+        w.Put(-2.5f);
+        for (int i = 8; i <= 13; i++) w.Put((float)i);
+        var first = w.CopyData();
+        var r = new NetDataReader(first);
+        Check(Protocol.SnapshotCameraSize == 57 && first.Length == Protocol.SnapshotHeaderSize + (framing.Active ? 101 : 57) &&
+            Protocol.ReadSnapshotHeader(r) == (7u, 51u, 100u, 3.25f, true, true) &&
+            Enumerable.Range(1, 7).All(i => Protocol.Float(r) == i) && Protocol.ReadBattleFocus(r).Equals(framing) &&
+            Protocol.Float(r) == -2.5f && Enumerable.Range(8, 6).All(i => Protocol.Float(r) == i) && r.EndOfData,
+            "first fragment contains camera, conveyor and both anchors without continuations");
+        if (!framing.Active)
+            for (int n = 1; n <= sizeof(float); n++)
+                Reject(() => Protocol.ReadSnapshotHeader(new NetDataReader(first[..^n])), "truncated critical camera body");
+    }
+
+    var host = new BattleCamera();
+    var guest = new BattleCamera();
+    const float aspect = 16f/9;
+    host.Frame(focus, 4, 0, 5, aspect, 1f/60);
+    guest.Frame(focus, -12, 0, 5, aspect, 1f/60);
+    Check(host.X > guest.X && host.Size == 5 && guest.Size > 5 && guest.Size <= focus.MaxSize,
+        "each player has a separate camera and only the far one needs a wider view");
+    Check(Math.Abs(guest.X + 12) < guest.Size * aspect && Math.Abs(guest.X - 8) < guest.Size * aspect,
+        "guest sees self and boss across the arena");
+    var before = guest.Size;
+    guest.Frame(focus, 4, 0, 5, aspect, 1f/60);
+    Check(guest.Size < before && guest.Size > 5, "camera eases back after the gap closes");
+    host.Frame(focus with { BossX = -9, BossY = 8 }, 4, -3, 5, aspect, 1f/60);
+    Check(Math.Abs(host.X + 9) < host.Size * aspect && Math.Abs(host.X - 4) < host.Size * aspect &&
+        Math.Abs(host.Y - 8) < host.Size && Math.Abs(host.Y + 3) < host.Size, "fast boss leap stays in frame");
+    host.Frame(focus with { BossX = 25, MaxSize = 5 }, -20, 0, 5, aspect, 1f/60);
+    Check(Math.Abs(host.X + 20) < host.Size * aspect && host.Size == 5, "unreachable boss never pushes player off screen");
+    host.Frame(focus with { Left = -9, Right = 9, MinY = 2, MaxY = 2 }, 7, 0, 5, aspect, 1f/60);
+    Check(Math.Abs(host.X) <= 9 - 5 * aspect + .001f && host.Y == 2, "camera respects arena and fixed height");
+    Check(BattleCamera.Marker(.5f,.5f).Direction == 0 && BattleCamera.Marker(-.1f,.5f).Direction == 2 &&
+        BattleCamera.Marker(1.1f,.5f).Direction == 4 && BattleCamera.Marker(.6f,1.5f).Direction == 1,
+        "offscreen arrows follow the local viewport");
+}
+
 void HeroHandoverChecks()
 {
-    Check(Protocol.Version == 34 && Protocol.Key(Protocol.Version,"game","mod") != Protocol.Key(33,"game","mod"),
-        "protocol 34 separates HP and wallet snapshots from protocol 33");
-    var verified = HeroCombatModeGate.DefaultRoutes();
+    BattleCameraChecks();
+    Check(!InputEdgeDelivery.CampInputCurrent(0, 2, 2), "camp waits for the first applied input");
+    Check(InputEdgeDelivery.CampInputCurrent(5, 5.1f, 5), "recent camp input stays local");
+    Check(!InputEdgeDelivery.CampInputCurrent(5, 6.1f, 5), "new snapshots carrying a stale ACK do not extend local control");
+    Check(InputEdgeDelivery.CampInputCurrent(6, 6.2f, 6.2f), "a fresh input ACK restores camp control");
+    Check(Protocol.Version == 36 && Protocol.Key(Protocol.Version,"game","mod") != Protocol.Key(35,"game","mod"),
+        "protocol 36 separates negotiated local combat from 2.0.2");
+    HashSet<(int,int,int,int)>? limit = null;
     Check(!HeroCombatModeGate.RequiresHostSimulation(102, 15, -1), "ordinary Hero loadout can use dual combat");
-    Check(HeroCombatModeGate.RequiresHostSimulation(103, 15, -1), "laser weapon needs host simulation");
+    Check(!HeroCombatModeGate.RequiresHostSimulation(103, 15, -1) &&
+        HeroCombatModeGate.RequiresHostSimulation(103, 15, -1, lasersReady:false), "laser weapon requires beam resources");
     foreach (int spell in new[] { 2, 16, 10, 25, 13, 23 })
-        Check(HeroCombatModeGate.RequiresHostSimulation(102, spell, -1) &&
-            HeroCombatModeGate.RequiresHostSimulation(102, 15, spell), "host-only spell in either slot " + spell);
+    {
+        Check(!HeroCombatModeGate.RequiresHostSimulation(102, spell, -1) &&
+            !HeroCombatModeGate.RequiresHostSimulation(102, 15, spell), "dual Q or E " + spell);
+        Check(HeroCombatModeGate.RequiresHostSimulation(102, spell, -1, lasersReady:false) ==
+            (spell is 2 or 16 or 13 or 23), "laser dependency " + spell);
+        Check(HeroCombatModeGate.RequiresHostSimulation(102, 15, spell, suppliesReady:false) ==
+            (spell is 10 or 25 or 13 or 23), "supply dependency " + spell);
+    }
     HeroFallbackReason Gate(int level = 5001, int task = 10000, int award = 1, int extra = -1,
         bool first = true, bool ready = true, bool enabled = true, bool peerEnabled = true,
-        bool encounter = false, bool loadout = false) =>
-        HeroCombatModeGate.Evaluate(level, task, award, extra, first, ready, enabled, peerEnabled, verified, encounter, loadout);
-    Check(verified.Count == 2 && Gate(5002, 10001, 2) == HeroFallbackReason.None, "6A second production route");
-    Check(Gate(5003, 10002, 3) == HeroFallbackReason.UnverifiedRoute &&
-        Gate(5002, 10000, 2) == HeroFallbackReason.UnverifiedRoute &&
-        Gate(5002, 10001, 2, 0) == HeroFallbackReason.ExtraEncounter, "6A unverified production routes");
+        bool encounter = false, bool loadout = false, HeroDlc dlc = HeroDlc.None) =>
+        HeroCombatModeGate.Evaluate(level, task, award, extra, first, ready, enabled, peerEnabled, limit, encounter, loadout, dlc,
+            award switch { 21 => 15000, 22 => 15001, _ => null });
+    foreach (var (level,task,award) in new[] {
+        (5001,10000,1), (5002,10001,2), (5003,10002,3), (5004,10003,4), (5005,10004,5),
+        (5006,10005,6), (5007,10006,7), (5101,11000,8), (5102,11001,9), (5103,11002,10),
+        (5104,11003,11), (5105,11004,12), (5106,11005,13), (5107,11006,14),
+        (5201,12000,15), (5202,13000,16), (5301,14000,20), (5302,14001,27),
+        (5401,15000,21), (5402,15001,22), (5403,15002,28), (5404,15003,29) })
+    {
+        var pack = level >= 5401 ? HeroDlc.MokouKaguya : level >= 5301 ? HeroDlc.Koishi : HeroDlc.None;
+        Check(Gate(level,task,award,dlc:pack) == HeroFallbackReason.None, "native Hero route " + level);
+        if (pack != HeroDlc.None)
+            Check(Gate(level,task,award,dlc:HeroDlc.Third) == HeroFallbackReason.MissingDlc, "DLC intersection " + level);
+        Check(Gate(level,task+1,award,dlc:pack) == HeroFallbackReason.UnverifiedRoute &&
+            Gate(level,task,award+1,dlc:pack) == HeroFallbackReason.UnverifiedRoute &&
+            Gate(level+1,task,award,dlc:pack) == HeroFallbackReason.UnverifiedRoute, "mismatched Hero route " + level);
+    }
+    foreach (var (level, task, award) in new[] { (5402,15001,21), (5403,15002,22) })
+    {
+        HeroFallbackReason DlcRoute(int? configured, HeroDlc pack = HeroDlc.MokouKaguya) =>
+            HeroCombatModeGate.RouteStatus(level, task, award, -1, pack, configured);
+        Check(DlcRoute(task) == HeroFallbackReason.None, "alternate native DLC task " + task);
+        Check(DlcRoute(null) == HeroFallbackReason.UnverifiedRoute && DlcRoute(task - 1) == HeroFallbackReason.UnverifiedRoute,
+            "DLC task must be present in the loaded award row");
+        Check(DlcRoute(task, HeroDlc.None) == HeroFallbackReason.MissingDlc, "alternate routes still require shared DLC");
+        Check(!HeroCombatModeGate.MatchesRoute(level + 1, task, award, task), "DLC task alone cannot select another arena");
+    }
+    var encounterTypes = new[] { 10,20,40,50,60,70 };
+    for (int i = 0; i < encounterTypes.Length; i++)
+        Check(HeroCombatModeGate.MatchesEncounter(i, encounterTypes[i]) &&
+            !HeroCombatModeGate.MatchesEncounter(i, encounterTypes[(i + 1) % encounterTypes.Length]) &&
+            Gate(5003,10002,3,i) == HeroFallbackReason.None, "native encounter index and type " + i);
     Check(Gate()==HeroFallbackReason.None && Gate(first:false,ready:false)==HeroFallbackReason.None,"6A verified route");
     foreach (bool guestEnabled in new[] { false, true })
     {
@@ -2553,10 +2758,14 @@ void HeroHandoverChecks()
         helloBytes[^2] = 2;
         Reject(() => Protocol.ReadPairHello(new(helloBytes)), "invalid PairHello capability");
     }
-    Check(Gate(level:5202)==HeroFallbackReason.HiddenReisen,"6A Reisen");
+    Check(Gate(level:5202)==HeroFallbackReason.UnverifiedRoute,"hidden level with wrong task");
     Check(Gate(task:10001)==HeroFallbackReason.UnverifiedRoute && Gate(award:3)==HeroFallbackReason.UnverifiedRoute,"6A exact route");
-    Check(Gate(extra:0)==HeroFallbackReason.ExtraEncounter,"6A extra encounter");
-    verified.Add((5001,10000,1,0));
+    Check(Gate(extra:-2)==HeroFallbackReason.ExtraEncounter && Gate(extra:6)==HeroFallbackReason.ExtraEncounter,
+        "encounter range");
+    limit = new() { (5001,10000,1,-1) };
+    Check(Gate(extra:0)==HeroFallbackReason.ExtraEncounter && Gate(5002,10001,2)==HeroFallbackReason.UnverifiedRoute,
+        "test override can still restrict production routes");
+    limit = null;
     Check(Gate(extra:0)==HeroFallbackReason.None && Gate(encounter:true)==HeroFallbackReason.UnverifiedEncounter,"6A late encounter");
     Check(Gate(loadout:true)==HeroFallbackReason.UnverifiedLifelineOrLoadout,"6A loadout");
     Check(Gate(ready:false)==HeroFallbackReason.PendingFirstGrants,"6A grants");

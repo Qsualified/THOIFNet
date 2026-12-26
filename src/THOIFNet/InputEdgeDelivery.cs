@@ -7,6 +7,11 @@ internal enum EdgeDisposition { Ignore, Expired, Cancelled, Deliver }
 internal static class InputEdgeDelivery
 {
     internal const float ActivationWindow=.180f, HoldTimeout=.300f;
+    // Both times are from the same host simulation clock. A healthy incoming
+    // stream alone does not tell us whether our movement still reaches it.
+    internal static bool CampInputCurrent(uint ack, float stamp, float appliedAt) =>
+        ack != 0 && stamp - appliedAt <= 1f;
+
     internal static EdgeDisposition Classify(uint epoch,uint currentEpoch,uint edge,uint previous,bool redundant,
         bool down,float age,bool superseded)
     {

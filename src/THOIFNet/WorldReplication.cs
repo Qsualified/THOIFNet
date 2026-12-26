@@ -121,6 +121,7 @@ internal sealed class WorldReplication
         internal bool Attached;
         internal LinkedListNode<Entity>? RegularLink;
         internal bool FlightTrail;
+        internal bool MovementTrail;
         // The trail moves rigidly with either a leaf sprite or twelve particle renderers.
         internal bool LeafSprite=>Baseline.Length==2 && Variant is 60001 or 60003 or 60005;
         internal bool Maple=>Kind==EntityKind.Bullet && (LeafSprite || Variant==60003 && Baseline.Length==13);
@@ -132,6 +133,9 @@ internal sealed class WorldReplication
         internal void BindVisual()
         {
             FlightTrail=Kind==EntityKind.BattleVisual && BattleVisuals.FlightTrail(Key);
+            // Sample attached speed lines with their player at 60 Hz. Only
+            // native flight trails use the separate detach-and-drain path.
+            MovementTrail=FlightTrail || Kind==EntityKind.BattleVisual && Attached && BattleVisuals.CampSprint(Key);
             Wind=Kind==EntityKind.BattleVisual && BattleVisuals.Source(Key).EndsWith("[风墙气流_无双风声]",StringComparison.Ordinal);
         }
         internal float DetachTime=float.PositiveInfinity;
@@ -162,7 +166,7 @@ internal sealed class WorldReplication
         internal uint SpawnEpoch;
 #endif
 
-        internal bool Critical=>PoseBuffer.IsCritical(Kind,Beam?.Count??BeamBuffers.Length,FlightTrail);
+        internal bool Critical=>PoseBuffer.IsCritical(Kind,Beam?.Count??BeamBuffers.Length,MovementTrail);
 
         internal void CountPoseSlots(ref PoseSlotCounts counts)
         {
@@ -225,6 +229,10 @@ internal sealed class WorldReplication
     private Vector3 cameraBasis,cameraShake;
     private float cameraSize,cameraHalfWidth,campCameraOffset;
     private bool cameraPrepared,personalCamera;
+    private BattleFocus battleFocus;
+    private BattleCamera battleCamera;
+    private float nativeCameraSize;
+    internal Vector2? LocalBossCenter { get; private set; }
     internal readonly float[] Health=new float[2], MaxHealth=new float[2];
     internal readonly bool[] Dead=new bool[2];
     internal readonly int[] Levels=new int[2];
@@ -520,6 +528,7 @@ internal sealed class WorldReplication
     internal void Update()
     {
         cameraPrepared=false;
+        LocalBossCenter=null;
         if(!session.WorldActive || !session.Connected) return;
         if(!sceneHazardsRegistered && !CoopSession.Starting)
         {
@@ -529,6 +538,7 @@ internal sealed class WorldReplication
         if(session.Host)
         {
             if(!session.RemoteReady || CoopSession.Starting) return;
+            PrepareHostCamera();
             // Separate the two sends so the transport does not normally merge
             // a bullet's reliable removal and its hint into the same datagram.
             while(despawnHints.Count!=0 && despawnHints.Peek().Frame!=Time.frameCount)
@@ -691,6 +701,7 @@ internal sealed class WorldReplication
             var (p2Direction,p2Dead,p2Movable)=BeamActorStatus[1];
             var p1Anchor=(Position:Reference(1,playback),Direction:p1Direction,Dead:p1Dead,Movable:p1Movable);
             var p2Position=Reference(2,playback);
+            bool renderingLocalCamp=HeroDualCamp.RenderingLocal;
             float predictionWeight=actorAnchors[0].Ready && !p1Dead && !p2Dead
                 ? PlayerMarkers.PredictionWeight(p1Anchor.Position,p2Position) : 1;
             var localFacing=predictionWeight==0?0:session.Prediction.LocalFacing;
@@ -698,7 +709,9 @@ internal sealed class WorldReplication
             var prediction=session.Prediction.Ready && actorAnchors[1].Ready
                 ? Vector3.right*((session.Prediction.X-p2Position.x)*predictionWeight) : Vector3.zero;
             predictionOffset=prediction;
-            CampViewer=p2Position+prediction;
+            // The native player draws between physics steps. Follow the same
+            // frame as CameraFollow, keeping the host's physics ACK untouched.
+            CampViewer=HeroDualCamp.Visible ? CoopCamera.FollowPosition(HeroDualCamp.Guest!.Player) : p2Position+prediction;
             if(actorAnchors[1].Ready) session.Prediction.Presented(CampViewer.x);
             PrepareCamera();
             if(cameraPrepared) Performance.CameraFrame.Record(cameraSample);
@@ -709,6 +722,13 @@ internal sealed class WorldReplication
             {
                 if(playback>=entity.DeathTime) {retired.Add(entity.Id);continue;}
                 if(entity.Root==null || entity.BirthTime>playback) continue;
+                // In camp the only BattleVisuals tagged with their player are
+                // sprint and flight effects. The local P2 already emits both.
+                if(renderingLocalCamp && entity.Variant==2 && entity.Kind is EntityKind.Player or EntityKind.BattleVisual)
+                {
+                    if(entity.Root.activeSelf) entity.Root.SetActive(false);
+                    continue;
+                }
                 ref var metrics=ref renderMetrics[RenderStream(entity),(int)entity.Kind];
                 long firstWork=0;
                 if(!entity.Root.activeSelf)
@@ -807,7 +827,10 @@ internal sealed class WorldReplication
                     {
                         var clip=pose.AnimationId>0?node.Animations[pose.AnimationId]:"";
                         if(!session.Prediction.IsDashClip(clip) && pose.AnimationId>0) {node.LastLocomotion=pose.AnimationId;node.LocomotionTime=pose.AnimationTime;}
-                        else if(!dash && hasP2 && session.Prediction.OwnAction(p2Action.Input) && node.LastLocomotion>0)
+                        // A camp speed line uses the host playback clock. Keep
+                        // its matching sprint pose even if prediction finished first.
+                        else if(!dash && hasP2 && session.Prediction.OwnAction(p2Action.Input) && node.LastLocomotion>0 &&
+                            (!entity.CampPlayerRenderer || p2Action.State!=State.Sprint))
                         {pose.AnimationId=node.LastLocomotion;node.LocomotionTime+=Time.unscaledDeltaTime;pose.AnimationTime=node.LocomotionTime;pose.Loop=true;}
                     }
                     if(dash && node.Animations.TryGetValue(dashAnimation,out var animation))
@@ -951,6 +974,47 @@ internal sealed class WorldReplication
         !run.FixedView.CampCameraLocked && !run.Leaving && !CoopSession.Starting && actorAnchors[1].Ready;
     internal bool CampViewReady => actorAnchors[0].Ready && actorAnchors[1].Ready && cameraBuffer.Ready;
     internal Vector3 CampViewer {get;private set;}
+    private SkeletonAnimation? campReplica;
+    internal void ShowCampReplica()
+    {
+        if (campReplica) PlayerMarkers.Bind(2, campReplica!);
+    }
+
+    private void PrepareHostCamera()
+    {
+        var follow=CameraFollow.Instance;
+        var camera=Camera.main;
+        battleFocus=CoopCamera.Capture(follow,camera);
+        if(!battleFocus.Active || ActorContexts.Primary is not { } host || !host.Player)
+        {
+            battleFocus=default;
+            battleCamera=default;
+            return;
+        }
+
+        // Native follow has just run. Keep the shake relative to the camera
+        // root and send the unmodified zoom so P2 can frame a different span.
+        var basis=follow.transform.position;
+        var shake=camera.transform.position-basis;
+        var player=CoopCamera.TargetPosition(host.Player.transform.position);
+        LocalBossCenter=new Vector2(battleFocus.BossX,battleFocus.BossY);
+        nativeCameraSize=camera.orthographicSize;
+        battleCamera.Frame(battleFocus,player.x,player.y,nativeCameraSize,camera.aspect,Time.deltaTime);
+        basis.x=battleCamera.X;
+        basis.y=battleCamera.Y;
+        follow.transform.position=basis;
+        camera.transform.position=basis+shake;
+        camera.orthographicSize=battleCamera.Size;
+    }
+
+    private Vector3 GuestViewTarget()
+    {
+        // In the fallback path this is the same predicted anchor as the
+        // rendered P2. The dual path has an actual local Player instead.
+        if(HeroDualCombatBridge.GuestLocalCombatActive && ActorContexts.Primary is { Id:2 } local && local.Player)
+            return local.Dead || local.Player.Die ? Reference(1,session.Timing.RenderTime) : CoopCamera.FollowPosition(local.Player);
+        return Dead[1] && !Dead[0] ? Reference(1,session.Timing.RenderTime) : CampViewer;
+    }
 
     private void PrepareCamera()
     {
@@ -959,8 +1023,20 @@ internal sealed class WorldReplication
         if(!camera) return;
         var pose=cameraBuffer.Sample(session.Timing.RenderTime);
         bool personal=PersonalCampCamera;
-        // The native camp walls bound each player's horizontal view. Cinematics and
-        // combat retain the host's camera, including zoom and shake.
+        if(pose.Active && battleFocus.Active && CoopCamera.InCombat && camera.aspect>0 && actorAnchors[1].Ready)
+        {
+            var focus=battleFocus;
+            focus.BossX=pose.ExtraPosition.x;
+            focus.BossY=pose.ExtraPosition.y;
+            LocalBossCenter=pose.ExtraPosition;
+            var player=GuestViewTarget();
+            battleCamera.Frame(focus,player.x,player.y,pose.Scale.x,camera.aspect,Time.deltaTime);
+            pose.Position.x=battleCamera.X;
+            pose.Position.y=battleCamera.Y;
+            pose.Scale.x=battleCamera.Size;
+        }
+        else battleCamera=default;
+        // Cinematics retain the host's camera. Camp has its own fixed-height view.
         if (personal)
         {
             var follow=CameraFollow.Instance;
@@ -978,7 +1054,9 @@ internal sealed class WorldReplication
         }
         personalCamera=personal;
         cameraBasis=pose.Position;cameraSize=pose.Scale.x;cameraHalfWidth=cameraSize*camera.aspect;
-        cameraShake=shakeBuffer.Sample(session.Timing.RenderTime).Position;
+        // A shake alternates direction. Projecting its last velocity through
+        // a missing packet amplifies the kick far beyond the host's amplitude.
+        cameraShake=shakeBuffer.Sample(Mathf.Min(session.Timing.RenderTime,shakeBuffer.LatestTime)).Position;
         cameraPrepared=true;
     }
 
@@ -1263,6 +1341,35 @@ internal sealed class WorldReplication
             (DataMgr.AssetPathDic[config.cfgLevel[-1].playerId],EntityKind.Player,1,"",0),
             (config.cfgInteractableObject[3000].assetPath,EntityKind.CampObject,3000,"",0),
             (config.cfgInteractableObject[4003].assetPath,EntityKind.CampObject,4003,"",0));
+    }
+
+    internal GameObject? CampPlayerPrefab(HeroRun run)
+    {
+        if (prefabs.TryGetValue((EntityKind.Player, 1, ""), out var player) && player) return player;
+        var path = DataMgr.AssetPathDic[run.Row.playerId];
+        return prefabLoads.TryGetValue(path, out var load) && load.IsValid() && load.IsDone &&
+            load.Status == AsyncOperationStatus.Succeeded ? load.Result : null;
+    }
+
+    // Boss selection clears the battle registry, but returning to the existing
+    // camp does not run LoadCampPlayerVisuals again. Reuse that scene's player.
+    internal void RestoreCampMovement()
+    {
+        if (CoopSession.CampScene is not { Level:-1, CampEntered:true, Leaving:false } run) return;
+        if (prefabs.TryGetValue((EntityKind.Player, 1, ""), out var player) && player)
+        {
+            BattleVisuals.RegisterCampMovement(player);
+            return;
+        }
+        // A return straight from practice can precede the first world snapshot.
+        if (session.Host)
+        {
+            if (ActorContexts.Primary is { Id:1 } host && host.Player)
+                BattleVisuals.RegisterCampMovement(host.Player.gameObject);
+            return;
+        }
+        var prefab = CampPlayerPrefab(run);
+        if (prefab) BattleVisuals.RegisterCampMovement(prefab!);
     }
 
     internal IEnumerator PrewarmBattle()
@@ -1645,10 +1752,16 @@ internal sealed class WorldReplication
         var basis=CameraFollow.Instance.transform.position;
         PutVector(packet,basis);
         PutVector(packet,camera.transform.position-basis);
-        packet.Put(camera.orthographicSize);
+        packet.Put(battleFocus.Active?nativeCameraSize:camera.orthographicSize);
+        Protocol.WriteBattleFocus(packet,battleFocus);
+        // ConveyorManager tweens are driven by boss scripts that only the host
+        // runs. Keep the current speed in the sequenced world sample so that
+        // a lost reversal/stop is repaired without a reliable per-frame stream.
+        var conveyor = ConveyorManager.Instance;
+        packet.Put(HeroDualCombatBridge.HostSingleP1Active && conveyor ? conveyor.CurSpeed : 0f);
         // Terminal clears the dual attempt before world replication stops.
         // ReadSnapshot still consumes two anchors while only P1 exists here.
-        if ((CoopSession.InHeroFlow || CoopSession.CampOverlay) && ActorContexts.Actors.Count < 2)
+        if ((CoopSession.InHeroFlow || CoopSession.CampOverlay || HeroDualCombatBridge.ArenaActive) && ActorContexts.Actors.Count < 2)
         {
             var player = ActorContexts.Primary?.Player;
             var first = player != null ? player.transform.position : Vector3.zero;
@@ -1795,9 +1908,9 @@ internal sealed class WorldReplication
         Protocol.WriteVisual(w,session.Epoch,id,(ushort)index,revision,time,name);
         session.SendWritten(Message.Visual);
     }
-    private void BeamHeader()
+    private void BeamHeader(float? replyTime=null)
     {
-        packet.Reset();packet.Put((byte)Message.PlayerBeam);packet.Put(session.Epoch);packet.Put(tick);packet.Put(sampleTime);
+        packet.Reset();packet.Put((byte)Message.PlayerBeam);packet.Put(session.Epoch);packet.Put(tick);packet.Put(replyTime??sampleTime);
     }
     private void BroadcastBeams()
     {
@@ -1814,6 +1927,11 @@ internal sealed class WorldReplication
                 packet.Put(nodePacket.Data,0,nodePacket.Length);
             }
             session.Beam(packet,changed);
+        }
+        if(HeroDualCombatSync.LaserReplyTime is float time)
+        {
+            BeamHeader(time);
+            if(HeroDualCombatSync.WriteLaserReplies(packet)) session.Beam(packet,false);
         }
     }
     internal void ReadSpawn(NetDataReader reader)
@@ -1883,7 +2001,7 @@ internal sealed class WorldReplication
         // Protocol 23 puts the beam count after the node descriptors. Decode those
         // first so each history is allocated at its final capacity.
         entity.BindVisual();
-        int capacity=PoseBuffer.IsCritical(kind,beamCount,entity.FlightTrail)?PoseHistory.CriticalCapacity:PoseHistory.OrdinaryCapacity;
+        int capacity=PoseBuffer.IsCritical(kind,beamCount,entity.MovementTrail)?PoseHistory.CriticalCapacity:PoseHistory.OrdinaryCapacity;
         if(entity.BeamBuffers.Length!=beamCount) {entity.BeamBuffers=new PoseBuffer[beamCount];entity.BeamTicks=new uint[beamCount];}
         bool nodesRepaired=PoseBuffer.PrepareForSpawn(entity.Buffers,capacity);
         bool beamsRepaired=PoseBuffer.PrepareForSpawn(entity.BeamBuffers,PoseHistory.CriticalCapacity);
@@ -2064,7 +2182,8 @@ internal sealed class WorldReplication
         // Visual replicas have no Player.UpdateSkin. Both co-op modes use the full ice crystals.
         rig.Skeleton.SetSkin("冰晶/全冰晶");
         rig.Skeleton.SetSlotsToSetupPose();
-        PlayerMarkers.Bind(entity.Variant,rig);
+        if(entity.Variant==2 && CoopSession.CampScene!=null) campReplica=rig;
+        if(entity.Variant!=2 || !HeroDualCamp.RenderingLocal) PlayerMarkers.Bind(entity.Variant,rig);
         if(entity.Variant==2) session.Prediction.Configure(prefab.GetComponentInChildren<Player>(true));
     }
 #if THOIFNET_TEST
@@ -2272,11 +2391,22 @@ internal sealed class WorldReplication
         if(epoch==session.Epoch) session.Timing.ObservePacket(sequence);
         if(hasHeader)
         {
-            var position=GetVector(reader);var shake=GetVector(reader);var size=GetFinite(reader);var first=GetVector(reader);var second=GetVector(reader);
+            var position=GetVector(reader);var shake=GetVector(reader);var size=GetFinite(reader);
+            var focus=Protocol.ReadBattleFocus(reader);
+            float conveyorSpeed=GetFinite(reader);
+            if(Mathf.Abs(conveyorSpeed)>1000) throw new InvalidDataException("Invalid conveyor speed");
+            if(size<=0 || focus.Active && focus.MaxSize<size) throw new InvalidDataException("Invalid camera size");
+            var first=GetVector(reader);var second=GetVector(reader);
             if(epoch==session.Epoch && (ReceivedSnapshots==0 || Protocol.Newer(frame,lastFrame)))
             {
                 actorAnchors[0].Push(time,new Pose {Position=first,Rotation=Quaternion.identity,Scale=Vector3.one,Color=Color.white,Sprite=""});actorAnchors[1].Push(time,new Pose {Position=second,Rotation=Quaternion.identity,Scale=Vector3.one,Color=Color.white,Sprite=""});
-                cameraBuffer.Push(time,new Pose {Position=position,Scale=new Vector3(size,1,1),Rotation=Quaternion.identity,Color=Color.white,Sprite=""});
+                cameraBuffer.Push(time,new Pose {
+                    Position=position,Scale=new Vector3(size,1,1),Rotation=Quaternion.identity,Color=Color.white,Sprite="",
+                    ExtraPosition=new Vector3(focus.BossX,focus.BossY,0),Active=focus.Active,Teleport=focus.Active!=battleFocus.Active
+                });
+                battleFocus=focus;
+                if(HeroDualCombatBridge.GuestLocalCombatActive)
+                    HeroDualCombatSync.ApplyConveyor(conveyorSpeed);
                 shakeBuffer.Push(time,new Pose {Position=shake,Scale=Vector3.one,Rotation=Quaternion.identity,Color=Color.white,Sprite=""});
                 session.ObserveClock(time,socketAt);ReceivedSnapshots++;lastFrame=frame;
             }
@@ -2319,8 +2449,11 @@ internal sealed class WorldReplication
         Protocol.Require(reader,12);var epoch=reader.GetUInt();var sequence=reader.GetUInt();var time=Protocol.Float(reader);
         while(reader.AvailableBytes>0)
         {
-            Protocol.Require(reader,6);var id=reader.GetUInt();var index=reader.GetUShort();var pose=BeamPose(Protocol.ReadBeam(reader));
-            if(epoch!=session.Epoch || !replicas.TryGetValue(id,out var entity)) continue;
+            Protocol.Require(reader,6);var id=reader.GetUInt();var index=reader.GetUShort();var state=Protocol.ReadBeam(reader);
+            if(epoch!=session.Epoch) continue;
+            if(id==0) {HeroDualCombatSync.ReceiveLaserReply(index,sequence,time,state);continue;}
+            if(!replicas.TryGetValue(id,out var entity)) continue;
+            var pose=BeamPose(state);
             if(index>=entity.BeamBuffers.Length) throw new InvalidDataException("Beam index out of range");
             if(entity.BeamTicks[index]!=0 && !Protocol.Newer(sequence,entity.BeamTicks[index])) continue;
             entity.BeamTicks[index]=sequence;if(entity.BeamBuffers[index].Ready && ((entity.BeamBuffers[index].Latest.AnimationId^pose.AnimationId)&16)!=0) entity.BeamBuffers[index].Clear();entity.BeamBuffers[index].Push(time,pose);
@@ -2744,7 +2877,9 @@ internal sealed class WorldReplication
         effectIds.Clear();sprites.Clear();if(!retainIdle) prefabs.Clear();else
             foreach(var entry in prefabs.ToArray()) if(!retryTemplates.Contains(entry.Value)) prefabs.Remove(entry.Key);
         pending.Clear();scanned=false;nextHud=nextEnvironment=0;Hud.Ready=false;
+        campReplica=null;
         cameraPrepared=personalCamera=false;campCameraOffset=0;predictionOffset=CampViewer=Vector3.zero;
+        battleFocus=default;battleCamera=default;LocalBossCenter=null;
         missingSprites.Clear();
         if(sameScene)
         {

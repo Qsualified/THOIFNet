@@ -59,7 +59,7 @@ internal static class CombatTips
         await player.Task;
         if(generation!=heroGeneration) return;
         var prefab=EquipmentVisuals.LoadedPrefab(path,player);
-        BattleVisuals.RegisterFlightTrails(prefab);
+        BattleVisuals.RegisterCampMovement(prefab);
         if(CoopSession.Host) await PlayerMarkers.Prewarm(prefab);
     }
 
@@ -125,6 +125,12 @@ internal static class CombatTips
     }
     internal static void Update()
     {
+        // A declaration prefab can finish loading after battle teardown.
+        if (Plugin.Instance.LeavingRoom || CoopSession.Hero is { RestoringCamp:true })
+        {
+            if (tips.Count != 0) Clear();
+            return;
+        }
         var session=NetworkSession.Instance;if(session==null || !session.InBattle) return;
         if(session.Host)
         {
@@ -194,7 +200,17 @@ internal static class CombatTips
 #endif
     internal static void Clear()
     {
-        if(!CoopSession.Host) foreach(var tip in tips.Values) if(tip.Root!=null) Object.Destroy(tip.Root);
+        // The original declaration lives under DynamicPanel, outside the
+        // battle panel. Its timed Destroy can outlast a return to camp.
+        foreach (var tip in tips.Values)
+        {
+            var root = tip.Root;
+            if (!root) continue;
+            if (PausePanel.m_Instance && PausePanel.m_Instance.XuanYan == root)
+                PausePanel.m_Instance.XuanYan = null!;
+            root!.SetActive(false);
+            Object.Destroy(root);
+        }
         tips.Clear();lastSequence=0;
     }
     internal static void ResetCounters() {history.Clear();Received=0;Visible=0;VisibleWarnings=0;}

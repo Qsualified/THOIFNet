@@ -20,12 +20,15 @@ internal static class HeroPhase6ObsTest
     private static bool fighting;
     private static bool guestHudSeen;
     private static bool twoBattles, smoke;
-    private static bool disconnect, effects;
+    private static bool disconnect, effects, extendedRoute;
+    private static bool checkSupply;
+    private static bool? lifelineAtInit;
     private static int captures, captureCalls, closeCalls, scaleUpdatesSkipped, scaleShowsSkipped, scaleUnexpected;
     private static CoopActor? guestP2;
 
     private static void Applying(HeroCombatInitPayload p, MethodBase __originalMethod)
     {
+        lifelineAtInit = p.LifelineAvailable;
         GuestCleanup(__originalMethod);
         static object PropData(HeroPropRecord item) => new { item.Id, item.UniqueId, item.Times, item.Times1, item.MaxTimes };
         Record("initPayload", new { p.Epoch, p.Attempt, p.PairRevision, snapshot = new {
@@ -50,6 +53,11 @@ internal static class HeroPhase6ObsTest
     {
         if (!__result) return;
         if (__instance.State == GuestCombatState.InitApplied) guestHudSeen = false;
+        if (extendedRoute && __instance.State == GuestCombatState.Fighting)
+        {
+            var walls = HeroCamp.Walls;
+            Record("dualOpeningWalls", new { NetworkSession.Instance!.Epoch, walls.x, walls.y, walls.z, walls.w });
+        }
         if (disconnect && __instance.State == GuestCombatState.ResultSent)
             Record("resultGate", new { HeroDualCombatBridge.GuestPlayerStopped, HeroDualCombatBridge.GuestLocalCombatActive });
         var actors = ActorContexts.Actors;
@@ -142,8 +150,14 @@ internal static class HeroPhase6ObsTest
         bool second = disconnect && run.Shared.Out.Count == 1;
         if (run.Shared.Out.Count != 0 && !second) return;
         var cfg = BaseSingleTon<ConfigManager>.Instance;
-        var award = cfg.cfgHeroModeLevelAward[second ? 2 : 1];
+        var award = cfg.cfgHeroModeLevelAward[extendedRoute ? 3 : second ? 2 : 1];
         var data = run.Shared;
+        if (extendedRoute)
+        {
+            var effect = HoreModeSettings.Instance.Data3s[5];
+            Check(award.taskID == 10002 && cfg.cfgTask[award.taskID].levels.Contains(5003) &&
+                (int)effect.Type == 70 && !effect.Levels.Contains(award.taskID), "Youmu encounter route");
+        }
         if (second)
         {
             Check(award.id == 2 && award.taskID == 10001 && cfg.cfgTask[award.taskID].levels.Contains(5002),
@@ -154,6 +168,15 @@ internal static class HeroPhase6ObsTest
         data.History[data.History.Count - 1] = award.id;
         data.CurDataIndex = award.id;
         data.CurTaskID = award.taskID;
+    }
+
+    // LevelSelected.Depart rolls the encounter after NextLevel has committed
+    // the task. Pin that roll and let the native CurData3 setter assign it.
+    private static void PickFirstEncounter(ref HoreModeSettings.Data3 __result)
+    {
+        if (CoopSession.Hero is { Level: -1 } run && run.Shared.CurTaskID == 10002 &&
+            run.Shared.Out.Count == 0)
+            __result = HoreModeSettings.Instance.Data3s[5];
     }
 
     internal static void Record(string name, object data)
@@ -1112,7 +1135,7 @@ internal static class HeroPhase6ObsTest
     {
         Active = true;
         var harmony = new Harmony("org.dongfang.thoifnet.phase6obs");
-        if (Environment.GetEnvironmentVariable("THOIFNET_PHASE6_OBS") == "1" &&
+        if ((!extendedRoute || host) && Environment.GetEnvironmentVariable("THOIFNET_PHASE6_OBS") == "1" &&
             Environment.GetEnvironmentVariable("THOIFNET_PHASE6_TRACE_TWEEN") == "1")
             TweenTrace.Install(harmony);
         if (smoke) CombatSmoke.Install(harmony, host);
@@ -1122,7 +1145,7 @@ internal static class HeroPhase6ObsTest
         harmony.Patch(AccessTools.Method(typeof(HeroPairStore), "Persist"), Hook(nameof(StartWrite)), Hook(nameof(Persist)));
         if (HeroDualCombatBridge.Enabled)
             harmony.Patch(AccessTools.Method(typeof(HeroDualCombatBridge), "Receive"), prefix: Hook(nameof(ResultWire)));
-        if (twoBattles || smoke)
+        if (twoBattles || smoke || extendedRoute)
             harmony.Patch(AccessTools.Method(typeof(HeroDualCombatBridge), "RecordDeath"), postfix: Hook(nameof(DeathRecorded)));
         if (!host)
         {
@@ -1130,7 +1153,7 @@ internal static class HeroPhase6ObsTest
             if (disconnect)
                 foreach (var name in new[] { "Update", nameof(AdjustScaleJ.Show) })
                     harmony.Patch(AccessTools.Method(typeof(AdjustScaleJ), name), postfix: Hook(nameof(ScaleObserved)));
-            if (twoBattles || smoke)
+            if (twoBattles || smoke || extendedRoute)
             {
                 harmony.Patch(AccessTools.Method(typeof(HeroDualCombatBridge), "ApplyInit"), prefix: Hook(nameof(Applying)));
                 harmony.Patch(AccessTools.Method(typeof(HeroCamp), "NewVisit"), prefix: Hook(nameof(GuestCleanup)));
@@ -1144,6 +1167,12 @@ internal static class HeroPhase6ObsTest
         // before CaptureHero so the journal and the scene always use the same row.
         if (HeroDualCombatBridge.Enabled)
             harmony.Patch(AccessTools.Method(typeof(HeroCamp), nameof(HeroCamp.Commit)), prefix: Hook(nameof(PickFirstRoute)));
+        if (extendedRoute)
+            harmony.Patch(AccessTools.Method(typeof(HoreModeSettings), nameof(HoreModeSettings.GetBattleEvent)),
+                postfix: Hook(nameof(PickFirstEncounter)));
+        if (checkSupply)
+            harmony.Patch(AccessTools.Method(typeof(RewardTool), nameof(RewardTool.CreateReward)),
+                prefix: new HarmonyMethod(typeof(HeroDualCombatSync), nameof(HeroDualCombatSync.EnsureTestDrop)));
         harmony.Patch(AccessTools.Method(typeof(HeroPairSession), "Capture"), Hook(nameof(Capturing)), Hook(nameof(Captured)));
         if (disconnect)
             harmony.Patch(AccessTools.Method(typeof(HeroPairSession), nameof(HeroPairSession.QueueClose)), prefix: Hook(nameof(Closing)));
@@ -1183,6 +1212,65 @@ internal static class HeroPhase6ObsTest
         });
     }
 
+    private static void RecordNativeRoutes()
+    {
+        var cfg = BaseSingleTon<ConfigManager>.Instance;
+        var routes = cfg.cfgHeroModeLevelAward.AllConfigs
+            .Where(row => row.id is >= 1 and <= 16 or 20 or 21 or 22 or 27 or 28 or 29)
+            .OrderBy(row => row.id)
+            .Select(row => new[] { row.id, row.taskID, cfg.cfgTask[row.taskID].levels.FirstOrDefault() })
+            .ToArray();
+        Record("loadedRoutes", new { routes });
+    }
+
+    private static Delegate[] BuffCallbacks()
+    {
+        var events = BaseSingleTon<EventManager>.Instance;
+        var listeners = (Dictionary<EventId, Action<object[]>>)AccessTools.Field(typeof(EventManager), "_eventDict").GetValue(events);
+        return listeners.Values.Where(handler => handler != null).SelectMany(handler => handler.GetInvocationList()).ToArray();
+    }
+
+    private static IEnumerator VerifyCoopRevival(NetworkSession room, HeroRun run)
+    {
+        var actor = ActorContexts.Actors.Single();
+        if (room.Host)
+        {
+            using (actor.Enter()) actor.Player.InvincibleTime = 45;
+            Mark("survivorReady");
+            yield return Wait("guest downed report", () => HeroDualCombatBridge.DownedGuestSubmitted, 12);
+            yield return Wait("guest revived and reporting poses", () => !HeroDualCombatBridge.DownedGuestSubmitted &&
+                !run.PairBoundary.P2Submitted && run.BattleFacts[1] == null && HeroDualCombatSync.LiveGuestTarget != null, 40);
+            Record("hostRevival", new { actor.Dead, HeroDualCombatBridge.TeamDown, room.Epoch });
+            Mark("hostReceivedRevival");
+            yield return Wait("guest render resumed", () => Seen("renderResumed"), 10);
+            yield break;
+        }
+
+        yield return Wait("P1 protected", () => Seen("survivorReady"), 10);
+        float started = Time.realtimeSinceStartup;
+        using (actor.Enter())
+        {
+            actor.Player.InvincibleTime = actor.Player.SpecialInvincibleTime = 0;
+            actor.Player.Invincible = false;
+            actor.Player.DieFun();
+        }
+        Check(actor.Dead, "solo P2 death");
+        yield return Wait("P2 cooperative revival", () => !actor.Dead && !actor.Player.IsDie, 42);
+        float elapsed = Time.realtimeSinceStartup - started;
+        using (actor.Enter()) actor.Player.InvincibleTime = 30;
+        var pose = actor.Player.GetComponent<PlayerRenderPose>();
+        var stepTime = AccessTools.Field(typeof(PlayerRenderPose), "stepTime");
+        double first = (double)stepTime.GetValue(pose);
+        yield return Wait("new post-revival physics samples", () => (double)stepTime.GetValue(pose) > first, 5);
+        yield return Wait("host received living P2", () => Seen("hostReceivedRevival"), 8);
+        double advanced = (double)stepTime.GetValue(pose) - first;
+        Record("guestRevival", new { elapsed, advanced, actor.Player.CurHP, actor.Dead, actor.Ready,
+            Player.CanShoot, HeroDualCombatBridge.TeamDown, room.Epoch });
+        Check(actor.Player.CurHP == 1 && actor.Ready && Player.CanShoot && !HeroDualCombatBridge.TeamDown,
+            "P2 can fight after revival");
+        Mark("renderResumed");
+    }
+
     private static IEnumerator RetryBattle(NetworkSession room, HeroRun run)
     {
         var store = room.Pair!.Store;
@@ -1218,16 +1306,41 @@ internal static class HeroPhase6ObsTest
         yield return Wait("both retry ready", () => Seen("retryReady" + !room.Host));
     }
 
-    private static IEnumerator WaitForDual(NetworkSession room, HeroRun run, int level, int task, int award)
+    private static IEnumerator VerifyEncounter(NetworkSession room, HeroRun run)
+    {
+        yield return WaitForDual(room, run, 5003, 10002, 3, 5);
+        var actor = ActorContexts.Actors.Single();
+        var effect = HoreModeSettings.Instance.Data3s[5].EventPrefab.GetComponentInChildren<BattleEvent1>(true);
+        if (!effect || effect.BuffList.Count == 0) throw new InvalidOperationException("Missing native encounter buff");
+        var buffs = effect.BuffList;
+        yield return Wait("active encounter and native walls", () => CameraFollow.Instance.m_TempAirWall &&
+            (room.Host ? HeroDualCombatSync.LiveGuestTarget != null && run.Encounter : !run.Encounter) &&
+            buffs.All(id => actor.Player.BuffContainer.BuffDictContainsKey(id)), 15);
+        var bounds = HeroCamp.Walls;
+        Check(bounds.x > bounds.y && bounds.z < bounds.w, "valid play area for local actor");
+        string wallKey = FormattableString.Invariant($"walls-{room.Epoch}-{bounds.x}-{bounds.y}-{bounds.z}-{bounds.w}");
+        Mark(wallKey + room.Host);
+        yield return Wait("matching P1 and P2 arena bounds", () => Seen(wallKey + !room.Host), 5);
+        bool lifeline = BaseSingleTon<BattleManager>.Instance.GZZY;
+        if (!room.Host) Check(lifelineAtInit == lifeline, "battle P2 received the lifeline from init");
+        Record("dualEncounter", new { room.Host, room.Epoch, actor.Id, run.Level, run.Shared.CurData3,
+            buffs, bounds.x, bounds.y, bounds.z, bounds.w, lifelineAtInit, lifeline });
+        Mark("encounter" + room.Epoch + room.Host);
+        yield return Wait("both encounter grants", () => Seen("encounter" + room.Epoch + !room.Host));
+    }
+
+    private static IEnumerator WaitForDual(NetworkSession room, HeroRun run, int level, int task, int award, int encounter = -1)
     {
         yield return Wait("dual ready " + level, () => room.Host ? HeroDualCombatBridge.GuestInitReady : guestHudSeen);
         var open = room.Pair!.Store.Current!.Open!;
         var actor = ActorContexts.Actors.Single();
         Check(run.Camp.Phase == CampPhase.Fighting && run.Level == level && open.Level == award &&
-            run.Shared.CurTaskID == task && run.Personal(2).CurData3 == -1 &&
+            run.Shared.CurTaskID == task && run.Personal(2).CurData3 == encounter &&
             HeroDualCombatBridge.DualActive && actor.Id == (room.Host ? 1 : 2) && !actor.Dead &&
             (room.Host ? run.PairBoundary.Diverged && run.PairBoundary.ActiveAttempt == open.Attempt :
-                HeroDualCombatBridge.GuestLocalCombatActive), "dual fighting " + level);
+                HeroDualCombatBridge.GuestLocalCombatActive),
+            $"dual fighting {level} phase={run.Camp.Phase} actual={run.Level}/{run.Shared.CurTaskID}/{open.Level} " +
+            $"encounter={run.Personal(2).CurData3} active={HeroDualCombatBridge.DualActive} actor={actor.Id} dead={actor.Dead}");
         using (actor.Enter()) actor.Player.InvincibleTime = smoke && !room.Host ? .35f : 30;
         if (!room.Host) guestP2 = actor;
     }
@@ -1317,7 +1430,64 @@ internal static class HeroPhase6ObsTest
         }
     }
 
-    private static IEnumerator SecondBattle(NetworkSession room, HeroRun run)
+    private static IEnumerator CheckMealHud(NetworkSession room, HeroRun run)
+    {
+        var t = run.Trade;
+        var p2 = run.Personal(2);
+        var hud = UIMgr.Instance.TempPlayerUI;
+        yield return Wait("camp inventory after return", () => run.Camp.Phase == CampPhase.Free &&
+            (room.Host ? room.RemoteReady : t.GuestInventoryReady && HeroDualCamp.Visible), 20);
+        if (room.Host)
+        {
+            var actor = ActorContexts.Actors[1];
+            var cart = HeroTradeTest.Fixture(3010);
+            yield return Wait("meal cart", () => cart.InitFinish, 12);
+            HeroTradeTest.PlaceFixture(cart, actor.Player.transform.position);
+            using (actor.Enter())
+            {
+                p2.EatTimes = 1;
+                p2.餐车额外奖励 = 1;
+                p2.勇者模式禁疗 = 0;
+                p2.HeroSnowflakeFragment = 0;
+                p2.HeroHp = 1;
+            }
+            t.Changed(2);
+            Mark("injured");
+        }
+        yield return Wait("P2 has one HP", () => Seen("injured") && p2.HeroHp == 1 && !t.Awaiting, 10);
+        yield return new WaitForSeconds(3.5f);
+        var p1 = run.Personal(1);
+        float original = p1.HeroHp;
+        bool Visible() => hud.activeInHierarchy && hud.transform.childCount > 0;
+        Record("mealReady", new { room.Host, original, p2.HeroHp, visible = Visible(),
+            panel = BattlePanel.Instance.gameObject.activeInHierarchy, bag = UIMgr.Instance.TempPlayerUI3.activeInHierarchy });
+        Check(!Visible(), "previous HUD expired");
+        Mark("meal" + room.Host);
+        yield return Wait("meal on both sides", () => Seen("meal" + !room.Host), 8);
+        if (!room.Host) t.Request(TradeOp.Open, 3010);
+        yield return Wait("P2 meal receipt", () => p2.HeroHp > 1 && !t.Awaiting, 12);
+        yield return new WaitForSeconds(1.35f);
+        yield return new WaitForEndOfFrame();
+        HeroCampPresentationTest.Preview("meal");
+        var tips = UnityEngine.Object.FindObjectsByType<AutoAdjustAn>(FindObjectsSortMode.None);
+        int hpTips = tips.Count(n => n.name == HoreModeSettings.Instance.Hp.name + "(Clone)");
+        int bonusTips = tips.Count(n => n.name == HoreModeSettings.Instance.SnowflakeFragment.name + "(Clone)");
+        var icons = hud.GetComponentsInChildren<TransImage>().Where(i => i.transform.parent.name == "血条父物体")
+            .Select(i => i.sprite ? i.sprite.name : "-").ToArray();
+        Record("mealHud", new { room.Host, before = 1, after = p2.HeroHp, original, p1 = p1.HeroHp,
+            visible = Visible(), icons, children = hud.transform.childCount, hpTips, bonusTips, p2.HeroSnowflakeFragment });
+        Check(Visible() == !room.Host && p1.HeroHp == original, "P2 alone sees the native meal HUD");
+        if (!room.Host)
+        {
+            int expected = Mathf.CeilToInt(p2.HeroHp) + (p2.HeroSnowflakeFragment > 0 ? 1 : 0);
+            Check(icons.Length == expected && icons.All(icon => icon != "-"), "P2 meal HUD has all health icons");
+        }
+        Check(hpTips == (room.Host ? 0 : 1) && bonusTips == hpTips, "P2 receives one meal and one delayed bonus tip");
+        Mark("mealChecked" + room.Host);
+        yield return Wait("both meal displays", () => Seen("mealChecked" + !room.Host), 8);
+    }
+
+    private static IEnumerator SecondBattle(NetworkSession room, HeroRun run, bool campOnly = false)
     {
         var pair = room.Pair!;
         var camp = run.Camp;
@@ -1325,11 +1495,8 @@ internal static class HeroPhase6ObsTest
         var offer = pair.Store.Current!.Open!.Rewards![pair.Owner(actor)];
         int choice = offer.Items.FirstOrDefault(id => id >= 100);
         if (choice == 0) choice = offer.Items.Length == 0 ? -1 : offer.Items[0];
-        if (disconnect)
-        {
-            PairState("firstWin", pair.Store, room.Host, pair.Store.Current.Open.Run);
-            choice = -1;
-        }
+        if (disconnect) PairState("firstWin", pair.Store, room.Host, pair.Store.Current.Open.Run);
+        if (disconnect || campOnly) choice = -1;
         Record("choose", new { actor, owner = pair.Owner(actor), offer.Items, choice });
         run.Rewards.Local(choice);
         yield return HeroPostBattleTest.DrainChoices(room, run, sellExtras: true);
@@ -1357,6 +1524,7 @@ internal static class HeroPhase6ObsTest
         Checkpoint(room, run, "returnCamp");
         Mark("returned" + room.Host);
         yield return Wait("both returned", () => Seen("returned" + !room.Host));
+        if (campOnly) yield break;
         if (room.Host)
         {
             var lift = UnityEngine.Object.FindObjectsByType<Rabi.InteractableObject>(FindObjectsSortMode.None)
@@ -1390,12 +1558,20 @@ internal static class HeroPhase6ObsTest
         var scenario = Environment.GetEnvironmentVariable("THOIFNET_PHASE6_OBS") == "1"
             ? Environment.GetEnvironmentVariable("THOIFNET_PHASE6_SCENARIO") : null;
         smoke = scenario == "6h-smoke";
+        bool checkCamp = Plugin.Isolated && Plugin.LoopbackTest &&
+            Environment.GetEnvironmentVariable("THOIFNET_PARITY") == "camp";
+        extendedRoute = scenario == "dual-route";
+        bool checkRevival = extendedRoute && Plugin.Isolated && Plugin.LoopbackTest &&
+            Environment.GetEnvironmentVariable("THOIFNET_DUAL_REVIVE_CHECK") == "1";
+        if (checkRevival) RecordNativeRoutes();
+        checkSupply = extendedRoute && Plugin.Isolated && Plugin.LoopbackTest &&
+            Environment.GetEnvironmentVariable("THOIFNET_DUAL_SUPPLY_CHECK") == "1";
         effects = scenario == "6g-effects";
         disconnect = effects || scenario == "6g-cut";
         twoBattles = disconnect || scenario == "6df";
         Install(room.Host);
         Record("start", new { Stopwatch.Frequency, AudioListener.volume, room.Host });
-        if (twoBattles || smoke) Check(AudioListener.volume == 0 && HeroDualCombatBridge.Enabled, "muted dual scenario");
+        if (twoBattles || smoke || extendedRoute) Check(AudioListener.volume == 0 && HeroDualCombatBridge.Enabled, "muted dual scenario");
         var pair = room.Pair!;
         if (room.Host)
         {
@@ -1409,9 +1585,15 @@ internal static class HeroPhase6ObsTest
         var camp = run.Camp;
         Mark("actors" + room.Host);
         yield return Wait("both actors", () => Seen("actors" + !room.Host));
+        if (extendedRoute) yield return HeroDualCamp.VerifyLocalMovement(room);
+        if (checkCamp)
+        {
+            yield return Wait("P2 local controls", () => room.Host || HeroDualCamp.Visible, 20);
+            yield return HeroCampMovementTest.CheckCamp(room);
+        }
         if (room.Host)
         {
-            if (twoBattles && !disconnect) run.Shared.重开次数 = 1;
+            if (twoBattles && !disconnect || extendedRoute) run.Shared.重开次数 = 1;
             var lift = UnityEngine.Object.FindObjectsByType<Rabi.InteractableObject>(FindObjectsSortMode.None)
                 .Single(n => (int)n.enumInteractableObject == 4003);
             foreach (var actor in ActorContexts.Actors) actor.Player.transform.position = lift.transform.position;
@@ -1439,7 +1621,27 @@ internal static class HeroPhase6ObsTest
             Record("guestEnemies", new {
                 bosses = UnityEngine.Object.FindObjectsByType<Boss>(FindObjectsSortMode.None).Count(ClientSceneLogic.NativeEnemy),
                 performances = UnityEngine.Object.FindObjectsByType<BossPerformanceBase>(FindObjectsSortMode.None).Count(ClientSceneLogic.NativeEnemy) });
-        if (disconnect || smoke)
+        if (extendedRoute)
+        {
+            yield return VerifyEncounter(room, run);
+            if (checkSupply) yield return HeroDualCombatSync.VerifySingleSupply(room);
+            Delegate[] prior = Array.Empty<Delegate>();
+            if (checkRevival)
+            {
+                yield return VerifyCoopRevival(room, run);
+                prior = BuffCallbacks().OfType<Action<object[]>>().Where(cb =>
+                    BuffEventPatch.Inspect(cb).Owner == ActorContexts.Primary).ToArray();
+            }
+            yield return RetryBattle(room, run);
+            yield return VerifyEncounter(room, run);
+            if (checkRevival)
+            {
+                int remaining = BuffCallbacks().Intersect(prior).Count();
+                Record("retryListeners", new { room.Epoch, previous = prior.Length, remaining });
+                Check(remaining == 0, "old actor listeners released on retry");
+            }
+        }
+        else if (disconnect || smoke)
         {
             yield return WaitForDual(room, run, 5001, 10000, 1);
             Checkpoint(room, run, "battle1");
@@ -1452,7 +1654,7 @@ internal static class HeroPhase6ObsTest
         // Match HeroTwoBattlesTest's controlled win.
         uint battleEpoch = room.Epoch;
         float nextHit = Time.realtimeSinceStartup + 2;
-        while ((room.Host || twoBattles || smoke) && camp.Phase == CampPhase.Fighting)
+        while ((room.Host || twoBattles || smoke || extendedRoute || checkCamp) && camp.Phase == CampPhase.Fighting)
         {
             foreach (var actor in ActorContexts.Actors)
                 if (!actor.Dead) using (actor.Enter()) actor.Player.InvincibleTime = 3;
@@ -1470,7 +1672,7 @@ internal static class HeroPhase6ObsTest
         bool Retried() => camp.Phase == CampPhase.Retrying || room.Epoch != battleEpoch;
         yield return Wait("battle outcome", () => Retried() || camp.Phase == CampPhase.Terminal ||
             camp.Phase == CampPhase.Rewards && pair.Store.Current!.Open?.Phase == "reward");
-        if ((twoBattles || smoke) && (Retried() || camp.Phase != CampPhase.Rewards || pair.Store.Current!.Open?.Phase != "reward"))
+        if ((twoBattles || smoke || extendedRoute) && (Retried() || camp.Phase != CampPhase.Rewards || pair.Store.Current!.Open?.Phase != "reward"))
             throw new InvalidOperationException($"{scenario} expected first battle rewards, got {camp.Phase} at epoch {room.Epoch} (expected {battleEpoch})");
         if (Retried())
         {
@@ -1485,6 +1687,17 @@ internal static class HeroPhase6ObsTest
                 if (smoke) CombatSmoke.Rewards(room);
                 Mark("reward" + room.Host);
                 yield return Wait("both rewards", () => Seen("reward" + !room.Host));
+                if (checkCamp)
+                {
+                    yield return SecondBattle(room, run, campOnly:true);
+                    yield return CheckMealHud(room, run);
+                    if (!room.Host) Plugin.Instance.LeaveRoom();
+                    yield return Wait("camp disconnect", () => CoopSession.Hero == null && !Plugin.Instance.LeavingRoom);
+                    yield return Wait("journal flushed", () => pair.Store.PendingWrite.IsCompletedSuccessfully);
+                    Check(HeroCampMovementTest.Passed, "both camp movement chords obey native rules");
+                    Complete(pair.Store);
+                    yield break;
+                }
                 if (twoBattles)
                 {
                     yield return SecondBattle(room, run);
@@ -1518,5 +1731,62 @@ internal static class HeroPhase6ObsTest
         if (smoke) CombatSmoke.Teardown();
         Plugin.Log.LogInfo("HERO CAMP PASS Phase6Obs");
         Application.Quit();
+    }
+}
+
+internal static partial class HeroDualCombatSync
+{
+    private static int testRolls;
+
+    internal static void EnsureTestDrop(RewardTool __instance)
+    {
+        if (!supplies.Contains(__instance.gameObject)) return;
+        testRolls++;
+        __instance.Probability = 100;
+    }
+
+    internal static IEnumerator VerifySingleSupply(NetworkSession room)
+    {
+        const string ready = "checkSupplyReady", received = "checkSupplyReceived";
+        var actor = ActorContexts.Primary!;
+        if (room.Host)
+        {
+            yield return Wait("live P2 for drop", () => LiveGuestTarget && !EncounterFlow.Frozen, 5);
+            // Separate P1 from the drop. Use the real host roll, then place its
+            // reward over P2 to make the physical pickup independent of launch RNG.
+            var at = actor.Player.transform.position;
+            at.x = pose.CoreX > 0 ? -8f : 8f;
+            using (actor.Enter()) HeroDualCombatBridge.PlaceArenaPlayer(actor.Player, at);
+            Mark(ready);
+            yield return Wait("native P2 supply roll", () => rewards.Count != 0 || lastPickup != 0, 16);
+            int id = rewards.Count == 0 ? -1 : rewards.Values.Single();
+            if (lastPickup == 0)
+            {
+                var reward = rewards.Keys.Single();
+                yield return null;
+                if (reward && lastPickup == 0)
+                {
+                    var body = reward.GetComponentInChildren<Rigidbody2D>();
+                    body.gravityScale = 0;
+                    body.linearVelocity = Vector2.zero;
+                    body.position = new Vector2(pose.CoreX, pose.CoreY);
+                }
+            }
+            yield return Wait("P2 supply receipt", () => lastPickup == 1 && pendingPickups.Count == 0 &&
+                rewards.Count == 0 && Seen(received), 8);
+            Check(testRolls == 1 && !RemoteDead, "one host roll and acknowledged P2 grant");
+            HeroPhase6ObsTest.Record("dualSupply", new { room.Host, id, testRolls, lastPickup, pending = pendingPickups.Count });
+        }
+        else
+        {
+            yield return Wait("host ready to roll a supply", () => Seen(ready), 7);
+            // Exercise the native spawn request only. The test does not spend a card.
+            using (actor.Enter()) AccessTools.Method(typeof(GameManager), "AA1")
+                .Invoke(BaseMonoSingleTon<GameManager>.Instance, new object[] { Supply });
+            yield return Wait("P2 received one supply", () => lastPickup == 1, 22);
+            Check(rewards.Count == 0 && !actor.Dead, "guest consumes only the confirmed supply");
+            HeroPhase6ObsTest.Record("dualSupply", new { room.Host, lastPickup, localDrops = rewards.Count });
+            Mark(received);
+        }
     }
 }

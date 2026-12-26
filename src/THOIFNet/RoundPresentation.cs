@@ -15,7 +15,7 @@ internal enum RoundDisplay : byte { Loading,Intro,Combat,Win,Defeat }
 internal static class RoundPresentation
 {
 #if THOIFNET_TEST
-    internal static bool Enabled=>NetworkSession.Instance?.Pilot is {MovingPlay:true} || !Plugin.Isolated || FrontendTest.Enabled || HeroExpeditionTest.Enabled ||
+    internal static bool Enabled=>NetworkSession.Instance?.Pilot is {MovingPlay:true} || !Plugin.Isolated || FrontendTest.Enabled || HeroExpeditionTest.Enabled || ArenaDualTest.Enabled ||
         Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP")=="Compass" || DeveloperOverlayTest.Manual;
 #else
     internal static bool Enabled=>true;
@@ -46,9 +46,18 @@ internal static class RoundPresentation
     }
     internal static void Update()
     {
-        var session=NetworkSession.Instance;if(!CoopSession.InBossFlow || !Enabled || session==null || !session.InBattle || CoopSession.Starting || Plugin.Instance.LeavingRoom) return;
+        var session=NetworkSession.Instance;if(!CoopSession.InBossFlow || session==null || !session.InBattle || CoopSession.Starting || Plugin.Instance.LeavingRoom) return;
         if(!session.Host) return;
-        if(Phase==RoundDisplay.Loading && session.RemoteReady) Change(session,RoundDisplay.Intro);
+        if (!Enabled)
+        {
+            // Isolated runs can skip the visual intro. Both native actors still need the release.
+            if (HeroDualCombatBridge.ArenaActive && Phase == RoundDisplay.Loading && session.RemoteReady &&
+                CoopSession.NativeBattleControlsOpen) Change(session, RoundDisplay.Combat);
+            return;
+        }
+        if(Phase==RoundDisplay.Loading && session.RemoteReady &&
+            (!LoadingPanel.Instance || !LoadingPanel.Instance.gameObject.activeInHierarchy))
+            Change(session,RoundDisplay.Intro);
         if(Phase==RoundDisplay.Intro && introStarted)
         {
 #if THOIFNET_TEST
@@ -58,7 +67,9 @@ internal static class RoundPresentation
             }
             else
 #endif
-            if(ActorContexts.Actors[1].Ready && CoopSession.NativeBattleControlsOpen) Change(session,RoundDisplay.Combat);
+            if ((HeroDualCombatBridge.ArenaActive ? ActorContexts.Primary?.Ready == true :
+                ActorContexts.Actors.Count == 2 && ActorContexts.Actors[1].Ready) && CoopSession.NativeBattleControlsOpen)
+                Change(session,RoundDisplay.Combat);
         }
         if(Phase is RoundDisplay.Win or RoundDisplay.Defeat && LocalDone && RemoteDone)
         {
@@ -78,13 +89,36 @@ internal static class RoundPresentation
     internal static void Finish(bool won)=>Change(NetworkSession.Instance!,won?RoundDisplay.Win:RoundDisplay.Defeat);
     private static void Change(NetworkSession session,RoundDisplay phase)
     {
-        serial++;session.Send(Message.Presentation,w=>{w.Put(session.Epoch);w.Put(serial);w.Put((byte)phase);});Apply(session,phase);
+        serial++;
+        if (phase == RoundDisplay.Combat && HeroDualCombatBridge.ArenaActive)
+            HeroDualCombatSync.SendArenaWalls(session);
+        session.Send(Message.Presentation,w=>{
+            w.Put(session.Epoch);w.Put(serial);w.Put((byte)phase);
+            // A sequenced snapshot can lag or be lost. Release the guest at
+            // P1's actual end-of-intro location on the ordered channel.
+            if (phase == RoundDisplay.Combat && HeroDualCombatBridge.ArenaActive)
+            {
+                var at = ActorContexts.Primary!.Player.transform.position;
+                w.Put(at.x);w.Put(at.y);
+            }
+        });
+        Apply(session,phase);
     }
     internal static void Read(NetDataReader reader,NetworkSession session)
     {
         Protocol.Require(reader,9);var epoch=reader.GetUInt();var next=reader.GetUInt();var phase=(RoundDisplay)reader.GetByte();
         if(phase<RoundDisplay.Intro || phase>RoundDisplay.Defeat) throw new InvalidDataException("Invalid presentation phase");
+        bool hasPosition = phase == RoundDisplay.Combat && reader.AvailableBytes == 8;
+        Vector2 at = hasPosition ? new Vector2(Protocol.Float(reader),Protocol.Float(reader)) : default;
+        if (reader.AvailableBytes != 0 || Mathf.Abs(at.x)>1000000 || Mathf.Abs(at.y)>1000000)
+            throw new InvalidDataException("Invalid Boss opening position");
         if(!session.InBattle || epoch!=session.Epoch || !Protocol.Newer(next,serial)) return;
+        if (phase == RoundDisplay.Combat)
+        {
+            if (hasPosition != HeroDualCombatBridge.ArenaActive)
+                throw new InvalidDataException("Unexpected Boss combat mode");
+            if (hasPosition) HeroDualCombatBridge.OpenArenaGuest(at);
+        }
         serial=next;Apply(session,phase);
     }
     internal static void ReadDone(NetDataReader reader,NetworkSession session)

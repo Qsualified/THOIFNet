@@ -214,6 +214,11 @@ internal sealed partial class HeroCamp
     private static readonly AccessTools.FieldRef<CameraFollow,Vector4> airWallBounds =
         AccessTools.FieldRefAccess<CameraFollow,Vector4>("m_AirWallPos");
     internal static Vector4 Walls => airWallBounds(CameraFollow.Instance);
+    // IntermissionManager preloads only P1. Apply its flight and jump rules
+    // to each additional camp player without replaying the scene preload.
+    internal static readonly Action<Player, Vector3> ConfigurePlayerOnSpawn =
+        AccessTools.MethodDelegate<Action<Player, Vector3>>(
+            AccessTools.Method(typeof(IntermissionManager), "ConfigurePlayerOnSpawn"));
     private bool submitting;
     private bool cancelSent;
     private GameObject? cancelTip;
@@ -293,8 +298,7 @@ internal sealed partial class HeroCamp
             var position = npc.transform.position;
             position.x += actor.Id == 1 ? -1f : .6f;
             position.y = floor;
-            actor.Player.transform.position = position;
-            actor.Player.CanFly = 1;
+            ConfigurePlayerOnSpawn(actor.Player, position);
             Player.PlayerCantOprate = 0;
             Player.Instance.Free();
             actor.Ready = true;
@@ -607,6 +611,17 @@ internal sealed partial class HeroCamp
     {
         var run=CoopSession.RequireHeroFlow();
         if (HeroDualCombatBridge.DualActive) HeroDualCombatBridge.Tick(room,run);
+        if (pendingBuffEpoch==room.Epoch && Phase==CampPhase.Fighting &&
+            HeroDualCombatBridge.GuestLocalCombatActive && ActorContexts.Primary is {Id:2, Ready:true} local)
+        {
+            pendingBuffEpoch=null;
+            if (pendingBuffRow==run.Personal(2).CurData3)
+            {
+                var encounterPrefab=HoreModeSettings.Instance.Data3s[pendingBuffRow].EventPrefab;
+                var effect=encounterPrefab.GetComponentInChildren<BattleEvent1>(true);
+                if (effect) HeroEncounterBuff.Apply(effect,local);
+            }
+        }
         if (Phase==CampPhase.Rewards) run.Rewards.Present(room);
         if (!room.Host) run.Trade.FinishGuestFade();
         bool guestFree=!room.Host && PresentGuestHints(run);
@@ -640,6 +655,7 @@ internal sealed partial class HeroCamp
             if (Phase==CampPhase.Loading) run.Endgame.Snapshot();
             run.Personal(2).重开次数=run.Shared.重开次数;
             Phase=CampPhase.Fighting;
+            HeroDualCombatSync.SendArenaWalls(room);
             GameInput.RefreshMovement();
             Plugin.Log.LogInfo($"HERO battle ready level={run.Level} owners={string.Join(",",ActorContexts.Actors.Select(a=>a.Data.QUniID1))}");
             Publish();
@@ -649,6 +665,7 @@ internal sealed partial class HeroCamp
         if (room.Host && Phase==CampPhase.Fighting && run.Endgame.TeamDown)
             run.Endgame.ResolveDown(run);
         if (!run.CampEntered || run.Level!=-1 || CoopSession.Starting) return;
+        if (!room.Host) HeroDualCamp.Tick(room, run);
         TickCompass(room,run);
         if (room.Host && room.RemoteReady && ActorContexts.Actors.Count==2 && Phase==CampPhase.Free)
         {
@@ -699,6 +716,8 @@ internal sealed partial class HeroCamp
         if (!room.Host && guestFree && HeroTrade.InteractPressed && GuestNearLift) Local(CampAction.Wait);
     }
     private uint lastTipEpoch;
+    private uint? pendingBuffEpoch, lastBuffEpoch;
+    private int pendingBuffRow;
     internal void CloseSelection(bool leaving=false)
     {
         if(GuestSelection)
@@ -784,10 +803,20 @@ internal sealed partial class HeroCamp
         var camp=run.Camp;
         if(type==Message.HeroEncounterTip && !room.Host)
         {
-            Protocol.Require(r,4);
+            Protocol.Require(r,5);
             int row=r.GetInt();
+            byte grant=r.GetByte();
             var settings=HoreModeSettings.Instance;
-            if(row<0 || row>=settings.Data3s.Count) throw new InvalidDataException("未知勇者危险遭遇");
+            if(grant>1 || row<0 || row>=settings.Data3s.Count) throw new InvalidDataException("未知勇者危险遭遇");
+            if(grant==1)
+            {
+                if(camp.lastBuffEpoch==epoch || run.Level<0) return;
+                camp.lastBuffEpoch=camp.pendingBuffEpoch=epoch;
+                camp.pendingBuffRow=row;
+                return;
+            }
+            if(HeroDualCombatBridge.DualActive && run.Personal(2).CurData3!=row)
+                throw new InvalidDataException("勇者遭遇与战斗初始化不匹配");
             if(camp.lastTipEpoch==epoch) return;
             camp.lastTipEpoch=epoch;
             run.Shared.CurData3=run.Personal(2).CurData3=row;
@@ -828,6 +857,12 @@ internal sealed partial class HeroCamp
             }
             if (next!=epoch+1 || camp.Phase!=CampPhase.Departing || !cfg.cfgTask[task].levels.Contains(level))
                 throw new InvalidDataException("勇者战斗目标不匹配");
+            bool localCamp = HeroDualCamp.Guest != null;
+            if (localCamp)
+            {
+                HeroDualCamp.Suspend();
+                HeroDualCombatBridge.StopGuestPlayer();
+            }
             run.Level=level; run.Scene++; run.CampEntered=false; camp.Phase=CampPhase.Loading; camp.IntroSeen=false;
             camp.HideHints();
             run.Shared.CurData3=run.Personal(2).CurData3=-1;
@@ -835,7 +870,9 @@ internal sealed partial class HeroCamp
             camp.BattleResources=Task.WhenAll(EquipmentVisuals.LoadHeroAuxiliaries(),CombatTips.LoadHeroDeclarations(run.Row,run.BossPath));
             var gm=BaseMonoSingleTon<GameManager>.Instance;
             gm.CurTaskId=task; gm.CurLevelIndex=gm.CurTaskLevels.IndexOf(level);
-            BaseSingleTon<FsmManager>.Instance.ChangeState<ChangeScenePrucedure>("GamePrucedure",true,cfg.cfgLevel[level]);
+            void EnterBattle() => BaseSingleTon<FsmManager>.Instance.ChangeState<ChangeScenePrucedure>("GamePrucedure",true,cfg.cfgLevel[level]);
+            if (localCamp) HeroDualCombatBridge.AfterGuestCleanup(room, run, EnterBattle);
+            else EnterBattle();
             return;
         }
         uint visit=r.GetUInt(), cycle=r.GetUInt();

@@ -37,6 +37,9 @@ internal sealed partial class HeroTrade
     private (FuKaDaoJuPanel Panel,PlayerData Data,List<Prop> Cards,List<Prop> Props)? beforeOuterBag;
     private const int OuterSlots=4;
     private bool guestInventorySent, guestInventoryReady, previewingBag;
+    private float nextGuestHud;
+    private uint hudVisit;
+    internal bool GuestInventoryReady => guestInventoryReady;
     internal bool Awaiting=>pending || pendingHostPurchase!=0;
     internal uint LocalRevision=>revisions[Local];
     internal bool Rendering { get; private set; }
@@ -413,6 +416,12 @@ internal sealed partial class HeroTrade
         return meta;
     }
 
+    private sealed class ShopTip
+    {
+        public bool Hp,Snow,Cat;
+        public int Count;
+    }
+
     private sealed class View
     {
         public int[] Items={}, Locks={}, Sold={}, Prices={};
@@ -422,11 +431,11 @@ internal sealed partial class HeroTrade
         public float Discount,Multiplier;
         public int Prompt,Cost;
         public int[] Contracts={},Aromas={},AromaLocks={};
-        public int AromaRefresh,Spins,Bank,BankScore,Level,Fragments;
+        public int AromaRefresh,Spins,Bank,BankScore,Level,Fragments,HpCap,LevelCap,LevelCap1;
         public float Hp;
         public bool PermanentGem,LoadoutRejected;
-        public int TipCount;
-        public bool TipHp,TipSnow,TipCat;
+        [JsonProperty(NullValueHandling=NullValueHandling.Ignore)]
+        public ShopTip? Tip { get; set; }
         public float IncomeRate,RecycleRate,ExchangeRate;
         public bool Unknown;
         public List<Prop> Bag=new(),Cards=new(),Equipped=new(),Props=new(),Curses=new();
@@ -434,14 +443,23 @@ internal sealed partial class HeroTrade
         public static View From(PlayerData d,bool inner,Prop? offer)=>new View {
             Items=inner?d.Items.Select(r=>r.id).ToArray():Array.Empty<int>(),Locks=inner?d.Lock1.ToArray():Array.Empty<int>(),
             Sold=inner?d.AlreadyBuy.ToArray():Array.Empty<int>(), Prices=inner?Enumerable.Range(0,d.Items.Count).Select(i=>Price(d,i)).ToArray():Array.Empty<int>(),
-            Hp=d.HeroHp,Level=d.HeroLevel,Fragments=d.HeroSnowflakeFragment,Coins=d.CoinInner,Free=d.FreeTimes,Refresh=d.RefreshTime,RefreshCount=d.当前刷新次数,FreeSlot=d.免费商品ID,
+            Level=HeroFirstGrantBarrier.ClampHeroLevel(d.HeroLevel,d.勇者模式等级上限,d.勇者模式等级上限1),
+            Hp=d.HeroHp,Fragments=d.HeroSnowflakeFragment,Coins=d.CoinInner,Free=d.FreeTimes,Refresh=d.RefreshTime,RefreshCount=d.当前刷新次数,FreeSlot=d.免费商品ID,
+            HpCap=d.勇者模式血量上限,LevelCap=d.勇者模式等级上限,LevelCap1=d.勇者模式等级上限1,
             DiscountSlot=d.m_CurDisCountIndex,Discount=d.m_CurDiscount,Multiplier=d.局内商店价格倍率,Offer=offer?.ID??-1,
             IncomeRate=d.局内代币获取倍率,RecycleRate=d.通道回收倍率,ExchangeRate=d.放弃物品奖励倍率,Unknown=d.解锁局外购买未知 || d.CoinOut>150 || d.通关过勇者模式铃仙>0,OtherTimes=d.OtherTimes,
             Bag=d.CurKnapsack,Cards=d.CurSpellCard,Equipped=d.CurEquipSpellCards,Props=d.CurEquipProps,Curses=d.Zuzhou,Unlock=d.Unlock };
         public void Apply(PlayerData d)
         {
             d.BankCoin=Bank;d.BankScore=BankScore;d.SpinTimes=Spins;
-            d.HeroHp=Hp;d.HeroLevel=Level;d.HeroSnowflakeFragment=Fragments;
+            // Restore the confirmed inventory, as on battle entry. Native setters
+            // would clamp against the previous caps and update Player.Instance.
+            d.勇者模式血量上限=HpCap;
+            d.勇者模式等级上限=LevelCap;
+            d.勇者模式等级上限1=LevelCap1;
+            d.m_HeroHp=Hp;
+            d.m_HeroLevel=Level;
+            d.m_HeroSnowflakeFragment=Fragments;
             d.CoinInner=d.CoinInner1=Coins; d.FreeTimes=Free; d.RefreshTime=Refresh; d.当前刷新次数=RefreshCount;
             d.免费商品ID=FreeSlot; d.m_CurDisCountIndex=DiscountSlot; d.m_CurDiscount=Discount; d.局内商店价格倍率=Multiplier;
             d.局内代币获取倍率=IncomeRate; d.通道回收倍率=RecycleRate;d.放弃物品奖励倍率=ExchangeRate;d.解锁局外购买未知=Unknown; d.OtherTimes=OtherTimes;
@@ -481,11 +499,6 @@ internal sealed partial class HeroTrade
         v.PermanentGem=permanentGem;
         v.LoadoutRejected=loadoutRejected;
         var d=Run.Personal(actor);
-        if (actor==2 && GuestTip.count!=0)
-        {
-            (v.TipHp,v.TipCount,v.TipSnow,v.TipCat)=GuestTip;
-            GuestTip=default;
-        }
         v.Spins=d.SpinTimes;v.Bank=d.BankCoin;v.BankScore=d.BankScore;
         if(page==TradePage.Aroma)
         {
@@ -499,8 +512,26 @@ internal sealed partial class HeroTrade
         else
         {
             guestInventorySent=true;
-            Room.Send(Message.TradeState,w=>{w.Put(Room.Epoch);w.Put(Run.Camp.Visit);w.Put(Run.Camp.Cycle);w.Put(revisions[i]);w.Put((byte)page);w.Put(System.Text.Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(v)));});
+            SendGuestView(page,v);
         }
+    }
+
+    // The meal cart can issue a second tip on a timer, after the receipt.
+    // Send both on the ordered trade channel without consuming a transaction.
+    internal void SendGuestTip(bool hp,int count,bool snow,bool cat)
+    {
+        if(NetworkSession.Instance is not { Connected:true, RemoteReady:true } ||
+            Run.Leaving || Run.Camp.Phase!=CampPhase.Free) return;
+        SendGuestView(TradePage.None,new { Tip=new ShopTip { Hp=hp, Count=count, Snow=snow, Cat=cat } });
+    }
+
+    private void SendGuestView(TradePage page,object view)
+    {
+        Room.Send(Message.TradeState,w=>{
+            w.Put(Room.Epoch); w.Put(Run.Camp.Visit); w.Put(Run.Camp.Cycle);
+            w.Put(revisions[1]); w.Put((byte)page);
+            w.Put(System.Text.Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(view)));
+        });
     }
     internal static void Receive(NetworkSession room,Message type,NetDataReader r)
     {
@@ -544,7 +575,14 @@ internal sealed partial class HeroTrade
         var v=JsonConvert.DeserializeObject<View>(System.Text.Encoding.UTF8.GetString(r.GetRemainingBytes()));
         if (v==null || page>TradePage.OuterBag || v.Items.Length>3 || (page==TradePage.Inner &&
             (v.Locks.Length!=3 || v.Sold.Length!=3 || v.Prices.Length!=v.Items.Length))) throw new InvalidDataException("交易页面无效");
+        if (v.Tip is { } tip)
+        {
+            if(rev==t.revisions[1] && run.Level==-1 && run.CampEntered && run.Camp.Phase==CampPhase.Free)
+                HoreModeSettings.Instance.ShopTip(tip.Hp,tip.Count,tip.Snow,tip.Cat);
+            return;
+        }
         if (rev<t.revisions[1] || rev==t.revisions[1] && !t.pending) return;
+        bool initial=!t.guestInventoryReady;
         t.pending=false;t.previewingBag=false;t.guestInventoryReady=true;t.revisions[1]=rev;t.pages[1]=page;
         run.Bind(2);
         var data=run.Personal(2);
@@ -554,11 +592,32 @@ internal sealed partial class HeroTrade
             v.Bag=data.CurKnapsack;
             v.Cards=data.CurSpellCard;
         }
+        var before=(data.HeroHp,data.HeroSnowflakeFragment,data.HeroLevel);
         v.Apply(data);
-        if (v.TipCount!=0) HoreModeSettings.Instance.ShopTip(v.TipHp,v.TipCount,v.TipSnow,v.TipCat);
+        if(t.hudVisit!=visit)
+        {
+            t.hudVisit=visit;
+            t.nextGuestHud=Time.time+1f;
+        }
+        else if(!initial && before!=(data.HeroHp,data.HeroSnowflakeFragment,data.HeroLevel))
+            t.ShowGuestHud(run);
         t.Present(page,v);
         if (page==TradePage.None && run.Camp.Phase!=CampPhase.Rewards && !t.WaitingForFade()) run.Bind(1);
     }
+    // Player.ShowHUD normally runs inside the local HP/fragment/level setters.
+    // The guest applies a confirmed trade to the inventory, not the movement
+    // actor. Match the native start delay, cooldown and competing panels here.
+    private void ShowGuestHud(HeroRun run)
+    {
+        if(run.Level!=-1 || !run.CampEntered || run.Camp.Phase!=CampPhase.Free ||
+            CoopSession.Starting || Time.time<=nextGuestHud) return;
+        var ui=UIMgr.Instance;
+        if(ui.TempPlayerUI3.activeInHierarchy || BattlePanel.Instance.gameObject.activeInHierarchy) return;
+        nextGuestHud=Time.time+3f;
+        ui.TempPlayerUI.SetActive(false);
+        ui.TempPlayerUI.SetActive(true);
+    }
+
     private bool WaitingForFade()=>guestClosing && guestClosing!.gameObject.activeInHierarchy;
     internal void FinishGuestFade()
     {

@@ -13,7 +13,7 @@
 ## 二、长期保留的技术文档
 
 - [DESIGN.md](DESIGN.md)：实现说明与模块边界。
-- [NETWORK.md](NETWORK.md) 说明 **v2.0.1 候选版 · 协议 34** 的联机变化、手账房间、接入方式与首营地图仪。
+- [NETWORK.md](NETWORK.md) 说明 **v2.0.5 候选版 · 协议 36** 的联机变化、手账房间、接入方式与首营地图仪。
 - [NATIVE-REUSE-1.1.0.md](NATIVE-REUSE-1.1.0.md) 记录原版图鉴手账、暂停选项与首营切换，以及早期原型观察。
 - [EQUIPMENT.md](EQUIPMENT.md)：装备与配装实现。
 - [../THIRD_PARTY.md](../THIRD_PARTY.md)：第三方组件与许可。
@@ -22,6 +22,10 @@
 
 当前证据保留本地入口，历史证据使用固定归档链接，只包含文件名、哈希与检查结果，不分发私人存档或反编译的游戏源码。
 
+- [2.0.5 原版行为对照](COMPATIBILITY-2.0.5.md)记录营地按键和回血、加载页、魔理沙激光与离房处理，附[构建记录](test-results/2.0.5/build.json)和[隔离双开结果](test-results/2.0.5/verification.json)。
+- [2.0.4 首营和战斗复核](COMPATIBILITY-2.0.4.md)记录客机抖动、音乐、角色接管、复活与重试，附[构建记录](test-results/2.0.4/build.json)和[隔离双开结果](test-results/2.0.4/verification.json)。
+- [2.0.3 双端接入范围](COMPATIBILITY-2.0.3.md)列出营地、勇者、地图仪及回退条件，附[构建记录](test-results/2.0.3/build.json)和[隔离双开结果](test-results/2.0.3/verification.json)。
+- [2.0.2 双开问题修复](COMPATIBILITY-2.0.2.md)逐项说明两端镜头、引力、玩家碰撞、营地冲刺和加载页的处理，附[构建与离线检查记录](test-results/2.0.2/build.json)。
 - [2.0.1 稳定性复核](COMPATIBILITY-2.0.1.md)对照了 1.2.5 和 2.0.0，附[构建记录](test-results/2.0.1/build.json)、[5001 受击与复活](test-results/2.0.1/5001-recheck.json)和[勇者符卡与 5002 重连](test-results/2.0.1/hero-effects-recovery.json)。
 - [2.0.0 双端战斗兼容性](COMPATIBILITY-2.0.0.md)记录首次发布的路线及回退条件。
 - [1.2.5 优化方案](PLAN-1.2.5.md)和[游戏 1.0.99 适配与实测](COMPATIBILITY-1.2.5.md)记录决策依据、实验条件与局限。另见[构建](test-results/1.2.5/build.json)、[实验](test-results/1.2.5/experiments.json)和[回归验证](test-results/1.2.5/verification.json)。

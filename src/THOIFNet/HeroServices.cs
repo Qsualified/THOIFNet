@@ -16,7 +16,6 @@ internal sealed partial class HeroTrade
     private static bool drawingWheel;
     internal static bool DrawingWheel => drawingWheel && CoopSession.HeroHooksActive;
     private readonly int[] lotteryMisses=new int[2];
-    internal (bool hp,int count,bool snow,bool cat) GuestTip;
     private int nextPrompt,nextPrice,nextSpins,nextBank,nextScore,equipPrompt;
     private uint equipRevision;
     private uint promptVersion;
@@ -39,6 +38,9 @@ internal sealed partial class HeroTrade
         if(!Room.Host || Run.Camp.Phase!=CampPhase.Free || ActorContexts.Actors.Count!=2) return;
         for(int i=0;i<2;i++)
         {
+            // The previous guest scene discards messages for the new visit.
+            // Do not consume P2's pending merge until its camp is ready.
+            if(i==1 && !Room.RemoteReady) continue;
             var actor=ActorContexts.Actors[i];
             if(!actor.Ready || pages[i]!=TradePage.None) continue;
             var d=actor.Data;
@@ -574,13 +576,53 @@ internal static class PersonalRecycleQuote
     }
 }
 
+// The host runs native purchases for both players. Only its own actor may
+// open or repaint its HUD. P2's movement copy has no inventory authority.
+[HarmonyPatch]
+internal static class PersonalCampVitals
+{
+    private static readonly AccessTools.FieldRef<TempPlayerUI, GameObject> row =
+        AccessTools.FieldRefAccess<TempPlayerUI, GameObject>("m_Go");
+
+    internal static void RefreshRow(TempPlayerUI hud, PlayerData data)
+    {
+        // TempPlayerUI clones the battle panel. A previous battle can leave
+        // cells inactive, and the native timers only change their sprites.
+        var copy=row(hud);
+        var cells=copy ? copy.transform.Find("左上/血条父物体") : null;
+        if (!cells) return;
+        cells!.gameObject.SetActive(true);
+        for (int i=0;i<cells.childCount;i++)
+        {
+            var cell=cells.GetChild(i);
+            bool visible=i<data.HeroHp || (i==data.HeroHp && data.HeroSnowflakeFragment>0);
+            cell.gameObject.SetActive(visible);
+            if (visible && cell.TryGetComponent<TransImage>(out var icon)) icon.enabled=true;
+        }
+    }
+
+    private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(Player),nameof(Player.ShowHUD));
+        yield return AccessTools.Method(typeof(Player),"UpdateHpShow");
+    }
+
+    private static bool Prefix(Player __instance)
+    {
+        if(CoopSession.HeroInFlow is not { Level:-1 }) return true;
+        return CoopSession.Host
+            ? ActorContexts.Actors.Count<2 || ActorContexts.Actors[1].Player!=__instance
+            : HeroDualCamp.Guest?.Player!=__instance;
+    }
+}
+
 [HarmonyPatch(typeof(HoreModeSettings),nameof(HoreModeSettings.ShopTip))]
 internal static class PersonalCampTip
 {
     private static bool Prefix(bool hp,int count,bool s,bool z)
     {
-        if (CoopSession.HeroInFlow is not HeroRun run || run.Level!=-1 || ActorContexts.Current?.Id!=2) return true;
-        run.Trade.GuestTip=(hp,count,s,z);
+        if (!CoopSession.Host || CoopSession.HeroInFlow is not HeroRun run || run.Level!=-1 || ActorContexts.Current?.Id!=2) return true;
+        run.Trade.SendGuestTip(hp,count,s,z);
         return false;
     }
     // The guest has a replicated character. Use its camp position for the game's floating tip.

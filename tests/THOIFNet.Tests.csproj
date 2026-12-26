@@ -22,6 +22,7 @@
     <Compile Include="../src/THOIFNet/PatternStream.cs" Link="PatternStream.cs" />
     <Compile Include="../src/THOIFNet/HeroPhase6Guards.cs" Link="HeroPhase6Guards.cs" />
     <Compile Include="../src/THOIFNet/HeroCombatHandover.cs" Link="HeroCombatHandover.cs" />
+    <Compile Include="../src/THOIFNet/BattleCamera.cs" Link="BattleCamera.cs" />
 </ItemGroup>
 <!-- Keep Unity render history and Spine animation assertions in the full local run. -->
 <PropertyGroup Condition="'$(PureDotNet)'!='true'"><DefineConstants>$(DefineConstants);THOIFNET_GAME_ASSERTIONS</DefineConstants></PropertyGroup>

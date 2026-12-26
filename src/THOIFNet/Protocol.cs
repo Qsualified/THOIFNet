@@ -76,7 +76,7 @@ internal readonly struct HudAppearance
 
 internal static class Protocol
 {
-    internal const int Version=34;
+    internal const int Version=36;
     internal const byte DefaultBossHp=10,MinBossHp=1,MaxBossHp=50;
 
     internal static HeroRules ReadHeroRules(NetDataReader reader)
@@ -405,7 +405,35 @@ internal static class Protocol
         if(r.AvailableBytes!=0) throw new InvalidDataException("Extra environment sprite data");
         return (epoch,serial,time,count);
     }
-    internal const int SnapshotHeaderSize=17, SnapshotCameraSize=52;
+    // Camera and shake (7 floats), focus flag, conveyor, two player anchors.
+    internal const int SnapshotHeaderSize=17, SnapshotCameraSize=14*sizeof(float)+1;
+    internal static void WriteBattleFocus(NetDataWriter w, in BattleFocus focus)
+    {
+        w.Put(focus.Active);
+        if (!focus.Active) return;
+        w.Put(focus.BossX); w.Put(focus.BossY); w.Put(focus.MaxSize);
+        w.Put(focus.Left); w.Put(focus.Right); w.Put(focus.Bottom); w.Put(focus.Top);
+        w.Put(focus.MinX); w.Put(focus.MaxX); w.Put(focus.MinY); w.Put(focus.MaxY);
+    }
+
+    internal static BattleFocus ReadBattleFocus(NetDataReader r)
+    {
+        Require(r,1);
+        var flag=r.GetByte();
+        if (flag==0) return default;
+        if (flag!=1) throw new InvalidDataException("Invalid battle camera flag");
+        Require(r,11*sizeof(float));
+        var focus=new BattleFocus {
+            BossX=Float(r), BossY=Float(r), MaxSize=Float(r),
+            Left=Float(r), Right=Float(r), Bottom=Float(r), Top=Float(r),
+            MinX=Float(r), MaxX=Float(r), MinY=Float(r), MaxY=Float(r)
+        };
+        if (!focus.Active || focus.Left>focus.Right || focus.Bottom>focus.Top ||
+            focus.MinX>focus.MaxX || focus.MinY>focus.MaxY)
+            throw new InvalidDataException("Invalid battle camera bounds");
+        return focus;
+    }
+
     internal static void WriteSnapshotHeader(NetDataWriter w,uint epoch,uint tick,uint sequence,float time,bool critical,bool hasHeader)
     {
         w.Put(epoch);w.Put(tick);w.Put(sequence);w.Put(time);w.Put((byte)((critical?1:0)|(hasHeader?2:0)));

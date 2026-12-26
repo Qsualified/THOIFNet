@@ -497,7 +497,8 @@ internal static class CoopHud
     }
     internal static void Update()
     {
-        if(CoopSession.HeroInFlow?.Camp.Phase is CampPhase.Terminal or CampPhase.Rewards)
+        if(CoopSession.HeroInFlow?.Camp.Phase is CampPhase.Terminal or CampPhase.Rewards ||
+            !CoopSession.Host && (Plugin.Instance.LeavingRoom || HeroDualCombatBridge.GuestPlayerStopped))
         {
             hostPlayer=null;
             if(!CoopSession.Host && panel) panel!.gameObject.SetActive(false);
@@ -509,6 +510,8 @@ internal static class CoopHud
         }
         var world=NetworkSession.Instance?.World;
         if(!CoopSession.Active || CoopSession.Starting || world==null || !world.Hud.Ready) return;
+        if(world.LocalBossCenter is Vector2 center && BattlePanel.m_Instance && Camera.main)
+            LocalBossMarker(BattlePanel.m_Instance,Camera.main.WorldToViewportPoint(center));
         if(!CoopSession.Host)
         {
             var ui=UIMgr.Instance;var current=world.Hud;
@@ -517,6 +520,14 @@ internal static class CoopHud
             SetActive(ui.BattleTimeTip.gameObject,tipVisible);SetEnabled(ui.BattleTimeTip,tipVisible);
         }
         var host=CoopSession.Host;var hud=world.Hud;
+        if (!host && HeroDualCombatBridge.ArenaActive)
+        {
+            // Player.Start bound P2's real spells, props and health. Only the
+            // Boss panel belongs to the host and needs to be drawn from HUD data.
+            if (HeroDualCombatBridge.ArenaFighting)
+                DrawBoss(BattlePanel.Instance,hud,hud.ShowBoss(false));
+            return;
+        }
         if (CoopSession.HeroInFlow is HeroRun run &&
             HeroDualLifeState.BossHudOnly(host, HeroDualCombatBridge.DualActive, run.Level))
         {
@@ -650,6 +661,18 @@ internal static class CoopHud
         }
         if(host) {hostPlayer=player;lastUpdateRevision=hud.Revision;}
     }
+    private static void LocalBossMarker(BattlePanel panel,Vector3 point)
+    {
+        var marker=BattleCamera.Marker(point.x,point.y);
+        SetActive(panel.Up.gameObject,marker.Direction==1);
+        SetActive(panel.Left.gameObject,marker.Direction==2);
+        SetActive(panel.Right.gameObject,marker.Direction==4);
+        if(marker.Direction==0) return;
+        var size=BaseMonoSingleTon<GameManager>.Instance.CanvasScaler.referenceResolution;
+        var arrow=marker.Direction==1?panel.Up:marker.Direction==2?panel.Left:panel.Right;
+        SetPosition(arrow,new Vector2(marker.X*size.x,marker.Y*size.y));
+    }
+
     private static void DrawBoss(BattlePanel panel,BattleHud hud,bool hasBoss)
     {
         if(panel.BossFade.gameObject.activeSelf!=hasBoss)
@@ -669,6 +692,7 @@ internal static class CoopHud
             SetEnabled(panel.Chain,hud.Invincible);SetActive(panel.Chain.gameObject,hud.Invincible);
         }
         SetActive(panel.Parent,hud.IndicatorsVisible);SetActive(panel.WarningL,hud.WarningLeft);SetActive(panel.WarningR,hud.WarningRight);
+        if(NetworkSession.Instance?.World.LocalBossCenter!=null) return;
         SetPosition(panel.Up,hud.Up);SetPosition(panel.Left,hud.Left);SetPosition(panel.Right,hud.Right);
         SetActive(panel.Up.gameObject,(hud.Directions&1)!=0);SetActive(panel.Left.gameObject,(hud.Directions&2)!=0);SetActive(panel.Right.gameObject,(hud.Directions&4)!=0);
     }

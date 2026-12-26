@@ -133,7 +133,7 @@ internal static class RemoteShootFocus
     private static bool Focused()=>
 #if THOIFNET_TEST
         // Either of the two isolated game windows can own desktop focus.
-        NetworkSession.Instance?.Pilot is {OutputPilot:true,Open:true} || HeroExpeditionTest.DrivingElevatorInput ||
+        NetworkSession.Instance?.Pilot is {OutputPilot:true,Open:true} || HeroExpeditionTest.DrivingElevatorInput || ArenaDualTest.Driving ||
 #endif
         CoopSession.Active && CoopSession.Host && ActorContexts.Current?.Id==2 || Application.isFocused;
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
@@ -154,6 +154,7 @@ internal sealed class NetworkInputPump : MonoBehaviour
     private void FixedUpdate()
     {
         NetworkSession.Instance?.BeforePhysics();
+        HeroDualCamp.BeforePhysics();
 #if THOIFNET_TEST
         if(NetworkSession.Instance?.Pilot is {Open:true} pilot && Time.timeScale>0)
         {

@@ -116,7 +116,12 @@ internal sealed class HeroEndgame
             if(dualRetry)
             {
                 HeroDualCombatBridge.Begin(room,run,retry:true);
-                if (!HeroDualCombatBridge.DualActive) yield break;
+                if (!HeroDualCombatBridge.DualActive)
+                {
+                    // No native restart will run to release the scene lock.
+                    CoopSession.Starting=false;
+                    yield break;
+                }
             }
             Plugin.Instance.ClosePause();
             Time.timeScale=1;

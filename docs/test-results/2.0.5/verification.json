@@ -1,0 +1,1076 @@
+{
+  "version": "2.0.5",
+  "protocol": 36,
+  "date": "2026-12-26",
+  "modSha256": "6571bd0f7e0a95d1c26534ddddc66e9ca2c54854fb0dc5ec9c57d9c54ba06805",
+  "testPluginSha256": "c97858d6a2fe3b9ee92892f6c606ed16651fd0486510e7a5217f68b7e38c14f3",
+  "releasePluginLaunched": false,
+  "offline": {
+    "args": [
+      "--hero-dual"
+    ],
+    "assemblySha256": "749f6faa654c2f71a05013df882be8d17353aad667db74df0e6c6b827a852ee6",
+    "assertions": 2095,
+    "passed": true
+  },
+  "scope": {
+    "transport": "localhost",
+    "resolution": "1280x720",
+    "muted": true,
+    "isolated": true,
+    "protectedSaves": 4,
+    "allSaveHashesUnchanged": true,
+    "gameBuild": 27512662,
+    "camp": "HeroCamp / parity-camp，营地按键、5001 加速过关、回营餐车 3010。初始 P2 生命设为 1 并启用餐车额外奖励。",
+    "marisa": "Network / 地图仪魔理沙，P2 武器 103，前三段加速至第 4 段无敌，瞄准、移开、回营。两端并非同一时刻采样。",
+    "limits": "仅 marisafinal 使用最终测试插件。camp2 与 marisa2 在最后清理宣言前完成。付费购买和异常断线未再单测。未覆盖公网、长局及 1.2.x 性能对照。"
+  },
+  "metrics": "wallFrames 按角色、阶段合计，不含 transition。营地可能包含加载和采样开销。visibleFrames 为本机加载面板可见帧数。缺失数据用 null。",
+  "runs": [
+    {
+      "id": "camp",
+      "scenario": "parity-camp",
+      "testPluginSha256": "bb0de10d7c9a7f89c85e46a559fef1ca2a2b2568f30a2789f01a2e64769ab83b",
+      "seconds": 62.4,
+      "limitSeconds": 360,
+      "temporaryMB": 79.15,
+      "cleanedJunctions": 6,
+      "cleanedGuardSets": 1,
+      "scriptPassed": false,
+      "observation": "首次检查。客机起跳，房主执行了地面冲刺。按键检查未完成，未进入回血验证。",
+      "roles": {
+        "host": {
+          "exit": -1,
+          "timedOut": false,
+          "passed": false,
+          "savesUnchanged": true,
+          "errors": 2,
+          "tweenSummaries": 0,
+          "loads": [
+            {
+              "index": 1,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 434,
+              "secondsToClosed": 4.27465057,
+              "uncoveredMask": null,
+              "uncoveredFade": null
+            }
+          ],
+          "events": [
+            {
+              "name": "campMovementRules",
+              "frame": 4040,
+              "data": {
+                "Host": true,
+                "Id": 1,
+                "CanFly": -99999,
+                "JumpPowerRate": 0.761,
+                "AllowAirSprint": false
+              }
+            },
+            {
+              "name": "campMovementRules",
+              "frame": 4040,
+              "data": {
+                "Host": true,
+                "Id": 2,
+                "CanFly": -99999,
+                "JumpPowerRate": 0.761,
+                "AllowAirSprint": false
+              }
+            },
+            {
+              "name": "campMovementKeys",
+              "frame": 5001,
+              "data": {
+                "Host": true,
+                "step": "jumpThenSprint",
+                "rise": 0.0,
+                "groundSprint": true,
+                "sawChord": false,
+                "flight": false,
+                "airSprint": false,
+                "finished": false
+              }
+            }
+          ]
+        },
+        "client": {
+          "exit": -1,
+          "timedOut": false,
+          "passed": false,
+          "savesUnchanged": true,
+          "errors": 2,
+          "tweenSummaries": 0,
+          "loads": [
+            {
+              "index": 1,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 408,
+              "secondsToClosed": 3.40873146,
+              "uncoveredMask": null,
+              "uncoveredFade": null
+            }
+          ],
+          "events": [
+            {
+              "name": "campMovementRules",
+              "frame": 6752,
+              "data": {
+                "Host": false,
+                "Id": 2,
+                "CanFly": -99999,
+                "JumpPowerRate": 0.761,
+                "AllowAirSprint": false
+              }
+            },
+            {
+              "name": "campMovementKeys",
+              "frame": 6917,
+              "data": {
+                "Host": false,
+                "step": "jumpThenSprint",
+                "rise": 3.200408,
+                "groundSprint": false,
+                "sawChord": true,
+                "flight": false,
+                "airSprint": false,
+                "finished": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "marisa",
+      "scenario": "marisa",
+      "testPluginSha256": "f9512453c78450a8b7f5d6fd61e0f6e1fc9b96062a13973645eedbc1fff81aa7",
+      "seconds": 85.5,
+      "limitSeconds": 360,
+      "temporaryMB": 82.17,
+      "cleanedJunctions": 6,
+      "cleanedGuardSets": 1,
+      "scriptPassed": false,
+      "observation": "首次检查。程序等待第 4 段可受伤而失败。房主退出后客机 EnemyFairyStatusHud.Refresh 报空引用。此轮未检查遮挡。",
+      "roles": {
+        "host": {
+          "exit": -1,
+          "timedOut": false,
+          "passed": false,
+          "savesUnchanged": true,
+          "errors": 1,
+          "tweenSummaries": 0,
+          "loads": [
+            {
+              "index": 1,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 448,
+              "secondsToClosed": 4.19945526,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 2,
+              "scene": "魔法森林A",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 395,
+              "secondsToClosed": 3.110321,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            }
+          ],
+          "events": [
+            {
+              "name": "marisaStage",
+              "frame": 6305,
+              "data": {
+                "name": "魔理沙A(Clone)",
+                "CurrentStageIndex": 3,
+                "count": 5
+              }
+            }
+          ]
+        },
+        "client": {
+          "exit": -1,
+          "timedOut": false,
+          "passed": false,
+          "savesUnchanged": true,
+          "errors": 2,
+          "tweenSummaries": 0,
+          "loads": [
+            {
+              "index": 1,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 389,
+              "secondsToClosed": 3.23820686,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 2,
+              "scene": "魔法森林A",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 279,
+              "secondsToClosed": 2.34769821,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            }
+          ],
+          "events": []
+        }
+      }
+    },
+    {
+      "id": "camp2",
+      "scenario": "parity-camp",
+      "testPluginSha256": "1eadf20f077accb281aed7113ed10cf1b8d0efd8c2adc2cae921a86c23cd6933",
+      "seconds": 121.8,
+      "limitSeconds": 360,
+      "temporaryMB": 82.23,
+      "cleanedJunctions": 6,
+      "cleanedGuardSets": 1,
+      "scriptPassed": true,
+      "observation": "营地复测通过。两种按键顺序、5001 加速过关和回营餐车。未单独购买回复。",
+      "roles": {
+        "host": {
+          "exit": 0,
+          "timedOut": false,
+          "passed": true,
+          "savesUnchanged": true,
+          "errors": 0,
+          "tweenSummaries": 0,
+          "loads": [
+            {
+              "index": 1,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 455,
+              "secondsToClosed": 4.28953743,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 2,
+              "scene": "冰屋前的空地A",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 287,
+              "secondsToClosed": 3.54861832,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 3,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 336,
+              "secondsToClosed": 3.323494,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            }
+          ],
+          "events": [
+            {
+              "name": "campMovementRules",
+              "frame": 3780,
+              "data": {
+                "Host": true,
+                "Id": 1,
+                "CanFly": -99999,
+                "JumpPowerRate": 0.761,
+                "AllowAirSprint": false
+              }
+            },
+            {
+              "name": "campMovementRules",
+              "frame": 3780,
+              "data": {
+                "Host": true,
+                "Id": 2,
+                "CanFly": -99999,
+                "JumpPowerRate": 0.761,
+                "AllowAirSprint": false
+              }
+            },
+            {
+              "name": "campMovementPress",
+              "frame": 3815,
+              "data": {
+                "button": 16,
+                "sampled": 46.2387962,
+                "pending": true,
+                "blocked": false,
+                "state": "Normal",
+                "IsGround": true,
+                "JumpTimes": 1,
+                "Energy": 50.0,
+                "JumpCost": 0.0,
+                "PlayerCantOprate": 0.0,
+                "CantOparate": -27.85224,
+                "m_Focus": true,
+                "AcceptsBackgroundInput": true,
+                "TakeoffSequence": 0
+              }
+            },
+            {
+              "name": "campMovementPress",
+              "frame": 3815,
+              "data": {
+                "button": 32,
+                "sampled": 46.2605743,
+                "pending": false,
+                "blocked": false,
+                "state": "Normal",
+                "IsGround": false,
+                "JumpTimes": 0,
+                "Energy": 50.0,
+                "JumpCost": 0.0,
+                "PlayerCantOprate": 0.0,
+                "CantOparate": -27.85224,
+                "m_Focus": true,
+                "AcceptsBackgroundInput": true,
+                "TakeoffSequence": 1
+              }
+            },
+            {
+              "name": "campMovementKeys",
+              "frame": 3877,
+              "data": {
+                "Host": true,
+                "step": "jumpThenSprint",
+                "rise": 3.200408,
+                "groundSprint": false,
+                "sawChord": true,
+                "flight": false,
+                "airSprint": false,
+                "finished": true
+              }
+            },
+            {
+              "name": "campMovementPress",
+              "frame": 3881,
+              "data": {
+                "button": 32,
+                "sampled": 47.0604477,
+                "pending": false,
+                "blocked": false,
+                "state": "Normal",
+                "IsGround": true,
+                "JumpTimes": 1,
+                "Energy": 50.0,
+                "JumpCost": 0.0,
+                "PlayerCantOprate": 0.0,
+                "CantOparate": -28.67587,
+                "m_Focus": true,
+                "AcceptsBackgroundInput": true,
+                "TakeoffSequence": 1
+              }
+            },
+            {
+              "name": "campMovementPress",
+              "frame": 3897,
+              "data": {
+                "button": 16,
+                "sampled": 47.3013458,
+                "pending": true,
+                "blocked": false,
+                "state": "Sprint",
+                "IsGround": true,
+                "JumpTimes": 1,
+                "Energy": 30.0,
+                "JumpCost": 0.0,
+                "PlayerCantOprate": 0.0,
+                "CantOparate": -28.9120426,
+                "m_Focus": true,
+                "AcceptsBackgroundInput": true,
+                "TakeoffSequence": 1
+              }
+            },
+            {
+              "name": "campMovementKeys",
+              "frame": 3964,
+              "data": {
+                "Host": true,
+                "step": "sprintThenJump",
+                "rise": 2.91626263,
+                "groundSprint": true,
+                "sawChord": true,
+                "flight": false,
+                "airSprint": false,
+                "finished": true
+              }
+            },
+            {
+              "name": "mealReady",
+              "frame": 13323,
+              "data": {
+                "Host": true,
+                "original": 6.0,
+                "HeroHp": 1.0,
+                "visible": false,
+                "panel": false,
+                "bag": false
+              }
+            },
+            {
+              "name": "mealHud",
+              "frame": 13455,
+              "data": {
+                "Host": true,
+                "before": 1,
+                "after": 3.0,
+                "original": 6.0,
+                "p1": 6.0,
+                "visible": false,
+                "icons": [],
+                "children": 0,
+                "hpTips": 0,
+                "bonusTips": 0,
+                "HeroSnowflakeFragment": 1
+              }
+            }
+          ],
+          "wallFrames": {
+            "camp": {
+              "frames": 4071,
+              "over50ms": 5,
+              "maxMs": 398.93
+            },
+            "combat": {
+              "frames": 4817,
+              "over50ms": 1,
+              "maxMs": 50.383
+            }
+          }
+        },
+        "client": {
+          "exit": 0,
+          "timedOut": false,
+          "passed": true,
+          "savesUnchanged": true,
+          "errors": 0,
+          "tweenSummaries": 0,
+          "loads": [
+            {
+              "index": 1,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 424,
+              "secondsToClosed": 3.35526085,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 2,
+              "scene": "冰屋前的空地A",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 170,
+              "secondsToClosed": 2.74938965,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 3,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 270,
+              "secondsToClosed": 2.72415161,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            }
+          ],
+          "events": [
+            {
+              "name": "campMovementRules",
+              "frame": 6606,
+              "data": {
+                "Host": false,
+                "Id": 2,
+                "CanFly": -99999,
+                "JumpPowerRate": 0.761,
+                "AllowAirSprint": false
+              }
+            },
+            {
+              "name": "campMovementKeys",
+              "frame": 6754,
+              "data": {
+                "Host": false,
+                "step": "jumpThenSprint",
+                "rise": 3.200408,
+                "groundSprint": false,
+                "sawChord": true,
+                "flight": false,
+                "airSprint": false,
+                "finished": true
+              }
+            },
+            {
+              "name": "campMovementKeys",
+              "frame": 6968,
+              "data": {
+                "Host": false,
+                "step": "sprintThenJump",
+                "rise": 2.945005,
+                "groundSprint": true,
+                "sawChord": true,
+                "flight": false,
+                "airSprint": false,
+                "finished": true
+              }
+            },
+            {
+              "name": "mealReady",
+              "frame": 18734,
+              "data": {
+                "Host": false,
+                "original": 0.0,
+                "HeroHp": 1.0,
+                "visible": false,
+                "panel": false,
+                "bag": false
+              }
+            },
+            {
+              "name": "mealHud",
+              "frame": 19010,
+              "data": {
+                "Host": false,
+                "before": 1,
+                "after": 3.0,
+                "visible": true,
+                "icons": [
+                  "雪花完整",
+                  "雪花完整",
+                  "雪花完整",
+                  "雪花一片"
+                ],
+                "children": 1,
+                "hpTips": 1,
+                "bonusTips": 1,
+                "HeroSnowflakeFragment": 1
+              }
+            }
+          ],
+          "wallFrames": {
+            "camp": {
+              "frames": 8634,
+              "over50ms": 7,
+              "maxMs": 254.347
+            },
+            "combat": {
+              "frames": 3645,
+              "over50ms": 0,
+              "maxMs": 17.707
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "marisa2",
+      "scenario": "marisa",
+      "testPluginSha256": "1eadf20f077accb281aed7113ed10cf1b8d0efd8c2adc2cae921a86c23cd6933",
+      "seconds": 73.3,
+      "limitSeconds": 360,
+      "temporaryMB": 82.54,
+      "cleanedJunctions": 6,
+      "cleanedGuardSets": 1,
+      "scriptPassed": true,
+      "observation": "脚本通过。小图另见房主回营加载页残留无敌宣言，须修复。",
+      "roles": {
+        "host": {
+          "exit": 0,
+          "timedOut": false,
+          "passed": true,
+          "savesUnchanged": true,
+          "errors": 0,
+          "tweenSummaries": 0,
+          "loads": [
+            {
+              "index": 1,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 435,
+              "secondsToClosed": 4.101881,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 2,
+              "scene": "魔法森林A",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 400,
+              "secondsToClosed": 3.084755,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 3,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 410,
+              "secondsToClosed": 3.27179718,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            }
+          ],
+          "events": [
+            {
+              "name": "marisaStage",
+              "frame": 6476,
+              "data": {
+                "name": "魔理沙A(Clone)",
+                "CurrentStageIndex": 3,
+                "count": 5,
+                "InvincibleStage": true,
+                "InvincibleTime": -0.001,
+                "Ghost": false,
+                "Inv": false,
+                "InCombat": true,
+                "CurrentDurationTime": 33.0,
+                "CurHP": 110.0,
+                "IsInvincible": true
+              }
+            },
+            {
+              "name": "marisaHit",
+              "frame": 6506,
+              "data": {
+                "Host": true,
+                "Length": 5.13659239,
+                "ScaleX": 0.164370969,
+                "Hits": 3,
+                "Emitter": 4,
+                "LaserBlocker": "BossCore",
+                "hp": 110.0
+              }
+            },
+            {
+              "name": "marisaClip",
+              "frame": 6610,
+              "data": {
+                "Host": true,
+                "Hits": 6,
+                "Misses": 1,
+                "Emitter": 4,
+                "Length": 5.049816,
+                "ScaleX": 0.161594123,
+                "Error": 0.0,
+                "Credit": 0.520931244,
+                "Contacts": 4
+              }
+            }
+          ],
+          "wallFrames": {
+            "camp": {
+              "frames": 2547,
+              "over50ms": 3,
+              "maxMs": 377.102
+            },
+            "combat": {
+              "frames": 1453,
+              "over50ms": 0,
+              "maxMs": 29.416
+            }
+          },
+          "firstStage": {
+            "moved": 0.9280796,
+            "damage": 0.6750031,
+            "guestCredit": 0.5209312
+          }
+        },
+        "client": {
+          "exit": 0,
+          "timedOut": false,
+          "passed": true,
+          "savesUnchanged": true,
+          "errors": 0,
+          "tweenSummaries": 0,
+          "loads": [
+            {
+              "index": 1,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 390,
+              "secondsToClosed": 3.27066612,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 2,
+              "scene": "魔法森林A",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 281,
+              "secondsToClosed": 2.335476,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 3,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 329,
+              "secondsToClosed": 2.79055023,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            }
+          ],
+          "events": [
+            {
+              "name": "marisaGuestStage",
+              "frame": 9422,
+              "data": {
+                "StageName": "星符「百万小行星」",
+                "Invincible": true,
+                "CountdownVisible": true
+              }
+            },
+            {
+              "name": "marisaHit",
+              "frame": 9454,
+              "data": {
+                "Host": false,
+                "Length": 5.14701939,
+                "ScaleX": 0.164704621,
+                "Hits": 3,
+                "Emitter": 4,
+                "LaserBlocker": "",
+                "hp": 110.0
+              }
+            },
+            {
+              "name": "marisaClip",
+              "frame": 9565,
+              "data": {
+                "Host": false,
+                "Hits": 4,
+                "Misses": 1,
+                "Emitter": 4,
+                "Length": 5.057577,
+                "ScaleX": 0.16184248,
+                "Error": 0.0,
+                "Credit": 0.520931244,
+                "Contacts": 0
+              }
+            }
+          ],
+          "wallFrames": {
+            "camp": {
+              "frames": 5340,
+              "over50ms": 6,
+              "maxMs": 261.531
+            },
+            "combat": {
+              "frames": 1526,
+              "over50ms": 0,
+              "maxMs": 33.395
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "marisafinal",
+      "scenario": "marisa",
+      "testPluginSha256": "c97858d6a2fe3b9ee92892f6c606ed16651fd0486510e7a5217f68b7e38c14f3",
+      "seconds": 75.3,
+      "limitSeconds": 240,
+      "temporaryMB": 82.55,
+      "cleanedJunctions": 6,
+      "cleanedGuardSets": 1,
+      "scriptPassed": true,
+      "observation": "修复退出战斗时残留的宣言后复核。命中、转向和战斗宣言通过。双方回营加载期间宣言重叠为零。",
+      "roles": {
+        "host": {
+          "exit": 0,
+          "timedOut": false,
+          "passed": true,
+          "savesUnchanged": true,
+          "errors": 0,
+          "tweenSummaries": 0,
+          "loads": [
+            {
+              "index": 1,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 441,
+              "secondsToClosed": 4.04305649,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 2,
+              "scene": "魔法森林A",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 400,
+              "secondsToClosed": 3.09659958,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 3,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 427,
+              "secondsToClosed": 3.29978943,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            }
+          ],
+          "events": [
+            {
+              "name": "marisaStage",
+              "frame": 6699,
+              "data": {
+                "name": "魔理沙A(Clone)",
+                "CurrentStageIndex": 3,
+                "count": 5,
+                "InvincibleStage": true,
+                "InvincibleTime": -0.001,
+                "Ghost": false,
+                "Inv": false,
+                "InCombat": true,
+                "CurrentDurationTime": 33.0,
+                "CurHP": 110.0,
+                "IsInvincible": true
+              }
+            },
+            {
+              "name": "marisaHit",
+              "frame": 6729,
+              "data": {
+                "Host": true,
+                "Length": 5.14862,
+                "ScaleX": 0.164755851,
+                "Hits": 3,
+                "Emitter": 4,
+                "LaserBlocker": "BossCore",
+                "DeclarationVisible": true,
+                "hp": 110.0
+              }
+            },
+            {
+              "name": "marisaClip",
+              "frame": 6835,
+              "data": {
+                "Host": true,
+                "Hits": 8,
+                "Misses": 1,
+                "Emitter": 4,
+                "Length": 5.064652,
+                "ScaleX": 0.162068874,
+                "Error": 0.0,
+                "Credit": 0.520931244,
+                "Contacts": 5
+              }
+            },
+            {
+              "name": "marisaReturn",
+              "frame": 7283,
+              "data": {
+                "Host": true,
+                "ReturnFrames": 427,
+                "OverlapFrames": 0,
+                "DeclarationVisible": false
+              }
+            }
+          ],
+          "wallFrames": {
+            "camp": {
+              "frames": 2646,
+              "over50ms": 4,
+              "maxMs": 287.409
+            },
+            "combat": {
+              "frames": 1503,
+              "over50ms": 0,
+              "maxMs": 38.057
+            }
+          },
+          "firstStage": {
+            "moved": 0.9280796,
+            "damage": 0.6750031,
+            "guestCredit": 0.5209312
+          }
+        },
+        "client": {
+          "exit": 0,
+          "timedOut": false,
+          "passed": true,
+          "savesUnchanged": true,
+          "errors": 0,
+          "tweenSummaries": 0,
+          "loads": [
+            {
+              "index": 1,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 396,
+              "secondsToClosed": 3.25729179,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 2,
+              "scene": "魔法森林A",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 282,
+              "secondsToClosed": 2.34657288,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            },
+            {
+              "index": 3,
+              "scene": "营地",
+              "nativeType": 0,
+              "shownAtSwap": true,
+              "childVisibleAtSwap": true,
+              "queuedAtSwap": false,
+              "visibleFrames": 335,
+              "secondsToClosed": 2.73894882,
+              "uncoveredMask": 0.0,
+              "uncoveredFade": 0.0
+            }
+          ],
+          "events": [
+            {
+              "name": "marisaGuestStage",
+              "frame": 9632,
+              "data": {
+                "StageName": "星符「百万小行星」",
+                "Invincible": true,
+                "CountdownVisible": true
+              }
+            },
+            {
+              "name": "marisaHit",
+              "frame": 9663,
+              "data": {
+                "Host": false,
+                "Length": 5.1463294,
+                "ScaleX": 0.164682552,
+                "Hits": 3,
+                "Emitter": 4,
+                "LaserBlocker": "",
+                "DeclarationVisible": true,
+                "hp": 110.0
+              }
+            },
+            {
+              "name": "marisaClip",
+              "frame": 9774,
+              "data": {
+                "Host": false,
+                "Hits": 4,
+                "Misses": 1,
+                "Emitter": 4,
+                "Length": 5.09263945,
+                "ScaleX": 0.162964463,
+                "Error": 0.0,
+                "Credit": 0.520931244,
+                "Contacts": 0
+              }
+            },
+            {
+              "name": "marisaReturn",
+              "frame": 10339,
+              "data": {
+                "Host": false,
+                "ReturnFrames": 335,
+                "OverlapFrames": 0,
+                "DeclarationVisible": false
+              }
+            }
+          ],
+          "wallFrames": {
+            "camp": {
+              "frames": 5421,
+              "over50ms": 6,
+              "maxMs": 257.684
+            },
+            "combat": {
+              "frames": 1540,
+              "over50ms": 0,
+              "maxMs": 29.977
+            }
+          }
+        }
+      }
+    }
+  ]
+}

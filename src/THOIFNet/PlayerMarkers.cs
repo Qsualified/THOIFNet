@@ -408,9 +408,15 @@ internal static class PlayerMarkers
                 marker.gameObject.SetActive(false);
                 continue;
             }
-            // On the guest this is the already predicted visual transform.
-            var origin=rigs[i]!.transform.position;
+            var rig=rigs[i]!.transform;
+            var origin=rig.position;
             origin.y=renderer.bounds.max.y;
+            // Native P2 receives its render offset after LateUpdate. Replicas
+            // already have their final visual position at this point.
+            if(i==1 && !CoopSession.Host && ActorContexts.LocalGuestActive &&
+                ActorContexts.Primary is { Id:2, Dead:false } guest && guest.Player &&
+                rig.IsChildOf(guest.Player.transform))
+                origin+=CoopCamera.RenderPosition(guest.Player)-guest.Player.transform.position;
             var point=camera!.WorldToScreenPoint(origin);
             var breath=Mathf.Sin(Time.unscaledTime*2.8f+i);
             var tip=new Vector2(point.x,point.y)/scale+new Vector2(0,5+1.5f*breath);

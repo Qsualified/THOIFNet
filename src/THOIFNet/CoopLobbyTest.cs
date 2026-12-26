@@ -119,7 +119,7 @@ internal static class CoopLobbyTest
         !CoopLobbyPage.NativeModalOpen && !UIMgr.NeedReturn(menu.gameObject) &&
         !(bool)AccessTools.Property(typeof(MainMenuPanel),"MenuBlocked").GetValue(menu);
 
-    private static IEnumerator Open(MainMenuPanel menu)
+    internal static IEnumerator Open(MainMenuPanel menu)
     {
         yield return Wait("native menu ready",()=>menu.m_Step>=0 && NativeLobbyPage.Field<float>(menu,"m_ChangeCD")<=0 && !CoopLobbyPage.NativeModalOpen);
         InputMgr.IdleTime=0;

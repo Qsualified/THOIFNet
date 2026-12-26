@@ -68,6 +68,7 @@ internal sealed partial class NetworkSession : IDisposable
     private readonly Dictionary<uint,SprintResult> sprintResults=new Dictionary<uint,SprintResult>();
     private ActionResult activeSprint,activeShoot;
     private uint jumpIntent,shootIntent,spellIntent;
+    private float jumpSampleTime;
     private bool defaultShootIntent;
     internal readonly FireStartupFeedback FireStartup=new();
     private ushort spellButton;
@@ -827,7 +828,8 @@ internal sealed partial class NetworkSession : IDisposable
         Inputs.Dispose();World.Clear();
         RemoteReady=false;displayedSelection=null;RoundPresentation.Reset();
         InBattle=true;
-        Send(Message.Begin,w=>{w.Put(Epoch);Lobby.BeginWrite(w);});
+        bool dual = HeroDualCombatBridge.BeginArena(this);
+        Send(Message.Begin,w=>{w.Put(Epoch);w.Put(dual);Lobby.BeginWrite(w);});
         CoopSession.Begin(true);
     }
 
@@ -1132,6 +1134,7 @@ internal sealed partial class NetworkSession : IDisposable
                 Message.CompassInvite or Message.CompassAnswer)
                 HeroCamp.Receive(this, type, reader);
 #if THOIFNET_TEST
+            else if(type==Message.TestCue && ArenaDualTest.Enabled) ArenaDualTest.Read(this,reader);
             else if(Pilot!=null && type is Message.MovementControl or Message.MovementPose)
                 Pilot.Receive(type,reader);
             else if(Pilot!=null && type==Message.PatternStart)
@@ -1255,8 +1258,10 @@ internal sealed partial class NetworkSession : IDisposable
                         break;
                     case Message.Begin:
                         if(CoopSession.InHeroFlow) throw new InvalidDataException(CoopText.Get("boss.expeditionOrder"));
-                        Protocol.Require(reader,4);
+                        Protocol.Require(reader,5);
                         var beginEpoch=reader.GetUInt();
+                        var dualFlag=reader.GetByte();
+                        if(dualFlag>1) throw new InvalidDataException("Invalid Boss combat mode");
                         if(beginEpoch!=Epoch+1) throw new InvalidDataException("Unexpected Boss round epoch");
                         RoundPresentation.Reset();displayedSelection=null;lastPreparedEpoch=0;
                         Lobby.BeginRead(reader);
@@ -1266,6 +1271,7 @@ internal sealed partial class NetworkSession : IDisposable
                         PatternStartBytes=PatternEndBytes=DerivedSentBytes=DerivedRecvBytes=0;
 #endif
                         Inputs.Dispose();Epoch=beginEpoch;BattleVisuals.ResetCounters();CombatTips.ResetCounters();EquipmentUI.Hide();EncounterUI.Hide();InBattle=true;nextInput=0;lastPlayerState=null;Timing.Reset();World.Clear();
+                        HeroDualCombatBridge.BeginArena(this, dualFlag == 1);
                         CoopSession.Begin(false);
                         break;
                     case Message.Lobby:
@@ -1525,6 +1531,9 @@ internal sealed partial class NetworkSession : IDisposable
             {
                 decodedInputAt=edgeDecodedAt;decodedInputSocketAt=socketAt;
             }
+            if (down && changed==32 && jumpIntent!=0 && sampled>jumpSampleTime &&
+                CoopSession.HeroInFlow is { Level:-1 })
+                JumpIntentPatch.ResolveEarlierJump(actor.Player);
             var block=changed==32?SprintRules.Block(actor):InputBlock.None;
             if(down)
                 switch(changed)
@@ -1532,6 +1541,7 @@ internal sealed partial class NetworkSession : IDisposable
                     case 16:
                         if(jumpIntent!=0) SendActionResult(new ActionResult(jumpIntent,16,ActionStatus.Cancelled));
                         jumpIntent=edge;
+                        jumpSampleTime=sampled;
                         break;
                     case 32:
                         // SprintD replaces the previous press, including a pending 40 ms startup.
@@ -1554,6 +1564,10 @@ internal sealed partial class NetworkSession : IDisposable
             {
                 remoteInput.ApplyEdge(changed,down,previousHeld,actor.Input.ToWire(0).Buttons,
                     static (input,actions)=>GameInput.Apply(GameInput.FromWire(input),actions));
+#if THOIFNET_TEST
+                if (down && changed is 16 or 32 && HeroCampMovementTest.Probing)
+                    HeroCampMovementTest.ObservePress(actor.Player,changed,sampled);
+#endif
                 edgesAppliedToGameInput++;AppliedEdges++;
                 var appliedAt=Stopwatch.GetTimestamp();
                 edgeDecodeToApply.Record(appliedAt-edgeDecodedAt);
@@ -1627,6 +1641,8 @@ internal sealed partial class NetworkSession : IDisposable
                     throw new InvalidDataException("Invalid player physics state");
                 if(!accept) continue;
                 FireStartup.Capabilities(capabilities);
+                if (CoopSession.CampScene != null)
+                    HeroDualCamp.Authority(this, position, movable && !dead, ground, movement);
                 Prediction.Authoritative(position,dead,movable,direction,cd,energy,dashRate,ground,dashEligible,movement,receivingAuthorityBatch);
 #if THOIFNET_TEST
                 ReviveAuditTest.Eligibility(dead,movable,dashEligible,ack);
@@ -1736,6 +1752,10 @@ internal sealed partial class NetworkSession : IDisposable
             }
             return;
         }
+        if (HeroDualCombatBridge.ArenaActive)
+        {
+            HeroDualCombatSync.Tick(this, null);
+        }
         if(Host)
         {
             ApplyRemoteInput();
@@ -1798,6 +1818,7 @@ internal sealed partial class NetworkSession : IDisposable
                     Inputs.WriteRedundant(writer);
                     peer!.Send(writer,0,DeliveryMethod.Unreliable);
                     Prediction.Sent(current.Sequence,now);
+                    if (HeroDualCamp.Visible) HeroDualCamp.Sent(current.Sequence, now);
                     CountTraffic(Message.Input,0,false,writer.Length,true);
 #if THOIFNET_TEST
                     BattleOpeningTest.GuestInputSent(this,input);

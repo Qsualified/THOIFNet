@@ -33,6 +33,16 @@ internal static class SprintIntentPatch
 [HarmonyLib.HarmonyPatch(typeof(PlayerJump),"ExecuteJump")]
 internal static class JumpIntentPatch
 {
+    // Two different guest input updates may reach one host PollEvents.
+    // Let the native batch resolve the first jump before feeding a later
+    // sprint. Do not force a takeoff or consume a landing buffer here.
+    private static readonly Action<PlayerNormal> ResolveBatch=HarmonyLib.AccessTools.MethodDelegate<Action<PlayerNormal>>(
+        HarmonyLib.AccessTools.Method(typeof(PlayerNormal),"ResolveActionBatch"));
+    internal static void ResolveEarlierJump(Player player)
+    {
+        if (Press(player.PlayerJump)) ResolveBatch(player.PlayerNormal);
+    }
+
     // A press may wait for interaction arbitration before entering the native landing buffer.
     private static readonly Func<PlayerJump,bool> Press=HarmonyLib.AccessTools.MethodDelegate<Func<PlayerJump,bool>>(
         HarmonyLib.AccessTools.PropertyGetter(typeof(PlayerJump),"HasPendingJump"));
@@ -101,6 +111,8 @@ internal sealed class ClientInputs : IDisposable
         Status=entry.Result.Status.ToString(),Mode=entry.Result.Mode.ToString(),entry.Result.StartedAt,entry.Result.Version}).ToArray();
     private ushort held;
     private uint nextEdge;
+    private int campPressFrame = -1;
+    private float campPressTime;
     private bool attached;
 #if THOIFNET_TEST
     private (uint Id,InputSample Sample,float Time) lastSprint;
@@ -143,6 +155,17 @@ internal sealed class ClientInputs : IDisposable
         var raw=input.ToWire(session.NextInputSequence());
         var value=new InputSample(raw.Sequence,(ushort)((raw.Buttons&~Protocol.ActionMask)|held),raw.MoveX,raw.MoveY,raw.DpadX,raw.DpadY,raw.AimX,raw.AimY,raw.MouseX,raw.MouseY);
         var id=++nextEdge;var now=Time.realtimeSinceStartup;
+        // Preserve a genuine simultaneous jump + sprint as one batch, even
+        // when its two device callbacks read slightly different wall times.
+        if (down && bit is 16 or 32 && CoopSession.HeroInFlow is { Level:-1 })
+        {
+            if (campPressFrame != Time.frameCount)
+            {
+                campPressFrame = Time.frameCount;
+                campPressTime = now;
+            }
+            now = campPressTime;
+        }
         var button=InputHolds.Index(bit);
         Transitions[button]=value.Sequence;
         if(sent.Count==PendingActions.Capacity)

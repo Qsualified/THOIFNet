@@ -43,8 +43,12 @@ internal sealed class CoopActor
             State=ActorFields.Create();
             return;
         }
-        Data = hero != null ? hero.CampPersonal(id) : id == 1 ? BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data : UnityEngine.Object.Instantiate(CoopSession.Template);
-        if (!heroFlow) EquipmentCatalog.Apply(Data,NetworkSession.Instance?.Lobby.Choices[id-1]??EquipmentCatalog.Default,id);
+        // The sole local Boss P2 already owns the guest's temporary battle
+        // slot. Only a second player on the host needs a separate data clone.
+        bool localArena = !CoopSession.Host && HeroDualCombatBridge.ArenaActive;
+        Data = hero != null ? hero.CampPersonal(id) : id == 1 || localArena ?
+            BaseSingleTon<SaveManager>.Instance.CurSave1Data.Data : UnityEngine.Object.Instantiate(CoopSession.Template);
+        if (!heroFlow && !localArena) EquipmentCatalog.Apply(Data,NetworkSession.Instance?.Lobby.Choices[id-1]??EquipmentCatalog.Default,id);
         State = ActorFields.Create();
         for(var i=0;i<ActorContexts.Fields.Length;i++)
         {
@@ -127,7 +131,8 @@ internal readonly struct ActorScope : IDisposable
         bool keepPrimary=ambientInPlace && !actor.Dead && !CoopSession.CampOverlay;
         if(!keepPrimary) actor.Capture();
         ActorContexts.Current = previous;
-        if (previous != null) previous.Apply();
+        if (ambientInPlace && actor == HeroDualCamp.Guest) HeroDualCamp.RestoreBindings();
+        else if (previous != null) previous.Apply();
         else if(keepPrimary) actor.BindSave();
         else ActorContexts.ApplyAmbient();
         Performance.ContextTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-perfStart;
@@ -139,6 +144,9 @@ internal static class ActorContexts
     internal static readonly List<CoopActor> Actors = new List<CoopActor>();
     internal static CoopActor? Current;
     internal static CoopActor? Primary => Actors.Count == 0 ? null : Actors[0];
+    // Combat init can arrive while the retired camp player's OnDestroy is pending.
+    internal static bool LocalGuestActive => HeroDualCamp.Guest != null
+        ? HeroDualCamp.LocalActive : HeroDualCombatBridge.GuestLocalCombatActive;
     internal static readonly FieldInfo[] Fields = new[] { typeof(Player), typeof(InputMgr),typeof(PlayerNormal),typeof(PlayerEmitterA),typeof(BEIceShield),typeof(PlayerAttack) }
         .SelectMany(t => t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
         .Where(f => !f.IsLiteral && !f.IsInitOnly)
@@ -230,6 +238,7 @@ internal static class ActorContexts
     }
     internal static void Reset()
     {
+        HeroDualCamp.Reset();
         ActorEventPatch.Reset();BuffEventPatch.Reset();ActorTweenContext.Owners.Clear();GuestHitCooldown.Reset();
         Actors.Clear(); components.Clear(); Current=null; ProjectileOwners.Reset();
     }
@@ -260,7 +269,9 @@ internal static class ActorContexts
         // already belong to this actor. A native menu can still have bound a save.
         if(previous==null && actor==Primary && !actor.Dead)
         {
-            actor.BindSave();Current=actor;
+            if (actor == HeroDualCamp.Guest) HeroDualCamp.Bind();
+            else actor.BindSave();
+            Current=actor;
             Performance.ContextTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-perfStart;
             return new ActorScope(actor,null,ambientInPlace:true);
         }
@@ -308,6 +319,9 @@ internal static class ActorMethodPatch
             t == typeof(PlayerSpine) || t == typeof(SpineBase) || t == typeof(AuxItemMgr) || t==typeof(BuffContainer) || typeof(BaseBuffEffect).IsAssignableFrom(t) || t==typeof(WuZi) || t==typeof(RewardTool) || t==typeof(CanHitItem) || t==typeof(TriggerEvent) || typeof(Emitter).IsAssignableFrom(t)).ToArray();
         foreach (var root in roots)
         {
+            // PlayerRenderPose only samples its own transforms. Its coroutine
+            // must keep running while gameplay callbacks are gated on death.
+            if (root == typeof(PlayerRenderPose)) continue;
             foreach (var method in root.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
                 if (!method.ContainsGenericParameters && method.GetMethodBody() is MethodBody body && !(root == typeof(Player) && method.Name == "Start") && !PureInstanceMethod(method,body))
                     yield return method;
@@ -435,7 +449,7 @@ internal static class ActorMethodPatch
                     local!.Destroying = true;
                     // DoScaleAnim can target the P2 transform outside the
                     // actor scope. Player.OnDestroy only kills Tween1.
-                    if (HeroDualCombatBridge.GuestBattle && player == local.Player)
+                    if ((HeroDualCombatBridge.GuestBattle || local == HeroDualCamp.Guest) && player == local.Player)
                         DG.Tweening.DOTween.Kill(player.transform, complete: false);
                 }
                 __state = local!.Enter();
@@ -457,8 +471,10 @@ internal static class ActorMethodPatch
             // Native HUD and scene scripts still query the old P2 until OnDestroy.
             // These getters only call GetComponent. BuffContainer can attach a
             // new owner, so leave it and all simulation methods behind the gate.
-            if (!HeroDualCombatBridge.GuestLocalCombatActive)
-                return owned && __instance is Player && HeroDualCombatBridge.GuestBattle &&
+            if (owned && local == HeroDualCamp.Guest && __instance is Player &&
+                __originalMethod.Name is "OpenBag" or "Skip" or "TestFun") return false;
+            if (!ActorContexts.LocalGuestActive)
+                return owned && __instance is Player && (HeroDualCombatBridge.GuestBattle || local == HeroDualCamp.Guest) &&
                     __originalMethod.Name is "get_PlayerShoot" or "get_PlayerNormal" or "get_PlayerJump" or "get_PlayerMove";
         }
         else actor = ActorContexts.Resolve(__instance);
@@ -466,7 +482,7 @@ internal static class ActorMethodPatch
         {
             // Native FSM states and noncapturing callbacks have no component hierarchy.
             if (actor == null && ActorContexts.Primary is { Id: 2 } guest &&
-                (__instance is PlayerStateBase || GuestShotClosure(__instance, guest) ||
+                (__instance is PlayerStateBase && guest != HeroDualCamp.Guest || GuestShotClosure(__instance, guest) ||
                  (IsPlayerClosure(__instance.GetType()) &&
                     (ActorContexts.Current == guest || HeroDualCombatBridge.PreparingGuest ||
                      guest.Player != null || guest.Destroying))))
@@ -531,7 +547,7 @@ internal static class ActorSkeletonUpdate
     private static void Prefix(Spine.Unity.SkeletonAnimation __instance,out ActorScope __state)
     {
         __state=default;
-        if(!CoopSession.Active || !CoopSession.Host || CoopSession.Movement) return;
+        if(!CoopSession.Active || (!CoopSession.Host && !HeroDualCamp.LocalActive) || CoopSession.Movement) return;
         var actor=ActorContexts.Resolve(__instance);if(actor!=null) __state=actor.Enter();
     }
     private static Exception? Finalizer(Exception? __exception,ActorScope __state) {__state.Dispose();return __exception;}

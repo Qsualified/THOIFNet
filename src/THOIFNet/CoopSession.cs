@@ -55,6 +55,7 @@ internal static class CoopSession
     internal static void EnterBoss()
     {
         var run = RequireHeroFlow();
+        HeroDualCamp.Suspend();
         run.StashBindings();
         run.Suspend();
         Mode = CoopMode.BossLobby;
@@ -106,6 +107,7 @@ internal static class CoopSession
         Template = run.Shared;
         Mode = CoopMode.Hero;
         run.Resume();
+        NetworkSession.Instance?.World.RestoreCampMovement();
     }
 
     internal static bool BossReturnFailed { get; private set; }
@@ -129,10 +131,11 @@ internal static class CoopSession
         var run = Hero!;
         run.RestoringCamp = true;
         Starting = true;
+        HeroDualCombatBridge.EndArena();
+        EncounterFlow.Clear();
         RoundPresentation.Reset();
         Plugin.Instance.ResetPauseForRound();
-        BattlePanel.Instance.Hide();
-        BattlePanel.Instance.gameObject.SetActive(false);
+        CloseBattlePanel();
         if (Host)
         {
             EventMgr.ExecuteEvent(EventName.BGMClose, new object[] { .5f });
@@ -146,6 +149,14 @@ internal static class CoopSession
                 if (actor.Id == 2) UnityEngine.Object.Destroy(actor.Data);
                 if (actor.Root != null) UnityEngine.Object.Destroy(actor.Root);
             }
+            yield return new WaitForEndOfFrame();
+            ActorContexts.Reset();
+        }
+        else if (ActorContexts.Primary is {Id:2} guest)
+        {
+            // P2's OnDestroy still needs the temporary Boss save and owner.
+            StopActors();
+            if (guest.Root) UnityEngine.Object.Destroy(guest.Root);
             yield return new WaitForEndOfFrame();
             ActorContexts.Reset();
         }
@@ -289,6 +300,9 @@ internal static class CoopSession
             Template = Hero.Shared;
             MainMenuPanel.Instance.Hide();
             MainMenuPanel.Instance.gameObject.SetActive(false);
+            // The lobby already hid the menu, so DelayHide never closes its music.
+            // Cancel pending loads too, before the camp can request its own track.
+            EventMgr.ExecuteEvent(EventName.BGMClose);
             BaseSingleTon<BattleManager>.Instance.GotoIntermission();
             return;
         }
@@ -314,8 +328,20 @@ internal static class CoopSession
         if (FuKaDaoJuPanel.m_Instance) FuKaDaoJuPanel.m_Instance.Data = originalPanel!;
     }
 
+    internal static void CloseBattlePanel()
+    {
+        CombatTips.Clear();
+        // Hide can wait for its cooldown or fade. The native status HUD must
+        // stop updating before Player.Instance changes and Start binds the new player.
+        var panel = BattlePanel.m_Instance;
+        if (!panel) return;
+        panel.Hide();
+        panel.gameObject.SetActive(false);
+    }
+
     internal static void StopActors()
     {
+        PlayerCollision.Restore();
         if (InHeroFlow) HeroRun.StopTracking();
         ActorTweenContext.KillPlayers();
         // Native summons keep targeting Boss/Player from FixedUpdate. Stop them before
@@ -340,6 +366,7 @@ internal static class CoopSession
 #endif
         bool fromCamp = CampOverlay;
         Starting=true;
+        if (!fromCamp) CloseBattlePanel();
         EncounterArenaEntry.Started=false;
         Finished=false;MainBoss=null;WorldBulletSpeed=1;WorldDisarm=0;
         Result="";
@@ -361,11 +388,8 @@ internal static class CoopSession
             // up and restored the menu. A session that is no longer active must not resume.
             if(!Active || leaving || Plugin.Instance.LeavingRoom) {Starting=false;yield break;}
         }
-        // A guest has no native actors to destroy; its characters are World replicas. Reload used to
-        // run the host teardown unconditionally and then change scene, which left the guest with an
-        // empty world and no path back: both players disappeared and nothing rebuilt them. The guest
-        // therefore resets its own presentation state and lets the host Spawn stream recreate the
-        // replicas once the new scene is up.
+        // Both kinds of guest have replicated visuals. A local P2 also goes
+        // through the actor teardown below before its Boss slot is replaced.
         if(!Host)
         {
             var network=NetworkSession.Instance;
@@ -380,7 +404,7 @@ internal static class CoopSession
         var oldActors=ActorContexts.Actors.ToArray();
         foreach(var actor in oldActors)
         {
-            if(!fromCamp && actor.Id==2 && !Movement) UnityEngine.Object.Destroy(actor.Data);
+            if(Host && !fromCamp && actor.Id==2 && !Movement) UnityEngine.Object.Destroy(actor.Data);
             if(actor.Root!=null) UnityEngine.Object.Destroy(actor.Root);
         }
         // Old player callbacks bind their save on exit. Finish destruction before
@@ -406,7 +430,7 @@ internal static class CoopSession
             sm.CurSave1Data.Data = bossData;
             Player.Data = bossData;
             if(FuKaDaoJuPanel.m_Instance) FuKaDaoJuPanel.m_Instance.Data = bossData;
-            int slot=Movement && !Host ? 1 : 0;
+            int slot=!Host && (Movement || HeroDualCombatBridge.ArenaActive) ? 1 : 0;
             EquipmentCatalog.Apply(bossData,NetworkSession.Instance?.Lobby.Choices[slot]??EquipmentCatalog.Default,slot+1);
             UnityEngine.Object.Destroy(previous);
         };
@@ -442,6 +466,11 @@ internal static class CoopSession
         var actor = ActorContexts.Resolve(player)!;
         actor.Initialized = true;
         if(Movement) return;
+        if (actor == HeroDualCamp.Guest)
+        {
+            HeroDualCamp.Started(actor);
+            return;
+        }
         PlayerMarkers.Bind(actor.Id,Player.Spine.Anim);
         Plugin.Log.LogInfo("Actor " + actor.Id + " started: HP=" + player.CurHP);
         if (HeroDualCombatBridge.HostSingleP1Active || HeroDualCombatBridge.GuestLocalCombatActive)
@@ -453,9 +482,12 @@ internal static class CoopSession
                 Player.AllStageNoHit = Player.AllStageNoKill = 1;
                 player.StageNoHit = 1;
             }
+            // Boss P2 is released only after delayed HP initialization and the
+            // host's ordered combat phase. P1 still runs the native opening.
+            if (!Host && HeroDualCombatBridge.ArenaActive) return;
             actor.Ready = true;
             if (Hero is not {RestoringCamp:true}) Starting = false;
-            Plugin.Instance.Status = "勇者战斗 P" + actor.Id;
+            Plugin.Instance.Status = (InHeroFlow ? "勇者战斗 P" : "Boss 战斗 P") + actor.Id;
             return;
         }
         if (actor.Id == 1)
@@ -472,7 +504,10 @@ internal static class CoopSession
         }
         else
         {
-            player.transform.position = ActorContexts.Primary!.Player.transform.position + Vector3.left * 1.5f;
+            var position = ActorContexts.Primary!.Player.transform.position + Vector3.left * 1.5f;
+            if (CampScene != null) HeroCamp.ConfigurePlayerOnSpawn(player, position);
+            else player.transform.position = position;
+            PlayerCollision.Refresh();
             // The return coroutine still has to restore bindings and verify the pair record.
             if(Hero is not {RestoringCamp:true}) Starting = false;
             Plugin.Instance.Status = InHeroFlow ? "勇者初始营地" : "双角色已生成："+EncounterCatalog.Caption(EncounterCatalog.Current);
@@ -500,6 +535,7 @@ internal static class CoopSession
         // covers DieFunAtOrigin calls where our death prefix runs before the actor prefix.
         using (actor.Enter())
         {
+            if (HeroDualCombatBridge.DualActive) HeroDualCombatSync.StopActorLasers(actor);
             actor.Dead = true;
             player.Die = true;
             player.IsDie = true;
@@ -522,12 +558,16 @@ internal static class CoopSession
         actor.DeathRenderers = actor.Root.GetComponentsInChildren<Renderer>().Where(r => r.enabled).ToArray();
         foreach (var collider in actor.DeathColliders) collider.enabled = false;
         foreach (var renderer in actor.DeathRenderers) renderer.enabled = false;
-        foreach (var behaviour in actor.Root.GetComponentsInChildren<MonoBehaviour>()) behaviour.StopAllCoroutines();
+        // PlayerRenderPose records the physics endpoint in a coroutine started
+        // by OnEnable. Revival restores renderers without re-enabling the player.
+        foreach (var behaviour in actor.Root.GetComponentsInChildren<MonoBehaviour>())
+            if (behaviour && behaviour is not PlayerRenderPose) behaviour.StopAllCoroutines();
         // Like Player.OnDisable, release the stopped coroutine. BeginSupportStep
         // starts AfterPlayerPhysics again on the first fixed step after revival.
         postPhysics(player)=null;
         Plugin.Log.LogInfo("Actor " + actor.Id + " died; reviving in " + ReviveDelay + "s unless both are down");
-        if (HeroDualCombatBridge.DualActive && hero is {Level: >= 0} && ActorContexts.Actors.Count == 1)
+        if (HeroDualCombatBridge.DualActive && (HeroDualCombatBridge.ArenaActive || hero is {Level: >= 0}) &&
+            ActorContexts.Actors.Count == 1)
         {
             HeroDualCombatBridge.RecordDeath(hero, Host);
             BaseMonoSingleTon<GameManager>.Instance.CanOparte = true;
@@ -607,10 +647,12 @@ internal static class CoopSession
             var player = actor.Player;
             player.Die = false;
             player.IsDie = false;
+            // Do not carry a pulse received before death into the new life.
+            player.Attraction = Vector2.zero;
             var finishEffects = actor.FinishEffectsOnRevive;
             actor.FinishEffectsOnRevive = null;
             finishEffects?.Invoke();
-            if(InHeroFlow) lethalContact(Player.Heart.GetComponent<PlayerHeart>())=false;
+            if (InHeroFlow || HeroDualCombatBridge.ArenaActive) lethalContact(Player.Heart.GetComponent<PlayerHeart>())=false;
             Player.Rigidbody2D.simulated = true;
             Player.Rigidbody2D.linearVelocity = Vector2.zero;
             // 踢飞() saves the real drag in 历史阻力 before it applies its knock-back drag, so that
@@ -661,6 +703,7 @@ internal static class CoopSession
         ReviveAuditTest.Trace(actor,"revive-after-scope");
 #endif
         foreach (var collider in actor.DeathColliders) if (collider != null) collider.enabled = true;
+        PlayerCollision.Refresh();
         foreach (var renderer in actor.DeathRenderers) if (renderer != null) renderer.enabled = true;
         actor.DeathColliders = System.Array.Empty<Collider2D>();
         actor.DeathRenderers = System.Array.Empty<Renderer>();
@@ -674,30 +717,22 @@ internal static class CoopSession
     internal static void Update()
     {
         if (!Active || !Host || Starting || Finished || CampOverlay) return;
+        HeroDualCombatSync.ExpirePull();
         bool single = HeroDualCombatBridge.HostSingleP1Active;
         if (ActorContexts.Actors.Count != (single ? 1 : 2)) return;
         if(!RoundPresentation.Blocked) EncounterFlow.Update();
         WorldBulletSpeed=1;WorldDisarm=0;
-        // Sprint and fly are read here because the state machine is static and only valid
-        // inside an actor scope; this loop already has each actor entered.
-        var displacing=false;
         foreach(var actor in ActorContexts.Actors)
             if(!actor.Dead) using(actor.Enter())
             {
                 WorldBulletSpeed=Mathf.Min(WorldBulletSpeed,actor.Player.EnemyBulletSpeedRate);WorldDisarm=Mathf.Max(WorldDisarm,actor.Player.JiaoXie);
-                var state=Player.CurrentState;
-                if(state!=null && (state.State==State.Sprint || state.State==State.Fly)) displacing=true;
             }
+        if(InBossFlow && MainBoss==null && Boss.Instance!=null && Boss.Instance.name.Replace("(Clone)","").Trim()==EncounterCatalog.Level.bossId) MainBoss=Boss.Instance;
         if (single)
         {
             HeroDualCombatSync.MergeGuestEffects(ref WorldBulletSpeed, ref WorldDisarm);
             return;
         }
-#if THOIFNET_TEST
-        displacing|=HeroCampTest.HoldingOverlap;
-#endif
-        PlayerCollision.Set(displacing,ActorContexts.Actors[0],ActorContexts.Actors[1]);
-        if(InBossFlow && MainBoss==null && Boss.Instance!=null && Boss.Instance.name.Replace("(Clone)","").Trim()==EncounterCatalog.Level.bossId) MainBoss=Boss.Instance;
         var first=ActorContexts.Actors[0];
         var second=ActorContexts.Actors[1];
         if (!second.Ready && first.Initialized && second.Initialized && Time.timeScale>0 && Player.CurrentState.State==State.Normal &&
@@ -712,7 +747,7 @@ internal static class CoopSession
                 // This actor is already in control. Native Player.Free normally
                 // releases the pause gate along with movement after the intro.
                 Player.CanOpenPause=true;
-                second.Player.CanFly=1;
+                if (CampScene == null) second.Player.CanFly = 1;
                 Player.StateDic[State.Normal].OnEnter();
                 second.Player.transform.position=first.Player.transform.position+Vector3.left*1.5f;
             }
@@ -756,11 +791,17 @@ internal static class CoopSession
             // OnPreload and ChangeScene are native async methods. Let the
             // requested transition finish under the temporary save bindings.
             var deadline = Time.realtimeSinceStartup + 60;
-            // A fully entered camp can retain its loading overlay after native work completes.
-            var campLoaded = hero!.Level == -1 && hero.CampEntered && !Starting;
-            while ((!hero.CampEntered && (hero.Level == -1 || Starting)) || !hero.CampWork.IsCompleted ||
-                (!campLoaded && LoadingPanel.Instance.gameObject.activeInHierarchy))
+            // Starting can clear before the previous native Hide finishes.
+            // A new Show would then be ignored. Keep the stuck-camp fallback.
+            float campDeadline = 0;
+            while ((!hero!.CampEntered && (hero.Level == -1 || Starting)) || !hero.CampWork.IsCompleted ||
+                LoadingPanel.Instance.ShowDuration || LoadingPanel.Instance.gameObject.activeInHierarchy)
             {
+                if (hero.Level == -1 && hero.CampEntered && !Starting && hero.CampWork.IsCompleted)
+                {
+                    if (campDeadline == 0) campDeadline = Time.realtimeSinceStartup + 5;
+                    if (Time.realtimeSinceStartup >= campDeadline) break;
+                }
                 if (Time.realtimeSinceStartup >= deadline)
                     throw new TimeoutException("Hero camp did not finish loading before leave");
                 yield return null;
@@ -796,20 +837,21 @@ internal static class CoopSession
                     npc.gameObject.SetActive(false);
             }
         }
+        HeroDualCombatBridge.EndArena();
         RoundPresentation.Reset();Performance.Save();
         // Leave can arrive while Reload is mid-flight; Starting is what tells every coroutine and
         // the network tick to stand down, and it must be set before the first yield below.
         Starting=true;
-        BattlePanel.Instance.Hide();
-        BattlePanel.Instance.gameObject.SetActive(false);
+        CloseBattlePanel();
         ClientSceneLogic.Clear();BattleMusic.Clear();EncounterFlow.Clear();PlayerCollision.Restore();
         var network=NetworkSession.Instance;
 #if THOIFNET_TEST
         if(network?.Pilot is {MovingPlay:true} pilot) pilot.Stop();
 #endif
         // Finish P2 cleanup while the personal save and actor mappings are still available.
-        if (!Host && hero != null && ActorContexts.Primary is {Id: 2} guest)
+        if (!Host && !Movement && ActorContexts.Primary is {Id: 2} guest)
         {
+            HeroDualCamp.Suspend();
             StopActors();
             if (guest.Root) UnityEngine.Object.Destroy(guest.Root);
             while (guest.Player) yield return null;
@@ -1002,11 +1044,11 @@ internal static class PlayerStartPatch
         __state = default;
         if (!CoopSession.Active || CoopSession.Movement) return;
         int id = 1;
-        if (HeroDualCombatBridge.GuestLocalCombatActive) id = 2;
+        if (ActorContexts.LocalGuestActive) id = 2;
         else if (!CoopSession.Host) return;
         if(ActorContexts.Primary!=null && ActorContexts.Primary.Player==null) ActorContexts.Reset();
         var actor = ActorContexts.Resolve(__instance) ?? ActorContexts.Register(__instance, id);
-        if (id == 2) actor.Data = CoopSession.RequireHeroFlow().Personal(2);
+        if (id == 2 && actor != HeroDualCamp.Guest && CoopSession.HeroInFlow is HeroRun hero) actor.Data = hero.Personal(2);
         __state = actor.Enter();
         if (CoopSession.CampScene != null || CoopSession.InHeroFlow)
         {
@@ -1021,16 +1063,21 @@ internal static class PlayerStartPatch
     private static void Postfix(Player __instance)
     {
         if (!CoopSession.Active) return;
-        if (HeroDualCombatBridge.GuestLocalCombatActive)
+        if (ActorContexts.LocalGuestActive)
         {
             CoopSession.PlayerStarted(__instance);
             return;
         }
         if (CoopSession.Host || CoopSession.Movement) CoopSession.PlayerStarted(__instance);
     }
-    private static Exception? Finalizer(Exception? __exception, ActorScope __state)
+    private static Exception? Finalizer(Player __instance, Exception? __exception, ActorScope __state)
     {
         __state.Dispose();
+        if (__exception != null && HeroDualCamp.Guest?.Player == __instance)
+        {
+            HeroDualCamp.Failed(__exception);
+            return null;
+        }
         return __exception;
     }
 }
@@ -1041,6 +1088,7 @@ internal static class PlayerDeathPatch
     private static bool Prefix(Player __instance, ref bool __result)
     {
         if (!CoopSession.Active) return true;
+        if (HeroDualCamp.Guest?.Player == __instance) return false;
 #if THOIFNET_TEST
         if(CoopSession.Movement && NetworkSession.Instance!.Pilot is not ({Rescue:true,Open:true} or {ClownpieceBaseline:true} or {ClownpiecePattern:true}))
             throw new InvalidOperationException("Unexpected death during movement observation");

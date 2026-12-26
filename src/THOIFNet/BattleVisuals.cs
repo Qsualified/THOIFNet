@@ -33,11 +33,20 @@ internal static class BattleVisuals
     private static readonly Dictionary<string,int> used=new Dictionary<string,int>();
     internal static int Spawned,Destroyed,Presented;
     internal static IEnumerable<GameObject> Prefabs=>prefabs.Values;
-    internal static void RegisterFlightTrails(GameObject player)
+    private const string CampSprintPath="player/PlayerSprint/SprintDataSetting";
+    internal static bool CampSprint(string key)=>paths[key].StartsWith(CampSprintPath+"/",StringComparison.Ordinal);
+
+    internal static void RegisterCampMovement(GameObject player)
     {
-        var fly=player.GetComponentInChildren<PlayerFly>(true).FlyDataSetting;
-        Register("player/PlayerFly/FlyDataSetting/FlyEffect",fly.FlyEffect);
-        Register("player/PlayerFly/FlyDataSetting/FlyEffect1",fly.FlyEffect1);
+        var fly=player.GetComponentInChildren<PlayerFly>(true);
+        if(fly && fly.FlyDataSetting.FlyEffect)
+            Register("player/PlayerFly/FlyDataSetting/FlyEffect",fly.FlyDataSetting.FlyEffect);
+        if(fly && fly.FlyDataSetting.FlyEffect1)
+            Register("player/PlayerFly/FlyDataSetting/FlyEffect1",fly.FlyDataSetting.FlyEffect1);
+        // The camp skips the battle prefab scan. Include the burst, airflow
+        // and both speed lines referenced by the native sprint settings.
+        var sprint=player.GetComponentInChildren<PlayerSprint>(true);
+        if(sprint) Walk(sprint.SprintDataSetting,CampSprintPath);
     }
 #if THOIFNET_TEST
     // The component-based cache remains opt-in after the Marisa combat regression.
@@ -229,7 +238,7 @@ internal static class BattleVisuals
         if(!CoopSession.Active || !CoopSession.Host || NetworkSession.Instance?.WorldActive!=true || prefab==null || clone==null || !TrySource(prefab,out var key) || clone.transform is RectTransform) return;
         var actor=enemyProjectile?null:ActorContexts.Current;
         var flightTrail=FlightTrail(key);
-        if(flightTrail) actor=ActorContexts.Resolve(clone.transform)??actor;
+        if(flightTrail || CampSprint(key)) actor=ActorContexts.Resolve(clone.transform)??actor;
         if(EquipmentVisuals.Known(prefab) && actor!=null) return;
         // OnEnable already queues a pooled instance in its current battle. After a
         // retry the same object needs fresh bindings and the new battle epoch.

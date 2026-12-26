@@ -123,7 +123,6 @@ internal static class HeroCampTest
             !EquipPanel.Instance.gameObject.activeInHierarchy && !JieSuan_Final.Instance.CantOprate);
         JieSuan_Final.Instance.Close(1);
     }
-    internal static bool HoldingOverlap {get;private set;}
 
     private static IEnumerator CheckOverlap(NetworkSession room)
     {
@@ -132,12 +131,8 @@ internal static class HeroCampTest
         yield return Wait("overlap models",()=>PlayerMarkers.TestRenderer(1) is {enabled:true} && PlayerMarkers.TestRenderer(2) is {enabled:true});
         var first=PlayerMarkers.TestRenderer(1)!;
         var second=PlayerMarkers.TestRenderer(2)!;
-        // Use the sprint pass-through while posing. Normal bodies separate before the buffered guest sees the pose.
         if(room.Host)
-        {
-            HoldingOverlap=true;
-            yield return Wait("overlap pass-through",()=>PlayerCollision.PassingThrough);
-        }
+            yield return Wait("player bodies ignore one another at rest",()=>PlayerCollision.PassingThrough);
         foreach(var (index,offset) in new[]{(0,-2f),(1,-.2f),(2,0f),(3,.2f),(4,2f)})
         {
             var cue="overlap-"+index;
@@ -157,10 +152,7 @@ internal static class HeroCampTest
             else Mark(cue+"-guest");
         }
         if(room.Host)
-        {
-            HoldingOverlap=false;
-            yield return Wait("normal player collision restored",()=>!PlayerCollision.PassingThrough);
-        }
+            yield return Wait("player bodies remain independent after overlap",()=>PlayerCollision.PassingThrough);
         Plugin.Log.LogInfo("HERO CAMP PASS character overlap presentation");
     }
 
@@ -267,6 +259,12 @@ internal static class HeroCampTest
     internal static IEnumerator Run(NetworkSession room)
     {
         Plugin.Instance.TestRunning=true;
+        if (Plugin.Isolated && Plugin.LoopbackTest && Environment.GetEnvironmentVariable("THOIFNET_PARITY")=="camp")
+        {
+            HeroLoadingObservationTest.Start();
+            yield return CoopLobbyTest.Open(MainMenuPanel.Instance);
+        }
+        if (HeroCampPresentationTest.Enabled) yield return HeroCampPresentationTest.Open(room.Host);
         var sm=BaseSingleTon<SaveManager>.Instance;
         var original=sm.SettingData; var tip=original.HeroModeJuTouTip;
         var panel=DynamicPanel.Instance;
@@ -275,6 +273,11 @@ internal static class HeroCampTest
         if (room.Host) { Check(room.Listen(relayPort==null?0:17777,System.Net.IPAddress.Loopback),"listen"); File.WriteAllText(marker+"port",room.LocalPort.ToString()); Mark("listen"); }
         else { yield return Wait("listen",()=>Seen("listen")); Check(room.Connect("127.0.0.1",int.Parse(relayPort??File.ReadAllText(marker+"port"))),"connect"); }
         yield return Wait("pair",()=>room.Pair?.Ready==true);
+        if (HeroCampPresentationTest.Enabled)
+        {
+            yield return HeroCampPresentationTest.RunCamp(room);
+            yield break;
+        }
         if (Environment.GetEnvironmentVariable("THOIFNET_DEMO_PLAY") == "1")
         {
             if (room.Host)

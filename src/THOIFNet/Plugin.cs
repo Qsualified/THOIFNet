@@ -29,6 +29,9 @@ public sealed class Plugin : BaseUnityPlugin
         if(network?.Pilot is {HitPilot:true,Open:true} pilot) pilot.PositionForHit();
 #endif
         if (HeroDualCombatBridge.HostSingleP1Active) HeroDualCombatSync.CheckGuestContacts();
+        // Recheck after player state changes, before Unity resolves contacts.
+        else if (CoopSession.Active && CoopSession.Host && ActorContexts.Actors.Count == 2)
+            PlayerCollision.Refresh();
     }
 #if THOIFNET_TEST
     internal static readonly bool ClientTest=Environment.GetCommandLineArgs().Contains("--thoifnet-clienttest");
@@ -375,6 +378,11 @@ public sealed class Plugin : BaseUnityPlugin
             yield return pilot.Run(originalSave);
             if(pilot.InterruptLoading) yield return NetworkTest(host,true);
             else if(pilot.LocalControl || pilot.ReconnectProxy) yield return NetworkTest(host,repeat:true);
+            yield break;
+        }
+        if (ArenaDualTest.Enabled)
+        {
+            yield return ArenaDualTest.Run(session, originalSave);
             yield break;
         }
         yield return HeroExpeditionTest.EnterFromRoom(session);
@@ -1295,8 +1303,6 @@ public sealed class Plugin : BaseUnityPlugin
         DeveloperOverlayTest.Toggle();
 #endif
         if(CoopSession.Movement) return;
-        CoopCamera.Update();
-
         Stage(ref updateFailed,"Update",()=>{CoopSession.Update();RoundPresentation.Update();});
     }
     private void LateUpdate()

@@ -57,6 +57,10 @@ internal static class AsyncActorContexts
         if(owner is BaseBuffEffect effect && effect.BaseBuff.Owner.Mono==null) return false;
         if(!CoopSession.Active || CoopSession.Movement) return true;
         var actor = CoopSession.Host || ActorContexts.Primary is { Id:2 } ? ActorContexts.Resolve(owner) : null;
+        // ReleaseSkill can await a flash asset before registering its cooldown.
+        // Both roles discard the continuation on death. Unlock the next life.
+        if (actor is { Dead:true } && method == "ReleaseSkill" && owner is PlayerNormal normal)
+            skillActive(normal) = false;
         if (!CoopSession.Host)
         {
             var local = ActorContexts.Primary;
@@ -65,13 +69,10 @@ internal static class AsyncActorContexts
                 scope = local!.Enter();
                 return true;
             }
-            if (!HeroDualCombatBridge.GuestLocalCombatActive) return false;
+            if (!ActorContexts.LocalGuestActive) return false;
             if (owner is PlayerStateBase && local is { Id: 2 })
             {
-                // ReleaseSkill can await a flash asset before registering any
-                // cooldown timer. Cancelling that continuation must release its lock.
-                if (local.Dead && method == "ReleaseSkill" && owner is PlayerNormal normal && actor == local)
-                    skillActive(normal) = false;
+                if (local == HeroDualCamp.Guest && actor != local) return false;
                 if (local.Dead || local.Player == null) return false;
                 scope = local.Enter();
                 return true;

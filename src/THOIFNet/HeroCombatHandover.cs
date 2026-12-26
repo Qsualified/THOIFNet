@@ -9,37 +9,69 @@ namespace THOIFNet;
 
 internal enum HeroFallbackReason
 {
-    None, Disabled, HiddenReisen, ExtraEncounter, UnverifiedRoute, UnverifiedEncounter,
+    None, Disabled, MissingDlc, ExtraEncounter, UnverifiedRoute, UnverifiedEncounter,
     UnverifiedLifelineOrLoadout, PendingFirstGrants
 }
 
 internal static class HeroCombatModeGate
 {
-    // PlayerJG beams and host-owned supply drops do not emit peer shots.
-    // Dream Diary can draw either effect after departure.
-    internal static bool RequiresHostSimulation(int weapon, int q, int e)
+    // Dream Diary can draw both a laser and a supply drop after departure.
+    internal static bool RequiresHostSimulation(int weapon, int q, int e, bool lasersReady = true, bool suppliesReady = true)
     {
-        static bool UnsupportedSpell(int id) => id is 2 or 16 or 10 or 25 or 13 or 23;
-        return weapon == 103 || UnsupportedSpell(q) || UnsupportedSpell(e);
+        bool diary = q is 13 or 23 || e is 13 or 23;
+        return !lasersReady && (weapon == 103 || q is 2 or 16 || e is 2 or 16 || diary) ||
+               !suppliesReady && (q is 10 or 25 || e is 10 or 25 || diary);
     }
 
-    internal static HashSet<(int Level, int Task, int Award, int Encounter)> DefaultRoutes() => new()
+    // Match the native Hero award, task and scene together. Special reward rows
+    // 17–19 have no battle scene. Never infer a supported route from a level alone.
+    internal static bool MatchesRoute(int level, int task, int award, int? configuredTask) => award switch
     {
-        (5001, 10000, 1, -1),
-        (5002, 10001, 2, -1)
+        >= 1 and <= 7 => level == 5000 + award && task == 9999 + award,
+        >= 8 and <= 14 => level == 5101 + (award - 8) && task == 11000 + (award - 8),
+        15 => level == 5201 && task == 12000,
+        16 => level == 5202 && task == 13000,
+        20 => level == 5301 && task == 14000,
+        27 => level == 5302 && task == 14001,
+        // These two awards have used different task IDs in native tables.
+        // Accept the triple selected by this installation, never a cross-pair.
+        21 => configuredTask == task && (level, task) is (5401, 15000) or (5402, 15001),
+        22 => configuredTask == task && (level, task) is (5402, 15001) or (5403, 15002),
+        28 => level == 5403 && task == 15002,
+        29 => level == 5404 && task == 15003,
+        _ => false
     };
+
+    // The index is serialized in CurData3. Checking the native event type
+    // also catches a changed or reordered table before either actor is spawned.
+    internal static bool MatchesEncounter(int index, int type) => (index, type) is
+        (0, 10) or (1, 20) or (2, 40) or (3, 50) or (4, 60) or (5, 70);
+
+    internal static HeroFallbackReason RouteStatus(int levelId, int taskId, int awardIndex, int curData3,
+        HeroDlc enabledDlc, int? configuredTask)
+    {
+        if (!MatchesRoute(levelId, taskId, awardIndex, configuredTask)) return HeroFallbackReason.UnverifiedRoute;
+        var required = levelId switch {
+            5301 or 5302 => HeroDlc.Koishi,
+            >= 5401 and <= 5404 => HeroDlc.MokouKaguya,
+            _ => HeroDlc.None
+        };
+        if ((required & enabledDlc) != required) return HeroFallbackReason.MissingDlc;
+        return curData3 is < -1 or > 5 ? HeroFallbackReason.ExtraEncounter : HeroFallbackReason.None;
+    }
 
     internal static HeroFallbackReason Evaluate(int levelId, int taskId, int awardIndex, int curData3,
         bool isFirstBattle, bool firstGrantsReady, bool hostDualClientEnabled, bool peerDualClientEnabled,
-        ISet<(int Level, int Task, int Award, int Encounter)> verifiedFullEncounters,
-        bool hasUnverifiedEncounter, bool hasUnverifiedLifelineOrLoadout)
+        ISet<(int Level, int Task, int Award, int Encounter)>? permittedRoutes,
+        bool hasUnverifiedEncounter, bool hasUnverifiedLifelineOrLoadout, HeroDlc enabledDlc, int? configuredTask)
     {
         if (!hostDualClientEnabled || !peerDualClientEnabled) return HeroFallbackReason.Disabled;
-        if (levelId == 5202) return HeroFallbackReason.HiddenReisen;
         if (isFirstBattle && !firstGrantsReady) return HeroFallbackReason.PendingFirstGrants;
+        var status = RouteStatus(levelId, taskId, awardIndex, curData3, enabledDlc, configuredTask);
+        if (status != HeroFallbackReason.None) return status;
         if (hasUnverifiedEncounter) return HeroFallbackReason.UnverifiedEncounter;
         if (hasUnverifiedLifelineOrLoadout) return HeroFallbackReason.UnverifiedLifelineOrLoadout;
-        if (curData3 < -1 || !verifiedFullEncounters.Contains((levelId, taskId, awardIndex, curData3)))
+        if (permittedRoutes != null && !permittedRoutes.Contains((levelId, taskId, awardIndex, curData3)))
             return curData3 != -1 ? HeroFallbackReason.ExtraEncounter : HeroFallbackReason.UnverifiedRoute;
         return HeroFallbackReason.None;
     }
@@ -739,10 +771,47 @@ internal sealed class HeroResultHandoverLatch
 
 internal enum HeroCombatSyncKind : byte
 {
-    PeerShot = 1, PeerShotEnd, PeerCredit, PeerHit, PeerRevive, PeerStageCredit, PeerClear, PeerFreeze, PeerAuxiliaryClear
+    PeerShot = 1, PeerShotEnd, PeerCredit, PeerHit, PeerRevive, PeerStageCredit, PeerClear, PeerFreeze, PeerAuxiliaryClear,
+    PeerAttraction, PeerWalls, PeerFlightBomb,
+    PeerDirectCredit = 20, PeerSupply, PeerPickup,
+    PeerDowned = 40, PeerStageLock, PeerStageRelease, PeerStageEntry
 }
 
+internal enum BattleWallMode : byte { Removed, Origin, Centered }
+
 internal enum HeroHitKind : byte { Damage, InstantKill, Body }
+
+internal struct HeroPeerLaser
+{
+    internal byte Emitter;
+    internal float PosX, PosY, TypeRate;
+}
+
+// A complete set travels with each live pose. A lost release is repaired by
+// the next pose, without queuing reliable aim changes behind hits or pickups.
+internal struct HeroPeerLasers
+{
+    internal const int Limit = 16;
+    internal HeroPeerLaser[]? Active;
+    internal byte Count;
+    internal float Angle, DamageRate, IntervalRate, IceRate, Scale;
+
+    // A new pose may arrive before the next presentation tick. Only emitters
+    // in this ordered sample may still hit, even if a prior proxy is visible.
+    internal readonly bool TryGet(byte emitter, out HeroPeerLaser beam)
+    {
+        for (int i = 0; i < Count; i++)
+        {
+            var sample = Active![i];
+            if (sample.Emitter > emitter) break;
+            if (sample.Emitter != emitter) continue;
+            beam = sample;
+            return true;
+        }
+        beam = default;
+        return false;
+    }
+}
 
 internal struct HeroPeerPosePacket
 {
@@ -761,6 +830,12 @@ internal struct HeroPeerPosePacket
     internal float SampleTime;
     internal byte DelayGrowthMs;
     internal float EnemyBulletSpeedRate, Disarm;
+    // State.Fly and State.Sprint own the contact attack. Normal movement
+    // and shots keep their original fixed pose size.
+    internal readonly bool MovingAttack => StateByte is 20 or 30;
+    internal float ImpactDamage, ImpactCooldown, ImpactRate, ImpactPropRate;
+    internal bool FlightBomb;
+    internal HeroPeerLasers Lasers;
 }
 
 // Fixed layouts share the epoch and the guest's life. Only a revive advances it.
@@ -769,12 +844,24 @@ internal struct HeroPeerAction
     internal HeroCombatSyncKind Kind;
     internal uint Epoch, LifeSeq, ShotId, HitId, EffectId;
     internal float ClearRadius;
-    internal int BulletType, Amount;
+    internal float PullStrength, PullMinDistance, PullInterval;
+    internal BattleWallMode WallMode;
+    internal float Top, Bottom, Left, Right;
+    internal int BulletType, Amount, RewardId;
     internal byte DamageType;
-    internal float TypeRate;
+    internal float TypeRate, NormalRate, PropRate;
     internal float PosX, PosY, Angle, Speed, Damage, Exp, DamageRate, Scale, Hp;
     internal HeroHitKind HitKind;
     internal readonly bool InstantKill => HitKind == HeroHitKind.InstantKill;
+
+    // Suika samples the distance independently for each player, including
+    // when one player is inside the safe area or beyond the visible screen.
+    internal readonly float AttractionAt(float playerX)
+    {
+        float dx = playerX - PosX;
+        if (PullStrength == 0 || Math.Abs(dx) <= PullMinDistance) return 0;
+        return dx > 0 ? -PullStrength : PullStrength;
+    }
 }
 
 internal static class HeroCombatSyncCodec
@@ -791,8 +878,25 @@ internal static class HeroCombatSyncCodec
         return value == 1;
     }
 
+    internal static bool IsValid(in HeroPeerLasers beams)
+    {
+        if (beams.Count == 0) return true;
+        if (beams.Count > HeroPeerLasers.Limit || beams.Active == null || beams.Active.Length < beams.Count ||
+            !Bounded(beams.Angle, 0, 360) || !Bounded(beams.DamageRate, 0, 1000) ||
+            !Bounded(beams.IntervalRate, .001f, 1000) || !Bounded(beams.IceRate, 0, 1000) ||
+            !Bounded(beams.Scale, .001f, 100)) return false;
+        for (int i = 0; i < beams.Count; ++i)
+        {
+            ref readonly var beam = ref beams.Active[i];
+            if (i > 0 && beam.Emitter <= beams.Active[i - 1].Emitter ||
+                !Coord(beam.PosX) || !Coord(beam.PosY) || !Bounded(beam.TypeRate, 0, 1000)) return false;
+        }
+        return true;
+    }
+
     internal static bool IsValid(in HeroPeerPosePacket p) =>
             p.Epoch != 0 && p.LifeSeq != 0 && float.IsFinite(p.SampleTime) && p.SampleTime >= 0 &&
+            (p.Lasers.Count == 0 || !p.Dead && IsValid(p.Lasers)) &&
             Bounded(p.EnemyBulletSpeedRate, 0, 1) && Bounded(p.Disarm) &&
             Coord(p.PosX) && Coord(p.PosY) && Coord(p.CoreX) && Coord(p.CoreY) &&
             Bounded(p.VelX, -1000, 1000) && Bounded(p.VelY, -1000, 1000) &&
@@ -801,6 +905,11 @@ internal static class HeroCombatSyncCodec
             p.Level is >= 0 and <= 100 && p.Fragments is >= -1 and <= 2 &&
             p.Coins >= 0 && Card(p.Q) && Card(p.E) && Uses(p.QTimes) && Uses(p.ETimes) &&
             Bounded(p.InvincibleTime, 0, 10000) &&
+            Bounded(p.ImpactDamage) && Bounded(p.ImpactCooldown, 0, 1000) &&
+            Bounded(p.ImpactRate, 0, 1000) && Bounded(p.ImpactPropRate, 0, 1000) &&
+            (!p.FlightBomb || p.StateByte == 20 && !p.Dead) &&
+            (p.MovingAttack && !p.Dead || p.ImpactDamage == 0 && p.ImpactCooldown == 0 &&
+                p.ImpactRate == 0 && p.ImpactPropRate == 0) &&
             p.StateByte is 0 or 10 or 11 or 12 or 13 or 14 or 20 or 30 or 40 or 50 or 60 or 70 or 80 or 90 or 100 or 110;
 
     internal static void WritePose(NetDataWriter w, in HeroPeerPosePacket p)
@@ -815,11 +924,27 @@ internal static class HeroCombatSyncCodec
         w.Put(p.Invincible); w.Put(p.InvincibleTime); w.Put(p.Dead); w.Put(p.StateByte);
         w.Put(p.SampleTime); w.Put(p.DelayGrowthMs);
         w.Put(p.EnemyBulletSpeedRate); w.Put(p.Disarm);
+        if (p.MovingAttack)
+        {
+            w.Put(p.ImpactDamage); w.Put(p.ImpactCooldown); w.Put(p.ImpactRate); w.Put(p.ImpactPropRate);
+            w.Put(p.FlightBomb);
+        }
+        ref readonly var beams = ref p.Lasers;
+        w.Put(beams.Count);
+        if (beams.Count == 0) return;
+        w.Put(beams.Angle); w.Put(beams.DamageRate);
+        w.Put(beams.IntervalRate); w.Put(beams.IceRate); w.Put(beams.Scale);
+        for (int i = 0; i < beams.Count; ++i)
+        {
+            ref readonly var beam = ref beams.Active![i];
+            w.Put(beam.Emitter); w.Put(beam.PosX); w.Put(beam.PosY); w.Put(beam.TypeRate);
+        }
     }
 
-    internal static bool ReadPose(NetDataReader r, uint epoch, uint life, out HeroPeerPosePacket p)
+    internal static bool ReadPose(NetDataReader r, uint epoch, uint life, out HeroPeerPosePacket p,
+        HeroPeerLaser[]? laserBuffer = null)
     {
-        HeroPacketFields.Require(r.AvailableBytes == 100);
+        HeroPacketFields.Require(r.AvailableBytes >= 100);
         p = new HeroPeerPosePacket {
             Epoch = r.GetUInt(), LifeSeq = r.GetUInt(),
             PosX = r.GetFloat(), PosY = r.GetFloat(), VelX = r.GetFloat(), VelY = r.GetFloat(),
@@ -831,6 +956,29 @@ internal static class HeroCombatSyncCodec
             SampleTime = r.GetFloat(), DelayGrowthMs = r.GetByte(),
             EnemyBulletSpeedRate = r.GetFloat(), Disarm = r.GetFloat()
         };
+        if (p.MovingAttack)
+        {
+            Protocol.Require(r, 17);
+            p.ImpactDamage = r.GetFloat(); p.ImpactCooldown = r.GetFloat();
+            p.ImpactRate = r.GetFloat(); p.ImpactPropRate = r.GetFloat();
+            p.FlightBomb = Flag(r);
+        }
+        Protocol.Require(r, 1);
+        int count = r.GetByte();
+        if (count != 0)
+        {
+            HeroPacketFields.Require(count is > 0 and <= HeroPeerLasers.Limit && r.AvailableBytes == 20 + count * 13);
+            var beams = laserBuffer != null && laserBuffer.Length >= count ? laserBuffer : new HeroPeerLaser[count];
+            p.Lasers = new HeroPeerLasers {
+                Count = (byte)count, Active = beams, Angle = r.GetFloat(), DamageRate = r.GetFloat(),
+                IntervalRate = r.GetFloat(), IceRate = r.GetFloat(), Scale = r.GetFloat()
+            };
+            for (int i = 0; i < count; ++i)
+                beams[i] = new HeroPeerLaser {
+                    Emitter = r.GetByte(), PosX = r.GetFloat(), PosY = r.GetFloat(), TypeRate = r.GetFloat()
+                };
+        }
+        HeroPacketFields.Require(r.AvailableBytes == 0);
         HeroPacketFields.Require(IsValid(p));
         return p.Epoch == epoch && p.LifeSeq == life;
     }
@@ -842,12 +990,27 @@ internal static class HeroCombatSyncCodec
                 Coord(a.PosX) && Coord(a.PosY) && Bounded(a.Angle, 0, 360) && Bounded(a.Speed, -1000, 1000) &&
                 Bounded(a.Damage) && Bounded(a.Exp) && Bounded(a.DamageRate, 0, 1000) && Bounded(a.Scale, .001f, 100) &&
                 a.DamageType <= 3 && Bounded(a.TypeRate, 0, 1000),
+            HeroCombatSyncKind.PeerDowned or HeroCombatSyncKind.PeerStageEntry => true,
+            HeroCombatSyncKind.PeerStageLock or HeroCombatSyncKind.PeerStageRelease => Coord(a.PosX) && Coord(a.PosY),
             HeroCombatSyncKind.PeerShotEnd => a.ShotId != 0,
             HeroCombatSyncKind.PeerCredit => a.ShotId != 0 && Bounded(a.Exp) && a.Exp > 0,
-            HeroCombatSyncKind.PeerStageCredit => Bounded(a.Exp) && a.Exp > 0,
+            HeroCombatSyncKind.PeerStageCredit or HeroCombatSyncKind.PeerDirectCredit => Bounded(a.Exp) && a.Exp > 0,
+            HeroCombatSyncKind.PeerSupply => a.EffectId != 0 && Coord(a.PosX) &&
+                Bounded(a.DamageRate, 0, 1000) && Bounded(a.TypeRate, 0, 1000) &&
+                Bounded(a.NormalRate, 0, 1000) && Bounded(a.PropRate, 0, 1000),
+            HeroCombatSyncKind.PeerPickup => a.EffectId != 0 && a.RewardId is >= 0 and <= 1000000,
             HeroCombatSyncKind.PeerClear or HeroCombatSyncKind.PeerAuxiliaryClear =>
                 a.EffectId != 0 && Coord(a.PosX) && Coord(a.PosY) && Bounded(a.ClearRadius) && a.ClearRadius > 0,
             HeroCombatSyncKind.PeerFreeze => a.EffectId != 0,
+            HeroCombatSyncKind.PeerFlightBomb => a.EffectId != 0,
+            HeroCombatSyncKind.PeerWalls => a.WallMode == BattleWallMode.Removed
+                ? a.Top == 0 && a.Bottom == 0 && a.Left == 0 && a.Right == 0
+                : a.WallMode is BattleWallMode.Origin or BattleWallMode.Centered &&
+                    Coord(a.Top) && Coord(a.Bottom) && Coord(a.Left) && Coord(a.Right) &&
+                    a.Left < a.Right && a.Bottom < a.Top,
+            HeroCombatSyncKind.PeerAttraction => Coord(a.PosX) && Bounded(a.PullStrength) &&
+                Bounded(a.PullMinDistance) && Bounded(a.PullInterval, 0, 10) &&
+                (a.PullStrength == 0 || a.PullInterval > 0),
             HeroCombatSyncKind.PeerHit => a.HitId != 0 && a.Amount is >= 0 and <= 1000000 &&
                 (a.HitKind is HeroHitKind.Damage or HeroHitKind.InstantKill || a.HitKind == HeroHitKind.Body && a.Amount == 1),
             HeroCombatSyncKind.PeerRevive => a.LifeSeq > 1 && Coord(a.PosX) && Coord(a.PosY) && a.Hp == 1,
@@ -860,6 +1023,10 @@ internal static class HeroCombatSyncCodec
         w.Put((byte)a.Kind); w.Put(a.Epoch); w.Put(a.LifeSeq);
         switch (a.Kind)
         {
+            case HeroCombatSyncKind.PeerStageLock:
+            case HeroCombatSyncKind.PeerStageRelease:
+                w.Put(a.PosX); w.Put(a.PosY);
+                break;
             case HeroCombatSyncKind.PeerShot:
                 w.Put(a.ShotId); w.Put(a.BulletType); w.Put(a.PosX); w.Put(a.PosY);
                 w.Put(a.Angle); w.Put(a.Speed); w.Put(a.Damage); w.Put(a.Exp);
@@ -872,14 +1039,29 @@ internal static class HeroCombatSyncCodec
                 w.Put(a.ShotId); w.Put(a.Exp);
                 break;
             case HeroCombatSyncKind.PeerStageCredit:
+            case HeroCombatSyncKind.PeerDirectCredit:
                 w.Put(a.Exp);
+                break;
+            case HeroCombatSyncKind.PeerSupply:
+                w.Put(a.EffectId); w.Put(a.PosX); w.Put(a.DamageRate); w.Put(a.TypeRate);
+                w.Put(a.NormalRate); w.Put(a.PropRate);
+                break;
+            case HeroCombatSyncKind.PeerPickup:
+                w.Put(a.EffectId); w.Put(a.RewardId);
                 break;
             case HeroCombatSyncKind.PeerClear:
             case HeroCombatSyncKind.PeerAuxiliaryClear:
                 w.Put(a.EffectId); w.Put(a.PosX); w.Put(a.PosY); w.Put(a.ClearRadius);
                 break;
+            case HeroCombatSyncKind.PeerFlightBomb:
             case HeroCombatSyncKind.PeerFreeze:
                 w.Put(a.EffectId);
+                break;
+            case HeroCombatSyncKind.PeerWalls:
+                w.Put((byte)a.WallMode); w.Put(a.Top); w.Put(a.Bottom); w.Put(a.Left); w.Put(a.Right);
+                break;
+            case HeroCombatSyncKind.PeerAttraction:
+                w.Put(a.PosX); w.Put(a.PullStrength); w.Put(a.PullMinDistance); w.Put(a.PullInterval);
                 break;
             case HeroCombatSyncKind.PeerHit:
                 w.Put(a.HitId); w.Put(a.Amount); w.Put((byte)a.HitKind);
@@ -896,12 +1078,19 @@ internal static class HeroCombatSyncCodec
         var kind = (HeroCombatSyncKind)r.GetByte();
         HeroPacketFields.Require(r.AvailableBytes == (kind switch
         {
+            HeroCombatSyncKind.PeerDowned or HeroCombatSyncKind.PeerStageEntry => 8,
+            HeroCombatSyncKind.PeerStageLock or HeroCombatSyncKind.PeerStageRelease => 16,
             HeroCombatSyncKind.PeerShot => 53,
             HeroCombatSyncKind.PeerShotEnd => 12,
             HeroCombatSyncKind.PeerCredit => 16,
-            HeroCombatSyncKind.PeerStageCredit => 12,
+            HeroCombatSyncKind.PeerStageCredit or HeroCombatSyncKind.PeerDirectCredit => 12,
+            HeroCombatSyncKind.PeerSupply => 32,
+            HeroCombatSyncKind.PeerPickup => 16,
             HeroCombatSyncKind.PeerClear or HeroCombatSyncKind.PeerAuxiliaryClear => 24,
             HeroCombatSyncKind.PeerFreeze => 12,
+            HeroCombatSyncKind.PeerFlightBomb => 12,
+            HeroCombatSyncKind.PeerWalls => 25,
+            HeroCombatSyncKind.PeerAttraction => 24,
             HeroCombatSyncKind.PeerHit => 17,
             HeroCombatSyncKind.PeerRevive => 20,
             _ => -1
@@ -909,6 +1098,10 @@ internal static class HeroCombatSyncCodec
         a = new HeroPeerAction { Kind = kind, Epoch = r.GetUInt(), LifeSeq = r.GetUInt() };
         switch (kind)
         {
+            case HeroCombatSyncKind.PeerStageLock:
+            case HeroCombatSyncKind.PeerStageRelease:
+                a.PosX = r.GetFloat(); a.PosY = r.GetFloat();
+                break;
             case HeroCombatSyncKind.PeerShot:
                 a.ShotId = r.GetUInt(); a.BulletType = r.GetInt();
                 a.PosX = r.GetFloat(); a.PosY = r.GetFloat(); a.Angle = r.GetFloat(); a.Speed = r.GetFloat();
@@ -922,14 +1115,31 @@ internal static class HeroCombatSyncCodec
                 a.ShotId = r.GetUInt(); a.Exp = r.GetFloat();
                 break;
             case HeroCombatSyncKind.PeerStageCredit:
+            case HeroCombatSyncKind.PeerDirectCredit:
                 a.Exp = r.GetFloat();
+                break;
+            case HeroCombatSyncKind.PeerSupply:
+                a.EffectId = r.GetUInt(); a.PosX = r.GetFloat(); a.DamageRate = r.GetFloat(); a.TypeRate = r.GetFloat();
+                a.NormalRate = r.GetFloat(); a.PropRate = r.GetFloat();
+                break;
+            case HeroCombatSyncKind.PeerPickup:
+                a.EffectId = r.GetUInt(); a.RewardId = r.GetInt();
                 break;
             case HeroCombatSyncKind.PeerClear:
             case HeroCombatSyncKind.PeerAuxiliaryClear:
                 a.EffectId = r.GetUInt(); a.PosX = r.GetFloat(); a.PosY = r.GetFloat(); a.ClearRadius = r.GetFloat();
                 break;
+            case HeroCombatSyncKind.PeerFlightBomb:
             case HeroCombatSyncKind.PeerFreeze:
                 a.EffectId = r.GetUInt();
+                break;
+            case HeroCombatSyncKind.PeerWalls:
+                a.WallMode = (BattleWallMode)r.GetByte();
+                a.Top = r.GetFloat(); a.Bottom = r.GetFloat(); a.Left = r.GetFloat(); a.Right = r.GetFloat();
+                break;
+            case HeroCombatSyncKind.PeerAttraction:
+                a.PosX = r.GetFloat(); a.PullStrength = r.GetFloat();
+                a.PullMinDistance = r.GetFloat(); a.PullInterval = r.GetFloat();
                 break;
             case HeroCombatSyncKind.PeerHit:
                 a.HitId = r.GetUInt(); a.Amount = r.GetInt(); a.HitKind = (HeroHitKind)r.GetByte();
@@ -945,7 +1155,7 @@ internal static class HeroCombatSyncCodec
 }
 
 
-// Keep a separate running total per shot and for stage awards in this life.
+// Keep separate running totals for each shot, direct hits and stage awards in this life.
 // A repeated or older packet must never add experience a second time.
 internal struct HeroExperienceCredit
 {
@@ -976,6 +1186,41 @@ internal static class HeroShotSpeed
         affected ? velocity * rate : velocity;
 
     internal static float LocalRate(float nativeRate, bool proxy) => proxy ? 1f : nativeRate;
+}
+
+// A sprint can hit each target once. Flight can hit again after leaving the
+// collider or after the native repeat interval while continuously overlapping.
+internal sealed class HeroMovementHitFilter
+{
+    private readonly Dictionary<int, (uint Step, double At)> targets = new();
+    private uint step;
+    private byte state;
+
+    internal bool BeginStep(byte next, float poseAge = 0)
+    {
+        // Skipping an old movement sample is not evidence of leaving a collider.
+        if (next is 20 or 30 && poseAge > .15f) return false;
+        if (next != state) targets.Clear();
+        state = next;
+        step++;
+        return true;
+    }
+
+    internal bool Enter(int target, double now, float cooldown)
+    {
+        if (state is not (20 or 30)) return false;
+        if (targets.TryGetValue(target, out var last))
+        {
+            if (state == 30 || last.Step == step) return false;
+            if (last.Step + 1 == step && now - last.At <= cooldown)
+            {
+                targets[target] = (step, last.At);
+                return false;
+            }
+        }
+        targets[target] = (step, now);
+        return true;
+    }
 }
 
 internal sealed class HeroProxyHitFilter
