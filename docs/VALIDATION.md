@@ -55,6 +55,20 @@
 - 按职责保留不同入口。`Test-Game.ps1` 负责具体游戏场景，`Test-Content.ps1` 按 Boss、难度、阶段选择。`Test-HeroPair.ps1` 三轮分别覆盖异常中断、换房主恢复、换搭档隔离，共用第一轮产物。`Test-HeroModeFlow.ps1` 单独检查原版流程。
 - `Test-ImpairedNetwork.py`、`Test-WP0.ps1`、`tools/ValidationDriver` 和 `Test-Package.ps1` 只在需要真实中继、性能、画面或安装验证时选用。`Run-Demo20.ps1` 和观测日志用于演示或定位问题，不作为通过凭据。历史记录只保留当时的结论。
 
+#### 源码构建
+
+在 Windows 上准备 Git、Python 3 和 .NET SDK，使用本机 Steam 版《东方冰之勇者记》1.0.99 的程序集作为编译引用。在仓库根目录运行以下命令。
+
+```powershell
+# 获取固定版本的 LiteNetLib、BepInEx 和 Unity Doorstop 并校验依赖
+./scripts/Bootstrap.ps1
+
+# 编译正式插件
+./scripts/Build.ps1 -GamePath "<游戏目录>"
+```
+
+需要隔离测试插件和协议、存档断言时，在编译命令后加 `-Test`。发布打包单独运行 `./scripts/Build.ps1 -Package`，复用已有的正式 DLL 并核对依赖清单、文件指纹和构建记录。
+
 #### 在本机复现 CI
 
 在 Windows 仓库根目录运行，需要 .NET 10 SDK、Python 3.13、PowerShell 7 和固定版本的 LiteNetLib。Git 克隆可先用 `git submodule update --init -- vendor/LiteNetLib`，发布页的完整源码包已带依赖源码。以下命令对应当前分支，不启动游戏。
