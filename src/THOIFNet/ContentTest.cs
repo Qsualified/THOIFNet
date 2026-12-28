@@ -149,7 +149,8 @@ internal static class ContentTest
             using(ActorContexts.Actors[0].Enter()) GameInput.Apply(Dynamic?Input(Time.realtimeSinceStartup-inputStart,boss!=null?boss.transform.position:Vector3.zero):new GameInput {Shoot=1,MouseAim=true,MouseWorld=boss!=null?boss.transform.position:Vector3.zero});
             yield return null;
         }
-        File.WriteAllText(Path.Combine(Plugin.SaveDirectory,"content-result.json"),JsonConvert.SerializeObject(new {Version=Plugin.Version,Protocol=Protocol.Version,ModSha256=NetworkSession.ModHash,Selection=EncounterCatalog.Caption(Selection),Stages=stages,Won=CoopSession.Result.Contains("成功"),Visuals=BattleVisuals.Report,Equipment=EquipmentVisuals.Report,Loadouts=session.Lobby.Choices.Select(c=>new {c.Props,c.Spells}).ToArray(),Music=BattleMusic.Report},Formatting.Indented));
+        File.WriteAllText(Path.Combine(Plugin.SaveDirectory,"content-result.json"),JsonConvert.SerializeObject(new {Version=Plugin.Version,Protocol=Protocol.Version,ModSha256=NetworkSession.ModHash,Selection=EncounterCatalog.Caption(selection),
+            selection.Boss,selection.Challenge,selection.Stage,Stages=stages,Won=CoopSession.Result.Contains("成功"),Visuals=BattleVisuals.Report,Equipment=EquipmentVisuals.Report,Loadouts=session.Lobby.Choices.Select(c=>new {c.Props,c.Spells}).ToArray(),Music=BattleMusic.Report},Formatting.Indented));
         if(factory) Plugin.Log.LogInfo($"CONTENTTEST factory Robot4 damage events={robotHits}");
         if(reimu) Plugin.Log.LogInfo($"CONTENTTEST Reimu phantom spawns={reimuPhantoms}");
         if(doremy) Plugin.Log.LogInfo($"CONTENTTEST Doremy dream forms={dreamForms}");

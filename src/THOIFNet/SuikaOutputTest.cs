@@ -435,6 +435,14 @@ internal sealed partial class MovementPilotTest
             pilot.actor.Player.增加氛围(xp);
         }
 
+        private void RecordOutput(string name, object report, bool detailed = false)
+        {
+            var json = JsonConvert.SerializeObject(report);
+            var file = name == "output" ? "output.json" : $"{name}-{epoch}.json";
+            File.WriteAllText(Path.Combine(Plugin.SaveDirectory, file), json);
+            Plugin.Log.LogInfo(name.ToUpperInvariant() + (detailed ? " report " : " ") + json);
+        }
+
         private void VerifyOutput()
         {
             var p=pilot.actor.Player;
@@ -454,9 +462,7 @@ internal sealed partial class MovementPilotTest
             }
             var report=new {room.Host,stale,shown,sameFrame,viewEnds,activeViews=views.Count,simultaneous,seeded,levelShots,peerLevelShots,levelStep,room.World.IceRegistrations,presses,releases,localIce,guestIce,iceEnded,hits,hitSteps,damage,experience,credits=credited.Count,endEvents,endHP,endTime,
                 receivedExp,awardExp,beforeReward,p.CurExp,p.CurLevel,remaining,CoopSession.Result};
-            var json=JsonConvert.SerializeObject(report);
-            Plugin.Log.LogInfo("OUTPUT report "+json);
-            File.WriteAllText(Path.Combine(Plugin.SaveDirectory,"output.json"),json);
+            RecordOutput("output", report, detailed:true);
             if(stale!=0 || Player.AllStageNoHit!=1 || Player.AllStageNoKill!=1 || p.StageNoHit!=1 ||
                 presses!=4 || releases!=Releases || localIce<=6 || levelShots==0 || levelStep==0 || held || beforeReward==null || awardExp!=5 ||
                 !CoopSession.Finished || CoopSession.Result!=CoopText.Get("boss.win") ||

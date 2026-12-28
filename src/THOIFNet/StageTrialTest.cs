@@ -99,41 +99,17 @@ internal sealed partial class MovementPilotTest
         if(room.Host && prepared && !done) actor.Player.InvincibleTime=99;
     }
 
-    private IEnumerator WaitStage(string label,Func<bool> ready,float seconds)
-    {
-        double end=Time.realtimeSinceStartupAsDouble+seconds;
-        while(!ready())
-        {
-            TickStage();
-            if(Time.realtimeSinceStartupAsDouble>=end)
-                throw new TimeoutException($"Stage trial {room.Epoch} {label}: {string.Join(",",trial.trace)}");
-            yield return null;
-        }
-    }
+    private IEnumerator WaitStage(string label,Func<bool> ready,float seconds) =>
+        TrialDriverTest.Wait(() => { if (ready()) return true; TickStage(); return false; }, seconds,
+            () => Time.realtimeSinceStartupAsDouble, () => $"Stage trial {room.Epoch} {label}: {string.Join(",",trial.trace)}");
 
     private void OpenStage()=>stageRun=Plugin.Instance.StartCoroutine(GuardStage(RunStage()));
 
     private IEnumerator GuardStage(IEnumerator run)
     {
-        var stack=new Stack<IEnumerator>();
-        stack.Push(run);
-        while(stack.Count>0)
-        {
-            try
-            {
-                TickStage();
-                var current=stack.Peek();
-                if(!current.MoveNext()) { stack.Pop(); continue; }
-                if(current.Current is IEnumerator child) { stack.Push(child); continue; }
-            }
-            catch(Exception ex)
-            {
-                stageFailure??=ex;
-                throw;
-            }
-            yield return null;
-        }
-        stageRun=null;
+        foreach (var step in TrialDriverTest.Run(run, TickStage, error => stageFailure ??= error))
+            yield return step;
+        stageRun = null;
     }
 
     private IEnumerator StageBarrier(byte id)

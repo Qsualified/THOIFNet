@@ -142,10 +142,7 @@ internal sealed partial class MovementPilotTest
         var a=attraction;
         if(kind==Control.AttractionSync)
         {
-            if(r.AvailableBytes!=1) throw new InvalidDataException("Invalid attraction sync size");
-            int id=r.GetByte();
-            if(id!=a.peerBarrier+1 || id>7) throw new InvalidDataException("Invalid attraction barrier");
-            a.peerBarrier=id;
+            a.peerBarrier = ReadBarrier(r, a.peerBarrier, 7, "Attraction");
         }
         else
         {
@@ -171,37 +168,14 @@ internal sealed partial class MovementPilotTest
 
     private IEnumerator GuardAttraction()
     {
-        // Surface nested iterator failures through the pilot tick.
-        var stack=new Stack<IEnumerator>();
-        stack.Push(RunAttraction());
-        while(stack.Count>0)
-        {
-            try
-            {
-                TickAttraction();
-                var current=stack.Peek();
-                if(!current.MoveNext()) { stack.Pop(); continue; }
-                if(current.Current is IEnumerator child) { stack.Push(child); continue; }
-            }
-            catch(Exception ex)
-            {
-                attraction.failure??=ex;
-                throw;
-            }
-            yield return null;
-        }
-        attractionRun=null;
+        foreach (var step in TrialDriverTest.Run(RunAttraction(), TickAttraction, error => attraction.failure ??= error))
+            yield return step;
+        attractionRun = null;
     }
 
-    private static IEnumerator WaitAttraction(string label,Func<bool> ready,float timeout=5)
-    {
-        double limit=Time.realtimeSinceStartupAsDouble+timeout;
-        while(!ready())
-        {
-            if(Time.realtimeSinceStartupAsDouble>=limit) throw new TimeoutException("Attraction "+label);
-            yield return null;
-        }
-    }
+    private static IEnumerator WaitAttraction(string label,Func<bool> ready,float timeout=5) =>
+        TrialDriverTest.Wait(ready, timeout,
+            () => Time.realtimeSinceStartupAsDouble, () => "Attraction "+label);
 
     private IEnumerator AttractionBarrier(byte id)
     {

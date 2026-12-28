@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+using HarmonyLib;
 
 #if THOIFNET_TEST
 
@@ -22,7 +23,7 @@ internal static class IntegrationTest
         Wp0MeasurementTest.Event((allowed?"Capture.Scheduled:":"Capture.Suppressed:")+name);
         return allowed;
     }
-    private static void Check(bool condition,string message)
+    internal static void Check(bool condition,string message)
     {
         if(!condition) throw new InvalidOperationException("FLOWTEST failed: "+message);
         Plugin.Log.LogInfo("FLOWTEST PASS "+message);
@@ -188,6 +189,57 @@ internal static class IntegrationTest
             yield return null;
         }
         yield return new WaitForSecondsRealtime(.5f);
+    }
+}
+
+internal static class CoopModeTest
+{
+    internal static void Run()
+    {
+        // Both processes reach this hook before a room exists. The mode guard has no peer state.
+        if (Environment.GetCommandLineArgs().Contains("--thoifnet-clienttest")) return;
+        var setMode = (Action<CoopMode>)AccessTools.PropertySetter(typeof(CoopSession),nameof(CoopSession.Mode))
+            .CreateDelegate(typeof(Action<CoopMode>));
+        var allowNativeLoad = (Func<bool>)AccessTools.Method(typeof(HeroLoadGuard),"Prefix").CreateDelegate(typeof(Func<bool>));
+        IntegrationTest.Check(CoopSession.Mode==CoopMode.None && CoopSession.Hero==null,"initial state");
+        var run = new HeroRun();
+        CoopSession.Hero = run;
+        try
+        {
+            foreach (var mode in new[] { CoopMode.BossLobby, CoopMode.BossBattle })
+            {
+                setMode(mode);
+                foreach (var suspended in new[] { false, true })
+                {
+                    run.Suspended = suspended;
+                    IntegrationTest.Check(CoopSession.InBossFlow && !CoopSession.InHeroFlow && CoopSession.Hero==run &&
+                        CoopSession.HeroInFlow==null && allowNativeLoad(),
+                        mode+" skips Hero input and the Hero load patch with a retained run");
+                    IntegrationTest.Check(CoopSession.HeroBlocksInput(2)==(mode==CoopMode.BossLobby && suspended),
+                        mode+" only blocks Hero input for a suspended camp overlay");
+                    Reject(() => run.Camp.Tick(null!),mode+" rejects a direct Hero update");
+                }
+            }
+            setMode(CoopMode.Hero);
+            IntegrationTest.Check(CoopSession.InHeroFlow && !CoopSession.InBossFlow,"Hero mode classification");
+            Reject(() => allowNativeLoad(),"suspended Hero load patch");
+            Reject(() => run.Camp.Tick(null!),"suspended Hero update");
+            run.Suspended = false;
+            IntegrationTest.Check(CoopSession.HeroInFlow==run && !allowNativeLoad(),"running Hero owns the load patch");
+        }
+        finally
+        {
+            CoopSession.Hero = null;
+            setMode(CoopMode.None);
+        }
+        Plugin.Log.LogInfo("COOP MODE TEST PASS");
+    }
+
+    private static void Reject(Action action,string scenario)
+    {
+        try { action(); }
+        catch (InvalidOperationException ex) when (ex.Message.StartsWith("Hero gameplay executed",StringComparison.Ordinal)) { return; }
+        throw new InvalidOperationException("COOP MODE TEST accepted: "+scenario);
     }
 }
 #endif

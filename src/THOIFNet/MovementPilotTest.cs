@@ -16,7 +16,7 @@ namespace THOIFNet;
 // One isolated independent practice. No hero run, shared damage or world snapshots.
 internal sealed partial class MovementPilotTest
 {
-    private enum Control : byte { Ready, Place, Grounded, Open, Started, Done, WaveStart, Trace, WaveEnd, StageStart, StageEnd, StageClosed, HitObserved, MenuRequest, MenuOffer, MenuReply, MenuHeld, MenuCommit, MenuRefused, MenuReady, PauseTarget, PauseReached, Down, Revive, Restored, Resume, Cutoff, SurvivorReady, IceShot, IceHit, IceEnd, Broken, TraceStopped, SelectionRestored, TrialShape, SummonPose, FlightRequest, FlightResult, SummonMotion, LooseShot, NaturalPose, NaturalAttack, WindPose, SkillClear, SkillWorld, LaserBeam, LaserCredit, LaserSync, DropSpawn, DropState, DropClaim, DropDecision, DropSync, TerrainState, TerrainEvent, TerrainSync, StageFlow, StageSync, AttractionState, AttractionSync, DirectBullet, DirectSync }
+    private enum Control : byte { Ready, Place, Grounded, Open, Started, Done, WaveStart, Trace, WaveEnd, StageStart, StageEnd, StageClosed, HitObserved, MenuRequest, MenuOffer, MenuReply, MenuHeld, MenuCommit, MenuRefused, MenuReady, PauseTarget, PauseReached, Down, Revive, Restored, Resume, Cutoff, SurvivorReady, IceShot, IceHit, IceEnd, Broken, TraceStopped, SelectionRestored, TrialShape, SummonPose, FlightRequest, FlightResult, SummonMotion, LooseShot, NaturalPose, NaturalAttack, ReservedWindPose, SkillClear, SkillWorld, LaserBeam, LaserCredit, LaserSync, DropSpawn, DropState, DropClaim, DropDecision, DropSync, TerrainState, TerrainEvent, TerrainSync, StageFlow, StageSync, AttractionState, AttractionSync, DirectBullet, DirectSync }
     private readonly NetworkSession room;
     private readonly PoseBuffer poses=new(PoseHistory.CriticalCapacity);
     internal readonly bool Manual=Environment.GetEnvironmentVariable("THOIFNET_MOVEMENT_MANUAL")=="1";
@@ -34,10 +34,10 @@ internal sealed partial class MovementPilotTest
     private static readonly EncounterSelection clownpieceNormal0=new(1,false,0);
     private EncounterSelection ClownpieceEncounter=>ClownpieceNormal0?clownpieceNormal0:clownpieceChallenge3;
     private EncounterSelection TargetEncounter=>DirectDlcTrial?suikaEncounter:AttractionTrial?new EncounterSelection(4,false,3):StageTrial?(stageSwitchToFull?fullSuika:suikaEncounter):
-        TerrainTrial?new EncounterSelection(5,false,3):DropTrial || LaserTrial || SkillTrial?suikaEncounter:WindTrial?new EncounterSelection(6,false,5):
+        TerrainTrial?new EncounterSelection(5,false,3):DropTrial || LaserTrial || SkillTrial?suikaEncounter:
         NaturalTrial?new EncounterSelection(2,false,2):
         BladeTrial?new EncounterSelection(3,false,0):ClownpiecePattern?ClownpieceEncounter:suikaEncounter;
-    private bool PatternCapture=>ClownpiecePattern && !DirectDlcTrial && !AttractionTrial && !StageTrial && !TerrainTrial && !DropTrial && !LaserTrial && !SkillTrial && !ShapeTrial && !ContactTrial && !SummonTrial && !BladeTrial && !NaturalTrial && !WindTrial;
+    private bool PatternCapture=>ClownpiecePattern && !DirectDlcTrial && !AttractionTrial && !StageTrial && !TerrainTrial && !DropTrial && !LaserTrial && !SkillTrial && !ShapeTrial && !ContactTrial && !SummonTrial && !BladeTrial && !NaturalTrial;
     private static readonly LoadoutSelection empty=new(new[]{-1,-1,-1,-1,-1},new[]{-1,-1,-1,-1});
     private static readonly Action<Player,Vector3> place=AccessTools.MethodDelegate<Action<Player,Vector3>>(
         AccessTools.Method(typeof(Player),"SetDirectWorldPosition"));
@@ -106,13 +106,17 @@ internal sealed partial class MovementPilotTest
         room=session;
         LocalControl=compare && !repeat;
         ReconnectProxy=ClownpiecePatternTest.ProxyRetry && !repeat;
+        if (Environment.GetEnvironmentVariable("THOIFNET_AYA_WIND") == "1" ||
+            Environment.GetEnvironmentVariable("THOIFNET_WIND_PROBE") == "1")
+            throw new NotSupportedException("The Aya wind recorder was retired. Use Content for the native boss fight.");
         if(ClownpieceBaseline)
             throw new NotSupportedException("The phase 5A capture was retired. Use Content for the native boss fight.");
         if(ClownpiecePattern && (!string.IsNullOrEmpty(WaveMode) || Environment.GetEnvironmentVariable("THOIFNET_SUIKA_PATTERN")=="1"))
             throw new InvalidOperationException("Clownpiece modes cannot be combined with Suika pilot modes");
     }
 
-    internal bool CanRestart=>Open || DemoPlay && room.Host || !Manual && room.Host && (room.Epoch==1 || StageTrial && room.Epoch==2 || (OutputTerminal || GuestDeadline) && room.Epoch<(ItemTrial || TraceTrial?3:4)) && done && peerDone;
+    private int LastOutputRound => ItemTrial || TraceTrial ? 3 : 4;
+    internal bool CanRestart=>Open || DemoPlay && room.Host || !Manual && room.Host && (room.Epoch==1 || StageTrial && room.Epoch==2 || (OutputTerminal || GuestDeadline) && room.Epoch<LastOutputRound) && done && peerDone;
     internal bool Open=>prepared && opened>0 && !done && !Plugin.Instance.LeavingRoom;
 
     // Reuse the existing player-method filter. Never suppress release/device-loss callbacks.
@@ -399,7 +403,7 @@ internal sealed partial class MovementPilotTest
         }
         else if(OutputTerminal || GuestDeadline)
         {
-            for(uint round=1;!Play && round<(ItemTrial || TraceTrial?3:4);round++)
+            for(uint round=1;!Play && round<LastOutputRound;round++)
             {
                 if(room.Host)
                 {
@@ -782,9 +786,6 @@ internal sealed partial class MovementPilotTest
             case Control.SkillClear or Control.SkillWorld or Control.PauseReached or Control.Resume when SkillTrial && prepared:
                 ReceiveSkill(kind,r);
                 break;
-            case Control.WindPose when WindTrial && !room.Host:
-                ReadWind(r);
-                break;
             case Control.NaturalAttack when NaturalTrial && !room.Host:
                 ReceiveNaturalAttack(r);
                 break;
@@ -919,7 +920,6 @@ internal sealed partial class MovementPilotTest
         if(PatternCapture) SampleClownpiecePatternStep();
         if(SkillTrial) SampleSkill();
         if(NaturalTrial && room.Host && patternLaunched && !done) SampleNatural();
-        if(WindTrial && room.Host && patternLaunched && !done) SampleWind();
         sample=Player.Rigidbody2D.position;
         if(steps++==0) firstStep=Now;
         if(TerrainTrial && Open) SampleTerrainPhysics();
@@ -1002,7 +1002,7 @@ internal sealed partial class MovementPilotTest
         }
         if(ClownpiecePattern && CoopSession.Finished)
         {
-            if((DirectDlcTrial || AttractionTrial || StageTrial || TerrainTrial || DropTrial || LaserTrial || SkillTrial || SummonTrial || BladeTrial || NaturalTrial || WindTrial) && !done) throw new InvalidOperationException("Encounter ended before native samples");
+            if((DirectDlcTrial || AttractionTrial || StageTrial || TerrainTrial || DropTrial || LaserTrial || SkillTrial || SummonTrial || BladeTrial || NaturalTrial) && !done) throw new InvalidOperationException("Encounter ended before native samples");
             TickClownpiecePattern();
             return;
         }
@@ -1128,11 +1128,6 @@ internal sealed partial class MovementPilotTest
         if(WavePilot)
         {
             if(peerStep>0) TickWave();
-            return;
-        }
-        if(WindTrial)
-        {
-            if(peerStep>0 && steps>=15 && !done) TickWind();
             return;
         }
         if(NaturalTrial)
@@ -1585,7 +1580,6 @@ internal sealed partial class MovementPilotTest
         else if(DropTrial) StopDrop();
         else if(LaserTrial) StopLaser();
         else if(SkillTrial) StopSkill();
-        else if(WindTrial) StopWind();
         else if(NaturalTrial)
         {
             if(!room.Host && naturalTarget) Object.Destroy(naturalTarget!.gameObject);

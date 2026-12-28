@@ -8,15 +8,47 @@
 
 [GitHub Actions](https://github.com/Qsualified/THOIFNet/actions/workflows/ci.yml) 在合入 master、提交拉取请求或手动触发时运行。只做能脱离游戏运行的检查。打版本标签不会重复执行同一轮，提交新改动会取消同一分支或拉取请求上未完成的旧检查。
 
-| 范围 | 每次运行的检查 | 仍依赖游戏的部分 |
-| --- | --- | --- |
-| 协议、配对档、输入与时序 | Release 跑一次完整的纯 .NET 断言，含测试消息拒收、回环 UDP、断电恢复、20/60 Hz 采样。Debug 只补隔离构建专用消息、弹幕流及边界值 | Unity 插值、Spine 动画、真实碰撞和帧表现 |
-| 勇者与地图仪 | 用 1.0.99 的 22 组任务、6 种遭遇和 DLC 条件调用实际开战判定。先确认数据与[原版采集记录](test-results/2.0.9/extended.json)一致。检查默认一场、全部 15 个入口、去重与无效难度 | 实时读取游戏配置与资源、各阶段转换、增益归属、倒地复活及营地交互 |
-| 退出与场景 | 用六条路线的事件和终点摘要回放房主与客机的判定。补入摘要未保存的 HUD、DLC 历史和退出标记，验证缺少重试、隐藏通关、音源回收或出现异常时会失败 | 真实切场、关灯、奖励、语音和弹幕。离线回放只能检验判定脚本 |
-| 弱网、性能与弹幕 | 检查队列、乱序、丢包、切断旧连接后换房主、超时和主动离开的区别，以及双进程报告的时间对齐 | 双端接入中继、实际网络和渲染开销 |
-| 安装与打包 | 用临时样本和真实安装器模板核对内嵌 ZIP、正式 DLL、源码、清单和 SHA256。缺失、多余、篡改的依赖共用一组检查 | 真实游戏目录的安装、升级、卸载和启动 |
+**日常提交不启动游戏。** [v2.0.9 标签](https://github.com/Qsualified/THOIFNet/tree/v2.0.9/src/THOIFNet)里有 89 个 `*Test.cs` 源文件，多个文件共用同一次实机运行。发布后复查将 14 个文件并入已有场景，移除 1 个旧采样器。当前有 74 个包含 Unity 操作或观测的文件，另有 5 个同时编入隔离插件和离线测试的文件，共 79 个。隔离代码不进入正式插件。
 
-#### 本次精简
+| GitHub CI 每次检查的内容 | 数据和判定 | 仍需实机确认 |
+| --- | --- | --- |
+| 正式版与隔离版 | 用 MSBuild 对比两种构建的编译清单、条件符号和 5 个嵌入资源，检查箭头字节数与资源哈希。覆盖启动扫描、对象池计数和耗时汇总 | Harmony 实际挂载、纹理上传、Sprite 设置和真实帧耗 |
+| 协议、输入和移动 | Release 检查协议、配对档恢复、回环 UDP、20/60 Hz 采样。Debug 只补隔离逻辑。`MotionReplayTest` 用合成帧回放 6 轮起跳与落地、4 轮飞行，拒绝丢帧、跨场次和无效时钟 | 原生物理、渲染插值、Spine 动画和本机双开 |
+| Boss 和拾取 | `PilotPacketsTest` 覆盖皮丝派生弹幕、命中、HUD、房主与客机消息方向、碰撞包、同步次序及抢拾。`TrialDriverTest` 覆盖嵌套协程的异常、取消、释放与超时。地图仪检查 15 个有效入口及结果错配 | 实际开战、弹幕、碰撞、装备和镜头表现 |
+| 勇者路线与效果 | `HeroScenarioTest` 使用[1.0.99 采集摘要](test-results/2.0.9/extended.json)中的 22 组任务和 6 次遭遇记录。检查任务排除、契约归属、香薰栏位、诅咒、热度，以及 20 个香薰和 15 个有效热度条目。仅允许热度 0 为空 | 真实抽取、增益和减益的触发、原生属性变化和同 ID 效果清理 |
+| 萃香和退出 | `SuikaSettlementTest` 检查 5 组共 17 轮胜利、失败、取消，以及两端奖励和关卡计数。报告脚本回放 6 条勇者路线，检查关灯重试、DLC、隐藏通关、音源回收、战斗写盘、配对档头与换主 | 实际结算、切场、倒地、复活、重试和异常退场 |
+| 弱网与安装 | 检查丢包、乱序、超时后换主、双端动作顺序和可见性、报告时间对齐。使用临时样本及安装器模板校验内嵌 ZIP、依赖、源码与哈希 | 真实网络质量、游戏目录中的安装、升级与卸载 |
+
+离线回放检查判定逻辑。报告未保存的 HUD、DLC 历史、退出标记和完整 Boss 战斗明细由测试显式补入。不会把合成样本计作新实机结果。
+
+#### 发布后第二轮精简
+
+- 萃香的 `SuikaBreak` 并入 `SuikaRace`，`SuikaLife` 并入 `SuikaTerminal`，`SuikaRepeat` 并入 `SuikaDeadline`，`SuikaFree` 和 `SuikaTrace` 并入 `SuikaPlay`。专用回合只保留自己的报告，避免重复写 `deadline-*.json`。
+- `BladeTrajectory` 并入 `ProjectileShape`，`ClownpieceNativeLaser` 并入 `ClownpieceLaser`，`HeroLaserClip` 并入 `ArenaDual`。剑气和弹幕共用碰撞采样，皮丝激光复用读取逻辑，魔理沙遮挡和场次判定一起维护。
+- `HeroBattleSave` 并入 `HeroEndgame`。去掉每端 240 帧营地空等和模拟写入延迟，保留战斗中的 10 次金币变动、零额外写入和同一尝试检查。`HeroRetryOrder` 并入 `HeroModeFlow`。`PairHistory` 和 `PairStartup` 并入 `HeroPair`，保留故障注入与真实的落盘后确认。
+- `CoopMode` 并入 `Integration`，`Wp7Crystal` 并入 `StartupPatchManifest`。箭头原始资源由 CI 核对，实机只比对上传的纹理和 Sprite 参数，不再重复导出单独的校验文件。
+- `AyaWind` 是早期风墙采样器，跑满 1,250 步仍可在缺少捕获或释放时结束。源代码保留在[原标签](https://github.com/Qsualified/THOIFNet/blob/v2.0.9/src/THOIFNet/AyaWindTest.cs)。旧开关 `THOIFNET_AYA_WIND` 和 `THOIFNET_WIND_PROBE` 会在启动前报错。需要普通战斗时选择 `Test-Content.ps1 -Boss 6`，这不会复现旧的强制风墙实验。
+
+<details>
+<summary>74 个仍需 Unity 的源文件及保留原因（文件名省略 Test.cs）</summary>
+
+| 范围 | 文件 | 保留原因 |
+| --- | --- | --- |
+| 菜单与房间 | `Integration`、`CoopLobby`、`Frontend`、`Consolidation`、`Practice` | 原生菜单、同房与第三人拒入、练习、离房和暂停。联机模式切换保护只在房主入房前查一次。 |
+| 地图仪与战斗 | `Content`、`ArenaDual`、`BattleOpening`、`Equipment`、`Laser`、`ReviveAudit` | 关卡切换、开场、装备生效、遮挡、倒地和恢复都需要真实角色。只改报告判定时跑 CI。 |
+| 输入与移动 | `Input`、`FireStartup`、`Response`、`MotionShadow`、`MovementPilot`、`HudPosition` | 采集原生按键、开火反馈、角色物理帧和 HUD 坐标。CI 负责回放与报文边界。 |
+| 勇者开局与配对 | `HeroModeFlow`、`HeroLifecycle`、`HeroPair`、`HeroCamp`、`HeroTwoBattles` | 原版存档进场、重开时旧 AI 的销毁、主线程提示、换主换搭档和跨战恢复。 |
+| 勇者战斗与结算 | `HeroEffectMatrix`、`HeroRoute`、`HeroTrade`、`HeroEndgame`、`HeroPostBattle`、`HeroExpedition`、`HeroCompass`、`HeroExperience` | 原生效果挂载与移除、商店、关灯、奖励、断线、远征和终点。计划与结果能先在 CI 检查。 |
+| 营地与交互 | `HeroCampMovement`、`HeroCampPresentation`、`HeroCampStability`、`HeroDialogueView`、`HeroInteraction`、`HeroPlaytest`、`HeroPolish` | 验证原生按键组合、骨骼、对话、背包、教程与 UI 恢复。长时间稳定性测试只在定位问题时选用。 |
+| 视角与加载 | `HeroPhase6Obs`、`HeroCameraObservation`、`HeroLoadingObservation`、`HeroReleaseParity`、`Visual` | 部分文件只采集样本。与相应实机流程一起检查镜头、切场、遮罩和表现。 |
+| 皮丝与原生判定 | `ClownpiecePattern`、`ClownpieceDerived`、`ClownpieceLaser`、`ClownpieceTarget`、`CombatContact`、`ProjectileShape`、`NaturalSummon`、`SummonFlight` | 共享弹幕同步与碰撞采样。真实发射器、追踪、命中、召唤物和碰撞体回收需要 Unity。 |
+| 萃香 | `SuikaPattern`、`SuikaWave`、`SuikaStage`、`SuikaHit`、`SuikaMenu`、`SuikaRescue`、`SuikaOutput`、`SuikaRace`、`SuikaTerminal`、`SuikaDeadline`、`SuikaPlay` | 这些文件共同驱动弹幕、伤害、暂停、救援、重试和演示。结算规则在 CI 检查。 |
+| 专项场景 | `StageTrial`、`AttractionTrial`、`DirectDlcTrial`、`DropTrial`、`LaserTrial`、`SkillTrial`、`TerrainTrial` | 共用等待和同步检查。实际吸引力、DLC 生成、拾取、激光、技能和平台物理各有不同触发条件。 |
+| 按需诊断 | `DeveloperOverlay`、`StartupPatchManifest`、`BattleExitTrace`、`Wp0Measurement`、`Wp0Scenario`、`Wp3Projectile` | 开发菜单、Harmony 补丁清单、退出轨迹、性能和弹幕观测均按需启用，单有日志不能证明通过。 |
+
+</details>
+
+#### v2.0.9 发布时的第一轮精简
 
 - 审查 `src/THOIFNet` 下 93 个 `*Test.cs` 文件，保留 89 个。移除皮丝早期弹幕基线、WP6 录屏辅助和两份 2.0.6 特效与道具采样。保留弹幕同步、命中、个人效果归属和商店交互等实际断言。旧版入口可查[精简前的提交](https://github.com/Qsualified/THOIFNet/commit/b7e51829b2c6584daaf6e2b400126d4907ecbc3b)。
 - 取消模拟旧版存档频繁写入的 `before` 分支，仍检查战斗中没有额外写盘。旧的基线、录屏和 `before` 参数会在启动游戏前报错。合并四处等动画才能出招的逻辑，避免把测试驱动卡住误判为 Boss 卡死。
@@ -25,9 +57,10 @@
 
 #### 在本机复现 CI
 
-在 Windows 仓库根目录运行，需要 .NET 10 SDK、Python 3.13、PowerShell 7 和固定版本的 LiteNetLib。Git 克隆可先用 `git submodule update --init -- vendor/LiteNetLib`，发布页的完整源码包已带依赖源码。以下命令不启动游戏。
+在 Windows 仓库根目录运行，需要 .NET 10 SDK、Python 3.13、PowerShell 7 和固定版本的 LiteNetLib。Git 克隆可先用 `git submodule update --init -- vendor/LiteNetLib`，发布页的完整源码包已带依赖源码。以下命令对应当前分支，不启动游戏。
 
 ```powershell
+pwsh -NoProfile -File tests/Check-BuildInputs.ps1
 pwsh -NoProfile -File tests/Check-GameReports.ps1
 python -m unittest discover -s tests -v
 dotnet run --project tests/THOIFNet.Tests.csproj -c Release -p:PureDotNet=true
@@ -38,7 +71,7 @@ dotnet run --project tests/THOIFNet.Tests.csproj -c Debug -p:PureDotNet=true -p:
 
 #### 已有实机证据
 
-[上一轮本机双开](test-results/2.0.9/extended.json)共验收 32 项，包括地图仪 15 个入口、勇者 6 条路线、5 组效果、1 组独立控制、3 组模拟弱网和 2 组倒地或退场检查。部分路线直接设置了前置条件。使用独立测试档和不同阶段的隔离插件，未验证异地网络、完整自然解锁流程和全部效果排列。魔理沙曾有一次开场超时，同顺序复测和完整普通路线均通过，具体原因尚未确定。精简后的隔离插件只做了编译检查。正式 DLL 与[精简前构建](test-results/2.0.9/build-extended.json)一致。
+[上一轮本机双开](test-results/2.0.9/extended.json)共验收 32 项，包括地图仪 15 个入口、勇者 6 条路线、5 组效果、1 组独立控制、3 组模拟弱网和 2 组倒地或退场检查。部分路线直接设置了前置条件。使用独立测试档和不同阶段的隔离插件，未验证异地网络、完整自然解锁流程和全部效果排列。魔理沙曾有一次开场超时，同顺序复测和完整普通路线均通过，具体原因尚未确定。本轮编译了隔离插件，运行了离线检查，没有启动游戏。正式 DLL 与[精简前构建](test-results/2.0.9/build-extended.json)一致。
 
 ## 历史验证范围
 

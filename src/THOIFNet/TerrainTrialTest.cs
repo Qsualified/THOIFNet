@@ -62,18 +62,9 @@ internal sealed partial class MovementPilotTest
         throw new InvalidOperationException("Terrain trial failed: "+label);
     }
 
-    private IEnumerator WaitTerrain(string label,Func<bool> ready,float seconds=4)
-    {
-        double deadline=Time.realtimeSinceStartupAsDouble+seconds;
-        while(true)
-        {
-            TickTerrain();
-            if(ready()) yield break;
-            if(Time.realtimeSinceStartupAsDouble>=deadline)
-                throw new TimeoutException($"Terrain P{actor.Id} {label} after {seconds}s");
-            yield return null;
-        }
-    }
+    private IEnumerator WaitTerrain(string label,Func<bool> ready,float seconds=4) =>
+        TrialDriverTest.Wait(() => { TickTerrain(); return ready(); }, seconds,
+            () => Time.realtimeSinceStartupAsDouble, () => $"Terrain P{actor.Id} {label} after {seconds}s");
 
     private void TickTerrain()
     {
@@ -134,9 +125,7 @@ internal sealed partial class MovementPilotTest
         if(r.AvailableBytes!=expected) throw new InvalidDataException("Invalid terrain packet size");
         if(kind==Control.TerrainSync)
         {
-            int id=r.GetByte();
-            if(id!=t.peerBarrier+1 || id>14) throw new InvalidDataException("Terrain barrier order");
-            t.peerBarrier=id;
+            t.peerBarrier = ReadBarrier(r, t.peerBarrier, 14, "Terrain");
         }
         else if(kind==Control.TerrainEvent)
         {
@@ -265,25 +254,9 @@ internal sealed partial class MovementPilotTest
     // Drive nested waits here so Unity cannot swallow an exception in a child iterator.
     private IEnumerator GuardTerrain(IEnumerator run)
     {
-        var stack=new Stack<IEnumerator>();
-        stack.Push(run);
-        while(stack.Count>0)
-        {
-            try
-            {
-                TickTerrain();
-                var current=stack.Peek();
-                if(!current.MoveNext()) { stack.Pop(); continue; }
-                if(current.Current is IEnumerator child) { stack.Push(child); continue; }
-            }
-            catch(Exception ex)
-            {
-                FailTerrain(ex.ToString());
-                throw;
-            }
-            yield return null;
-        }
-        terrainRun=null;
+        foreach (var step in TrialDriverTest.Run(run, TickTerrain, error => FailTerrain(error.ToString())))
+            yield return step;
+        terrainRun = null;
     }
 
     private IEnumerator RunTerrain()

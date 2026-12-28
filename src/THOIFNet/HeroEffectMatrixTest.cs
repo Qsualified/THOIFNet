@@ -76,14 +76,13 @@ internal static class HeroEffectMatrixTest
             .Where(a => a.Key != null).GroupBy(a => a.Key).Select(g => g.First()).ToArray();
         var passive = penalties.Where(c => Permanent(c.ID).Any()).OrderBy(c =>
             !string.IsNullOrEmpty(cfg.cfgProps[c.ID].getEffect)).ToArray();
-        Check(choices.Length >= 2 && heatRows.Length > 0 && contracts.Contains(348) && passive.Length > 0,
-            "native aroma, contract, curse and heat pools available");
-        int group = set / 2;
-        var selected = heatRows[group % heatRows.Length];
+        Check(contracts.Contains(348),"native contract 348 available");
+        var plan = new HeroScenarioTest.EffectSet(set, heatRows.Length, passive.Length, choices.Length);
+        var selected = heatRows[plan.HeatIndex];
         heat = selected.id;
         run.Shared.CurHots = new List<RowCfgHot> { selected };
-        int contractOwner = set % 2 + 1;
-        var penalty = passive[group % passive.Length];
+        int contractOwner = plan.ContractOwner;
+        var penalty = passive[plan.CurseIndex];
         float probability = DataMgr.Instance.战斗事件出现概率;
         foreach (var actor in ActorContexts.Actors)
         using (actor.Enter())
@@ -98,14 +97,13 @@ internal static class HeroEffectMatrixTest
         Check(DataMgr.Instance.战斗事件出现概率 == probability+999,"one world contract source");
         CheckExhaustedPools(ActorContexts.Actors[1]);
 
-        int count = Math.Min(6,choices.Length);
-        for (int i=0;i<count;i++)
+        for (int i = 0; i < plan.Count; i++)
         {
-            int owner = (i+set%2)%2+1;
-            var choice = choices[(group*count+i)%choices.Length];
+            var (owner, slot, index) = plan.Aroma(i);
+            var choice = choices[index];
             var data = run.Personal(owner);
             string key = choice.Key!;
-            data.当前已锁香薰槽位.Add(i/2);
+            data.当前已锁香薰槽位.Add(slot);
             data.当前已锁香薰.Add(choice.Row);
             aromas.Add((owner,choice.Row,key,values[key](data),values[key](run.Personal(3-owner))));
         }
@@ -448,8 +446,9 @@ internal static class HeroEffectMatrixTest
                 if (!mismatched.Contains(stage+" "+row.Id)) passed.Add(row.Id);
             }
             Record(stage,new { passed, empty, skipped, mounted });
-            if (skipped.Count!=0 || empty.Any(id=>stage!="CATALOG_HEAT" || id!=0))
-                throw new InvalidOperationException("Unverified catalog entry "+stage);
+            if (mismatched.Count == 0 && !HeroScenarioTest.CatalogComplete(stage == "CATALOG_HEAT",
+                rows.Select(row => row.Id), passed, empty, skipped.Count))
+                throw new InvalidOperationException("Incomplete or duplicate effect catalog records: " + stage);
         }
         RunRows("CATALOG_AROMAS",catalog.Select(a => (a.id,a.effect,a.buff?.ToArray() ?? Array.Empty<int>())));
         RunRows("CATALOG_HEAT",hots.Select(h => (h.id,h.effect,Array.Empty<int>())));

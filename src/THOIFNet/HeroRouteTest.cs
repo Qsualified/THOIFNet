@@ -136,9 +136,7 @@ internal static class HeroRouteTest
             if(Variant!="Six") return;
             var d=run.Shared;
             var rows=HoreModeSettings.Instance.Data3s;
-            // Use the narrowest eligible event first. Keep the route and its draws intact.
-            var choice=Enumerable.Range(0,rows.Count).Where(i=>!forced.Contains(i) && !rows[i].Levels.Contains(d.CurTaskID))
-                .OrderByDescending(i=>rows[i].Levels.Count).DefaultIfEmpty(-1).First();
+            int choice=HeroScenarioTest.NextEncounter(d.CurTaskID,rows.Select(row=>row.Levels),forced);
             if(choice<0) return;
             forced.Add(choice); d.CurData3=choice;
             Plugin.Log.LogInfo($"S7 controlled encounter row={choice} type={(int)rows[choice].Type} task={d.CurTaskID}");

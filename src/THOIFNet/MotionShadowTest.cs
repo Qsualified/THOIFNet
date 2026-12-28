@@ -2,7 +2,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -15,10 +14,9 @@ using UnityEngine.LowLevel;
 
 namespace THOIFNet;
 
-internal static class MotionShadowTest
+internal static partial class MotionShadowTest
 {
     internal static readonly bool Enabled=Plugin.Isolated && Environment.GetCommandLineArgs().Contains("--thoifnet-motion-shadow-test");
-    private const int JumpTrials=6, FlyTrials=4, ReplayWindow=4;
     private const float JumpPeriod=2, FlyPeriod=2.6f, JumpDuration=JumpTrials*JumpPeriod;
     private const float Duration=JumpDuration+FlyTrials*FlyPeriod;
     private static readonly AccessTools.FieldRef<PlayerFly,float> flyX=AccessTools.FieldRefAccess<PlayerFly,float>("m_H");
@@ -57,15 +55,10 @@ internal static class MotionShadowTest
             base.CreateProperties(type,type==typeof(InputSample)?MemberSerialization.Fields:memberSerialization);
     }
 
-    private sealed class Frame
+    internal sealed partial class Frame
     {
-        public MotionState State;
-        public InputSample Effective;
-        public int Horizontal,Vertical;
-        public bool JumpHeld,NativeGrounded,NativeFlow;
+        public bool NativeGrounded;
         public State Before,After;
-        public MotionFallback Boundary;
-        public double FixedTime;
     }
 
     private sealed class Trace
@@ -77,8 +70,6 @@ internal static class MotionShadowTest
         public float FlowStrength,FlowTriggerTime,FlowMaxPowerTime;
         public int[] Props=null!,Spells=null!;
     }
-
-    private enum Action { Jump, FallLand, HoverFly }
 
     internal static GameInput GuestInput(NetworkSession session)
     {
@@ -330,119 +321,15 @@ internal static class MotionShadowTest
     {
         if(!guestInputDone || guestVerified || !File.Exists(Shared("host.json"))) return;
         var trace=JsonConvert.DeserializeObject<Trace>(File.ReadAllText(Shared("host.json")),json)!;
-        if(firstFlightSequence==0 || !trace.Frames.Any(frame=>frame.Effective.Sequence>=firstFlightSequence &&
-            (frame.Effective.Buttons&32)!=0))
-            throw new InvalidDataException("Missing flight-phase input coverage in host trace");
-        var shadow=new MotionShadow(trace.Profile);
-        var observations=new List<Observation>(512);
-        var bouts=new int[3];
-        var completed=new int[3];
-        var replayDepth=new int[ReplayWindow+1];
-        Action? action=null;
-        var awaitingFall=false;
-        var seedIndex=0;
-        for(var i=1;i<trace.Frames.Length;i++)
-        {
-            var prev=trace.Frames[i-1];
-            var frame=trace.Frames[i];
-            var actual=frame.State;
-            if(actual.Tick!=prev.State.Tick+1 || actual.Epoch!=prev.State.Epoch ||
-                Math.Abs(frame.FixedTime-prev.FixedTime-trace.Profile.Step)>.00001)
-                throw new InvalidDataException("Nonconsecutive completed physics steps in shadow trace");
-            var jumpPressed=frame.JumpHeld && !prev.JumpHeld;
-            var input=new MotionInput(actual.Epoch,actual.Tick,actual.Version,frame.Effective,
-                frame.Horizontal,frame.Vertical,frame.JumpHeld,jumpPressed);
-            if(frame.Boundary!=MotionFallback.None)
-            {
-                shadow.Advance(input,frame.Boundary);
-                action=null;
-                awaitingFall=false;
-                continue;
-            }
-            var flightTrial=frame.Effective.Sequence>=firstFlightSequence;
-            if(flightTrial && frame.After==State.Fly && prev.After!=State.Fly && prev.Boundary==MotionFallback.None)
-            {
-                if(shadow.Synchronize(actual)) {action=Action.HoverFly;seedIndex=i;bouts[(int)action.Value]++;}
-                continue;
-            }
-            if(!flightTrial && jumpPressed && prev.State.Grounded && prev.Boundary==MotionFallback.None &&
-                shadow.Synchronize(prev.State))
-            {
-                action=Action.Jump;seedIndex=i-1;bouts[(int)action.Value]++;
-            }
-            if(action==null)
-            {
-                // The independent fall starts at a new authoritative state after release.
-                // Holding jump can keep the native Float force active below the apex.
-                if(awaitingFall && !frame.JumpHeld && !frame.NativeFlow && actual.Mode==MotionMode.Fall &&
-                    shadow.Synchronize(actual))
-                {
-                    action=Action.FallLand;seedIndex=i;bouts[(int)action.Value]++;
-                    awaitingFall=false;
-                }
-                continue;
-            }
-            if(action==Action.HoverFly && frame.After!=State.Fly)
-            {
-                shadow.Suspend(MotionFallback.FlightExit,actual.Epoch,actual.Tick);
-                completed[(int)action.Value]++;
-                action=null;
-                continue;
-            }
-            var baseIndex=Math.Max(seedIndex,i-ReplayWindow);
-            var start=Stopwatch.GetTimestamp();
-            shadow.CoverThrough(trace.Frames[baseIndex].State.Tick);
-            var advanced=shadow.Advance(input) &&
-                shadow.Replay(trace.Frames[baseIndex].State,actual.Tick,out _);
-            var cpuMs=(float)((Stopwatch.GetTimestamp()-start)*1000.0/Stopwatch.Frequency);
-            if(!advanced) {action=null;continue;}
-            var predicted=shadow.Current!.Value;
-            if(!MotionShadow.SameTickError(predicted,actual,trace.Profile.CharacterWidth,out var world,out var widths))
-                throw new InvalidDataException("Shadow prediction could not be joined to its completed host step");
-            observations.Add(new Observation {Action=action.Value,Actual=actual,Predicted=predicted,
-                ReplaySteps=i-baseIndex,World=world,Widths=widths,CpuMs=cpuMs});
-            replayDepth[i-baseIndex]++;
-            if(action==Action.Jump && actual.Mode==MotionMode.Fall)
-            {
-                completed[(int)action.Value]++;
-                action=null;
-                awaitingFall=true;
-            }
-            else if(action==Action.FallLand && actual.Grounded)
-            {
-                completed[(int)action.Value]++;
-                action=null;
-            }
-        }
-        var summaries=Enum.GetValues(typeof(Action)).Cast<Action>().Select(kind=>
-        {
-            var measured=observations.Where(o=>o.Action==kind).ToArray();
-            var widths=MotionShadow.Summarize(measured.Select(o=>o.Widths).ToArray());
-            var cpu=MotionShadow.Summarize(measured.Select(o=>o.CpuMs).ToArray());
-            var expected=kind==Action.HoverFly?FlyTrials:JumpTrials;
-            var covered=bouts[(int)kind]==expected && completed[(int)kind]==expected && measured.Length>0;
-            return new {Action=kind,Expected=expected,Bouts=bouts[(int)kind],Completed=completed[(int)kind],Covered=covered,
-                World=MotionShadow.Summarize(measured.Select(o=>o.World).ToArray()),Widths=widths,CpuMs=cpu,
-                WithinThresholds=covered && widths.P95<=.10f && widths.P99<=.25f && cpu.P95<=.5f && cpu.P99<=1f};
-        }).ToArray();
-        var fallbacks=Enum.GetValues(typeof(MotionFallback)).Cast<MotionFallback>().Where(reason=>reason!=MotionFallback.None)
-            .ToDictionary(reason=>reason.ToString(),shadow.FallbackCount);
+        var result = Analyze(trace.Profile, trace.Frames, firstFlightSequence);
         Write("motion-guest.json",new {FirstFlightSequence=firstFlightSequence,HostTicks=trace.Frames.Length,
-            trace.Profile,ReplayDepth=replayDepth,Actions=summaries,Fallbacks=fallbacks,Observations=observations,
+            trace.Profile,result.ReplayDepth,result.Actions,result.Fallbacks,result.Observations,
             session.World.ReceivedSnapshots});
-        if(summaries.Any(summary=>!summary.Covered))
-            throw new InvalidOperationException("Incomplete motion-shadow trials: "+JsonConvert.SerializeObject(summaries,json));
+        if(result.Actions.Any(summary=>!summary.Covered))
+            throw new InvalidOperationException("Incomplete motion-shadow trials: "+JsonConvert.SerializeObject(result.Actions,json));
         guestVerified=true;
         File.WriteAllText(Shared("guest-verified"),"");
-        Plugin.Log.LogInfo("MOTION SHADOW CLIENT PASS aligned="+observations.Count);
-    }
-
-    private sealed class Observation
-    {
-        public Action Action;
-        public MotionState Actual,Predicted;
-        public int ReplaySteps;
-        public float World,Widths,CpuMs;
+        Plugin.Log.LogInfo("MOTION SHADOW CLIENT PASS aligned="+result.Observations.Count);
     }
 }
 #endif

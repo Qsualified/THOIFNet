@@ -15,15 +15,12 @@ param(
     [ValidateSet('host','client')][string]$DisconnectRole,
     [string]$ReportPath,
     [string]$RunRoot,
-    [switch]$FastBoot
+    [switch]$FastBoot,
+    [ref]$CompletedRuns
 )
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'GameTestReport.ps1')
-# Never turn a retired comparison into a passing run of a different scenario.
-if($env:THOIFNET_CLOWNPIECE_BASELINE -eq '1' -or $env:THOIFNET_WP6_PRESENTATION -eq '1' -or
-    $env:THOIFNET_BATTLE_SAVE_AUDIT -eq 'before') {
-    throw 'Retired diagnostic requested. See docs/VALIDATION.md for the archived test drivers.'
-}
+Assert-ActiveGameScenario
 $pilotRun=$Mode -eq 'Network' -and $env:THOIFNET_MOVEMENT_PILOT -eq '1' -and !$Benchmark -and !$Validation
 if($FastBoot -and !$pilotRun) {throw 'FastBoot requires an isolated Network movement pilot without benchmarking or validation'}
 $projectRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -284,6 +281,7 @@ if(@($report | Where-Object {-not $_.ExitPassed -or !$_.LatestRun -or $_.Missing
                 $entry.Passed=$formalSavesUnchanged -and !$entry.Timeout -and $entry.ExitPassed -and
                     $entry.LatestRun -and !$entry.MissingMarkers.Count -and !$entry.BattleErrors.Count
             }
+            if($null -ne $CompletedRuns) { $CompletedRuns.Value=$report }
             $report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $ReportPath -Encoding utf8
             Write-Output ('Report: '+$ReportPath)
         }

@@ -1,8 +1,6 @@
 #if THOIFNET_TEST
 using System;
-using System.IO;
 using HarmonyLib;
-using Newtonsoft.Json;
 using UnityEngine;
 
 namespace THOIFNet;
@@ -12,6 +10,8 @@ internal sealed partial class MovementPilotTest
     internal bool ItemTrial=>RepeatItems || WaveMode=="output-items" && Plugin.Isolated && Plugin.LoopbackTest;
     private static readonly LoadoutSelection lifelines=new(new[]{114,129,-1,-1,-1},new[]{-1,-1,-1,-1});
     internal bool GuestDeadline=>FreeTrial || ItemTrial || WaveMode=="output-deadline" && Plugin.Isolated && Plugin.LoopbackTest;
+
+    internal bool RepeatItems=>WaveMode=="output-repeat" && Plugin.Isolated && Plugin.LoopbackTest;
 
     private sealed partial class StageRun
     {
@@ -165,24 +165,18 @@ internal sealed partial class MovementPilotTest
                 throw new InvalidOperationException("Guest lifeline did not resolve once");
         }
 
-        private void VerifyItems(int stale,int stages,int clean)
+        private void VerifyItems(int stages,bool success)
         {
             var p=pilot.actor.Player;
-            bool success=epoch!=3;
             int expected=success?1:0;
             var report=new {epoch,room.Host,deadlineSends,receipts,duplicates,deadlineAborted,
                 cutoff,readyTick,recoveryExp,endEvents,stages,events,dying,p.Miss,p.NewFumo,p.NewFumoCD,
                 p.CurHP,p.CurExp,p.CurLevel,p.MaxLevel,p.蓬莱之药,pilot.actor.Data.复活次数,
                 token=BaseSingleTon<BattleManager>.Instance.GZZY,buff40=p.BuffContainer.BuffDictContainsKey(40),
                 CoopSession.Finished,CoopSession.Result};
-            var json=JsonConvert.SerializeObject(report);
-            File.WriteAllText(Path.Combine(Plugin.SaveDirectory,$"items-{epoch}.json"),json);
-            Plugin.Log.LogInfo("ITEMS "+json);
+            RecordOutput("items", report);
             int attempts=Math.Min(3,(int)epoch+1);
-            if(stale!=0 || pendingDamage.Count!=0 || invalidEvent || stoppedAt!=0 || cutoff<=0 ||
-                deadlineAborted==success || commandSent || teamDown || clean!=0 || cleanEvents!=0 ||
-                CoopSession.Finished!=success || success && CoopSession.Result!=CoopText.Get("boss.win") ||
-                (beforeReward!=null)!=success || endEvents!=(room.Host?expected:0) || stages!=endEvents ||
+            if(cutoff<=0 || teamDown ||
                 (room.Host ? !pilot.actor.Dead || PeerDown || survivorReady!=success || receipts!=attempts ||
                     deadlineSends!=attempts || p.CurExp!=5*expected || pilot.actor.Data.复活次数!=0 :
                     pilot.actor.Dead || !PeerDown || !survivorReady || duplicates!=attempts-1 ||
@@ -195,48 +189,71 @@ internal sealed partial class MovementPilotTest
         {
             var p=pilot.actor.Player;
             var stats=GameManager.StatisticsMgr;
-            bool win=epoch!=4;
-            int contact=lethalContact==0?0:lethalContact-(room.Host?firstStep:playbackStart);
             int stages=stats.TotalStage1-total;
+            var expected=SuikaSettlementTest.Expected(pilot.WaveMode,epoch);
+            bool win=expected==SuikaResult.Victory;
+            SuikaSettlementTest.Check(expected,room.Host,deadlineAborted,CoopSession.Finished,
+                beforeReward!=null,endEvents,stages);
+            if(stale!=0 || pendingDamage.Count!=0 || invalidEvent || commandSent ||
+                stats.TotalStage3!=evaded || cleanEvents!=0 || !pilot.TraceTrial && stoppedAt!=0 ||
+                !deadlineAborted && CoopSession.Result!=CoopText.Get(win?"boss.win":"boss.defeat"))
+                throw new InvalidOperationException($"Invalid deadline cleanup or result {pilot.WaveMode} epoch={epoch}");
+
+            // The more specific trials include the deadline. Record just their own evidence.
+            if(pilot.TraceTrial) { VerifyTrace(stages,expected==SuikaResult.Defeat); return; }
+            if(pilot.FreeTrial) { VerifyFree(stages,win); return; }
+            if(pilot.RepeatItems) { VerifyRepeat(stages,expected); return; }
+            if(pilot.ItemTrial) { VerifyItems(stages,win); return; }
+
             int clean=stats.TotalStage3-evaded;
+            int contact=lethalContact==0?0:lethalContact-(room.Host?firstStep:playbackStart);
             var report=new {epoch,room.Host,Step,firstStep,playbackStart,lastSecond,cutoff,cutoffPending,
                 contact,lateContact,downStep,PeerDown,survivorReady,readyTick,teamDown,decisionTick,
                 events,dying,sawRevival,initialMax,p.MaxLevel,p.Fumo,p.蓬莱之药,p.复活中,
                 pilot.actor.Data.复活次数,p.CurHP,p.CurExp,p.StageNoHit,Player.AllStageNoHit,
                 endEvents,endHP,endTime,stages,clean,cleanEvents,CoopSession.Result};
-            var json=JsonConvert.SerializeObject(report);
-            File.WriteAllText(Path.Combine(Plugin.SaveDirectory,$"deadline-{epoch}.json"),json);
-            Plugin.Log.LogInfo("DEADLINE "+json);
-            if(pilot.TraceTrial)
-            {
-                VerifyTrace(stale,stages,clean);
-                return;
-            }
-            if(pilot.FreeTrial)
-            {
-                VerifyFree(stale,stages,clean);
-                return;
-            }
-            if(pilot.RepeatItems)
-            {
-                VerifyRepeat(stale,stages,clean);
-                return;
-            }
-            if(pilot.ItemTrial)
-            {
-                VerifyItems(stale,stages,clean);
-                return;
-            }
-            if(stale!=0 || pendingDamage.Count!=0 || invalidEvent || stoppedAt!=0 || cutoff<=0 ||
-                survivorReady!=win || commandSent || pilot.actor.Dead!=(room.Host || !win) ||
-                PeerDown!=(!room.Host || !win) || (downStep>0)!=pilot.actor.Dead ||
-                !CoopSession.Finished || CoopSession.Result!=CoopText.Get(win?"boss.win":"boss.defeat") ||
-                p.CurExp!=(win?5:0) || (beforeReward!=null)!=win || endEvents!=(room.Host && win?1:0) ||
-                stages!=endEvents || clean!=0 || cleanEvents!=0 ||
+            RecordOutput("deadline", report);
+            if(cutoff<=0 || survivorReady!=win || pilot.actor.Dead!=(room.Host || !win) ||
+                PeerDown!=(!room.Host || !win) || (downStep>0)!=pilot.actor.Dead || p.CurExp!=(win?5:0) ||
                 (room.Host ? lastSecond<=0 || lastSecond>=cutoff || teamDown==win || endTime!=0 ||
                     win && endHP!=130 || epoch==4 && (switches<2 || decisionTick<cutoff) :
                     epoch==1 ? lateContact!=cutoff+1 || events!=0 : contact!=cutoff || epoch==4 && cutoffPending!=1))
                 throw new InvalidOperationException("Incorrect guest deadline settlement");
+        }
+
+        // A personal lifeline keeps the cooperative life number.
+        private bool RepeatVictim=>pilot.RepeatItems && !room.Host;
+        private int HitLimit=>RepeatVictim?2:Life;
+        private int firstRecovery,cutoffAttempts;
+
+        private void VerifyRepeat(int stages,SuikaResult expected)
+        {
+            var p=pilot.actor.Player;
+            bool wipe=expected==SuikaResult.Defeat,win=expected==SuikaResult.Victory;
+            int contact=lethalContact-(room.Host?firstStep:playbackStart);
+            var report=new {epoch,room.Host,deadlineSends,cutoffAttempts,duplicates,deadlineAborted,
+                cutoff,contact,firstRecovery,readyTick,downStep,playbackStart,decisionTick,teamDown,
+                survivorReady,Life,PeerLife,stages,endEvents,events,dying,p.Miss,p.NewFumoCD,
+                p.CurHP,p.CurExp,p.CurLevel,p.MaxLevel,p.蓬莱之药,pilot.actor.Data.复活次数,
+                token=BaseSingleTon<BattleManager>.Instance.GZZY,buff40=p.BuffContainer.BuffDictContainsKey(40),
+                CoopSession.Finished,CoopSession.Result};
+            RecordOutput("repeat", report);
+            if(survivorReady!=win || Life!=1 || PeerLife!=1 ||
+                pilot.actor.Dead!=(room.Host || wipe) || PeerDown!=(!room.Host || wipe))
+                throw new InvalidOperationException("Incorrect repeated lethal settlement");
+            if(room.Host)
+            {
+                if(deadlineSends!=3 || cutoff<=0 || teamDown!=wipe || wipe && decisionTick<cutoff ||
+                    p.CurExp!=(win?5:0) || pilot.actor.Data.复活次数!=0)
+                    throw new InvalidOperationException("Incorrect cutoff outcome");
+            }
+            else if(cutoffAttempts!=3 || duplicates!=(wipe?1:0) || firstRecovery<=34 ||
+                p.MaxLevel!=(win?initialMax-2:initialMax) || pilot.actor.Data.复活次数!=(win?2:1) ||
+                BaseSingleTon<BattleManager>.Instance.GZZY || events!=(deadlineAborted?4:8) ||
+                dying!=(deadlineAborted?1:2) || p.CurHP!=(wipe?0:1) ||
+                (deadlineAborted ? cutoff!=0 || contact!=34 : cutoff<=firstRecovery || contact!=cutoff) ||
+                win && readyTick<=cutoff)
+                throw new InvalidOperationException("Guest repeated damage or cutoff mismatch");
         }
     }
 }

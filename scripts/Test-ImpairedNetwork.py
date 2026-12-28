@@ -153,7 +153,11 @@ class Impairment:
 
 def compare_movement(samples):
     # The first room runs without peer poses. Compare both runs against local P1.
+    if any(len(samples.get(role, ())) != 2 for role in ("host", "client")):
+        raise ValueError("Expected one local and one linked movement sample per role")
     baseline = samples["host"][0]["transitions"]
+    if not baseline:
+        raise ValueError("Missing local movement baseline")
     result = {}
     for role, peer in (("host", "client"), ("client", "host")):
         local, linked = samples[role]
@@ -199,6 +203,18 @@ def compare_movement(samples):
                                    ReceivedNotShown=sorted(received - shown))
         result[role] = {"Runs": runs, "PeerActions": actions}
     return result
+
+
+def movement_passed(comparison):
+    expected = ["Jump", "Jump", "Jump", "Sprint", "Fly"]
+    for role in ("host", "client"):
+        side = comparison.get(role)
+        if not side or len(side["Runs"]) != 2 or not all(run["SameTransitions"] for run in side["Runs"]):
+            return False
+        actions = side["PeerActions"]
+        if [action["Action"] for action in actions] != expected or any(action["VisibleSteps"] <= 0 for action in actions):
+            return False
+    return True
 
 
 class RelaySession:
@@ -370,10 +386,7 @@ def main():
                                  for line in log if "PILOT comparison " in line]
         comparison = compare_movement(samples)
         report["MovementComparison"] = comparison
-        report["GamePassed"] = all(
-            all(run["SameTransitions"] for run in side["Runs"]) and
-            len(side["PeerActions"]) == 5 and all(action["VisibleSteps"] for action in side["PeerActions"])
-            for side in comparison.values())
+        report["GamePassed"] = movement_passed(comparison)
     if links["client_to_host"] == links["host_to_client"]:
         link = links["client_to_host"]
         report.update(OneWayDelayMs=link.delay_ms, JitterMs=link.jitter_ms, LossPercent=link.loss_percent,

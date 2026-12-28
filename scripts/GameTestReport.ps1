@@ -2,6 +2,38 @@
 # The supported game emits this native menu sprite error at startup. Retain it in the report.
 $nativeMenuSprite='^(?:UnityEngine\.AddressableAssets\.)?InvalidKeyException: .*Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点\.png, Type=UnityEngine\.Sprite$'
 
+# The journal has three lines. Older pair files place a head before the commit log.
+# Read at most four lines from each profile. HeroPairStore validates the full chain.
+function Test-PairReplicaHeads([string[]]$First, [string[]]$Second) {
+    function Get-Head([string[]]$Lines) {
+        if($Lines.Count -lt 2) { return }
+        if($Lines[0] -ceq 'THOIFNet Pair Journal 1') {
+            if($Lines.Count -ne 3 -or $Lines[2] -cnotmatch '^[0-9a-f]{64}$') { return }
+            return $Lines[1]
+        }
+        if($Lines[1] -cmatch '^[0-9a-f]{64} .+') { return $Lines[0] }
+    }
+    $head=Get-Head $First
+    return $head -cmatch '^[0-9a-f]{64}$' -and $head -ceq (Get-Head $Second)
+}
+
+# Never turn a retired comparison into a passing run of a different scenario.
+function Assert-ActiveGameScenario {
+    foreach($flag in 'THOIFNET_CLOWNPIECE_BASELINE','THOIFNET_WP6_PRESENTATION','THOIFNET_AYA_WIND','THOIFNET_WIND_PROBE') {
+        if([Environment]::GetEnvironmentVariable($flag) -eq '1') {
+            throw "Retired diagnostic $flag. See docs/VALIDATION.md for the archived test drivers."
+        }
+    }
+    if($env:THOIFNET_BATTLE_SAVE_AUDIT -eq 'before') { throw 'Retired diagnostic THOIFNET_BATTLE_SAVE_AUDIT=before' }
+}
+
+function Test-BossResult($Case, $Record) {
+    return $Record.Won -is [bool] -and $Record.Won -and
+        $Record.Challenge -is [bool] -and $Record.Challenge -eq [bool]$Case.Hard -and
+        $Record.Boss -eq $Case.Boss -and $Record.Stage -eq $Case.Stage -and
+        $Record.ModSha256 -match '^[0-9a-f]{64}$' -and $Record.Stages.Count -gt 0
+}
+
 function Get-BossReturnFault {
     switch($env:THOIFNET_EXPEDITION_SCENARIO) {
         'boss-fault-timeout' {'System\.TimeoutException: Expedition return did not finish loading A999'}
@@ -43,6 +75,10 @@ function Get-HeroCompletionMarkers([string]$CampStop, [string]$HeroRoute, [strin
         $set=if($env:THOIFNET_EFFECT_SET) {[int]$env:THOIFNET_EFFECT_SET} else {0}
         "HERO MATRIX PASS set=$set\b"
         if($env:THOIFNET_EFFECT_CATALOG -eq '1') {'HERO MATRIX CATALOG PASS\b'}
+    }
+    if($CampStop -eq 'EndBattleCut' -and $env:THOIFNET_BATTLE_SAVE_AUDIT -eq 'after') {
+        if($Role -eq 'host') { 'HERO CAMP checked no checkpoint writes during combat' }
+        'HERO CAMP checked same attempt throughout combat sample'
     }
     if($CampStop -eq 'EndEncounter' -and $role -eq 'host') {
         'HERO CAMP checked native sound returned to pool after scene change'
@@ -94,8 +130,14 @@ function Get-GameTestOutcome {
         if($role -eq $DisconnectRole) {$completion=@('CONSOLIDATION DISCONNECT ARMED');$expectedExit=$null}
         else {$completion=@('DISCONNECT CLEANUP PASS.*pauseCleared=True')}
     } elseif($Mode -eq 'HeroPair') {
-        if($PairRound -eq 'AB') {$completion=@('HERO PAIR AB CRASH ARMED');$expectedExit=$null}
-        else {$completion=@("HERO PAIR $PairRound PASS")}
+        if($PairRound -eq 'AB') {
+            $completion=@('HERO PAIR AB CRASH ARMED')
+            if($Role -eq 'client') { $completion+='HERO PAIR dropped durable trade ACK' }
+            $expectedExit=$null
+        } else {
+            $completion=@("HERO PAIR $PairRound PASS\b")
+            if($PairRound -eq 'BA') { $completion+='HERO PAIR BA recovered P1=28 P2=19\b' }
+        }
     } elseif($CampStop -eq 'EndCrash') {
         $completion=@('S6 DECISION CRASH ARMED');$expectedExit=$null
     } elseif($CampStop -eq 'EndHostCrash') {
@@ -109,7 +151,11 @@ function Get-GameTestOutcome {
         $cleanup=@('CONSOLIDATION LEAVE PASS')
     } else {
         $completion=@(switch($Mode) {
-            'Smoke' {'SMOKETEST main menu ready'}
+            'Smoke' {
+                'SMOKETEST main menu ready'
+                if($env:THOIFNET_WP7_ART -eq '1') { 'WP7 D04 PASS' }
+                if($env:THOIFNET_STARTUP_SCAN) { 'STARTUP MENU PASS' }
+            }
             'Dual' {'DUALTEST HP P1='}
             'Loadout' {'LOADOUTTEST PASS'}
             'Frontend' {'FRONTENDTEST PASS'}
@@ -159,7 +205,7 @@ function Get-GameTestOutcome {
             default {
                 if($role -eq 'client') {'NETTEST client passed=True'}
                 switch($Mode) {
-                    'Flow' {if($role -eq 'host') {'FLOWTEST COMPLETE'}}
+                    'Flow' {if($role -eq 'host') {'COOP MODE TEST PASS';'FLOWTEST COMPLETE'}}
                     'Content' {if($role -eq 'host') {'CONTENTTEST COMPLETE'}}
                     'Equipment' {if($role -eq 'host') {'EQUIPMENTTEST COMPLETE'}}
                     'Response' {'RESPONSETEST '+$role.ToUpperInvariant()+' PASS'}

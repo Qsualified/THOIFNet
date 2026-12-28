@@ -17,8 +17,14 @@ internal static class HeroEndgameTest
         Environment.GetEnvironmentVariable("THOIFNET_WP3_HERO")=="1";
 
     [HarmonyPatch(typeof(DataMgr),nameof(DataMgr.NextLevel))]
-    private static class PickMarisa
+    private static class FirstBattle
     {
+        private static void Prefix()
+        {
+            if (AuditBattleWrites && CoopSession.Host && CoopSession.Hero is { Level: -1 } run && run.Shared.Out.Count == 0)
+                UnityEngine.Random.InitState(6243);
+        }
+
         private static void Postfix()
         {
             if(!SampleMarisa && !(Enabled && Mode=="EndEncounter")) return;
@@ -31,6 +37,59 @@ internal static class HeroEndgameTest
             data.CurTaskID=award.taskID;
         }
     }
+    private static bool AuditBattleWrites => Enabled && Mode == "EndBattleCut" &&
+        Environment.GetEnvironmentVariable("THOIFNET_BATTLE_SAVE_AUDIT") == "after";
+
+    [HarmonyPatch(typeof(HeroPairStore),"Write")]
+    private static class BattleWrites
+    {
+        private static volatile bool observing;
+        private static int writes;
+
+        private static void Prefix()
+        {
+            if (observing) System.Threading.Interlocked.Increment(ref writes);
+        }
+
+        internal static IEnumerator Observe(NetworkSession room, HeroRun run)
+        {
+            if (room.Host)
+                foreach (var actor in ActorContexts.Actors) actor.Player.InvincibleTime = 20;
+            Mark("battle-writes-ready-" + room.Host);
+            yield return Wait("matching battle sample", () => Seen("battle-writes-ready-" + !room.Host));
+            string attempt = room.Pair!.Store.Current!.Open!.Attempt;
+            System.Threading.Interlocked.Exchange(ref writes, 0);
+            observing = true;
+            try
+            {
+                // Exercise ten balance changes across several checkpoint intervals.
+                for (int frame = 0; frame < 240; frame++)
+                {
+                    var input = new GameInput { MoveStick = new Vector2(frame % 60 < 30 ? 1 : -1, 0), MouseAim = true };
+                    if (room.Host)
+                    {
+                        using var scope = ActorContexts.Actors[0].Enter();
+                        GameInput.Apply(input);
+                        if (frame % 24 == 0) HoreModeSettings.Instance.CoinInner++;
+                    }
+                    else HeroCampTest.Input = input;
+                    yield return null;
+                }
+            }
+            finally
+            {
+                observing = false;
+                HeroCampTest.Input = default;
+            }
+            if (room.Host)
+                Check(System.Threading.Volatile.Read(ref writes) == 0, "no checkpoint writes during combat");
+            Check(room.World.Hud.Ready && run.Camp.Phase == CampPhase.Fighting &&
+                room.Pair.Store.Current?.Open?.Attempt == attempt, "same attempt throughout combat sample");
+            Mark("battle-writes-done-" + room.Host);
+            yield return Wait("both battle samples", () => Seen("battle-writes-done-" + !room.Host));
+        }
+    }
+
     [HarmonyPatch(typeof(HeroEndgame),nameof(HeroEndgame.Snapshot))]
     private static class PersonalBattleCoins
     {
@@ -298,7 +357,9 @@ internal static class HeroEndgameTest
         }
         else
         {
-            if(HeroBattleSaveTest.Enabled) yield return HeroBattleSaveTest.SampleCamp(room,run);
+            if (AuditBattleWrites)
+                yield return Wait("actors", () => !DynamicPanel.Instance.ExistTC && !DynamicPanel.Instance.ExistTeaching &&
+                    !DynamicPanel.Instance.ExistFrame && !DialogueMgr.Instance.isActiveAndEnabled);
             if(room.Host)
             {
                 run.Personal(2).CurSp1[0]=20;
@@ -509,15 +570,15 @@ internal static class HeroEndgameTest
             if(Mode is "EndBattleCut" or "EndHiddenCut")
             {
                 Check(run.Endgame.CanRetry(run),"retry available at battle disconnect");
-                if(HeroBattleSaveTest.Enabled) yield return HeroBattleSaveTest.Sample(room,run);
+                if (AuditBattleWrites) yield return BattleWrites.Observe(room,run);
                 if(room.Host)
                 {
                     run.Shared.CoinInner=7; run.Shared.CoinTotal=51;
                     run.Personal(2).CoinInner=3; run.Personal(2).CoinTotal=107;
-                    if(!HeroBattleSaveTest.Enabled) room.CaptureHero(run);
+                    if (!AuditBattleWrites) room.CaptureHero(run);
                     Mark("cut-live-scores");
                 }
-                if(HeroBattleSaveTest.Enabled) yield return Wait("live economic basis",()=>Seen("cut-live-scores"));
+                if (AuditBattleWrites) yield return Wait("live economic basis",()=>Seen("cut-live-scores"));
                 else yield return Wait("cut economic basis",()=>pair.Store.Current!.Open!.Scores[pair.Owner(2)].CoinTotal==107);
                 if(!room.Host) Plugin.Instance.LeaveRoom();
                 yield return Wait("cut cleanup",()=>CoopSession.Hero==null && !Plugin.Instance.LeavingRoom);

@@ -34,11 +34,13 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Check Boss batches and replay game reports
+      - name: Check plugin isolation and embedded art without game libraries
+        run: pwsh -NoProfile -File tests/Check-BuildInputs.ps1
+      - name: Check Boss batches and replay Hero, crash and pair reports
         run: pwsh -NoProfile -File tests/Check-GameReports.ps1
-      - name: Check network simulation, reports and package integrity
+      - name: Check movement, network simulation, reports and package integrity
         run: python -m unittest discover -s tests -v
-      - name: Check protocol, Hero routes, timing and pair storage
+      - name: Check protocol, Hero routes, timing, startup and pair storage
         run: dotnet run --project tests/THOIFNet.Tests.csproj -c Release -p:PureDotNet=true
-      - name: Check messages enabled only in isolated test builds
+      - name: Check isolated packets, pickups, Hero effects, Suika endings and trial cleanup
         run: dotnet run --project tests/THOIFNet.Tests.csproj -c Debug -p:PureDotNet=true -p:THOIFNET_TEST=true -- --test-build-only

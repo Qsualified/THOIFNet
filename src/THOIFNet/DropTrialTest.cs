@@ -16,25 +16,12 @@ internal sealed partial class MovementPilotTest
         Environment.GetEnvironmentVariable("THOIFNET_DROP_TRIAL")=="1";
     internal bool DropTrial=>ClownpiecePattern && dropEnabled;
     private static readonly LoadoutSelection DropLoadout=new(new[]{-1,-1,-1,-1,-1},new[]{10,-1,-1,-1});
-    private enum DropMode : byte { Unique, PerPlayer, PersonalOnly }
-    private enum DropOutcome : byte { Grant, DenyAlreadyClaimed, DenyIneligible, DenyNotOwner, DenyRetired }
-
-    private sealed class DropRecord
+    internal sealed partial class DropRecord
     {
-        internal readonly int Id;
-        internal readonly DropMode Mode;
-        internal readonly byte Owner;
         internal Reward? Native;
         internal string Effect="",PrefabName="";
         internal Vector2 Position;
-        internal int ClaimedMask,Winner;
         internal bool Active,Retired,AllowTouch;
-        internal DropRecord(int id)
-        {
-            Id=id;
-            Mode=id switch {4=>DropMode.PerPlayer,5=>DropMode.PersonalOnly,_=>DropMode.Unique};
-            Owner=(byte)(id is 1 or 5?2:0);
-        }
     }
 
     private static MovementPilotTest? dropProbe;
@@ -59,18 +46,9 @@ internal sealed partial class MovementPilotTest
         if(!ok) throw new InvalidOperationException("Drop trial: "+label);
     }
 
-    private IEnumerator WaitDrop(Func<bool> cond,float timeoutSec,string label)
-    {
-        double deadline=Time.realtimeSinceStartupAsDouble+timeoutSec;
-        while(true)
-        {
-            if(dropFailure!=null) throw new InvalidOperationException($"Drop P{actor.Id} {label}: {dropFailure}");
-            if(cond()) yield break;
-            if(Time.realtimeSinceStartupAsDouble>=deadline)
-                throw new TimeoutException($"Drop P{actor.Id} #{drop.Id} {label} after {timeoutSec}s");
-            yield return null;
-        }
-    }
+    private IEnumerator WaitDrop(Func<bool> cond,float timeoutSec,string label) =>
+        TrialDriverTest.Wait(cond, timeoutSec,
+            () => Time.realtimeSinceStartupAsDouble, () => $"Drop P{actor.Id} #{drop.Id} {label} after {timeoutSec}s", () => dropFailure);
 
     private void DropException(string message,string trace,LogType type)
     {
@@ -346,27 +324,14 @@ internal sealed partial class MovementPilotTest
                 ReadDropDecision(r);
                 break;
             case Control.DropSync:
-                Protocol.Require(r,1);
-                int step=r.GetByte();
-                RequireDrop(step==dropStep+1,"sync order");
-                dropStep=step;
+                dropStep = ReadBarrier(r, dropStep, room.Host ? 13 : 7, "drop");
                 break;
             default: throw new InvalidOperationException("Wrong drop message direction");
         }
     }
 
-    private DropOutcome Arbitrate(int player,bool ineligible)
-    {
-        if(drop.Mode==DropMode.PersonalOnly && player!=drop.Owner) return DropOutcome.DenyNotOwner;
-        int bit=1<<(player-1);
-        if((drop.ClaimedMask&bit)!=0 || drop.Mode==DropMode.Unique && drop.Winner!=0)
-            return DropOutcome.DenyAlreadyClaimed;
-        if(drop.Retired || !drop.Active || !drop.Native) return DropOutcome.DenyRetired;
-        if(ineligible) return DropOutcome.DenyIneligible;
-        drop.ClaimedMask|=bit;
-        if(drop.Mode==DropMode.Unique) drop.Winner=player;
-        return DropOutcome.Grant;
-    }
+    private DropOutcome Arbitrate(int player,bool ineligible) =>
+        drop.Claim(player, available: !drop.Retired && drop.Active && drop.Native, ineligible);
 
     private IEnumerator DecideClaim(DropOutcome expected)
     {

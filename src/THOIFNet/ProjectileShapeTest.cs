@@ -31,7 +31,7 @@ internal sealed partial class MovementPilotTest
         }
         if(!peerDone) return;
         Plugin.Log.LogInfo($"PILOT shape guest samples={shapeCount} cases={shapeIndex} centerError={maxCenterError:F6} sizeError={maxSizeError:F6}");
-        if(shapeIndex!=(Homing?2:6) || maxCenterError>0.001f || maxSizeError>0.001f)
+        if(shapeIndex!=(Homing?2:6) || !ShapeMatches)
             throw new InvalidDataException("Projectile shape mismatch");
         done=true;
         Send(Control.Done);
@@ -225,46 +225,53 @@ internal sealed partial class MovementPilotTest
         shapeCount++;
     }
 
+    private byte lastShapeKind;
+
+    private static Collider2D CreateProbe(string name, byte kind)
+    {
+        var root = new GameObject(name);
+        Collider2D probe = kind switch
+        {
+            1 => root.AddComponent<CircleCollider2D>(),
+            2 => root.AddComponent<BoxCollider2D>(),
+            _ => root.AddComponent<CapsuleCollider2D>()
+        };
+        probe.isTrigger = true;
+        return probe;
+    }
+
     private void ReadShape(NetDataReader r)
     {
-        Protocol.Require(r,61);
-        int index=r.GetInt(),step=r.GetInt();
-        byte kind=r.GetByte();
-        if(BladeTrial)
+        var frame = new ShapeFrame(r, BladeTrial);
+        int index = frame.Index;
+        byte kind = frame.Kind;
+        if (BladeTrial)
         {
-            if(index is <1 or >2 || kind!=index) throw new InvalidDataException("Invalid blade shape");
-            var track=blades[index-1];
-            if(track.Frames==0)
+            var track = blades[index - 1];
+            if (track.Frames == 0)
+                track.Collider = CreateProbe("THOIFNet-BladeProbe", kind);
+            else
+                frame.CheckOrder(index, track.Last, kind);
+            track.Last = frame.Step;
+        }
+        else
+        {
+            frame.CheckOrder(shapeIndex, lastShapeStep, lastShapeKind);
+            if (index != shapeIndex)
             {
-                var root=new GameObject("THOIFNet-BladeProbe");
-                track.Collider=index==1?root.AddComponent<CircleCollider2D>():root.AddComponent<BoxCollider2D>();
-                track.Collider.isTrigger=true;
+                if (replica != null) Object.Destroy(replica.gameObject);
+                replica = CreateProbe("THOIFNet-ShapeProbe", kind);
+                shapeIndex = index;
             }
-            else if(step!=track.Last+1) throw new InvalidDataException("Missing blade step");
-            track.Last=step;
+            lastShapeStep = frame.Step;
+            lastShapeKind = kind;
         }
-        else if(index!=shapeIndex)
-        {
-            if(index!=shapeIndex+1) throw new InvalidDataException("Skipped shape case");
-            shapeIndex=index;
-            if(replica!=null) Object.Destroy(replica.gameObject);
-            var root=new GameObject("THOIFNet-ShapeProbe");
-            replica=kind switch {
-                1=>root.AddComponent<CircleCollider2D>(),
-                2=>root.AddComponent<BoxCollider2D>(),
-                3 or 4=>root.AddComponent<CapsuleCollider2D>(),
-                _=>throw new InvalidDataException("Unexpected collider kind")
-            };
-            replica.isTrigger=true;
-        }
-        else if(step!=lastShapeStep+1) throw new InvalidDataException("Missing shape step");
-        lastShapeStep=step;
-        var c=BladeTrial?blades[index-1].Collider!:replica!;
-        var pos=new Vector2(Protocol.Float(r),Protocol.Float(r));
-        c.transform.SetPositionAndRotation(pos,Quaternion.Euler(0,0,Protocol.Float(r)));
-        c.transform.localScale=new Vector3(Protocol.Float(r),Protocol.Float(r),1);
-        c.offset=new Vector2(Protocol.Float(r),Protocol.Float(r));
-        var dimensions=new Vector2(Protocol.Float(r),Protocol.Float(r));
+        var c = BladeTrial ? blades[index - 1].Collider! : replica!;
+        var pos = new Vector2(frame.Position.X, frame.Position.Y);
+        c.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, 0, frame.Angle));
+        c.transform.localScale = new Vector3(frame.Scale.X, frame.Scale.Y, 1);
+        c.offset = new Vector2(frame.Offset.X, frame.Offset.Y);
+        var dimensions = new Vector2(frame.Dimensions.X, frame.Dimensions.Y);
         if(c is CircleCollider2D circle) circle.radius=dimensions.x;
         if(c is BoxCollider2D box) box.size=dimensions;
         if(c is CapsuleCollider2D capsule)
@@ -272,18 +279,105 @@ internal sealed partial class MovementPilotTest
             capsule.direction=kind==3?CapsuleDirection2D.Vertical:CapsuleDirection2D.Horizontal;
             capsule.size=dimensions;
         }
-        var center=new Vector2(Protocol.Float(r),Protocol.Float(r));
-        var size=new Vector2(Protocol.Float(r),Protocol.Float(r));
+        var center = new Vector2(frame.Center.X, frame.Center.Y);
+        var size = new Vector2(frame.Size.X, frame.Size.Y);
         Physics2D.SyncTransforms();
         maxCenterError=Mathf.Max(maxCenterError,Vector2.Distance(center,c.bounds.center));
         maxSizeError=Mathf.Max(maxSizeError,Vector2.Distance(size,c.bounds.size));
-        if(BladeTrial)
-        {
-            var track=blades[index-1];
-            if(track.Frames++>0) track.Travel+=Vector2.Distance(track.Center,c.bounds.center);
-            track.Center=c.bounds.center;
-        }
+        if (BladeTrial) blades[index - 1].Sample(c.bounds.center);
         shapeCount++;
+    }
+
+    private bool ShapeMatches => maxCenterError <= 0.001f && maxSizeError <= 0.001f;
+
+    private static readonly bool BladeEnabled=Environment.GetEnvironmentVariable("THOIFNET_BLADE_TRIAL")=="1";
+    internal bool BladeTrial=>ClownpiecePattern && BladeEnabled;
+    private int pendingDashTimers;
+
+    // The hitbox closes before Youmu restores CanContinue and the idle animation.
+    internal Action<int> TrackDashRecovery(Action<int> callback)
+    {
+        pendingDashTimers++;
+        return id=>{
+            try { callback(id); }
+            finally { pendingDashTimers--; }
+        };
+    }
+    private sealed class BladeTrack
+    {
+        internal Collider2D? Collider;
+        internal int Frames,Last;
+        internal Vector2 Center;
+        internal float Travel;
+        internal bool Ended;
+
+        internal void Sample(Vector2 center)
+        {
+            if (Frames++ > 0) Travel += Vector2.Distance(Center, center);
+            Center = center;
+        }
+    }
+    private readonly BladeTrack[] blades={new(),new()};
+    private readonly PhysicsShapeGroup2D bladeGeometry=new();
+    private int bladeStart;
+
+    private void SampleBlade()
+    {
+        if(!patternLaunched || done) return;
+        if(!blades[0].Ended && !blades[0].Collider || !blades[1].Ended && !blades[1].Collider)
+        {
+            foreach(var c in Object.FindObjectsByType<Collider2D>(FindObjectsSortMode.None))
+            {
+                if(!c.isActiveAndEnabled) continue;
+                int slot=c is CircleCollider2D && c.CompareTag("Bullet") && c.name.StartsWith("弧形剑气")?0:
+                    c is BoxCollider2D && c.CompareTag("BossCore") && c.name=="冲刺斩碰撞器"?1:-1;
+                if(slot<0) continue;
+                var track=blades[slot];
+                if(track.Ended || track.Frames!=0 || track.Collider) continue;
+                track.Collider=c;
+                Plugin.Log.LogInfo($"PILOT blade track slot={slot} step={StartedSteps} id={c.GetInstanceID()} name={c.name} tag={c.tag} shape={c.GetType().Name}");
+            }
+        }
+        for(int slot=0;slot<blades.Length;slot++)
+        {
+            var track=blades[slot];
+            if(track.Ended) continue;
+            var c=track.Collider;
+            if(!c || !c!.isActiveAndEnabled)
+            {
+                if(track.Frames==0) continue;
+                Plugin.Log.LogInfo($"PILOT blade end slot={slot} step={StartedSteps} samples={track.Frames} center={track.Center} travel={track.Travel}");
+                track.Ended=true;
+                continue;
+            }
+            shapeIndex=slot+1;
+            SendShape(c);
+            track.Sample(c.bounds.center);
+        }
+    }
+
+    private void TickBlade()
+    {
+        if(room.Host)
+        {
+            if(!patternLaunched)
+            {
+                bladeStart=steps;
+                patternLaunched=true;
+                actor.Player.InvincibleTime=60;
+                UIMgr.Instance.SceneMask.gameObject.SetActive(true);
+                EncounterArenaEntry.StartPractice();
+            }
+            if(steps-bladeStart>1300) throw new InvalidOperationException("Missing blade window");
+            if(!blades[0].Ended || !blades[1].Ended || pendingDashTimers!=0) return;
+        }
+        else if(!peerDone) return;
+        Plugin.Log.LogInfo($"PILOT blade host={room.Host} arc={blades[0].Frames} dash={blades[1].Frames} arcTravel={blades[0].Travel} dashTravel={blades[1].Travel} centerError={maxCenterError:F6} sizeError={maxSizeError:F6}");
+        foreach(var track in blades)
+            if(track.Frames<2 || track.Travel<=0.01f || !ShapeMatches)
+                throw new InvalidDataException("Blade trajectory mismatch");
+        done=true;
+        Send(Control.Done);
     }
 
     private void StopShapeTrial()

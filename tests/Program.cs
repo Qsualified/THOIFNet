@@ -21,10 +21,10 @@ void Reject(Action action,string name)
 }
 var writer=new NetDataWriter();
 #if THOIFNET_TEST
-TestBuildChecks();
 if (args is ["--test-build-only"])
 {
-    Console.WriteLine("PASS: "+assertions+" test-only protocol assertions");
+    TestBuildChecks();
+    Console.WriteLine("PASS: "+assertions+" isolated assertions");
     return;
 }
 #else
@@ -50,7 +50,14 @@ if(args is ["--pair-startup-fixtures",var fixtureDirectory])
     PairStoreChecks.CreateStartupFixtures(fixtureDirectory);
     return;
 }
-if(args is not ["--protocol-only"]) PairStoreChecks.Run(Check);
+#if THOIFNET_TEST
+TestBuildChecks();
+#endif
+if(args is not ["--protocol-only"])
+{
+    PairStoreChecks.Run(Check);
+    RuntimeChecks.Run(Check);
+}
 {
     var write=new TaskCompletionSource<bool>();
     var completed=false;
@@ -354,9 +361,7 @@ Check(Protocol.ReliableChannel(Message.HeroToBoss)==Protocol.ControlChannel &&
     "expedition switches share the ordered control channel");
 Check(Protocol.CarriesRevision(Message.HeroToBoss),"expedition entry waits for its durable camp record");
 {
-    var profile=new MotionProfile {Version=1,Step=.02f,Gravity=-10,Damping=2,JumpSpeed=10,
-        ReleasedGravity=3,FallGravity=2,MaxJumpHold=.10f,FallSpeedLimit=99,
-        FlySpeed=10,FlyAcceleration=5,FloorY=0,MinX=-2,MaxX=2,CharacterWidth=.5f};
+    var profile=MotionChecks.FlatFloor();
     var ground=new MotionState {Epoch=2,Tick=10,Grounded=true,Mode=MotionMode.Ground,Version=1};
     MotionInput Input(int tick,bool held=false,bool press=false,bool sprint=false,int x=0,int y=0,ushort version=1,uint epoch=2)=>
         new MotionInput(epoch,tick,version,new InputSample((uint)(tick+100),
@@ -2280,6 +2285,7 @@ foreach(var dropExitAck in new[]{false,true})
 #if THOIFNET_TEST
 void TestBuildChecks()
 {
+    IsolatedChecks.Run(Check, Reject);
     Check(Protocol.ValidDelivery(Message.TestHudPositions,0,DeliveryMethod.Unreliable),"test HUD positions use latest-only delivery");
     Check((byte)Message.MovementControl==75 && (byte)Message.MovementPose==76 &&
         (byte)Message.PatternStart==77 && (byte)Message.PatternEnd==78 &&
@@ -2828,8 +2834,7 @@ void HeroHandoverChecks()
         HeroCombatModeGate.Evaluate(level, task, award, extra, first, ready, enabled, peerEnabled, limit, encounter, loadout, dlc,
             award switch { 21 => 15000, 22 => 15001, _ => null });
     // Captured from both peers' native tables. The Unity probe still checks the live prefabs and exclusions.
-    var routes = Newtonsoft.Json.JsonConvert.DeserializeObject<HeroRouteTable>(
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "hero-routes-1.0.99.json")));
+    var routes = HeroEvidence.Native.RouteGate;
     Check(routes.Routes.Length == 22 && routes.Routes.Select(row => row[0]).Distinct().Count() == 22 &&
         routes.Types.Length == 6 && routes.ExcludedTasks.Length == routes.Types.Length, "native Hero table shape");
     for (int i = 0; i < routes.Types.Length; i++)
@@ -3606,3 +3611,15 @@ void CheckTerminalRecovery()
 }
 
 internal sealed record HeroRouteTable(int[][] Routes, int[] Types, int[][] ExcludedTasks);
+internal sealed record RecordedAroma(int Owner, int Id);
+internal sealed record RecordedEffectSet(int Set, int Heat, int ContractOwner, int Curse, RecordedAroma[] Aromas);
+internal sealed record RecordedRoute(string Variant, string[] Events);
+
+internal sealed record RecordedRows(int[] Passed, int[] Empty, object[] Skipped);
+internal sealed record RecordedCatalog(RecordedRows Aromas, RecordedRows Heat);
+internal sealed record HeroEvidence(HeroRouteTable RouteGate, RecordedEffectSet[] EffectSets, RecordedRoute[] HeroRoutes,
+    RecordedCatalog Catalog)
+{
+    internal static readonly HeroEvidence Native = Newtonsoft.Json.JsonConvert.DeserializeObject<HeroEvidence>(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "hero-1.0.99.json")));
+}

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace THOIFNet;
 
-internal static class HudPositionTest
+internal static partial class HudPositionTest
 {
     internal static readonly Vector3[] Players=new Vector3[2];
     private static readonly bool enabled=LaserTest.Enabled || HeroCampTest.Enabled &&
@@ -28,14 +28,14 @@ internal static class HudPositionTest
 
     internal static void Read(NetDataReader r,NetworkSession room)
     {
-        Protocol.Require(r,32);
-        uint incomingEpoch=r.GetUInt(),incomingTick=r.GetUInt();
-        var first=new Vector3(Protocol.Float(r),Protocol.Float(r),Protocol.Float(r));
-        var second=new Vector3(Protocol.Float(r),Protocol.Float(r),Protocol.Float(r));
-        if(!enabled || incomingEpoch!=room.Epoch ||
-            session==room && epoch==incomingEpoch && !Protocol.Newer(incomingTick,tick)) return;
-        session=room;epoch=incomingEpoch;tick=incomingTick;
-        Players[0]=first;Players[1]=second;
+        uint? previous = session == room && epoch == room.Epoch ? tick : null;
+        if (!TryReadPositions(r, room.Epoch, previous, out uint next, out var first, out var second) || !enabled)
+            return;
+        session=room;
+        epoch=room.Epoch;
+        tick=next;
+        Players[0]=new Vector3(first.X,first.Y,first.Z);
+        Players[1]=new Vector3(second.X,second.Y,second.Z);
     }
 }
 #endif

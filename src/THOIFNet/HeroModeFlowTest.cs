@@ -119,8 +119,8 @@ internal static class HeroModeFlowTest
             if (Environment.GetEnvironmentVariable("THOIFNET_HERO_RETRY_ORDER") == "1")
             {
                 harmony.Patch(Required(typeof(BattleManager), "Again"),
-                    prefix: new HarmonyMethod(typeof(HeroRetryOrderTest), nameof(HeroRetryOrderTest.Retire)));
-                plugin.StartCoroutine(HeroRetryOrderTest.Observe());
+                    prefix: new HarmonyMethod(typeof(RetryOrder), nameof(RetryOrder.Retire)));
+                plugin.StartCoroutine(RetryOrder.Observe());
             }
             Application.quitting += () => StopAim("quit");
             UnitySceneManager.sceneLoaded += (scene, _) =>
@@ -141,15 +141,76 @@ internal static class HeroModeFlowTest
         }
     }
 
+    private static IEnumerator WaitFor(string step, Func<bool> ready) =>
+        TrialDriverTest.Wait(ready, 180, () => Time.realtimeSinceStartupAsDouble, () => "Hero flow: " + step);
+
+    // Replays the R19 transition against a completed, isolated second-task save.
+    // The native observation mode installs only this explicitly requested cleanup.
+    private static class RetryOrder
+    {
+        private static PatrolMoveAI[] tracking = Array.Empty<PatrolMoveAI>();
+        private static Player previous = null!;
+        private static int retired;
+
+        internal static void Retire()
+        {
+            if (tracking.Length == 0) throw new InvalidOperationException("No old patrol in retry sample");
+            foreach (var ai in tracking)
+            {
+                var target = TargetBuffer.TargetTransStack[ai.Target].Peek();
+                Plugin.Log.LogInfo($"HERO retry AI frame={Time.frameCount} id={ai.GetInstanceID()} name={ai.name} target={ai.Target} top={target.GetInstanceID()} oldPlayer={previous.GetInstanceID()}");
+            }
+            HeroRun.StopTracking();
+            if (tracking.Any(ai => ai.isActiveAndEnabled)) throw new InvalidOperationException("Old AI still running");
+            retired = Time.frameCount;
+        }
+
+        internal static IEnumerator Observe()
+        {
+            yield return WaitFor("main menu", () => UnitySceneManager.GetActiveScene().name == "MainPanel" &&
+                MainMenuPanel.Instance.gameObject.activeInHierarchy && !LoadingPanel.Instance.gameObject.activeInHierarchy);
+            var gm = BaseMonoSingleTon<GameManager>.Instance;
+            gm.HeroModeSetting(-1, false);
+            if (!Player.Data.Continue || Player.Data.CurTaskID != 10001)
+                throw new InvalidOperationException("Expected a second-task Hero save (R03)");
+            Player.Data.CurData3 = 1;
+            MainMenuPanel.Instance.Hide();
+            DataMgr.RealNextLevel();
+            yield return WaitFor("original patrol", () => Player.Instance && Boss.Instance &&
+                Player.CurrentState?.State == State.Normal &&
+                UnityEngine.Object.FindObjectsByType<PatrolMoveAI>(FindObjectsSortMode.None).Any());
+            tracking = UnityEngine.Object.FindObjectsByType<PatrolMoveAI>(FindObjectsSortMode.None);
+            previous = Player.Instance;
+            SetAim(220);
+            yield return null;
+            yield return null;
+            SetAim(0);
+            SetAim(1);
+            yield return WaitFor("timed aim release", () => !Aiming);
+            SetAim(180);
+            Player.Data.CurData3 = 2;
+            Player.Data.重开次数 = 1;
+            gm.StartCoroutine(BaseSingleTon<BattleManager>.Instance.ReStart());
+            yield return WaitFor("rebuilt player and event", () => !previous && Player.Instance &&
+                Player.CurrentState?.State == State.Normal &&
+                GameObject.Find(HoreModeSettings.Instance.Data3s[2].EventPrefab.name + "(Clone)") != null);
+            if (Aiming) throw new InvalidOperationException("Input still attached to rebuilt target");
+            if (retired == 0 || tracking.Any(ai => ai))
+                throw new InvalidOperationException("Old AI active after rebuild");
+            Plugin.Log.LogInfo($"HERO RETRY ORDER PASS retired={retired} newFrame={Time.frameCount} newPlayer={Player.Instance.GetInstanceID()}");
+            Application.Quit();
+        }
+    }
+
     private static IEnumerator CaptureLockedMenu()
     {
         var instance = AccessTools.Field(typeof(MainMenuPanel), "m_Instance");
-        yield return new WaitUntil(() => instance.GetValue(null) is MainMenuPanel menu && menu &&
+        yield return WaitFor("menu ready", () => instance.GetValue(null) is MainMenuPanel menu && menu &&
             menu.gameObject.activeInHierarchy && BaseMonoSingleTon<GameManager>.Instance.CanOparte);
         var save = BaseSingleTon<SaveManager>.Instance;
         var menu = MainMenuPanel.Instance;
         var transition=AccessTools.FieldRefAccess<MainMenuPanel,float>("m_ChangeCD");
-        yield return new WaitUntil(() => transition(menu)<=0f);
+        yield return WaitFor("menu transition", () => transition(menu)<=0f);
         save.SetCurSaveData(1);
         GameManager.StatisticsMgr=save.CurSave2Data.StatisticsMgr;
         save.CurSave1Data.Coin=73;
@@ -158,7 +219,7 @@ internal static class HeroModeFlowTest
         if (DataMgr.UnlockHeroMode()) throw new InvalidOperationException("Menu control must be locked");
         menu.Step0_1();
         var buttons=menu.MainBtnList2;
-        yield return new WaitUntil(() => !buttons[2].gameObject.activeInHierarchy && buttons[4].gameObject.activeInHierarchy &&
+        yield return WaitFor("locked menu rendering", () => !buttons[2].gameObject.activeInHierarchy && buttons[4].gameObject.activeInHierarchy &&
             buttons[4].GetComponentsInChildren<TransImage>().Any(i=>i.sprite && i.canvasRenderer.GetInheritedAlpha()>.99f) &&
             (!UIMgr.Instance.SceneMask.gameObject.activeInHierarchy || UIMgr.Instance.SceneMask.color.a<=.01f));
         yield return new WaitForEndOfFrame();
@@ -202,8 +263,8 @@ internal static class HeroModeFlowTest
     private static float aimUntil;
     private static int aimPlayer, aimBoss;
 
-    internal static bool Aiming => aimPad != null;
-    internal static void SetAim(int requested)
+    private static bool Aiming => aimPad != null;
+    private static void SetAim(int requested)
     {
         int seconds = Math.Clamp(requested, 0, 180);
         if (seconds == 0) { StopAim("command"); return; }

@@ -12,7 +12,7 @@ namespace THOIFNet;
 
 // Run through the real compass, equipment, opening, native input, pause,
 // guest restart and camp return. The test cues only synchronize assertions.
-internal static class ArenaDualTest
+internal static partial class ArenaDualTest
 {
     internal static readonly bool Enabled = Plugin.Isolated && Plugin.LoopbackTest &&
         Environment.GetEnvironmentVariable("THOIFNET_ARENA_DUAL_CHECK") == "1";
@@ -22,54 +22,34 @@ internal static class ArenaDualTest
     private static readonly string? factoryCase = factory ? Environment.GetEnvironmentVariable("THOIFNET_FACTORY_CASE") : null;
     private static bool FullFactory => factoryCase is "full" or "edge";
     internal static bool DropGuestPose { get; private set; }
-    private enum Cue : byte { Fire = 1, Credited, ClipFire, Clipped, Paused, Retried, Camp }
     private static Cue received;
 
     private static void Send(NetworkSession room, Cue cue) =>
         room.Send(Message.TestCue, w => { w.Put(room.Epoch); w.Put((byte)cue); });
 
-    internal static void Read(NetworkSession room, NetDataReader reader)
-    {
-        Protocol.Require(reader, 5);
-        uint epoch = reader.GetUInt();
-        var cue = (Cue)reader.GetByte();
-        if (epoch != room.Epoch || room.Host == (cue is Cue.Fire or Cue.ClipFire) || cue <= received || cue > Cue.Camp)
-            throw new InvalidOperationException("Unexpected Boss test cue " + cue);
-        received = cue;
-    }
+    internal static void Read(NetworkSession room, NetDataReader reader) =>
+        received = ReadCue(reader, room.Epoch, room.Host, received);
 
     internal static IEnumerator Run(NetworkSession room, object originalSave)
     {
         if (marisa) HeroLoadingObservationTest.Start();
-        // Keep nested Wait failures from disappearing in Unity's coroutine dispatcher.
-        var pending = new Stack<IEnumerator>();
-        pending.Push(CheckRound(room, originalSave));
         float deadline = Time.realtimeSinceStartup + (marisa || factory ? 260 : 175);
-        while (pending.Count > 0)
+        void Tick()
         {
-            object? current;
-            try
-            {
-                if (Time.realtimeSinceStartup > deadline) throw new TimeoutException("Boss dual check time budget");
-                var step = pending.Peek();
-                if (!step.MoveNext()) { (pending.Pop() as IDisposable)?.Dispose(); continue; }
-                current = step.Current;
-                if (current is IEnumerator child && current is not CustomYieldInstruction)
-                {
-                    pending.Push(child);
-                    continue;
-                }
-            }
-            catch (Exception error)
-            {
-                while (pending.Count > 0) (pending.Pop() as IDisposable)?.Dispose();
-                Plugin.Log.LogError($"ARENA DUAL FAIL host={room.Host} epoch={room.Epoch} phase={RoundPresentation.Phase} " +
-                    $"cue={received} actors={ActorContexts.Actors.Count} laser={HeroDualCombatSync.LaserDiagnostics} " + error);
-                if (!Plugin.Instance.LeavingRoom && room.Connected) Plugin.Instance.LeaveRoom();
-                Application.Quit(1);
-                yield break;
-            }
-            yield return current;
+            if (Time.realtimeSinceStartup > deadline) throw new TimeoutException("Boss dual check time budget");
+        }
+
+        Exception? failure = null;
+        foreach (var step in TrialDriverTest.Run(CheckRound(room, originalSave), Tick, error => failure = error,
+            propagate: false, yieldToEngine: child => child is CustomYieldInstruction))
+            yield return step;
+        if (failure != null)
+        {
+            Plugin.Log.LogError($"ARENA DUAL FAIL host={room.Host} epoch={room.Epoch} phase={RoundPresentation.Phase} " +
+                $"cue={received} actors={ActorContexts.Actors.Count} laser={HeroDualCombatSync.LaserDiagnostics} " + failure);
+            if (!Plugin.Instance.LeavingRoom && room.Connected) Plugin.Instance.LeaveRoom();
+            Application.Quit(1);
+            yield break;
         }
         Application.Quit();
     }
@@ -498,6 +478,8 @@ internal static class ArenaDualTest
             target.InCombat, target.CurrentDurationTime, target.CurHP, target.Stages[3].IsInvincible });
     }
 
+    private const int ClipSampleCount = 3;
+
     private static void CheckClip(NetworkSession room)
     {
         var clip = HeroDualCombatSync.LaserClipDiagnostics;
@@ -519,7 +501,7 @@ internal static class ArenaDualTest
             if (Time.realtimeSinceStartup >= deadline || room.Host && !InStageFour())
                 throw new InvalidOperationException("No P2 laser hit in Marisa stage four");
         } while (HeroDualCombatSync.LaserHitFrame != Time.frameCount ||
-            HeroDualCombatSync.LaserClipDiagnostics.Hits < 3);
+            HeroDualCombatSync.LaserClipDiagnostics.Hits < ClipSampleCount);
         HeroCampPresentationTest.Preview("laser");
         var clip = HeroDualCombatSync.LaserClipDiagnostics;
         HeroPhase6ObsTest.Record("marisaHit", new { room.Host, clip.Length, clip.ScaleX, clip.Hits,
@@ -559,7 +541,7 @@ internal static class ArenaDualTest
                 moving |= Mathf.Abs(player.PlayerMove.CurrentSpeed) > .05f;
                 var laser = HeroDualCombatSync.LaserDiagnostics;
                 fired |= laser.Active > 0;
-                if (checkClip && captured < 0 && HeroDualCombatSync.LaserClipDiagnostics.Hits >= 3)
+                if (checkClip && captured < 0 && HeroDualCombatSync.LaserClipDiagnostics.Hits >= ClipSampleCount)
                 {
                     yield return CaptureHit(room);
                     missesBeforeTurn = HeroDualCombatSync.LaserClipDiagnostics.Misses;
@@ -590,6 +572,73 @@ internal static class ArenaDualTest
             "P2 clears the endpoint after turning away");
         Plugin.Log.LogInfo($"ARENA DUAL client moved={dx} moving={moving} fired={fired} laser={result}");
         Check(moving && dx > .15f && fired && result.Credit > 0 && !Boss.Instance, "native P2 input and received laser credit");
+    }
+}
+
+internal static partial class HeroDualCombatSync
+{
+    private static readonly HashSet<PlayerJG> clippedLasers = new();
+    private static PlayerJG? measuredLaser;
+    private static float expectedLength;
+    private static int clipHits, clipMisses, clipEmitter;
+    private static float clipLength, clipScale, clipError;
+
+    internal static (int Hits, int Misses, int Emitter, float Length, float ScaleX, float Error) LaserClipDiagnostics =>
+        (clipHits, clipMisses, clipEmitter, clipLength, clipScale, clipError);
+    internal static int LaserHitFrame { get; private set; } = -1;
+    internal static string LaserBlocker { get; private set; } = "";
+    private static readonly AccessTools.FieldRef<PlayerJG, List<RaycastHit2D>> nativeHits =
+        AccessTools.FieldRefAccess<PlayerJG, List<RaycastHit2D>>("_raycastHits");
+
+    internal static void ResetLaserClipDiagnostics()
+    {
+        LaserBlocker = "";
+        clippedLasers.Clear();
+        measuredLaser = null;
+        clipHits = clipMisses = 0;
+        clipEmitter = -1;
+        LaserHitFrame = -1;
+        clipLength = clipScale = clipError = 0;
+    }
+
+    private static void ObserveLaserClip(PlayerJG beam, bool hit, Vector2 origin, Vector2 point)
+    {
+        measuredLaser = beam;
+        expectedLength = hit ? Vector2.Distance(origin, point) : -1;
+        if (!hit || !CoopSession.Host) return;
+        LaserBlocker = "";
+        foreach (var sample in nativeHits(beam))
+        {
+            if (!sample.collider || sample.point != point) continue;
+            LaserBlocker = sample.collider.tag;
+            break;
+        }
+    }
+
+    // Count only native AdjustScale calls that actually used a proxy sample
+    // or a validated reply. An unmodified local ray cannot satisfy this check.
+    [HarmonyPatch(typeof(PlayerJG), nameof(PlayerJG.AdjustScale))]
+    private static class LaserClipProbe
+    {
+        private static void Postfix(PlayerJG __instance)
+        {
+            if (!ReferenceEquals(measuredLaser, __instance)) return;
+            measuredLaser = null;
+            float scale = __instance.transform.localScale.x;
+            float expected = expectedLength < 0 ? 1 : expectedLength * __instance.ScaleRate;
+            clipError = Mathf.Max(clipError, Mathf.Abs(scale - expected));
+            if (expectedLength < 0)
+            {
+                if (clippedLasers.Remove(__instance)) ++clipMisses;
+                return;
+            }
+            clippedLasers.Add(__instance);
+            LaserHitFrame = Time.frameCount;
+            ++clipHits;
+            clipEmitter = laserContact != null ? laserContact.Emitter : Array.IndexOf(localLasers!, __instance);
+            clipLength = expectedLength;
+            clipScale = scale;
+        }
     }
 }
 #endif

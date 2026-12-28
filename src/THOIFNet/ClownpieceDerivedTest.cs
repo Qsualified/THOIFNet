@@ -4,73 +4,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
-using LiteNetLib.Utils;
 using UnityEngine;
 using Object=UnityEngine.Object;
 
 namespace THOIFNet;
-
-// Phase 5B-3: display-only compact replication for Clownpiece mother bullets (20001/20002),
-// clones spawned by BulletPropertySubComp.CreateSubObj, and red/blue laser warning/body views.
-// Native emission, damage, blocking, recycle and lifetimes remain host-authoritative.
-internal enum DerivedEventKind : byte
-{
-    MotherSpawn=1,
-    MotherEnd=2,
-    CloneSpawn=3,
-    CloneEnd=4,
-    LaserWarn=5,
-    LaserBody=6,
-    LaserEnd=7,
-    BombEffect=8,
-    VisualEffect=9,
-    MotherPose=10,
-    LaserProbe=11
-}
-
-internal readonly struct DerivedPacket
-{
-    internal readonly uint Epoch,EntityId;
-    internal readonly int HostStep;
-    internal readonly DerivedEventKind Kind;
-    internal readonly byte Variant,Flags;
-    internal readonly float F0,F1,F2,F3;
-
-    internal DerivedPacket(uint epoch,DerivedEventKind kind,uint entityId,int hostStep,byte variant=0,byte flags=0,float f0=0f,float f1=0f,float f2=0f,float f3=0f)
-    {
-        Epoch=epoch;Kind=kind;EntityId=entityId;HostStep=hostStep;Variant=variant;Flags=flags;
-        F0=f0;F1=f1;F2=f2;F3=f3;
-    }
-}
-
-internal static class DerivedCodec
-{
-    internal const int PacketSize=4+1+4+4+1+1+16;
-
-    internal static void Write(NetDataWriter w,in DerivedPacket p)
-    {
-        w.Put(p.Epoch);w.Put((byte)p.Kind);w.Put(p.EntityId);w.Put(p.HostStep);
-        w.Put(p.Variant);w.Put(p.Flags);
-        w.Put(p.F0);w.Put(p.F1);w.Put(p.F2);w.Put(p.F3);
-    }
-
-    internal static bool TryRead(NetDataReader r,out DerivedPacket p)
-    {
-        p=default;
-        if(r.AvailableBytes<PacketSize) return false;
-        uint epoch=r.GetUInt();
-        var kind=(DerivedEventKind)r.GetByte();
-        uint id=r.GetUInt();
-        int hostStep=r.GetInt();
-        byte variant=r.GetByte(),flags=r.GetByte();
-        float f0=r.GetFloat(),f1=r.GetFloat(),f2=r.GetFloat(),f3=r.GetFloat();
-        if(kind<DerivedEventKind.MotherSpawn || kind>DerivedEventKind.LaserProbe) return false;
-        if(float.IsNaN(f0) || float.IsInfinity(f0) || float.IsNaN(f1) || float.IsInfinity(f1) ||
-            float.IsNaN(f2) || float.IsInfinity(f2) || float.IsNaN(f3) || float.IsInfinity(f3)) return false;
-        p=new DerivedPacket(epoch,kind,id,hostStep,variant,flags,f0,f1,f2,f3);
-        return true;
-    }
-}
 
 internal static partial class ClownpieceDerivedTest
 {
@@ -373,7 +310,7 @@ internal static partial class ClownpieceDerivedTest
     {
         if(cloneRoot==null) return;
         hostSuppressNames.Add(NormalizeName(cloneRoot.name));
-        if(cloneRoot.TryGetComponent<Patrol>(out var patrol) && ReadRawMember(patrol,"DestroyEffect") is GameObject destroy && destroy!=null)
+        if(cloneRoot.TryGetComponent<Patrol>(out var patrol) && ClownpiecePatternTest.ReadMember(patrol,"DestroyEffect") is GameObject destroy && destroy!=null)
         {
             var destroyName=NormalizeName(destroy.name);
             hostSuppressNames.Add(destroyName);hostVisualVariants[destroyName]=3;
@@ -382,20 +319,20 @@ internal static partial class ClownpieceDerivedTest
         if(laserType==null) return;
         foreach(var emitter in cloneRoot.GetComponentsInChildren(laserType,true))
         {
-            if(ReadRawMember(emitter,"aiEmitterData") is { } ai && ReadRawMember(ai,"warningLine") is GameObject warning && warning!=null)
+            if(ClownpiecePatternTest.ReadMember(emitter,"aiEmitterData") is { } ai && ClownpiecePatternTest.ReadMember(ai,"warningLine") is GameObject warning && warning!=null)
                 hostSuppressNames.Add(NormalizeName(warning.name));
-            if(ReadRawMember(emitter,"laserEmitterData") is not { } data) continue;
-            if(ReadRawMember(data,"durationEffect") is GameObject body && body!=null)
+            if(ClownpiecePatternTest.ReadMember(emitter,"laserEmitterData") is not { } data) continue;
+            if(ClownpiecePatternTest.ReadMember(data,"durationEffect") is GameObject body && body!=null)
                 hostSuppressNames.Add(NormalizeName(body.name));
-            if(ReadRawMember(data,"startEffect") is GameObject start && start!=null)
+            if(ClownpiecePatternTest.ReadMember(data,"startEffect") is GameObject start && start!=null)
             {
                 var n=NormalizeName(start.name);hostSuppressNames.Add(n);hostVisualVariants[n]=0;
             }
-            if(ReadRawMember(data,"hitEffect") is GameObject hit && hit!=null)
+            if(ClownpiecePatternTest.ReadMember(data,"hitEffect") is GameObject hit && hit!=null)
             {
                 var n=NormalizeName(hit.name);hostSuppressNames.Add(n);hostVisualVariants[n]=1;
             }
-            if(ReadRawMember(data,"endEffect") is GameObject end && end!=null)
+            if(ClownpiecePatternTest.ReadMember(data,"endEffect") is GameObject end && end!=null)
             {
                 var n=NormalizeName(end.name);hostSuppressNames.Add(n);hostVisualVariants[n]=2;
             }
@@ -408,10 +345,10 @@ internal static partial class ClownpieceDerivedTest
         if(laserType==null) return fallback;
         var emitter=root.GetComponentInParent(laserType);
         if(emitter==null) return fallback;
-        var data=ReadRawMember(emitter,"laserEmitterData");
+        var data=ClownpiecePatternTest.ReadMember(emitter,"laserEmitterData");
         if(data==null) return fallback;
         string field=kind==0?"startEffectDuration":kind==1?"middleEffectDuration":"endEffectDuration";
-        return ReadRawMember(data,field) is float value && value>0f ? value : fallback;
+        return ClownpiecePatternTest.ReadMember(data,field) is float value && value>0f ? value : fallback;
     }
 
     internal static void HostStep(NetworkSession room,int step)
@@ -445,12 +382,12 @@ internal static partial class ClownpieceDerivedTest
                 Send(DerivedEventKind.LaserEnd,laser.Id);
                 continue;
             }
-            if(!laser.WarnSent && ReadRawMember(comp,"_warningLine") is GameObject warning && warning!=null)
+            if(!laser.WarnSent && ClownpiecePatternTest.ReadMember(comp,"_warningLine") is GameObject warning && warning!=null)
             {
                 laser.WarnSent=true;hostWarnSent++;
                 Send(DerivedEventKind.LaserWarn,laser.Id,0,0,warning.transform.position.x,warning.transform.position.y,warning.transform.eulerAngles.z);
             }
-            if(!laser.BodySent && ReadRawMember(comp,"_durationEffect") is GameObject body && body!=null)
+            if(!laser.BodySent && ClownpiecePatternTest.ReadMember(comp,"_durationEffect") is GameObject body && body!=null)
             {
                 laser.BodySent=true;hostBodySent++;
                 Send(DerivedEventKind.LaserBody,laser.Id,0,0,body.transform.position.x,body.transform.position.y,body.transform.eulerAngles.z);
@@ -460,7 +397,7 @@ internal static partial class ClownpieceDerivedTest
                     laser.Damage=body.GetComponentsInChildren<Collider2D>(true).Single(c=>c.CompareTag("EnemyLaser"));
                 }
             }
-            if(!NativeTrial && laser.Damage!=null && ReferenceEquals(laser.Body,ReadRawMember(comp,"_durationEffect")))
+            if(!NativeTrial && laser.Damage!=null && ReferenceEquals(laser.Body,ClownpiecePatternTest.ReadMember(comp,"_durationEffect")))
                 ClownpiecePatternTest.SampleLaser(room,step,laser.Id,laser.Damage,ref laser.Overlap);
         }
         if(NativeTrial)
@@ -698,7 +635,7 @@ internal static partial class ClownpieceDerivedTest
     {
         if(data==null) return null;
         if(ReadProp(data,property) is GameObject asset && asset!=null) return asset;
-        if(ReadRawMember(data,serializedField) is GameObject raw && raw!=null) return raw;
+        if(ClownpiecePatternTest.ReadMember(data,serializedField) is GameObject raw && raw!=null) return raw;
         return null;
     }
 
@@ -710,12 +647,12 @@ internal static partial class ClownpieceDerivedTest
             if(comp==null) continue;
             var name=comp.GetType().Name;
             if(name!="BulletPropertySubComp" && name!="BulletPropertySubComp_1" && name!="BulletPropertySubComp_2") continue;
-            if(ReadSubAsset(ReadRawMember(comp,"data"),"SubObjAsset","subObjAsset") is { } asset) return asset;
+            if(ReadSubAsset(ClownpiecePatternTest.ReadMember(comp,"data"),"SubObjAsset","subObjAsset") is { } asset) return asset;
         }
         var bullet=bulletPrefab.GetComponentInChildren<Bullet>(true);
         if(bullet!=null)
             foreach(var slot in new[]{"bulletPropertySubData","bulletPropertySubData_1","bulletPropertySubData_2"})
-                if(ReadSubAsset(ReadRawMember(bullet,slot),"SubObjAsset","subObjAsset") is { } asset) return asset;
+                if(ReadSubAsset(ClownpiecePatternTest.ReadMember(bullet,slot),"SubObjAsset","subObjAsset") is { } asset) return asset;
         var subComps=comps.Count(c=>c!=null && c.GetType().Name.StartsWith("BulletPropertySubComp"));
         warnings.Add("clonePrefabMissing:comps="+comps.Length+":subComps="+subComps+":bullet="+(bullet!=null));
         return null;
@@ -730,15 +667,15 @@ internal static partial class ClownpieceDerivedTest
         var emitters=clonePrefab.GetComponentsInChildren(laserType,true);
         if(emitters.Length==0) {warnings.Add("cloneHasNoLaserEmitter");return;}
         var emitter=emitters[0];
-        if(ReadRawMember(emitter,"aiEmitterData") is { } ai && ReadRawMember(ai,"warningLine") is GameObject aiWarning && aiWarning!=null)
+        if(ClownpiecePatternTest.ReadMember(emitter,"aiEmitterData") is { } ai && ClownpiecePatternTest.ReadMember(ai,"warningLine") is GameObject aiWarning && aiWarning!=null)
             warning=aiWarning;
-        if(warning==null && ReadRawMember(emitter,"_warningLinePrefab") is GameObject serializedWarning) warning=serializedWarning;
-        if(ReadRawMember(emitter,"laserEmitterData") is { } data)
+        if(warning==null && ClownpiecePatternTest.ReadMember(emitter,"_warningLinePrefab") is GameObject serializedWarning) warning=serializedWarning;
+        if(ClownpiecePatternTest.ReadMember(emitter,"laserEmitterData") is { } data)
         {
-            if(ReadRawMember(data,"durationEffect") is GameObject bodyPrefab) body=bodyPrefab;
-            if(ReadRawMember(data,"startEffect") is GameObject startPrefab) start=startPrefab;
-            if(ReadRawMember(data,"hitEffect") is GameObject hitPrefab) hit=hitPrefab;
-            if(ReadRawMember(data,"endEffect") is GameObject endPrefab) end=endPrefab;
+            if(ClownpiecePatternTest.ReadMember(data,"durationEffect") is GameObject bodyPrefab) body=bodyPrefab;
+            if(ClownpiecePatternTest.ReadMember(data,"startEffect") is GameObject startPrefab) start=startPrefab;
+            if(ClownpiecePatternTest.ReadMember(data,"hitEffect") is GameObject hitPrefab) hit=hitPrefab;
+            if(ClownpiecePatternTest.ReadMember(data,"endEffect") is GameObject endPrefab) end=endPrefab;
         }
         if(warning==null) warnings.Add("warningPrefabMissing");
         if(body==null) warnings.Add("bodyPrefabMissing");
@@ -750,7 +687,7 @@ internal static partial class ClownpieceDerivedTest
     private static GameObject? FindDestroyPrefab(GameObject clonePrefab,List<string> warnings)
     {
         foreach(var patrol in clonePrefab.GetComponentsInChildren<Patrol>(true))
-            if(ReadRawMember(patrol,"DestroyEffect") is GameObject effect && effect!=null) return effect;
+            if(ClownpiecePatternTest.ReadMember(patrol,"DestroyEffect") is GameObject effect && effect!=null) return effect;
         warnings.Add("destroyEffectPrefabMissing");
         return null;
     }
@@ -978,20 +915,6 @@ internal static partial class ClownpieceDerivedTest
         pools=new {mother=motherPool?.Report,clone=clonePool?.Report,warning=warningPool?.Report,body=bodyPool?.Report,bomb=bombPool?.Report,
             startEffect=startPool?.Report,hitEffect=hitPool?.Report,endEffect=endPool?.Report,destroyEffect=destroyPool?.Report}
     };
-
-    private static object? ReadRawMember(object? obj,string name)
-    {
-        if(obj==null) return null;
-        for(var type=obj.GetType();type!=null;type=type.BaseType)
-        {
-            const BindingFlags flags=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.DeclaredOnly;
-            var field=type.GetField(name,flags);
-            if(field!=null) return field.GetValue(obj);
-            var prop=type.GetProperty(name,flags);
-            if(prop!=null && prop.CanRead && prop.GetIndexParameters().Length==0) return prop.GetValue(obj);
-        }
-        return null;
-    }
 
     private static object? ReadProp(object? obj,string name)
     {

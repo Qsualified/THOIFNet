@@ -4,7 +4,16 @@
     <DefineConstants>$(DefineConstants);THOIFNET_TEST</DefineConstants>
 </PropertyGroup>
 <ItemGroup>
-    <None Update="hero-routes-1.0.99.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/test-results/2.0.9/extended.json" Link="hero-1.0.99.json" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../src/THOIFNet/GameTypes.cs" Link="GameTypes.cs" />
+    <Compile Include="../src/THOIFNet/ReplicaCreationProfile.cs" Link="ReplicaCreationProfile.cs" />
+</ItemGroup>
+<ItemGroup Condition="'$(THOIFNET_TEST)'=='true'">
+    <Compile Include="../src/THOIFNet/MotionReplayTest.cs" Link="MotionReplayTest.cs" />
+    <Compile Include="../src/THOIFNet/TrialDriverTest.cs" Link="TrialDriverTest.cs" />
+    <Compile Include="../src/THOIFNet/PilotPacketsTest.cs" Link="PilotPacketsTest.cs" />
+    <Compile Include="../src/THOIFNet/SuikaSettlementTest.cs" Link="SuikaSettlementTest.cs" />
+    <Compile Include="../src/THOIFNet/HeroScenarioTest.cs" Link="HeroScenarioTest.cs" />
 </ItemGroup>
 <ItemGroup><Compile Include="../src/THOIFNet/HeroPairStore.cs" Link="HeroPairStore.cs" />
 <Compile Include="../src/THOIFNet/HeroPairStartup.cs" Link="HeroPairStartup.cs" />

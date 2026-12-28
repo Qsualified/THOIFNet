@@ -1,5 +1,6 @@
 param([Parameter(Mandatory=$true)][string]$GamePath,[string]$PublishedPlugin)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'GameTestReport.ps1')
 $project=Split-Path $PSScriptRoot
 $profiles=Join-Path $project ('.cache/hero-pair/'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $profiles | Out-Null
@@ -26,10 +27,8 @@ foreach($round in 'AB','BA','AC') {
         Where-Object {Test-Path -LiteralPath (Join-Path (Join-Path $profiles $round[1].ToString()) $_.Name)}
     if(@($hostFile).Count -ne 1) {throw "Expected one shared pair in $round"}
     $guestFile=Join-Path (Join-Path $profiles $round[1].ToString()) $hostFile.Name
-    $heads=foreach($path in @($hostFile.FullName,$guestFile)) {
-        $header=Get-Content -LiteralPath $path -TotalCount 2
-        if($header[0] -eq 'THOIFNet Pair Journal 1') {$header[1]} else {$header[0]}
-    }
-    if($heads[0] -ne $heads[1]) {throw "Replica mismatch: $round"}
+    $first=@(Get-Content -LiteralPath $hostFile.FullName -TotalCount 4)
+    $second=@(Get-Content -LiteralPath $guestFile -TotalCount 4)
+    if(!(Test-PairReplicaHeads $first $second)) { throw "Missing, invalid or inconsistent replica heads in $round" }
 }
 Write-Output "HERO PAIR MATRIX PASS $profiles"

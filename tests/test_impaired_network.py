@@ -106,6 +106,39 @@ class ImpairedNetworkTests(unittest.TestCase):
                 guest["Markers"] = invalid
                 self.assertEqual(relay.timeout_cut_roles([host, guest]), ["host"])
 
+    def test_local_and_linked_movement(self):
+        def trace(local):
+            changes = []
+            for step, state in ((11, "Jump"), (81, "Jump"), (151, "Jump"), (213, "Sprint"), (271, "Fly")):
+                for tick, action in ((step, state), (step + 8, "Normal")):
+                    changes.append(dict(steps=tick, state=action, air=action in ("Jump", "Fly"),
+                                        tookOff=action == "Jump", Energy=80, SprintCD=-1 if local else -3))
+            return dict(LocalControl=local, transitions=changes, visibleSteps=[11, 81, 151, 213, 271],
+                        receivedFlight=[271, 272, 279], visibleFlight=[271, 271, 279])
+
+        samples = {role: [trace(True), trace(False)] for role in ("host", "client")}
+        result = relay.compare_movement(samples)
+        self.assertTrue(relay.movement_passed(result))
+        deltas = result["client"]["Runs"][1]["MaxAbsoluteDelta"]
+        self.assertEqual((deltas["SprintCD"], deltas["RemainingCooldown"]), (2, 0))
+        flight = result["host"]["PeerActions"][-1]
+        self.assertEqual((flight["VisibleSteps"], flight["ReceivedNotShown"]), (1, [272]))
+        self.assertFalse(relay.movement_passed({"host": result["host"]}))
+        result["client"]["PeerActions"][-1]["Action"] = "Jump"
+        self.assertFalse(relay.movement_passed(result))
+
+        linked = samples["client"][1]
+        linked["visibleFlight"] = [270, 279]  # Outside [271, 279), even with visible non-flight poses.
+        self.assertFalse(relay.movement_passed(relay.compare_movement(samples)))
+        linked["visibleFlight"] = [271]
+        linked["transitions"][1]["air"] = True
+        self.assertFalse(relay.movement_passed(relay.compare_movement(samples)))
+        with self.assertRaisesRegex(ValueError, "per role"):
+            relay.compare_movement({"host": samples["host"]})
+        samples["host"][0]["transitions"].clear()
+        with self.assertRaisesRegex(ValueError, "baseline"):
+            relay.compare_movement(samples)
+
     def test_seed_replays_loss_and_jitter(self):
         def run(seed):
             link = relay.Impairment(relay.Link(loss_percent=20, reorder_percent=20), random.Random(seed))

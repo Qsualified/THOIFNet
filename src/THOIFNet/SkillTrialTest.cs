@@ -43,18 +43,9 @@ internal sealed partial class MovementPilotTest
         if(!ok) throw new InvalidOperationException("Skill trial: "+reason);
     }
 
-    private IEnumerator WaitSkill(Func<bool> cond,float timeoutSec,string label)
-    {
-        double deadline=Time.realtimeSinceStartupAsDouble+timeoutSec;
-        while(true)
-        {
-            if(skillFailure!=null) throw new InvalidOperationException($"Skill trial P{actor.Id} {label}: {skillFailure}");
-            if(cond()) yield break;
-            if(Time.realtimeSinceStartupAsDouble>=deadline)
-                throw new TimeoutException($"Skill trial P{actor.Id} epoch {room.Epoch}: {label} after {timeoutSec}s");
-            yield return null;
-        }
-    }
+    private IEnumerator WaitSkill(Func<bool> cond,float timeoutSec,string label) =>
+        TrialDriverTest.Wait(cond, timeoutSec,
+            () => Time.realtimeSinceStartupAsDouble, () => $"Skill trial P{actor.Id} epoch {room.Epoch}: {label} after {timeoutSec}s", () => skillFailure);
 
     private void PrepareSkill()
     {

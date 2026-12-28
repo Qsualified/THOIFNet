@@ -102,25 +102,6 @@ internal static partial class ClownpiecePatternTest
             throw new InvalidOperationException("Clownpiece proxy state survived disconnect");
     }
 
-    internal readonly struct ProxyHitPacket
-    {
-        internal readonly uint Epoch,HitId,BatchId;
-        internal readonly int PointIndex,HostStep,Amount;
-        internal ProxyHitPacket(uint epoch,uint hitId,uint batchId,int pointIndex,int hostStep,int amount)
-        {Epoch=epoch;HitId=hitId;BatchId=batchId;PointIndex=pointIndex;HostStep=hostStep;Amount=amount;}
-    }
-    internal const int ProxyHitPacketSize=24;
-    internal static bool TryReadProxyHit(NetDataReader r,out ProxyHitPacket packet)
-    {
-        packet=default;
-        if(r.AvailableBytes!=ProxyHitPacketSize) return false;
-        uint epoch=r.GetUInt(),hitId=r.GetUInt(),batchId=r.GetUInt();
-        int point=r.GetInt(),hostStep=r.GetInt(),amount=r.GetInt();
-        if(amount<=0 || amount>100) return false;
-        packet=new ProxyHitPacket(epoch,hitId,batchId,point,hostStep,amount);
-        return true;
-    }
-
     private sealed class HostWave
     {
         internal uint BatchId,StreamSeq;
@@ -1237,7 +1218,7 @@ internal static partial class ClownpiecePatternTest
         return count;
     }
 
-    private static object? ReadMember(object? obj,string name)
+    internal static object? ReadMember(object? obj,string name)
     {
         if(obj==null) return null;
         for(var type=obj.GetType();type!=null;type=type.BaseType)

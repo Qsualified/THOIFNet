@@ -359,9 +359,9 @@ internal static class HeroCampTest
             yield return HeroCompassTest.Run(room);
             yield break;
         }
-        if(PairHistoryTest.Enabled)
+        if(HeroPairTest.HistoryEnabled)
         {
-            yield return PairHistoryTest.Run(room,pairStarted);
+            yield return HeroPairTest.RunHistory(room,pairStarted);
             yield break;
         }
         if(Environment.GetEnvironmentVariable("THOIFNET_FIXED_FRAMES")=="1")

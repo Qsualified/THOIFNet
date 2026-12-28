@@ -233,11 +233,7 @@ internal sealed partial class MovementPilotTest
         var d=direct;
         if(kind==Control.DirectSync)
         {
-            if(r.AvailableBytes!=1) throw new InvalidDataException("DirectSync size");
-            byte barrier=r.GetByte();
-            if(r.AvailableBytes!=0 || barrier!=d.peerBarrier+1 || barrier>5)
-                throw new InvalidDataException("DirectSync sequence");
-            d.peerBarrier=barrier;
+            d.peerBarrier = ReadBarrier(r, d.peerBarrier, 5, "DirectDlc");
             return;
         }
         if(room.Host || r.AvailableBytes!=20) throw new InvalidDataException("DirectBullet direction/size");
@@ -347,36 +343,14 @@ internal sealed partial class MovementPilotTest
 
     private IEnumerator GuardDirectDlc()
     {
-        var stack=new Stack<IEnumerator>();
-        stack.Push(RunDirectDlc());
-        while(stack.Count>0)
-        {
-            try
-            {
-                TickDirectDlc();
-                var current=stack.Peek();
-                if(!current.MoveNext()) { stack.Pop(); continue; }
-                if(current.Current is IEnumerator child) { stack.Push(child); continue; }
-            }
-            catch(Exception ex)
-            {
-                direct.failure??=ex;
-                break;
-            }
-            yield return null;
-        }
-        directRun=null;
+        foreach (var step in TrialDriverTest.Run(RunDirectDlc(), TickDirectDlc, error => direct.failure ??= error, propagate: false))
+            yield return step;
+        directRun = null;
     }
 
-    private static IEnumerator WaitDirectDlc(string label,Func<bool> ready,float timeout=5)
-    {
-        double deadline=Time.realtimeSinceStartupAsDouble+timeout;
-        while(!ready())
-        {
-            if(Time.realtimeSinceStartupAsDouble>=deadline) throw new TimeoutException("Direct/DLC "+label);
-            yield return null;
-        }
-    }
+    private static IEnumerator WaitDirectDlc(string label,Func<bool> ready,float timeout=5) =>
+        TrialDriverTest.Wait(ready, timeout,
+            () => Time.realtimeSinceStartupAsDouble, () => "Direct/DLC "+label);
 
     private IEnumerator DirectBarrier(byte id)
     {

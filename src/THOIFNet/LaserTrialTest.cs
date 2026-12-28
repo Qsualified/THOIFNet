@@ -41,18 +41,9 @@ internal sealed partial class MovementPilotTest
         if(!ok) throw new InvalidOperationException("Laser trial: "+reason);
     }
 
-    private IEnumerator WaitLaser(Func<bool> cond,float timeoutSec,string label)
-    {
-        double deadline=Time.realtimeSinceStartupAsDouble+timeoutSec;
-        while(true)
-        {
-            if(laserFailure!=null) throw new InvalidOperationException($"Laser P{actor.Id} {label}: {laserFailure}");
-            if(cond()) yield break;
-            if(Time.realtimeSinceStartupAsDouble>=deadline)
-                throw new TimeoutException($"Laser P{actor.Id} {label} after {timeoutSec}s");
-            yield return null;
-        }
-    }
+    private IEnumerator WaitLaser(Func<bool> cond,float timeoutSec,string label) =>
+        TrialDriverTest.Wait(cond, timeoutSec,
+            () => Time.realtimeSinceStartupAsDouble, () => $"Laser P{actor.Id} {label} after {timeoutSec}s", () => laserFailure);
 
     private IEnumerator HoldLaser(float seconds)
     {

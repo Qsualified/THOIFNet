@@ -22,10 +22,11 @@ $cases=@(foreach($bossId in ($Boss | Select-Object -Unique)) {
 if(!$cases.Count) { throw 'No playable Boss variants selected. Boss 9 has no Hard variant.' }
 if($PSCmdlet.ParameterSetName -eq 'List') { return $cases }
 
+. (Join-Path $PSScriptRoot 'GameTestReport.ps1')
 $projectRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 # Evidence follows the current version folder; the old hard-coded 0.4.0 path put every later
 # run's output beside a release it did not belong to.
-$version=([xml](Get-Content -LiteralPath (Join-Path $projectRoot 'Directory.Build.props') -Raw)).Project.PropertyGroup.Version
+$version=([xml](Get-Content -LiteralPath (Join-Path $projectRoot 'Directory.Build.props') -Raw)).SelectSingleNode('//Version').InnerText.Trim()
 $evidenceRoot=Join-Path $projectRoot ('artifacts\validation-'+$version+'\'+$RunName)
 New-Item -ItemType Directory -Path $evidenceRoot -Force | Out-Null
 $results=@()
@@ -41,27 +42,37 @@ foreach($case in $cases) {
     $env:THOIFNET_CONTENT_STAGE=[string]$Stage
     $env:THOIFNET_CONTENT_EQUIPMENT=if($Equipment) {'1'} else {'0'}
     Write-Output ('CONTENT CASE '+$caseName)
+    $runs=$null
+    $reportPath=Join-Path $destination 'test-report.json'
     try {
-        & (Join-Path $PSScriptRoot 'Test-Game.ps1') -GamePath $GamePath -Mode Content -TimeoutSeconds 240 @pluginArgs
+        & (Join-Path $PSScriptRoot 'Test-Game.ps1') -GamePath $GamePath -Mode Content -TimeoutSeconds 240 `
+            -ReportPath $reportPath -CompletedRuns ([ref]$runs) @pluginArgs
         $pluginArgs.PublishedPlugin=Join-Path $projectRoot 'src/THOIFNet/bin-test'
     }
     finally {
-        Copy-Item -LiteralPath (Join-Path $projectRoot '.cache\content-test-report.json') -Destination (Join-Path $destination 'test-report.json') -Force
-        foreach($role in @('host','client')) {
-            $testRoot=Join-Path $projectRoot ('.cache\test-'+$role)
-            $run=Get-ChildItem -LiteralPath (Join-Path $testRoot 'THOIFNet-TestSave') -Directory | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-            $target=Join-Path $destination $role
+        # Only collect artifacts belonging to this launch, including on failure.
+        foreach($entry in $runs) {
+            $target=Join-Path $destination $entry.Role
             New-Item -ItemType Directory -Path $target -Force | Out-Null
-            Copy-Item -LiteralPath (Join-Path $testRoot 'unity.log') -Destination $target -Force
-            foreach($file in Get-ChildItem -LiteralPath $run.FullName -File) {
-                if($file.Extension -in @('.png','.json') -and $file.Name -notin @('config-map.json','native-warning-config.json')) {Copy-Item -LiteralPath $file.FullName -Destination $target -Force}
+            Copy-Item -LiteralPath (Join-Path $entry.Directory 'unity.log') -Destination $target -Force
+            if(!$entry.LatestRun) {continue}
+            foreach($file in Get-ChildItem -LiteralPath $entry.LatestRun -File) {
+                if($file.Extension -in @('.png','.json') -and $file.Name -notin @('config-map.json','native-warning-config.json')) {
+                    Copy-Item -LiteralPath $file.FullName -Destination $target -Force
+                }
             }
         }
-        $guard=Get-ChildItem -LiteralPath (Join-Path $projectRoot '.cache\formal-save-guards') -Directory | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-        foreach($name in @('before.json','after.json')) {Copy-Item -LiteralPath (Join-Path $guard.FullName $name) -Destination (Join-Path $destination ('save-'+$name)) -Force}
+        if($runs) {
+            foreach($name in 'before.json','after.json') {
+                Copy-Item -LiteralPath (Join-Path $runs[0].FormalSaveGuard $name) -Destination (Join-Path $destination ('save-'+$name)) -Force
+            }
+        }
     }
-    $record=Get-Content -LiteralPath (Join-Path $destination 'host\content-result.json') -Raw -Encoding utf8 | ConvertFrom-Json
-    if(-not $record.Won) {throw ('Content case failed: '+$caseName)}
+    $currentHost=@($runs | Where-Object { $_.Role -eq 'host' -and $_.Passed })
+    if($currentHost.Count -ne 1) {throw "No current host report for $caseName"}
+    $path=Join-Path $currentHost[0].LatestRun 'content-result.json'
+    $record=Get-Content -LiteralPath $path -Raw -Encoding utf8 | ConvertFrom-Json
+    if(!(Test-BossResult $case $record)) {throw "Wrong or incomplete result for $caseName"}
     $results+=@{Case=$caseName;Sha256=$record.ModSha256;Stages=@($record.Stages).Count;Won=$record.Won}
     $results | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $evidenceRoot 'summary.json') -Encoding utf8
 }
