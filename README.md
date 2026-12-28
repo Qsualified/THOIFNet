@@ -5,7 +5,7 @@
 | 项目 | 说明 |
 | :--- | :--- |
 | **适用游戏版本** | Steam 版 **1.0.99** |
-| **当前源码** | **v2.0.9 本地候选版 · 协议 39**，适配 Steam BuildID 27512662。[河童工厂的自爆判负与重试](docs/COMPATIBILITY-2.0.9.md) |
+| **[下载 v2.0.9](https://github.com/Qsualified/THOIFNet/releases/tag/v2.0.9)** | **正式版 · 协议 39**，适配 Steam BuildID 27512662。[河童工厂的自爆判负与重试](docs/COMPATIBILITY-2.0.9.md) |
 | **支持玩法** | 双人勇者模式、双方共有的勇者 DLC 关卡、8 位本体 Boss 合作 |
 | **联机方式** | 局域网 / 公网 UDP 直连，或 **Sakura Frp** UDP 隧道 |
 
@@ -64,7 +64,7 @@
 
 ### 安装与卸载
 
-1. 使用带安装器的发行包时，双击同版本的 `Install-THOIFNet.cmd`，核对自动检测到的游戏目录后按 **Enter** 即可安装或覆盖升级。输入 `C` 重选目录，输入 `0` 取消。若游戏正在运行，先关闭游戏再按 **Enter** 重试。
+1. 双方下载并双击 [Install-THOIFNet.cmd](https://github.com/Qsualified/THOIFNet/releases/download/v2.0.9/Install-THOIFNet.cmd)，核对自动检测到的游戏目录后按 **Enter** 即可安装或覆盖升级。输入 `C` 重选目录，输入 `0` 取消。若游戏正在运行，先关闭游戏再按 **Enter** 重试。
 2. 覆盖升级完整保留已有配置、勇者配对档、单人正式存档及其他 BepInEx 插件。
 3. **卸载**：解压 Win64 压缩包后运行 `scripts/Uninstall.ps1 -GamePath "<游戏目录>"`（不误删存档与其他插件）。
 
@@ -100,6 +100,8 @@
 
 <details>
 <summary>开发者信息：源码构建、打包与文档索引</summary>
+
+[GitHub CI](https://github.com/Qsualified/THOIFNet/actions/workflows/ci.yml) 可以在没有游戏的 Windows 环境检查协议、配对档、勇者路线、弱网和打包。见[本机复现命令及实机验证边界](docs/VALIDATION.md)。
 
 构建依赖本机 Steam 1.0.99 游戏程序集作为编译引用，以及标准 Git、Python 3 与 .NET SDK（`scripts/Bootstrap.ps1` 默认直接从 GitHub 获取固定版本依赖并校验 SHA-256）：
 

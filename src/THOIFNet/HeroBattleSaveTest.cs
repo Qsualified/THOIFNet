@@ -10,7 +10,7 @@ internal static class HeroBattleSaveTest
 {
     private static string? Mode => HeroCampTest.Enabled && Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP")=="EndBattleCut"
         ? Environment.GetEnvironmentVariable("THOIFNET_BATTLE_SAVE_AUDIT") : null;
-    internal static bool Enabled => Mode is "before" or "after";
+    internal static bool Enabled => Mode == "after";
     private static bool measuring;
     private static int writes;
 
@@ -32,16 +32,6 @@ internal static class HeroBattleSaveTest
             if (!measuring) return;
             writes++;
             System.Threading.Thread.Sleep(100);
-        }
-    }
-
-    [HarmonyPatch(typeof(HeroCamp),nameof(HeroCamp.Tick))]
-    private static class PreviousBattleCheckpoint
-    {
-        private static void Prefix(HeroCamp __instance,NetworkSession room)
-        {
-            if (measuring && room.Host && Mode=="before" && __instance.Phase==CampPhase.Fighting)
-                HeroCampTest.Check(room.CaptureHero(CoopSession.Hero!),"previous battle checkpoint");
         }
     }
 
@@ -105,7 +95,7 @@ internal static class HeroBattleSaveTest
         Array.Sort(samples);
         long progress=(room.Host?room.AppliedInputSequence:room.World.ReceivedSnapshots)-firstInput;
         Plugin.Log.LogInfo($"S8 slow disk mode={Mode} role={(room.Host?"host":"guest")} level={run.Level} size={Screen.width}x{Screen.height} frames={samples.Length} injectedWriteMs=100 writes={writes} p95={samples[227]:F2} p99={samples[237]:F2} max={samples.Last():F2} progress={progress}");
-        if(room.Host) HeroCampTest.Check(writes==(Mode=="before"?10:0),"battle write count "+Mode);
+        if(room.Host) HeroCampTest.Check(writes==0,"no checkpoint writes during combat");
         HeroCampTest.Check(hud.Ready && run.Camp.Phase==CampPhase.Fighting,"same attempt throughout slow disk sample");
         HeroCampTest.Mark("slow-disk-done-"+room.Host);
         yield return HeroCampTest.Wait("both slow disk samples",()=>HeroCampTest.Seen("slow-disk-done-"+!room.Host));

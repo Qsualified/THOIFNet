@@ -4,6 +4,7 @@ import io
 from pathlib import Path
 import random
 import unittest
+from unittest.mock import patch
 
 
 spec = importlib.util.spec_from_file_location(
@@ -55,7 +56,8 @@ class ImpairedNetworkTests(unittest.TestCase):
 
     def test_invalid_values_rejected(self):
         for flags in (("--uplink-loss-percent", "101"), ("--downlink-jitter-ms", "nan"), ("--delay-ms", "-1"),
-                      ("--burst-every", "1", "--burst-ms", "1500"), ("--camp-stop", "TwoBattles")):
+                      ("--burst-every", "1", "--burst-ms", "1500"), ("--camp-stop", "TwoBattles"),
+                      ("--timeout-cut",), ("--relay-reconnect",)):
             with self.subTest(flags=flags), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as failure:
                 self.parse(*flags)
             self.assertEqual(failure.exception.code, 2)
@@ -77,6 +79,32 @@ class ImpairedNetworkTests(unittest.TestCase):
         self.assertEqual((report["reorder_injected"], report["reordered"], report["bytes"]), (2, 1, 1944))
         self.assertAlmostEqual(report["max_queue_ms"], 26)
         self.assertEqual(report["mean_injected_delay_ms"], 22)
+
+    @patch.dict(relay.os.environ, THOIFNET_PHASE6_OBS="1", THOIFNET_PHASE6_SCENARIO="6g-cut", THOIFNET_PARITY="")
+    def test_timeout_cut_isolates_the_first_session(self):
+        flags = ("--mode", "HeroCamp", "--relay-reconnect")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.parse(*flags)  # 6g-cut must explicitly request a cut.
+        args, up, down = self.parse(*flags, "--timeout-cut", "--loss-percent", "0")
+        links = {"client_to_host": up, "host_to_client": down}
+        first = relay.RelaySession(1, 2, links, args.profile, 1)
+        reconnect = relay.RelaySession(3, 4, links, args.profile, 3)
+        for name, channel in first.directions.items():
+            self.assertIsNotNone(channel.schedule(1, 1, 100))
+            channel.cut = True
+            self.assertTrue(channel.drop_if_cut())  # Already queued when the cut started.
+            self.assertIsNone(channel.schedule(2, 2, 100))
+            self.assertEqual((channel.received, channel.cut_dropped, channel.report()["random_dropped"]), (2, 2, 0))
+            self.assertIsNotNone(reconnect.directions[name].schedule(3, 3, 100))
+
+        armed, timeout = '{"name":"timeoutCut"}', "Peer disconnected: Timeout"
+        host = {"Role": "host", "Markers": [armed, timeout]}
+        guest = {"Role": "client", "Markers": [armed, timeout]}
+        self.assertEqual(relay.timeout_cut_roles([host, guest]), ["host", "client"])
+        for invalid in ([timeout, armed], [timeout], [armed, '{"name":"guestLeave"}', timeout]):
+            with self.subTest(markers=invalid):
+                guest["Markers"] = invalid
+                self.assertEqual(relay.timeout_cut_roles([host, guest]), ["host"])
 
     def test_seed_replays_loss_and_jitter(self):
         def run(seed):

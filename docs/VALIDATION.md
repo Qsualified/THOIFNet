@@ -4,6 +4,44 @@
 
 ## 一、当前验证范围
 
+### v2.0.9 正式版 · 协议 39
+
+[GitHub Actions](https://github.com/Qsualified/THOIFNet/actions/workflows/ci.yml) 在合入 master、提交拉取请求或手动触发时运行。只做能脱离游戏运行的检查。打版本标签不会重复执行同一轮，提交新改动会取消同一分支或拉取请求上未完成的旧检查。
+
+| 范围 | 每次运行的检查 | 仍依赖游戏的部分 |
+| --- | --- | --- |
+| 协议、配对档、输入与时序 | Release 跑一次完整的纯 .NET 断言，含测试消息拒收、回环 UDP、断电恢复、20/60 Hz 采样。Debug 只补隔离构建专用消息、弹幕流及边界值 | Unity 插值、Spine 动画、真实碰撞和帧表现 |
+| 勇者与地图仪 | 用 1.0.99 的 22 组任务、6 种遭遇和 DLC 条件调用实际开战判定。先确认数据与[原版采集记录](test-results/2.0.9/extended.json)一致。检查默认一场、全部 15 个入口、去重与无效难度 | 实时读取游戏配置与资源、各阶段转换、增益归属、倒地复活及营地交互 |
+| 退出与场景 | 用六条路线的事件和终点摘要回放房主与客机的判定。补入摘要未保存的 HUD、DLC 历史和退出标记，验证缺少重试、隐藏通关、音源回收或出现异常时会失败 | 真实切场、关灯、奖励、语音和弹幕。离线回放只能检验判定脚本 |
+| 弱网、性能与弹幕 | 检查队列、乱序、丢包、切断旧连接后换房主、超时和主动离开的区别，以及双进程报告的时间对齐 | 双端接入中继、实际网络和渲染开销 |
+| 安装与打包 | 用临时样本和真实安装器模板核对内嵌 ZIP、正式 DLL、源码、清单和 SHA256。缺失、多余、篡改的依赖共用一组检查 | 真实游戏目录的安装、升级、卸载和启动 |
+
+#### 本次精简
+
+- 审查 `src/THOIFNet` 下 93 个 `*Test.cs` 文件，保留 89 个。移除皮丝早期弹幕基线、WP6 录屏辅助和两份 2.0.6 特效与道具采样。保留弹幕同步、命中、个人效果归属和商店交互等实际断言。旧版入口可查[精简前的提交](https://github.com/Qsualified/THOIFNet/commit/b7e51829b2c6584daaf6e2b400126d4907ecbc3b)。
+- 取消模拟旧版存档频繁写入的 `before` 分支，仍检查战斗中没有额外写盘。旧的基线、录屏和 `before` 参数会在启动游戏前报错。合并四处等动画才能出招的逻辑，避免把测试驱动卡住误判为 Boss 卡死。
+- 按职责保留不同入口。`Test-Game.ps1` 负责具体游戏场景，`Test-Content.ps1` 按 Boss、难度、阶段选择。`Test-HeroPair.ps1` 三轮分别覆盖异常中断、换房主恢复、换搭档隔离，共用第一轮产物。`Test-HeroModeFlow.ps1` 单独检查原版流程。
+- `Test-ImpairedNetwork.py`、`Test-WP0.ps1`、`tools/ValidationDriver` 和 `Test-Package.ps1` 只在需要真实中继、性能、画面或安装验证时选用。`Run-Demo20.ps1` 和观测日志用于演示或定位问题，不作为通过凭据。历史记录只保留当时的结论。
+
+#### 在本机复现 CI
+
+在 Windows 仓库根目录运行，需要 .NET 10 SDK、Python 3.13、PowerShell 7 和固定版本的 LiteNetLib。Git 克隆可先用 `git submodule update --init -- vendor/LiteNetLib`，发布页的完整源码包已带依赖源码。以下命令不启动游戏。
+
+```powershell
+pwsh -NoProfile -File tests/Check-GameReports.ps1
+python -m unittest discover -s tests -v
+dotnet run --project tests/THOIFNet.Tests.csproj -c Release -p:PureDotNet=true
+dotnet run --project tests/THOIFNet.Tests.csproj -c Debug -p:PureDotNet=true -p:THOIFNET_TEST=true -- --test-build-only
+```
+
+如需预览 Boss 场次，使用 `./scripts/Test-Content.ps1 -ListOnly -Boss 1,2,3,4,5,6,7,9 -Variant Both`。去掉 `-ListOnly` 并指定游戏路径会启动实机测试。
+
+#### 已有实机证据
+
+[上一轮本机双开](test-results/2.0.9/extended.json)共验收 32 项，包括地图仪 15 个入口、勇者 6 条路线、5 组效果、1 组独立控制、3 组模拟弱网和 2 组倒地或退场检查。部分路线直接设置了前置条件。使用独立测试档和不同阶段的隔离插件，未验证异地网络、完整自然解锁流程和全部效果排列。魔理沙曾有一次开场超时，同顺序复测和完整普通路线均通过，具体原因尚未确定。精简后的隔离插件只做了编译检查。正式 DLL 与[精简前构建](test-results/2.0.9/build-extended.json)一致。
+
+## 历史验证范围
+
 ### v1.2.5 本地版 · 协议 32
 
 [优化方案](PLAN-1.2.5.md)定义比较条件和通过标准。[兼容性与实测](COMPATIBILITY-1.2.5.md)说明各轮结果、取舍和失败样本。[实验摘要](test-results/1.2.5/experiments.json)按开发构建与场景保留逐局指标。所有测量均在同机隔离进程中完成，模拟网络不代表真实公网。

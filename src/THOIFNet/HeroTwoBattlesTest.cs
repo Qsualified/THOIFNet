@@ -386,10 +386,8 @@ internal static class HeroTwoBattlesTest
                         if (!a.Dead) using(a.Enter()) a.Player.InvincibleTime=3;
                     var boss=Boss.Instance;
                     if (Time.realtimeSinceStartup>limit) throw new TimeoutException("native victory");
-                    if (boss && boss.InCombat && !boss.Invincible && !boss.InvincibleStage && boss.CurHP>0 && Time.timeScale>0 && Time.realtimeSinceStartup>hitAt)
+                    if (boss && boss.InCombat && !boss.Invincible && !boss.InvincibleStage && boss.CurHP>0 && Time.timeScale>0 && RouteHitReady(hitAt))
                     {
-                        // Let native attack sounds finish loading before this controlled hit ends the stage.
-                        if (AudioMgr.m_EnemyAttackAudios.Any(source=>source && !source.clip)) { yield return null; continue; }
                         hitAt=Time.realtimeSinceStartup+2;
                         Plugin.Log.LogInfo($"S4 native hit fight={fight} stage={boss.CurrentStageIndex} hp={boss.CurHP}");
                         boss.Hit(boss.CurHP*3+100,0,999,false,type:DamageType.None);

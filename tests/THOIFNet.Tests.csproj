@@ -3,6 +3,9 @@
 <PropertyGroup Condition="'$(THOIFNET_TEST)'=='true'">
     <DefineConstants>$(DefineConstants);THOIFNET_TEST</DefineConstants>
 </PropertyGroup>
+<ItemGroup>
+    <None Update="hero-routes-1.0.99.json" CopyToOutputDirectory="PreserveNewest" />
+</ItemGroup>
 <ItemGroup><Compile Include="../src/THOIFNet/HeroPairStore.cs" Link="HeroPairStore.cs" />
 <Compile Include="../src/THOIFNet/HeroPairStartup.cs" Link="HeroPairStartup.cs" />
 <Reference Include="Newtonsoft.Json" HintPath="$(MSBuildToolsPath)/Newtonsoft.Json.dll" /></ItemGroup>

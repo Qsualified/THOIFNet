@@ -8,6 +8,28 @@ using static THOIFNet.HeroCampTest;
 
 namespace THOIFNet;
 
+internal sealed partial class HeroTrade
+{
+    internal bool ReviewGreeting=>greeting && greeting!.activeInHierarchy;
+    internal bool ReviewMealShaking=>Room.Host ? guestIdle=="餐盘震动" :
+        localOpening!=null && Time.time-focusStart>=localOpening.Delay+.18f;
+    internal object ReviewInteraction
+    {
+        get
+        {
+            var cam=Camera.main;
+            var actor=Room.Host?ActorContexts.Primary:HeroDualCamp.Guest;
+            var pos=Room.Host?actor?.Player.transform.position??Vector3.zero:Room.World.CampViewer;
+            return new { host=Room.Host, page=displayed.ToString(), busy=BusyMask, pending,
+                line=localOpening?.Greeting, bubble=ReviewGreeting, text=greetingText?greetingText!.text:null,
+                cue=currentCue?.Name, healSound=currentCue?.Heal,soundPlayed,effectPlayed, pos.x,pos.y,
+                cameraX=cam.transform.position.x,cameraY=cam.transform.position.y,size=cam.orthographicSize,
+                control=Room.Host?!Player.InTheInteraction:HeroDualCamp.Visible, roomLocked=Run.FixedView.CampCameraLocked,
+                stations=Room.World.CampStationAnimations() };
+        }
+    }
+}
+
 // The isolated driver pins a single award before departure. Damage, stage
 // changes, reward pages and final dismissal still go through native methods.
 internal static partial class HeroPhase6ObsTest
@@ -171,8 +193,7 @@ internal static partial class HeroPhase6ObsTest
                 {
                     float duration = reimu ? last ? 8f : stage == 3 ? 8.5f : 7f :
                         last || stage == 1 ? 12f : 1.8f;
-                    if (elapsed >= duration && Time.realtimeSinceStartup >= next &&
-                        !AudioMgr.m_EnemyAttackAudios.Any(source => source && !source.clip))
+                    if (elapsed >= duration && RouteHitReady(next))
                     {
                         next = Time.realtimeSinceStartup + 2;
                         if (!last || boss.InvincibleStage) boss.EnterNextStage();
@@ -207,7 +228,6 @@ internal static partial class HeroPhase6ObsTest
                             p2 = p2 && p2!.enabled ? p2.bounds.center.ToString() : "-",
                             staticOwner = ActorContexts.Resolve(Player.StateDic[State.Static]) == actor });
                     }
-                    HeroEffectsObservationTest.Sample(label);
                     if (stage == 1 || label is "s2-1" or "s3-2" or "s4-2" or "s5-2" || last && sample == 3)
                         HeroCampPresentationTest.Preview(label);
                 }
@@ -238,14 +258,12 @@ internal static partial class HeroPhase6ObsTest
         summary.Close(1);
         yield return Wait("personal cards", () => award.gameObject.activeInHierarchy &&
             PersonalBonusChoice.ArtReady(award), 25);
-        HeroItemObservationTest.Sample("cardsFirst");
         // The first-run reward tutorial is queued after the panel fades in.
         yield return new WaitForSecondsRealtime(.7f);
         yield return Wait("cards without tutorial", () => ReviewTutorialClosed() &&
             !award.CantOprate && !DynamicPanel.Instance.ExistFrame, 20);
         yield return new WaitForSecondsRealtime(.3f);
         yield return new WaitForEndOfFrame();
-        HeroItemObservationTest.Sample("cardsReady");
         HeroCampPresentationTest.Preview("cards");
         Mark("cards" + room.Host);
         yield return Wait("both cards", () => Seen("cards" + !room.Host) && !award.CantOprate, 15);

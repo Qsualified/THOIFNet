@@ -131,7 +131,7 @@ pwsh -NoProfile -File scripts/Test-Game.ps1 -GamePath $gamePath -Mode $mode -Val
 - Frontend 设置 `THOIFNET_FRONTEND_STABILITY=1`。待主机日志出现 `STABILITY start role=host`，根据脚本输出的隔离进程 PID 依次激活主机、客机窗口。由 Unity 的 `Application.isFocused` 和 Win32 前台窗口分别记录失焦证据。
 - Input 断流定点设置 `THOIFNET_STABILITY_INPUT=1`，标准 Input 测试清除此变量。
 - 双向异常断开使用 Network 和 `THOIFNET_EXPECT_DISCONNECT=1`。在客机日志出现 `Native client HUD initialized for P2` 后核对复制路径，分别终止隔离主机或客机 PID。正常 Network 模式清除此变量。故障注入在存活端检查清理状态，通用脚本仍会报告缺少被终止进程的正常标记。
-- 每轮退出后清除本轮测试的环境变量。精确超时、命令开关、进程退出码、Unity 日志 SHA256 和关键原始行见 [机器可读证据](test-results/stability-round/summary.json)。原始输出、故障日志和性能文件保存在本机 `D:/Project/Dongfang/.cache/stability-round-validation`。
+- 每轮退出后清除本轮测试的环境变量。精确超时、命令开关、进程退出码、Unity 日志 SHA256 和关键原始行见 [机器可读证据](test-results/stability-round/summary.json)。当时的原始输出、故障日志和性能文件位于项目下的 `.cache/stability-round-validation`。
 
 - 弱网 Input 使用仓库既有的 `scripts/Test-ImpairedNetwork.py` 与默认参数，单向延迟 50 ms、抖动 20 ms、随机丢包 1%、每 17 秒突发丢包 120 ms。脚本没有冻结构建参数，本次在进程启动处追加 `-PublishedPlugin` 和 `-Validation`，用下述命令复现，无需修改仓库脚本。
 

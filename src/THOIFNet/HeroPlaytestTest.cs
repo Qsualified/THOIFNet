@@ -239,7 +239,7 @@ internal static class HeroPlaytestTest
                 using(owner.Enter()) owner.Player.InvincibleTime=3;
             var boss=Boss.Instance;
             if(boss && boss.InCombat && !boss.Invincible && !boss.InvincibleStage && boss.CurHP>0 &&
-                Time.timeScale>0 && Time.realtimeSinceStartup>next && !AudioMgr.m_EnemyAttackAudios.Any(a=>a && !a.clip))
+                Time.timeScale>0 && RouteHitReady(next))
             {
                 next=Time.realtimeSinceStartup+2;
                 boss.Hit(boss.CurHP*3+100,0,999,false,type:DamageType.None);
@@ -250,7 +250,6 @@ internal static class HeroPlaytestTest
 
     internal static IEnumerator Run(NetworkSession room)
     {
-        if(Wp6PresentationTest.Enabled) Plugin.Instance.StartCoroutine(Wp6PresentationTest.Record(room));
         if(HeroInteractionTest.Enabled) yield return HeroInteractionTest.Start();
         var pair=room.Pair!;
         var saves=BaseSingleTon<SaveManager>.Instance;

@@ -47,12 +47,18 @@ if evidence["Version"] != version or evidence["Protocol"] != protocol or evidenc
 production_builds = [entry for entry in evidence["Build"] if entry["Mode"] == "default"]
 if len(production_builds) != 1:
     raise ValueError("Verification evidence needs exactly one default build")
+production = production_builds[0]
+if production["THOIFNET_TEST"] is not False or production["ModSha256"] != dll_hash:
+    raise ValueError("Default build must identify the production plugin")
 litenetlib_hash = hashlib.sha256((build / "LiteNetLib.dll").read_bytes()).hexdigest()
-if production_builds[0]["LiteNetLibSha256"] != litenetlib_hash:
+if production["LiteNetLibSha256"] != litenetlib_hash:
     raise ValueError("LiteNetLib.dll SHA256 does not match the verified default build")
 for name, expected in evidence["Sources"].items():
     if hashlib.sha256((root / name).read_bytes()).hexdigest() != expected:
         raise ValueError("Source differs from the verified DLL build: " + name)
+for name, expected in evidence["VerificationAndPackagingInputs"].items():
+    if hashlib.sha256((root / name).read_bytes()).hexdigest() != expected:
+        raise ValueError("Verification or packaging input changed: " + name)
 statuses = {"待复现", "修复中", "待验证", "已通过", "复测失败"}
 issues = [line.split("|")[1:-1] for line in progress_text.splitlines() if line.startswith("| ")]
 issues = [[cell.strip() for cell in row] for row in issues if len(row) == 8 and row[2].strip() == version]
@@ -121,7 +127,8 @@ with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as archive:
                      compress_type=zipfile.ZIP_DEFLATED)
 
 with zipfile.ZipFile(sources, "w", zipfile.ZIP_DEFLATED) as archive:
-    for name in ("README.md", "CHANGELOG.md", "THIRD_PARTY.md", "LICENSE", ".gitignore", "Directory.Build.props"):
+    for name in ("README.md", "CHANGELOG.md", "THIRD_PARTY.md", "LICENSE", ".gitignore", "Directory.Build.props",
+                 ".gitmodules", ".github/workflows/ci.yml"):
         archive.write(root / name, name)
     for directory in ("src", "tests", "scripts", "licenses", "tools/ValidationDriver", "vendor/LiteNetLib"):
         for file in sorted((root / directory).rglob("*")):
@@ -177,6 +184,10 @@ manifest = {
         for file in (installer, package, sources, build / "THOIFNet.dll", build / "LiteNetLib.dll")
     ],
 }
-(output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+manifest_path = output / "manifest.json"
+manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+with (output / "SHA256SUMS.txt").open("w", encoding="ascii", newline="\n") as sums:
+    for file in (installer, package, sources, manifest_path):
+        sums.write(f"{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.name}\n")
 for file in (installer, package, sources):
     print(str(file) + " (" + str(file.stat().st_size) + " bytes)")

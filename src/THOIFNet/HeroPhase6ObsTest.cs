@@ -1524,7 +1524,6 @@ internal static partial class HeroPhase6ObsTest
         Record("mealReady", new { room.Host, original, p2.HeroHp, visible = Visible(),
             panel = BattlePanel.Instance.gameObject.activeInHierarchy, bag = UIMgr.Instance.TempPlayerUI3.activeInHierarchy });
         Check(!Visible(), "previous HUD expired");
-        if (reviewAward == 6) HeroItemObservationTest.Sample("beforeMeal");
         Mark("meal" + room.Host);
         yield return Wait("meal on both sides", () => Seen("meal" + !room.Host), 8);
         if (!room.Host) t.Request(TradeOp.Open, 3010);
@@ -1537,7 +1536,6 @@ internal static partial class HeroPhase6ObsTest
                 yield return new WaitForEndOfFrame();
                 if(sampled || !t.ReviewMealShaking) continue;
                 sampled=true;
-                HeroItemObservationTest.Sample("shake");
                 HeroCampPresentationTest.Preview("gesture");
             }
         }
@@ -1546,13 +1544,11 @@ internal static partial class HeroPhase6ObsTest
         {
             yield return new WaitForSeconds(.15f);
             yield return new WaitForEndOfFrame();
-            HeroItemObservationTest.Sample("takeoff");
             Record("reviewStation",t.ReviewInteraction);
         }
         yield return new WaitForSeconds(1.35f);
         yield return new WaitForEndOfFrame();
         HeroCampPresentationTest.Preview("meal");
-        if (reviewAward == 6) HeroItemObservationTest.Sample("afterMeal");
         var tips = UnityEngine.Object.FindObjectsByType<AutoAdjustAn>(FindObjectsSortMode.None);
         int hpTips = tips.Count(n => n.name == HoreModeSettings.Instance.Hp.name + "(Clone)");
         int bonusTips = tips.Count(n => n.name == HoreModeSettings.Instance.SnowflakeFragment.name + "(Clone)");
@@ -1754,8 +1750,7 @@ internal static partial class HeroPhase6ObsTest
                 if (!actor.Dead) using (actor.Enter()) actor.Player.InvincibleTime = 3;
             var boss = Boss.Instance;
             if (room.Host && boss && boss.InCombat && !boss.Invincible && !boss.InvincibleStage && boss.CurHP > 0 &&
-                Time.timeScale > 0 && Time.realtimeSinceStartup > nextHit &&
-                !AudioMgr.m_EnemyAttackAudios.Any(source => source && !source.clip))
+                Time.timeScale > 0 && RouteHitReady(nextHit))
             {
                 nextHit = Time.realtimeSinceStartup + 2;
                 Record("Boss.Hit", new { boss.CurHP });

@@ -216,6 +216,18 @@ class RelaySession:
         return {name: direction.report() for name, direction in self.directions.items()}
 
 
+def timeout_cut_roles(data):
+    """Count only timeouts observed after arming the cut, never a voluntary leave."""
+    roles = []
+    for side in data or []:
+        markers = side["Markers"]
+        armed = next((i for i, line in enumerate(markers) if '"name":"timeoutCut"' in line), None)
+        if (armed is not None and not any('"name":"guestLeave"' in line for line in markers) and
+                any(line.rstrip().endswith("Peer disconnected: Timeout") for line in markers[armed + 1:])):
+            roles.append(side["Role"])
+    return roles
+
+
 def main():
     args, links = parse_args()
     root = Path(__file__).resolve().parent.parent
@@ -318,7 +330,8 @@ def main():
             process.wait()
     stats = initial.stats()
     data = json.loads(game_report.read_text(encoding="utf-8-sig")) if game_report.exists() else None
-    report = {"GamePassed": process.returncode == 0 and data is not None and relay_error is None,
+    report = {"GamePassed": (process.returncode == 0 and bool(data) and relay_error is None and
+                             all(direction["forwarded"] > 0 for direction in stats.values())),
               "Mode": args.mode, "ClosedEndpointIcmp": initial.icmp_resets,
               "RelayError": str(relay_error) if relay_error else None,
               "Profile": args.profile, "Parameters": {key: asdict(link) for key, link in links.items()},
@@ -326,8 +339,7 @@ def main():
     if args.mode == "HeroCamp" and env.get("THOIFNET_PHASE6_OBS") == "1":
         report["Phase6Scenario"] = env.get("THOIFNET_PHASE6_SCENARIO")
         report["GamePassed"] = (report["GamePassed"] and
-                                all(direction["forwarded"] > 0 for direction in stats.values()) and
-                                {side["Role"] for side in data} == {"host", "client"} and
+                                sorted(side["Role"] for side in data) == ["client", "host"] and
                                 all(side["Passed"] and any("HERO CAMP PASS Phase6Obs" in line
                                                           for line in side["Markers"]) for side in data))
     if args.relay_reconnect:
@@ -343,13 +355,7 @@ def main():
     if args.timeout_cut:
         for name, direction in initial.directions.items():
             stats[name]["cut_dropped"] = direction.cut_dropped
-        timeout_roles = []
-        for side in data or []:
-            markers = side["Markers"]
-            armed = next((i for i, line in enumerate(markers) if '"name":"timeoutCut"' in line), None)
-            if (armed is not None and not any('"name":"guestLeave"' in line for line in markers) and
-                    any(line.rstrip().endswith("Peer disconnected: Timeout") for line in markers[armed + 1:])):
-                timeout_roles.append(side["Role"])
+        timeout_roles = timeout_cut_roles(data)
         report["TimeoutCut"] = {"Marker": cut_marker.name, "Applied": cut_at is not None,
                                 "AfterSeconds": cut_at - started if cut_at is not None else None,
                                 "TimeoutRoles": timeout_roles}

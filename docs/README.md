@@ -13,7 +13,7 @@
 ## 二、长期保留的技术文档
 
 - [DESIGN.md](DESIGN.md)：实现说明与模块边界。
-- [NETWORK.md](NETWORK.md) 说明 **v2.0.9 候选版 · 协议 39** 的联机变化、手账房间、接入方式与首营地图仪。
+- [NETWORK.md](NETWORK.md) 说明 **v2.0.9 正式版 · 协议 39** 的联机变化、手账房间、接入方式与首营地图仪。
 - [NATIVE-REUSE-1.1.0.md](NATIVE-REUSE-1.1.0.md) 记录原版图鉴手账、暂停选项与首营切换，以及早期原型观察。
 - [EQUIPMENT.md](EQUIPMENT.md)：装备与配装实现。
 - [../THIRD_PARTY.md](../THIRD_PARTY.md)：第三方组件与许可。
@@ -22,6 +22,7 @@
 
 当前证据保留本地入口，历史证据使用固定归档链接，只包含文件名、哈希与检查结果，不分发私人存档或反编译的游戏源码。
 
+- [2.0.9 双端实机及模拟弱网](test-results/2.0.9/extended.json)覆盖 32 项定向检查。见[测试精简与 CI 范围](VALIDATION.md)。
 - [2.0.9 地图仪失败与等待](COMPATIBILITY-2.0.9.md)说明自爆后两端的画面、房主的选择和边界条件，附[构建记录](test-results/2.0.9/build.json)和[定向验证](test-results/2.0.9/verification.json)。
 - [2.0.8 河童工厂](COMPATIBILITY-2.0.8.md)说明自爆判负、重试与复活的区别，以及双轨镜头和炮管朝向，附[构建记录](test-results/2.0.8/build.json)和[定向验证](test-results/2.0.8/verification.json)。
 - [2.0.7 营地互动与选牌字体](COMPATIBILITY-2.0.7.md)记录个人镜头、商店问候和餐车动画，附[构建记录](test-results/2.0.7/build.json)和[隔离双开结果](test-results/2.0.7/verification.json)。

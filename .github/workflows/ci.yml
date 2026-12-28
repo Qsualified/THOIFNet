@@ -1,37 +1,44 @@
 name: CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   assertions:
+    name: Offline regression checks
     runs-on: windows-latest
+    timeout-minutes: 12
     env:
       PYTHONUTF8: '1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
-          submodules: true
           persist-credentials: false
-      - uses: actions/setup-dotnet@v4
+      - name: Fetch the pinned transport library
+        run: git submodule update --init --depth 1 -- vendor/LiteNetLib
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      # Unity render history and Spine assertions require the game assemblies.
-      # Run the full C# project locally without PureDotNet using a licensed game install.
-      - name: Build and run pure .NET assertions
-        shell: pwsh
-        run: |
-          dotnet build tests/THOIFNet.Tests.csproj -c Debug -p:PureDotNet=true --nologo
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet run --project tests/THOIFNet.Tests.csproj -c Debug -p:PureDotNet=true --no-build
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet build tests/THOIFNet.Tests.csproj -c Release -p:PureDotNet=true --nologo
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet run --project tests/THOIFNet.Tests.csproj -c Release -p:PureDotNet=true --no-build
-      - name: Run Python tests including packaging provenance
+
+      - name: Check Boss batches and replay game reports
+        run: pwsh -NoProfile -File tests/Check-GameReports.ps1
+      - name: Check network simulation, reports and package integrity
         run: python -m unittest discover -s tests -v
+      - name: Check protocol, Hero routes, timing and pair storage
+        run: dotnet run --project tests/THOIFNet.Tests.csproj -c Release -p:PureDotNet=true
+      - name: Check messages enabled only in isolated test builds
+        run: dotnet run --project tests/THOIFNet.Tests.csproj -c Debug -p:PureDotNet=true -p:THOIFNET_TEST=true -- --test-build-only

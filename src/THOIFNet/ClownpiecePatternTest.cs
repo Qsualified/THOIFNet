@@ -1251,6 +1251,41 @@ internal static partial class ClownpiecePatternTest
         return null;
     }
 
+    // Read-only snapshot of TargetBuffer.TargetTransStack top at PointShoot time. WaveShootInteral
+    // reads the stack directly (Peek) when tracking is enabled, bypassing CoopTargetPatch.GetTarget.
+    private static object? DescribeTargetStack(CommonRangeEmitter emitter,out float trackingAngleDeg,out Vector2 topPos,out bool hasTop)
+    {
+        trackingAngleDeg=0f;topPos=default;hasTop=false;
+        if(ReadMember(emitter,"_targetId") is not EnumTargetId id) return null;
+        if(!TargetBuffer.TargetTransStack.TryGetValue(id,out var stack) || stack==null)
+            return new {targetId=id.ToString(),present=false};
+        if(stack.Count==0) return new {targetId=id.ToString(),present=true,depth=0};
+        var top=stack.Peek();
+        if(top==null) return new {targetId=id.ToString(),present=true,depth=stack.Count,topNull=true};
+        var offset=ReadMember(emitter,"_shootOffset") is Vector3 o?o:Vector3.zero;
+        var dir=(Vector2)(top.position+offset-emitter.transform.position);
+        trackingAngleDeg=Vector2.SignedAngle(Vector2.right,dir);
+        topPos=top.position;hasTop=true;
+        var names=new List<string>();
+        foreach(var t in stack) if(names.Count<4) names.Add(t!=null?t.name:"null");
+        return new {
+            targetId=id.ToString(),present=true,depth=stack.Count,topName=top.name,
+            topPos=new[]{top.position.x,top.position.y},
+            offset=new[]{offset.x,offset.y},
+            prejudgment=ReadMember(emitter,"_isPrejudgmentEnable"),
+            trackingAngle=trackingAngleDeg,
+            stackNames=names.ToArray()
+        };
+    }
+
+    private static float MidAngle(float a,float b)
+    {
+        float ra=a*Mathf.Deg2Rad,rb=b*Mathf.Deg2Rad;
+        float x=Mathf.Cos(ra)+Mathf.Cos(rb),y=Mathf.Sin(ra)+Mathf.Sin(rb);
+        if(Mathf.Abs(x)<0.0001f && Mathf.Abs(y)<0.0001f) return Mathf.DeltaAngle(0f,(a+b)*0.5f);
+        return Mathf.Atan2(y,x)*Mathf.Rad2Deg;
+    }
+
     private static ushort EmitterSlotFor(int emitterId)
     {
         if(!emitterSlots.TryGetValue(emitterId,out var slot))
@@ -1379,8 +1414,8 @@ internal static partial class ClownpiecePatternTest
             wave.LastCallStep=currentStep;
             wave.LastAngle=__0;
             wave.PointAngles[index]=__0;
-            wave.RangeCenter=ClownpieceBaselineTest.MidAngle(wave.FirstAngle,__0);
-            var stack=ClownpieceBaselineTest.DescribeTargetStack(__instance,out float trackingAngle,out var topPos,out bool hasTop);
+            wave.RangeCenter=MidAngle(wave.FirstAngle,__0);
+            var stack=DescribeTargetStack(__instance,out float trackingAngle,out var topPos,out bool hasTop);
             if(stack!=null)
             {
                 if(wave.TargetStackCalls==0)

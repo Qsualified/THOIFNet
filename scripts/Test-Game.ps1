@@ -18,6 +18,12 @@ param(
     [switch]$FastBoot
 )
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'GameTestReport.ps1')
+# Never turn a retired comparison into a passing run of a different scenario.
+if($env:THOIFNET_CLOWNPIECE_BASELINE -eq '1' -or $env:THOIFNET_WP6_PRESENTATION -eq '1' -or
+    $env:THOIFNET_BATTLE_SAVE_AUDIT -eq 'before') {
+    throw 'Retired diagnostic requested. See docs/VALIDATION.md for the archived test drivers.'
+}
 $pilotRun=$Mode -eq 'Network' -and $env:THOIFNET_MOVEMENT_PILOT -eq '1' -and !$Benchmark -and !$Validation
 if($FastBoot -and !$pilotRun) {throw 'FastBoot requires an isolated Network movement pilot without benchmarking or validation'}
 $projectRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -32,7 +38,8 @@ $buildDir=Join-Path $projectRoot 'src\THOIFNet\bin-test'
 if($PublishedPlugin) {$buildDir=(Resolve-Path -LiteralPath $PublishedPlugin).Path}
 else {
     # These runs drive *Test.cs hooks, so the test configuration is required.
-    dotnet build (Join-Path $projectRoot 'src\THOIFNet\THOIFNet.csproj') -c Release --nologo -t:Rebuild -p:THOIFNET_TEST=true -o $buildDir
+    $managed=Join-Path $dataDir.FullName 'Managed'
+    dotnet build (Join-Path $projectRoot 'src\THOIFNet\THOIFNet.csproj') -c Release --nologo "-p:GameManaged=$managed" -p:THOIFNET_TEST=true -o $buildDir
     if($LASTEXITCODE -ne 0) {throw 'Build failed'}
 }
 if($Validation) {
@@ -61,35 +68,6 @@ if($CampStop -eq 'Route') {$env:THOIFNET_ROUTE=$HeroRoute}
 if($DisconnectRole -and $Mode -ne 'Network') {throw 'DisconnectRole requires the Network scenario'}
 if($DisconnectRole) {$env:THOIFNET_EXPECT_DISCONNECT='1';$env:THOIFNET_DISCONNECT_PAUSED='1'}
 if($CampStop -in @('EndCrash','EndRecover','EndHostCrash') -and !$PairProfiles) {throw 'Decision crash and recovery need the same PairProfiles directory'}
-# The supported game emits this native menu sprite error at startup. Retain it in the report.
-$nativeMenuSprite='^(?:UnityEngine\.AddressableAssets\.)?InvalidKeyException: .*Key=Assets/AddressableAssets/Atlas/AutoCopiedSprites/解锁强度点\.png, Type=UnityEngine\.Sprite$'
-function Get-GameLogErrors([string]$Log) {
-    $started=$false
-    foreach($line in ($Log -split '\r?\n')) {
-        if($line -match 'ISOLATED TEST START|Starting isolated cooperative|LOADOUTTEST START|HERO CAMP wait pair') {$started=$true}
-        if(!$started -and $line -match $nativeMenuSprite) {
-            [pscustomobject]@{Category='NativeMenuSprite';Line=$line;Fatal=$false}
-        } elseif((($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'warm-fault') -or
-                 ($Mode -eq 'Network' -and $env:THOIFNET_MOVEMENT_PILOT -eq '1' -and $env:THOIFNET_MOVEMENT_CASE -eq 'recovery')) -and
-                 $line -match '^\[Error\s*:.*\] Equipment warmup failed: System\.InvalidOperationException: WP1 injected nested equipment preload failure$') {
-            [pscustomobject]@{Category='ExpectedEquipmentFault';Line=$line;Fatal=$false}
-        } elseif($CampStop -eq 'Expedition' -and $bossReturnFault -and
-                 $line -match ('^\[Error\s*:.*\] Boss return to camp failed: '+$bossReturnFault+'$')) {
-            [pscustomobject]@{Category='ExpectedBossReturnFault';Line=$line;Fatal=$false}
-        } elseif($line -match 'stage failed:|ExitRoom failed:|Cooperative leave timed out') {
-            [pscustomobject]@{Category='StageOrCleanup';Line=$line;Fatal=$true}
-        } elseif($line -match '^\[(?:Error|Fatal)\s*:|PATCHFAIL|HarmonyException|Isolated verification aborted|Error loading \[THOIFNet|Failed to load.*THOIFNet|Rejected network packet:|Battle visual was not preloaded') {
-            [pscustomobject]@{Category='LoggedError';Line=$line;Fatal=$true}
-        } elseif($line -match '^\s*(?:[\w+]+\.)*\w*(?:Exception|Error):') {
-            [pscustomobject]@{Category='Exception';Line=$line;Fatal=$true}
-        }
-    }
-}
-$bossReturnFault=switch($env:THOIFNET_EXPEDITION_SCENARIO) {
-    'boss-fault-timeout' {'System\.TimeoutException: Expedition return did not finish loading A999'}
-    'boss-fault-load' {'System\.IO\.IOException: WP1 injected asynchronous camp load failure'}
-    'boss-fault-bindings' {'System\.InvalidOperationException: WP1 injected CheckBindings failure'}
-}
 $injectedDisconnect=$false
 $injectedKills=@()
 $processes=@()
@@ -214,7 +192,7 @@ $deadline=(Get-Date).AddSeconds($TimeoutSeconds)
 while(@($processes | Where-Object {-not $_.HasExited}).Count -gt 0 -and (Get-Date) -lt $deadline) {
     foreach($testRoot in $testRoots) {
         $startupLog=Get-Content -Encoding utf8 -LiteralPath (Join-Path $testRoot 'unity.log') -Raw
-        if(@((Get-GameLogErrors $startupLog) | Where-Object Fatal).Count) {$hasErrors=$true;break}
+        if(@((Get-GameLogErrors $startupLog $Mode $CampStop) | Where-Object Fatal).Count) {$hasErrors=$true;break}
     }
     if($hasErrors) {break}
     if($CampStop -eq 'EndHostCrash' -and !$injectedDisconnect -and
@@ -256,7 +234,7 @@ $report=for($i=0;$i -lt $processes.Count;$i++) {
     $installedRoot=$testGameRoots[$i]
     $log=Get-Content -Encoding utf8 -LiteralPath (Join-Path $testRoot 'unity.log') -Raw
     $markers=@([regex]::Matches($log,'(?m)^\[(?:Info|Warning|Error)[^\r\n]*THOIFNet[^\r\n]*\r?$') | ForEach-Object Value)
-    $errors=@(Get-GameLogErrors $log)
+    $errors=@(Get-GameLogErrors $log $Mode $CampStop)
     $fatal=@($errors | Where-Object Fatal)
     $runRoot=Join-Path $installedRoot 'THOIFNet-TestSave'
     $run=if(Test-Path -LiteralPath $runRoot) {
@@ -264,111 +242,14 @@ $report=for($i=0;$i -lt $processes.Count;$i++) {
             Where-Object CreationTimeUtc -ge $testStartedAt | Sort-Object CreationTimeUtc -Descending | Select-Object -First 1
     }
     $role=$roles[$i]
-    $expectedExit=0
-    $completion=@()
-    $cleanup=@()
-    if($DisconnectRole) {
-        if($role -eq $DisconnectRole) {$completion=@('CONSOLIDATION DISCONNECT ARMED');$expectedExit=$null}
-        else {$completion=@('DISCONNECT CLEANUP PASS.*pauseCleared=True')}
-    } elseif($Mode -eq 'HeroPair') {
-        if($PairRound -eq 'AB') {$completion=@('HERO PAIR AB CRASH ARMED');$expectedExit=$null}
-        else {$completion=@("HERO PAIR $PairRound PASS")}
-    } elseif($CampStop -eq 'EndCrash') {
-        $completion=@('S6 DECISION CRASH ARMED');$expectedExit=$null
-    } elseif($CampStop -eq 'EndHostCrash') {
-        if($role -eq 'host') {$completion=@('S6 HOST CRASH ARMED');$expectedExit=$null}
-        else {$completion=@('HERO CAMP PASS pending after host crash')}
-    } elseif($Validation -and $ValidationScenario -eq 'room') {
-        $completion=@('ROOMTEST PASS return to preparation, switch Boss, new epoch, leave and restore')
-        if($role -eq 'host') {$completion+='ROOMTEST PASS held shooting resumes after pause'}
-    } elseif($env:THOIFNET_CONSOLIDATION -and $Mode -notin @('Smoke','Dual','Loadout','HeroCamp','HeroLifecycle')) {
-        $completion=@('CONSOLIDATION COMPLETE')
-        $cleanup=@('CONSOLIDATION LEAVE PASS')
-    } else {
-        $completion=@(switch($Mode) {
-            'Smoke' {'SMOKETEST main menu ready'}
-            'Dual' {'DUALTEST HP P1='}
-            'Loadout' {'LOADOUTTEST PASS'}
-            'Frontend' {'FRONTENDTEST PASS'}
-            'Lobby' {
-                if($role -eq 'third') {'LOBBY PASS third connection rejected on a full room'}
-                else {
-                    if($role -eq 'host') {'LOBBY PASS room leave returns to the main menu like pause leave'}
-                    'LOBBY PASS room page closes and native camp loads'
-                    'LOBBY PASS pause settings toggle outlines independently'
-                    'LOBBY PASS both clients leave camp safely'
-                    'LOBBY PASS failed leave keeps both room entry paths locked'
-                }
-            }
-            'HeroCamp' {
-                'HERO CAMP PASS'
-                if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'warm-fault') {
-                    'F02 WARMUP RECOVERY PASS'
-                }
-                if($CampStop -eq 'Expedition' -and $bossReturnFault) {
-                    'F03 BOSS RETURN '+$env:THOIFNET_EXPEDITION_SCENARIO.Substring('boss-fault-'.Length)+' PASS'
-                }
-                if($CampStop -eq 'Compass') {
-                    'camp 2 native unequip succeeds without combat alert'
-                    'camp 2 native equip succeeds without combat alert'
-                }
-                if($CampStop -eq 'Expedition' -and (!$env:THOIFNET_EXPEDITION_SCENARIO -or $env:THOIFNET_EXPEDITION_SCENARIO -eq 'rounds')) {
-                    1..8 | ForEach-Object { "HERO EXPEDITION ROUND PASS boss=\d+ round=$_\b" }
-                    4..8 | ForEach-Object { "HERO EXPEDITION RESUME PASS round=$_\b" }
-                }
-                if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'elevator') {
-                    if($env:THOIFNET_WP0 -eq 'expedition' -and $env:THOIFNET_WP3_BOSS) {
-                        'HERO CAMP PASS WP3 projectile expedition'
-                    } else {
-                        'HERO CAMP checked post-Boss elevator reached visible first-floor combat'
-                        if($env:THOIFNET_WP0 -ne 'expedition') {
-                            'HERO CAMP checked post-Boss elevator accepts local movement'
-                            if($role -eq 'host') {"HERO CAMP checked post-Boss elevator accepts both players' fire"}
-                        }
-                        'HERO CAMP PASS Expedition elevator'
-                    }
-                }
-                if($CampStop -eq 'Expedition' -and $env:THOIFNET_EXPEDITION_SCENARIO -eq 'polish') {
-                    'HERO CAMP PASS Expedition polish'
-                }
-            }
-            'HeroLifecycle' {'HERO LIFECYCLE PASS'}
-            default {
-                if($role -eq 'client') {'NETTEST client passed=True'}
-                switch($Mode) {
-                    'Flow' {if($role -eq 'host') {'FLOWTEST COMPLETE'}}
-                    'Content' {if($role -eq 'host') {'CONTENTTEST COMPLETE'}}
-                    'Equipment' {if($role -eq 'host') {'EQUIPMENTTEST COMPLETE'}}
-                    'Response' {'RESPONSETEST '+$role.ToUpperInvariant()+' PASS'}
-                    'MotionShadow' {'MOTION SHADOW '+$role.ToUpperInvariant()+' PASS'}
-                    'FireStartup' {'FIRE STARTUP '+$role.ToUpperInvariant()+' PASS'}
-                    'Input' {if($role -eq 'host') {'INPUTTEST COMPLETE'}}
-                    'Visual' {if($role -eq 'host') {'VISUALTEST COMPLETE'}}
-                    'Laser' {if($role -eq 'host') {'LASERTEST COMPLETE'}}
-                }
-            }
-        })
-        $cleanup=@(switch($Mode) {
-            'Frontend' {'FRONTENDTEST EXIT READY'}
-            {$_ -in @('Network','Flow','Equipment','Response','MotionShadow','FireStartup','Input','Visual','Laser','Content')} {"NETTEST $role cleanup completed"}
-        })
-        if($env:THOIFNET_REVIVE_PAUSE_MENU -eq '1') {
-            if($role -eq 'host') {
-                $completion+=@('REVIVEAUDIT PAUSE OWNER PASS P1','REVIVEAUDIT PAUSE OWNER PASS P2','REVIVEAUDIT HOST COMPLETE',
-                    'JUMP result edge=\d+ status=Accepted mode=Jump')
-            } else {
-                $completion+=@('REVIVEAUDIT guest spectator hiddenMs=','REVIVEAUDIT guest movement replicaMs=','REVIVEAUDIT guest sprint renderMs=','REVIVEAUDIT guest jump-visible ms=')
-            }
-        }
-    }
-    if($null -ne $expectedExit) {$cleanup+=@('ISOLATED TEST QUIT')}
-    $missing=@(($completion+$cleanup) | Where-Object {$log -notmatch $_})
     $process=$processes[$i]
-    $exitPassed=if($null -eq $expectedExit) {$i -in $injectedKills -and $process.ExitCode -ne 0} else {$process.ExitCode -eq $expectedExit}
+    $outcome=Get-GameTestOutcome -Log $log -Mode $Mode -Role $role -ExitCode $process.ExitCode `
+        -InjectedKill ($i -in $injectedKills) -CampStop $CampStop -HeroRoute $HeroRoute -PairRound $PairRound `
+        -DisconnectRole $DisconnectRole -Validation:$Validation -ValidationScenario $ValidationScenario
     [ordered]@{Role=$role;Directory=$testRoot;GameRoot=$installedRoot;Markers=$markers;Errors=$errors;
         BattleErrors=@($fatal | ForEach-Object Line);LatestRun=$run.FullName;Timeout=$timedOut;
-        ExitCode=$process.ExitCode;ExitPassed=$exitPassed;ExpectedFaultInjection=$null -eq $expectedExit;
-        MissingMarkers=$missing;FormalSaveGuard=$guardRoot}
+        ExitCode=$process.ExitCode;ExitPassed=$outcome.ExitPassed;ExpectedFaultInjection=$outcome.ExpectedFaultInjection;
+        MissingMarkers=$outcome.MissingMarkers;FormalSaveGuard=$guardRoot}
 }
 if(!$ReportPath) {
     $reportName=$Mode.ToLowerInvariant()

@@ -20,6 +20,17 @@ void Reject(Action action,string name)
     throw new Exception("FAIL: "+name+" was accepted");
 }
 var writer=new NetDataWriter();
+#if THOIFNET_TEST
+TestBuildChecks();
+if (args is ["--test-build-only"])
+{
+    Console.WriteLine("PASS: "+assertions+" test-only protocol assertions");
+    return;
+}
+#else
+if (args is ["--test-build-only"])
+    throw new InvalidOperationException("--test-build-only requires -p:THOIFNET_TEST=true");
+#endif
 if (args is ["--hero-packets"])
 {
     HeroCombatSyncChecks(packetsOnly:true);
@@ -479,11 +490,29 @@ Check(Math.Abs(poseHistory.Observe(1.31f,1.32f).FrozenMs-50)<.01f,"freeze starts
 poseHistory.Clear();
 Check(!poseHistory.Ready && poseHistory.LatestTime==0 && poseHistory.Observe(2,2).HistorySpanMs==0,"cleared history hides previous life");
 
+bool Near(float actual,float expected)=>Math.Abs(actual-expected)<.001f;
+var critical60Hz=new PoseHistory<int>(PoseHistory.CriticalCapacity);
+var ordinary60Hz=new PoseHistory<int>(PoseHistory.OrdinaryCapacity);
+var ordinary20Hz=new PoseHistory<int>(PoseHistory.OrdinaryCapacity);
+int beforeOldest16=0,beforeOldest8=0;
+for(var i=0;i<120;i++)
+{
+    float now=i/60f;
+    critical60Hz.Store(now,i);
+    ordinary60Hz.Store(now,i);
+    if(i%3==0) ordinary20Hz.Store(now,i);
+    if(i<15) continue;
+    if(critical60Hz.Observe(now-.180f,now).BeforeOldest) beforeOldest16++;
+    if(ordinary60Hz.Observe(now-.180f,now).BeforeOldest) beforeOldest8++;
+}
+Check(Near(critical60Hz.Observe(1.8f,2).HistorySpanMs,250) && beforeOldest16==0 &&
+    beforeOldest8==105,"60 Hz: 16 slots span 250 ms and cover all 105 frames at 180 ms playback");
+Check(Near(ordinary20Hz.Observe(1.8f,2).HistorySpanMs,350),"20 Hz: eight slots span 350 ms");
+
 #if THOIFNET_GAME_ASSERTIONS
 RenderPose TestPose(float x,string sprite)=>new() {Position=new UnityEngine.Vector3(x,0,0),
     Rotation=UnityEngine.Quaternion.identity,AnimationId=1,AnimationTime=x,Sprite=sprite,
     Active=true,Visible=true,FlipX=x>0,FlipY=x<0,Loop=true,Particles=1};
-bool Near(float actual,float expected)=>Math.Abs(actual-expected)<.001f;
 Check(new PoseBuffer().Capacity==8,"default render history has eight slots");
 foreach(var capacity in new[]{3,8,16})
 {
@@ -543,23 +572,6 @@ oneSlot.Push(1,TestPose(1,"first"));oneSlot.Push(2,TestPose(2,"second"));
 Check(oneSlot.Sample(0).Position.x==2 && oneSlot.Sample(100).Position.x==2 &&
     oneSlot.SpriteAt(0)=="second","single-slot ring keeps latest without extrapolating");
 
-var critical60Hz=new PoseBuffer(16);
-var ordinary60Hz=new PoseBuffer(8);
-var ordinary20Hz=new PoseBuffer(8);
-int beforeOldest16=0,beforeOldest8=0;
-for(var i=0;i<120;i++)
-{
-    float now=i/60f;
-    critical60Hz.Push(now,default);
-    ordinary60Hz.Push(now,default);
-    if(i%3==0) ordinary20Hz.Push(i/60f,default);
-    if(i<15) continue;
-    if(critical60Hz.Observe(now-.180f,now).BeforeOldest) beforeOldest16++;
-    if(ordinary60Hz.Observe(now-.180f,now).BeforeOldest) beforeOldest8++;
-}
-Check(Near(critical60Hz.Observe(1.8f,2).HistorySpanMs,250) && beforeOldest16==0 &&
-    beforeOldest8==105,"60 Hz: 16 slots span 250 ms and cover all 105 frames at 180 ms playback");
-Check(Near(ordinary20Hz.Observe(1.8f,2).HistorySpanMs,350),"20 Hz: eight slots span 350 ms");
 var previousPose=TestPose(1,"allocated at setup");
 var allocationBuffer=new PoseBuffer(16);
 for(var pass=0;pass<2;pass++)
@@ -1021,19 +1033,12 @@ foreach(var continuousFirst in new[]{false,true})
 {
     var timeline=new SpriteTimeline();
     timeline.Reset(8,"initial");
-#if THOIFNET_GAME_ASSERTIONS
-    var poses=new PoseBuffer();
-    poses.Push(9,new RenderPose {Sprite="initial"});
-#endif
     writer.Reset();Protocol.WriteVisual(writer,17,30,0,1,9,"target");
     var visual=Protocol.ReadVisual(new NetDataReader(writer.CopyData()));
     Check(visual==(17u,30u,(ushort)0,1u,9f,"target"),"Visual carries epoch, life, node, revision and host time");
     Check(timeline.Push(visual.Revision,visual.Time,visual.Sprite,12),"late Visual queues without another snapshot");
     Check(timeline.Sample(8.99f)=="initial" && timeline.Sample(9)=="target",
         "independent sprite playback switches a stationary entity at the effective time");
-#if THOIFNET_GAME_ASSERTIONS
-    Check(poses.Sample(9).Sprite=="initial","sprite playback leaves the render pose unchanged");
-#endif
     Check(ReplicaPresentation.SpriteReady(true,true,timeline.Sample(9),"target"),"real target remains the first-frame sprite criterion");
     Check(!timeline.Push(1,9,"duplicate",12) && !timeline.Push(0,10,"old",12),"duplicate and old revisions are ignored");
     writer.Reset();Protocol.WriteVisual(writer,17,30,0,2,10,"");
@@ -1144,9 +1149,6 @@ Check(Protocol.RegularSnapshotBudget(0,0,1000,true)==2000 && Protocol.RegularSna
 Check((byte)Message.HudValues==66 && (byte)Message.HudAppearance==67 &&
     Protocol.ValidDelivery(Message.HudValues,0,DeliveryMethod.Unreliable) &&
     Protocol.ValidDelivery(Message.HudAppearance,0,DeliveryMethod.ReliableOrdered),"HUD values and assets use distinct routes");
-#if THOIFNET_TEST
-Check(Protocol.ValidDelivery(Message.TestHudPositions,0,DeliveryMethod.Unreliable),"test HUD positions use latest-only delivery");
-#endif
 Check((byte)Message.HeroCombatPose == 73 && (byte)Message.HeroCombatSync == 74, "Hero real-time IDs");
 foreach (var kind in new[] { Message.HeroCombatPose, Message.HeroCombatSync })
 {
@@ -1587,23 +1589,7 @@ foreach (var type in new[]{Message.HeroCombatInit,Message.HeroCombatReady,Messag
             Check(Protocol.ValidDelivery(type,channel,delivery)==
                 (channel==Protocol.ControlChannel && delivery==DeliveryMethod.ReliableOrdered),"Hero route "+type);
 }
-#if THOIFNET_TEST
-Check((byte)Message.MovementControl==75 && (byte)Message.MovementPose==76 &&
-    (byte)Message.PatternStart==77 && (byte)Message.PatternEnd==78 &&
-    (byte)Message.ClownpieceDerived==79 && (byte)Message.ClownpieceProxy==80,"pilot message IDs");
-foreach(var type in new[]{Message.MovementControl,Message.ClownpieceProxy})
-    Check(Protocol.ValidDelivery(type,Protocol.ControlChannel,DeliveryMethod.ReliableOrdered) &&
-        !Protocol.ValidDelivery(type,Protocol.ControlChannel,DeliveryMethod.Unreliable),"ordered pilot control "+type);
-Check(Protocol.ValidDelivery(Message.MovementPose,0,DeliveryMethod.Unreliable) &&
-    !Protocol.ValidDelivery(Message.MovementPose,0,DeliveryMethod.ReliableOrdered),"movement pose uses latest-only delivery");
-foreach(var type in new[]{Message.PatternStart,Message.PatternEnd,Message.ClownpieceDerived})
-{
-    for(byte channel=Protocol.MapleStart;channel<Protocol.ChannelsCount;channel++)
-        Check(Protocol.ValidDelivery(type,channel,DeliveryMethod.ReliableOrdered),"ordered pattern route "+type+" "+channel);
-    Check(!Protocol.ValidDelivery(type,Protocol.ControlChannel,DeliveryMethod.ReliableOrdered) &&
-        !Protocol.ValidDelivery(type,Protocol.ControlChannel,DeliveryMethod.Unreliable),"pattern rejects control channel "+type);
-}
-#else
+#if !THOIFNET_TEST
 foreach (int id in new[] { 68, 75, 76, 77, 78, 79, 80 })
 {
     Check(!Protocol.LatestOnly((Message)id) && !Protocol.CarriesRevision((Message)id), "release excludes test message " + id);
@@ -2292,7 +2278,25 @@ foreach(var dropExitAck in new[]{false,true})
     finally {dir.Delete(true);}
 }
 #if THOIFNET_TEST
+void TestBuildChecks()
 {
+    Check(Protocol.ValidDelivery(Message.TestHudPositions,0,DeliveryMethod.Unreliable),"test HUD positions use latest-only delivery");
+    Check((byte)Message.MovementControl==75 && (byte)Message.MovementPose==76 &&
+        (byte)Message.PatternStart==77 && (byte)Message.PatternEnd==78 &&
+        (byte)Message.ClownpieceDerived==79 && (byte)Message.ClownpieceProxy==80,"pilot message IDs");
+    foreach(var type in new[]{Message.MovementControl,Message.ClownpieceProxy})
+        Check(Protocol.ValidDelivery(type,Protocol.ControlChannel,DeliveryMethod.ReliableOrdered) &&
+            !Protocol.ValidDelivery(type,Protocol.ControlChannel,DeliveryMethod.Unreliable),"ordered pilot control "+type);
+    Check(Protocol.ValidDelivery(Message.MovementPose,0,DeliveryMethod.Unreliable) &&
+        !Protocol.ValidDelivery(Message.MovementPose,0,DeliveryMethod.ReliableOrdered),"movement pose uses latest-only delivery");
+    foreach(var type in new[]{Message.PatternStart,Message.PatternEnd,Message.ClownpieceDerived})
+    {
+        for(byte channel=Protocol.MapleStart;channel<Protocol.ChannelsCount;channel++)
+            Check(Protocol.ValidDelivery(type,channel,DeliveryMethod.ReliableOrdered),"ordered pattern route "+type+" "+channel);
+        Check(!Protocol.ValidDelivery(type,Protocol.ControlChannel,DeliveryMethod.ReliableOrdered) &&
+            !Protocol.ValidDelivery(type,Protocol.ControlChannel,DeliveryMethod.Unreliable),"pattern rejects control channel "+type);
+    }
+
     // Phase 5B-1a: PatternStream codec, chunking, validation, and tombstone state machine.
     for(uint batch=0;batch<16;batch++)
     {
@@ -2823,17 +2827,29 @@ void HeroHandoverChecks()
         bool encounter = false, bool loadout = false, HeroDlc dlc = HeroDlc.None) =>
         HeroCombatModeGate.Evaluate(level, task, award, extra, first, ready, enabled, peerEnabled, limit, encounter, loadout, dlc,
             award switch { 21 => 15000, 22 => 15001, _ => null });
-    foreach (var (level,task,award) in new[] {
-        (5001,10000,1), (5002,10001,2), (5003,10002,3), (5004,10003,4), (5005,10004,5),
-        (5006,10005,6), (5007,10006,7), (5101,11000,8), (5102,11001,9), (5103,11002,10),
-        (5104,11003,11), (5105,11004,12), (5106,11005,13), (5107,11006,14),
-        (5201,12000,15), (5202,13000,16), (5301,14000,20), (5302,14001,27),
-        (5401,15000,21), (5402,15001,22), (5403,15002,28), (5404,15003,29) })
+    // Captured from both peers' native tables. The Unity probe still checks the live prefabs and exclusions.
+    var routes = Newtonsoft.Json.JsonConvert.DeserializeObject<HeroRouteTable>(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "hero-routes-1.0.99.json")));
+    Check(routes.Routes.Length == 22 && routes.Routes.Select(row => row[0]).Distinct().Count() == 22 &&
+        routes.Types.Length == 6 && routes.ExcludedTasks.Length == routes.Types.Length, "native Hero table shape");
+    for (int i = 0; i < routes.Types.Length; i++)
+        Check(HeroCombatModeGate.MatchesEncounter(i, routes.Types[i]) &&
+            !HeroCombatModeGate.MatchesEncounter(i, routes.Types[(i + 1) % routes.Types.Length]),
+            "native encounter index and type " + i);
+    foreach (var row in routes.Routes)
     {
+        int award = row[0], task = row[1], level = row[2];
         var pack = level >= 5401 ? HeroDlc.MokouKaguya : level >= 5301 ? HeroDlc.Koishi : HeroDlc.None;
-        Check(Gate(level,task,award,dlc:pack) == HeroFallbackReason.None, "native Hero route " + level);
-        if (pack != HeroDlc.None)
-            Check(Gate(level,task,award,dlc:HeroDlc.Third) == HeroFallbackReason.MissingDlc, "DLC intersection " + level);
+        for (int index = -1; index < routes.Types.Length; index++)
+        {
+            bool blocked = index >= 0 && routes.ExcludedTasks[index].Contains(task);
+            var expected = blocked ? HeroFallbackReason.UnverifiedEncounter : HeroFallbackReason.None;
+            Check(Gate(level, task, award, index, encounter:blocked, dlc:pack) == expected,
+                $"native Hero route {level}, encounter {index}, expected {expected}");
+            if (pack != HeroDlc.None)
+                Check(Gate(level, task, award, index, encounter:blocked, dlc:HeroDlc.Third) == HeroFallbackReason.MissingDlc,
+                    $"missing shared DLC for {level}, encounter {index}");
+        }
         Check(Gate(level,task+1,award,dlc:pack) == HeroFallbackReason.UnverifiedRoute &&
             Gate(level,task,award+1,dlc:pack) == HeroFallbackReason.UnverifiedRoute &&
             Gate(level+1,task,award,dlc:pack) == HeroFallbackReason.UnverifiedRoute, "mismatched Hero route " + level);
@@ -2848,11 +2864,6 @@ void HeroHandoverChecks()
         Check(DlcRoute(task, HeroDlc.None) == HeroFallbackReason.MissingDlc, "alternate routes still require shared DLC");
         Check(!HeroCombatModeGate.MatchesRoute(level + 1, task, award, task), "DLC task alone cannot select another arena");
     }
-    var encounterTypes = new[] { 10,20,40,50,60,70 };
-    for (int i = 0; i < encounterTypes.Length; i++)
-        Check(HeroCombatModeGate.MatchesEncounter(i, encounterTypes[i]) &&
-            !HeroCombatModeGate.MatchesEncounter(i, encounterTypes[(i + 1) % encounterTypes.Length]) &&
-            Gate(5003,10002,3,i) == HeroFallbackReason.None, "native encounter index and type " + i);
     Check(Gate()==HeroFallbackReason.None && Gate(first:false,ready:false)==HeroFallbackReason.None,"6A verified route");
     foreach (bool guestEnabled in new[] { false, true })
     {
@@ -2872,8 +2883,6 @@ void HeroHandoverChecks()
         helloBytes[^2] = 2;
         Reject(() => Protocol.ReadPairHello(new(helloBytes)), "invalid PairHello capability");
     }
-    Check(Gate(level:5202)==HeroFallbackReason.UnverifiedRoute,"hidden level with wrong task");
-    Check(Gate(task:10001)==HeroFallbackReason.UnverifiedRoute && Gate(award:3)==HeroFallbackReason.UnverifiedRoute,"6A exact route");
     Check(Gate(extra:-2)==HeroFallbackReason.ExtraEncounter && Gate(extra:6)==HeroFallbackReason.ExtraEncounter,
         "encounter range");
     limit = new() { (5001,10000,1,-1) };
@@ -3595,3 +3604,5 @@ void CheckTerminalRecovery()
         root.Delete(true);
     }
 }
+
+internal sealed record HeroRouteTable(int[][] Routes, int[] Types, int[][] ExcludedTasks);

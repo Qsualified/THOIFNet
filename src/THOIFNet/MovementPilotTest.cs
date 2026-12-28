@@ -29,7 +29,6 @@ internal sealed partial class MovementPilotTest
     internal readonly bool ClownpieceDerived=Environment.GetEnvironmentVariable("THOIFNET_CLOWNPIECE_PATTERN")=="1" &&
         Environment.GetEnvironmentVariable("THOIFNET_CLOWNPIECE_DERIVED")=="1" && Plugin.Isolated && Plugin.LoopbackTest;
     internal readonly bool ClownpieceNormal0=Environment.GetEnvironmentVariable("THOIFNET_CLOWNPIECE_NORMAL0")=="1" && Plugin.Isolated && Plugin.LoopbackTest;
-    private bool ClownpieceMode=>ClownpieceBaseline || ClownpiecePattern;
     private static readonly EncounterSelection suikaEncounter=new(4,false,2);
     private static readonly EncounterSelection clownpieceChallenge3=new(1,true,2);
     private static readonly EncounterSelection clownpieceNormal0=new(1,false,0);
@@ -37,7 +36,7 @@ internal sealed partial class MovementPilotTest
     private EncounterSelection TargetEncounter=>DirectDlcTrial?suikaEncounter:AttractionTrial?new EncounterSelection(4,false,3):StageTrial?(stageSwitchToFull?fullSuika:suikaEncounter):
         TerrainTrial?new EncounterSelection(5,false,3):DropTrial || LaserTrial || SkillTrial?suikaEncounter:WindTrial?new EncounterSelection(6,false,5):
         NaturalTrial?new EncounterSelection(2,false,2):
-        BladeTrial?new EncounterSelection(3,false,0):ClownpieceMode?ClownpieceEncounter:suikaEncounter;
+        BladeTrial?new EncounterSelection(3,false,0):ClownpiecePattern?ClownpieceEncounter:suikaEncounter;
     private bool PatternCapture=>ClownpiecePattern && !DirectDlcTrial && !AttractionTrial && !StageTrial && !TerrainTrial && !DropTrial && !LaserTrial && !SkillTrial && !ShapeTrial && !ContactTrial && !SummonTrial && !BladeTrial && !NaturalTrial && !WindTrial;
     private static readonly LoadoutSelection empty=new(new[]{-1,-1,-1,-1,-1},new[]{-1,-1,-1,-1});
     private static readonly Action<Player,Vector3> place=AccessTools.MethodDelegate<Action<Player,Vector3>>(
@@ -107,9 +106,9 @@ internal sealed partial class MovementPilotTest
         room=session;
         LocalControl=compare && !repeat;
         ReconnectProxy=ClownpiecePatternTest.ProxyRetry && !repeat;
-        if(ClownpieceBaseline && ClownpiecePattern)
-            throw new InvalidOperationException("Clownpiece baseline and pattern modes cannot be combined");
-        if(ClownpieceMode && (!string.IsNullOrEmpty(WaveMode) || Environment.GetEnvironmentVariable("THOIFNET_SUIKA_PATTERN")=="1"))
+        if(ClownpieceBaseline)
+            throw new NotSupportedException("The phase 5A capture was retired. Use Content for the native boss fight.");
+        if(ClownpiecePattern && (!string.IsNullOrEmpty(WaveMode) || Environment.GetEnvironmentVariable("THOIFNET_SUIKA_PATTERN")=="1"))
             throw new InvalidOperationException("Clownpiece modes cannot be combined with Suika pilot modes");
     }
 
@@ -410,7 +409,7 @@ internal sealed partial class MovementPilotTest
                 yield return HeroCampTest.Wait("terminal begin",()=>room.Epoch==round+1,45);
             }
         }
-        else if(!Manual && !compare && !ClownpieceMode && (!WavePilot || FullStage && !HitPilot && !OutputPilot || BreakPilot || Wipe || ReviveTiming))
+        else if(!Manual && !compare && !ClownpiecePattern && (!WavePilot || FullStage && !HitPilot && !OutputPilot || BreakPilot || Wipe || ReviveTiming))
         {
             if(room.Host)
             {
@@ -445,7 +444,7 @@ internal sealed partial class MovementPilotTest
             }
             yield break;
         }
-        yield return HeroCampTest.Wait("pilot movement",()=>done && peerDone || Plugin.Instance.LeavingRoom,StageTrial?105:Manual?300:ClownpieceMode?85:FullStage?75:extended?60:35);
+        yield return HeroCampTest.Wait("pilot movement",()=>done && peerDone || Plugin.Instance.LeavingRoom,StageTrial?105:Manual?300:ClownpiecePattern?85:FullStage?75:extended?60:35);
         if(!done || !peerDone) throw new InvalidOperationException("Pilot closed before both reports");
         if(MovingPlay)
         {
@@ -553,7 +552,7 @@ internal sealed partial class MovementPilotTest
         if(!lobby.BothReady || !lobby.Encounter.Equals(TargetEncounter) || !lobby.Choices[0].SameEquipment(DirectDlcTrial || AttractionTrial || StageTrial?empty:DropTrial?DropLoadout:LaserTrial?LaserLoadout:SkillTrial?SkillLoadout(0):empty) ||
             !lobby.Choices[1].SameEquipment(DirectDlcTrial || AttractionTrial || StageTrial?empty:DropTrial?DropLoadout:LaserTrial?LaserLoadout:SkillTrial?SkillLoadout(1):ItemTrial?lifelines:empty) ||
             room.BossHp!=(MovingPlay?20:Protocol.DefaultBossHp) || CoopSession.Hero!=null || room.InBattle && opened==0)
-            throw new InvalidDataException(DirectDlcTrial?"Unexpected direct/DLC trial configuration":AttractionTrial?"Unexpected Suika attraction trial configuration":StageTrial?"Unexpected Suika stage trial configuration":TerrainTrial?"Unexpected Nitori terrain trial configuration":DropTrial?"Unexpected Suika drop trial configuration":LaserTrial?"Unexpected Suika laser trial configuration":SkillTrial?"Unexpected Suika skill trial configuration":ClownpieceMode
+            throw new InvalidDataException(DirectDlcTrial?"Unexpected direct/DLC trial configuration":AttractionTrial?"Unexpected Suika attraction trial configuration":StageTrial?"Unexpected Suika stage trial configuration":TerrainTrial?"Unexpected Nitori terrain trial configuration":DropTrial?"Unexpected Suika drop trial configuration":LaserTrial?"Unexpected Suika laser trial configuration":SkillTrial?"Unexpected Suika skill trial configuration":ClownpiecePattern
                 ?(ClownpieceNormal0?"Pilot requires warmed Clownpiece normal 0, empty loadouts and no expedition":"Pilot requires warmed Clownpiece challenge 3, empty loadouts and no expedition")
                 :"Pilot requires warmed normal Suika 3, the expected loadouts and no expedition");
     }
@@ -571,7 +570,7 @@ internal sealed partial class MovementPilotTest
         var gm=BaseMonoSingleTon<GameManager>.Instance;
         var battle=BaseSingleTon<BattleManager>.Instance;
         if(StageTrial) CheckStageScene(gm,battle);
-        else if(ClownpieceMode && !DirectDlcTrial && !DropTrial && !LaserTrial && !SkillTrial)
+        else if(ClownpiecePattern && !DirectDlcTrial && !DropTrial && !LaserTrial && !SkillTrial)
         {
             var mode=EncounterCatalog.Definition(TargetEncounter).Mode(TargetEncounter.Challenge);
             var expectedIndex=mode.stageIndex.IndexOf(TargetEncounter.Stage);
@@ -659,7 +658,6 @@ internal sealed partial class MovementPilotTest
         PlayerMarkers.Bind(actor.Id,rig);
         PlayerMarkers.Bind(3-actor.Id,mirror);
         if(WavePilot) yield return PrepareWave();
-        if(ClownpieceBaseline) yield return PrepareClownpieceBaseline();
         if(SummonTrial && LifetimeTrial && !room.Host)
         {
             yield return room.World.PrewarmBattle();
@@ -918,7 +916,6 @@ internal sealed partial class MovementPilotTest
             Send(Control.SummonMotion,w=>{w.Put(cloneId);w.Put(motionStep);w.Put(pos.x);w.Put(pos.y);});
         }
         if(WavePilot) SampleWaveStep();
-        if(ClownpieceBaseline) SampleClownpieceBaselineStep();
         if(PatternCapture) SampleClownpiecePatternStep();
         if(SkillTrial) SampleSkill();
         if(NaturalTrial && room.Host && patternLaunched && !done) SampleNatural();
@@ -1003,16 +1000,15 @@ internal sealed partial class MovementPilotTest
             stage!.Tick();
             return;
         }
-        if(ClownpieceMode && CoopSession.Finished)
+        if(ClownpiecePattern && CoopSession.Finished)
         {
             if((DirectDlcTrial || AttractionTrial || StageTrial || TerrainTrial || DropTrial || LaserTrial || SkillTrial || SummonTrial || BladeTrial || NaturalTrial || WindTrial) && !done) throw new InvalidOperationException("Encounter ended before native samples");
-            if(ClownpiecePattern) TickClownpiecePattern();
-            else TickClownpieceBaseline();
+            TickClownpiecePattern();
             return;
         }
-        if(CoopSession.Finished || p.CurHP!=health && !(DemoPlay || ClownpieceMode || Rescue && (p.CurHP==0 && actor.Dead || stage!.Life>=2 && p.CurHP>=1 && p.CurHP<=p.MaxHP) || StageDamage && p.CurHP>=1 && p.CurHP<health || SingleDamage && stage!.Submitted && p.CurHP==health-1) || ActorContexts.Actors.Count!=1 ||
-            (Boss.Instance!=null && !((BossPilot || ClownpieceMode) && room.Host)) ||
-            (!(BossPilot || ClownpieceMode) && (Player.CanShoot || Player.CanLevelShoot || room.World.ReceivedSnapshots!=0)))
+        if(CoopSession.Finished || p.CurHP!=health && !(DemoPlay || ClownpiecePattern || Rescue && (p.CurHP==0 && actor.Dead || stage!.Life>=2 && p.CurHP>=1 && p.CurHP<=p.MaxHP) || StageDamage && p.CurHP>=1 && p.CurHP<health || SingleDamage && stage!.Submitted && p.CurHP==health-1) || ActorContexts.Actors.Count!=1 ||
+            (Boss.Instance!=null && !((BossPilot || ClownpiecePattern) && room.Host)) ||
+            (!(BossPilot || ClownpiecePattern) && (Player.CanShoot || Player.CanLevelShoot || room.World.ReceivedSnapshots!=0)))
             throw new InvalidOperationException("Unexpected combat or world state in movement pilot");
         if(OutputTerminal && Open && room.Epoch==2) stage!.TickBreakMenu();
         if(MenuPilot && Open) stage!.TickMenu();
@@ -1077,7 +1073,7 @@ internal sealed partial class MovementPilotTest
             airborne=Player.IsAir;
             minEnergy=p.Energy;
         }
-        if(!Manual && !checkingActions && !WavePilot && !ClownpieceMode)
+        if(!Manual && !checkingActions && !WavePilot && !ClownpiecePattern)
         {
             var input=new GameInput {MouseAim=true};
             if(steps<22 || steps>=35 && steps<57)
@@ -1132,11 +1128,6 @@ internal sealed partial class MovementPilotTest
         if(WavePilot)
         {
             if(peerStep>0) TickWave();
-            return;
-        }
-        if(ClownpieceBaseline)
-        {
-            if(peerStep>0) TickClownpieceBaseline();
             return;
         }
         if(WindTrial)
@@ -1587,7 +1578,6 @@ internal sealed partial class MovementPilotTest
             DG.Tweening.DOTween.Kill(actor.Player.transform,complete:false);
         }
         if(WavePilot) StopWave();
-        if(ClownpieceBaseline) StopClownpieceBaseline();
         if(DirectDlcTrial) StopDirectDlc();
         else if(AttractionTrial) StopAttraction();
         else if(StageTrial) StopStage();

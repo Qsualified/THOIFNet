@@ -3,10 +3,6 @@ $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot
 $profiles=Join-Path $project ('.cache/hero-pair/'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $profiles | Out-Null
-if(!$PublishedPlugin) {
-    & (Join-Path $PSScriptRoot 'Build.ps1') -GamePath $GamePath -Test
-    $PublishedPlugin=Join-Path $project 'src/THOIFNet/bin-test'
-}
 foreach($round in 'AB','BA','AC') {
     if($round -eq 'BA') {
         # Simulate B losing its copy, including its backup. Preserve the files
@@ -23,6 +19,8 @@ foreach($round in 'AB','BA','AC') {
         }
     }
     & (Join-Path $PSScriptRoot 'Test-Game.ps1') -GamePath $GamePath -Mode HeroPair -PairProfiles $profiles -PairRound $round -PublishedPlugin $PublishedPlugin -TimeoutSeconds 180
+    # Reuse AB's isolated build for BA and AC without invoking the full protocol suite.
+    if(!$PublishedPlugin) { $PublishedPlugin=Join-Path $project 'src/THOIFNet/bin-test' }
     Copy-Item -LiteralPath (Join-Path $project '.cache/heropair-test-report.json') -Destination (Join-Path $profiles "$round.json")
     $hostFile=Get-ChildItem -LiteralPath (Join-Path $profiles $round[0].ToString()) -File -Filter '*.pair' |
         Where-Object {Test-Path -LiteralPath (Join-Path (Join-Path $profiles $round[1].ToString()) $_.Name)}

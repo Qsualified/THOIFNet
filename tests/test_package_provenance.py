@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import io
 import json
@@ -35,9 +36,16 @@ class PackageProvenanceTest(unittest.TestCase):
         self.write("src/THOIFNet/Protocol.cs", "const int Version=21;")
         self.write(f"{BUILD}/THOIFNet.dll", b"mod")
         self.write(f"{BUILD}/LiteNetLib.dll", b"network")
-        self.write(EVIDENCE, json.dumps({"Version": VERSION, "Protocol": 21, "ModSha256": sha256(b"mod"),
-                                        "Build": [{"Mode": "default", "LiteNetLibSha256": sha256(b"network")}],
-                                        "Sources": {"src/THOIFNet/Protocol.cs": sha256(b"const int Version=21;")}}))
+        self.write("src/THOIFNet/bin-test/THOIFNet.dll", b"isolated test")
+        template = PACKAGE_SCRIPT.with_name("Setup.cmd.in").read_bytes()
+        self.write("scripts/Setup.cmd.in", template)
+        self.write(EVIDENCE, json.dumps({
+            "Version": VERSION, "Protocol": 21, "ModSha256": sha256(b"mod"),
+            "Build": [{"Mode": "default", "THOIFNET_TEST": False, "ModSha256": sha256(b"mod"),
+                       "LiteNetLibSha256": sha256(b"network")}],
+            "Sources": {"src/THOIFNet/Protocol.cs": sha256(b"const int Version=21;")},
+            "VerificationAndPackagingInputs": {"scripts/Setup.cmd.in": sha256(template)},
+        }))
         self.write("docs/PROGRESS.md", "\n".join((
             "| 版本 | 协议 | 更新时间（香港） | 迭代状态 | 开发侧检查 | 用户本机试玩 | 用户远程试玩 | DLL SHA256 | 交付与验证记录 |",
             f"| {VERSION} | 21 | 2026-11-24 | 候选 | 验证 | 待验证 | 待验证 | {sha256(b'mod')} | [证据](test-results/{VERSION}/build.json) |",
@@ -54,7 +62,8 @@ class PackageProvenanceTest(unittest.TestCase):
         self.write("vendor/UnityDoorstop/.git/HEAD", "local metadata")
         for name in (
             "README.md", "CHANGELOG.md", "THIRD_PARTY.md", "LICENSE", ".gitignore",
-            "scripts/Install.ps1", "scripts/Uninstall.ps1", "scripts/Package-README.md", "scripts/Setup.cmd.in",
+            "scripts/Install.ps1", "scripts/Uninstall.ps1", "scripts/Package-README.md",
+            ".gitmodules", ".github/workflows/ci.yml",
             "docs/README.md", "docs/DESIGN.md", "docs/NETWORK.md", "docs/EQUIPMENT.md",
             "docs/VALIDATION.md", "docs/FIX-NET-LIFE-001.md", "docs/NATIVE-REUSE-0.5.3.md", "docs/STABILITY-ROUND.md",
             "docs/NATIVE-REUSE-1.1.0.md", "docs/THOIFNet-Hero-Coop-Migration-Plan.md", "docs/test-results/net-life-001-master/summary.json",
@@ -77,15 +86,31 @@ class PackageProvenanceTest(unittest.TestCase):
         result = self.package()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual({file.name for file in self.output.iterdir()}, {
-            f"THOIFNet-{VERSION}-win64.zip", f"THOIFNet-{VERSION}-source.zip", "Install-THOIFNet.cmd", "manifest.json",
+            f"THOIFNet-{VERSION}-win64.zip", f"THOIFNet-{VERSION}-source.zip", "Install-THOIFNet.cmd", "manifest.json", "SHA256SUMS.txt",
         })
+        installer = (self.output / "Install-THOIFNet.cmd").read_text(encoding="utf-8")
+        header, payload = installer.split("\n# THOIFNET_PAYLOAD\n")
+        archive = (self.output / f"THOIFNet-{VERSION}-win64.zip").read_bytes()
+        self.assertEqual(base64.b64decode("".join(payload.splitlines()), validate=True), archive)
+        self.assertIn(sha256(archive), header)
+        assets = {file.name: file.read_bytes() for file in self.output.iterdir() if file.name != "SHA256SUMS.txt"}
+        sums = (self.output / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines()
+        self.assertCountEqual(sums, [f"{sha256(data)}  {name}" for name, data in assets.items()])
+        manifest = json.loads(assets.pop("manifest.json"))
+        assets.update({"THOIFNet.dll": b"mod", "LiteNetLib.dll": b"network"})
+        self.assertCountEqual(manifest["files"], [{"name": name, "bytes": len(data), "sha256": sha256(data)}
+                                                  for name, data in assets.items()])
         with ZipFile(self.output / f"THOIFNet-{VERSION}-win64.zip") as binary:
+            self.assertEqual({name: binary.read(name) for name in binary.namelist() if name.startswith("plugin/")},
+                             {"plugin/THOIFNet.dll": b"mod", "plugin/LiteNetLib.dll": b"network"})
             self.assertEqual({name.removeprefix("runtime/"): binary.read(name) for name in binary.namelist()
                               if name.startswith("runtime/")}, DEPENDENCIES["BepInEx"][1])
             with ZipFile(io.BytesIO(binary.read("third-party/UnityDoorstop-4.6.0-source.zip"))) as doorstop:
                 self.assertEqual({name.removeprefix("UnityDoorstop-4.6.0/"): doorstop.read(name)
                                   for name in doorstop.namelist()}, DEPENDENCIES["UnityDoorstop"][1])
         with ZipFile(self.output / f"THOIFNet-{VERSION}-source.zip") as source:
+            self.assertFalse(any("bin-test/" in name for name in source.namelist()))
+            self.assertIn(".github/workflows/ci.yml", source.namelist())
             self.assertIn("scripts/third-party-manifest.json", source.namelist())
             self.assertEqual(source.read(f"docs/PLAN-{VERSION}.md"), b"release plan")
             self.assertEqual(source.read("docs/NATIVE-REUSE-1.1.0.md"), b"fixture")
@@ -98,26 +123,36 @@ class PackageProvenanceTest(unittest.TestCase):
         self.assertIn(message, result.stderr)
         self.assertFalse(self.output.parent.exists(), "packager created artifacts before verifying dependencies")
 
-    def test_tampered_hash_is_rejected_before_output(self):
-        for dependency, (directory, files) in DEPENDENCIES.items():
-            with self.subTest(dependency=dependency):
-                name, data = next(iter(files.items()))
-                self.write(f"{directory}/{name}", data + b"tampered")
-                self.assert_rejected("Dependency SHA256 mismatch")
-                self.write(f"{directory}/{name}", data)
-
-    def test_extra_file_is_rejected_before_output(self):
-        for dependency, (directory, _) in DEPENDENCIES.items():
-            with self.subTest(dependency=dependency):
-                name = f"{directory}/extra.dll"
-                self.write(name, b"extra")
-                self.assert_rejected("extra=['extra.dll']")
-                (self.root / name).unlink()
-
-    def test_missing_file_is_rejected_before_output(self):
-        for dependency, (directory, files) in DEPENDENCIES.items():
-            with self.subTest(dependency=dependency):
-                name, data = next(iter(files.items()))
-                (self.root / directory / name).unlink()
-                self.assert_rejected(f"missing=['{name}']")
-                self.write(f"{directory}/{name}", data)
+    def test_changed_inputs_are_rejected_before_output(self):
+        # Keep the nine dependency failures, using one fixture and the same rollback for each mutation.
+        evidence = json.loads((self.root / EVIDENCE).read_bytes())
+        evidence["Build"][0]["THOIFNET_TEST"] = True
+        cases = [
+            (EVIDENCE, json.dumps(evidence), "production plugin"),
+            (f"{BUILD}/THOIFNet.dll", b"isolated test", "does not match the build"),
+            (f"{BUILD}/LiteNetLib.dll", b"changed", "LiteNetLib.dll SHA256"),
+            ("src/THOIFNet/Protocol.cs", b"const int Version=21; // stale", "Source differs"),
+            ("scripts/Setup.cmd.in", b"changed", "packaging input changed"),
+        ]
+        for directory, files in DEPENDENCIES.values():
+            name, data = next(iter(files.items()))
+            cases.extend([
+                (f"{directory}/{name}", data + b"tampered", "Dependency SHA256 mismatch"),
+                (f"{directory}/{name}", None, f"missing=['{name}']"),
+                (f"{directory}/extra.dll", b"extra", "extra=['extra.dll']"),
+            ])
+        for name, content, message in cases:
+            with self.subTest(file=name, reason=message):
+                path = self.root / name
+                original = path.read_bytes() if path.exists() else None
+                try:
+                    if content is None:
+                        path.unlink()
+                    else:
+                        self.write(name, content)
+                    self.assert_rejected(message)
+                finally:
+                    if original is None:
+                        path.unlink(missing_ok=True)
+                    else:
+                        self.write(name, original)
