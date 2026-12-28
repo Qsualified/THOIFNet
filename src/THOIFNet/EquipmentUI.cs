@@ -41,6 +41,8 @@ internal sealed class EquipmentUI : MonoBehaviour
     private Text cancelLabel=null!;
     internal bool ReadOnly=>session.Editing?session.Submitted:session.Lobby.Ready[session.Lobby.Local];
     internal bool Built;
+    internal bool CanInteract=>this && Built && Instance==this && NetworkSession.Instance==session &&
+        (session.Editing || !session.InBattle && !session.Lobby.Selecting) && !CoopLobbyPage.NativeModalOpen;
     internal static void Prewarm()
     {
         if(cached || loading || pendingBook.IsValid()) return;
@@ -75,7 +77,7 @@ internal sealed class EquipmentUI : MonoBehaviour
         EquipmentCard.ResetDrag();
         page!.Unsubscribe();page.CloseHelp();
         page.book.FollowImage.gameObject.SetActive(false);
-        if(EventSystem.current?.currentSelectedGameObject is GameObject selected && selected.transform.IsChildOf(page.transform))
+        if(EventSystem.current && EventSystem.current.currentSelectedGameObject is GameObject selected && selected && selected.transform.IsChildOf(page.transform))
             EventSystem.current.SetSelectedGameObject(null);
         page.gameObject.SetActive(false);
         if(!page.Built) Object.Destroy(page.gameObject);
@@ -91,6 +93,8 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     private void OnDestroy()
     {
+        Unsubscribe();
+        if(helpLoad.IsValid()) Addressables.Release(helpLoad);
         Object.Destroy(Data);
         if(prefabLoad.IsValid()) Addressables.Release(prefabLoad);
     }
@@ -128,6 +132,7 @@ internal sealed class EquipmentUI : MonoBehaviour
             Addressables.Release(load);
             Abort(token);
             if(network.Editing) network.CancelBattleBook();
+            else network.SelectionLoadFailed();
             yield break;
         }
         var prefab=load.Result;
@@ -167,6 +172,16 @@ internal sealed class EquipmentUI : MonoBehaviour
         // already token-guarded, so cancelling here never clears the current generation's loading
         // flag or restores the menu over a page that now belongs to someone else.
         if(token!=generation || Instance!=controller) {Abort(token);yield break;}
+        if(!controller)
+        {
+            Abort(token);
+            if(NetworkSession.Instance==network)
+            {
+                if(network.Editing) network.CancelBattleBook();
+                else network.SelectionLoadFailed();
+            }
+            yield break;
+        }
         NativeLobbyPage.Reveal(clone);cached=controller;controller.Open();loading=false;
 #if THOIFNET_TEST
         if(Plugin.Isolated) DiagnosticsView(root,"equipment-hierarchy.json");
@@ -237,8 +252,9 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     private void Confirm()
     {
+        if(!CanInteract) return;
         if(HelpOpen) {CloseHelp();return;}
-        if(session.Submitted || CoopLobbyPage.NativeModalOpen) return;
+        if(session.Submitted) return;
         AudioMgr.PlaySoundGP(book.ClickClip);
         if(session.Editing) session.SubmitBattleBook();
         else session.Lobby.ToggleReady();
@@ -246,6 +262,7 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     private void BackToBoss()
     {
+        if(!CanInteract) return;
         if(HelpOpen) {CloseHelp();return;}
         if(session.Editing) {Confirm();return;}
         AudioMgr.PlaySoundGP(book.ClickClip);
@@ -267,16 +284,16 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     private void Back(float value)=>BackToBoss();
     private void KeyboardBack(float value) {if(InputMgr.IsKeyboard) BackToBoss();}
-    private void Equip(float value) {if(HelpOpen) {CloseHelp();return;}if(footer==0) Confirm();else if(cards.Count>0) Click(cards[focus]);}
-    private void Unload(float value) {if(!HelpOpen && !ReadOnly && footer<0 && cards.Count>0) Remove(cards[focus]);}
+    private void Equip(float value) {if(!CanInteract) return;if(HelpOpen) {CloseHelp();return;}if(footer==0) Confirm();else if(cards.Count>0) Click(cards[focus]);}
+    private void Unload(float value) {if(CanInteract && !HelpOpen && !ReadOnly && footer<0 && cards.Count>0) Remove(cards[focus]);}
     private void FocusFooter(int value)
     {
         footer=value;
         confirmImage.color=ReadOnly?Color.clear:value==0?new Color(1,.90f,.65f):Color.white;
         cancelLabel.color=value==0?new Color(.36f,.19f,.06f):new Color(.08f,.19f,.30f);
     }
-    private void MoveH(int dir) {if(HelpOpen || dir==0 || footer>=0) return;Move(dir);}
-    private void HelpKey(float value) {if(HelpOpen) CloseHelp();else OpenHelp();}
+    private void MoveH(int dir) {if(!CanInteract || HelpOpen || dir==0 || footer>=0) return;Move(dir);}
+    private void HelpKey(float value) {if(!CanInteract) return;if(HelpOpen) CloseHelp();else OpenHelp();}
     internal void OpenHelp() {if(!HelpOpen) StartCoroutine(LoadHelp());}
     private IEnumerator LoadHelp()
     {
@@ -304,7 +321,7 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     private void MoveV(int dir)
     {
-        if(HelpOpen || dir==0) return;
+        if(!CanInteract || HelpOpen || dir==0) return;
         if(ReadOnly || footer<0 && dir<0 && cards.Where(c=>c.gameObject.activeInHierarchy).ToList().IndexOf(cards[focus])>=cards.Count(c=>c.gameObject.activeInHierarchy)-4) {FocusFooter(0);return;}
         if(footer>=0) {FocusFooter(-1);var visible=cards.Where(c=>c.gameObject.activeInHierarchy).ToArray();if(visible.Length>0) Hover(visible[visible.Length-1]);return;}
         Move(-dir*4);
@@ -322,11 +339,13 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     internal void Hover(EquipmentCard card)
     {
-        if(HelpOpen) return;FocusFooter(-1);
+        if(!CanInteract || HelpOpen || !card || !card.gameObject.activeInHierarchy) return;
+        FocusFooter(-1);
         if(hovered!=null && hovered!=card && hovered.Slot<0)
         {
             var old=hovered.Id;var key=old<30?DataMgr.SpellCardDic[old].iconNormal:DataMgr.PropsDic[old].iconNormal;
-            hovered.GetComponentInChildren<TransImage>().SetSpriteAsync(ToolFun.PathAdd(DataMgr.AssetPathDic[key],"大0"),true);
+            // Switching between items and spells deactivates the previous card's icon child.
+            hovered.GetComponentInChildren<TransImage>(true).SetSpriteAsync(ToolFun.PathAdd(DataMgr.AssetPathDic[key],"大0"),true);
         }
         if(hovered!=card) AudioMgr.PlaySound(book.SelectClip);hovered=card;focus=cards.IndexOf(card);
         foreach(var slot in book.m_Line1.Concat(book.m_Line2)) slot.transform.GetChild(0).GetChild(0).gameObject.SetActive(false);
@@ -342,15 +361,15 @@ internal sealed class EquipmentUI : MonoBehaviour
         book.选中元素(strength,session.Lobby.LocalChoice.Props.Concat(session.Lobby.LocalChoice.Spells).Contains(id),id);
         if(card.Slot<0) card.GetComponentInChildren<TransImage>().SetSpriteAsync(ToolFun.PathAdd(DataMgr.AssetPathDic[spell?row!.iconNormal:prop!.iconNormal],"大1"),true);
     }
-    private int Id(EquipmentCard card)=>card.Slot<0?card.Id:card.Slot>=10?session.Lobby.LocalChoice.Props[card.Slot-10]:session.Lobby.LocalChoice.Spells[card.Slot];
+    internal int Id(EquipmentCard card)=>card.Slot<0?card.Id:card.Slot>=10?session.Lobby.LocalChoice.Props[card.Slot-10]:session.Lobby.LocalChoice.Spells[card.Slot];
     internal void Click(EquipmentCard card)
     {
-        if(HelpOpen || ReadOnly) return;
+        if(!CanInteract || HelpOpen || ReadOnly || !card || !card.gameObject.activeInHierarchy) return;
         Hover(card);if(card.Slot>=0) {Page(card.Slot>=10);return;}Put(card.Id,-1,-1);
     }
     internal void Remove(EquipmentCard card)
     {
-        if(HelpOpen || ReadOnly) return;
+        if(!CanInteract || HelpOpen || ReadOnly || !card || !card.gameObject.activeInHierarchy) return;
         var value=session.Lobby.LocalChoice;var id=Id(card);if(id<0) return;AudioMgr.PlaySound(book.UnloadClip);
         if(card.Slot>=0) value=value.With(card.Slot,-1);
         else
@@ -362,7 +381,7 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     internal void Put(int id,int target,int source)
     {
-        if(HelpOpen || ReadOnly || id<0) return;var value=session.Lobby.LocalChoice;var isProp=id>=100;var badge=id>=30 && id<100;
+        if(!CanInteract || HelpOpen || ReadOnly || id<0) return;var value=session.Lobby.LocalChoice;var isProp=id>=100;var badge=id>=30 && id<100;
         if(target<0)
         {
             if(value.Props.Concat(value.Spells).Contains(id)) return;
@@ -393,8 +412,9 @@ internal sealed class EquipmentUI : MonoBehaviour
     }
     internal void Drag(EquipmentCard card,PointerEventData e,bool active)
     {
+        if(!this || !Built || Instance!=this) return;
         var image=book.FollowImage;
-        if(!active || HelpOpen || ReadOnly)
+        if(!active || !CanInteract || HelpOpen || ReadOnly)
         {
             image.gameObject.SetActive(false);
             return;
@@ -478,13 +498,16 @@ internal sealed class EquipmentCard : MonoBehaviour,IPointerEnterHandler,IPointe
     private static bool dropped;
     public void OnPointerEnter(PointerEventData e)=>UI.Hover(this);
     public void OnPointerClick(PointerEventData e) {if(e.button==PointerEventData.InputButton.Right) UI.Remove(this);else if(e.button==PointerEventData.InputButton.Left) UI.Click(this);}
-    public void OnBeginDrag(PointerEventData e) {dragging=this;dropped=false;UI.Drag(this,e,true);}
+    public void OnBeginDrag(PointerEventData e)
+    {
+        if(!UI.CanInteract || UI.HelpOpen || UI.ReadOnly || UI.Id(this)<0) return;
+        dragging=this;dropped=false;UI.Drag(this,e,true);
+    }
     public void OnDrag(PointerEventData e) {if(dragging==this) UI.Drag(this,e,true);}
     public void OnDrop(PointerEventData e)
     {
-        if(UI.HelpOpen || UI.ReadOnly || dragging==null || Slot<0) return;var value=NetworkSession.Instance!.Lobby.LocalChoice;
-        var id=dragging.Slot<0?dragging.Id:dragging.Slot>=10?value.Props[dragging.Slot-10]:value.Spells[dragging.Slot];
-        UI.Put(id,Slot,dragging.Slot);dropped=true;
+        if(!UI.CanInteract || UI.HelpOpen || UI.ReadOnly || dragging==null || dragging.UI!=UI || Slot<0) return;
+        UI.Put(UI.Id(dragging),Slot,dragging.Slot);dropped=true;
     }
     public void OnEndDrag(PointerEventData e) {if(dragging!=this) return;UI.Drag(this,e,false);if(!dropped && Slot>=0) UI.Remove(this);dragging=null;}
     internal static void ResetDrag() {dragging=null;dropped=false;}

@@ -830,11 +830,13 @@ internal struct HeroPeerPosePacket
     internal float SampleTime;
     internal byte DelayGrowthMs;
     internal float EnemyBulletSpeedRate, Disarm;
-    // State.Fly and State.Sprint own the contact attack. Normal movement
-    // and shots keep their original fixed pose size.
+    // State.Fly and State.Sprint own the contact attack.
     internal readonly bool MovingAttack => StateByte is 20 or 30;
     internal float ImpactDamage, ImpactCooldown, ImpactRate, ImpactPropRate;
     internal bool FlightBomb;
+    internal const int CircleUnits = 1024;
+    internal byte CircleAngle, CircleScale, CircleMask;
+    internal short CircleX, CircleY;
     internal HeroPeerLasers Lasers;
 }
 
@@ -896,6 +898,8 @@ internal static class HeroCombatSyncCodec
 
     internal static bool IsValid(in HeroPeerPosePacket p) =>
             p.Epoch != 0 && p.LifeSeq != 0 && float.IsFinite(p.SampleTime) && p.SampleTime >= 0 &&
+            (p.CircleScale > 0 ? !p.Dead && p.CircleMask != 0 :
+                p.CircleAngle == 0 && p.CircleMask == 0 && p.CircleX == 0 && p.CircleY == 0) &&
             (p.Lasers.Count == 0 || !p.Dead && IsValid(p.Lasers)) &&
             Bounded(p.EnemyBulletSpeedRate, 0, 1) && Bounded(p.Disarm) &&
             Coord(p.PosX) && Coord(p.PosY) && Coord(p.CoreX) && Coord(p.CoreY) &&
@@ -930,7 +934,17 @@ internal static class HeroCombatSyncCodec
             w.Put(p.FlightBomb);
         }
         ref readonly var beams = ref p.Lasers;
-        w.Put(beams.Count);
+        // At most 16 beams. The high bit marks a visible firing circle,
+        // independent of weapon type. Idle poses retain their original size.
+        w.Put((byte)(beams.Count | (p.CircleScale > 0 ? 0x80 : 0)));
+        if (p.CircleScale > 0)
+        {
+            w.Put(p.CircleAngle);
+            w.Put(p.CircleScale);
+            w.Put(p.CircleMask);
+            w.Put(p.CircleX);
+            w.Put(p.CircleY);
+        }
         if (beams.Count == 0) return;
         w.Put(beams.Angle); w.Put(beams.DamageRate);
         w.Put(beams.IntervalRate); w.Put(beams.IceRate); w.Put(beams.Scale);
@@ -965,6 +979,17 @@ internal static class HeroCombatSyncCodec
         }
         Protocol.Require(r, 1);
         int count = r.GetByte();
+        if ((count & 0x80) != 0)
+        {
+            count &= 0x7f;
+            Protocol.Require(r, 7);
+            p.CircleAngle = r.GetByte();
+            p.CircleScale = r.GetByte();
+            p.CircleMask = r.GetByte();
+            p.CircleX = r.GetShort();
+            p.CircleY = r.GetShort();
+            HeroPacketFields.Require(p.CircleScale != 0);
+        }
         if (count != 0)
         {
             HeroPacketFields.Require(count is > 0 and <= HeroPeerLasers.Limit && r.AvailableBytes == 20 + count * 13);

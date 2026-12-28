@@ -12,8 +12,10 @@ internal static class HeroDualCamp
     internal static bool LocalActive => Guest != null && !suspended && !failed;
     // Instantiation enables the local renderers before Start readies the body.
     // Hide the replica in that first frame, but keep input and camera gated on Ready.
-    internal static bool RenderingLocal => LocalActive && Guest is { } actor && actor.Root && actor.Root.activeInHierarchy;
-    internal static bool Visible => RenderingLocal && Guest is { Ready:true } actor && actor.Player;
+    internal static bool RenderingLocal => LocalActive && Guest is { Destroying:false } actor &&
+        actor.Player && actor.Root && actor.Root.activeInHierarchy;
+    internal static bool Visible => RenderingLocal && Guest is { Ready:true } actor &&
+        actor.Player == Player.Instance && Player.Rigidbody2D;
 
     private static HeroRun? owner;
     private static HeroSaveBindings? movementSave, previous;
@@ -58,7 +60,7 @@ internal static class HeroDualCamp
         ref var sample = ref history[movement.Ack % history.Length];
         if (sample.Sequence != movement.Ack || sample.Time <= 0 || lastState - sample.Time > 1f) return;
         sample.Time = 0; // Duplicate ACKs have different host simulation times.
-        if (!movement.Walking || Player.CurrentState.State != State.Normal)
+        if (!movement.Walking || !Player.CurrentState || Player.CurrentState.State != State.Normal)
         {
             ClearDrift();
             return;
@@ -121,7 +123,12 @@ internal static class HeroDualCamp
             catch (Exception error) { Failed(error); }
             return;
         }
-        if (!Guest.Player) return;
+        if (Guest.Destroying || !Guest.Player || !Guest.Root ||
+            Guest.Initialized && (Guest.Player != Player.Instance || !Player.Rigidbody2D))
+        {
+            Suspend();
+            return;
+        }
         if (suspended)
         {
             suspended = false;
@@ -148,7 +155,7 @@ internal static class HeroDualCamp
     internal static void BeforePhysics()
     {
         if (correction == Vector2.zero || !Visible || !movable || Plugin.Instance.Paused ||
-            Plugin.Instance.GuestPausePreview || Player.CurrentState.State != State.Normal) return;
+            Plugin.Instance.GuestPausePreview || !Player.CurrentState || Player.CurrentState.State != State.Normal) return;
         // Walk off small persistent errors. Only a major disagreement (for
         // example a rejected long sprint) warrants correcting in one step.
         var delta = correction;
@@ -233,7 +240,10 @@ internal static class HeroDualCamp
         {
             using (Guest.Enter())
             {
-                if (Guest.Ready) Player.StateDic[State.Static].OnEnter();
+                // OnDestroy clears Player.Instance before the parent and
+                // the old state dictionary have necessarily been retired.
+                if (Guest.Ready && Guest.CanSample && Guest.Player == Player.Instance && Player.Rigidbody2D &&
+                    Player.StateDic.TryGetValue(State.Static, out var idle) && idle) idle.OnEnter();
                 Guest.Root.SetActive(false);
             }
         }

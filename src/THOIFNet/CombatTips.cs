@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -27,6 +28,8 @@ internal static class CombatTips
     private static readonly GuestViewTemplates templates=new(16);
     private static readonly Dictionary<string,AsyncOperationHandle<GameObject>> heroHandles=new(StringComparer.Ordinal);
     private static uint heroGeneration;
+    private static readonly ConditionalWeakTable<BossStageBase,object> declarations=new();
+    private static object batch=new();
     private static readonly Dictionary<uint,Tip> tips=new Dictionary<uint,Tip>();
     private static readonly List<uint> retired=new List<uint>();
     private static readonly List<string> history=new List<string>();
@@ -96,11 +99,28 @@ internal static class CombatTips
             Cache(declaration.Key,EquipmentVisuals.LoadedPrefab(DataMgr.AssetPathDic[declaration.Key],declaration.Load));
     }
     internal static object Report=>new {Received,Visible,VisibleWarnings,Declarations=history.ToArray(),Active=tips.Count,Resources=prefabs.Select(p=>new {p.Key,Scripts=p.Value.GetComponentsInChildren<MonoBehaviour>(true).Select(m=>m.GetType().Name).ToArray()}).ToArray()};
+    // A stage declares only once. Keep the original batch across the asset await
+    // without retaining unloaded stages or tying a warning to the current player.
+    internal static void Track(BossStageBase stage) => declarations.GetValue(stage, _=>batch);
+
+    internal static bool CanShow(BossStageBase stage)
+    {
+        if(!declarations.TryGetValue(stage,out var origin)) return true;
+        if(origin!=batch || !stage || !CoopSession.Active || !CoopSession.Host ||
+            CoopSession.Unsafe || CoopSession.Finished) return false;
+        var boss=stage.Instance;
+        if(!boss) return false;
+        // Practice replaces Stages with a one-element list. Match the actual
+        // component on its own boss. Reisen can request a declaration separately
+        // from OnEnter, and Doremy's clones have their own stage lists.
+        int index=boss.CurrentStageIndex;
+        return boss.Stages!=null && index>=0 && index<boss.Stages.Count && boss.Stages[index]==stage;
+    }
+
     internal static GameObject Spawn(GameObject prefab,Transform parent,string declaration)
     {
         var clone=Object.Instantiate(prefab,parent);
-        if(!CoopSession.Active || !CoopSession.Host) return clone;
-        var session=NetworkSession.Instance!;
+        if(!CoopSession.Active || !CoopSession.Host || NetworkSession.Instance is not { InBattle:true } session) return clone;
         var tip=new Tip {Id=++nextId,Epoch=session.Epoch,Key=declaration,Root=clone,Start=Time.realtimeSinceStartup};
         tips.Add(tip.Id,tip);var life=clone.AddComponent<AnnouncementLifetime>();life.Id=tip.Id;life.Epoch=session.Epoch;
         return clone;
@@ -136,6 +156,7 @@ internal static class CombatTips
         {
             foreach(var tip in tips.Values)
             {
+                if(!tip.Root || tip.Epoch!=session.Epoch) continue;
                 Inspect(tip);if(tip.Sent) continue;
                 tip.Position=tip.Root!.GetComponent<RectTransform>().anchoredPosition;tip.Sent=true;history.Add(tip.Key);
                 session.Send(Message.CombatTip,w=>{w.Put(tip.Epoch);w.Put(++sequence);w.Put(true);w.Put(tip.Id);w.Put(tip.Start);w.Put(tip.Key);w.Put(tip.Position.x);w.Put(tip.Position.y);});
@@ -179,7 +200,9 @@ internal static class CombatTips
         {
             if(image.sprite==null || !image.sprite.name.Contains("无敌") || !image.enabled || image.canvasRenderer.cull || image.color.a<=.05f || image.canvasRenderer.GetAlpha()<=.05f) continue;
             if(image.GetComponentsInParent<CanvasGroup>().Any(g=>g.alpha<=.05f)) continue;
-            var canvas=image.canvas;var center=RectTransformUtility.WorldToScreenPoint(canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera,image.rectTransform.position);
+            var canvas=image.canvas;
+            if(!canvas) continue;
+            var center=RectTransformUtility.WorldToScreenPoint(canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera,image.rectTransform.position);
             if(center.x<0 || center.x>Screen.width || center.y<0 || center.y>Screen.height) continue;
             tip.Seen=true;VisibleWarnings++;
 #if THOIFNET_TEST
@@ -200,6 +223,7 @@ internal static class CombatTips
 #endif
     internal static void Clear()
     {
+        batch=new object();
         // The original declaration lives under DynamicPanel, outside the
         // battle panel. Its timed Destroy can outlast a return to camp.
         foreach (var tip in tips.Values)
@@ -234,14 +258,32 @@ internal static class CaptureStageDeclaration
         foreach(var type in typeof(BossStageBase).GetNestedTypes(BindingFlags.Public|BindingFlags.NonPublic))
             if(type.Name.StartsWith("<FuKaXuanYan>",StringComparison.Ordinal)) yield return AccessTools.Method(type,"MoveNext");
     }
-    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,MethodBase __originalMethod)
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,MethodBase __originalMethod,ILGenerator generator)
     {
-        foreach(var instruction in instructions)
+        // In 1.0.99 FuKaXuanYan checks the attempt only for DLC3. Branch to
+        // its normal early exit after storing the awaited handle and before
+        // touching DynamicPanel or replacing the next round's XuanYan.
+        var code=instructions.ToList();
+        var owner=AccessTools.Field(__originalMethod.DeclaringType,"<>4__this");
+        int result=code.FindIndex(op=>op.operand is MethodInfo {Name:"GetResult"});
+        int finish=code.FindIndex(result+1,op=>op.opcode==OpCodes.Leave || op.opcode==OpCodes.Leave_S);
+        if(result<0 || finish<=result+1 || code[result+1].opcode.Name?.StartsWith("stloc",StringComparison.Ordinal)!=true)
+            throw new InvalidOperationException("Unexpected stage declaration load");
+        var done=generator.DefineLabel();
+        var labels=AccessTools.Field(typeof(CodeInstruction),"labels");
+        ((System.Collections.IList)labels.GetValue(code[finish])).Add(done);
+        code.InsertRange(result+2,new[] {
+            new CodeInstruction(OpCodes.Ldarg_0),
+            new CodeInstruction(OpCodes.Ldfld,owner),
+            new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(CombatTips),nameof(CombatTips.CanShow))),
+            new CodeInstruction(OpCodes.Brfalse,done)
+        });
+        foreach(var instruction in code)
         {
             if(instruction.operand is MethodInfo method && method.DeclaringType==typeof(Object) && method.Name=="Instantiate" && method.IsGenericMethod && method.GetGenericArguments()[0]==typeof(GameObject))
             {
                 yield return new CodeInstruction(OpCodes.Ldarg_0);
-                yield return new CodeInstruction(OpCodes.Ldfld,AccessTools.Field(__originalMethod.DeclaringType,"<>4__this"));
+                yield return new CodeInstruction(OpCodes.Ldfld,owner);
                 yield return new CodeInstruction(OpCodes.Ldfld,AccessTools.Field(typeof(BossStageBase),nameof(BossStageBase.XuanYanPath)));
                 instruction.operand=AccessTools.Method(typeof(CombatTips),nameof(CombatTips.Spawn));
             }
@@ -253,5 +295,11 @@ internal static class CaptureStageDeclaration
 [HarmonyPatch(typeof(BossStageBase),nameof(BossStageBase.FuKaXuanYan))]
 internal static class ClientStageDeclarationGate
 {
-    private static bool Prefix()=>!CoopSession.Active || CoopSession.Host;
+    private static bool Prefix(BossStageBase __instance)
+    {
+        if(!CoopSession.Active) return true;
+        if(!CoopSession.Host || !__instance) return false;
+        CombatTips.Track(__instance);
+        return true;
+    }
 }

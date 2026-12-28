@@ -13,6 +13,7 @@ internal struct RenderPose
     internal string Sprite;
     internal ushort AnimationId;
     internal float AnimationTime,Stamp;
+    internal float? TurretAngle;
 
     internal void TrackWind(in RenderPose previous,Vector3 spawn)
     {
@@ -103,6 +104,7 @@ internal sealed class PoseBuffer : PoseHistory<RenderPose>
     {
         var p=t<1?a:b;
         p.Position=Vector3.LerpUnclamped(a.Position,b.Position,t);p.Rotation=a.Rotation.Equals(b.Rotation)?a.Rotation:Quaternion.SlerpUnclamped(a.Rotation,b.Rotation,t);p.Scale=Vector3.LerpUnclamped(a.Scale,b.Scale,t);p.Color=Color.LerpUnclamped(a.Color,b.Color,t);p.ExtraPosition=Vector3.LerpUnclamped(a.ExtraPosition,b.ExtraPosition,t);
+        if(a.TurretAngle is float start && b.TurretAngle is float end) p.TurretAngle=Mathf.LerpAngle(start,end,t);
         if(a.AnimationId==b.AnimationId) p.AnimationTime=Mathf.Lerp(a.AnimationTime,b.AnimationTime,t);
         return p;
     }

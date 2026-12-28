@@ -12,6 +12,8 @@ internal enum HeroRules : byte { None=0, Challenge=1, Dlc=2 }
 [Flags]
 internal enum HeroDlc : byte { None=0, Koishi=1, MokouKaguya=2, Third=4 }
 
+internal enum BossOutcome : byte { TeamDown, Victory, FactoryBomb, ObjectiveFailed }
+
 
 internal enum Message : byte { Begin=1, Ready=2, Input=3, Spawn=4, Despawn=5, Snapshot=6, Result=7, Leave=8, Pause=9, Visual=10, Environment=12, InputEdges=13, InputAck=14, Action=15, PlayerState=16, Loadout=17, Lobby=18, EquipmentReady=19, Music=20, Prepare=21, CombatTip=22, EffectState=23, TestCue=24, PlayerBeam=25, EnvironmentSprite=26, PreparationBack=27, Presentation=28, PresentationDone=29, PauseRequest=30, RestartRequest=31, BeginHero=32, HeroReturned=33, EndHero=34, PairHello=35, PairOffer=36, PairFetch=37, PairRecord=38, PairEnd=39, PairAck=40, CampAction=41, CampState=42, HeroScene=43, HeroIntro=46, RewardChoice=47, TradeAction=48, TradeState=49, HeroRetry=50, HeroTerminal=51, HeroEncounterTip=52, HeroTeaching=54, CampSceneNodes=55, ActionResult=57, LobbyReady=58, LobbyState=59, CompassInvite=60, CompassAnswer=61, HeroToBoss=62, BossToHero=63, HeroViewDelta=64, HeroViewMotion=65, HudValues=66, HudAppearance=67, TestHudPositions=68, Practice=69,
     HeroCombatInit=70, HeroCombatReady=71, HeroCombatResult=72, HeroCombatPose=73, HeroCombatSync=74
@@ -76,7 +78,7 @@ internal readonly struct HudAppearance
 
 internal static class Protocol
 {
-    internal const int Version=36;
+    internal const int Version=39;
     internal const byte DefaultBossHp=10,MinBossHp=1,MaxBossHp=50;
 
     internal static HeroRules ReadHeroRules(NetDataReader reader)
@@ -359,6 +361,21 @@ internal static class Protocol
     }
     internal static float NextTick(float scheduled,float now,float interval) =>
         scheduled==0 ? now+interval : scheduled+(1+(float)Math.Floor((now-scheduled)/interval))*interval;
+    internal static void WriteBossResult(NetDataWriter writer, uint epoch, BossOutcome outcome)
+    {
+        writer.Put(epoch);
+        writer.Put((byte)outcome);
+    }
+
+    internal static bool ReadBossResult(NetDataReader reader, uint currentEpoch, out BossOutcome outcome)
+    {
+        if (reader.AvailableBytes != 5) throw new InvalidDataException("Invalid Boss result length");
+        uint epoch = reader.GetUInt();
+        outcome = (BossOutcome)reader.GetByte();
+        if (outcome > BossOutcome.ObjectiveFailed) throw new InvalidDataException("Invalid Boss result");
+        return epoch == currentEpoch;
+    }
+
     internal static void WritePause(NetDataWriter w,uint epoch,bool paused,bool rejected=false)
     {
         w.Put(epoch);w.Put((byte)((paused?1:0)|(rejected?2:0)));
@@ -514,9 +531,33 @@ internal static class Protocol
         Require(r,4);
         return (r.GetUInt(),tag,false);
     }
-    // The two highest bits of a normal node index describe timing and XY.
-    // The remaining value is still checked against the 512-node limit.
-    internal const int SparseNode=1<<15, PackedXY=1<<14, NodeIndexMask=PackedXY-1;
+    // Only an independently aimed factory turret carries an extra rotation.
+    // Like planar transforms, each angle is absolute and spans one turn.
+    internal const int SparseNode=1<<15, PackedXY=1<<14, TurretNode=1<<13, NodeIndexMask=TurretNode-1;
+    internal static void WriteNodeHeader(NetDataWriter writer, int index, bool sparse, bool packedXY, float? turretAngle)
+    {
+        int flags = index | (sparse ? SparseNode : 0) | (packedXY ? PackedXY : 0);
+        if (turretAngle is float angle)
+        {
+            writer.Put((ushort)(flags | TurretNode));
+            writer.Put(unchecked((short)Math.Round(angle % 360 * (65536.0 / 360))));
+        }
+        else writer.Put((ushort)flags);
+    }
+    internal static (int Index, bool Sparse, bool PackedXY, float? TurretAngle) ReadNodeHeader(NetDataReader reader)
+    {
+        Require(reader, 2);
+        int flags = reader.GetUShort();
+        int index = flags & NodeIndexMask;
+        if (index >= 512) throw new InvalidDataException("Renderer index out of range");
+        float? angle = null;
+        if ((flags & TurretNode) != 0)
+        {
+            Require(reader, 2);
+            angle = reader.GetShort() * (360f / 65536);
+        }
+        return (index, (flags & SparseNode) != 0, (flags & PackedXY) != 0, angle);
+    }
     private const int PositionUnits=1024;
     internal static bool FitsPackedXY(in SnapshotPose p)=>
         Math.Abs(p.X*PositionUnits)<=short.MaxValue && Math.Abs(p.Y*PositionUnits)<=short.MaxValue;
@@ -613,10 +654,11 @@ internal static class Protocol
         var length=p.Qx*p.Qx+p.Qy*p.Qy+p.Qz*p.Qz+p.Qw*p.Qw;
         if((p.Flags&~31)!=0 || p.Particles>31 || (p.Particles!=0 && (p.Particles&1)==0) || length<.99f || length>1.01f) throw new InvalidDataException("Invalid pose state");
     }
+    internal static bool ValidFloat(float value) => float.IsFinite(value) && Math.Abs(value)<=1000000;
     internal static float Float(NetDataReader reader)
     {
         Require(reader,4);var value=reader.GetFloat();
-        if(float.IsNaN(value) || float.IsInfinity(value) || Math.Abs(value)>1000000) throw new InvalidDataException("状态数值无效");
+        if(!ValidFloat(value)) throw new InvalidDataException("状态数值无效");
         return value;
     }
     internal static void WriteInput(NetDataWriter writer, InputSample input)

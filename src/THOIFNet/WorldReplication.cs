@@ -70,6 +70,7 @@ internal sealed class WorldReplication
         internal readonly SkeletonAnimationIndex Animations;
         internal bool FirstMesh=true;
         internal Spine.Bone? FireHand,FireHead;
+        internal Spine.Bone? Turret;
         internal bool FireAimApplied;
         internal bool FireCircleNode;
         internal VisualNode(Renderer renderer,bool local=false,ReplicaCreationProfile? profile=null)
@@ -77,11 +78,13 @@ internal sealed class WorldReplication
             Local=local;
             Renderer=renderer;Transform=renderer.transform;Object=renderer.gameObject;Sprite=renderer as SpriteRenderer;Rig=renderer.GetComponent<SkeletonAnimation>();Particle=renderer.GetComponent<ParticleSystem>();
             if(Particle!=null) {ParticleSize=Particle.main.startSize;ParticleSpeed=Particle.main.simulationSpeed;}
+            if(Rig!=null && !Rig.skeletonDataAsset) Rig=null;
             if(Rig!=null)
             {
                 var started=profile!=null?Stopwatch.GetTimestamp():0;
                 Rig.Initialize(false);
                 profile?.Stage(ReplicaCreationStage.SpineInit,Stopwatch.GetTimestamp()-started);
+                if(Rig.Skeleton==null) Rig=null;
             }
             Animations=SkeletonAnimationIndex.For(Rig!=null?Rig.Skeleton.Data:null);
             if(Sprite==null && Rig==null)
@@ -155,7 +158,6 @@ internal sealed class WorldReplication
             Array.Empty<(VisualNode,Vector3,Quaternion,Vector3)>();
         internal Quaternion FireCircleRotation;
         internal bool FireCircleApplied;
-        internal Vector3 FireAnchor;
         internal bool BeamWasActive;
         internal byte[] QuietFrames=Array.Empty<byte>();
         internal ReplicaCreationProfile Profile=null!;
@@ -185,7 +187,7 @@ internal sealed class WorldReplication
     private readonly Dictionary<GameObject,(GameObject Root,int Generation,int Scene)> visualTemplates=new();
     private readonly HashSet<GameObject> retryTemplates=new();
     private ReplicaSceneLifetime replicaLifetime;
-    private readonly Dictionary<GameObject,(Renderer Renderer,int Index,int[] Path)[]> prefabNodes=new();
+    private readonly Dictionary<GameObject,(Renderer Renderer,int Index,(int Child,int Siblings)[] Path)[]> prefabNodes=new();
 #if THOIFNET_TEST
     // Aya's dense-stage P99 regressed with reuse enabled. Keep the candidate available for A/B.
     private ConditionalWeakTable<GameObject,Entity> projectileMetadata=new();
@@ -231,6 +233,7 @@ internal sealed class WorldReplication
     private bool cameraPrepared,personalCamera;
     private BattleFocus battleFocus;
     private BattleCamera battleCamera;
+    private Vector3 shotOffset;
     private float nativeCameraSize;
     internal Vector2? LocalBossCenter { get; private set; }
     internal readonly float[] Health=new float[2], MaxHealth=new float[2];
@@ -244,6 +247,23 @@ internal sealed class WorldReplication
     internal int EntityCount=>session.Host?native.Count:replicas.Count;
     internal readonly BattleHud Hud=new BattleHud();
 #if THOIFNET_TEST
+    internal string FactoryTurrets()
+    {
+        IEnumerable<Entity> entities = session.Host ? native.Values : replicas.Values;
+        var samples = new List<string>();
+        foreach (var entity in entities)
+        {
+            if (!entity.Root || entity.Kind is not (EntityKind.BattleVisual or EntityKind.Hazard)) continue;
+            foreach (var node in entity.Nodes)
+            {
+                if (node.Turret == null || !node.Renderer || !InCamera(node.Renderer)) continue;
+                float current = node.Turret.Rotation;
+                if (!session.Host && (node.Last.TurretAngle is not float angle || Mathf.Abs(Mathf.DeltaAngle(angle, current)) > .01f)) continue;
+                samples.Add($"{entity.Id}:{current:F2}");
+            }
+        }
+        return string.Join(" ", samples);
+    }
     internal GameObject? ReplicaAuditRoot=>replicaRoot;
     internal long ReplicaAuditRetryHits=>retryTemplateHits;
     internal bool ReplicaAuditReleased=>replicaRoot==null && templateRoot==null && visualTemplates.Count==0 &&
@@ -260,6 +280,14 @@ internal sealed class WorldReplication
         e.Nodes.Any(n=>n.CampOutline is not null && n.Renderer.enabled && n.Object.activeInHierarchy))
         .Select(e=>e.Variant).ToArray();
     internal bool VisibleCampNpc => replicas.Values.Any(e=>e.Kind==EntityKind.CampObject && e.Nodes.Any(n=>n.Rig && n.Renderer.enabled && n.Renderer.gameObject.activeInHierarchy));
+    internal object[] CampStationAnimations()
+    {
+        IEnumerable<Entity> entities=session.Host?native.Values:replicas.Values;
+        return entities.Where(e=>e.Kind==EntityKind.CampObject && HeroTrade.Supported(e.Variant))
+            .SelectMany(e=>e.Nodes.Where(n=>!n.Missing && n.CampOutline==null && n.Rig && n.Renderer.enabled && n.Object.activeInHierarchy)
+                .Select(n=>(object)new { id=e.Variant, clip=n.Rig!.AnimationState.GetCurrent(0)?.Animation?.Name }))
+            .ToArray();
+    }
     internal Renderer? ReviveAuditRig=>replicas.Values
         .FirstOrDefault(e=>e.Kind==EntityKind.Player && e.Variant==2) is {PlayerFacingNode:>=0} player
         ?player.Nodes[player.PlayerFacingNode].Renderer:null;
@@ -353,6 +381,11 @@ internal sealed class WorldReplication
     internal object BeamDiagnostics=>(session.Host?(IEnumerable<Entity>)native.Values:replicas.Values).Where(e=>e.Root!=null && e.Beam!=null).Select(e=>new {e.Id,e.Variant,e.Key,e.Attached,Controls=e.Beam!.Report(session.Host?null:e.BeamBuffers,session.Timing.RenderTime,e.Variant==2 && (e.Kind==EntityKind.Player || e.Attached && session.Timing.RenderTime<e.DetachTime)?predictionOffset:Vector3.zero,e.Variant>0?Reference(e.Variant,session.Timing.RenderTime):Vector3.zero)}).ToArray();
     internal object EmitterDiagnostics=>(session.Host?(IEnumerable<Entity>)native.Values:replicas.Values).Where(e=>e.Root!=null && e.Kind==EntityKind.BattleVisual && BattleVisuals.Source(e.Key).Contains("subObjAsset [")).Select(e=>new {e.Id,Source=BattleVisuals.Source(e.Key),Nodes=e.Nodes.Select((n,i)=>new {n.Renderer.name,n.Local,n.ParentDriven,n.Applied,Actual=n.Transform.position.ToString("F5"),Scale=n.Transform.lossyScale.ToString("F5"),Expected=session.Host?Capture(n).Position.ToString("F5"):e.Buffers[i].Sample(session.Timing.RenderTime).Position.ToString("F5"),PositionError=session.Host?0:Vector3.Distance(n.Transform.position,e.Buffers[i].Sample(session.Timing.RenderTime).Position),n.Last.Active,n.Last.Visible,Hierarchy=string.Join("/",n.Transform.GetComponentsInParent<Transform>(true).AsEnumerable().Reverse().Select(t=>t.name)),Space=n.Particle!=null?n.Particle.main.simulationSpace.ToString():""}).ToArray()}).ToArray();
 #if THOIFNET_TEST
+    internal IEnumerable<(uint Id, string Name, GameObject Root)> EffectAudit =>
+        (session.Host ? (IEnumerable<Entity>)native.Values : replicas.Values)
+        .Where(e => e.Root && e.Kind is EntityKind.BattleVisual or EntityKind.Hazard or EntityKind.Boss)
+        .Select(e => (e.Id, e.Kind == EntityKind.BattleVisual ? BattleVisuals.Prefab(e.Key).name : e.Key, e.Root!));
+
     internal IEnumerable<(uint Id,int Actor,string Source,bool Attached,bool Draining,Renderer[] Nodes)> VisualAudit =>
         (session.Host?(IEnumerable<Entity>)native.Values:replicas.Values).Where(e=>e.Root!=null && e.Kind==EntityKind.BattleVisual)
         .Select(e=>(e.Id,e.Variant,BattleVisuals.Source(e.Key),e.Attached && (session.Host || session.Timing.RenderTime<e.DetachTime),
@@ -537,8 +570,10 @@ internal sealed class WorldReplication
         }
         if(session.Host)
         {
-            if(!session.RemoteReady || CoopSession.Starting) return;
-            PrepareHostCamera();
+            if(!session.RemoteReady || CoopSession.Starting || !PrepareHostCamera()) return;
+#if THOIFNET_TEST
+            HeroCameraObservationTest.Sample(this);
+#endif
             // Separate the two sends so the transport does not normally merge
             // a bullet's reliable removal and its hint into the same datagram.
             while(despawnHints.Count!=0 && despawnHints.Peek().Frame!=Time.frameCount)
@@ -559,7 +594,13 @@ internal sealed class WorldReplication
             equipmentSpawns.Clear();
             foreach(var root in pending) if(root!=null && root.activeInHierarchy) TrackSpawn(root);
             pending.Clear();removals.Clear();
-            foreach(var pair in native) if(pair.Value.Root==null || !pair.Value.Root.activeInHierarchy) removals.Add(pair.Key);
+            foreach(var pair in native)
+            {
+                var entity=pair.Value;
+                // Aya's compact leaf stream has one transform for the entire trail.
+                if(!entity.Root || !entity.Root.activeInHierarchy ||
+                    entity.Maple && (entity.Nodes[0].Missing || !entity.Nodes[0].Transform)) removals.Add(pair.Key);
+            }
             foreach(var id in removals) RemoveNative(id);
             var now=Time.realtimeSinceStartup;
             for(int i=0;i<attachedEntities.Count;)
@@ -594,10 +635,9 @@ internal sealed class WorldReplication
                 nextHud=Protocol.NextTick(nextHud,now,.05f);
                 // New player instances exist before both native skill slots finish binding.
                 if(!CoopSession.CampOverlay && (!CoopSession.InHeroFlow || CoopSession.RequireHeroFlow().Camp.Phase is CampPhase.Fighting or CampPhase.Rewards ||
-                    CoopSession.RequireHeroFlow().Camp.Phase==CampPhase.Loading && ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Ready && BattlePanel.Instance.gameObject.activeInHierarchy))
+                    CoopSession.RequireHeroFlow().Camp.Phase==CampPhase.Loading && ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Ready && BattlePanel.Instance && BattlePanel.Instance.gameObject.activeInHierarchy))
                 {
-                    Hud.Capture(this);
-                    Hud.Send(session,now);
+                    if (Hud.TryCapture(this)) Hud.Send(session,now);
                 }
             }
             if(now>=nextEnvironment)
@@ -845,7 +885,7 @@ internal sealed class WorldReplication
                     (float Hand,float Head)? fireAim=null;
                     if(fire && node==fireRig)
                     {
-                        var anchor=pose.Position+pose.Rotation*Vector3.Scale(entity.FireAnchor,pose.Scale);
+                        var anchor=pose.Position;
                         var direction=fireInput.MouseAim?fireInput.MouseWorld-(Vector2)anchor:fireInput.Aim;
                         var angle=Vector2.SignedAngle(Vector2.right,direction);
                         bool right=(pose.Rotation*Vector3.right).x<0;
@@ -863,7 +903,10 @@ internal sealed class WorldReplication
                             moving?settings.FlyStart+settings.FlyRate*headAngle:settings.BreathStart+settings.BreathRate*headAngle;
                         fireAim=(handOffset+(right?-angle:angle),Mathf.Clamp(head,headRange.x,headRange.y));
                     }
-                    Apply(node,pose,playback,frame,entity.Profile,ref firstWork,entity.Wind,fireAim);
+                    string? pointer=null;
+                    if(entity.Kind==EntityKind.CampObject && entity.Variant is >=3040 and <=3042 && node.Rig && CoopSession.CampScene is HeroRun campRun)
+                        pointer=campRun.Trade.GuestWheel(entity.Variant,node.Rig!,node.Animations,ref pose);
+                    Apply(node,pose,playback,frame,entity.Profile,ref firstWork,entity.Wind,fireAim,pointer);
                     if(!entity.MeasuredVisible && pose.Active && pose.Visible && pose.Color.a>0 &&
                         node.Object.activeInHierarchy && ReplicaPresentation.SpriteReady(
                             node.Sprite!=null,node.Sprite!=null && node.Sprite.sprite!=null,node.AppliedSprite,pose.Sprite))
@@ -886,7 +929,7 @@ internal sealed class WorldReplication
                 }
                 if(fire && fireRig!.FireAimApplied && fireRig.Object.activeInHierarchy)
                 {
-                    var anchor=fireRig.Transform.TransformPoint(entity.FireAnchor);
+                    var anchor=fireRig.Transform.position;
                     var direction=fireInput.MouseAim?fireInput.MouseWorld-(Vector2)anchor:fireInput.Aim;
                     var rotation=Quaternion.AngleAxis(Vector2.SignedAngle(Vector2.right,direction)-90,Vector3.forward);
                     var scale=Mathf.Lerp(.25f,1,fireAge/entity.FireSettings.FZShowTime);
@@ -974,22 +1017,33 @@ internal sealed class WorldReplication
         !run.FixedView.CampCameraLocked && !run.Leaving && !CoopSession.Starting && actorAnchors[1].Ready;
     internal bool CampViewReady => actorAnchors[0].Ready && actorAnchors[1].Ready && cameraBuffer.Ready;
     internal Vector3 CampViewer {get;private set;}
+    internal Transform? StationParent(int id)
+    {
+        IEnumerable<Entity> entities=session.Host?native.Values:replicas.Values;
+        foreach(var entity in entities)
+            if(entity.Kind==EntityKind.CampObject && entity.Variant==id && entity.Root && entity.Root.activeInHierarchy)
+                return entity.Root.transform;
+        return null;
+    }
     private SkeletonAnimation? campReplica;
     internal void ShowCampReplica()
     {
         if (campReplica) PlayerMarkers.Bind(2, campReplica!);
     }
 
-    private void PrepareHostCamera()
+    private bool PrepareHostCamera()
     {
         var follow=CameraFollow.Instance;
         var camera=Camera.main;
-        battleFocus=CoopCamera.Capture(follow,camera);
+        // Scene changes can remove either camera before WorldActive turns off.
+        // A critical snapshot requires a live camera root and a positive zoom.
+        if (!follow || !camera || !(camera.orthographicSize > 0)) return false;
+        battleFocus=CoopCamera.Capture(follow,camera,battleFocus);
         if(!battleFocus.Active || ActorContexts.Primary is not { } host || !host.Player)
         {
             battleFocus=default;
             battleCamera=default;
-            return;
+            return true;
         }
 
         // Native follow has just run. Keep the shake relative to the camera
@@ -999,12 +1053,14 @@ internal sealed class WorldReplication
         var player=CoopCamera.TargetPosition(host.Player.transform.position);
         LocalBossCenter=new Vector2(battleFocus.BossX,battleFocus.BossY);
         nativeCameraSize=camera.orthographicSize;
-        battleCamera.Frame(battleFocus,player.x,player.y,nativeCameraSize,camera.aspect,Time.deltaTime);
+        battleCamera.Frame(battleFocus,player.x,player.y,nativeCameraSize,camera.aspect,Time.deltaTime,
+            CoopCamera.SweepingBoss, CoopCamera.FactoryTracks(Boss.Instance.CurrentStageIndex + 1) ? basis.y : null);
         basis.x=battleCamera.X;
         basis.y=battleCamera.Y;
         follow.transform.position=basis;
         camera.transform.position=basis+shake;
         camera.orthographicSize=battleCamera.Size;
+        return true;
     }
 
     private Vector3 GuestViewTarget()
@@ -1016,26 +1072,69 @@ internal sealed class WorldReplication
         return Dead[1] && !Dead[0] ? Reference(1,session.Timing.RenderTime) : CampViewer;
     }
 
+    private void EaseBackToPlayer(Vector3 player,float aspect)
+    {
+        // The shot may have ended on the other side of the arena. Limit the
+        // carry-over speed, then fit P2 before applying the residual offset.
+        float dt=Time.unscaledDeltaTime;
+        float distance=Mathf.Max(Mathf.Abs(shotOffset.x)/aspect,Mathf.Abs(shotOffset.y));
+        float decay=Mathf.Exp(-dt*10f);
+        if(distance>0) decay=Mathf.Max(decay,1-2*cameraSize*dt/distance);
+        shotOffset*=decay;
+
+        // Reserve a little room for the native shake. Only trim the offset
+        // if even the widest allowed view cannot contain the player.
+        float dx=player.x-battleCamera.X,dy=player.y-battleCamera.Y;
+        float needed=Mathf.Max(Mathf.Abs(dx-shotOffset.x)/(aspect*.93f),Mathf.Abs(dy-shotOffset.y)/.88f);
+        float size=Mathf.Min(battleFocus.MaxSize,Mathf.Max(needed,battleCamera.Size*(1+shotOffset.z)));
+        shotOffset.z=size/battleCamera.Size-1;
+        float width=size*aspect*.93f,height=size*.88f;
+        shotOffset.x=Mathf.Clamp(shotOffset.x,Mathf.Min(0,dx-width),Mathf.Max(0,dx+width));
+        shotOffset.y=Mathf.Clamp(shotOffset.y,Mathf.Min(0,dy-height),Mathf.Max(0,dy+height));
+    }
+
     private void PrepareCamera()
     {
         if(CoopSession.Starting || !cameraBuffer.Ready) return;
         var camera=Camera.main;
-        if(!camera) return;
+        if(!camera || !CameraFollow.Instance) return;
         var pose=cameraBuffer.Sample(session.Timing.RenderTime);
+        if(!(pose.Scale.x>0)) return;
         bool personal=PersonalCampCamera;
-        if(pose.Active && battleFocus.Active && CoopCamera.InCombat && camera.aspect>0 && actorAnchors[1].Ready)
+        bool combat=CoopCamera.InCombat;
+        bool previousPersonal=battleCamera.Size>0;
+        Vector3 player=default;
+        if(pose.Active && battleFocus.Active && combat && camera.aspect>0 && actorAnchors[1].Ready)
         {
             var focus=battleFocus;
             focus.BossX=pose.ExtraPosition.x;
             focus.BossY=pose.ExtraPosition.y;
             LocalBossCenter=pose.ExtraPosition;
-            var player=GuestViewTarget();
-            battleCamera.Frame(focus,player.x,player.y,pose.Scale.x,camera.aspect,Time.deltaTime);
+            player=GuestViewTarget();
+            battleCamera.Frame(focus,player.x,player.y,pose.Scale.x,camera.aspect,Time.deltaTime,
+                CoopCamera.SweepingBoss, CoopCamera.FactoryTracks(BossStage) ? pose.Position.y : null);
             pose.Position.x=battleCamera.X;
             pose.Position.y=battleCamera.Y;
             pose.Scale.x=battleCamera.Size;
         }
         else battleCamera=default;
+
+        // Native cutscenes start from P1's camera root. Carry the difference
+        // from our last displayed frame briefly across either handoff, without
+        // delaying movement within the shot or blending the shake itself.
+        if(combat && cameraSize>0)
+        {
+            if(previousPersonal!=(battleCamera.Size>0))
+                shotOffset=new Vector3(cameraBasis.x-pose.Position.x,cameraBasis.y-pose.Position.y,cameraSize/pose.Scale.x-1);
+            if(shotOffset.sqrMagnitude<.000001f) shotOffset=Vector3.zero;
+            else if(battleCamera.Size>0) EaseBackToPlayer(player,camera.aspect);
+            else shotOffset*=Mathf.Exp(-Time.unscaledDeltaTime*10f);
+            pose.Position.x+=shotOffset.x;
+            pose.Position.y+=shotOffset.y;
+            pose.Scale.x*=1+shotOffset.z;
+        }
+        else shotOffset=Vector3.zero;
+
         // Cinematics retain the host's camera. Camp has its own fixed-height view.
         if (personal)
         {
@@ -1074,9 +1173,15 @@ internal sealed class WorldReplication
     internal void PresentCamera()
     {
         if(!cameraPrepared) return;
-        CameraFollow.Instance.transform.position=cameraBasis;
-        Camera.main.transform.position=presentedCameraPosition=cameraBasis+cameraShake;
-        Camera.main.orthographicSize=cameraSize;
+        var follow=CameraFollow.Instance;
+        var camera=Camera.main;
+        if(!follow || !camera) return;
+        follow.transform.position=cameraBasis;
+        camera.transform.position=presentedCameraPosition=cameraBasis+cameraShake;
+        camera.orthographicSize=cameraSize;
+#if THOIFNET_TEST
+        HeroCameraObservationTest.Sample(this,shotOffset.sqrMagnitude>0);
+#endif
         var age=Mathf.Max(0,session.Timing.RenderTime-cameraBuffer.LatestTime);
         Performance.Starved=age>0?1:0;Performance.ExtrapolationMs=Mathf.Min(.1f,age)*1000;
     }
@@ -1119,16 +1224,31 @@ internal sealed class WorldReplication
             if(!(thing is Bullet) && effectIds.TryGetValue(thing.gameObject.name.Replace("(Clone)","").Trim(),out var id))
                 Track(thing.gameObject,EntityKind.Effect,id,"");
     }
-    internal Action<Bullet> BindDirectBullet(EnumBullet type,Action<Bullet> created)
+    internal Action<Bullet> BindDirectBullet(EnumBullet type, Action<Bullet> created,
+        MonoBehaviour? owner, Transform? follower, ref Func<bool>? canCreate)
     {
-        var epoch=session.Epoch;
-        return bullet=>
+        var epoch = session.Epoch;
+        var generation = replicaLifetime.EpochGeneration;
+        bool Current() => session == NetworkSession.Instance && session.Epoch == epoch &&
+            replicaLifetime.IsCurrent(generation) && session.WorldActive &&
+            (owner is null || owner != null && owner.isActiveAndEnabled) &&
+            (owner is not Tool060 || follower != null && follower.gameObject.activeInHierarchy);
+
+        // A cold load can complete after a retry or the end of the pattern.
+        // AssetUtil still invokes the callback with null when creation is cancelled.
+        var original = canCreate;
+        canCreate = () => Current() && (original?.Invoke() ?? true);
+        return bullet =>
         {
-            if(bullet==null) return;
+            if (!bullet) return;
+            if (!Current())
+            {
+                AssetUtil.RecycleBySwitch(bullet, SettingMgr.UsePoolBullets);
+                return;
+            }
             created(bullet);
-            if(session.Epoch==epoch && session.WorldActive && bullet!=null &&
-                bullet.gameObject!=null && bullet.gameObject.activeInHierarchy)
-                equipmentSpawns[bullet.gameObject]=("",EntityKind.Bullet,(int)type);
+            if (Current() && bullet && bullet.gameObject.activeInHierarchy)
+                equipmentSpawns[bullet.gameObject] = ("", EntityKind.Bullet, (int)type);
         };
     }
 
@@ -1141,6 +1261,20 @@ internal sealed class WorldReplication
     {
         if(hazard.GetComponentsInChildren<Renderer>(true).Any(r=>r.GetComponentInParent<Patrol>()==hazard && !SceneEnvironment.Contains(r)))
             Track(hazard.gameObject,EntityKind.Hazard,0,hazard.name.Replace("(Clone)","").Trim());
+    }
+    // Water turrets are Patrols spawned as battle visuals before Patrol.Start.
+    // The guest has no AimPlayer. Resolve its bone once from the source prefab.
+    private static void BindTurret(GameObject prefab, VisualNode[] nodes)
+    {
+        if (!prefab.TryGetComponent<KappaBattery>(out var battery)) return;
+        var aim = battery.GetComponentInChildren<AimPlayer>(true);
+        if (!aim || !aim.TryGetComponent<SkeletonUtilityBone>(out var bone) || string.IsNullOrEmpty(bone.boneName)) return;
+        foreach (var node in nodes)
+        {
+            if (node.Missing || !node.Rig || battery.Anim && node.Rig!.skeletonDataAsset != battery.Anim.skeletonDataAsset) continue;
+            node.Turret = node.Rig!.Skeleton.FindBone(bone.boneName);
+            if (node.Turret != null) return;
+        }
     }
 
     private void TrackSpawn(GameObject root)
@@ -1192,7 +1326,11 @@ internal sealed class WorldReplication
         // of the lookup in the general prefab cache, which can survive a same-scene retry.
         if(kind==EntityKind.Hazard) return HazardPrefab(key,lastAttempt);
         var cacheKey=(kind,variant,key);
-        if(prefabs.TryGetValue(cacheKey,out var cached)) return cached;
+        if(prefabs.TryGetValue(cacheKey,out var cached))
+        {
+            if(cached) return cached;
+            prefabs.Remove(cacheKey);
+        }
         var loaded=LoadPrefab(kind,variant,key);
         if(loaded!=null) prefabs.Add(cacheKey,loaded);
         return loaded;
@@ -1291,8 +1429,10 @@ internal sealed class WorldReplication
                 if(CoopSession.HeroInFlow is HeroRun hero && key==hero.BossKey) path=hero.BossPath;
                 else
                 {
-                    // In 5201 Doremy swaps to the original boss prefabs registered under her clone keys.
-                    bool dreamForm=CoopSession.HeroInFlow?.Level==5201 && key.StartsWith("哆来分身_",StringComparison.Ordinal);
+                    // Both map room 201 and Hero 5201 use Doremy's original clone prefabs.
+                    bool dreamForm = key.StartsWith("哆来分身_", StringComparison.Ordinal) &&
+                        (CoopSession.HeroInFlow?.Level == 5201 ||
+                         CoopSession.Mode == CoopMode.BossBattle && EncounterCatalog.Level.id == 201);
                     if((!dreamForm && !EncounterCatalog.BossAssets.Contains(key)) || !DataMgr.AssetPathDic.TryGetValue(key,out path!))
                         throw new InvalidDataException("当前版本不支持此 Boss 资源："+key);
                 }
@@ -1492,9 +1632,20 @@ internal sealed class WorldReplication
     // branches and describe absent renderers as hidden, keeping the shared prefab layout.
     internal static bool TryCorresponding(Transform source,Transform sourceRoot,Transform targetRoot,out Transform target)
     {
+        if(!source || !sourceRoot || !targetRoot) {target=null!;return false;}
         if(source==sourceRoot) {target=targetRoot;return true;}
         if(!TryCorresponding(source.parent,sourceRoot,targetRoot,out target)) return false;
         var name=source.name;
+        var parent=source.parent;
+        if(target.childCount<parent.childCount)
+        {
+            // Deleting one of several identically named siblings shifts their
+            // ordinals. Hide that group instead of binding a different effect.
+            int expected=0, actual=0;
+            for(int i=0;i<parent.childCount;i++) if(parent.GetChild(i).name==name) expected++;
+            for(int i=0;i<target.childCount;i++) if(target.GetChild(i).name==name) actual++;
+            if(expected!=actual) return false;
+        }
         return TryNamedChild(target,name,SiblingOrdinal(source,name),out target);
     }
 
@@ -1546,6 +1697,7 @@ internal sealed class WorldReplication
 
     private void Track(GameObject root,EntityKind kind,int variant,string key)
     {
+        if(!root) return;
         if (kind == EntityKind.Bullet && HeroDualCombatSync.IsProxy(root)) return;
 #if THOIFNET_TEST
         if(session.Pilot is {ClownpiecePattern:true} cp && kind==EntityKind.Bullet && cp.ReplacesClownpieceBullet(root))
@@ -1579,15 +1731,16 @@ internal sealed class WorldReplication
         if(!prefabNodes.TryGetValue(prefab,out var sourceNodes))
         {
             var renderers=prefab.GetComponentsInChildren<Renderer>(true);
-            sourceNodes=new (Renderer,int,int[])[renderers.Length];
-            var indices=new Stack<int>();
+            sourceNodes=new (Renderer,int,(int Child,int Siblings)[])[renderers.Length];
+            var indices=new Stack<(int Child,int Siblings)>();
             for(var i=0;i<renderers.Length;i++)
             {
                 var source=renderers[i];source.GetComponents(rendererBuffer);
                 // Prefab indices stay constant across instances, even when the
                 // native object pool hands us a different set of renderers.
                 indices.Clear();
-                for(var part=source.transform;part!=prefab.transform;part=part.parent) indices.Push(part.GetSiblingIndex());
+                for(var part=source.transform;part!=prefab.transform;part=part.parent)
+                    indices.Push((part.GetSiblingIndex(),part.parent.childCount));
                 sourceNodes[i]=(source,rendererBuffer.IndexOf(source),indices.ToArray());
             }
             prefabNodes.Add(prefab,sourceNodes);
@@ -1605,9 +1758,15 @@ internal sealed class WorldReplication
             else
             {
                 target=root.transform;matched=true;
-                foreach(var child in path)
+                foreach(var (child,siblings) in path)
                 {
-                    if(child>=target.childCount) throw new InvalidOperationException("Visual hierarchy changed: "+prefab.name+" -> "+root.name+" at "+target.name);
+                    if(target.childCount<siblings)
+                    {
+                        // Losing an earlier child shifts every subsequent index,
+                        // including those which still fall within the shorter array.
+                        matched=TryCorresponding(source.transform,prefab.transform,root.transform,out target);
+                        break;
+                    }
                     target=target.GetChild(child);
                 }
             }
@@ -1622,6 +1781,7 @@ internal sealed class WorldReplication
                 nodes[i]=new VisualNode(renderer,outline is not null || beam!=null && beam.Local(renderer.transform)) {CampOutline=outline};
         }
         rendererBuffer.Clear();
+        if(kind is EntityKind.BattleVisual or EntityKind.Hazard) BindTurret(prefab,nodes);
 #if THOIFNET_TEST
         if(Plugin.Isolated && kind==EntityKind.Hazard && nodes.Any(n=>n.Missing)) Plugin.Log.LogInfo("DYNAMIC HAZARD "+root.name+" hidden="+nodes.Count(n=>n.Missing)+"/"+nodes.Length);
 #endif
@@ -1649,7 +1809,7 @@ internal sealed class WorldReplication
             var node=nodes[i];
             node.SpriteRevision=0;entity.QuietFrames[i]=0;
             if(!node.Missing) {node.SpriteAsset=null;node.SpriteName="";}
-            entity.Description[i]=Capture(node);entity.Baseline[i]=Wire(entity.Description[i]);
+            entity.Description[i]=Capture(node,CaptureVisibility(node),entity);entity.Baseline[i]=Wire(entity.Description[i]);
         }
 #if THOIFNET_TEST
         if(previousId!=0 && entity.Id<=previousId) throw new InvalidOperationException("Reused projectile must receive a new network ID");
@@ -1702,10 +1862,15 @@ internal sealed class WorldReplication
         if(node.Missing) return new Pose {Sprite=node.SpriteName,Particles=1};
         var sprite=node.Sprite;
         var asset=sprite!=null?sprite.sprite:null;
-        if(asset!=node.SpriteAsset) {node.SpriteAsset=asset;node.SpriteName=asset!=null?asset.name:"";}
+        if(asset ? asset!=node.SpriteAsset : node.SpriteName.Length!=0)
+        {
+            node.SpriteAsset=asset;
+            node.SpriteName=asset!=null?asset.name:"";
+        }
         // P1 toggles the native outline subtree. Read visibility outside it so P2
         // can select an outline whose renderers are nested under that root.
-        bool active=node.CampOutline is Transform outline ? outline.parent.gameObject.activeInHierarchy : node.Object.activeInHierarchy;
+        var outline=node.CampOutline;
+        bool active=outline!=null && outline.parent ? outline.parent.gameObject.activeInHierarchy : node.Object.activeInHierarchy;
         var particle=node.Particle;
         return new Pose {Active=active,Sprite=node.SpriteName,
             Particles=particle!=null?(byte)(1|(particle.isPlaying?2:0)|(particle.isEmitting?4:0)|(particle.main.loop?8:0)|
@@ -1717,7 +1882,7 @@ internal sealed class WorldReplication
     private static bool NeedsFullPose(in Pose previous,in Pose current,bool refresh)=>
         previous.Active || current.Active || previous.Particles!=current.Particles || previous.Sprite!=current.Sprite || refresh;
 
-    private static Pose Capture(VisualNode node,Pose pose)
+    private static Pose Capture(VisualNode node,Pose pose,Entity? entity=null)
     {
         if(node.Missing)
         {
@@ -1728,18 +1893,29 @@ internal sealed class WorldReplication
         var sprite=node.Sprite;
         var rig=node.Rig;
         if(sprite!=null) color=sprite.color;
-        if(node.AlphaBlock is MaterialPropertyBlock alpha) {node.Renderer.GetPropertyBlock(alpha);color.a=alpha.HasProperty(MainAlpha)?alpha.GetFloat(MainAlpha):node.Renderer.sharedMaterial.GetFloat(MainAlpha);}
+        if(node.AlphaBlock is MaterialPropertyBlock alpha)
+        {
+            node.Renderer.GetPropertyBlock(alpha);
+            if(alpha.HasProperty(MainAlpha)) color.a=alpha.GetFloat(MainAlpha);
+            else if(node.Renderer.sharedMaterial is Material material && material && material.HasProperty(MainAlpha))
+                color.a=material.GetFloat(MainAlpha);
+        }
         if(rig!=null && rig.Skeleton!=null) color=new Color(rig.Skeleton.R,rig.Skeleton.G,rig.Skeleton.B,rig.Skeleton.A);
-        var track=rig?.AnimationState?.GetCurrent(0);
-        // Spine's empty mixing entry is not a numbered skeleton animation.
-        if(track?.Animation?.Name=="<empty>") track=null;
+        var track=rig!=null?rig.AnimationState?.GetCurrent(0):null;
         pose.Position=node.Local?node.Transform.localPosition:node.Transform.position;
         pose.Rotation=node.Local?node.Transform.localRotation:node.Transform.rotation;
         pose.Scale=node.Local?node.Transform.localScale:node.Transform.lossyScale;
         pose.Color=color;pose.Visible=node.CampOutline is null && node.Renderer.enabled && pose.Active;
         pose.FlipX=sprite!=null && sprite.flipX;pose.FlipY=sprite!=null && sprite.flipY;
-        pose.AnimationId=track?.Animation!=null?node.Animations[track.Animation.Name]:(ushort)0;
-        pose.AnimationTime=track?.TrackTime??0;pose.Loop=track?.Loop??false;
+        // Spine's empty mixing entry is not a numbered skeleton animation.
+        if(track?.Animation!=null && node.Animations.TryGetValue(track.Animation.Name,out pose.AnimationId))
+        {
+            pose.AnimationTime=track.TrackTime;
+            pose.Loop=track.Loop;
+        }
+        pose.TurretAngle=node.Turret?.Rotation;
+        if(entity?.Kind==EntityKind.CampObject && rig!=null && CoopSession.CampScene is HeroRun run)
+            run.Trade.GuestServicePose(entity.Variant,run.Personal(2),rig,node.Animations,ref pose);
         return pose;
     }
 
@@ -1759,24 +1935,17 @@ internal sealed class WorldReplication
         // a lost reversal/stop is repaired without a reliable per-frame stream.
         var conveyor = ConveyorManager.Instance;
         packet.Put(HeroDualCombatBridge.HostSingleP1Active && conveyor ? conveyor.CurSpeed : 0f);
-        // Terminal clears the dual attempt before world replication stops.
-        // ReadSnapshot still consumes two anchors while only P1 exists here.
-        if ((CoopSession.InHeroFlow || CoopSession.CampOverlay || HeroDualCombatBridge.ArenaActive) && ActorContexts.Actors.Count < 2)
-        {
-            var player = ActorContexts.Primary?.Player;
-            var first = player != null ? player.transform.position : Vector3.zero;
-            PutVector(packet, first);
+        // ReadSnapshot always consumes exactly two anchors, including the frame
+        // after a terminal transition has already released a player or the arena.
+        var primary = ActorContexts.Primary?.Player;
+        var secondary = ActorContexts.Actors.Count > 1 ? ActorContexts.Actors[1].Player : null;
+        var first = primary != null ? primary.transform.position : Vector3.zero;
+        var second = secondary != null ? secondary.transform.position : HeroDualCombatSync.Anchor ?? first;
 #if THOIFNET_TEST
-            if (session.Pilot is {} peer && (peer.BossPilot || peer.ClownpiecePattern))
-                first = peer.PeerAnchor;
+        if(session.Pilot is {} pilot && (pilot.BossPilot || pilot.ClownpiecePattern)) second=pilot.PeerAnchor;
 #endif
-            PutVector(packet, HeroDualCombatSync.Anchor ?? first);
-            return;
-        }
-        foreach(var actor in ActorContexts.Actors) PutVector(packet,actor.Player.transform.position);
-#if THOIFNET_TEST
-        if(session.Pilot is {} pilot && (pilot.BossPilot || pilot.ClownpiecePattern)) PutVector(packet,pilot.PeerAnchor);
-#endif
+        PutVector(packet,first);
+        PutVector(packet,second);
     }
 
     private LinkedListNode<Entity>? regularResume;
@@ -1842,7 +2011,7 @@ internal sealed class WorldReplication
                     if(hasRenderer) pose=CaptureVisibility(node);
                     else {pose.Active=false;pose.Visible=false;pose.Particles=1;}
                     if(!NeedsFullPose(old,pose,refresh)) continue;
-                    if(hasRenderer) pose=Capture(node,pose);
+                    if(hasRenderer) pose=Capture(node,pose,entity);
                 }
                 var spriteChanged=old.Sprite!=pose.Sprite;
                 var quiet=entity.QuietFrames[i];
@@ -1850,7 +2019,7 @@ internal sealed class WorldReplication
                     old.Rotation.Equals(pose.Rotation) && old.Color.Equals(pose.Color) && old.Active==pose.Active &&
                     old.Visible==pose.Visible && old.FlipX==pose.FlipX && old.FlipY==pose.FlipY && old.Sprite==pose.Sprite &&
                     old.AnimationId==pose.AnimationId && old.AnimationTime==pose.AnimationTime && old.Loop==pose.Loop &&
-                    old.Particles==pose.Particles;
+                    old.Particles==pose.Particles && old.TurretAngle==pose.TurretAngle;
                 var nextQuiet=unchanged?(byte)Math.Min(2,quiet+1):(byte)0;
                 // Send the first stationary sample to stop extrapolation, then spread
                 // stationary refreshes out over 0.5 seconds.
@@ -1862,7 +2031,7 @@ internal sealed class WorldReplication
                 {
                     // Wind recognizes its first move by exact equality with its spawn.
                     bool packedXY=!entity.Wind && Protocol.FitsPackedXY(wire);
-                    nodePacket.Put((ushort)(i|(quiet>=2?Protocol.SparseNode:0)|(packedXY?Protocol.PackedXY:0)));
+                    Protocol.WriteNodeHeader(nodePacket,i,quiet>=2,packedXY,pose.TurretAngle);
                     Protocol.WritePose(nodePacket,wire,entity.Baseline[i],packedXY:packedXY);
                 }
                 if(header) {Header(critical,critical);header=false;}
@@ -1939,9 +2108,13 @@ internal sealed class WorldReplication
         Protocol.Require(reader,13);
         var epoch=reader.GetUInt();var id=reader.GetUInt();var kind=(EntityKind)reader.GetByte();var variant=reader.GetInt();
         var key=Protocol.ReadString(reader,128);Protocol.Require(reader,1);var attached=reader.GetBool();var time=Protocol.Float(reader);Protocol.Require(reader,2);var count=reader.GetUShort();
-        if(count>512 || kind<EntityKind.Player || kind>EntityKind.HeroEncounter || kind==EntityKind.HeroEncounter && (!CoopSession.InHeroFlow || variant<0 || variant>=HoreModeSettings.Instance.Data3s.Count || attached) || (kind==EntityKind.BattleVisual && (variant<0 || variant>2))) throw new InvalidDataException("Invalid entity descriptor");
+        if(count>512 || kind<EntityKind.Player || kind>EntityKind.HeroEncounter ||
+            kind==EntityKind.HeroEncounter && (variant<0 || attached) ||
+            kind==EntityKind.BattleVisual && (variant<0 || variant>2)) throw new InvalidDataException("Invalid entity descriptor");
         // During preparation, the visual registry can be rebuilt before the epoch advances.
-        if(!session.WorldActive || epoch!=session.Epoch) {reader.SkipBytes(reader.AvailableBytes);return;}
+        if(epoch!=session.Epoch || !session.WorldActive) {reader.SkipBytes(reader.AvailableBytes);return;}
+        if(kind==EntityKind.HeroEncounter && (!CoopSession.InHeroFlow || variant>=HoreModeSettings.Instance.Data3s.Count))
+            throw new InvalidDataException("Invalid entity descriptor");
         var poolKey=(kind,variant,key);
         var profile=Profile(poolKey);
         Entity entity;
@@ -2099,6 +2272,7 @@ internal sealed class WorldReplication
                     SceneEnvironment.RegisterSprite(node.SpriteAsset,registerName:false);
                 }
             }
+            if(entity.Kind is EntityKind.BattleVisual or EntityKind.Hazard) BindTurret(prefab,nodes);
             foreach(var node in nodes)
             {
                 node.BeamDriven=entity.Beam!=null && entity.Beam.Controls(node.Transform);
@@ -2123,13 +2297,11 @@ internal sealed class WorldReplication
             if(entity.Kind==EntityKind.Player && entity.Variant==2)
             {
                 var settings=prefab.GetComponentInChildren<PlayerShoot>(true).ShootDataSetting;
-                var sourceRig=prefab.GetComponentInChildren<PlayerSpine>(true).Anim.transform;
                 var node=nodes[entity.PlayerFacingNode];
                 entity.FireSettings=settings;
                 node.FireHand=node.Rig!.Skeleton.FindBone(settings.Hand.GetComponent<SkeletonUtilityBone>().boneName);
                 node.FireHead=node.Rig.Skeleton.FindBone(settings.Head.GetComponent<SkeletonUtilityBone>().boneName);
                 var muzzle=settings.FZ.transform;
-                entity.FireAnchor=sourceRig.InverseTransformPoint(muzzle.position);
                 var circle=muzzle.GetChild(0);
                 entity.FireCircle=Corresponding(circle,prefab.transform,clone.transform);
                 entity.FireCircleRotation=circle.localRotation;
@@ -2278,7 +2450,7 @@ internal sealed class WorldReplication
             foreach(var node in entity.Nodes)
             {
                 if(node.Particle!=null) node.Particle.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
-                if(node.Renderer is TrailRenderer trail)
+                if(node.Renderer is TrailRenderer trail && trail)
                 {
 #if THOIFNET_TEST
                     if(node.DemoProjectile) trail.emitting=false;
@@ -2291,7 +2463,7 @@ internal sealed class WorldReplication
                 if(Wp3ProjectileTest.Enabled) Wp3ProjectileTest.Released(node.Particle,node.Renderer);
 #endif
                 node.AppliedParticles=255;node.LastRigTime=-1;node.LastLocomotion=0;node.Applied=false;node.TransformFrame=-1;node.FireAimApplied=false;
-                if(node.Rig!=null) {node.Rig.AnimationState.ClearTracks();node.Rig.Skeleton.SetToSetupPose();}
+                if(node.Rig!=null) {node.Rig.AnimationState?.ClearTracks();node.Rig.Skeleton?.SetToSetupPose();}
             }
             if(entity.FireCircleApplied) session.FireStartup.ClearedVisual();
             entity.FireCircleApplied=false;
@@ -2323,12 +2495,16 @@ internal sealed class WorldReplication
             !prefabs.TryGetValue(key,out var prefab) || !retryTemplates.Contains(prefab)) return false;
         // Templates contain only presentation components. Actors and scene objects
         // also own local gameplay bindings and are excluded above.
+        if(!entity.Root || entity.Root.transform.childCount==0) return false;
         var clone=entity.Root.transform.GetChild(0);
         var template=visualTemplates[prefab].Root.transform;
         UnbindReplica(entity);
         foreach(var node in entity.Nodes)
         {
-            var original=Corresponding(node.Transform,clone,template);
+            // Drop a broken copy with the retiring root instead of carrying
+            // a released component into the next attempt.
+            if(!node.Renderer || node.Rig is { } rig && (!rig || rig.Skeleton==null || rig.AnimationState==null)) return false;
+            if(!TryCorresponding(node.Transform,clone,template,out var original)) return false;
             node.Object.SetActive(false);
             node.Transform.SetLocalPositionAndRotation(original.localPosition,original.localRotation);
             node.Transform.localScale=original.localScale;
@@ -2355,7 +2531,9 @@ internal sealed class WorldReplication
         foreach(var trail in clone.GetComponentsInChildren<TrailRenderer>(true))
         {
             trail.Clear();
-            trail.emitting=Corresponding(trail.transform,clone,template).GetComponent<TrailRenderer>().emitting;
+            if(!TryCorresponding(trail.transform,clone,template,out var source) ||
+                !source.TryGetComponent<TrailRenderer>(out var originalTrail)) return false;
+            trail.emitting=originalTrail.emitting;
         }
         entity.Id=0;entity.RetryIdle=true;
 #if THOIFNET_TEST
@@ -2420,21 +2598,22 @@ internal sealed class WorldReplication
             var previous=-1;
             for(var i=0;i<count;i++)
             {
-                int entry=0;
-                if(!compact) {Protocol.Require(reader,2);entry=reader.GetUShort();}
-                int index=entry&Protocol.NodeIndexMask;
-                if(index<=previous || index>=512 || entity!=null && index>=entity.Buffers.Length)
+                var (index,sparse,packedXY,turretAngle)=compact ? default : Protocol.ReadNodeHeader(reader);
+                if(index<=previous || entity!=null && index>=entity.Buffers.Length)
                     throw new InvalidDataException("Renderer index out of range");
+                if(turretAngle.HasValue && entity!=null && entity.Kind is not (EntityKind.BattleVisual or EntityKind.Hazard))
+                    throw new InvalidDataException("Unexpected turret rotation");
                 previous=index;
                 var basis=entity==null?Protocol.DefaultPose:entity.Baseline[index];
-                var wire=compact?Protocol.ReadMaple(reader,basis):Protocol.ReadPose(reader,basis,(entry&Protocol.PackedXY)!=0);
+                var wire=compact?Protocol.ReadMaple(reader,basis):Protocol.ReadPose(reader,basis,packedXY);
                 if(entity==null || entity.Ticks[index]!=0 && !Protocol.Newer(frame,entity.Ticks[index])) continue;
                 if(entity.Root!=null) entity.Nodes[index].Animations.Validate(wire.AnimationId,id,index);
                 var pose=FromWire(wire);
+                pose.TurretAngle=turretAngle;
                 entity.Ticks[index]=frame;
                 var buffer=entity.Buffers[index];
                 if(entity.Wind) pose.TrackWind(buffer.Latest,entity.Description[index].Position);
-                if((entry&Protocol.SparseNode)!=0) buffer.PushSparse(time,pose,critical?1f/60:.05f);
+                if(sparse) buffer.PushSparse(time,pose,critical?1f/60:.05f);
                 else buffer.Push(time,pose);
                 if(entity.Kind==EntityKind.Boss && index==0) BossPosition=pose.Position;
             }
@@ -2472,20 +2651,23 @@ internal sealed class WorldReplication
         foreach(var entity in native.Values)
         {
             if(entity.Kind!=EntityKind.Player || entity.Variant!=actor.Id) continue;
+            if (!entity.Root || entity.Root != actor.Root || !Player.Spine || !Player.Spine.Anim) continue;
             var rig=Player.Spine.Anim;
             for(var i=0;i<entity.Nodes.Length;i++)
             {
                 var visual=entity.Nodes[i];if(visual.Rig!=rig) continue;
-                var track=rig.AnimationState.GetCurrent(0);if(track?.Animation==null) return false;
-                node=(ushort)i;animation=visual.Animations[track.Animation.Name];trackTime=track.TrackTime;loop=track.Loop;return true;
+                var track=rig.AnimationState?.GetCurrent(0);
+                if (track?.Animation == null || !visual.Animations.TryGetValue(track.Animation.Name, out animation)) return false;
+                node=(ushort)i;trackTime=track.TrackTime;loop=track.Loop;return true;
             }
-            throw new InvalidOperationException("Player main skeleton is not registered");
         }
-        return false; // Intro state changes precede the first scene registration.
+        // Entry and rig replacement can precede visual registration. The
+        // caller still sends the input result without an animation payload.
+        return false;
     }
 
     private void Apply(VisualNode node,Pose pose,float playbackTime,int frame,ReplicaCreationProfile profile,ref long firstWork,
-        bool wind,(float Hand,float Head)? fireAim=null)
+        bool wind,(float Hand,float Head)? fireAim=null,string? pointer=null)
     {
         var started=System.Diagnostics.Stopwatch.GetTimestamp();
         var renderer=node.Renderer;
@@ -2545,7 +2727,7 @@ internal sealed class WorldReplication
             if(firstPose || last.FlipX!=pose.FlipX) sprite.flipX=pose.FlipX;
             if(firstPose || last.FlipY!=pose.FlipY) sprite.flipY=pose.FlipY;
             // A new clone may still carry the template sprite before any pose has been applied.
-            if(firstPose || node.AppliedSprite!=pose.Sprite)
+            if(firstPose || node.AppliedSprite!=pose.Sprite || pose.Sprite.Length!=0 && !node.SpriteAsset)
             {
                 if(pose.Sprite.Length==0)
                 {
@@ -2574,7 +2756,7 @@ internal sealed class WorldReplication
         }
         var poseEnd=Stopwatch.GetTimestamp();
         Performance.PoseTicks+=poseEnd-started;
-        if(node.Particle is ParticleSystem particle)
+        if(node.Particle is ParticleSystem particle && particle)
         {
             if(CoopSession.HeroInFlow is HeroRun hero && node.AppliedParticleRate!=hero.FixedView.ParticleRate)
             {
@@ -2606,7 +2788,7 @@ internal sealed class WorldReplication
             Performance.ParticleTicks+=Stopwatch.GetTimestamp()-poseEnd;
         }
         else node.AppliedParticles=pose.Particles;
-        if(rig is not null && pose.Visible && pose.Active)
+        if(rig!=null && pose.Visible && pose.Active && rig.Skeleton!=null && rig.AnimationState!=null)
         {
             var rigStarted=Stopwatch.GetTimestamp();
             var current=rig.AnimationState.GetCurrent(0);
@@ -2629,12 +2811,19 @@ internal sealed class WorldReplication
                         current.MixDuration=0;
                     }
                 }
+                if(pointer!=null)
+                {
+                    var hand=rig.AnimationState.GetCurrent(1);
+                    if(hand?.Animation?.Name!=pointer) hand=rig.AnimationState.SetAnimation(1,pointer,pointer=="旋转_转盘");
+                    hand.TrackTime=pose.AnimationTime;
+                }
                 var animationTime=pose.AnimationTime;
-                var duration=current?.Animation.Duration??0;
+                var duration=current?.Animation?.Duration??0;
                 if(duration>0) animationTime=pose.Loop?animationTime%duration:Mathf.Min(animationTime,duration);
                 var delta=first || node.RigCulled || Time.timeScale==0?0:Mathf.Clamp(playbackTime-node.LastRigTime,0,.1f);
                 bool reset=teleport || node.RigCulled;
                 if(switched || reset || fireAim.HasValue || node.FireAimApplied || node.RigColor!=pose.Color || node.RigLoop!=pose.Loop ||
+                    last.TurretAngle!=pose.TurretAngle ||
                     last.FlipX!=pose.FlipX || last.FlipY!=pose.FlipY || FacingChanged(last,pose) ||
                     AnimationFrameChanged(node.RigFrame,animationTime,duration,pose.Loop) ||
                     (delta>0 || node.TransformFrame==frame) && HasActivePhysics(rig.Skeleton))
@@ -2660,8 +2849,11 @@ internal sealed class WorldReplication
                     {
                         node.FireHand!.Rotation=aim.Hand;
                         node.FireHead!.Rotation=aim.Head;
-                        rig.Skeleton.UpdateWorldTransform(Spine.Skeleton.Physics.Pose);
                     }
+                    if(node.Turret!=null && pose.TurretAngle is float angle)
+                        node.Turret.Rotation=angle;
+                    if(fireAim.HasValue || node.Turret!=null && pose.TurretAngle.HasValue)
+                        rig.Skeleton.UpdateWorldTransform(Spine.Skeleton.Physics.Pose);
                     node.FireAimApplied=fireAim.HasValue;
 #if THOIFNET_TEST
                     var meshStart=rigStart!=0?System.Diagnostics.Stopwatch.GetTimestamp():0;
@@ -2880,6 +3072,7 @@ internal sealed class WorldReplication
         campReplica=null;
         cameraPrepared=personalCamera=false;campCameraOffset=0;predictionOffset=CampViewer=Vector3.zero;
         battleFocus=default;battleCamera=default;LocalBossCenter=null;
+        shotOffset=cameraBasis=Vector3.zero;cameraSize=0;
         missingSprites.Clear();
         if(sameScene)
         {

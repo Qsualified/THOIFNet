@@ -1310,6 +1310,23 @@ void HeroCombatSyncChecks(bool packetsOnly = false)
     var lasers = new HeroPeerLasers { Count=2, Angle=30, DamageRate=1, IntervalRate=.5f, IceRate=2, Scale=1,
         Active=new[] { laser, laser with { Emitter=2, PosY=5 } } };
     var beamBytes = Pose(pose with { Lasers=lasers });
+    var firing = pose with { CircleAngle=240, CircleScale=255, CircleMask=3, CircleX=-19, CircleY=819 };
+    var firingBytes = Pose(firing);
+    Check(firingBytes.Length == bytes.Length + 7 &&
+        HeroCombatSyncCodec.ReadPose(new(firingBytes),epoch,life,out var muzzle) && muzzle.Equals(firing),
+        "ordinary shot shows the guest firing circle without a laser");
+    Check(HeroCombatSyncCodec.ReadPose(new(Pose(flight with { CircleAngle=0, CircleScale=1, CircleMask=4, Lasers=lasers })),
+        epoch,life,out var firingInFlight) && firingInFlight.CircleScale==1 && firingInFlight.Lasers.Count==2 &&
+        firingInFlight.ImpactDamage==5, "fading circle precedes lasers after impact data");
+    Reject(() => HeroCombatSyncCodec.ReadPose(new(firingBytes[..^1]),epoch,life,out _), "truncated muzzle offset");
+    firingBytes[^5]=0;
+    Reject(() => HeroCombatSyncCodec.ReadPose(new(firingBytes),epoch,life,out _), "empty circle renderer selection");
+    firingBytes[^5]=3;
+    firingBytes[^6]=0;
+    Reject(() => HeroCombatSyncCodec.ReadPose(new(firingBytes),epoch,life,out _), "zero scale in a visible circle");
+    Reject(() => Pose(dead with { CircleScale=255, CircleMask=3 }), "downed player cannot show a circle");
+    Reject(() => Pose(pose with { CircleY=819 }), "hidden circle carries no muzzle offset");
+    Reject(() => Pose(pose with { CircleAngle=1 }), "hidden circle carries no angle");
     var reused = new HeroPeerLaser[HeroPeerLasers.Limit];
     Check(beamBytes.Length == 147 &&
         HeroCombatSyncCodec.ReadPose(new(beamBytes),epoch,life,out var beam,reused) && beam.Lasers.Count==2 &&
@@ -2677,20 +2694,117 @@ void BattleCameraChecks()
     Check(Math.Abs(host.X + 20) < host.Size * aspect && host.Size == 5, "unreachable boss never pushes player off screen");
     host.Frame(focus with { Left = -9, Right = 9, MinY = 2, MaxY = 2 }, 7, 0, 5, aspect, 1f/60);
     Check(Math.Abs(host.X) <= 9 - 5 * aspect + .001f && host.Y == 2, "camera respects arena and fixed height");
+    var tracks = focus with { Bottom = -1, Top = 12, BossY = 15, BossX = 0 };
+    host.Frame(tracks, 4, 0, 5, aspect, 1f/60, trackHeight:0);
+    guest.Frame(tracks, -4, 0, 5, aspect, 1f/60, trackHeight:host.Y);
+    Check(host.Y == 0 && guest.Y == 0 && host.X != guest.X && host.Size == 5,
+        "factory tracks extend below the playable floor and keep individual horizontal follow");
+    guest.Frame(tracks, -4, 8, 5, aspect, 1f/60, trackHeight:host.Y);
+    Check(guest.Y > host.Y && 8 - guest.Y < guest.Size, "flying P2 stays visible above the lower track");
+    host.Frame(tracks with { BossY = 3 }, 4, 0, 5, aspect, 1f/60);
+    Check(host.Y >= tracks.Bottom + host.Size, "normal arena bounds resume after the track stage");
+    // Aya's Slash restarts far across the arena between passes. Reversals
+    // must not drag either camera directly to the new entry point.
+    var sweeping = new BattleCamera();
+    var wide = focus with { BossX = 0, BossY = 0, Left = -40, Right = 40, Bottom = -20, Top = 20 };
+    const float dt = 1f/60;
+    sweeping.Frame(wide, 0, 0, 5, aspect, dt, sweeping:true);
+    bool stable = true;
+    for (int i = 0; i < 60; i++)
+    {
+        var previous = sweeping;
+        float side = i % 12 < 6 ? 1 : -1;
+        sweeping.Frame(wide with { BossX = 24 * side, BossY = -10 * side }, 0, 0, 5, aspect, dt, sweeping:true);
+        stable &= Math.Abs(sweeping.X - previous.X) <= sweeping.Size * aspect * dt + .001f &&
+            Math.Abs(sweeping.Y - previous.Y) <= sweeping.Size * dt + .001f &&
+            Math.Abs(sweeping.Size - previous.Size) < .25f;
+    }
+    Check(stable, "repeated slash entries limit pan and zoom even during direction changes");
+    for (int i = 0; i < 120; i++)
+        sweeping.Frame(wide with { BossX = 17 }, 0, 0, 5, aspect, dt, sweeping:true);
+    Check(Math.Abs(sweeping.X) < sweeping.Size * aspect && Math.Abs(sweeping.X - 17) < sweeping.Size * aspect,
+        "the sweep camera reacquires the boss when the attack settles");
+    var paused = sweeping;
+    sweeping.Frame(wide with { BossX = -24 }, 0, 0, 5, aspect, 0, sweeping:true);
+    Check(Math.Abs(sweeping.X - paused.X) < .001f && Math.Abs(sweeping.Size - paused.Size) < .001f,
+        "the sweep camera holds still during hit stop");
+    sweeping.Frame(wide with { BossX = 24 }, -17, 0, 5, aspect, dt, sweeping:true);
+    Check(Math.Abs(sweeping.X + 17) < sweeping.Size * aspect,
+        "player safety still overrides the sweep camera's pan limit");
+
     Check(BattleCamera.Marker(.5f,.5f).Direction == 0 && BattleCamera.Marker(-.1f,.5f).Direction == 2 &&
         BattleCamera.Marker(1.1f,.5f).Direction == 4 && BattleCamera.Marker(.6f,1.5f).Direction == 1,
         "offscreen arrows follow the local viewport");
 }
 
+void FactoryTurretChecks()
+{
+    var buffer = new NetDataWriter();
+    Protocol.WriteNodeHeader(buffer, 511, true, true, null);
+    Check(buffer.Length == 2, "ordinary snapshot node header stays two bytes");
+    foreach (float degrees in new[] { 0f, 23.87f, 179.99f, 180f, -179.99f, -45f, 315f, 721f })
+        Protocol.WriteNodeHeader(buffer, 7, false, true, degrees);
+    Check(buffer.Length == 2 + 8 * 4, "only a turret node adds two bytes");
+    var reader = new NetDataReader(buffer.CopyData());
+    var plain = Protocol.ReadNodeHeader(reader);
+    Check(plain.Index == 511 && plain.Sparse && plain.PackedXY && !plain.TurretAngle.HasValue, "ordinary header flags preserved");
+    foreach (float expected in new[] { 0f, 23.87f, 179.99f, -180f, -179.99f, -45f, -45f, 1f })
+    {
+        var node = Protocol.ReadNodeHeader(reader);
+        Check(node.Index == 7 && !node.Sparse && node.PackedXY && node.TurretAngle is float actual &&
+            Math.Abs(actual - expected) < .003f, "turret angle wraps to the signed half turn");
+    }
+    Check(reader.AvailableBytes == 0, "turret node headers do not shift the following data");
+    buffer.Reset();
+    Protocol.WriteNodeHeader(buffer, 1, true, false, 15);
+    var truncated = buffer.CopyData()[..3];
+    Reject(() => Protocol.ReadNodeHeader(new NetDataReader(truncated)), "truncated turret rotation");
+    buffer.Reset();
+    buffer.Put((ushort)(Protocol.TurretNode | 512));
+    buffer.Put((ushort)0);
+    Reject(() => Protocol.ReadNodeHeader(new NetDataReader(buffer.CopyData())), "turret node outside renderer limit");
+}
+
+void BossResultChecks()
+{
+    Check(Protocol.ReliableChannel(Message.Result) == Protocol.ControlChannel &&
+        Protocol.ReliableChannel(Message.Presentation) == Protocol.ControlChannel &&
+        Protocol.ReliableChannel(Message.PresentationDone) == Protocol.ControlChannel &&
+        !Protocol.LatestOnly(Message.Result), "reason precedes the ordered Boss presentation");
+    var packet = new NetDataWriter();
+    foreach (uint epoch in new[] { 0u, 1u, 2u, uint.MaxValue - 1, uint.MaxValue })
+    foreach (BossOutcome reason in Enum.GetValues<BossOutcome>())
+    {
+        packet.Reset();
+        Protocol.WriteBossResult(packet, epoch, reason);
+        var bytes = packet.CopyData();
+        var reader = new NetDataReader(bytes);
+        Check(bytes.Length == 5 && Protocol.ReadBossResult(reader, epoch, out var received) &&
+            received == reason && reader.AvailableBytes == 0, "Boss result round trip " + reason);
+        Check(!Protocol.ReadBossResult(new NetDataReader(bytes), unchecked(epoch + 1), out _) &&
+            !Protocol.ReadBossResult(new NetDataReader(bytes), unchecked(epoch - 1), out _),
+            "stale or future Boss result cannot settle the current attempt");
+    }
+    foreach (int length in new[] { 0, 1, 2, 3, 4, 6 })
+        Reject(() => Protocol.ReadBossResult(new NetDataReader(new byte[length]), 0, out _), "Boss result length " + length);
+    for (int value = 4; value <= byte.MaxValue; value++)
+    {
+        var bytes = new byte[] { 1, 0, 0, 0, (byte)value };
+        Reject(() => Protocol.ReadBossResult(new NetDataReader(bytes), 1, out _), "unknown Boss outcome " + value);
+    }
+}
+
 void HeroHandoverChecks()
 {
     BattleCameraChecks();
+    FactoryTurretChecks();
+    BossResultChecks();
     Check(!InputEdgeDelivery.CampInputCurrent(0, 2, 2), "camp waits for the first applied input");
     Check(InputEdgeDelivery.CampInputCurrent(5, 5.1f, 5), "recent camp input stays local");
     Check(!InputEdgeDelivery.CampInputCurrent(5, 6.1f, 5), "new snapshots carrying a stale ACK do not extend local control");
     Check(InputEdgeDelivery.CampInputCurrent(6, 6.2f, 6.2f), "a fresh input ACK restores camp control");
-    Check(Protocol.Version == 36 && Protocol.Key(Protocol.Version,"game","mod") != Protocol.Key(35,"game","mod"),
-        "protocol 36 separates negotiated local combat from 2.0.2");
+    Check(Protocol.Version == 39 && Protocol.Key(Protocol.Version,"game","mod") != Protocol.Key(38,"game","mod"),
+        "protocol 39 separates Boss failure reasons from the boolean result in 2.0.8");
     HashSet<(int,int,int,int)>? limit = null;
     Check(!HeroCombatModeGate.RequiresHostSimulation(102, 15, -1), "ordinary Hero loadout can use dual combat");
     Check(!HeroCombatModeGate.RequiresHostSimulation(103, 15, -1) &&

@@ -75,9 +75,9 @@ internal sealed partial class NetworkSession : IDisposable
 
     internal bool StartSprint(uint edge)
     {
-        if (HeroDualCombatBridge.HostSingleP1Active) return false;
+        if (HeroDualCombatBridge.HostSingleP1Active || !ActorContexts.HasPlayerPair) return false;
         var actor=ActorContexts.Actors[1];
-        if(!sprintResults.ContainsKey(edge)) return false;
+        if(ActorContexts.Current!=actor || !sprintResults.ContainsKey(edge)) return false;
         actor.ActionInput=edge;
         ActionDiagnostics.Record(InputEventKind.SprintAsyncStart,actor,edge);
         return true;
@@ -102,7 +102,7 @@ internal sealed partial class NetworkSession : IDisposable
     private void FinishSprint(uint edge,ActionStatus status)
     {
         if(!sprintResults.Remove(edge,out var result)) return;
-        if (HeroDualCombatBridge.HostSingleP1Active) return;
+        if (HeroDualCombatBridge.HostSingleP1Active || !ActorContexts.HasPlayerPair) return;
         var actor=ActorContexts.Actors[1];
         using(actor.Enter())
         {
@@ -1318,14 +1318,11 @@ internal sealed partial class NetworkSession : IDisposable
                     case Message.EnvironmentSprite: SceneEnvironment.ReadSprite(reader,Epoch);break;
                     case Message.CampSceneNodes: SceneEnvironment.ReadCampNodes(reader,Epoch);break;
                     case Message.Result:
-                        Protocol.Require(reader,5);
-                        var resultEpoch=reader.GetUInt();
-                        var won=reader.GetBool();
-                        if(resultEpoch!=Epoch) break;
+                        if(!Protocol.ReadBossResult(reader,Epoch,out var outcome) || !InBattle || CoopSession.Finished) break;
 #if THOIFNET_TEST
-                        if(Pilot is {FullStage:true}) {Pilot.ReceiveStageResult(won);break;}
+                        if(Pilot is {FullStage:true}) {Pilot.ReceiveStageResult(outcome==BossOutcome.Victory);break;}
 #endif
-                        CoopSession.Complete(won);
+                        CoopSession.Complete(outcome);
                         break;
                     case Message.Pause:
                         var state=Protocol.ReadPause(reader,false);
@@ -1495,7 +1492,7 @@ internal sealed partial class NetworkSession : IDisposable
             }
 
             // A destroyed actor can still occupy the previous round's slot during teardown.
-            if(ActorContexts.Actors.Count!=2 || ActorContexts.Actors[1].Player==null)
+            if(!ActorContexts.HasPlayerPair)
             {
                 holds.Consume(changed,sample.Sequence,false);
                 if(down) SendActionResult(new ActionResult(edge,changed,ActionStatus.Rejected));
@@ -1584,7 +1581,11 @@ internal sealed partial class NetworkSession : IDisposable
     }
     internal void SendPlayerState(float time)
     {
-        if(!Connected || ActorContexts.Actors.Count!=2) return;
+        if(!Connected || !ActorContexts.HasPlayerPair) return;
+        var guest=ActorContexts.Actors[1].Player;
+        var movement=guest.PlayerMove;
+        if(!movement || !guest.TryGetComponent<Rigidbody2D>(out var body) ||
+            Time.fixedDeltaTime<=0 || Time.fixedUnscaledDeltaTime<.001f) return;
         var w=BeginMessage(Message.PlayerState);
             w.Put(Epoch);w.Put(++playerStateSequence);w.Put(time);w.Put(AppliedInputSequence);
             foreach(var actor in ActorContexts.Actors)
@@ -1594,18 +1595,28 @@ internal sealed partial class NetworkSession : IDisposable
                     w.Put(!actor.Dead && (actor.Id==1 || actor.Ready) && Player.PlayerCantOprate<=0 && p.CantOparate<=0 &&
                         !Player.IsPerformancing && !RoundPresentation.Blocked && !CoopSession.HeroBlocksInput(actor.Id));
                     w.Put(Mathf.Abs(Mathf.DeltaAngle(p.transform.eulerAngles.y,180))<1?1:-1);w.Put(p.PlayerSprint.SprintCD);w.Put(p.Energy);
-                    float maxSpeed=p.MoveSpeed*p.MoveSpeedRate;
+                    float maxSpeed=Mathf.Max(0f,p.MoveSpeed*p.MoveSpeedRate);
                     w.Put(maxSpeed);w.Put(p.SprintDistanceRate);w.Put(Player.IsGround);w.Put(SprintRules.Block(actor)==InputBlock.None);
                     if(actor.Id==2)
                     {
-                        var body=Player.Rigidbody2D;
                         w.Put((float)(physicsClockOffset+Time.fixedUnscaledTimeAsDouble));
                         w.Put((float)(physicsClockOffset+appliedInputFixedTime));w.Put((sbyte)appliedInputDirection);
-                        w.Put(body.position.x);w.Put(p.PlayerMove.CurrentSpeed);w.Put(body.linearVelocity.x);
-                        w.Put(maxSpeed/p.SpeedUpTime);w.Put(maxSpeed/p.TurnDirSpeedDownTime);
-                        w.Put(maxSpeed/(Mathf.Abs(body.linearVelocity.y)<.05f?p.SpeedDownTime:p.SpeedDownTimeAir));
+                        w.Put(body.position.x);w.Put(movement.CurrentSpeed);w.Put(body.linearVelocity.x);
+                        // Native PlayerMove snaps to the target speed for a zero
+                        // duration. Keep the authoritative pose and skip prediction
+                        // when that step cannot be represented by finite rates.
+                        float ramp=p.SpeedUpTime, turn=p.TurnDirSpeedDownTime;
+                        float stop=Mathf.Abs(body.linearVelocity.y)<.05f ? p.SpeedDownTime : p.SpeedDownTimeAir;
+                        float acceleration=ramp>0 ? maxSpeed/ramp : 0;
+                        float turnBrake=turn>0 ? maxSpeed/turn : 0;
+                        float releaseBrake=stop>0 ? maxSpeed/stop : 0;
+                        bool predictable=ramp>0 && turn>0 && stop>0 && Protocol.ValidFloat(acceleration) &&
+                            Protocol.ValidFloat(turnBrake) && Protocol.ValidFloat(releaseBrake);
+                        w.Put(predictable ? acceleration : 0f);
+                        w.Put(predictable ? turnBrake : 0f);
+                        w.Put(predictable ? releaseBrake : 0f);
                         w.Put(body.linearDamping);w.Put(Time.fixedDeltaTime);w.Put(Time.fixedUnscaledDeltaTime);
-                        byte capabilities=Player.CurrentState is PlayerNormal && !p.禁止移动?Protocol.WalkingFlag:(byte)0;
+                        byte capabilities=predictable && Player.CurrentState is PlayerNormal && !p.禁止移动?Protocol.WalkingFlag:(byte)0;
                         if(DefaultFireRules.Equipped(p))
                         {
                             capabilities|=Protocol.DefaultFireFlag;
@@ -1837,7 +1848,7 @@ internal sealed partial class NetworkSession : IDisposable
         Host && Connected && WorldActive && !disposed && !pairSaveFailed &&
         !Plugin.Instance.LeavingRoom && !Plugin.Instance.Paused && !CoopSession.Starting &&
         !CoopSession.Finished && !RoundPresentation.Blocked && !CoopSession.HeroBlocksInput(2) &&
-        ActorContexts.Actors.Count==2 && ActorContexts.Actors[1].Player!=null &&
+        ActorContexts.HasPlayerPair &&
         ActorContexts.Actors[1].Ready && !ActorContexts.Actors[1].Dead;
 
     private bool CanDeliverBeforePhysics => CanApplyMovement && RemoteReady &&
@@ -1845,7 +1856,7 @@ internal sealed partial class NetworkSession : IDisposable
 
     private void ApplyRemoteInput()
     {
-        if(ActorContexts.Actors.Count!=2 || ActorContexts.Actors[1].Player==null) return;
+        if(!ActorContexts.HasPlayerPair) return;
         remoteInput.Expire(Time.realtimeSinceStartup);
         var stale=remoteInput.Expired;
         var actor=ActorContexts.Actors[1];

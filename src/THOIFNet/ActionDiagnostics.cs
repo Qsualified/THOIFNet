@@ -69,10 +69,12 @@ internal static class ActionDiagnostics
         InputOutcome outcome=default,State actionState=default,ushort changed=0,bool down=false)
     {
         var player=actor.Player;
+        if(actor.Destroying || !player) return;
         ref var cached=ref spines[actor.Id-1];
-        if(!ReferenceEquals(cached.Player,player)) cached=(player,player.GetComponent<PlayerSpine>());
+        if(!ReferenceEquals(cached.Player,player) || !cached.Spine) cached=(player,player.GetComponent<PlayerSpine>());
         var spine=cached.Spine;
-        var track=spine.Anim.AnimationState.GetCurrent(0);
+        if(!spine || !spine.Anim) return;
+        var track=spine.Anim.AnimationState?.GetCurrent(0);
         events[next]=new Event {
             Time=Time.realtimeSinceStartup,Epoch=NetworkSession.Instance?.Epoch,Kind=kind,Actor=actor.Id,Input=input,Block=block,
             State=Player.CurrentState?.State,Ground=Player.IsGround,JumpDown=InputMgr.JumpDown,CanShoot=Player.CanShoot,
@@ -115,7 +117,7 @@ internal static class RecordWeaponShot
 {
     private static void Prefix(out bool __state)
     {
-        __state=CoopSession.Active && CoopSession.Host && ActorContexts.Current is {Id:2} actor &&
+        __state=CoopSession.Active && CoopSession.Host && ActorContexts.Current is {Id:2,CanSample:true} actor &&
             DefaultFireRules.Equipped(actor.Player) && DefaultFireRules.Eligible(actor);
     }
     private static void Postfix(PlayerShoot __instance,bool __state)
@@ -128,7 +130,9 @@ internal static class RecordWeaponShot
         }
 #endif
         if(!CoopSession.Active || !CoopSession.Host) return;
-        var actor=ActorContexts.Resolve(__instance)!;ActionDiagnostics.Shots[actor.Id-1]++;
+        var actor=ActorContexts.Resolve(__instance);
+        if(actor==null || !actor.CanSample) return;
+        ActionDiagnostics.Shots[actor.Id-1]++;
         var room=NetworkSession.Instance;
         if(actor.Id==2) room?.AcceptShot(actor,__state);
         ActionDiagnostics.Record(InputEventKind.Shot,actor,actor.Id==2?room?.AppliedInputSequence??0:0);

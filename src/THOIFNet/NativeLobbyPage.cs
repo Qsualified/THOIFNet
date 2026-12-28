@@ -139,12 +139,13 @@ internal sealed class NativeLobbyImage : MonoBehaviour
         var current=++revision;
         if(pending.IsValid()) Addressables.Release(pending);
         pending=default;
-        if(displayedPath==path && image.sprite==displayed.Result) return;
+        if(displayedPath==path && displayed.IsValid() && image.sprite && image.sprite==displayed.Result) return;
         requestedPath=path;
         var load=pending=Addressables.LoadAssetAsync<Sprite>(path);
         if(!load.IsDone) await load.Task;
         if(this==null || image==null || current!=revision) return;
         pending=default;
+        if(!load.IsValid()) return;
         if(load.Status!=AsyncOperationStatus.Succeeded)
         {
             Plugin.Log.LogError("Lobby image load failed: "+path+" "+load.OperationException);
@@ -177,11 +178,31 @@ internal sealed class NativeLobbyImage : MonoBehaviour
             waitingCardArt=true;
             image.enabled=false;
         }
-        var sprite=await load;
-        if(this==null || image==null || current!=revision) return;
-        image.sprite=sprite;
-        if(waitingCardArt) {image.enabled=wasEnabled;waitingCardArt=false;}
-        if((image.type==Image.Type.Simple || image.type==Image.Type.Filled) && image.rectTransform.anchorMax-image.rectTransform.anchorMin==Vector2.zero) image.SetNativeSize();
+        try
+        {
+            var sprite=await load;
+            if(!this || !image || current!=revision) return;
+            image.sprite=sprite;
+            if(sprite && (image.type==Image.Type.Simple || image.type==Image.Type.Filled) &&
+                image.rectTransform.anchorMax-image.rectTransform.anchorMin==Vector2.zero) image.SetNativeSize();
+        }
+        catch(Exception error)
+        {
+            if(!this || !image || current!=revision) return;
+            image.sprite=null;
+            if(error is not OperationCanceledException)
+                Plugin.Log.LogWarning("Lobby image load failed: "+path+" "+error.Message);
+        }
+        finally
+        {
+            // ArtReady gates all reward choices. Only the latest load may
+            // unlock this image, even when a scene change cancels its request.
+            if(this && image && current==revision && waitingCardArt)
+            {
+                image.enabled=wasEnabled;
+                waitingCardArt=false;
+            }
+        }
     }
 }
 

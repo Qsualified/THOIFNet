@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection.Emit;
 using System.Threading.Tasks;
 using HarmonyLib;
 using Rabi;
@@ -11,7 +10,8 @@ namespace THOIFNet;
 internal static class CampCompass
 {
     internal const int Id=4900, NativeId=4, TipId=6587455;
-    internal static bool IsLocal(InteractableObject npc) => npc.name=="4900";
+    internal static bool IsLocal(InteractableObject npc) =>
+        npc && (int)npc.enumInteractableObject==NativeId && npc.name=="4900";
     internal static InteractableObject? Find() =>
         BaseSingleTon<IntermissionManager>.Instance._interactableObjectDict.TryGetValue(Id,out var npc)?npc:null;
 
@@ -28,26 +28,38 @@ internal static class CampCompass
 
     internal static async Task Create(IntermissionManager manager,HeroRun run,Task preload)
     {
+        var scene=run.Scene;
+        bool CurrentCamp() => !run.Leaving && (run.RestoringCamp || !Plugin.Instance.LeavingRoom) &&
+            run.Scene==scene && CoopSession.CampScene==run && FirstCamp(run);
         if(!run.RestoringCamp)
         {
             // The host's native preload waits 500 ms after creating the camp
             // director (9999). Read the clipboard during that wait. The guest
             // can overlap it with its own scene preload immediately.
             if(CoopSession.Host)
-                while(!preload.IsCompleted && !manager._interactableObjectDict.ContainsKey(9999))
+                while(!preload.IsCompleted && CurrentCamp() && !manager._interactableObjectDict.ContainsKey(9999))
                     await Task.Yield();
-            if(!run.Leaving && FirstCamp(run))
+            if(CurrentCamp())
                 CombatTips.BeginHeroPrefab(UIMgr.Instance.获取挂载点和资源路径(PanelEnum.时空罗盘界面).Path);
         }
 
         await preload;
-        if(run.Leaving || !FirstCamp(run) || manager._interactableObjectDict.ContainsKey(Id)) return;
-        await manager.CreateNpc(NativeId);
-        var npc=manager._interactableObjectDict[NativeId];
-        manager._interactableObjectDict.Remove(NativeId);
-        manager._interactableObjectDict.Add(Id,npc);
+        if(!CurrentCamp() || Find()) return;
+        // CreateNpc writes the train's ID into the shared dictionary after awaiting
+        // the asset. Check the scene first and publish only the local compass ID.
+        var path=BaseSingleTon<ConfigManager>.Instance.cfgInteractableObject[NativeId].assetPath;
+        var asset=await BaseSingleTon<AssetManager>.Instance.LoadAssetAsync<GameObject>(path);
+        if(!CurrentCamp() || Find()) return;
+        var npc=Object.Instantiate(asset.Result).GetComponent<InteractableObject>();
         npc.name="4900";
-        while(!npc.InitFinish) await Task.Yield();
+        manager._interactableObjectDict[Id]=npc;
+        BaseSingleTon<InteractStateController>.Instance.Bind(npc);
+        while(!npc.InitFinish)
+        {
+            await Task.Yield();
+            if(!npc || Find()!=npc) return;
+            if(!CurrentCamp()) { Remove(); return; }
+        }
         // A999 has a right wall at x=8 and the interaction radius is 2.
         npc.transform.position=new Vector3(4f,-.335f,0f);
     }
@@ -55,19 +67,19 @@ internal static class CampCompass
     internal static void Remove()
     {
         var manager=BaseSingleTon<IntermissionManager>.Instance;
-        if(!manager._interactableObjectDict.Remove(Id,out var npc)) return;
+        if(!manager._interactableObjectDict.Remove(Id,out var npc) || !npc) return;
         BaseSingleTon<InteractStateController>.Instance.Remove(npc);
         Object.Destroy(npc.gameObject);
     }
 
-    // Keep HeroCamp.Target on its normal interaction path while the native
-    // selector skips the compass, whose prefab still carries the train enum.
+    // In 1.0.99 both OnPlayerPositionChanged and OnInteractInput use
+    // FindNearbyInteractable. Only HeroCamp.Target should select the compass.
     [HarmonyPrefix]
     [HarmonyPatch(typeof(InteractableObject),nameof(InteractableObject.HaveLogicParams),MethodType.Getter)]
     private static bool Selectable(InteractableObject __instance,ref bool __result)
     {
         if(!IsLocal(__instance)) return true;
-        __result=true;
+        __result=false;
         return false;
     }
 
@@ -75,25 +87,9 @@ internal static class CampCompass
     [HarmonyPatch(typeof(IntermissionManager),"OnPlayerPositionChanged")]
     private static IEnumerable<CodeInstruction> SkipNativeSelection(IEnumerable<CodeInstruction> code)
     {
-        var getter=AccessTools.PropertyGetter(typeof(InteractableObject),nameof(InteractableObject.HaveLogicParams));
         var hideTip=AccessTools.Method(typeof(DynamicPanel),nameof(DynamicPanel.HideNpcTip));
-        foreach(var instruction in code)
-        {
-            if(instruction.Calls(getter))
-            {
-                instruction.opcode=OpCodes.Call;
-                instruction.operand=AccessTools.Method(typeof(CampCompass),nameof(NativeTarget));
-            }
-            else if(instruction.Calls(hideTip))
-            {
-                instruction.opcode=OpCodes.Call;
-                instruction.operand=AccessTools.Method(typeof(CampCompass),nameof(HideNativeHint));
-            }
-            yield return instruction;
-        }
+        return Transpilers.MethodReplacer(code,hideTip,AccessTools.Method(typeof(CampCompass),nameof(HideNativeHint)));
     }
-
-    private static bool NativeTarget(InteractableObject npc) => !IsLocal(npc) && npc.HaveLogicParams;
 
     private static void HideNativeHint(DynamicPanel panel)
     {

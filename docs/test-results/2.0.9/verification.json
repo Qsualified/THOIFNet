@@ -1,0 +1,87 @@
+{
+  "Version": "2.0.9",
+  "Date": "2026-12-27",
+  "Protocol": 39,
+  "Game": "1.0.99",
+  "SteamBuild": 27512662,
+  "ProductionPluginSha256": "e83f5efe51c1b05960ab0ed07cae1f5eac6beabb765f3e9d130fefd254ee7010",
+  "ProductionGameLaunched": false,
+  "UserReport": "2.0.8 地图仪整场第 4/6 阶段。两次判负的主客机日志均显示 DEFEAT 及动画完成，客机动画后缺少等待提示。",
+  "Offline": {
+    "Target": "--hero-dual",
+    "Passed": 2423,
+    "NewBossResultAssertions": 299,
+    "Checks": [
+      "结果和演出使用同一有序控制通道",
+      "四种战斗结果、零与最大轮次、旧局和未来轮次",
+      "过短或过长的消息及 252 个未定义结果值",
+      "既有双端战斗、复活与镜头检查"
+    ],
+    "BuildScope": "联机协议及定向检查程序在首轮前编译，后续修改集中于游戏内回调、提示文案和隔离脚本，不影响离线检查的输入。"
+  },
+  "Environment": {
+    "Mode": "IsolatedLoopback",
+    "Resolution": "1280x720",
+    "Audio": "muted",
+    "FormalSaveProtection": "每轮只读锁定并临时备份四份正式档，逐项比较 SHA256。未安装测试插件。",
+    "Limits": "每次脚本超时 330 秒，分次启动并清理。失败和修复复核分开记录。"
+  },
+  "Runs": [
+    {
+      "Id": "factory1",
+      "Path": "full",
+      "Status": "failed",
+      "TestPluginSha256": "1d01ef14ed0a4486b2251837e85eb4a1e4aaf2583572cadbfc5d22a62d98ecf0",
+      "Seconds": 120,
+      "BothCleanExits": false,
+      "SaveHashesUnchanged": 4,
+      "Findings": "整场加速进入 4/6。两人仍有血，原版 3 秒蓄力后共同判负。P2 等待提示持续 349 帧，双方重试到下一轮后均可操作。立即回营时房主的 BossPerformance_Cappa.AnimMixSetting 在已销毁的对象上读取 Instance，隔离检查中止。"
+    },
+    {
+      "Id": "factory2",
+      "Path": "down",
+      "Status": "failed",
+      "TestPluginSha256": "6a9790dc65f3c6276016014a8cc77fc94c73587a350c9e88189a1640c98eff60",
+      "Seconds": 130.9,
+      "BothCleanExits": false,
+      "SaveHashesUnchanged": 4,
+      "Findings": "练习 1/1。P1 倒地期间自爆，重试后 P1 复活到 9 血再自爆。P2 两次等待均达到 2.5 秒。取消后已回营，测试误要求地图仪选关时钟运行，双方在此断言中止。已改为检查选关页可见、暂停正常、结算界面消失和离房恢复。"
+    },
+    {
+      "Id": "factory3",
+      "Path": "edge",
+      "Status": "passed",
+      "TestPluginSha256": "1e4961c1ccc0546e40a8c1726d181c70cfa39d830258fd09ad35041e2de21c9f",
+      "Seconds": 78.3,
+      "BothCleanExits": true,
+      "SaveHashesUnchanged": 4,
+      "Findings": "整场加速进入 4/6，短暂停发 P2 位姿直至超过 0.5 秒。房主暂停用旧位置索敌，保留队友血量且未标为死亡。把阶段计时调到 0.6 秒，调用原版 Robot4.Die(killDie:true) 后恢复发送。双方在同一轮进入 5/6，2 秒后仍能操作，无失败提示。回到地图仪并离房通过。"
+    },
+    {
+      "Id": "factory4",
+      "Path": "full",
+      "Status": "passed",
+      "TestPluginSha256": "1e4961c1ccc0546e40a8c1726d181c70cfa39d830258fd09ad35041e2de21c9f",
+      "Seconds": 95.1,
+      "BothCleanExits": true,
+      "SaveHashesUnchanged": 4,
+      "Findings": "修复后复测 4/6。P1 和 P2 均有血，原版 3 秒蓄力后机器人自爆，两端同为 FactoryBomb。P2 连续 497 个采样帧（2.50 秒）保持等候界面，P1 有选择框。重试后两端均进入下一轮并清除提示，立即回到地图仪并离房，无动画回调异常。"
+    },
+    {
+      "Id": "factory5",
+      "Path": "down",
+      "Status": "passed",
+      "TestPluginSha256": "1e4961c1ccc0546e40a8c1726d181c70cfa39d830258fd09ad35041e2de21c9f",
+      "Seconds": 131.1,
+      "BothCleanExits": true,
+      "SaveHashesUnchanged": 4,
+      "Findings": "复测 1/1。P1 单人倒地未立即判负，原版 3 秒蓄力后防守失败。重试后 P1 再次倒地，按 15 秒计时复活到 9 血，随后机器人自爆。两次均只结算一次，P2 各等候 2.50 秒（476、364 个采样帧）。房主取消后两端打开地图仪，确认提示消失，离房恢复时钟、角色和 HUD。"
+    }
+  ],
+  "Limitations": [
+    "前 3 阶段加速推进，未完整打通整场六阶段",
+    "复活边界的第二次蓄力延长至 17.5 秒",
+    "临界击破时调整关卡计时并调用原版死亡事件，模拟短暂停发 P2 位姿，未模拟全网中断",
+    "未测试勇者 5005、挑战模式、异地联网、安装器和正式插件实机"
+  ]
+}

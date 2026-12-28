@@ -195,7 +195,9 @@ internal static class PracticeTest
             if(room.Host)
                 yield return Wait("retry after both animations",()=>prompt.Comfirm.activeInHierarchy && prompt.BtnClickCD<99999f);
             yield return Capture("retry-"+i);
-            Check(!UIMgr.Instance.DefeatMask.gameObject.activeInHierarchy && room.Host==prompt.Comfirm.activeInHierarchy,"retry belongs to host");
+            Check(UIMgr.Instance.DefeatMask.gameObject.activeInHierarchy == !room.Host &&
+                room.Host == prompt.Comfirm.activeInHierarchy && (room.Host || RoundPresentation.DefeatWait),
+                "host owns retry and guest keeps the defeat screen");
             yield return Both(room,"retry-"+i);
             var oldSmoke=MovingSmoke();
             if(room.Host)

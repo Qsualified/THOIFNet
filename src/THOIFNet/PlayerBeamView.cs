@@ -11,7 +11,7 @@ namespace THOIFNet;
 internal sealed class PlayerBeamView
 {
     private static readonly AccessTools.FieldRef<PlayerJG,GameObject> hit=AccessTools.FieldRefAccess<PlayerJG,GameObject>("hitEffect");
-    private readonly Transform[] roots,controls;
+    private readonly Transform?[] roots,controls;
     private readonly bool[] world;
     private readonly PlayerJG?[] beams;
     private readonly int owner;
@@ -31,14 +31,14 @@ internal sealed class PlayerBeamView
     internal int Count=>controls.Length;
     internal bool Active
     {
-        get {foreach(var root in roots) if(root.gameObject.activeInHierarchy) return true;return false;}
+        get {foreach(var root in roots) if(root!=null && root.gameObject.activeInHierarchy) return true;return false;}
     }
     internal bool Local(Transform node)
     {
-        foreach(var root in roots) if(node!=root && node.IsChildOf(root)) return true;
+        foreach(var root in roots) if(root!=null && node!=root && node.IsChildOf(root)) return true;
         return false;
     }
-    private PlayerBeamView(Transform[] roots,Transform[] controls,bool[] world,PlayerJG?[] beams,int owner) {this.roots=roots;this.controls=controls;this.world=world;this.beams=beams;this.owner=owner;lengthRates=beams.Select(b=>b!=null?b.ScaleRate:1).ToArray();applied=new AppliedControl[controls.Length];}
+    private PlayerBeamView(Transform?[] roots,Transform?[] controls,bool[] world,PlayerJG?[] beams,int owner) {this.roots=roots;this.controls=controls;this.world=world;this.beams=beams;this.owner=owner;lengthRates=beams.Select(b=>b!=null?b.ScaleRate:1).ToArray();applied=new AppliedControl[controls.Length];}
     internal static PlayerBeamView? Create(GameObject prefab,GameObject runtime,EntityKind kind,int owner,bool visualOnly=false)
     {
         if(kind!=EntityKind.Player && kind!=EntityKind.Equipment) return null;
@@ -55,13 +55,21 @@ internal sealed class PlayerBeamView
             while(node!=root) {selected.Add(node);node=node.parent;}
         }
         var controls=prefab.GetComponentsInChildren<Transform>(true).Where(selected.Contains).ToArray();
-        var runtimeControls=controls.Select(r=>WorldReplication.Corresponding(r,prefab.transform,runtime.transform)).ToArray();
-        return new PlayerBeamView(roots.Select(r=>WorldReplication.Corresponding(r,prefab.transform,runtime.transform)).ToArray(),runtimeControls,
-            controls.Select(r=>Array.IndexOf(roots,r)>=0).ToArray(),(visualOnly?controls:runtimeControls).Select(r=>r.GetComponent<PlayerJG>()).ToArray(),owner);
+        // Native equipment can already have retired a branch before its first
+        // snapshot. Keep the original slots instead of shifting sibling beams.
+        Transform? Bind(Transform source) =>
+            WorldReplication.TryCorresponding(source,prefab.transform,runtime.transform,out var target) ? target : null;
+        var runtimeControls=controls.Select(Bind).ToArray();
+        return new PlayerBeamView(roots.Select(Bind).ToArray(),runtimeControls,
+            controls.Select(r=>Array.IndexOf(roots,r)>=0).ToArray(),(visualOnly?controls:runtimeControls).Select(r=>r!=null?r.GetComponent<PlayerJG>():null).ToArray(),owner);
     }
     internal BeamState Capture(int i)
     {
-        var t=controls[i];var p=world[i]?t.position:t.localPosition;var r=world[i]?t.rotation:t.localRotation;var s=world[i]?t.lossyScale:t.localScale;
+        var t=controls[i];
+        // A wide beam can lose an individual child before its player is retired.
+        // Keep the wire slot and explicitly turn it off on the guest.
+        if(t==null) return new BeamState {Pose=Protocol.DefaultPose};
+        var p=world[i]?t.position:t.localPosition;var r=world[i]?t.rotation:t.localRotation;var s=world[i]?t.lossyScale:t.localScale;
         var result=new BeamState {Pose=new SnapshotPose {X=p.x,Y=p.y,Z=p.z,Qx=r.x,Qy=r.y,Qz=r.z,Qw=r.w,ScaleX=s.x,ScaleY=s.y,ScaleZ=s.z,Color=uint.MaxValue,Flags=(byte)(t.gameObject.activeSelf?16:0)}};
         if(world[i] && owner==2 && ActorContexts.Actors.Count==2)
         {
@@ -86,7 +94,9 @@ internal sealed class PlayerBeamView
     internal void Invalidate()=>Array.Clear(applied,0,applied.Length);
     internal void Apply(int i,RenderPose pose,Vector3 offset,(Vector3 Position,int Direction,bool Dead,bool Movable) anchor)
     {
-        var t=controls[i];var go=t.gameObject;var parent=t.parent;
+        var t=controls[i];
+        if(t==null) return;
+        var go=t.gameObject;var parent=t.parent;
         var parentMatrix=parent!=null?parent.localToWorldMatrix:Matrix4x4.identity;
         ref var last=ref applied[i];
         if(last.Valid && last.Parent==parent && last.ParentMatrix.Equals(parentMatrix) &&
@@ -118,6 +128,7 @@ internal sealed class PlayerBeamView
     }
     internal object Report(PoseBuffer[]? buffers,float time,Vector3 offset,Vector3 reference)=>controls.Select((t,i)=>
     {
+        if(t==null) return (object)new {Index=i,Missing=true};
         var actual=world[i]?t.position:t.localPosition;
         var expected=buffers!=null?buffers[i].Sample(time):default;
         if(world[i]) expected.Position+=offset+((expected.AnimationId&16)!=0?reference:Vector3.zero);

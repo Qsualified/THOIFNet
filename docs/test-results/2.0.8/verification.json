@@ -1,0 +1,120 @@
+{
+  "Version": "2.0.8",
+  "Date": "2026-12-27",
+  "ProductionPluginSha256": "6df42ccc9b7d2e0dbb139551d588b0a82809829da52fc6932a0b0631330aacc5",
+  "Game": "1.0.99",
+  "SteamBuild": 27512662,
+  "Protocol": 38,
+  "Offline": {
+    "Target": "THOIFNet.Tests --hero-dual",
+    "Passed": 2124,
+    "Scope": "双端战斗、复活、镜头、节点头长度与标志、角度量化及越界和截断拒收。"
+  },
+  "Evidence": {
+    "OriginalSession": "房主在河童工厂发生原版单机重开后，旧角色的 PlayerNormal 读取失败，房主重建了 P1，客机战斗轮次未随之更新。",
+    "OriginalRule": "Robot4.Bomb 在蓄力完成且未被击破时调用 BattleManager.ReStart(true)，不检查玩家 HP。"
+  },
+  "Isolation": {
+    "Mode": "双端本机回环，静音 1280×720，首营地图仪选择河城荷取普通第 4 阶段（单阶段显示 1/1）。",
+    "Method": "第 1 至第 4 轮首波使用原版行走和自爆时间，脚本给玩家无敌以区分关卡失败与扣血。第 3、4 轮点击共同重试后，脚本延长机器人引信，并调用联机倒地流程。正式插件不包含这些测试控制。第 5、6 轮只看首波。",
+    "SaveProtection": "每次只读锁定四份正式档，并临时备份和比较 SHA256。六次均一致，临时双开目录和进程已清理。"
+  },
+  "Runs": [
+    {
+      "Name": "factory1",
+      "Protocol": 37,
+      "Status": "failed",
+      "Notes": "原版练习将第 4 阶段重编号为 1/1。客机脚本未走入验证，房主等待重试提示超时。原先的通用视角将镜头高度推到 5.92。",
+      "TestPluginSha256": "18d8a56c50686d2d963b9475a73861c68cb73c808ce5556fe97f5911147e2771",
+      "BothCleanExits": false,
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Name": "factory2",
+      "Protocol": 37,
+      "Status": "failed",
+      "Notes": "双方均有血量，共同判负并看见下轨。重试时水下炮台仍从已清空的目标栈读取位置，DeviceBase.IsActive 抛出空引用。",
+      "TestPluginSha256": "713071f718ff0cadb407d3385125ef11f10f55b94ba14373728f7623358d36d0",
+      "BothCleanExits": false,
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Name": "factory3",
+      "Protocol": 37,
+      "Status": "passed",
+      "Notes": "修正炮台索敌后，双方重试、倒地、复活、回营、离房通过。客机复活后可见 P1，小图中炮管朝向仍存疑。",
+      "HostReviveSeconds": 15.07,
+      "ClientReviveSeconds": 15.08,
+      "TestPluginSha256": "da61f1b93278d1b29f9f49e1e3165136f8945b27a925e89761a46189cad180f2",
+      "BothCleanExits": true,
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Name": "factory4",
+      "Protocol": 38,
+      "Status": "passed-with-finding",
+      "Notes": "两端均有血量，自爆只触发一次团队失败。房主选择重试，两端从第 2 轮切换到第 3 轮。普通倒地、同轮复活、恢复地图仪和离房通过。同期小图证实客机炮管竖直，独立危险物路径没有绑定炮管。",
+      "HostReviveSeconds": 15.04,
+      "ClientReviveSeconds": 15.03,
+      "RestoredHp": 9,
+      "P2MovementAfterRevival": 3.04,
+      "TestPluginSha256": "669e6f69d22a8217696dfb9133a8cfd5b0e8d6fa40b14441d98daccb471936f3",
+      "BothCleanExits": true,
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Name": "factory5",
+      "Protocol": 38,
+      "Status": "diagnostic",
+      "Notes": "首波定位到原版水下炮台由 BattleVisual 路径生成，Spine 炮管骨骼名为 bone。未触发自爆与重试。",
+      "TestPluginSha256": "b35c6ba78df90db24e6e0fb61ea8bcfff4cf7565fc5aa86503dbb8fc679c3224",
+      "BothCleanExits": true,
+      "FormalSavesUnchanged": true
+    },
+    {
+      "Name": "factory6",
+      "Protocol": 38,
+      "Status": "passed",
+      "Notes": "最终隔离插件。只复核同关首波、双轨视角、炮管角度及正常退出，未重跑复活流程。",
+      "Frame": {
+        "BattleTimeSeconds": 11.25,
+        "HostCameraXY": [
+          -2.4,
+          1.23
+        ],
+        "ClientCameraXY": [
+          -3.3,
+          1.23
+        ],
+        "OrthographicSize": 7.5,
+        "VisibleSharedTurrets": [
+          {
+            "Id": 11,
+            "HostDegrees": -60.99,
+            "ClientDegrees": -60.99
+          },
+          {
+            "Id": 99,
+            "HostDegrees": -118.2,
+            "ClientDegrees": -118.2
+          }
+        ]
+      },
+      "DuringTurn": {
+        "Sample": 3,
+        "Id": 99,
+        "HostDegrees": -118.2,
+        "ClientDegrees": -95.22,
+        "Note": "客机按网络时间插值。该炮管在下一次采样时两边均为 −118.20°。"
+      },
+      "TestPluginSha256": "e3eceb5ee6c8f5f1632827eca43f2e64963aeb46584e373e2227825fde58bbfa",
+      "BothCleanExits": true,
+      "FormalSavesUnchanged": true
+    }
+  ],
+  "NotVerified": [
+    "正式插件实机与安装器",
+    "完整六阶段进入第 4 阶段、勇者 5005、挑战模式",
+    "放弃重试、跨机网络、全程性能与其他 Boss 回归"
+  ]
+}

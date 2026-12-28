@@ -87,7 +87,7 @@ internal struct GameInput
     }
     internal static void EndRemoteFrame()
     {
-        if(!CoopSession.Active || !CoopSession.Host || ActorContexts.Actors.Count!=2) return;
+        if(!CoopSession.Active || !CoopSession.Host || !ActorContexts.HasPlayerPair) return;
         using(ActorContexts.Actors[1].Enter())
         {
             InputMgr.UpDown=false;InputMgr.DownDown=false;InputMgr.LeftDown=false;InputMgr.RightDown=false;
@@ -150,7 +150,11 @@ internal static class RemoteShootFocus
 [DefaultExecutionOrder(-30000)]
 internal sealed class NetworkInputPump : MonoBehaviour
 {
-    private void Update()=>Plugin.Instance.PollNetwork();
+    private void Update()
+    {
+        CoopSession.HeroInFlow?.Trade.RestoreInteractionCamera();
+        Plugin.Instance.PollNetwork();
+    }
     private void FixedUpdate()
     {
         NetworkSession.Instance?.BeforePhysics();

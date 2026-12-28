@@ -36,20 +36,28 @@ internal static partial class HeroDualCombatSync
     // leaves the wide laser's delayed tasks, 99-second lock and looping audio.
     internal static void StopActorLasers(CoopActor actor)
     {
+        if (!actor.Root) return;
         foreach (var emitter in actor.Root.GetComponentsInChildren<PlayerLaserEmitter>(true))
         {
+            if (!emitter) continue;
             var root = emitter.AllShow ? emitter.BigLaserData.Duration : ordinaryLaser(emitter);
+            // A fade can hide the beam one frame before Update recycles its audio.
+            if (emitter.m_Audio) ReleaseLaserAudio(emitter);
             if (emitter._time <= 0 && (!root || !root.activeInHierarchy)) continue;
             emitter.StopShoot();
             emitter._time = 0;
             if (!emitter.AllShow && root && root.activeInHierarchy)
             {
-                HideOrdinaryLaser(emitter, 0);
+                // JGXS dereferences the active PlayerJG child, which can already be gone.
+                if (root.GetComponentInChildren<PlayerJG>()) HideOrdinaryLaser(emitter, 0);
                 DG.Tweening.DOTween.Kill(root.transform, false);
                 root.SetActive(false);
             }
-            ReleaseLaserAudio(emitter);
         }
+        // Only PlayerJG sets smoothing. Its delayed reset can still be pending
+        // for 500 ms after both the beam and its loop audio are gone.
+        if (actor.Player && actor.Player.PlayerShoot)
+            actor.Player.PlayerShoot.ShootDataSetting.ShootAngleFollowSpeed = 0;
     }
 
     private static HeroPeerLasers CaptureLasers(CoopActor actor, float now)
@@ -75,8 +83,10 @@ internal static partial class HeroDualCombatSync
         }
         if (count == 0) return default;
         var player = actor.Player;
+        var shoot = player.PlayerShoot;
+        if (!shoot) return default;
         var frame = new HeroPeerLasers {
-            Active = lasersA, Count = (byte)count, Angle = Mathf.Repeat(player.PlayerShoot.m_ShootAngle, 360f),
+            Active = lasersA, Count = (byte)count, Angle = Mathf.Repeat(shoot.m_ShootAngle, 360f),
             DamageRate = player.DamageRate, IntervalRate = player.ShootIntervalRate,
             IceRate = player.IcelaserDamageRate, Scale = player.PlayerBulletScaleRate
         };
@@ -103,6 +113,14 @@ internal static partial class HeroDualCombatSync
             Beam = Root.GetComponentInChildren<PlayerJG>(true);
             Beam.Smooth = source.Smooth;
             laserOwners.Add(Beam, this);
+        }
+
+        internal void Retire()
+        {
+            if (!Root) return;
+            // Keep ownership through OnDisable so this beam cannot reset P1's aim.
+            Root.SetActive(false);
+            Object.Destroy(Root);
         }
     }
 
@@ -135,19 +153,27 @@ internal static partial class HeroDualCombatSync
         // The live P1 may have disabled its colliders and renderers on death.
         // Clone the pristine prefab, never P1's live duration object.
         var sources = EquipmentVisuals.PlayerLasers;
+        if (hostLasers != null && hostLasers.Length != sources.Length) ClearLasers();
         var proxies = hostLasers ??= new LaserProxy?[sources.Length];
         var offset = MotionOffset((float)(Time.realtimeSinceStartupAsDouble - receivedAt));
         int next = 0;
         for (int i = 0; i < sources.Length; ++i)
         {
             var proxy = proxies[i];
+            var source = sources[i];
+            if (proxy != null && (!proxy.Root || !proxy.Beam || !source || proxy.Source != source))
+            {
+                proxy.Retire();
+                // A destroyed Unity beam still holds the managed dictionary key.
+                laserOwners.Remove(proxy.Beam!);
+                proxies[i] = proxy = null;
+            }
             if (next >= count || pose.Lasers.Active![next].Emitter != i)
             {
                 if (proxy != null && proxy.Root && proxy.Root.activeSelf) proxy.Root.SetActive(false);
                 continue;
             }
             var sample = pose.Lasers.Active![next++];
-            var source = sources[i];
             if (!source) continue;
             if (proxy == null)
             {
@@ -175,12 +201,7 @@ internal static partial class HeroDualCombatSync
         laserContacts = 0;
         ResetLaserClipDiagnostics();
 #endif
-        foreach (var proxy in laserOwners.Values)
-        {
-            if (!proxy.Root) continue;
-            proxy.Root.SetActive(false);
-            Object.Destroy(proxy.Root);
-        }
+        foreach (var proxy in laserOwners.Values) proxy.Retire();
         laserOwners.Clear();
         laserReplies.Clear();
         if (laserStaging) Object.Destroy(laserStaging);
@@ -294,7 +315,7 @@ internal static partial class HeroDualCombatSync
     {
         private static void Postfix(PlayerJG __instance, ref PlayerLaserEmitter ____emitter, ref float ___Offset)
         {
-            if (!laserOwners.TryGetValue(__instance, out var proxy)) return;
+            if (!laserOwners.TryGetValue(__instance, out var proxy) || !proxy.Source) return;
             // Start normally obtains both from GetComponentInParent. The proxy
             // must remain detached so P1 going down cannot hide P2's laser.
             ____emitter = proxy.Source;
@@ -347,7 +368,7 @@ internal static partial class HeroDualCombatSync
                 return __originalMethod.Name != nameof(PlayerJG.OnTriggerStay2D);
             if (!laserOwners.TryGetValue(__instance, out var proxy)) return true;
             if (!Fighting || RemoteDead || Plugin.Instance.Paused || EncounterFlow.Frozen ||
-                !__instance.isActiveAndEnabled || !Player.Instance ||
+                !proxy.Source || !__instance.isActiveAndEnabled || !Player.Instance ||
                 !pose.Lasers.TryGet(proxy.Emitter, out var beam)) return false;
             var shoot = Player.Instance.PlayerShoot;
             if (!shoot) return false;

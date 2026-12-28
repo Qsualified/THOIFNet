@@ -129,8 +129,20 @@ internal sealed class BattleHud
             }
         }
     }
-    internal void Capture(WorldReplication world)
+    internal bool TryCapture(WorldReplication world)
     {
+        // PlayerNormal is a GetComponent call. A destroyed Player can remain
+        // in the actor list while the next scene finishes binding its actors.
+        if (!CoopSession.Movement)
+        {
+            int localCount = HeroDualCombatBridge.HostSingleP1Active ? 1 : 2;
+            if (ActorContexts.Actors.Count < localCount) return false;
+            for (int i = 0; i < localCount; i++)
+            {
+                var actor = ActorContexts.Actors[i];
+                if (!actor.CanSample) return false;
+            }
+        }
         epoch=NetworkSession.Instance!.Epoch;tick++;Phase=Performance.Phase;
 #if THOIFNET_TEST
         // Each movement peer owns one native player. Keep the two wire slots empty.
@@ -157,6 +169,7 @@ internal sealed class BattleHud
         Directions=(byte)((panel.Up.gameObject.activeSelf?1:0)|(panel.Left.gameObject.activeSelf?2:0)|(panel.Right.gameObject.activeSelf?4:0));
         Up=panel.Up.anchoredPosition;Left=panel.Left.anchoredPosition;Right=panel.Right.anchoredPosition;
         WarningLeft=BattlePanel.Instance.WarningL.activeInHierarchy;WarningRight=BattlePanel.Instance.WarningR.activeInHierarchy;Ready=true;Copy(world);
+        return true;
     }
     private void Copy(WorldReplication world)
     {

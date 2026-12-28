@@ -17,7 +17,7 @@ internal sealed partial class NetworkSession
     private bool confirmingEquipment;
     private uint editId;
 
-    internal bool PracticePaused=>CoopSession.Mode==CoopMode.BossBattle && InBattle && Plugin.Instance.Paused &&
+    internal bool PracticePaused=>Instance==this && Connected && CoopSession.Mode==CoopMode.BossBattle && InBattle && Plugin.Instance.Paused &&
         !CoopSession.Starting && !CoopSession.Finished && !Plugin.Instance.LeavingRoom && !Lobby.ReturningFromBattle;
 
     private void SendPractice(PracticeAction action,Action<NetDataWriter>? payload=null)
@@ -64,7 +64,7 @@ internal sealed partial class NetworkSession
 
     internal void SubmitBattleBook()
     {
-        if(Submitted || CoopLobbyPage.NativeModalOpen || DynamicPanel.Instance.BtnClickCD>0) return;
+        if(!PracticePaused || !Editing || Submitted || CoopLobbyPage.NativeModalOpen || DynamicPanel.Instance.BtnClickCD>0) return;
         Submitted=true;
         if(Host) DecideBattleBook();
         else SendPractice(PracticeAction.Submit,w=>{w.Put(editId);Draft!.Value.Write(w);});
@@ -82,7 +82,9 @@ internal sealed partial class NetworkSession
         }
         EquipmentUI.Hide();
         confirmingEquipment=true;
+        var pendingEdit=editId;
         HeroConfirmation.Show(100032,apply=>{
+            if(!PracticePaused || !confirmingEquipment || pendingEdit!=editId) return;
             confirmingEquipment=false;
             if(apply) LaunchPractice(Lobby.Encounter,first,second);
             else DismissBattleBook();
@@ -91,6 +93,7 @@ internal sealed partial class NetworkSession
 
     internal void CancelBattleBook()
     {
+        if(!PracticePaused || !Editing) return;
         if(Host) DismissBattleBook();
         else SendPractice(PracticeAction.CancelEdit,w=>w.Put(editId));
     }
@@ -103,14 +106,14 @@ internal sealed partial class NetworkSession
         confirmingEquipment=false;
         Draft=guestDraft=null;
         Submitted=false;
-        PausePanel.Instance.gameObject.SetActive(true);
+        if(PausePanel.m_Instance) PausePanel.m_Instance.gameObject.SetActive(true);
     }
 
     private void DismissBattleBook()
     {
         if(Host) SendPractice(PracticeAction.Dismiss);
         ResetBattleBook();
-        CoopPractice.Refresh(PausePanel.Instance,Preview);
+        if(PausePanel.m_Instance) CoopPractice.Refresh(PausePanel.m_Instance,Preview);
     }
 
     private void LaunchPractice(EncounterSelection target,LoadoutSelection first,LoadoutSelection second)
@@ -136,11 +139,15 @@ internal sealed partial class NetworkSession
         uint epoch=reader.GetUInt();
         var action=(PracticeAction)reader.GetByte();
         if(epoch!=Epoch || !PracticePaused) {reader.SkipBytes(reader.AvailableBytes);return;}
+        // A pending cancel applies the host's pause to the clock without
+        // opening the panel. Its native practice rows may not exist yet.
+        var panel=PausePanel.m_Instance;
+        bool visible=panel && panel.gameObject.activeInHierarchy && !panel.HideDuration;
         switch(action)
         {
             case PracticeAction.Preview when !Host:
                 Preview=EncounterSelection.Read(reader);
-                CoopPractice.Refresh(PausePanel.Instance,Preview);
+                if(visible) CoopPractice.Refresh(panel!,Preview);
                 break;
             case PracticeAction.Edit when Host:
                 OpenBattleBook();
@@ -148,6 +155,13 @@ internal sealed partial class NetworkSession
             case PracticeAction.Edit:
                 Protocol.Require(reader,4);
                 editId=reader.GetUInt();
+                // Don't put an equipment page over an unfinished hide. The
+                // panel's fade could otherwise close the menu after dismissal.
+                if(!visible || !Plugin.Instance.GuestWantsPause)
+                {
+                    SendPractice(PracticeAction.CancelEdit,w=>w.Put(editId));
+                    break;
+                }
                 EditBattleBook();
                 break;
             case PracticeAction.Submit when Host:
@@ -164,7 +178,7 @@ internal sealed partial class NetworkSession
                 if(reader.GetUInt()==editId && Editing) DismissBattleBook();
                 break;
             case PracticeAction.Dismiss when !Host:
-                DismissBattleBook();
+                if(Editing) DismissBattleBook();
                 break;
             case PracticeAction.Launch when !Host:
                 var target=EncounterSelection.Read(reader);

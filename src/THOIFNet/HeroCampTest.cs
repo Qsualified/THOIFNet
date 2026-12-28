@@ -31,7 +31,7 @@ internal static class HeroCampTest
     internal static bool Seen(string id) => File.Exists(marker+id);
     internal static IEnumerator Wait(string step,Func<bool> condition,float timeout=100)
     {
-        Plugin.Log.LogInfo("HERO CAMP wait "+step);
+        Plugin.Log.LogInfo($"HERO CAMP wait {step} t={Time.realtimeSinceStartup:F2}");
         bool experience=Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP")=="Experience";
         float limit=Time.realtimeSinceStartup+(step=="actors"?Mathf.Max(timeout,240):timeout), nextHiddenReport=0;
         bool pictureAudit=Environment.GetEnvironmentVariable("THOIFNET_FIXED_FRAMES")=="1";
@@ -107,11 +107,51 @@ internal static class HeroCampTest
             if (Time.realtimeSinceStartup>=limit)
             {
                 var run=CoopSession.Hero;
-                throw new TimeoutException($"Hero camp {step} phase={run?.Camp.Phase} ready={run?.Camp.Waiting} scene={run?.Level} state={Player.CurrentState?.State} loading={CoopSession.Starting} clock={Time.timeScale} boss={Boss.Instance} TC={DynamicPanel.Instance.ExistTC}");
+                throw new TimeoutException($"Hero camp {step} phase={run?.Camp.Phase} ready={run?.Camp.Waiting} scene={run?.Level} state={Player.CurrentState?.State} loading={CoopSession.Starting} clock={Time.timeScale} boss={Boss.Instance} TC={DynamicPanel.Instance.ExistTC} t={Time.realtimeSinceStartup:F2}");
             }
             yield return null;
         }
     }
+    // Allow clips to load without waiting indefinitely on an empty source after retry.
+    internal static bool RouteHitReady(float nextHit)
+    {
+        if(Time.realtimeSinceStartup<nextHit) return false;
+        if(!AudioMgr.m_EnemyAttackAudios.Any(source=>source && !source.clip)) return true;
+        if(Time.realtimeSinceStartup-nextHit<1) return false;
+        Plugin.Log.LogInfo("S7 waiting for clip exceeded one second during controlled hit");
+        return true;
+    }
+
+    internal static IEnumerator SubmitRouteReward(NetworkSession room,HeroRun run,int index)
+    {
+        var panel=AwardPanel1.Instance;
+        var modal=DynamicPanel.Instance;
+        var pair=room.Pair!;
+        int owner=pair.Store.Index(pair.Local);
+        var offer=pair.Store.Current!.Open!.Rewards![owner];
+        int choice=index<0 ? -1 : offer.Items[index];
+        Plugin.Log.LogInfo($"S7 reward before choice={choice} step={offer.Step} epoch={room.Epoch} active={panel.gameObject.activeInHierarchy} busy={panel.CantOprate}/{panel.HideDuration} modal={modal.ExistFrame}/{modal.ExistTeaching}/{modal.ExistTC}");
+        yield return HeroPlaytestTest.CloseTutorials("reward teaching dismissed");
+        yield return Wait("reward buttons usable",()=>panel==AwardPanel1.m_Instance && PersonalBonusChoice.ArtReady(panel) &&
+            !panel.CantOprate && !panel.HideDuration && !modal.ExistFrame && !modal.ExistTeaching && !modal.ExistTC,15);
+        if(index<0) panel.Sell(); else panel.Take(index);
+        Plugin.Log.LogInfo($"S7 reward clicked choice={choice} epoch={room.Epoch} active={panel.gameObject.activeInHierarchy} revision={pair.Store.Lines.Count}");
+        yield return Wait("personal reward recorded",()=>run.Camp.Phase!=CampPhase.Rewards ||
+            pair.Store.Current!.Open?.Rewards?[owner].Choice==choice,15);
+        yield return HeroPostBattleTest.DrainChoices(room,run,sellExtras:true);
+    }
+
+    [HarmonyPatch(typeof(HeroBattleRewards),nameof(HeroBattleRewards.Choose))]
+    private static class RewardRecord
+    {
+        private static void Postfix(int actor,int step,int choice)
+        {
+            if(!Enabled || !CoopSession.Host || NetworkSession.Instance?.Pair is not { } pair) return;
+            var offer=pair.Store.Current?.Open?.Rewards?[pair.Owner(actor)];
+            Plugin.Log.LogInfo($"S7 reward decision P{actor} step={step} requested={choice} recorded={offer?.Choice} next={offer?.Step} epoch={NetworkSession.Instance.Epoch}");
+        }
+    }
+
     internal static void Check(bool ok,string label)
     {
         if (!ok) throw new InvalidOperationException("Hero camp "+label);
@@ -190,16 +230,25 @@ internal static class HeroCampTest
         string authorityHead=marker+"authority-head";
         if (room.Host) File.WriteAllText(authorityHead,pair.Store.Head);
         using var reconnect=new NetworkSession(!room.Host);
+        // The old relay may still have delayed packets from before LeaveRoom.
+        var relayPort = Plugin.Isolated && Plugin.LoopbackTest &&
+            Environment.GetEnvironmentVariable("THOIFNET_PHASE6_OBS") == "1" &&
+            (Environment.GetEnvironmentVariable("THOIFNET_PHASE6_SCENARIO") is "6g-effects" or "6g-cut")
+            ? Environment.GetEnvironmentVariable("THOIFNET_TEST_RECONNECT_RELAY_PORT") : null;
+        int listenPort = relayPort == null ? 0 : int.Parse(Environment.GetEnvironmentVariable("THOIFNET_TEST_RECONNECT_HOST_PORT")!);
         if (reconnect.Host)
         {
-            Check(reconnect.Listen(0,System.Net.IPAddress.Loopback),"reconcile listen");
+            Check(reconnect.Listen(listenPort,System.Net.IPAddress.Loopback),"reconcile listen");
             File.WriteAllText(marker+"reconnect-port",reconnect.LocalPort.ToString());
         }
         else
         {
             yield return Wait("reconnect port",()=>Seen("reconnect-port"));
-            Check(reconnect.Connect("127.0.0.1",int.Parse(File.ReadAllText(marker+"reconnect-port"))),"reconcile connect");
+            int targetPort = int.Parse(relayPort ?? File.ReadAllText(marker+"reconnect-port"));
+            Check(reconnect.Connect("127.0.0.1",targetPort),"reconcile connect");
         }
+        if (relayPort != null)
+            Plugin.Log.LogInfo($"HERO CAMP reconnect relay host={reconnect.Host} listen={listenPort} relay={relayPort}");
         yield return Wait("reconcile stale basis",()=>{reconnect.Update(); return reconnect.Pair?.Ready==true && File.Exists(authorityHead);});
         var restored=reconnect.Pair!.Store;
         Check(restored.Head==File.ReadAllText(authorityHead) && restored.Current!.Final!.Reason==reason &&

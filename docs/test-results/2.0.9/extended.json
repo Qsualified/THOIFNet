@@ -1,0 +1,4197 @@
+{
+  "Version": "2.0.9",
+  "Protocol": 39,
+  "Game": "1.0.99",
+  "Build": "extended",
+  "ModSha256": "996367c42c310587dd8db32611223690de805616f1d83ead6f3916b95ec8d27c",
+  "TestPluginSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+  "Screen": "1280x720",
+  "ListenerVolume": 0,
+  "Transport": "localhost only, UDP loopback, single pair per run",
+  "Scope": "本机隔离测试插件，按改动分批验证。地图仪和勇者路线自动推进阶段。双端独立战斗、主机代算、模拟弱网分别列出。未使用外部网络或启动正式插件。",
+  "Mode": "Isolated local pair",
+  "BaselineModSha256": "99761735c9fe05de3db345c501eb786f1066189bf1a95f2dfa6461f1a0772e73",
+  "Verified": true,
+  "AllProtectedSavesUnchanged": true,
+  "Boss": {
+    "Count": 15,
+    "PrimaryStages": 94,
+    "AdditionalFormTransitions": 2,
+    "CapturesPerSide": 96,
+    "Cases": [
+      {
+        "Selection": "克劳恩皮丝 · 普通 · 整场战斗",
+        "Battle": "b1n-fix",
+        "Stages": 5,
+        "Extras": [],
+        "BossNames": [
+          "皮丝A(Clone)"
+        ],
+        "Captures": [
+          5,
+          5
+        ],
+        "Events": []
+      },
+      {
+        "Selection": "克劳恩皮丝 · 挑战 · 整场战斗",
+        "Battle": "b1h-fix",
+        "Stages": 6,
+        "Extras": [],
+        "BossNames": [
+          "皮丝B(Clone)"
+        ],
+        "Captures": [
+          6,
+          6
+        ],
+        "Events": []
+      },
+      {
+        "Selection": "魔理沙 · 普通 · 整场战斗",
+        "Battle": "b2n-fix",
+        "Stages": 5,
+        "Extras": [],
+        "BossNames": [
+          "魔理沙A(Clone)"
+        ],
+        "Captures": [
+          5,
+          5
+        ],
+        "Events": []
+      },
+      {
+        "Selection": "魔理沙 · 挑战 · 整场战斗",
+        "Battle": "b2h-fix",
+        "Stages": 6,
+        "Extras": [],
+        "BossNames": [
+          "魔理沙B(Clone)"
+        ],
+        "Captures": [
+          6,
+          6
+        ],
+        "Events": []
+      },
+      {
+        "Selection": "魂魄妖梦 · 普通 · 整场战斗",
+        "Battle": "b3n",
+        "Stages": 5,
+        "Extras": [],
+        "BossNames": [
+          "妖梦A(Clone)"
+        ],
+        "Captures": [
+          5,
+          5
+        ],
+        "Events": []
+      },
+      {
+        "Selection": "魂魄妖梦 · 挑战 · 整场战斗",
+        "Battle": "b3h",
+        "Stages": 6,
+        "Extras": [],
+        "BossNames": [
+          "妖梦B(Clone)"
+        ],
+        "Captures": [
+          6,
+          6
+        ],
+        "Events": []
+      },
+      {
+        "Selection": "伊吹萃香 · 普通 · 整场战斗",
+        "Battle": "b4n",
+        "Stages": 6,
+        "Extras": [],
+        "BossNames": [
+          "萃香A(Clone)"
+        ],
+        "Captures": [
+          6,
+          6
+        ],
+        "Events": []
+      },
+      {
+        "Selection": "伊吹萃香 · 挑战 · 整场战斗",
+        "Battle": "b4h-fix",
+        "Stages": 7,
+        "Extras": [],
+        "BossNames": [
+          "萃香B(Clone)"
+        ],
+        "Captures": [
+          7,
+          7
+        ],
+        "Events": [
+          "CONTENTTEST PROBE GJWO live resumed, destroyed callback skipped"
+        ]
+      },
+      {
+        "Selection": "河城荷取 · 普通 · 整场战斗",
+        "Battle": "b5n",
+        "Stages": 6,
+        "Extras": [],
+        "BossNames": [
+          "河童A(Clone)"
+        ],
+        "Captures": [
+          6,
+          6
+        ],
+        "Events": [
+          "CONTENTTEST Robot4 hit stage=3 hp=24->-100",
+          "CONTENTTEST Robot4 hit stage=3 hp=26->-100",
+          "CONTENTTEST Robot4 hit stage=3 hp=24->-100",
+          "CONTENTTEST Robot4 hit stage=3 hp=26->-100",
+          "CONTENTTEST Robot4 hit stage=3 hp=24->-100",
+          "CONTENTTEST Robot4 hit stage=3 hp=26->-100",
+          "CONTENTTEST factory Robot4 damage events=6"
+        ]
+      },
+      {
+        "Selection": "河城荷取 · 挑战 · 整场战斗",
+        "Battle": "b5h",
+        "Stages": 7,
+        "Extras": [],
+        "BossNames": [
+          "河童B(Clone)"
+        ],
+        "Captures": [
+          7,
+          7
+        ],
+        "Events": [
+          "CONTENTTEST Robot4 hit stage=6 hp=24->-100",
+          "CONTENTTEST Robot4 hit stage=6 hp=26->-100",
+          "CONTENTTEST factory Robot4 damage events=2"
+        ]
+      },
+      {
+        "Selection": "射命丸文 · 普通 · 整场战斗",
+        "Battle": "b6n",
+        "Stages": 6,
+        "Extras": [],
+        "BossNames": [
+          "射命丸文A(Clone)"
+        ],
+        "Captures": [
+          6,
+          6
+        ],
+        "Events": []
+      },
+      {
+        "Selection": "射命丸文 · 挑战 · 整场战斗",
+        "Battle": "b6h",
+        "Stages": 7,
+        "Extras": [],
+        "BossNames": [
+          "射命丸文B(Clone)"
+        ],
+        "Captures": [
+          7,
+          7
+        ],
+        "Events": []
+      },
+      {
+        "Selection": "博丽灵梦 · 普通 · 整场战斗",
+        "Battle": "b7n",
+        "Stages": 6,
+        "Extras": [],
+        "BossNames": [
+          "灵梦A(Clone)"
+        ],
+        "Captures": [
+          6,
+          6
+        ],
+        "Events": [
+          "CONTENTTEST Reimu phantom spawns=0"
+        ]
+      },
+      {
+        "Selection": "博丽灵梦 · 挑战 · 整场战斗",
+        "Battle": "b7h",
+        "Stages": 7,
+        "Extras": [],
+        "BossNames": [
+          "灵梦B(Clone)"
+        ],
+        "Captures": [
+          7,
+          7
+        ],
+        "Events": [
+          "CONTENTTEST Reimu phantom spawned stage=6",
+          "CONTENTTEST Reimu phantom spawns=12"
+        ]
+      },
+      {
+        "Selection": "哆来咪 · 普通 · 整场战斗",
+        "Battle": "b9n",
+        "Stages": 9,
+        "Extras": [
+          {
+            "Boss": "哆来分身_皮丝(Clone)",
+            "Stage": 4,
+            "Count": 10
+          },
+          {
+            "Boss": "哆来分身_皮丝(Clone)",
+            "Stage": 6,
+            "Count": 10
+          }
+        ],
+        "BossNames": [
+          "哆来咪(Clone)",
+          "哆来分身_皮丝(Clone)"
+        ],
+        "Captures": [
+          11,
+          11
+        ],
+        "Events": [
+          "CONTENTTEST Doremy active boss=哆来咪(Clone) id=-42876 forms=0",
+          "CONTENTTEST Doremy active boss=哆来分身_皮丝(Clone) id=-72010 forms=1",
+          "CONTENTTEST Doremy active boss=哆来咪(Clone) id=-42876 forms=1",
+          "CONTENTTEST Doremy active boss=哆来分身_皮丝(Clone) id=-96680 forms=2",
+          "CONTENTTEST Doremy active boss=哆来咪(Clone) id=-42876 forms=2",
+          "CONTENTTEST Doremy dream forms=2"
+        ]
+      }
+    ]
+  },
+  "HeroRoutes": [
+    {
+      "Case": "six-dark",
+      "Variant": "Six",
+      "Levels": [
+        5002,
+        5001,
+        5004,
+        5003,
+        5006,
+        5005,
+        5007
+      ],
+      "Retries": [
+        1,
+        2,
+        0,
+        5,
+        3,
+        4
+      ],
+      "Fights": [
+        "S7 battle 1 task=10001 level=5002 scene=魔法森林A boss=魔理沙A(Clone) event=1 budget=4",
+        "S7 battle 2 task=10000 level=5001 scene=冰屋前的空地A boss=皮丝A(Clone) event=2 budget=4",
+        "S7 battle 3 task=10003 level=5004 scene=博丽天守的外围A boss=萃香A(Clone) event=0 budget=4",
+        "S7 battle 4 task=10002 level=5003 scene=鲵吞亭A boss=妖梦A(Clone) event=5 budget=4",
+        "S7 battle 5 task=10005 level=5006 scene=日式庭院A2 boss=射命丸文A(Clone) event=3 budget=4",
+        "S7 battle 6 task=10004 level=5005 scene=河童工厂A boss=河童A(Clone) event=4 budget=4",
+        "S7 battle 7 task=10006 level=5007 scene=博丽大祭坛A boss=灵梦A(Clone) event=-1 budget=4"
+      ],
+      "StagesHit": 32,
+      "Terminals": [
+        "HERO CAMP checked native final route and both personal histories",
+        "HERO CAMP checked native hidden clear belongs to both finishers only on row 16",
+        "S7 terminal row=7 fights=7 hiddenClears=0,0",
+        "HERO CAMP PASS Route fights=7 head=b4f6786639b4532493c9a6045c3e5c20b6350ba7f53ed7d08f911a708ad9cec9"
+      ],
+      "Events": [
+        "S7 controlled encounter row=1 type=20 task=10001",
+        "S7 running event row=1 instance=-150386",
+        "S7 retry row=1 budget=4 new=-158236",
+        "S7 reward before choice=-1 step=0 epoch=3 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=3",
+        "S7 reward clicked choice=-1 epoch=3 active=False revision=16",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=3",
+        "S7 controlled encounter row=2 type=40 task=10000",
+        "S7 running event row=2 instance=-335408",
+        "S7 retry row=2 budget=4 new=-342398",
+        "S7 reward before choice=-1 step=0 epoch=6 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=6",
+        "S7 reward clicked choice=-1 epoch=6 active=False revision=26",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=6",
+        "S7 controlled encounter row=0 type=10 task=10003",
+        "S7 running event row=0 instance=-438190",
+        "S7 retry row=0 budget=4 new=-447676",
+        "S7 reward before choice=-1 step=0 epoch=9 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=9",
+        "S7 reward clicked choice=-1 epoch=9 active=False revision=34",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=9",
+        "S7 controlled encounter row=5 type=70 task=10002",
+        "S7 running event row=5 instance=-551442",
+        "S7 retry row=5 budget=4 new=-561114",
+        "S7 reward before choice=-1 step=0 epoch=12 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=12",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=12",
+        "S7 reward clicked choice=-1 epoch=12 active=False revision=43",
+        "S7 controlled encounter row=3 type=50 task=10005",
+        "S7 running event row=3 instance=-649300",
+        "S7 retry row=3 budget=4 new=-660392",
+        "S7 reward before choice=-1 step=0 epoch=15 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=15",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=15",
+        "S7 reward clicked choice=-1 epoch=15 active=False revision=49",
+        "S7 controlled encounter row=4 type=60 task=10004",
+        "S7 running event row=4 instance=-839044",
+        "S7 retry row=4 budget=4 new=-848014",
+        "S7 reward before choice=-1 step=0 epoch=18 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=18",
+        "S7 reward clicked choice=-1 epoch=18 active=False revision=56",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=18",
+        "S7 terminal row=7 fights=7 hiddenClears=0,0"
+      ],
+      "PoolSamples": [],
+      "DarkStage": 6,
+      "DarkOnBothPeers": true,
+      "OriginalAndRetryCleanup": true,
+      "ExitHeads": [
+        "b4f6786639b4532493c9a6045c3e5c20b6350ba7f53ed7d08f911a708ad9cec9",
+        "b4f6786639b4532493c9a6045c3e5c20b6350ba7f53ed7d08f911a708ad9cec9"
+      ],
+      "ExitHeadsMatch": true,
+      "VictoryRow": 7,
+      "HiddenClears": "0,0",
+      "RewardLog": [
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=3",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=3",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=6",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=6",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=9",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=9",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=12",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=12",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=15",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=15",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=18",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=18"
+      ],
+      "ClipWaits": 0,
+      "HazardTags": [],
+      "OpeningTimers": [
+        "S7 opening timer <BattleBefore>b__12_5 delay=300 scene=2 epoch=2 clock=1 t=60.40",
+        "S7 opening timer <BattleBefore>b__12_6 delay=2200 scene=2 epoch=2 clock=0.3277277 t=60.70",
+        "S7 opening timer <BattleBefore>b__12_7 delay=1900 scene=2 epoch=2 clock=0.3277277 t=60.70",
+        "S7 opening timer <BattleBefore>b__12_10 delay=1000 scene=2 epoch=2 clock=0.2 t=62.61"
+      ]
+    },
+    {
+      "Case": "challenge",
+      "Variant": "Challenge",
+      "Levels": [
+        5102,
+        5101,
+        5103,
+        5104,
+        5105,
+        5106,
+        5107
+      ],
+      "Retries": [],
+      "Fights": [
+        "S7 battle 1 task=11001 level=5102 scene=魔法森林B boss=魔理沙B(Clone) event=-1 budget=4",
+        "S7 battle 2 task=11000 level=5101 scene=冰屋前的空地B boss=皮丝B(Clone) event=-1 budget=4",
+        "S7 battle 3 task=11002 level=5103 scene=鲵吞亭B boss=妖梦B(Clone) event=-1 budget=4",
+        "S7 battle 4 task=11003 level=5104 scene=博丽天守的外围B boss=萃香B(Clone) event=-1 budget=4",
+        "S7 battle 5 task=11004 level=5105 scene=河童工厂B boss=河童B(Clone) event=-1 budget=4",
+        "S7 battle 6 task=11005 level=5106 scene=日式庭院B boss=射命丸文B(Clone) event=-1 budget=4",
+        "S7 battle 7 task=11006 level=5107 scene=博丽大祭坛A boss=灵梦B(Clone) event=-1 budget=4"
+      ],
+      "StagesHit": 39,
+      "Terminals": [
+        "HERO CAMP checked native final route and both personal histories",
+        "HERO CAMP checked native hidden clear belongs to both finishers only on row 16",
+        "S7 terminal row=14 fights=7 hiddenClears=0,0",
+        "HERO CAMP PASS Route fights=7 head=8ee2f64bb7ef5c505962e2685081cd151083d5c9a657b124b3c515689355a716"
+      ],
+      "Events": [
+        "S7 reward before choice=-1 step=0 epoch=2 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=2",
+        "S7 reward clicked choice=-1 epoch=2 active=False revision=13",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=2",
+        "S7 reward before choice=-1 step=0 epoch=4 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=4",
+        "S7 reward clicked choice=-1 epoch=4 active=False revision=22",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=4",
+        "S7 reward before choice=-1 step=0 epoch=6 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=6",
+        "S7 reward clicked choice=-1 epoch=6 active=False revision=29",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=6",
+        "S7 reward before choice=-1 step=0 epoch=8 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=8",
+        "S7 reward clicked choice=-1 epoch=8 active=False revision=36",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=8",
+        "S7 reward before choice=-1 step=0 epoch=10 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=10",
+        "S7 reward clicked choice=-1 epoch=10 active=False revision=44",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=10",
+        "S7 reward before choice=-1 step=0 epoch=12 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=12",
+        "S7 reward clicked choice=-1 epoch=12 active=False revision=51",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=12",
+        "S7 terminal row=14 fights=7 hiddenClears=0,0"
+      ],
+      "PoolSamples": [
+        "ROUTE SAMPLE rules=Challenge shared=Koishi, MokouKaguya runs=64 counts=0,0,0,0,0,0,0,0,64,64,64,64,64,64,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+      ],
+      "ExitHeads": [
+        "8ee2f64bb7ef5c505962e2685081cd151083d5c9a657b124b3c515689355a716",
+        "8ee2f64bb7ef5c505962e2685081cd151083d5c9a657b124b3c515689355a716"
+      ],
+      "ExitHeadsMatch": true,
+      "VictoryRow": 14,
+      "HiddenClears": "0,0",
+      "RewardLog": [
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=2",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=2",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=4",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=4",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=6",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=6",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=8",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=8",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=10",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=10",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=12",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=12"
+      ],
+      "ClipWaits": 0,
+      "HazardTags": [],
+      "OpeningTimers": [
+        "S7 opening timer <BattleBefore>b__12_5 delay=300 scene=2 epoch=2 clock=1 t=89.97",
+        "S7 opening timer <BattleBefore>b__12_6 delay=2200 scene=2 epoch=2 clock=0.3277423 t=90.27",
+        "S7 opening timer <BattleBefore>b__12_7 delay=1900 scene=2 epoch=2 clock=0.3277423 t=90.27",
+        "S7 opening timer <BattleBefore>b__12_10 delay=1000 scene=2 epoch=2 clock=0.2 t=92.18"
+      ]
+    },
+    {
+      "Case": "extraend",
+      "Variant": "ExtraEnd",
+      "Levels": [
+        5201
+      ],
+      "Retries": [],
+      "Fights": [
+        "S7 battle 1 task=12000 level=5201 scene=决战月球 boss=哆来咪(Clone) event=-1 budget=3"
+      ],
+      "StagesHit": 6,
+      "Terminals": [
+        "HERO CAMP checked native final route and both personal histories",
+        "HERO CAMP checked native hidden clear belongs to both finishers only on row 16",
+        "S7 terminal row=15 fights=1 hiddenClears=0,0",
+        "HERO CAMP PASS Route fights=1 head=873a07d8c1588327c4b7ff591eb106e7e2cffebd9a78af778e69710aed3b525a"
+      ],
+      "Events": [
+        "S7 controlled endpoint row=15; no previous wins inserted",
+        "S7 terminal row=15 fights=1 hiddenClears=0,0"
+      ],
+      "PoolSamples": [],
+      "ExitHeads": [
+        "873a07d8c1588327c4b7ff591eb106e7e2cffebd9a78af778e69710aed3b525a",
+        "873a07d8c1588327c4b7ff591eb106e7e2cffebd9a78af778e69710aed3b525a"
+      ],
+      "ExitHeadsMatch": true,
+      "VictoryRow": 15,
+      "HiddenClears": "0,0",
+      "RewardLog": [],
+      "ClipWaits": 0,
+      "HazardTags": [],
+      "OpeningTimers": []
+    },
+    {
+      "Case": "hiddenend",
+      "Variant": "HiddenEnd",
+      "Levels": [
+        5202
+      ],
+      "Retries": [],
+      "Fights": [
+        "S7 battle 1 task=13000 level=5202 scene=铃仙关1K boss=铃仙(Clone) event=-1 budget=3"
+      ],
+      "StagesHit": 1,
+      "Terminals": [
+        "HERO CAMP checked native final route and both personal histories",
+        "HERO CAMP checked native hidden clear belongs to both finishers only on row 16",
+        "S7 terminal row=16 fights=1 hiddenClears=1,1",
+        "HERO CAMP PASS Route fights=1 head=e20a99f064a9b2c40a09e5f1247bdf6881527de4868aa1b9da513a0794630184"
+      ],
+      "Events": [
+        "S7 controlled endpoint row=16; no previous wins inserted",
+        "S7 terminal row=16 fights=1 hiddenClears=1,1"
+      ],
+      "PoolSamples": [],
+      "ExitHeads": [
+        "e20a99f064a9b2c40a09e5f1247bdf6881527de4868aa1b9da513a0794630184",
+        "e20a99f064a9b2c40a09e5f1247bdf6881527de4868aa1b9da513a0794630184"
+      ],
+      "ExitHeadsMatch": true,
+      "VictoryRow": 16,
+      "HiddenClears": "1,1",
+      "RewardLog": [],
+      "ClipWaits": 0,
+      "HazardTags": [],
+      "OpeningTimers": []
+    },
+    {
+      "Case": "dlcn",
+      "Variant": "Dlc",
+      "Levels": [
+        5402,
+        5401,
+        5301
+      ],
+      "Retries": [],
+      "Fights": [
+        "S7 battle 1 task=15001 level=5402 scene=永远亭A1K boss=辉夜A(Clone) event=-1 budget=3",
+        "S7 battle 2 task=15000 level=5401 scene=竹林1K boss=妹红A(Clone) event=-1 budget=3",
+        "S7 battle 3 task=14000 level=5301 scene=恋恋道中 boss=恋恋A(Clone) event=-1 budget=3"
+      ],
+      "StagesHit": 12,
+      "Terminals": [
+        "HERO CAMP PASS Route Dlc rows=22,21,20 head=d9446e2e7bf3c89696705dd6aeba1ffe5f11b18b3fff0a8fc5223ae8b57cf290"
+      ],
+      "Events": [
+        "S7 controlled DLC departure wins=0 originalRow=1 originalTask=10000 row=22 task=15001",
+        "S7 reward before choice=-1 step=0 epoch=2 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=2",
+        "S7 reward clicked choice=-1 epoch=2 active=False revision=14",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=2",
+        "S7 controlled DLC departure wins=1 originalRow=2 originalTask=10001 row=21 task=15000",
+        "S7 reward before choice=-1 step=0 epoch=4 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=4",
+        "S7 reward clicked choice=-1 epoch=4 active=False revision=23",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=4",
+        "S7 controlled DLC departure wins=2 originalRow=4 originalTask=10003 row=20 task=14000",
+        "S7 reward before choice=-1 step=0 epoch=6 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=6",
+        "S7 reward clicked choice=-1 epoch=6 active=False revision=30",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=6"
+      ],
+      "PoolSamples": [
+        "ROUTE SAMPLE rules=Dlc shared=Koishi, MokouKaguya runs=64 counts=0,64,64,64,64,35,26,64,0,0,0,0,0,0,0,0,0,0,0,0,33,21,13,0,0,0,0,0,0,0,0"
+      ],
+      "ExitHeads": [
+        "d9446e2e7bf3c89696705dd6aeba1ffe5f11b18b3fff0a8fc5223ae8b57cf290",
+        "d9446e2e7bf3c89696705dd6aeba1ffe5f11b18b3fff0a8fc5223ae8b57cf290"
+      ],
+      "ExitHeadsMatch": true,
+      "SampledDlcRows": {
+        "22": 13,
+        "21": 21,
+        "20": 33
+      },
+      "ControlledDepartureAfterSampling": true,
+      "VictoryRowsBeforeAbandon": [
+        22,
+        21,
+        20
+      ],
+      "RewardLog": [
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=2",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=2",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=4",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=4",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=6",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=6"
+      ],
+      "ClipWaits": 0,
+      "HazardTags": [],
+      "OpeningTimers": []
+    },
+    {
+      "Case": "dlch",
+      "Variant": "ChallengeDlc",
+      "Levels": [
+        5404,
+        5403,
+        5302
+      ],
+      "Retries": [],
+      "Fights": [
+        "S7 battle 1 task=15003 level=5404 scene=永远亭B1K boss=辉夜B(Clone) event=-1 budget=2",
+        "S7 battle 2 task=15002 level=5403 scene=永远亭B1K boss=妹红B(Clone) event=-1 budget=2",
+        "S7 battle 3 task=14001 level=5302 scene=恋恋道中 boss=恋恋B(Clone) event=-1 budget=2"
+      ],
+      "StagesHit": 14,
+      "Terminals": [
+        "HERO CAMP PASS Route ChallengeDlc rows=29,28,27 head=89be2f7248079a26649551f801898782c18be4a885395c30f3eac403ca86bd53"
+      ],
+      "Events": [
+        "S7 controlled DLC departure wins=0 originalRow=8 originalTask=11000 row=29 task=15003",
+        "S7 reward before choice=-1 step=0 epoch=2 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=2",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=2",
+        "S7 reward clicked choice=-1 epoch=2 active=False revision=15",
+        "S7 controlled DLC departure wins=1 originalRow=9 originalTask=11001 row=28 task=15002",
+        "S7 reward before choice=-1 step=0 epoch=4 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=4",
+        "S7 reward clicked choice=-1 epoch=4 active=False revision=23",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=4",
+        "S7 controlled DLC departure wins=2 originalRow=11 originalTask=11003 row=27 task=14001",
+        "S7 reward before choice=-1 step=0 epoch=6 active=True busy=False/False modal=False/False/False",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=6",
+        "S7 reward clicked choice=-1 epoch=6 active=False revision=30",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=6"
+      ],
+      "PoolSamples": [
+        "ROUTE SAMPLE rules=Challenge, Dlc shared=Koishi, MokouKaguya runs=64 counts=0,0,0,0,0,0,0,0,64,64,64,64,44,21,64,0,0,0,0,0,0,0,0,0,0,0,0,32,12,19,0"
+      ],
+      "ExitHeads": [
+        "89be2f7248079a26649551f801898782c18be4a885395c30f3eac403ca86bd53",
+        "89be2f7248079a26649551f801898782c18be4a885395c30f3eac403ca86bd53"
+      ],
+      "ExitHeadsMatch": true,
+      "SampledDlcRows": {
+        "29": 19,
+        "28": 12,
+        "27": 32
+      },
+      "ControlledDepartureAfterSampling": true,
+      "VictoryRowsBeforeAbandon": [
+        29,
+        28,
+        27
+      ],
+      "RewardLog": [
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=2",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=2",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=4",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=4",
+        "S7 reward decision P1 step=0 requested=-1 recorded=-1 next=1 epoch=6",
+        "S7 reward decision P2 step=0 requested=-1 recorded=-1 next=1 epoch=6"
+      ],
+      "ClipWaits": 0,
+      "HazardTags": [],
+      "OpeningTimers": []
+    }
+  ],
+  "HeroLevels": [
+    5001,
+    5002,
+    5003,
+    5004,
+    5005,
+    5006,
+    5007,
+    5101,
+    5102,
+    5103,
+    5104,
+    5105,
+    5106,
+    5107,
+    5201,
+    5202,
+    5301,
+    5302,
+    5401,
+    5402,
+    5403,
+    5404
+  ],
+  "EncounterNames": [
+    "无人机袭击",
+    "追杀恶灵",
+    "追杀激光",
+    "火山喷发",
+    "关灯",
+    "脚底抹油"
+  ],
+  "RouteGate": {
+    "routes": [
+      [
+        1,
+        10000,
+        5001
+      ],
+      [
+        2,
+        10001,
+        5002
+      ],
+      [
+        3,
+        10002,
+        5003
+      ],
+      [
+        4,
+        10003,
+        5004
+      ],
+      [
+        5,
+        10004,
+        5005
+      ],
+      [
+        6,
+        10005,
+        5006
+      ],
+      [
+        7,
+        10006,
+        5007
+      ],
+      [
+        8,
+        11000,
+        5101
+      ],
+      [
+        9,
+        11001,
+        5102
+      ],
+      [
+        10,
+        11002,
+        5103
+      ],
+      [
+        11,
+        11003,
+        5104
+      ],
+      [
+        12,
+        11004,
+        5105
+      ],
+      [
+        13,
+        11005,
+        5106
+      ],
+      [
+        14,
+        11006,
+        5107
+      ],
+      [
+        15,
+        12000,
+        5201
+      ],
+      [
+        16,
+        13000,
+        5202
+      ],
+      [
+        20,
+        14000,
+        5301
+      ],
+      [
+        21,
+        15000,
+        5401
+      ],
+      [
+        22,
+        15001,
+        5402
+      ],
+      [
+        27,
+        14001,
+        5302
+      ],
+      [
+        28,
+        15002,
+        5403
+      ],
+      [
+        29,
+        15003,
+        5404
+      ]
+    ],
+    "types": [
+      10,
+      20,
+      40,
+      50,
+      60,
+      70
+    ],
+    "baseline": 22,
+    "allowed": 112,
+    "excluded": 20,
+    "excludedTasks": [
+      [],
+      [
+        10000,
+        10003,
+        10004,
+        10005,
+        11002,
+        11003,
+        11004,
+        11005
+      ],
+      [
+        10003,
+        10004,
+        10005,
+        11003,
+        11004,
+        11005
+      ],
+      [],
+      [],
+      [
+        10003,
+        10004,
+        10005,
+        11003,
+        11004,
+        11005
+      ]
+    ],
+    "missingDlc": 42,
+    "passed": true,
+    "failures": []
+  },
+  "IndependentPlayers": {
+    "elapsed": 15.0206032,
+    "advanced": 0.01999999291382437,
+    "CurHP": 1.0,
+    "Dead": false,
+    "Ready": true,
+    "CanShoot": true,
+    "TeamDown": false,
+    "Epoch": 2
+  },
+  "Catalog": {
+    "Items": {
+      "contracts": [
+        340,
+        341,
+        342,
+        343,
+        344,
+        345,
+        346,
+        347,
+        348,
+        349,
+        350,
+        351
+      ],
+      "penalties": [
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327,
+        328
+      ],
+      "mounted": 36,
+      "grants": [
+        520,
+        521,
+        522,
+        523,
+        524,
+        525,
+        526,
+        527,
+        528,
+        529,
+        530
+      ],
+      "directTriggersPerItem": 2,
+      "checkedDuplicateRemoval": true,
+      "detachedListeners": true
+    },
+    "Aromas": {
+      "passed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "empty": [],
+      "skipped": [],
+      "mounted": [
+        8421134,
+        8421135,
+        8421136,
+        8421137,
+        8421220,
+        8421221,
+        8421222,
+        8421223,
+        8421224,
+        4545858,
+        4545857
+      ]
+    },
+    "Heat": {
+      "passed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "empty": [
+        0
+      ],
+      "skipped": [],
+      "mounted": [
+        8420133,
+        832004,
+        832003,
+        832005
+      ]
+    },
+    "Draw": {
+      "id": 18,
+      "filteredPool": true,
+      "ids": [
+        423,
+        110
+      ]
+    },
+    "Capped": {
+      "id": 423,
+      "requested": 2,
+      "offered": 1,
+      "cap": 2,
+      "afterCap": 0
+    },
+    "NativeFloatChecks": [
+      {
+        "stage": "CATALOG_AROMAS",
+        "Id": 3,
+        "expected": {
+          "打折概率": 0.0799,
+          "最低折扣权重系数": 1.4
+        },
+        "actual": {
+          "打折概率": 0.0799,
+          "最低折扣权重系数": 1.4
+        }
+      },
+      {
+        "stage": "CATALOG_HEAT",
+        "Id": 4,
+        "expected": {
+          "局内代币获取倍率": 0.7999
+        },
+        "actual": {
+          "局内代币获取倍率": 0.7999
+        }
+      },
+      {
+        "stage": "CATALOG_HEAT",
+        "Id": 8,
+        "expected": {
+          "不出现商人概率": 0.3499
+        },
+        "actual": {
+          "不出现商人概率": 0.3499
+        }
+      }
+    ]
+  },
+  "EffectSets": [
+    {
+      "set": 0,
+      "heat": 2,
+      "contractOwner": 1,
+      "contract": 348,
+      "curse": 320,
+      "aromas": [
+        {
+          "Owner": 1,
+          "id": 1,
+          "Key": "结算金币倍率"
+        },
+        {
+          "Owner": 2,
+          "id": 3,
+          "Key": "最低折扣权重系数"
+        },
+        {
+          "Owner": 1,
+          "id": 5,
+          "Key": "遭遇的的金币奖励倍率"
+        },
+        {
+          "Owner": 2,
+          "id": 9,
+          "Key": "诅咒回合减一概率"
+        },
+        {
+          "Owner": 1,
+          "id": 11,
+          "Key": "餐车额外奖励"
+        },
+        {
+          "Owner": 2,
+          "id": 17,
+          "Key": "战后等级换代币"
+        }
+      ]
+    },
+    {
+      "set": 1,
+      "heat": 2,
+      "contractOwner": 2,
+      "contract": 348,
+      "curse": 320,
+      "aromas": [
+        {
+          "Owner": 2,
+          "id": 1,
+          "Key": "结算金币倍率"
+        },
+        {
+          "Owner": 1,
+          "id": 3,
+          "Key": "最低折扣权重系数"
+        },
+        {
+          "Owner": 2,
+          "id": 5,
+          "Key": "遭遇的的金币奖励倍率"
+        },
+        {
+          "Owner": 1,
+          "id": 9,
+          "Key": "诅咒回合减一概率"
+        },
+        {
+          "Owner": 2,
+          "id": 11,
+          "Key": "餐车额外奖励"
+        },
+        {
+          "Owner": 1,
+          "id": 17,
+          "Key": "战后等级换代币"
+        }
+      ]
+    },
+    {
+      "set": 2,
+      "heat": 10,
+      "contractOwner": 1,
+      "contract": 348,
+      "curse": 321,
+      "aromas": [
+        {
+          "Owner": 1,
+          "id": 19,
+          "Key": "刨冰机不扣血概率"
+        },
+        {
+          "Owner": 2,
+          "id": 1,
+          "Key": "结算金币倍率"
+        },
+        {
+          "Owner": 1,
+          "id": 3,
+          "Key": "最低折扣权重系数"
+        },
+        {
+          "Owner": 2,
+          "id": 5,
+          "Key": "遭遇的的金币奖励倍率"
+        },
+        {
+          "Owner": 1,
+          "id": 9,
+          "Key": "诅咒回合减一概率"
+        },
+        {
+          "Owner": 2,
+          "id": 11,
+          "Key": "餐车额外奖励"
+        }
+      ]
+    },
+    {
+      "set": 3,
+      "heat": 10,
+      "contractOwner": 2,
+      "contract": 348,
+      "curse": 321,
+      "aromas": [
+        {
+          "Owner": 2,
+          "id": 19,
+          "Key": "刨冰机不扣血概率"
+        },
+        {
+          "Owner": 1,
+          "id": 1,
+          "Key": "结算金币倍率"
+        },
+        {
+          "Owner": 2,
+          "id": 3,
+          "Key": "最低折扣权重系数"
+        },
+        {
+          "Owner": 1,
+          "id": 5,
+          "Key": "遭遇的的金币奖励倍率"
+        },
+        {
+          "Owner": 2,
+          "id": 9,
+          "Key": "诅咒回合减一概率"
+        },
+        {
+          "Owner": 1,
+          "id": 11,
+          "Key": "餐车额外奖励"
+        }
+      ]
+    }
+  ],
+  "Network": [
+    {
+      "Case": "weak-fallback",
+      "Relay": {
+        "GamePassed": true,
+        "Mode": "HeroCamp",
+        "ClosedEndpointIcmp": 0,
+        "RelayError": null,
+        "Profile": "asym-20-100",
+        "Parameters": {
+          "client_to_host": {
+            "delay_ms": 20,
+            "jitter_ms": 0,
+            "loss_percent": 0,
+            "reorder_percent": 0,
+            "reorder_ms": 50,
+            "burst_every": 0,
+            "burst_ms": 0,
+            "bandwidth_mbps": 0
+          },
+          "host_to_client": {
+            "delay_ms": 100,
+            "jitter_ms": 0,
+            "loss_percent": 0,
+            "reorder_percent": 0,
+            "reorder_ms": 50,
+            "burst_every": 0,
+            "burst_ms": 0,
+            "bandwidth_mbps": 0
+          }
+        },
+        "Seed": 20261110,
+        "Directions": {
+          "client_to_host": {
+            "received": 7154,
+            "dropped": 0,
+            "burst_dropped": 0,
+            "random_dropped": 0,
+            "forwarded": 7154,
+            "bytes": 402459,
+            "reorder_injected": 0,
+            "reordered": 0,
+            "max_queue_ms": 0.0,
+            "max_relay_delay_ms": 35.68079999968177,
+            "mean_relay_delay_ms": 24.10049684093715,
+            "mean_injected_delay_ms": 20.000000000436557
+          },
+          "host_to_client": {
+            "received": 11855,
+            "dropped": 0,
+            "burst_dropped": 0,
+            "random_dropped": 0,
+            "forwarded": 11855,
+            "bytes": 5289147,
+            "reorder_injected": 0,
+            "reordered": 0,
+            "max_queue_ms": 0.0,
+            "max_relay_delay_ms": 115.89009999988775,
+            "mean_relay_delay_ms": 103.11137625474834,
+            "mean_injected_delay_ms": 100.0000000003643
+          }
+        },
+        "Phase6Scenario": "6df"
+      },
+      "Rounds": [
+        {
+          "beforeRetry": [
+            {
+              "Epoch": 2,
+              "Run": "64242282530840f58419f90148681a52",
+              "Attempt": "263677a4922a4d1f8903ff0823621667",
+              "Phase": "battle",
+              "level": 5001,
+              "taskId": 10000,
+              "awardId": 1,
+              "encounterId": -1,
+              "history": 0,
+              "CampEntered": false,
+              "ActiveAttempt": "263677a4922a4d1f8903ff0823621667",
+              "DualActive": true,
+              "gate": "None",
+              "Waiting": false,
+              "BossMax": 67.32,
+              "ids": [
+                1
+              ],
+              "ready": [
+                true
+              ],
+              "dead": [
+                false
+              ],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "afterRetry": [
+            {
+              "Epoch": 3,
+              "Run": "64242282530840f58419f90148681a52",
+              "Attempt": "cfcd9a9735e44f73be516d844473e9b6",
+              "Phase": "battle",
+              "level": 5001,
+              "taskId": 10000,
+              "awardId": 1,
+              "encounterId": -1,
+              "history": 0,
+              "CampEntered": false,
+              "ActiveAttempt": "cfcd9a9735e44f73be516d844473e9b6",
+              "DualActive": true,
+              "gate": "None",
+              "Waiting": false,
+              "BossMax": 67.32,
+              "ids": [
+                1
+              ],
+              "ready": [
+                true
+              ],
+              "dead": [
+                false
+              ],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "battle2": [
+            {
+              "Epoch": 5,
+              "Run": "64242282530840f58419f90148681a52",
+              "Attempt": "0149254c51a34b769da050e55b38c306",
+              "Phase": "battle",
+              "level": 5002,
+              "taskId": 10001,
+              "awardId": 2,
+              "encounterId": -1,
+              "history": 1,
+              "CampEntered": false,
+              "ActiveAttempt": "",
+              "DualActive": false,
+              "gate": "None",
+              "Waiting": false,
+              "BossMax": 75.24,
+              "ids": [
+                1,
+                2
+              ],
+              "ready": [
+                false,
+                true
+              ],
+              "dead": [
+                false,
+                false
+              ],
+              "hasP2": true,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "cleanup": [
+            {
+              "DurableRevision": 23,
+              "Head": "6c9f7637fa384dfea16f5a68a58524438dda6095ef0c18981e11208bf62d97e4",
+              "actors": 0,
+              "timeScale": 1.0,
+              "volume": 0.0
+            }
+          ],
+          "terminal": [
+            {
+              "Head": "77873871a8af96948e07a085085c46f7e235f8bfd4fe1381fc1cfca671badf41",
+              "DurableRevision": 22
+            }
+          ]
+        },
+        {
+          "beforeRetry": [
+            {
+              "Epoch": 2,
+              "Run": "64242282530840f58419f90148681a52",
+              "Attempt": "263677a4922a4d1f8903ff0823621667",
+              "Phase": "battle",
+              "level": 5001,
+              "taskId": 10000,
+              "awardId": 1,
+              "encounterId": -1,
+              "history": 0,
+              "CampEntered": false,
+              "ActiveAttempt": "",
+              "DualActive": true,
+              "gate": "Fighting",
+              "Waiting": false,
+              "BossMax": 67.32,
+              "ids": [
+                2
+              ],
+              "ready": [
+                true
+              ],
+              "dead": [
+                false
+              ],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "afterRetry": [
+            {
+              "Epoch": 3,
+              "Run": "64242282530840f58419f90148681a52",
+              "Attempt": "cfcd9a9735e44f73be516d844473e9b6",
+              "Phase": "battle",
+              "level": 5001,
+              "taskId": 10000,
+              "awardId": 1,
+              "encounterId": -1,
+              "history": 0,
+              "CampEntered": false,
+              "ActiveAttempt": "",
+              "DualActive": true,
+              "gate": "Fighting",
+              "Waiting": false,
+              "BossMax": 67.32,
+              "ids": [
+                2
+              ],
+              "ready": [
+                true
+              ],
+              "dead": [
+                false
+              ],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "battle2": [
+            {
+              "Epoch": 5,
+              "Run": "64242282530840f58419f90148681a52",
+              "Attempt": "0149254c51a34b769da050e55b38c306",
+              "Phase": "battle",
+              "level": 5002,
+              "taskId": 10001,
+              "awardId": 2,
+              "encounterId": -1,
+              "history": 0,
+              "CampEntered": false,
+              "ActiveAttempt": "",
+              "DualActive": false,
+              "gate": "None",
+              "Waiting": false,
+              "BossMax": 75.24,
+              "ids": [],
+              "ready": [],
+              "dead": [],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "cleanup": [
+            {
+              "DurableRevision": 22,
+              "Head": "77873871a8af96948e07a085085c46f7e235f8bfd4fe1381fc1cfca671badf41",
+              "actors": 0,
+              "timeScale": 1.0,
+              "volume": 0.0
+            }
+          ],
+          "terminal": [
+            {
+              "Head": "77873871a8af96948e07a085085c46f7e235f8bfd4fe1381fc1cfca671badf41",
+              "DurableRevision": 22
+            }
+          ]
+        }
+      ],
+      "Fallback": [
+        [
+          "HERO dual fallback UnverifiedRoute"
+        ],
+        []
+      ]
+    },
+    {
+      "Case": "wan-effects",
+      "Relay": {
+        "GamePassed": true,
+        "Mode": "HeroCamp",
+        "ClosedEndpointIcmp": 0,
+        "RelayError": null,
+        "Profile": "legacy",
+        "Parameters": {
+          "client_to_host": {
+            "delay_ms": 50,
+            "jitter_ms": 20,
+            "loss_percent": 1,
+            "reorder_percent": 0,
+            "reorder_ms": 50,
+            "burst_every": 17,
+            "burst_ms": 120,
+            "bandwidth_mbps": 10
+          },
+          "host_to_client": {
+            "delay_ms": 50,
+            "jitter_ms": 20,
+            "loss_percent": 1,
+            "reorder_percent": 0,
+            "reorder_ms": 50,
+            "burst_every": 17,
+            "burst_ms": 120,
+            "bandwidth_mbps": 10
+          }
+        },
+        "Seed": 20261110,
+        "Directions": {
+          "client_to_host": {
+            "received": 8834,
+            "dropped": 111,
+            "burst_dropped": 43,
+            "random_dropped": 68,
+            "forwarded": 8723,
+            "bytes": 501757,
+            "reorder_injected": 0,
+            "reordered": 2556,
+            "max_queue_ms": 0.38080000012996607,
+            "max_relay_delay_ms": 84.80670000062673,
+            "mean_relay_delay_ms": 53.872161836526814,
+            "mean_injected_delay_ms": 50.03260962056758
+          },
+          "host_to_client": {
+            "received": 14288,
+            "dropped": 226,
+            "burst_dropped": 87,
+            "random_dropped": 139,
+            "forwarded": 14062,
+            "bytes": 5834669,
+            "reorder_injected": 0,
+            "reordered": 5850,
+            "max_queue_ms": 4.541900003459887,
+            "max_relay_delay_ms": 84.7620000004099,
+            "mean_relay_delay_ms": 54.36382966861042,
+            "mean_injected_delay_ms": 50.47345737150093
+          }
+        },
+        "Phase6Scenario": "6g-effects",
+        "HostPort": 17777,
+        "RelayPort": 17778,
+        "Reconnect": {
+          "HostPort": 17779,
+          "RelayPort": 17780,
+          "Seed": 20261112,
+          "ClosedEndpointIcmp": 0,
+          "Directions": {
+            "client_to_host": {
+              "received": 42,
+              "dropped": 0,
+              "burst_dropped": 0,
+              "random_dropped": 0,
+              "forwarded": 42,
+              "bytes": 12253,
+              "reorder_injected": 0,
+              "reordered": 14,
+              "max_queue_ms": 1.6919000008783769,
+              "max_relay_delay_ms": 76.7758000001777,
+              "mean_relay_delay_ms": 57.59886190480756,
+              "mean_injected_delay_ms": 52.49984012936606
+            },
+            "host_to_client": {
+              "received": 36,
+              "dropped": 0,
+              "burst_dropped": 0,
+              "random_dropped": 0,
+              "forwarded": 36,
+              "bytes": 1016,
+              "reorder_injected": 0,
+              "reordered": 9,
+              "max_queue_ms": 0.09839999984251335,
+              "max_relay_delay_ms": 74.55250000020897,
+              "mean_relay_delay_ms": 51.939147222179194,
+              "mean_injected_delay_ms": 46.47144935072194
+            }
+          }
+        },
+        "OneWayDelayMs": 50,
+        "JitterMs": 20,
+        "LossPercent": 1,
+        "BandwidthMbitPerDirection": 10,
+        "BurstEverySeconds": 17,
+        "BurstDurationMs": 120
+      },
+      "Rounds": [
+        {
+          "battle1": [
+            {
+              "Epoch": 2,
+              "Run": "01dda882a3704721b18fc5f503512ae2",
+              "Attempt": "1c92bd3d5a9a4d1cb0a61f068a779e6c",
+              "Phase": "battle",
+              "level": 5001,
+              "taskId": 10000,
+              "awardId": 1,
+              "encounterId": -1,
+              "history": 0,
+              "CampEntered": false,
+              "ActiveAttempt": "1c92bd3d5a9a4d1cb0a61f068a779e6c",
+              "DualActive": true,
+              "gate": "None",
+              "Waiting": false,
+              "BossMax": 67.32,
+              "ids": [
+                1
+              ],
+              "ready": [
+                true
+              ],
+              "dead": [
+                false
+              ],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "battle2": [
+            {
+              "Epoch": 4,
+              "Run": "01dda882a3704721b18fc5f503512ae2",
+              "Attempt": "37e50140c3904a38b917382210f1ce94",
+              "Phase": "battle",
+              "level": 5002,
+              "taskId": 10001,
+              "awardId": 2,
+              "encounterId": -1,
+              "history": 1,
+              "CampEntered": false,
+              "ActiveAttempt": "37e50140c3904a38b917382210f1ce94",
+              "DualActive": true,
+              "gate": "None",
+              "Waiting": false,
+              "BossMax": 75.24,
+              "ids": [
+                1
+              ],
+              "ready": [
+                true
+              ],
+              "dead": [
+                false
+              ],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "reconciled": [
+            {
+              "host": false,
+              "Head": "3235458b8fe3fb43adac3671623ba11e620d95cf971c22a859ed543b0c8fc20c",
+              "Parent": "5d0ac96cfccd5c1c4b0a70ddbc62c4a2968320c4f4a322d691a8d388c197b60a",
+              "Revision": 18,
+              "DurableRevision": 18,
+              "Operation": "end/01dda882a3704721b18fc5f503512ae2",
+              "flushed": true,
+              "Run": "01dda882a3704721b18fc5f503512ae2",
+              "Attempt": "37e50140c3904a38b917382210f1ce94",
+              "rewards": [
+                5,
+                5
+              ],
+              "coins": [
+                25,
+                25
+              ],
+              "open": false,
+              "pending": null,
+              "reason": "failure",
+              "credits": [
+                5,
+                5
+              ],
+              "endApplied": true,
+              "captures": 16,
+              "captureCalls": 3841,
+              "closeCalls": 1,
+              "LeavingRoom": false,
+              "LeaveFailed": false,
+              "heroCleared": true,
+              "actors": 0
+            }
+          ],
+          "offline": [
+            {
+              "host": true,
+              "Head": "3235458b8fe3fb43adac3671623ba11e620d95cf971c22a859ed543b0c8fc20c",
+              "Parent": "5d0ac96cfccd5c1c4b0a70ddbc62c4a2968320c4f4a322d691a8d388c197b60a",
+              "Revision": 18,
+              "DurableRevision": 18,
+              "Operation": "end/01dda882a3704721b18fc5f503512ae2",
+              "flushed": true,
+              "Run": "01dda882a3704721b18fc5f503512ae2",
+              "Attempt": "37e50140c3904a38b917382210f1ce94",
+              "rewards": [
+                5,
+                5
+              ],
+              "coins": [
+                25,
+                25
+              ],
+              "open": false,
+              "pending": null,
+              "reason": "failure",
+              "credits": [
+                5,
+                5
+              ],
+              "endApplied": true,
+              "captures": 16,
+              "captureCalls": 3841,
+              "closeCalls": 1,
+              "LeavingRoom": false,
+              "LeaveFailed": false,
+              "heroCleared": true,
+              "actors": 0
+            }
+          ],
+          "worldChecks": [
+            {
+              "cleared": 7,
+              "auxiliary": 7,
+              "speed": 0.399999976,
+              "disarm": 1.0,
+              "ownSpeed": 1.0,
+              "ownDisarm": 0.0,
+              "freezeEvents": 1,
+              "frozen": 6,
+              "passed": true
+            }
+          ],
+          "preCut": [
+            {
+              "host": true,
+              "Head": "5d0ac96cfccd5c1c4b0a70ddbc62c4a2968320c4f4a322d691a8d388c197b60a",
+              "Parent": "ba2618ad7a174d7a8c2e90e9116fd61e95c5881be2a5b8a442fd72f1160c4f2a",
+              "Revision": 17,
+              "DurableRevision": 17,
+              "Operation": "basis/01dda882a3704721b18fc5f503512ae2/17",
+              "flushed": true,
+              "Run": "01dda882a3704721b18fc5f503512ae2",
+              "Attempt": "37e50140c3904a38b917382210f1ce94",
+              "rewards": [
+                5,
+                5
+              ],
+              "coins": [
+                20,
+                20
+              ],
+              "open": true,
+              "pending": "failure",
+              "reason": null,
+              "credits": null,
+              "endApplied": false,
+              "captures": 16,
+              "captureCalls": 3841,
+              "closeCalls": 0,
+              "LeavingRoom": false,
+              "LeaveFailed": false,
+              "heroCleared": false,
+              "actors": 1
+            }
+          ],
+          "cleanup": [
+            {
+              "DurableRevision": 18,
+              "Head": "3235458b8fe3fb43adac3671623ba11e620d95cf971c22a859ed543b0c8fc20c",
+              "actors": 0,
+              "timeScale": 1.0,
+              "volume": 0.0
+            }
+          ]
+        },
+        {
+          "battle1": [
+            {
+              "Epoch": 2,
+              "Run": "01dda882a3704721b18fc5f503512ae2",
+              "Attempt": "1c92bd3d5a9a4d1cb0a61f068a779e6c",
+              "Phase": "battle",
+              "level": 5001,
+              "taskId": 10000,
+              "awardId": 1,
+              "encounterId": -1,
+              "history": 0,
+              "CampEntered": false,
+              "ActiveAttempt": "",
+              "DualActive": true,
+              "gate": "Fighting",
+              "Waiting": false,
+              "BossMax": 67.32,
+              "ids": [
+                2
+              ],
+              "ready": [
+                true
+              ],
+              "dead": [
+                false
+              ],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "battle2": [
+            {
+              "Epoch": 4,
+              "Run": "01dda882a3704721b18fc5f503512ae2",
+              "Attempt": "37e50140c3904a38b917382210f1ce94",
+              "Phase": "battle",
+              "level": 5002,
+              "taskId": 10001,
+              "awardId": 2,
+              "encounterId": -1,
+              "history": 0,
+              "CampEntered": false,
+              "ActiveAttempt": "",
+              "DualActive": true,
+              "gate": "Fighting",
+              "Waiting": false,
+              "BossMax": 75.24,
+              "ids": [
+                2
+              ],
+              "ready": [
+                true
+              ],
+              "dead": [
+                false
+              ],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "reconciled": [
+            {
+              "host": true,
+              "Head": "3235458b8fe3fb43adac3671623ba11e620d95cf971c22a859ed543b0c8fc20c",
+              "Parent": "5d0ac96cfccd5c1c4b0a70ddbc62c4a2968320c4f4a322d691a8d388c197b60a",
+              "Revision": 18,
+              "DurableRevision": 18,
+              "Operation": "end/01dda882a3704721b18fc5f503512ae2",
+              "flushed": true,
+              "Run": "01dda882a3704721b18fc5f503512ae2",
+              "Attempt": "37e50140c3904a38b917382210f1ce94",
+              "rewards": [
+                5,
+                5
+              ],
+              "coins": [
+                25,
+                25
+              ],
+              "open": false,
+              "pending": null,
+              "reason": "failure",
+              "credits": [
+                5,
+                5
+              ],
+              "endApplied": true,
+              "captures": 0,
+              "captureCalls": 0,
+              "closeCalls": 0,
+              "LeavingRoom": false,
+              "LeaveFailed": false,
+              "heroCleared": true,
+              "actors": 0
+            }
+          ],
+          "offline": [
+            {
+              "host": false,
+              "Head": "5d0ac96cfccd5c1c4b0a70ddbc62c4a2968320c4f4a322d691a8d388c197b60a",
+              "Parent": "ba2618ad7a174d7a8c2e90e9116fd61e95c5881be2a5b8a442fd72f1160c4f2a",
+              "Revision": 17,
+              "DurableRevision": 17,
+              "Operation": "basis/01dda882a3704721b18fc5f503512ae2/17",
+              "flushed": true,
+              "Run": "01dda882a3704721b18fc5f503512ae2",
+              "Attempt": "37e50140c3904a38b917382210f1ce94",
+              "rewards": [
+                5,
+                5
+              ],
+              "coins": [
+                20,
+                20
+              ],
+              "open": true,
+              "pending": "failure",
+              "reason": null,
+              "credits": null,
+              "endApplied": false,
+              "captures": 0,
+              "captureCalls": 0,
+              "closeCalls": 0,
+              "LeavingRoom": false,
+              "LeaveFailed": false,
+              "heroCleared": true,
+              "actors": 0
+            }
+          ],
+          "preCut": [
+            {
+              "host": false,
+              "Head": "5d0ac96cfccd5c1c4b0a70ddbc62c4a2968320c4f4a322d691a8d388c197b60a",
+              "Parent": "ba2618ad7a174d7a8c2e90e9116fd61e95c5881be2a5b8a442fd72f1160c4f2a",
+              "Revision": 17,
+              "DurableRevision": 17,
+              "Operation": "basis/01dda882a3704721b18fc5f503512ae2/17",
+              "flushed": true,
+              "Run": "01dda882a3704721b18fc5f503512ae2",
+              "Attempt": "37e50140c3904a38b917382210f1ce94",
+              "rewards": [
+                5,
+                5
+              ],
+              "coins": [
+                20,
+                20
+              ],
+              "open": true,
+              "pending": "failure",
+              "reason": null,
+              "credits": null,
+              "endApplied": false,
+              "captures": 0,
+              "captureCalls": 0,
+              "closeCalls": 0,
+              "LeavingRoom": false,
+              "LeaveFailed": false,
+              "heroCleared": false,
+              "actors": 1
+            }
+          ],
+          "cleanup": [
+            {
+              "DurableRevision": 18,
+              "Head": "3235458b8fe3fb43adac3671623ba11e620d95cf971c22a859ed543b0c8fc20c",
+              "actors": 0,
+              "timeScale": 1.0,
+              "volume": 0.0
+            }
+          ]
+        }
+      ],
+      "Fallback": [
+        [],
+        []
+      ]
+    },
+    {
+      "Case": "weak-timeout",
+      "Relay": {
+        "GamePassed": true,
+        "Mode": "HeroCamp",
+        "ClosedEndpointIcmp": 0,
+        "RelayError": null,
+        "Profile": "legacy",
+        "Parameters": {
+          "client_to_host": {
+            "delay_ms": 50,
+            "jitter_ms": 20,
+            "loss_percent": 1,
+            "reorder_percent": 0,
+            "reorder_ms": 50,
+            "burst_every": 17,
+            "burst_ms": 120,
+            "bandwidth_mbps": 10
+          },
+          "host_to_client": {
+            "delay_ms": 50,
+            "jitter_ms": 20,
+            "loss_percent": 1,
+            "reorder_percent": 0,
+            "reorder_ms": 50,
+            "burst_every": 17,
+            "burst_ms": 120,
+            "bandwidth_mbps": 10
+          }
+        },
+        "Seed": 20260215,
+        "Directions": {
+          "client_to_host": {
+            "received": 7372,
+            "dropped": 497,
+            "burst_dropped": 46,
+            "random_dropped": 62,
+            "forwarded": 6875,
+            "bytes": 376523,
+            "reorder_injected": 0,
+            "reordered": 1845,
+            "max_queue_ms": 0.19600000086938962,
+            "max_relay_delay_ms": 84.24480000030599,
+            "mean_relay_delay_ms": 54.51581752727009,
+            "mean_injected_delay_ms": 50.263393060155295,
+            "cut_dropped": 389
+          },
+          "host_to_client": {
+            "received": 12230,
+            "dropped": 1169,
+            "burst_dropped": 71,
+            "random_dropped": 102,
+            "forwarded": 11061,
+            "bytes": 4718344,
+            "reorder_injected": 0,
+            "reordered": 4357,
+            "max_queue_ms": 5.6667999997443985,
+            "max_relay_delay_ms": 85.10310000019672,
+            "mean_relay_delay_ms": 54.71114649669989,
+            "mean_injected_delay_ms": 50.43415595684537,
+            "cut_dropped": 996
+          }
+        },
+        "Phase6Scenario": "6g-cut",
+        "HostPort": 17777,
+        "RelayPort": 17778,
+        "Reconnect": {
+          "HostPort": 17779,
+          "RelayPort": 17780,
+          "Seed": 20260217,
+          "ClosedEndpointIcmp": 4,
+          "Directions": {
+            "client_to_host": {
+              "received": 54,
+              "dropped": 2,
+              "burst_dropped": 0,
+              "random_dropped": 2,
+              "forwarded": 52,
+              "bytes": 11328,
+              "reorder_injected": 0,
+              "reordered": 15,
+              "max_queue_ms": 1.659200001085992,
+              "max_relay_delay_ms": 78.0373999987205,
+              "mean_relay_delay_ms": 52.50683653849382,
+              "mean_injected_delay_ms": 46.820055386118696
+            },
+            "host_to_client": {
+              "received": 51,
+              "dropped": 1,
+              "burst_dropped": 0,
+              "random_dropped": 1,
+              "forwarded": 50,
+              "bytes": 1150,
+              "reorder_injected": 0,
+              "reordered": 5,
+              "max_queue_ms": 0.09839999984251335,
+              "max_relay_delay_ms": 78.8356000011845,
+              "mean_relay_delay_ms": 55.98670799987303,
+              "mean_injected_delay_ms": 49.5532147396807
+            }
+          }
+        },
+        "TimeoutCut": {
+          "Marker": "timeout-cut.ready",
+          "Applied": true,
+          "AfterSeconds": 201.3666890000004,
+          "TimeoutRoles": [
+            "host",
+            "client"
+          ]
+        },
+        "OneWayDelayMs": 50,
+        "JitterMs": 20,
+        "LossPercent": 1,
+        "BandwidthMbitPerDirection": 10,
+        "BurstEverySeconds": 17,
+        "BurstDurationMs": 120
+      },
+      "Rounds": [
+        {
+          "battle1": [
+            {
+              "Epoch": 2,
+              "Run": "7da15d332c4b48a3bbbb226b940deb59",
+              "Attempt": "5bd8651850e24e3bae789be754a0e553",
+              "Phase": "battle",
+              "level": 5001,
+              "taskId": 10000,
+              "awardId": 1,
+              "encounterId": -1,
+              "history": 0,
+              "CampEntered": false,
+              "ActiveAttempt": "5bd8651850e24e3bae789be754a0e553",
+              "DualActive": true,
+              "gate": "None",
+              "Waiting": false,
+              "BossMax": 67.32,
+              "ids": [
+                1
+              ],
+              "ready": [
+                true
+              ],
+              "dead": [
+                false
+              ],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "battle2": [
+            {
+              "Epoch": 4,
+              "Run": "7da15d332c4b48a3bbbb226b940deb59",
+              "Attempt": "2eeba2c0a0a14566a1eaaa21913e5343",
+              "Phase": "battle",
+              "level": 5002,
+              "taskId": 10001,
+              "awardId": 2,
+              "encounterId": -1,
+              "history": 1,
+              "CampEntered": false,
+              "ActiveAttempt": "2eeba2c0a0a14566a1eaaa21913e5343",
+              "DualActive": true,
+              "gate": "None",
+              "Waiting": false,
+              "BossMax": 75.24,
+              "ids": [
+                1
+              ],
+              "ready": [
+                true
+              ],
+              "dead": [
+                false
+              ],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "reconciled": [
+            {
+              "host": false,
+              "Head": "083b9d5b2e6abae4c424061089fbeebc8ffe2342e33474c003c3ad033e1054bf",
+              "Parent": "23660a5468c235bdbcb3152e582d07a03f9884096f5d96705d54fa7e56102a56",
+              "Revision": 18,
+              "DurableRevision": 18,
+              "Operation": "end/7da15d332c4b48a3bbbb226b940deb59",
+              "flushed": true,
+              "Run": "7da15d332c4b48a3bbbb226b940deb59",
+              "Attempt": "2eeba2c0a0a14566a1eaaa21913e5343",
+              "rewards": [
+                5,
+                5
+              ],
+              "coins": [
+                25,
+                25
+              ],
+              "open": false,
+              "pending": null,
+              "reason": "failure",
+              "credits": [
+                5,
+                5
+              ],
+              "endApplied": true,
+              "captures": 16,
+              "captureCalls": 3206,
+              "closeCalls": 1,
+              "LeavingRoom": false,
+              "LeaveFailed": false,
+              "heroCleared": true,
+              "actors": 0
+            }
+          ],
+          "timeoutCut": [
+            {
+              "Host": true,
+              "Epoch": 4,
+              "Attempt": "2eeba2c0a0a14566a1eaaa21913e5343",
+              "Head": "23660a5468c235bdbcb3152e582d07a03f9884096f5d96705d54fa7e56102a56"
+            }
+          ],
+          "offline": [
+            {
+              "host": true,
+              "Head": "083b9d5b2e6abae4c424061089fbeebc8ffe2342e33474c003c3ad033e1054bf",
+              "Parent": "23660a5468c235bdbcb3152e582d07a03f9884096f5d96705d54fa7e56102a56",
+              "Revision": 18,
+              "DurableRevision": 18,
+              "Operation": "end/7da15d332c4b48a3bbbb226b940deb59",
+              "flushed": true,
+              "Run": "7da15d332c4b48a3bbbb226b940deb59",
+              "Attempt": "2eeba2c0a0a14566a1eaaa21913e5343",
+              "rewards": [
+                5,
+                5
+              ],
+              "coins": [
+                25,
+                25
+              ],
+              "open": false,
+              "pending": null,
+              "reason": "failure",
+              "credits": [
+                5,
+                5
+              ],
+              "endApplied": true,
+              "captures": 16,
+              "captureCalls": 3206,
+              "closeCalls": 1,
+              "LeavingRoom": false,
+              "LeaveFailed": false,
+              "heroCleared": true,
+              "actors": 0
+            }
+          ],
+          "preCut": [
+            {
+              "host": true,
+              "Head": "23660a5468c235bdbcb3152e582d07a03f9884096f5d96705d54fa7e56102a56",
+              "Parent": "caea05cd51a806bd6f43f83af6fcbade79afff9e007a050775c2bd516c13a486",
+              "Revision": 17,
+              "DurableRevision": 17,
+              "Operation": "basis/7da15d332c4b48a3bbbb226b940deb59/17",
+              "flushed": true,
+              "Run": "7da15d332c4b48a3bbbb226b940deb59",
+              "Attempt": "2eeba2c0a0a14566a1eaaa21913e5343",
+              "rewards": [
+                5,
+                5
+              ],
+              "coins": [
+                20,
+                20
+              ],
+              "open": true,
+              "pending": "failure",
+              "reason": null,
+              "credits": null,
+              "endApplied": false,
+              "captures": 16,
+              "captureCalls": 3206,
+              "closeCalls": 0,
+              "LeavingRoom": false,
+              "LeaveFailed": false,
+              "heroCleared": false,
+              "actors": 1
+            }
+          ],
+          "cleanup": [
+            {
+              "DurableRevision": 18,
+              "Head": "083b9d5b2e6abae4c424061089fbeebc8ffe2342e33474c003c3ad033e1054bf",
+              "actors": 0,
+              "timeScale": 1.0,
+              "volume": 0.0
+            }
+          ]
+        },
+        {
+          "battle1": [
+            {
+              "Epoch": 2,
+              "Run": "7da15d332c4b48a3bbbb226b940deb59",
+              "Attempt": "5bd8651850e24e3bae789be754a0e553",
+              "Phase": "battle",
+              "level": 5001,
+              "taskId": 10000,
+              "awardId": 1,
+              "encounterId": -1,
+              "history": 0,
+              "CampEntered": false,
+              "ActiveAttempt": "",
+              "DualActive": true,
+              "gate": "Fighting",
+              "Waiting": false,
+              "BossMax": 67.32,
+              "ids": [
+                2
+              ],
+              "ready": [
+                true
+              ],
+              "dead": [
+                false
+              ],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "battle2": [
+            {
+              "Epoch": 4,
+              "Run": "7da15d332c4b48a3bbbb226b940deb59",
+              "Attempt": "2eeba2c0a0a14566a1eaaa21913e5343",
+              "Phase": "battle",
+              "level": 5002,
+              "taskId": 10001,
+              "awardId": 2,
+              "encounterId": -1,
+              "history": 0,
+              "CampEntered": false,
+              "ActiveAttempt": "",
+              "DualActive": true,
+              "gate": "Fighting",
+              "Waiting": false,
+              "BossMax": 75.24,
+              "ids": [
+                2
+              ],
+              "ready": [
+                true
+              ],
+              "dead": [
+                false
+              ],
+              "hasP2": false,
+              "bosses": 0,
+              "performances": 0,
+              "volume": 0.0
+            }
+          ],
+          "reconciled": [
+            {
+              "host": true,
+              "Head": "083b9d5b2e6abae4c424061089fbeebc8ffe2342e33474c003c3ad033e1054bf",
+              "Parent": "23660a5468c235bdbcb3152e582d07a03f9884096f5d96705d54fa7e56102a56",
+              "Revision": 18,
+              "DurableRevision": 18,
+              "Operation": "end/7da15d332c4b48a3bbbb226b940deb59",
+              "flushed": true,
+              "Run": "7da15d332c4b48a3bbbb226b940deb59",
+              "Attempt": "2eeba2c0a0a14566a1eaaa21913e5343",
+              "rewards": [
+                5,
+                5
+              ],
+              "coins": [
+                25,
+                25
+              ],
+              "open": false,
+              "pending": null,
+              "reason": "failure",
+              "credits": [
+                5,
+                5
+              ],
+              "endApplied": true,
+              "captures": 0,
+              "captureCalls": 0,
+              "closeCalls": 0,
+              "LeavingRoom": false,
+              "LeaveFailed": false,
+              "heroCleared": true,
+              "actors": 0
+            }
+          ],
+          "timeoutCut": [
+            {
+              "Host": false,
+              "Epoch": 4,
+              "Attempt": "2eeba2c0a0a14566a1eaaa21913e5343",
+              "Head": "23660a5468c235bdbcb3152e582d07a03f9884096f5d96705d54fa7e56102a56"
+            }
+          ],
+          "offline": [
+            {
+              "host": false,
+              "Head": "23660a5468c235bdbcb3152e582d07a03f9884096f5d96705d54fa7e56102a56",
+              "Parent": "caea05cd51a806bd6f43f83af6fcbade79afff9e007a050775c2bd516c13a486",
+              "Revision": 17,
+              "DurableRevision": 17,
+              "Operation": "basis/7da15d332c4b48a3bbbb226b940deb59/17",
+              "flushed": true,
+              "Run": "7da15d332c4b48a3bbbb226b940deb59",
+              "Attempt": "2eeba2c0a0a14566a1eaaa21913e5343",
+              "rewards": [
+                5,
+                5
+              ],
+              "coins": [
+                20,
+                20
+              ],
+              "open": true,
+              "pending": "failure",
+              "reason": null,
+              "credits": null,
+              "endApplied": false,
+              "captures": 0,
+              "captureCalls": 0,
+              "closeCalls": 0,
+              "LeavingRoom": false,
+              "LeaveFailed": false,
+              "heroCleared": true,
+              "actors": 0
+            }
+          ],
+          "preCut": [
+            {
+              "host": false,
+              "Head": "23660a5468c235bdbcb3152e582d07a03f9884096f5d96705d54fa7e56102a56",
+              "Parent": "caea05cd51a806bd6f43f83af6fcbade79afff9e007a050775c2bd516c13a486",
+              "Revision": 17,
+              "DurableRevision": 17,
+              "Operation": "basis/7da15d332c4b48a3bbbb226b940deb59/17",
+              "flushed": true,
+              "Run": "7da15d332c4b48a3bbbb226b940deb59",
+              "Attempt": "2eeba2c0a0a14566a1eaaa21913e5343",
+              "rewards": [
+                5,
+                5
+              ],
+              "coins": [
+                20,
+                20
+              ],
+              "open": true,
+              "pending": "failure",
+              "reason": null,
+              "credits": null,
+              "endApplied": false,
+              "captures": 0,
+              "captureCalls": 0,
+              "closeCalls": 0,
+              "LeavingRoom": false,
+              "LeaveFailed": false,
+              "heroCleared": false,
+              "actors": 1
+            }
+          ],
+          "cleanup": [
+            {
+              "DurableRevision": 18,
+              "Head": "083b9d5b2e6abae4c424061089fbeebc8ffe2342e33474c003c3ad033e1054bf",
+              "actors": 0,
+              "timeScale": 1.0,
+              "volume": 0.0
+            }
+          ]
+        }
+      ],
+      "Fallback": [
+        [],
+        []
+      ]
+    }
+  ],
+  "EndChecks": [
+    {
+      "Case": "enddeath",
+      "HostChecks": [
+        "listen",
+        "contact downed only P2",
+        "two physics contacts with test-only trigger after revival",
+        "native 114 buff applied at player initialization",
+        "native lifeline belonged only to P2",
+        "deadline held during pause",
+        "resume revived only P2",
+        "cooperative one-HP event only for revived owner",
+        "direct HP cost scoped to P1",
+        "terminal native clock frozen",
+        "native final eligibility and outcome match the durable record",
+        "ten native final page refreshes without a second credit",
+        "isolated audio muted",
+        "terminal released actors, wallet, original slot, page and clock",
+        "reconcile connect",
+        "swapped host adopted same terminal without second payout"
+      ],
+      "GuestChecks": [
+        "connect",
+        "terminal native clock frozen",
+        "native final eligibility and outcome match the durable record",
+        "ten native final page refreshes without a second credit",
+        "isolated audio muted",
+        "terminal released actors, wallet, original slot, page and clock",
+        "reconcile listen",
+        "swapped host adopted same terminal without second payout"
+      ],
+      "Events": [
+        "S6 scene 5001 native instant-death colliders count=0 names=",
+        "S6 native lifeline inventory=20,22,114 equipped=114,-1,-1,-1 buff40=True",
+        "S6 after cooperative revival hp=1 fragments=1 individualLifeline=1",
+        "S4 HUD terminal role=host epoch=2 phase=Terminal hp=0/0 Q=15/20 coins=0/0 boss=2/5 max=74.8 props=114 ping=0 snapshots=0",
+        "HERO CAMP PASS EndDeath 1299b8d4c329ac7ce8ba6c41ad8ddc420cf18be365d6fc567d933947a47848f7"
+      ]
+    },
+    {
+      "Case": "endencounter-native",
+      "HostChecks": [
+        "listen",
+        "native battle sound in active list",
+        "encounter reward matches local victory",
+        "one Marisa victory each after encounter",
+        "normal scene transition destroyed the old chasing spirit",
+        "pending sound crossed scene boundary",
+        "native sound returned to pool after scene change",
+        "reconcile connect",
+        "swapped host adopted same terminal without second payout"
+      ],
+      "GuestChecks": [
+        "connect",
+        "encounter reward matches local victory",
+        "one Marisa victory each after encounter",
+        "reconcile listen",
+        "swapped host adopted same terminal without second payout"
+      ],
+      "Events": [
+        "S6 scene 5002 native instant-death colliders count=0 names=",
+        "S6 encounter leaving battle id=-150414 frame=5378",
+        "HERO CAMP PASS EndEncounter"
+      ]
+    }
+  ],
+  "FactoryChecks": {
+    "ExistingBaselineOnly": true,
+    "ModSha256": "e83f5efe51c1b05960ab0ed07cae1f5eac6beabb765f3e9d130fefd254ee7010",
+    "OriginalEvidence": "docs/test-results/2.0.9/verification.json",
+    "PassedPriorScenarios": [
+      {
+        "Id": "factory3",
+        "Path": "edge",
+        "Status": "passed",
+        "TestPluginSha256": "1e4961c1ccc0546e40a8c1726d181c70cfa39d830258fd09ad35041e2de21c9f",
+        "Seconds": 78.3,
+        "BothCleanExits": true,
+        "SaveHashesUnchanged": 4,
+        "Findings": "整场加速进入 4/6，短暂停发 P2 位姿直至超过 0.5 秒。房主暂停用旧位置索敌，保留队友血量且未标为死亡。把阶段计时调到 0.6 秒，调用原版 Robot4.Die(killDie:true) 后恢复发送。双方在同一轮进入 5/6，2 秒后仍能操作，无失败提示。回到地图仪并离房通过。"
+      },
+      {
+        "Id": "factory4",
+        "Path": "full",
+        "Status": "passed",
+        "TestPluginSha256": "1e4961c1ccc0546e40a8c1726d181c70cfa39d830258fd09ad35041e2de21c9f",
+        "Seconds": 95.1,
+        "BothCleanExits": true,
+        "SaveHashesUnchanged": 4,
+        "Findings": "修复后复测 4/6。P1 和 P2 均有血，原版 3 秒蓄力后机器人自爆，两端同为 FactoryBomb。P2 连续 497 个采样帧（2.50 秒）保持等候界面，P1 有选择框。重试后两端均进入下一轮并清除提示，立即回到地图仪并离房，无动画回调异常。"
+      },
+      {
+        "Id": "factory5",
+        "Path": "down",
+        "Status": "passed",
+        "TestPluginSha256": "1e4961c1ccc0546e40a8c1726d181c70cfa39d830258fd09ad35041e2de21c9f",
+        "Seconds": 131.1,
+        "BothCleanExits": true,
+        "SaveHashesUnchanged": 4,
+        "Findings": "复测 1/1。P1 单人倒地未立即判负，原版 3 秒蓄力后防守失败。重试后 P1 再次倒地，按 15 秒计时复活到 9 血，随后机器人自爆。两次均只结算一次，P2 各等候 2.50 秒（476、364 个采样帧）。房主取消后两端打开地图仪，确认提示消失，离房恢复时钟、角色和 HUD。"
+      }
+    ],
+    "Scope": "原版 2.0.9 基线记录，未计入本轮通过数。本轮另测地图仪普通、挑战和勇者 5005、5105。"
+  },
+  "Changes": [
+    "联机主机在场景销毁时清理 Patrol 延迟动画与两类月球落地移动动画。四场皮丝与魔理沙的原始动画警告共 14 条，复测为 0。",
+    "玩偶的计时回调随对象和回合失效。萃香挑战原先胜利退房时触发 GJWO 空引用。复测验证正常回调仍能恢复跟随，销毁后回调跳过，双端退出码均为 0。",
+    "原版 LoadAudios 的定时回收只操作全局音频池。该回调跳过联机旧场景过滤，防止角色销毁或换场时丢失回收。对原版攻击音源注册原生回收回调，从战斗延迟至回营后再派发，实测已移出活动列表并静音、清空片段。",
+    "勇者联机的最后一类道具抽取加入 100 次重试上限。实测唯一可用道具保留一件，满额后不再发放。修改前的卡死路径由代码检查确认。"
+  ],
+  "Details": [
+    "分阶段复测。早期已过项目保留当时隔离插件指纹，生产 DLL 不含测试驱动，测试时不加载交付 DLL。",
+    "地图仪普通和挑战按实际 Boss 阶段推进，哆来咪 9 个本体阶段和 2 次皮丝分身分开统计。采样用于核对双方到场，不代表已人工逐帧审片。",
+    "勇者六种事件按合法关卡定向安排并重试。DLC 使用双方的游戏授权交集，验证抽样后控制出发目标。终点关为直接设置前置条件。DLC 每组定向三战，回营后主动放弃，该页核实三条获胜记录。主机模拟的战斗与双端各控制一人分别检查。",
+    "契约和诅咒使用临时数据槽，逐件触发原版击败 Boss 计数两次，检查奖励、重复消费、队友背包和监听清理。随机道具香薰只从安全子集抽取。热度 0 没有效果。",
+    "香薰 3、热度 4 和 8 按游戏 EventTemplate 原生小数截取核对。经验断言按 Player.Init 时的倍率核对。此前测试预期错误的轮次不计为通过。",
+    "同编号限时效果和重叠区域采用受控条件。四组个人状态交换覆盖 7 种香薰、契约 348、诅咒 320 和 321、热度 2 和 10，通过倒地、复活、重试检查。无可用诅咒和忽略过期重试是预期保护日志。",
+    "首次连战在魔理沙开场超时，复测同顺序的开场、追杀恶灵生成和同场重试均成功，未能确认首次超时的唯一原因。另有两场结算在奖励页等待，修正驱动，按界面按钮状态和双方选择记录逐项核对。这些复测保留角色锁定和计时逻辑，未重新发放奖励。",
+    "旧验证驱动会无限等待所有攻击音源都带有片段，导致魔理沙在原版倒计时自然转阶段但缺少受控攻击。新验证只为音源额外等待至多 1 秒，伤害、阶段和胜利仍由游戏处理。换场回收可能漏掉在代码和受控验证中有依据，未发现音源残留直接造成崩溃的证据。",
+    "模拟网络仅限回环。独立弱网中继分别覆盖正常离房和第二战全断流。重连后倒换主机并重读配对记录，核实每人只获一次收益。非换主流程比较双方结束页的共同记录，回退组终局记录版本均为 22，离房后主机 23、客机 22。代码允许主机退出时另存教学进度，摘要没有记录最后一次操作的用途。",
+    "原版关灯会隐藏战斗界面。旧测试误等淡入完成。复测核对双端黑屏效果标记、战斗面板、血条、钱包隐藏，重试后保持隐藏，换场移除旧控制器。"
+  ],
+  "Limitations": [
+    "仅本机两个 720p 静音进程和本机回环中继。没有可用异地环境，未验证公网、NAT 或实际听感。",
+    "两端使用隔离测试插件和独立测试档。未启动正式插件或运行安装器。测试以自动驱动、加速阶段和定向设置前置条件为主，没有人工完整游玩或检查所有画面。",
+    "覆盖当前联机入口。独立 DLC 练习和未接入联机的剧情、双 Boss 及 DLC3 独立剧情入口没有通过绕过限制强测。",
+    "未穷举每个 Boss、每种增益和负面状态、关卡事件与网络条件的所有排列。测试触发器模拟秒杀碰撞，不能替代全部地图的原生秒杀地形。"
+  ],
+  "Runs": [
+    {
+      "Case": "b1n-fix",
+      "Mode": "Content",
+      "Started": "2026-12-27T14:30:39.453217+00:00",
+      "Seconds": 94.64,
+      "TestSha256": "bfa3784f1803ec0b834af5ccd5351614f3f24dcba192a189e25bde7d897c1cd0",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b1h-fix",
+      "Mode": "Content",
+      "Started": "2026-12-27T14:34:02.071224+00:00",
+      "Seconds": 101.26,
+      "TestSha256": "bfa3784f1803ec0b834af5ccd5351614f3f24dcba192a189e25bde7d897c1cd0",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b2n-fix",
+      "Mode": "Content",
+      "Started": "2026-12-27T14:32:18.247851+00:00",
+      "Seconds": 95.07,
+      "TestSha256": "bfa3784f1803ec0b834af5ccd5351614f3f24dcba192a189e25bde7d897c1cd0",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b2h-fix",
+      "Mode": "Content",
+      "Started": "2026-12-27T14:28:53.695401+00:00",
+      "Seconds": 100.79,
+      "TestSha256": "bfa3784f1803ec0b834af5ccd5351614f3f24dcba192a189e25bde7d897c1cd0",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b3n",
+      "Mode": "Content",
+      "Started": "2026-12-27T14:21:42.108202+00:00",
+      "Seconds": 97.73,
+      "TestSha256": "e6b5f6dc31a12046d8dd9c10e260202685beb3c5553e19b1185e84c2e560e42c",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b3h",
+      "Mode": "Content",
+      "Started": "2026-12-27T14:23:23.851140+00:00",
+      "Seconds": 107.04,
+      "TestSha256": "e6b5f6dc31a12046d8dd9c10e260202685beb3c5553e19b1185e84c2e560e42c",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b4n",
+      "Mode": "Content",
+      "Started": "2026-12-27T14:51:18.564400+00:00",
+      "Seconds": 104.84,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b4h-fix",
+      "Mode": "Content",
+      "Started": "2026-12-27T14:57:43.482636+00:00",
+      "Seconds": 124.63,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b5n",
+      "Mode": "Content",
+      "Started": "2026-12-27T15:04:47.270623+00:00",
+      "Seconds": 130.55,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b5h",
+      "Mode": "Content",
+      "Started": "2026-12-27T15:07:02.568013+00:00",
+      "Seconds": 113.01,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b6n",
+      "Mode": "Content",
+      "Started": "2026-12-27T15:09:08.393852+00:00",
+      "Seconds": 102.91,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b6h",
+      "Mode": "Content",
+      "Started": "2026-12-27T15:10:55.978642+00:00",
+      "Seconds": 117.52,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b7n",
+      "Mode": "Content",
+      "Started": "2026-12-27T15:12:58.381789+00:00",
+      "Seconds": 118.42,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b7h",
+      "Mode": "Content",
+      "Started": "2026-12-27T15:15:02.480707+00:00",
+      "Seconds": 146.96,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "b9n",
+      "Mode": "Content",
+      "Started": "2026-12-27T15:17:35.288811+00:00",
+      "Seconds": 207.75,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 0
+        }
+      ]
+    },
+    {
+      "Case": "matrix0-check",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T14:40:16.084689+00:00",
+      "Seconds": 126.01,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {
+          "HERO no eligible curse remains for this owner": 1,
+          "Ignored restart request outside the current round": 1
+        },
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 77
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 15
+        }
+      ]
+    },
+    {
+      "Case": "matrix1",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T14:42:27.191784+00:00",
+      "Seconds": 108.49,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {
+          "HERO no eligible curse remains for this owner": 1,
+          "Ignored restart request outside the current round": 1
+        },
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 77
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 15
+        }
+      ]
+    },
+    {
+      "Case": "matrix2",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T14:44:22.665385+00:00",
+      "Seconds": 117.72,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {
+          "HERO no eligible curse remains for this owner": 1,
+          "Ignored restart request outside the current round": 1
+        },
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 77
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 15
+        }
+      ]
+    },
+    {
+      "Case": "matrix3",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T14:46:31.499155+00:00",
+      "Seconds": 114.68,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {
+          "HERO no eligible curse remains for this owner": 1,
+          "Ignored restart request outside the current round": 1
+        },
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 77
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 15
+        }
+      ]
+    },
+    {
+      "Case": "matrix0-catalog-verify",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T15:27:05.826996+00:00",
+      "Seconds": 171.97,
+      "TestSha256": "3cb3954aeaab74ec67952e521bb56f744442085abbbad983000d2400054588d4",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {
+          "HERO no eligible curse remains for this owner": 1,
+          "Ignored restart request outside the current round": 1
+        },
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 78
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 15
+        }
+      ]
+    },
+    {
+      "Case": "dual-retry",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T14:37:56.811938+00:00",
+      "Seconds": 129.86,
+      "TestSha256": "be2255bd1f5871b582e3fe9922dada1725749017c229bf2c1c1b87869c754b2d",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 11
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 14
+        }
+      ]
+    },
+    {
+      "Case": "weak-fallback",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T14:48:44.789982+00:00",
+      "Seconds": 139.72,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 4
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 4
+        }
+      ]
+    },
+    {
+      "Case": "wan-effects",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T15:00:01.277144+00:00",
+      "Seconds": 208.77,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 16
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 13
+        }
+      ]
+    },
+    {
+      "Case": "weak-timeout",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T15:23:16.690058+00:00",
+      "Seconds": 216.43,
+      "TestSha256": "aacc0eb1d1667ec1d473b617e5fa5f3cc2ab7b188d1151e0901b8f68acb02b0d",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 14
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 13
+        }
+      ]
+    },
+    {
+      "Case": "six-dark",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T16:11:07.990721+00:00",
+      "Seconds": 528.88,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 32
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 23
+        }
+      ]
+    },
+    {
+      "Case": "challenge",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T16:20:04.980558+00:00",
+      "Seconds": 614.48,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 29
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 22
+        }
+      ]
+    },
+    {
+      "Case": "extraend",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T16:30:24.621547+00:00",
+      "Seconds": 207.18,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 6
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 7
+        }
+      ]
+    },
+    {
+      "Case": "hiddenend",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T16:33:57.423647+00:00",
+      "Seconds": 231.01,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 6
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 7
+        }
+      ]
+    },
+    {
+      "Case": "dlcn",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T16:37:53.119947+00:00",
+      "Seconds": 247.58,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 25
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 21
+        }
+      ]
+    },
+    {
+      "Case": "dlch",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T16:42:06.010939+00:00",
+      "Seconds": 322.73,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 26
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 21
+        }
+      ]
+    },
+    {
+      "Case": "enddeath",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T15:38:10.351161+00:00",
+      "Seconds": 165.57,
+      "TestSha256": "3cb3954aeaab74ec67952e521bb56f744442085abbbad983000d2400054588d4",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 16
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 8
+        }
+      ]
+    },
+    {
+      "Case": "endencounter-native",
+      "Mode": "HeroCamp",
+      "Started": "2026-12-27T16:08:26.587099+00:00",
+      "Seconds": 157.06,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Passed": true,
+      "Guards": 4,
+      "Warnings": [
+        {},
+        {}
+      ],
+      "Roles": [
+        {
+          "Role": "host",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 9
+        },
+        {
+          "Role": "client",
+          "ExitCode": 0,
+          "Errors": [],
+          "Passed": true,
+          "FormalSavesUnchanged": true,
+          "Checks": 5
+        }
+      ]
+    }
+  ],
+  "History": [
+    {
+      "Case": "b1n",
+      "Passed": true,
+      "Warnings": 2,
+      "TestSha256": "e6b5f6dc31a12046d8dd9c10e260202685beb3c5553e19b1185e84c2e560e42c",
+      "Selected": false,
+      "SummarySha256": "39c2776e9117b07fcf4abf7be0f9111545fb17c94c2cd943705ffc420cac1cdd"
+    },
+    {
+      "Case": "b1h",
+      "Passed": true,
+      "Warnings": 2,
+      "TestSha256": "e6b5f6dc31a12046d8dd9c10e260202685beb3c5553e19b1185e84c2e560e42c",
+      "Selected": false,
+      "SummarySha256": "510cb69ec8e25e2ecf0bf8154bc827cb47a2278a60a962bf4338da7c4b9d49b9"
+    },
+    {
+      "Case": "b2n",
+      "Passed": true,
+      "Warnings": 3,
+      "TestSha256": "e6b5f6dc31a12046d8dd9c10e260202685beb3c5553e19b1185e84c2e560e42c",
+      "Selected": false,
+      "SummarySha256": "baba156a756e7b805028e26dd459cf936fe03158bedca04ff0ad637360907410"
+    },
+    {
+      "Case": "b2h",
+      "Passed": true,
+      "Warnings": 7,
+      "TestSha256": "e6b5f6dc31a12046d8dd9c10e260202685beb3c5553e19b1185e84c2e560e42c",
+      "Selected": false,
+      "SummarySha256": "5b504e4123cf1ddeeda719140b0e40729b71b317c7429dce92aa394529c93155"
+    },
+    {
+      "Case": "b3n",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "e6b5f6dc31a12046d8dd9c10e260202685beb3c5553e19b1185e84c2e560e42c",
+      "Selected": true,
+      "SummarySha256": "efe82dc4a40ab0fce1f8b88a09c5518eb8bd81bd8049543ab517947bff534a2b"
+    },
+    {
+      "Case": "b3h",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "e6b5f6dc31a12046d8dd9c10e260202685beb3c5553e19b1185e84c2e560e42c",
+      "Selected": true,
+      "SummarySha256": "37129a88c60f689c5735363be49ee3efdd31e89e771a789b68cfab162540ed98"
+    },
+    {
+      "Case": "b2h-trace",
+      "Passed": true,
+      "Warnings": 7,
+      "TestSha256": "ffdc7dbfe8b3e4eed7ad2194cd33135d2cb2284172dec025705ac8b2cca17f37",
+      "Selected": false,
+      "SummarySha256": "29fdf7288ef83d1f37bab6a25661e7ee12ec97379aabc0f3a905352a70f4eb08"
+    },
+    {
+      "Case": "b1n-trace",
+      "Passed": true,
+      "Warnings": 2,
+      "TestSha256": "ffdc7dbfe8b3e4eed7ad2194cd33135d2cb2284172dec025705ac8b2cca17f37",
+      "Selected": false,
+      "SummarySha256": "fc3540429e5ca719db807ee5c711b33adbe57a3c5000fe7bb035da3856105063"
+    },
+    {
+      "Case": "b2h-fix",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "bfa3784f1803ec0b834af5ccd5351614f3f24dcba192a189e25bde7d897c1cd0",
+      "Selected": true,
+      "SummarySha256": "570d4194bacd9c20645b95884be9b535a97b22327a18cd46183b190a3ca52dc4"
+    },
+    {
+      "Case": "b1n-fix",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "bfa3784f1803ec0b834af5ccd5351614f3f24dcba192a189e25bde7d897c1cd0",
+      "Selected": true,
+      "SummarySha256": "4dec86a5fed25ca44821d7867b725d5872accd824627bc6d39b50b90627b6dd8"
+    },
+    {
+      "Case": "b2n-fix",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "bfa3784f1803ec0b834af5ccd5351614f3f24dcba192a189e25bde7d897c1cd0",
+      "Selected": true,
+      "SummarySha256": "2ded2498949bbf3f7d78b018ee872cb240c05b67670072526bb28f8da74e3055"
+    },
+    {
+      "Case": "b1h-fix",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "bfa3784f1803ec0b834af5ccd5351614f3f24dcba192a189e25bde7d897c1cd0",
+      "Selected": true,
+      "SummarySha256": "1f8a1bf751d6979562da122dce34254a38b3108089e90d95a28976bfe3739f39"
+    },
+    {
+      "Case": "matrix0",
+      "Passed": false,
+      "Warnings": 4,
+      "TestSha256": "be2255bd1f5871b582e3fe9922dada1725749017c229bf2c1c1b87869c754b2d",
+      "Selected": false,
+      "SummarySha256": "2ebdf3e1053666426a041a54a7a1641a727a35d17e200f1463f37e86823ffa87"
+    },
+    {
+      "Case": "dual-retry",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "be2255bd1f5871b582e3fe9922dada1725749017c229bf2c1c1b87869c754b2d",
+      "Selected": true,
+      "SummarySha256": "137deb36a91ff6b51aba341cf64c9464b0ed199cc6752c6ef27955cd86e5d818"
+    },
+    {
+      "Case": "matrix0-check",
+      "Passed": true,
+      "Warnings": 2,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Selected": true,
+      "SummarySha256": "a9ad2830e938a3b5b2b553b11515479cfef69cd53c49e30b68e3d0f4949ad605"
+    },
+    {
+      "Case": "matrix1",
+      "Passed": true,
+      "Warnings": 2,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Selected": true,
+      "SummarySha256": "df27b789901e571a9aaed879541b02bc8c7247e789ea414359b1c3cc497a66d4"
+    },
+    {
+      "Case": "matrix2",
+      "Passed": true,
+      "Warnings": 2,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Selected": true,
+      "SummarySha256": "678c62e80320c7ced16ce9e18576010ff8e732b99feddedd4ee0e56be54c9468"
+    },
+    {
+      "Case": "matrix3",
+      "Passed": true,
+      "Warnings": 2,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Selected": true,
+      "SummarySha256": "199310c9f015d0d61a3dc03785b5e472c1198537da5a6ee82f8961f934151253"
+    },
+    {
+      "Case": "weak-fallback",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Selected": true,
+      "SummarySha256": "6c6ebfe3263c156ba44d9137880fabcb3226111a8dc18741a7af9e1531040083"
+    },
+    {
+      "Case": "b4n",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Selected": true,
+      "SummarySha256": "ab79ccaae9876e04c87c65b4841887e7b8e07d937347617b3eb4180ff85f6061"
+    },
+    {
+      "Case": "b4h",
+      "Passed": false,
+      "Warnings": 1,
+      "TestSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "Selected": false,
+      "SummarySha256": "f3555056f00230b32ef74e3b996dfc0549bf9440b12dfb86cea26da1edd10654"
+    },
+    {
+      "Case": "b4h-fix",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Selected": true,
+      "SummarySha256": "79af975073075daf06459a1cc9b26b49bdf80b86f08ac6df60d357a9747dea1b"
+    },
+    {
+      "Case": "wan-effects",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Selected": true,
+      "SummarySha256": "f5da478e78d6870a42741aa3e4b50258381e52c626ae3c0c5d0911ac5c71051f"
+    },
+    {
+      "Case": "matrix0-catalog",
+      "Passed": false,
+      "Warnings": 2,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Selected": false,
+      "SummarySha256": "def37964835ccba2fe43d9f239c70925623d5d83f86460cc21fc718e059a19e6"
+    },
+    {
+      "Case": "b5n",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Selected": true,
+      "SummarySha256": "90cc91f8511b2ef5972daac8e54596b1a43a38444a53b3587e3055137ecdf770"
+    },
+    {
+      "Case": "b5h",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Selected": true,
+      "SummarySha256": "203f42bf74aa96d51d63901b23dc0755ef97c8ad562cb1f00f70a269f471710e"
+    },
+    {
+      "Case": "b6n",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Selected": true,
+      "SummarySha256": "ee34e139cbb9fd29d8f3b047983bd311c193e21c268f17176969a55f18937fa7"
+    },
+    {
+      "Case": "b6h",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Selected": true,
+      "SummarySha256": "83856a721895765ab41a215c7f959554eb2d6c022917a3607ddbabd86add7573"
+    },
+    {
+      "Case": "b7n",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Selected": true,
+      "SummarySha256": "b2746ea7c71bea9ebb056062d29ba588332b71344797ffab3d47eb3203b725de"
+    },
+    {
+      "Case": "b7h",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Selected": true,
+      "SummarySha256": "58c055846b0cb56f536f9786658fa7a3e3e06eec79da55518bc93636a084db85"
+    },
+    {
+      "Case": "b9n",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "Selected": true,
+      "SummarySha256": "97dbca2f70ca56d42a94bdeee50e33bbe107e348f848e60fd3e271edc01ec99d"
+    },
+    {
+      "Case": "matrix0-catalog-probe",
+      "Passed": false,
+      "Warnings": 2,
+      "TestSha256": "aacc0eb1d1667ec1d473b617e5fa5f3cc2ab7b188d1151e0901b8f68acb02b0d",
+      "Selected": false,
+      "SummarySha256": "c103722eb56c646d46e27c40497337ca38bc3c8e10b184ad09bc2c8129d22757"
+    },
+    {
+      "Case": "weak-timeout",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "aacc0eb1d1667ec1d473b617e5fa5f3cc2ab7b188d1151e0901b8f68acb02b0d",
+      "Selected": true,
+      "SummarySha256": "ede11b7faa93ac2da31ec48edacdf5f798e0fed79dc07e1db7b81d67c9411f88"
+    },
+    {
+      "Case": "matrix0-catalog-verify",
+      "Passed": true,
+      "Warnings": 2,
+      "TestSha256": "3cb3954aeaab74ec67952e521bb56f744442085abbbad983000d2400054588d4",
+      "Selected": true,
+      "SummarySha256": "3d45d08e9bf7a7f8daeef3700eb569654b995c2848499b7d0ab3fc3024e70d35"
+    },
+    {
+      "Case": "six",
+      "Passed": false,
+      "Warnings": 4,
+      "TestSha256": "3cb3954aeaab74ec67952e521bb56f744442085abbbad983000d2400054588d4",
+      "Selected": false,
+      "SummarySha256": "8985f1464be738d33698585aec286ac946078c6700123998a29497db34af93e5"
+    },
+    {
+      "Case": "enddeath",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "3cb3954aeaab74ec67952e521bb56f744442085abbbad983000d2400054588d4",
+      "Selected": true,
+      "SummarySha256": "64350fb98b40e03e63b1f169d1225fb0c13efd69b7b843dc7c33abf1b76f94b1"
+    },
+    {
+      "Case": "endencounter",
+      "Passed": false,
+      "Warnings": 4,
+      "TestSha256": "3cb3954aeaab74ec67952e521bb56f744442085abbbad983000d2400054588d4",
+      "Selected": false,
+      "SummarySha256": "942f80d5b48a3326de95b379920461fcab261b1fe854537761b6377b604d07c7"
+    },
+    {
+      "Case": "six-probe",
+      "Passed": false,
+      "Warnings": 4,
+      "TestSha256": "f0650e8032398aa388bed4d6788457a7105a8b61318178c1b1a5b93cf6a56a71",
+      "Selected": false,
+      "SummarySha256": "04a276df1b47b8f4c73f297c7a9945d4a0d2384158ec75ec264039baaaeb8b87"
+    },
+    {
+      "Case": "six-native",
+      "Passed": false,
+      "Warnings": 2,
+      "TestSha256": "86da8d7a2a0d1d52165df98f9601091326f671fcf8f43e91c5bee5e59c36d1f0",
+      "Selected": false,
+      "SummarySha256": "ce9d2e35d3c5b08178eb2585e06af6dbdd4881f56b6c27f3d1bc2b385efeb3f0"
+    },
+    {
+      "Case": "six-timed",
+      "Passed": false,
+      "Warnings": 4,
+      "TestSha256": "94b60a47e79e9ee2aa670e329252221b344de78cbba9c6d195fd19b356a4f257",
+      "Selected": false,
+      "SummarySha256": "bf537900244fa35b8f2f6f039bcbd5231c40020dbf7bb4d31308b1de827725a6"
+    },
+    {
+      "Case": "endencounter-native",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Selected": true,
+      "SummarySha256": "9ec71ce7cffd3d8076c1522dbb0941b89ba838082c3095f5d1445aefb1f6be52"
+    },
+    {
+      "Case": "six-dark",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Selected": true,
+      "SummarySha256": "2267658c440081a41785a5cc4b69f9621d218c36d25bf9bf08b3d9a73bef9823"
+    },
+    {
+      "Case": "challenge",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Selected": true,
+      "SummarySha256": "99a661e4498c6a6f547a4b2cc5a79f0686cc64a18b57407a25b867418677bd2f"
+    },
+    {
+      "Case": "extraend",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Selected": true,
+      "SummarySha256": "d15a8182c07c9e3171a568edc31879ea2d283e6d8d2059ea5e2d4f02c62447cc"
+    },
+    {
+      "Case": "hiddenend",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Selected": true,
+      "SummarySha256": "5eca8394cbf955d05989e255416007eecadc2dc93031aa6e14c4c477ee2acb02"
+    },
+    {
+      "Case": "dlcn",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Selected": true,
+      "SummarySha256": "0c21e7b9ed64ae863aa5f9bb37fabfa8ddb87632154c87bc52e2fe12f182209b"
+    },
+    {
+      "Case": "dlch",
+      "Passed": true,
+      "Warnings": 0,
+      "TestSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "Selected": true,
+      "SummarySha256": "4522068eca8c439b063c47a23f82cd88b699257c6b6d59b92ce05240396dd644"
+    }
+  ],
+  "Drivers": [
+    {
+      "TestPluginSha256": "3cb3954aeaab74ec67952e521bb56f744442085abbbad983000d2400054588d4",
+      "DeltaSincePreviousRelease": {
+        "src/THOIFNet/ActorCallbacks.cs": "94750e9cf832b9a8302918c5b47761a9022e0bdb79b07b59557d261aff51109a",
+        "src/THOIFNet/ClientPresentation.cs": "7898ff1d837a8c6021e07522afb35ca8d0b1354da656b9cd08c57ae5ed8c4d6c",
+        "src/THOIFNet/HeroTradePanels.cs": "b9d1ea247704fce1a0fac1fd224f074e7e2e372201ab426c35ba114e3a2129c1"
+      },
+      "BuiltUtc": "2026-12-27T15:25:04.036665+00:00",
+      "ScenarioScripts": {
+        "scripts/Test-Game.ps1": "c3a21a0726cfcf88a628ddd11b9dbe3ee1b67122145cddecb65ba7a9addc7862",
+        "scripts/Test-ImpairedNetwork.py": "a05a97affd525ea6aa15a45ec46f35877bb69f47ac0c7696ef66def3192085d3"
+      }
+    },
+    {
+      "TestPluginSha256": "44755903e397e1aeabc002d3a6b42f0ae3420ac84d4aa08cde508accb586bc79",
+      "DeltaSincePreviousRelease": {
+        "src/THOIFNet/ActorCallbacks.cs": "084c5b8a6494b267c2782baeb4c46a1ec12de2271dca6c4caf617c4b14b1a568",
+        "src/THOIFNet/ClientPresentation.cs": "7898ff1d837a8c6021e07522afb35ca8d0b1354da656b9cd08c57ae5ed8c4d6c",
+        "src/THOIFNet/HeroTradePanels.cs": "b9d1ea247704fce1a0fac1fd224f074e7e2e372201ab426c35ba114e3a2129c1"
+      },
+      "BuiltUtc": "2026-12-27T16:08:07.320599+00:00",
+      "ScenarioScripts": {
+        "scripts/Test-Game.ps1": "c3a21a0726cfcf88a628ddd11b9dbe3ee1b67122145cddecb65ba7a9addc7862",
+        "scripts/Test-ImpairedNetwork.py": "a05a97affd525ea6aa15a45ec46f35877bb69f47ac0c7696ef66def3192085d3"
+      }
+    },
+    {
+      "TestPluginSha256": "538ef4d754210c02583c74fd233ee7e7abeacba4d7080334d0de5ff3c05a4962",
+      "DeltaSincePreviousRelease": {
+        "src/THOIFNet/ActorCallbacks.cs": "94750e9cf832b9a8302918c5b47761a9022e0bdb79b07b59557d261aff51109a",
+        "src/THOIFNet/ClientPresentation.cs": "7898ff1d837a8c6021e07522afb35ca8d0b1354da656b9cd08c57ae5ed8c4d6c"
+      },
+      "BuiltUtc": "2026-12-27T14:57:34.593153+00:00",
+      "ScenarioScripts": {
+        "scripts/Test-Game.ps1": "c3a21a0726cfcf88a628ddd11b9dbe3ee1b67122145cddecb65ba7a9addc7862",
+        "scripts/Test-ImpairedNetwork.py": "ecce27fe065dd1c0b62f26d63119a4990aad87f84ac27a7f4f93f691bd81eb11"
+      }
+    },
+    {
+      "TestPluginSha256": "561b5a832bfaa30791de0c3c4faf62c3c1fcdbd7621c88114c6d7218232ed621",
+      "DeltaSincePreviousRelease": {
+        "src/THOIFNet/ActorCallbacks.cs": "084c5b8a6494b267c2782baeb4c46a1ec12de2271dca6c4caf617c4b14b1a568",
+        "src/THOIFNet/ClientPresentation.cs": "7898ff1d837a8c6021e07522afb35ca8d0b1354da656b9cd08c57ae5ed8c4d6c",
+        "src/THOIFNet/HeroTradePanels.cs": "b9d1ea247704fce1a0fac1fd224f074e7e2e372201ab426c35ba114e3a2129c1"
+      },
+      "BuiltUtc": "2026-12-27T16:04:27.807595+00:00",
+      "ScenarioScripts": {
+        "scripts/Test-Game.ps1": "c3a21a0726cfcf88a628ddd11b9dbe3ee1b67122145cddecb65ba7a9addc7862",
+        "scripts/Test-ImpairedNetwork.py": "a05a97affd525ea6aa15a45ec46f35877bb69f47ac0c7696ef66def3192085d3"
+      }
+    },
+    {
+      "TestPluginSha256": "86da8d7a2a0d1d52165df98f9601091326f671fcf8f43e91c5bee5e59c36d1f0",
+      "DeltaSincePreviousRelease": {
+        "src/THOIFNet/ActorCallbacks.cs": "94750e9cf832b9a8302918c5b47761a9022e0bdb79b07b59557d261aff51109a",
+        "src/THOIFNet/ClientPresentation.cs": "7898ff1d837a8c6021e07522afb35ca8d0b1354da656b9cd08c57ae5ed8c4d6c",
+        "src/THOIFNet/HeroTradePanels.cs": "b9d1ea247704fce1a0fac1fd224f074e7e2e372201ab426c35ba114e3a2129c1"
+      },
+      "BuiltUtc": "2026-12-27T15:49:58.404989+00:00",
+      "ScenarioScripts": {
+        "scripts/Test-Game.ps1": "c3a21a0726cfcf88a628ddd11b9dbe3ee1b67122145cddecb65ba7a9addc7862",
+        "scripts/Test-ImpairedNetwork.py": "a05a97affd525ea6aa15a45ec46f35877bb69f47ac0c7696ef66def3192085d3"
+      }
+    },
+    {
+      "TestPluginSha256": "94b60a47e79e9ee2aa670e329252221b344de78cbba9c6d195fd19b356a4f257",
+      "DeltaSincePreviousRelease": {
+        "src/THOIFNet/ActorCallbacks.cs": "94750e9cf832b9a8302918c5b47761a9022e0bdb79b07b59557d261aff51109a",
+        "src/THOIFNet/ClientPresentation.cs": "7898ff1d837a8c6021e07522afb35ca8d0b1354da656b9cd08c57ae5ed8c4d6c",
+        "src/THOIFNet/HeroTradePanels.cs": "b9d1ea247704fce1a0fac1fd224f074e7e2e372201ab426c35ba114e3a2129c1"
+      },
+      "BuiltUtc": "2026-12-27T15:57:29.060263+00:00",
+      "ScenarioScripts": {
+        "scripts/Test-Game.ps1": "c3a21a0726cfcf88a628ddd11b9dbe3ee1b67122145cddecb65ba7a9addc7862",
+        "scripts/Test-ImpairedNetwork.py": "a05a97affd525ea6aa15a45ec46f35877bb69f47ac0c7696ef66def3192085d3"
+      }
+    },
+    {
+      "TestPluginSha256": "aacc0eb1d1667ec1d473b617e5fa5f3cc2ab7b188d1151e0901b8f68acb02b0d",
+      "DeltaSincePreviousRelease": {
+        "src/THOIFNet/ActorCallbacks.cs": "94750e9cf832b9a8302918c5b47761a9022e0bdb79b07b59557d261aff51109a",
+        "src/THOIFNet/ClientPresentation.cs": "7898ff1d837a8c6021e07522afb35ca8d0b1354da656b9cd08c57ae5ed8c4d6c",
+        "src/THOIFNet/HeroTradePanels.cs": "b9d1ea247704fce1a0fac1fd224f074e7e2e372201ab426c35ba114e3a2129c1"
+      },
+      "BuiltUtc": "2026-12-27T15:18:12.625381+00:00",
+      "ScenarioScripts": {
+        "scripts/Test-Game.ps1": "c3a21a0726cfcf88a628ddd11b9dbe3ee1b67122145cddecb65ba7a9addc7862",
+        "scripts/Test-ImpairedNetwork.py": "a05a97affd525ea6aa15a45ec46f35877bb69f47ac0c7696ef66def3192085d3"
+      }
+    },
+    {
+      "TestPluginSha256": "be2255bd1f5871b582e3fe9922dada1725749017c229bf2c1c1b87869c754b2d",
+      "DeltaSincePreviousRelease": {
+        "src/THOIFNet/ClientPresentation.cs": "7898ff1d837a8c6021e07522afb35ca8d0b1354da656b9cd08c57ae5ed8c4d6c"
+      },
+      "BuiltUtc": "2026-12-27T14:34:38.261704+00:00",
+      "ScenarioScripts": {
+        "scripts/Test-Game.ps1": "c3a21a0726cfcf88a628ddd11b9dbe3ee1b67122145cddecb65ba7a9addc7862",
+        "scripts/Test-ImpairedNetwork.py": "9e871a1fbcde8322de42a744de45cc9230c12fe52a8280edc91130209c1f382a"
+      }
+    },
+    {
+      "TestPluginSha256": "bfa3784f1803ec0b834af5ccd5351614f3f24dcba192a189e25bde7d897c1cd0",
+      "DeltaSincePreviousRelease": {
+        "src/THOIFNet/ClientPresentation.cs": "7898ff1d837a8c6021e07522afb35ca8d0b1354da656b9cd08c57ae5ed8c4d6c"
+      },
+      "BuiltUtc": "2026-12-27T14:27:50.452264+00:00",
+      "ScenarioScripts": {
+        "scripts/Test-Game.ps1": "c3a21a0726cfcf88a628ddd11b9dbe3ee1b67122145cddecb65ba7a9addc7862",
+        "scripts/Test-ImpairedNetwork.py": "9e871a1fbcde8322de42a744de45cc9230c12fe52a8280edc91130209c1f382a"
+      }
+    },
+    {
+      "TestPluginSha256": "df591e1ac55017fc382e93943710a97bd13a3f97f733aba5b999d2d3055990f4",
+      "DeltaSincePreviousRelease": {
+        "src/THOIFNet/ClientPresentation.cs": "7898ff1d837a8c6021e07522afb35ca8d0b1354da656b9cd08c57ae5ed8c4d6c"
+      },
+      "BuiltUtc": "2026-12-27T14:39:31.252346+00:00",
+      "ScenarioScripts": {
+        "scripts/Test-Game.ps1": "c3a21a0726cfcf88a628ddd11b9dbe3ee1b67122145cddecb65ba7a9addc7862",
+        "scripts/Test-ImpairedNetwork.py": "9e871a1fbcde8322de42a744de45cc9230c12fe52a8280edc91130209c1f382a"
+      }
+    },
+    {
+      "TestPluginSha256": "f0650e8032398aa388bed4d6788457a7105a8b61318178c1b1a5b93cf6a56a71",
+      "DeltaSincePreviousRelease": {
+        "src/THOIFNet/ActorCallbacks.cs": "94750e9cf832b9a8302918c5b47761a9022e0bdb79b07b59557d261aff51109a",
+        "src/THOIFNet/ClientPresentation.cs": "7898ff1d837a8c6021e07522afb35ca8d0b1354da656b9cd08c57ae5ed8c4d6c",
+        "src/THOIFNet/HeroTradePanels.cs": "b9d1ea247704fce1a0fac1fd224f074e7e2e372201ab426c35ba114e3a2129c1"
+      },
+      "BuiltUtc": "2026-12-27T15:41:33.289567+00:00",
+      "ScenarioScripts": {
+        "scripts/Test-Game.ps1": "c3a21a0726cfcf88a628ddd11b9dbe3ee1b67122145cddecb65ba7a9addc7862",
+        "scripts/Test-ImpairedNetwork.py": "a05a97affd525ea6aa15a45ec46f35877bb69f47ac0c7696ef66def3192085d3"
+      }
+    },
+    {
+      "TestPluginSha256": "ffdc7dbfe8b3e4eed7ad2194cd33135d2cb2284172dec025705ac8b2cca17f37",
+      "DeltaSincePreviousRelease": {},
+      "BuiltUtc": "2026-12-27T14:23:50.327944+00:00",
+      "ScenarioScripts": {
+        "scripts/Test-Game.ps1": "c3a21a0726cfcf88a628ddd11b9dbe3ee1b67122145cddecb65ba7a9addc7862",
+        "scripts/Test-ImpairedNetwork.py": "9e871a1fbcde8322de42a744de45cc9230c12fe52a8280edc91130209c1f382a"
+      }
+    }
+  ],
+  "PriorIsolatedBuild": "e6b5f6dc31a12046d8dd9c10e260202685beb3c5553e19b1185e84c2e560e42c",
+  "Retests": {
+    "matrix0": "matrix0-check",
+    "matrix0-catalog": "matrix0-catalog-verify",
+    "matrix0-catalog-probe": "matrix0-catalog-verify",
+    "b4h": "b4h-fix",
+    "six": "six-dark",
+    "six-probe": "six-dark",
+    "six-native": "six-dark",
+    "endencounter": "endencounter-native",
+    "six-timed": "six-dark"
+  },
+  "RecoveryChecks": {
+    "EarlierOpeningTimeout": {
+      "Case": "six",
+      "Level": 5002,
+      "SameOrderPartialRetest": "six-native",
+      "Opening": [
+        "HERO CAMP wait battle playable t=164.13",
+        "S7 opening timer <BattleBefore>b__12_5 delay=300 scene=5 epoch=5 clock=1 t=172.36",
+        "S7 opening timer <BattleBefore>b__12_6 delay=2200 scene=5 epoch=5 clock=0.3315952 t=172.66",
+        "S7 opening timer <BattleBefore>b__12_7 delay=1900 scene=5 epoch=5 clock=0.3315952 t=172.66",
+        "S7 opening timer <BattleBefore>b__12_10 delay=1000 scene=5 epoch=5 clock=0.2 t=174.57",
+        "HERO battle ready level=5002 owners=30,22",
+        "HERO battle ready level=5002 owners=30,22"
+      ],
+      "IsolatedRootCause": false
+    },
+    "Audio": {
+      "BeforeFixCase": "six-timed",
+      "ControlledHitClipWaitsBefore": 18,
+      "Retest": "six-dark",
+      "ControlledHitClipWaitsAfter": 0,
+      "PoolReuseCheck": "endencounter-native",
+      "SameRandomDraws": false
+    },
+    "Dark": {
+      "PhaseBefore": "Fighting",
+      "BeforeFixCase": "six-timed",
+      "Retest": "six-dark",
+      "Level": 5005,
+      "BothPeersHiddenBeforeAndAfterRetry": true
+    }
+  },
+  "FixVersion": "2.0.9",
+  "CoverageCount": 32,
+  "RouteExitHeadsMatch": true,
+  "AllRoutesClipWaitsOverOneSecond": 0,
+  "ChecksPerScope": {
+    "Boss": 15,
+    "HeroEffects": 5,
+    "IndividualControl": 1,
+    "WeakNetwork": 3,
+    "Routes": 6,
+    "EndChecks": 2
+  }
+}

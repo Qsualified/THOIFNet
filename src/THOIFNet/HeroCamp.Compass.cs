@@ -69,10 +69,10 @@ internal sealed partial class HeroCamp
         if(!npc) return CompassReply.Interrupted;
         foreach(var actor in ActorContexts.Actors)
         {
-            if(!actor.Initialized || actor.Id==2 && !actor.Ready || actor.Dead ||
+            if(!actor.CanSample || actor.Id==2 && !actor.Ready || actor.Dead ||
                 !actor.Player.gameObject.activeInHierarchy) return CompassReply.Interrupted;
             using(actor.Enter())
-                if(Player.InTheInteraction || Player.IsPerformancing || Player.CurrentState.State==State.Static)
+                if(Player.InTheInteraction || Player.IsPerformancing || !Player.CurrentState || Player.CurrentState.State==State.Static)
                     return CompassReply.Interrupted;
             var delta=actor.Player.transform.position-npc!.transform.position;
             if(Mathf.Abs(delta.x)>npc.InteractableRangeRadius || Mathf.Abs(delta.y)>20f)
@@ -87,9 +87,9 @@ internal sealed partial class HeroCamp
         if(room.Host && CampCompass.Find() is { } npc && npc)
         {
             var first=ActorContexts.Primary;
-            hostCompassHint=first!=null && first.Initialized && panel.ShowNPCTip &&
+            hostCompassHint=first!=null && first.CanSample && panel.ShowNPCTip &&
                 FreeToInteract(run,1) && !CameraFollow.Instance.Performance &&
-                !Player.InTheInteraction && !Player.IsPerformancing && Player.CurrentState.State!=State.Static &&
+                !Player.InTheInteraction && !Player.IsPerformancing && Player.CurrentState && Player.CurrentState.State!=State.Static &&
                 Target(first)==npc;
             if(hostCompassHint)
             {
@@ -126,7 +126,10 @@ internal sealed partial class HeroCamp
             if(!compassDialog && !run.Trade.Awaiting && panel.BtnClickCD<=0)
             {
                 compassDialog=true;
+                var pending=compassInvite;
                 HeroConfirmation.Show("compass.confirm",accepted=>{
+                    if(compassInvite!=pending || NetworkSession.Instance!=room || !room.Connected ||
+                        CoopSession.HeroInFlow!=run || run.Leaving || Plugin.Instance.LeavingRoom) return;
                     compassDialog=false;
                     ReplyToCompass(room,accepted?CompassReply.Accepted:CompassReply.Declined);
                 },$"P{compassInvite.From}");

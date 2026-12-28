@@ -2,8 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using HarmonyLib;
+using UnityEngine;
 
 namespace THOIFNet;
 
@@ -63,16 +66,20 @@ internal sealed class HeroLifeline : SynchronizationContext
     {
         unity.Post(_=>
         {
+            if(!Valid()) return;
             if(Plugin.Instance.Paused) Plugin.Instance.StartCoroutine(ResumeAfterPause());
             else Resume();
         },null);
 
-        bool Valid()=>!Plugin.Instance.LeavingRoom && (run == null
-            ? HeroDualCombatBridge.ArenaFighting && NetworkSession.Instance?.Epoch == epoch
+        // A Hero run survives scene changes. Its old actor can still be
+        // registered until Unity finishes OnDestroy at the end of the frame.
+        bool Valid()=>Plugin.Instance && !Plugin.Instance.LeavingRoom &&
+            NetworkSession.Instance is { Connected:true } room && room.Epoch == epoch && (run == null
+            ? HeroDualCombatBridge.ArenaFighting
             : CoopSession.HeroInFlow==run && !run.Leaving &&
                 run.Camp.Phase is not (CampPhase.Terminal or CampPhase.Retrying or CampPhase.Rewards)) &&
             (CoopSession.Host || HeroDualCombatBridge.GuestLocalCombatActive) &&
-            owner.Player && !owner.Dead && ActorContexts.Actors.Contains(owner);
+            owner.CanSample && !owner.Dead && ActorContexts.Actors.Contains(owner);
         void Resume()
         {
             if(!Valid()) return;
@@ -103,5 +110,43 @@ internal sealed class HeroLifeline : SynchronizationContext
     {
         __state.Dispose();
         return __exception;
+    }
+}
+
+// Both hit branches flash the first camera child after an await. During a
+// scene change the player may still be live while that child is already gone.
+[HarmonyPatch]
+internal static class HeroHitFlash
+{
+    private static MethodBase TargetMethod()
+    {
+        var hit=AccessTools.Method(typeof(Player),"ResolveHitAsync");
+        return AccessTools.Method(hit.GetCustomAttribute<AsyncStateMachineAttribute>().StateMachineType,"MoveNext");
+    }
+
+    private static void Show(Camera camera)
+    {
+        if (CoopSession.Active && (!camera || camera.transform.childCount==0)) return;
+        var flash=camera.transform.GetChild(0);
+        if (!CoopSession.Active || flash) flash.gameObject.SetActive(true);
+    }
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        var code=new List<CodeInstruction>(instructions);
+        var main=AccessTools.PropertyGetter(typeof(Camera),nameof(Camera.main));
+        var transform=AccessTools.PropertyGetter(typeof(Component),nameof(Component.transform));
+        var child=AccessTools.Method(typeof(Transform),nameof(Transform.GetChild));
+        var gameObject=AccessTools.PropertyGetter(typeof(Component),nameof(Component.gameObject));
+        var activate=AccessTools.Method(typeof(GameObject),nameof(GameObject.SetActive));
+        for (int i=0;i<code.Count;i++)
+        {
+            yield return code[i];
+            if (!code[i].Calls(main) || i+6>=code.Count || !code[i+1].Calls(transform) ||
+                code[i+2].opcode!=OpCodes.Ldc_I4_0 || !code[i+3].Calls(child) || !code[i+4].Calls(gameObject) ||
+                code[i+5].opcode!=OpCodes.Ldc_I4_1 || !code[i+6].Calls(activate)) continue;
+            yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(HeroHitFlash),nameof(Show)));
+            i+=6;
+        }
     }
 }

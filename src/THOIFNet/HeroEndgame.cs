@@ -82,9 +82,12 @@ internal sealed class HeroEndgame
         IEnumerator Restart()
         {
             yield return null;
-        if(CoopSession.HeroInFlow!=run || !room.Connected || Plugin.Instance.LeavingRoom || run.Leaving)
+            // A delayed retry cannot release the next scene's loading lock.
+            if(CoopSession.HeroInFlow!=run || room.Epoch!=old+1 || run.Camp.Phase!=CampPhase.Retrying)
+                yield break;
+            if(NetworkSession.Instance!=room || !room.Connected || Plugin.Instance.LeavingRoom || run.Leaving)
             {
-            if(CoopSession.HeroInFlow==run) CoopSession.Starting=false;
+                CoopSession.Starting=false;
                 yield break;
             }
             var battle=BaseSingleTon<BattleManager>.Instance;
@@ -101,7 +104,7 @@ internal sealed class HeroEndgame
                 d.CurEquipProps=equippedProps[actorId-1].Select(Slot).ToList();
                 d.CurEquipSpellCards=equippedSpells[actorId-1].Select(Slot).ToList();
                 // A starting Secret Door may not be in the knapsack dictionary.
-                if (dualRetry) SecretDoorLoadout.RestorePair(d);
+                SecretDoorLoadout.RestorePair(d);
                 room.Pair.RestoreMeta(d,actorId);
             }
             run.Bind(1);
@@ -166,7 +169,7 @@ internal sealed class HeroEndgame
             using(HeroOwnerScope.Enter(run,actorId,run.BattleFacts[actorId-1]))
             {
                 BaseSingleTon<BattleManager>.Instance.战后重置数据();
-                foreach(int item in Player.DelItemID) HoreModeSettings.Instance.Sell(item,0);
+                HeroBattleRewards.RemoveBattleItems();
                 run.Personal(actorId).Out.Add((basis.Level,Player.AllStageNoHit==1,Player.AllStageNoHit==1 && Player.AllStageNoKill==1));
             }
             ending.Heat=run.Shared.CurHots.Select(h=>new HeroHeat { Id=h.id,FirstAward=h.firstAward2,RepeatAward=h.award,
@@ -195,7 +198,8 @@ internal sealed class HeroEndgame
         {
             if(!room.QueueHeroExit(run)) yield break;
             foreach(var frame in room.WaitForPairWrites()) yield return frame;
-            if(run.Leaving || Plugin.Instance.LeavingRoom || room.Pair!.Store.Current!.Final==null) yield break;
+            if(CoopSession.HeroInFlow!=run || NetworkSession.Instance!=room || !room.Connected ||
+                run.Leaving || Plugin.Instance.LeavingRoom || room.Pair?.Store.Current?.Final==null) yield break;
             room.Send(Message.HeroTerminal,w=>{w.Put(room.Epoch);w.Put((byte)0);});
             Show(run);
         }
@@ -252,12 +256,15 @@ internal sealed class HeroEndgame
 
     internal void Dismiss()
     {
-        var room=NetworkSession.Instance!;
+        if(!shown || Plugin.Instance.LeavingRoom || CoopSession.HeroInFlow is not { Leaving:false } run ||
+            run.Endgame!=this || NetworkSession.Instance is not { Connected:true, Pair:{ } pair } room ||
+            (closed & (room.Host?1:2))!=0) return;
         UIMgr.Instance.TempPlayerUI5.gameObject.SetActive(false);
         if(room.Host) Acknowledge(1);
         else
         {
-            room.Pair!.SyncGuestTeaching(CoopSession.RequireHeroFlow());
+            closed|=2;
+            pair.SyncGuestTeaching(run);
             room.Send(Message.HeroTerminal,w=>{w.Put(room.Epoch);w.Put((byte)2);});
         }
     }
@@ -316,7 +323,7 @@ internal sealed class HeroEndgame
         var run=CoopSession.HeroInFlow;
         Protocol.Require(reader,type==Message.HeroRetry?9:5);
         var epoch=reader.GetUInt();
-        if (epoch!=room.Epoch || run==null || run.Leaving)
+        if (epoch!=room.Epoch || run==null || run.Leaving || Plugin.Instance.LeavingRoom)
         {
             reader.SkipBytes(type==Message.HeroRetry ? 5 : 1);
             return;

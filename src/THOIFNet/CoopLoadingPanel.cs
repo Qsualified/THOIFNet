@@ -36,7 +36,10 @@ internal sealed class CoopLoadingPanel : MonoBehaviour
     // for remote readiness or the return coroutine (which waits for Hide).
     private static bool WaitingForScene()
     {
-        if (!CoopSession.Active || Plugin.Instance.LeavingRoom || NetworkSession.Instance is not { Connected:true })
+        // Leaving holds Starting until the menu is visible. Waiting on it here
+        // makes DelayHide raise SceneMask *after* MainMenuPanel has cleared it.
+        if (!CoopSession.Active || CoopSession.Unsafe || Plugin.Instance.LeavingRoom ||
+            NetworkSession.Instance is not { Connected:true })
             return false;
         if (CoopSession.CampScene is HeroRun run)
             return !run.Leaving && (!run.CampWork.IsCompleted || !run.CampEntered ||

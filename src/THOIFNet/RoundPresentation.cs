@@ -5,6 +5,7 @@ using System.Linq;
 using LiteNetLib.Utils;
 using Spine.Unity;
 using UnityEngine;
+using UnityEngine.UI;
 using Object=UnityEngine.Object;
 
 namespace THOIFNet;
@@ -28,6 +29,9 @@ internal static class RoundPresentation
     private static uint serial;
     private static int generation;
     private static GameObject? visual;
+#if THOIFNET_TEST
+    internal static Text? DefeatWait => Phase == RoundDisplay.Defeat && visual ? visual!.GetComponent<Text>() : null;
+#endif
     private static bool introStarted;
     private static bool retryPrompt;
     // A step that ended without playing its choreography to the end is not a completed step. The
@@ -40,7 +44,8 @@ internal static class RoundPresentation
     {
         Plugin.Instance.ResetPauseForRound();
         if(retryPrompt) {HeroConfirmation.Close();retryPrompt=false;}
-        generation++;if(visual!=null) {visual.SetActive(false);Object.Destroy(visual);}visual=null;
+        generation++;
+        ClearVisual();
         if(UIMgr.Instance!=null) UIMgr.Instance.DefeatMask.gameObject.SetActive(false);
         Phase=RoundDisplay.Loading;LocalDone=RemoteDone=introStarted=false;serial=0;incomplete="";
     }
@@ -76,12 +81,17 @@ internal static class RoundPresentation
             LocalDone=RemoteDone=false;
             if(Phase==RoundDisplay.Defeat && CoopSession.Hero is {Suspended:true})
             {
+                // Only the host owns the buttons. P2 stays on the failure screen until Begin or camp reset.
+                ClearVisual();
+                UIMgr.Instance.DefeatMask.gameObject.SetActive(false);
+                int token=generation;
                 retryPrompt=true;
                 HeroConfirmation.Show("boss.retryPrompt",retry=>{
+                    if(!retryPrompt || token!=generation || session!=NetworkSession.Instance) return;
                     retryPrompt=false;
                     if(retry) session.RequestRestart();
                     else session.Lobby.ReturnSelectionFromBattle();
-                });
+                },CoopSession.Result);
             }
             else session.Lobby.ReturnSelectionFromBattle();
         }
@@ -112,7 +122,8 @@ internal static class RoundPresentation
         Vector2 at = hasPosition ? new Vector2(Protocol.Float(reader),Protocol.Float(reader)) : default;
         if (reader.AvailableBytes != 0 || Mathf.Abs(at.x)>1000000 || Mathf.Abs(at.y)>1000000)
             throw new InvalidDataException("Invalid Boss opening position");
-        if(!session.InBattle || epoch!=session.Epoch || !Protocol.Newer(next,serial)) return;
+        if(!session.InBattle || epoch!=session.Epoch || !Protocol.Newer(next,serial) ||
+            Phase is RoundDisplay.Win or RoundDisplay.Defeat) return;
         if (phase == RoundDisplay.Combat)
         {
             if (hasPosition != HeroDualCombatBridge.ArenaActive)
@@ -135,7 +146,8 @@ internal static class RoundPresentation
             UIMgr.Instance.DefeatMask.gameObject.SetActive(false);Time.timeScale=1;BattleMusic.SetPaused(false);
             return;
         }
-        generation++;if(visual!=null) {visual.SetActive(false);Object.Destroy(visual);}visual=null;
+        generation++;
+        ClearVisual();
         if(phase is RoundDisplay.Win or RoundDisplay.Defeat) Plugin.Instance.ResetPauseForRound();
         if(phase==RoundDisplay.Intro) Intros++;else if(phase==RoundDisplay.Win) Wins++;else Defeats++;
         Plugin.Instance.StartCoroutine(Play(session,phase,session.Epoch,serial,generation));
@@ -155,8 +167,7 @@ internal static class RoundPresentation
     private static void Incomplete(NetworkSession session,uint epoch,RoundDisplay phase,string reason,Exception? exception)
     {
         incomplete="r"+epoch+" "+phase+" "+reason+(exception==null?"":" ["+exception.Message+"]");
-        if(visual!=null) {visual.SetActive(false);Object.Destroy(visual);}
-        visual=null;
+        ClearVisual();
         if(UIMgr.Instance!=null) UIMgr.Instance.DefeatMask.gameObject.SetActive(false);
         // Both flags are reported as they actually are, so a failure is never recorded as a finish.
         Plugin.Log.LogError("ROUND PRESENTATION incomplete "+incomplete
@@ -246,21 +257,50 @@ internal static class RoundPresentation
             Incomplete(session,epoch,phase,"timed out after 30s (spineComplete="+completed+" animatorRunning="+stillRunning+")",null);
             yield break;
         }
-        if(phase!=RoundDisplay.Win)
-        {
-            visual!.SetActive(false);
-            Object.Destroy(visual);
-            visual=null;
-        }
+        if(phase!=RoundDisplay.Win) ClearVisual();
         if(phase==RoundDisplay.Defeat)
         {
-            ui.DefeatMask.gameObject.SetActive(false);
+            if(CoopSession.Hero is {Suspended:true})
+            {
+                try {ShowDefeatWait(ui,session.Host);}
+                catch(Exception exception) {Incomplete(session,epoch,phase,"retry wait",exception);yield break;}
+            }
+            else ui.DefeatMask.gameObject.SetActive(false);
             // Unity destroys the final frame at end of frame. Acknowledge only after that.
             yield return null;
             if(token!=generation || session!=NetworkSession.Instance || epoch!=session.Epoch) yield break;
         }
         if(phase!=RoundDisplay.Intro) Release(session,epoch,id);
         Plugin.Log.LogInfo("ROUND PRESENTATION completed r"+epoch+" "+phase);
+    }
+
+    private static void ClearVisual()
+    {
+        if(visual!=null)
+        {
+            visual.SetActive(false);
+            Object.Destroy(visual);
+        }
+        visual=null;
+    }
+
+    private static void ShowDefeatWait(UIMgr ui, bool host)
+    {
+        // The animation is temporary. Keep the result visible even if the host takes a long time to decide.
+        ui.DefeatMask.color=new Color(0,0,0,.75f);
+        visual=new GameObject("THOIFNet-DefeatWait",typeof(RectTransform),typeof(Text));
+        var rect=(RectTransform)visual.transform;
+        rect.SetParent(ui.transform,false);
+        rect.SetSiblingIndex(Mathf.Max(ui.DefeatMask.transform.GetSiblingIndex(),ui.SceneMask.transform.GetSiblingIndex())+1);
+        rect.sizeDelta=new Vector2(1500,240);
+        var label=visual.GetComponent<Text>();
+        label.font=DynamicPanel.Instance.NpcTip.font;
+        label.fontSize=44;
+        label.alignment=TextAnchor.MiddleCenter;
+        label.raycastTarget=false;
+        label.color=Color.white;
+        string hint=CoopText.Get(host ? "boss.waitForPeer" : "boss.waitForHost");
+        label.text=$"<size=64>{CoopSession.Result}</size>\n{hint}";
     }
     // Querying an Animator outside its playable window throws. Swallowing that and answering "not
     // running" would let a broken check masquerade as a finished animation, so the failure is

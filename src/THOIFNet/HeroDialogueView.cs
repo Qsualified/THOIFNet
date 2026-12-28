@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -14,11 +15,153 @@ using Pose=(UnityEngine.Vector2 Position,UnityEngine.Vector3 Scale,float Angle,f
 
 namespace THOIFNet;
 
+// TargetTool unregisters on disable. An event queued before a retry can run
+// later, after the old speaker has gone but before its replacement registers.
+[HarmonyPatch]
+internal static class SceneTargetCommands
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(CameraFollow),"CameraFocus");
+        yield return AccessTools.Method(typeof(GameManager),"TargetRoleMoveEvent");
+        yield return AccessTools.Method(typeof(GameManager),"DesObj");
+    }
+
+    private static bool Prefix(MethodBase __originalMethod,object[] __0)
+    {
+        if(!CoopSession.Active) return true;
+        if(__0.Length<2 || __0[1]?.ToString() is not string name) return false;
+        if(__originalMethod.Name=="TargetRoleMoveEvent" && __0.Length<5) return false;
+        // CameraFocus sets Performance before looking up the target. Skip the
+        // command before that write, leaving any current tween undisturbed.
+        EnumTargetId id=default;
+        bool found=__originalMethod.DeclaringType==typeof(CameraFollow)
+            ? __0.Length>=3 && DataMgr.TargetIdDic.TryGetValue(name,out id)
+            : Enum.TryParse(name,out id);
+        return found && EncounterTrackingTargets.CanTrack(TargetBuffer.TargetTransStack,id);
+    }
+}
+
 // The game animates these same serialized portrait, bubble and option branches. The
 // ordinary text box is the one extra prefab that DialogueMgr attaches to a speaker.
 internal static partial class HeroDialogueView
 {
     private static readonly ConditionalWeakTable<GameObject,string> frameKeys=new();
+
+    private static bool CanShowExpression(string[] args,bool clear,bool followUp)
+    {
+        if(!CoopSession.Active) return true;
+        if(args.Length<3 || !DataMgr.TargetIdDic.TryGetValue(args[1],out var id)) return false;
+        bool live=EncounterTrackingTargets.CanTrack(TargetBuffer.TargetTransStack,id);
+        if(args[2]=="0")
+        {
+            if(!DialoguePanel.Instance) return false;
+            if(!clear) return live && Camera.main && args.Length>=7 && DataMgr.AssetPathDic.ContainsKey(args[3]);
+            var icons=DialoguePanel.Instance.Emojs;
+            icons.RemoveAll(icon=>!icon);
+            // Native clear looks up the speaker even for screen-space icons.
+            if(!live)
+                foreach(var icon in icons)
+                    if(icon.name==args[1]) icon.transform.localScale=Vector3.zero;
+            return live;
+        }
+        if(!live || !TargetBuffer.TargetTransStack[id].Peek().TryGetComponent<TargetTool>(out var tool)) return false;
+        var rig=tool.SpineAnim;
+        if(!rig || !rig.skeletonDataAsset || rig.Skeleton==null || rig.state==null) return false;
+        if(clear) return true;
+        // Both managers set the player's eye attachment even for an NPC.
+        var player=Player.Spine ? Player.Spine.Anim : null;
+        return player && player!.skeletonDataAsset && player.Skeleton!=null &&
+            args.Length>3 && rig.Skeleton.Data.FindAnimation(args[3])!=null &&
+            (!followUp || args.Length<=4 || rig.Skeleton.Data.FindAnimation(args[4])!=null);
+    }
+
+    [HarmonyPatch(typeof(DialogueMgr),"ShowExpressionBubble")]
+    private static class DialogueExpression
+    {
+        // default(UniTask) completes immediately, so the sentence can proceed.
+        private static bool Prefix(string[] __0)=>CanShowExpression(__0,clear:false,followUp:true);
+    }
+
+    [HarmonyPatch]
+    private static class CoroutineExpression
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            yield return AccessTools.Method(typeof(SayMgr),"ShowExpressionBubble");
+            yield return AccessTools.Method(typeof(SayMgr),"ClearExpressionBubble");
+            yield return AccessTools.Method(typeof(DialogueMgr),"ClearExpressionBubble");
+        }
+
+        private static bool Prefix(MethodBase __originalMethod,string[] __0,ref IEnumerator __result)
+        {
+            if(CanShowExpression(__0,__originalMethod.Name=="ClearExpressionBubble",followUp:false)) return true;
+            __result=Array.Empty<object>().GetEnumerator();
+            return false;
+        }
+    }
+
+    [HarmonyPatch]
+    private static class BubbleSpeaker
+    {
+        private static MethodBase TargetMethod()=>AccessTools.EnumeratorMoveNext(AccessTools.Method(typeof(DialogueMgr),"SayBubble"));
+
+        private static bool Available(RowCfgDialogueBubble line)
+        {
+            if(!Camera.main || !DataMgr.TargetIdDic.TryGetValue(line.speakerName,out var id) ||
+                !EncounterTrackingTargets.CanTrack(TargetBuffer.TargetTransStack,id) ||
+                !DataMgr.TargetDataDic.ContainsKey(line.speakerName)) return false;
+            if(!string.IsNullOrEmpty(line.frameName)) return line.frameName!="反" || Player.Instance;
+            if(!Player.Instance) return false;
+            if(id!=EnumTargetId.琪露诺) return true;
+            var camp=BaseSingleTon<Rabi.IntermissionManager>.Instance;
+            return camp._interactableObjectDict.TryGetValue(camp.CurInteractionNpc,out var npc) && npc;
+        }
+
+        private static bool Advance(bool skip,DialogueMgr manager,RowCfgDialogueBubble line)
+        {
+            if(!CoopSession.Active || !skip && Available(line)) return false;
+            if(!manager || !manager.isActiveAndEnabled || !DialoguePanel.Instance ||
+                !DialoguePanel.Instance.gameObject.activeInHierarchy) return true;
+            // SayBubble hides a preceding regular frame and destroys it three
+            // seconds later. Without CreateFrameBubble, NextScentence would
+            // otherwise try to animate a bubble child on that regular frame.
+            var frame=manager.DialogueFrame;
+            if(!frame || !frame.transform.Find("对话框父物体/对话框")) manager.DialogueFrame=null;
+            if(skip) return false;
+            manager.StartCoroutine(manager.HandleEndEvents(line.endEvents,line.nextID,line));
+            return true;
+        }
+
+        // Start events may retire the speaker. Check after those events and
+        // before CreateFrameBubble. Skipping just the frame would leave the
+        // typewriter reading a missing text node. Keep native choices and exits.
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code,ILGenerator generator,MethodBase __originalMethod)
+        {
+            var skip=AccessTools.PropertyGetter(typeof(DialogueMgr),"m_Skip");
+            var owner=AccessTools.Field(__originalMethod.DeclaringType,"<>4__this");
+            var line=AccessTools.Field(__originalMethod.DeclaringType,"<currentSentence>5__2");
+            foreach(var op in code)
+            {
+                yield return op;
+                if(!op.Calls(skip)) continue;
+                var resume=generator.DefineLabel();
+                yield return new CodeInstruction(OpCodes.Dup);
+                yield return new CodeInstruction(OpCodes.Ldarg_0);
+                yield return new CodeInstruction(OpCodes.Ldfld,owner);
+                yield return new CodeInstruction(OpCodes.Ldarg_0);
+                yield return new CodeInstruction(OpCodes.Ldfld,line);
+                yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(BubbleSpeaker),nameof(Advance)));
+                yield return new CodeInstruction(OpCodes.Brfalse,resume);
+                yield return new CodeInstruction(OpCodes.Pop);
+                yield return new CodeInstruction(OpCodes.Ldc_I4_0);
+                yield return new CodeInstruction(OpCodes.Ret);
+                var next=new CodeInstruction(OpCodes.Nop);
+                ((IList)AccessTools.Field(typeof(CodeInstruction),"labels").GetValue(next)).Add(resume);
+                yield return next;
+            }
+        }
+    }
 
     [HarmonyPatch]
     private static class NativeFrameKey

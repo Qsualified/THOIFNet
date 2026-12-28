@@ -1,9 +1,11 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
+using DG.Tweening;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -267,27 +269,86 @@ internal static class ClientCameraLogic
     private static bool Prefix()=>!CoopSession.Active || CoopSession.Host || CoopSession.Movement;
 }
 
-// Koishi's heart rings and Kaguya's tracking stars spawn directly, bypassing
+// Koishi's heart rings, Kaguya's tracking stars and Reimu's dash trail spawn directly, bypassing
 // BulletEmitter's BulletType assignment. Retain the exact ID across the async load.
 [HarmonyPatch]
 internal static class ReplicatedDirectBullet
 {
+    // Tool060 changes target for every follower in a single Update. Capture the
+    // individual transform at launch, before the next iteration overwrites it.
+    private static readonly AccessTools.FieldRef<Tool060, Transform> follower =
+        AccessTools.FieldRefAccess<Tool060, Transform>("target");
+
     private static IEnumerable<MethodBase> TargetMethods()
     {
         yield return AccessTools.Method(typeof(Tool022),nameof(Tool022.CreateItem));
         yield return AccessTools.Method(typeof(Tool060),"Update");
+        // DashSlash schedules the spawn inside a timer callback. Let the
+        // transpiler match the exact SpawnBulletSync call in those closures.
+        foreach(var closure in typeof(BossPerformance_Reimu).GetNestedTypes(BindingFlags.NonPublic))
+        foreach(var method in AccessTools.GetDeclaredMethods(closure))
+            if(method.Name.StartsWith("<DashSlash>b__",StringComparison.Ordinal))
+                yield return method;
     }
 
-    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) =>
-        Transpilers.MethodReplacer(code,AccessTools.Method(typeof(AssetUtil),nameof(AssetUtil.SpawnBulletSync)),
-            AccessTools.Method(typeof(ReplicatedDirectBullet),nameof(Spawn)));
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code, MethodBase original)
+    {
+        var spawn = AccessTools.Method(typeof(AssetUtil), nameof(AssetUtil.SpawnBulletSync));
+        var replacement = AccessTools.Method(typeof(ReplicatedDirectBullet), nameof(Spawn));
+        // Tool022 starts a coroutine and Tool060 parents the shot to one of its
+        // own objects. Reimu's timer closure only retains the target positions.
+        bool hasOwner = original.DeclaringType == typeof(Tool022) || original.DeclaringType == typeof(Tool060);
+        foreach (var instruction in code)
+        {
+            if (instruction.Calls(spawn))
+            {
+                var owner = new CodeInstruction(hasOwner ? OpCodes.Ldarg_0 : OpCodes.Ldnull);
+                instruction.MoveLabelsTo(owner);
+                instruction.MoveBlocksTo(owner);
+                yield return owner;
+                instruction.operand = replacement;
+            }
+            yield return instruction;
+        }
+    }
 
     private static void Spawn(EnumBullet type,Action<Bullet> created,bool ring,uint? epoch,int scene,
-        Func<bool> canCreate,Func<bool> paused,BulletEmitter emitter)
+        Func<bool>? canCreate,Func<bool> paused,BulletEmitter emitter,MonoBehaviour? owner)
     {
         if(CoopSession.Host && NetworkSession.Instance is {WorldActive:true} room)
-            created=room.World.BindDirectBullet(type,created);
+        {
+            var target = owner is Tool060 chain ? follower(chain) : null;
+            created = room.World.BindDirectBullet(type, created, owner, target, ref canCreate);
+        }
         AssetUtil.SpawnBulletSync(type,created,ring,epoch,scene,canCreate,paused,emitter);
+    }
+}
+
+// Tool022.Co starts another tween after each wait. A pooled bullet can
+// already belong to a different pattern by the time the wait finishes.
+[HarmonyPatch(typeof(Tool022),nameof(Tool022.Co))]
+internal static class DirectBulletTrajectory
+{
+    private static void Postfix(Tool022 __instance, GameObject bullet, ref IEnumerator __result)
+    {
+        if (!CoopSession.Active || NetworkSession.Instance is not { Host:true } room) return;
+        if (!bullet || !bullet.TryGetComponent<Bullet>(out var shot))
+        {
+            __result = Array.Empty<object>().GetEnumerator();
+            return;
+        }
+        __result = Follow(__result, __instance, shot, shot.LifecycleVersion, room, room.Epoch);
+    }
+
+    private static IEnumerator Follow(IEnumerator path, Tool022 owner, Bullet shot, uint lifetime,
+        NetworkSession room, uint epoch)
+    {
+        using (path as IDisposable)
+        {
+            while (room == NetworkSession.Instance && room.Epoch == epoch && room.WorldActive &&
+                owner && owner.isActiveAndEnabled && shot && shot.IsCurrentLifetime(lifetime) && path.MoveNext())
+                yield return path.Current;
+        }
     }
 }
 
@@ -376,11 +437,41 @@ internal static class CoopCamera
             ? CoopSession.HeroInFlow is { Level: >= 0, Leaving:false, Camp.Phase:CampPhase.Fighting }
             : CoopSession.Mode == CoopMode.BossBattle && !RoundPresentation.Blocked);
 
-    internal static BattleFocus Capture(CameraFollow follow, Camera camera)
+    // CameraSize also sets Performance during a zoom-only cue. The native
+    // LateUpdate skips positioning for a target tween and its completion frame.
+    private static readonly AccessTools.FieldRef<CameraFollow,Tween> positionTween =
+        AccessTools.FieldRefAccess<CameraFollow,Tween>("m_Tween3");
+    private static readonly AccessTools.FieldRef<CameraFollow,int> positionCompletedFrame =
+        AccessTools.FieldRefAccess<CameraFollow,int>("m_PositionFocusCompletedFrame");
+
+    internal static bool ScriptedShot(CameraFollow follow)
+    {
+        if (!follow.IsFollow || follow.PageShow || follow.Des) return true;
+        var motion = positionTween(follow);
+        return positionCompletedFrame(follow) == Time.frameCount || motion.IsActive() && motion.IsPlaying();
+    }
+
+    internal static bool SweepingBoss => CoopSession.HeroInFlow is { Level: >= 0 } hero
+        ? hero.BossKey.StartsWith("射命丸文", StringComparison.Ordinal)
+        : EncounterCatalog.Current.Boss == 6;
+
+    internal static bool FactoryTracks(int stage)
+    {
+        if (CoopSession.HeroInFlow is { Level: >= 0 } hero)
+            return hero.Level == 5005 && stage == 4;
+        // In single-stage practice the game replaces the stage list with
+        // just the selected entry, so the HUD always reports 1/1.
+        var pick = EncounterCatalog.Current;
+        return pick.Boss == 5 && !pick.Challenge && (pick.Stage < 0 ? stage == 4 : pick.Stage == 3);
+    }
+
+    internal static BattleFocus Capture(CameraFollow follow, Camera camera, in BattleFocus previous)
     {
         var boss = Boss.Instance;
-        if (!InCombat || !boss || !boss.InCombat || boss.Die || boss.Nexting || !boss.isActiveAndEnabled ||
-            !follow || !follow.IsFollow || follow.Performance || follow.PageShow || follow.Des ||
+        // Nexting is set on every stage break. Only surrender the personal
+        // camera for an actual scripted shot or the end of a battle.
+        if (!InCombat || !boss || boss.Die ||
+            !follow || ScriptedShot(follow) ||
             !camera || !camera.orthographic || camera.aspect <= 0 || camera.orthographicSize <= 0)
             return default;
 
@@ -389,9 +480,15 @@ internal static class CoopCamera
         float left = follow.GetL(walls.z), right = follow.GetR(walls.w);
         if (left > right || walls.y > walls.x || follow.XRange.x > follow.XRange.y ||
             follow.YRange.x > follow.YRange.y) return default;
-        // Some stage scripts park an inactive boss high above the arena.
-        if (walls.x > walls.y && (center.y > walls.x + camera.orthographicSize ||
-            center.y < walls.y - camera.orthographicSize)) return default;
+        // Hidden stage changes sometimes park the actor outside arena bounds.
+        // Keep the last usable focus until the next stage has a real target.
+        if (!boss.InCombat || !boss.isActiveAndEnabled ||
+            walls.x > walls.y && (center.y > walls.x + camera.orthographicSize ||
+                center.y < walls.y - camera.orthographicSize))
+        {
+            if (!previous.Active || !boss.Nexting && !boss.InCombat) return default;
+            center = new Vector3(previous.BossX, previous.BossY, 0);
+        }
         return new BattleFocus {
             BossX = center.x, BossY = center.y, MaxSize = Mathf.Max(camera.orthographicSize, follow.FovRange.y),
             Left = left, Right = right, Bottom = walls.y, Top = walls.x,
@@ -445,7 +542,10 @@ internal static class ClientSceneAnimationQueue
 [HarmonyPatch(typeof(PausePanel),nameof(PausePanel.Show))]
 internal static class CoopPausePanel
 {
-    internal static bool BlocksOpen => HeroDualCombatBridge.DualActive &&
+    // The terminal decision clears the dual attempt before the final pair
+    // write finishes. A late ESC must not reopen the menu in that interval.
+    internal static bool BlocksOpen => CoopSession.HeroInFlow?.Camp.Phase==CampPhase.Terminal ||
+        HeroDualCombatBridge.DualActive &&
         (HeroDualCombatBridge.WaitingForResult || HeroDualCombatBridge.TeamDown || EncounterFlow.Frozen ||
             (HeroDualCombatBridge.ArenaActive ? !HeroDualCombatBridge.ArenaFighting :
                 CoopSession.HeroInFlow?.Camp.Phase != CampPhase.Fighting));
@@ -654,6 +754,39 @@ internal static class CoopGuestPauseDelayShow
         }
         else __instance.TipParent.gameObject.SetActive(false);
         return false;
+    }
+}
+
+// ShowTip reserves child zero for the encounter and then indexes a fixed
+// number of rows for both curses and contracts. Limit only the display list.
+[HarmonyPatch(typeof(HoreModeSettings),nameof(HoreModeSettings.ShowTip))]
+internal static class HeroPauseTips
+{
+    private static bool Prefix()
+    {
+        if (!CoopSession.HeroHooksActive) return true;
+        var panel=PausePanel.m_Instance;
+        return panel && panel.TipParent && panel.TipParent.childCount>0;
+    }
+
+    private static List<Prop> VisibleCurses(List<Prop> curses)
+    {
+        if (!CoopSession.HeroHooksActive) return curses;
+        var icons=HoreModeSettings.Instance.诅咒次数图片;
+        if (curses==null || icons==null || icons.Count==0) return new List<Prop>();
+        int slots=PausePanel.Instance.TipParent.childCount-1;
+        return curses.Where(p=>p!=null && p.MaxTimes>p.Times).Take(slots).ToList();
+    }
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
+    {
+        var curses=AccessTools.Field(typeof(PlayerData),nameof(PlayerData.Zuzhou));
+        foreach (var instruction in code)
+        {
+            yield return instruction;
+            if (instruction.LoadsField(curses))
+                yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(HeroPauseTips),nameof(VisibleCurses)));
+        }
     }
 }
 
@@ -876,13 +1009,14 @@ internal static class ReplicatedHazardDestroy
 {
     private static void Prefix(Patrol __instance,List<DG.Tweening.Tween> ___Tweens)
     {
-        // DesAllBossSummon can schedule a death tween after OnDisable cleared the list.
-        // Keep the native animation until the actual destruction of its target.
-        if(CoopSession.Host && CoopSession.HeroInFlow!=null && ___Tweens.Count!=0)
-            __instance.ClearTasks();
-        // NewMoon's ground impact creates a DOMove outside Patrol's tracked tweens.
-        if(CoopSession.Active && CoopSession.Host && __instance is NewMoon)
-            DG.Tweening.ShortcutExtensions.DOKill(__instance.transform);
+        if(CoopSession.Active && CoopSession.Host)
+        {
+            // A stage change can call Patrol.Die after OnDisable already cleared the tweens.
+            if(___Tweens.Count!=0) __instance.ClearTasks();
+            // Both moon types start an untracked DOMove when they hit the ground.
+            if(__instance is NewMoon or BigMoon)
+                DG.Tweening.ShortcutExtensions.DOKill(__instance.transform);
+        }
         NetworkSession.Instance?.World.Recycled(__instance.gameObject);
     }
 }

@@ -14,7 +14,31 @@ internal static class HeroRouteTest
     private static string Variant => Environment.GetEnvironmentVariable("THOIFNET_ROUTE")??"Normal";
     internal static bool ReleaseAudit => Active && Variant=="Normal" && Environment.GetEnvironmentVariable("THOIFNET_RELEASE_AUDIT")=="1";
     private static bool MenuAudit => ReleaseAudit || HeroPostBattleTest.Enabled;
+    // Native PETimer can route an exception to its private log without surfacing it in the Unity log.
+    [HarmonyPatch(typeof(PETimer),"LogInfo")]
+    private static class RouteTimerFailure
+    {
+        private static void Prefix(string __0)
+        {
+            if(Active && __0.Contains("Exception"))
+                Plugin.Log.LogError("S7 original timer failure "+__0.Replace('\r',' ').Replace('\n',' '));
+        }
+    }
+
+    [HarmonyPatch(typeof(PETimer),nameof(PETimer.AddUnscaledTimeTask))]
+    private static class RouteIntroTimer
+    {
+        [HarmonyPriority(Priority.First)]
+        private static void Prefix(Action<int> __0,double __1)
+        {
+            if(Active && CoopSession.Host && CoopSession.Hero is { Level:5002 or 5102 } run &&
+                __0.Method.Name.Contains("BattleBefore"))
+                Plugin.Log.LogInfo($"S7 opening timer {__0.Method.Name} delay={__1} scene={run.Scene} epoch={NetworkSession.Instance?.Epoch} clock={Time.timeScale} t={Time.realtimeSinceStartup:F2}");
+        }
+    }
+
     private static readonly System.Collections.Generic.HashSet<int> forced=new();
+    private static int[]? dlcAwards;
     [HarmonyPatch(typeof(HoreModeSettings),nameof(HoreModeSettings.GetWBCAward))]
     private static class HammerFixture
     {
@@ -58,6 +82,29 @@ internal static class HeroRouteTest
         {
             if(Active && Variant=="Sources" && rows is RowCfgShopItem[] batch && batch.Length==1 && batch[0].id==453)
                 __instance.AddPrize(Array.Empty<RowCfgShopItem>());
+        }
+    }
+    [HarmonyPatch(typeof(DataMgr),nameof(DataMgr.NextLevel))]
+    private static class DlcDeparture
+    {
+        // The first draw commits in HeroTargetSelected. Later draws precede
+        // GotoIntermission and the next room's event choices.
+        [HarmonyPriority(Priority.First)]
+        private static void Postfix()
+        {
+            if(dlcAwards==null || !Active || !CoopSession.Host || CoopSession.HeroInFlow is not HeroRun run) return;
+            var data=run.Shared;
+            int wins=data.Out.Count;
+            if(wins>=dlcAwards.Length) return;
+            var awards=BaseSingleTon<ConfigManager>.Instance.cfgHeroModeLevelAward;
+            var original=awards[data.CurDataIndex];
+            var award=awards[dlcAwards[wins]];
+            Check(data.History.Count==wins+1 && data.History[wins]==original.id && data.CurTaskID==original.taskID &&
+                original.challenge==award.challenge,"native draw completed before controlled DLC selection");
+            data.History[wins]=award.id;
+            data.CurDataIndex=award.id;
+            data.CurTaskID=award.taskID;
+            Plugin.Log.LogInfo($"S7 controlled DLC departure wins={wins} originalRow={original.id} originalTask={original.taskID} row={award.id} task={award.taskID}");
         }
     }
     [HarmonyPatch(typeof(HeroCamp),nameof(HeroCamp.Commit))]
@@ -399,6 +446,13 @@ internal static class HeroRouteTest
             "Challenge"=>HeroRules.Challenge,"Dlc"=>HeroRules.Dlc,
             "ChallengeDlc"=>HeroRules.Challenge|HeroRules.Dlc,_=>HeroRules.None
         };
+        bool directDlc=Plugin.Isolated && Plugin.LoopbackTest && Environment.GetEnvironmentVariable("THOIFNET_ROUTE_DLC_DRAW")=="all";
+        if(directDlc)
+        {
+            const HeroDlc required=HeroDlc.Koishi|HeroDlc.MokouKaguya;
+            Check((rules & HeroRules.Dlc)!=0 && (room.Pair!.SharedDlc & required)==required,
+                "DLC route requires both shared DLC packs and a Dlc or ChallengeDlc route");
+        }
         if(rules!=HeroRules.None)
         {
             if(room.Host) room.ToggleRule(rules);
@@ -460,6 +514,10 @@ internal static class HeroRouteTest
             var camp=run.Camp;
             if(fight==1 && room.Host && Variant is "Normal" or "Challenge" or "Dlc" or "ChallengeDlc")
                 using(ActorContexts.Actors[0].Enter()) CheckDraws(run.Shared,rules,pair.SharedDlc);
+            // Keep all 64 native samples unmodified. CheckDraws requires that
+            // every requested DLC row appeared before we can select it.
+            if(fight==1 && directDlc)
+                dlcAwards=Variant=="ChallengeDlc" ? new[]{29,28,27} : new[]{22,21,20};
             if(HeroPostBattleTest.Enabled && fight==5)
             {
                 yield return HeroPostBattleTest.End(room,run);
@@ -494,28 +552,38 @@ internal static class HeroRouteTest
                 shop.Hide();
                 yield return Wait("audit shop closed",()=>trade.LocalPage==TradePage.None && !shop.gameObject.activeInHierarchy);
             }
-            if(Variant=="Sources")
+            bool finishedDlc=dlcAwards!=null && fight==dlcAwards.Length+1;
+            if(Variant=="Sources" || finishedDlc)
             {
-                if(room.Host)
+                if(!finishedDlc && room.Host)
                 {
                     foreach(var actor in ActorContexts.Actors)
                         actor.Data.Out.AddRange(new[]{(1,true,false),(2,true,false)});
                     Plugin.Log.LogInfo("S7 controlled two-win history for isolated NPC source regression");
                 }
-                yield return GuestSources(room,run);
+                if(!finishedDlc) yield return GuestSources(room,run);
+                else
+                {
+                    Mark("dlc-camp-"+room.Host);
+                    yield return Wait("both DLC players back at camp",()=>Seen("dlc-camp-"+!room.Host) && pair.Ready);
+                }
                 if(room.Host) run.Endgame.Abandon(run);
                 yield return Wait("source test terminal",()=>pair.Store.Current!.Final?.Reason=="abandon");
+                if(finishedDlc)
+                    Check(pair.Store.Current!.Final!.Basis.Scores.All(s=>s.History.Select(g=>g.Level).SequenceEqual(dlcAwards!)),
+                        "both DLC histories preserve all three native victory rows");
                 yield return Wait("native abandon page",()=>JieSuan_Final.Instance.gameObject.activeInHierarchy && !JieSuan_Final.Instance.CantOprate);
                 yield return ConfirmFinal();
                 yield return Wait("source test room",()=>CoopSession.Hero==null && !CoopSession.Starting);
                 Mark("sources-done"+room.Host);
                 yield return Wait("both source exits",()=>Seen("sources-done"+!room.Host));
-                Plugin.Log.LogInfo("HERO CAMP PASS Sources");Application.Quit();yield break;
+                Plugin.Log.LogInfo(finishedDlc ? $"HERO CAMP PASS Route {Variant} rows={string.Join(",",dlcAwards!)} head={pair.Store.Head}" : "HERO CAMP PASS Sources");
+                Application.Quit();yield break;
             }
             if(room.Host && fight>1)
             {
                 Check(previousEncounterObjects.All(go=>!go) && !run.Encounter && run.EncounterEffects.Count==0 &&
-                    !UnityEngine.Object.FindFirstObjectByType<PatrolMoveAI>() &&
+                    !BattleEvent2.m_Go && !UnityEngine.Object.FindFirstObjectByType<PatrolMoveAI>() &&
                     !UnityEngine.Object.FindFirstObjectByType<BattleEvent1>() && !UnityEngine.Object.FindFirstObjectByType<BattleEvent2>() &&
                     !UnityEngine.Object.FindFirstObjectByType<BattleEvent3>() && !UnityEngine.Object.FindFirstObjectByType<BattleEvent4>(),
                     "previous encounter cleared at camp "+fight);
@@ -605,6 +673,13 @@ internal static class HeroRouteTest
             }
             yield return Wait("battle playable",()=>camp.Phase==CampPhase.Fighting && room.World.Hud.Ready && room.World.Hud.BossMax>0,run.Level==5202?220:100);
             uint battleEpoch=room.Epoch;
+            if(dlcAwards!=null)
+            {
+                var award=BaseSingleTon<ConfigManager>.Instance.cfgHeroModeLevelAward[dlcAwards[fight-1]];
+                Check(run.Shared.CurTaskID==award.taskID && (!room.Host || run.Shared.CurDataIndex==award.id) &&
+                    HeroCombatModeGate.MatchesRoute(run.Level,run.Shared.CurTaskID,award.id,award.taskID),
+                    $"DLC battle {fight} row={award.id} task={award.taskID} level={run.Level}");
+            }
             var tag="route-"+fight;
             if(room.Host && run.Shared.CurData3>=0)
             {
@@ -718,7 +793,7 @@ internal static class HeroRouteTest
                 Check(award.taskID==d.CurTaskID,"battle matches committed task");
                 Plugin.Log.LogInfo($"S7 battle {fight} task={d.CurTaskID} level={run.Level} scene={UnityEngine.SceneManagement.SceneManager.GetActiveScene().name} boss={Boss.Instance.name} event={d.CurData3} budget={d.BattleEventCount}");
                 var deadline=Time.realtimeSinceStartup+200;
-                float nextHit=Time.realtimeSinceStartup+3, nextScan=0;
+                float nextHit=Time.realtimeSinceStartup+3, nextScan=0, nextReport=Time.realtimeSinceStartup+12;
                 while(camp.Phase==CampPhase.Fighting)
                 {
                     if(Time.realtimeSinceStartup>deadline) throw new TimeoutException("route boss "+run.Level);
@@ -743,8 +818,13 @@ internal static class HeroRouteTest
                                 Plugin.Log.LogInfo($"S7 natural hazard {run.Level} {hazard.name} frame={Time.frameCount}");
                     }
                     var boss=Boss.Instance;
+                    if(boss && Time.realtimeSinceStartup>=nextReport)
+                    {
+                        nextReport=Time.realtimeSinceStartup+20;
+                        Plugin.Log.LogInfo($"S7 stage progress level={run.Level} stage={boss.CurrentStageIndex} active={boss.InCombat} inv={boss.Invincible}/{boss.InvincibleStage} hp={boss.CurHP} clock={Time.timeScale} duration={boss.CurrentDurationTime}");
+                    }
                     if(boss && boss.InCombat && !boss.Invincible && !boss.InvincibleStage && boss.CurHP>0 && Time.timeScale>0 &&
-                        Time.realtimeSinceStartup>=nextHit && !AudioMgr.m_EnemyAttackAudios.Any(s=>s && !s.clip))
+                        RouteHitReady(nextHit))
                     {
                         Plugin.Log.LogInfo($"S7 hit {fight} stage={boss.CurrentStageIndex} hp={boss.CurHP}");
                         nextHit=Time.realtimeSinceStartup+2;
@@ -787,6 +867,9 @@ internal static class HeroRouteTest
             }
             yield return Wait("committed victory",()=>pair.Store.Current!.Open?.Phase=="reward");
             Check(pair.Store.Current!.Open!.Scores.All(s=>s.History.Length==fight),"both victory histories "+fight);
+            if(dlcAwards!=null)
+                Check(pair.Store.Current.Open.Scores.All(s=>s.History.Last().Level==dlcAwards[fight-1]),
+                    $"DLC victory {fight} committed to both players row={dlcAwards[fight-1]}");
             var offer=pair.Store.Current.Open.Rewards![pair.Store.Index(pair.Local)];
             var summary=JieSuan_Temp.Instance;
             yield return Wait("native breakdown ready",()=>summary.gameObject.activeInHierarchy && !summary.CantOprate);
@@ -846,7 +929,7 @@ internal static class HeroRouteTest
                         yield return HeroTwoBattlesTest.Views(room,"release-hammer");
                     }
                 }
-                else if(key>=0) award.Take(key); else award.Sell();
+                else yield return SubmitRouteReward(room,run,key);
             }
             if(HeroPostBattleTest.Enabled) yield return HeroPostBattleTest.Verify(room,run,fight,offer,retriesBefore);
         }

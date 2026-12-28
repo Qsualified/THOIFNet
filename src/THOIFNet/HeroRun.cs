@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Xml.Serialization;
 using HarmonyLib;
@@ -160,6 +161,7 @@ internal sealed class HeroRun
     internal readonly System.Collections.Generic.HashSet<string> SentPopups=new();
     internal string GemOwner="";
     internal GameObject? Encounter;
+    internal uint EncounterEpoch;
     internal readonly System.Collections.Generic.List<GameObject> EncounterEffects=new();
     internal int Level = -1;
     internal RowCfgLevel Row => BaseSingleTon<ConfigManager>.Instance.cfgLevel[Level];
@@ -207,11 +209,18 @@ internal sealed class HeroRun
 
     internal bool PrepareBattleFacts()
     {
+        if (CoopSession.HeroInFlow!=this || Leaving || Plugin.Instance.LeavingRoom) return false;
         // Check both owners before any settlement side effects. A remote owner needs submitted facts.
         for (int i=0; i<BattleFacts.Length; i++)
         {
-            if (BattleFacts[i]!=null || i<ActorContexts.Actors.Count) continue;
-            Plugin.Log.LogError($"HERO settlement missing battle facts for P{i+1}");
+            if (i<ActorContexts.Actors.Count)
+            {
+                var actor=ActorContexts.Actors[i];
+                if (actor.Id==i+1 && actor.CanSample) continue;
+            }
+            else if (i==1 && BattleFacts[i]!=null) continue;
+            Plugin.Log.LogError($"HERO settlement missing player or battle facts for P{i+1}");
+            Plugin.Instance.LeaveRoom();
             return false;
         }
         for (int i=0; i<BattleFacts.Length; i++)
@@ -471,13 +480,92 @@ internal static class HeroLoadGuard
 
 // The native chasing-spirit encounter contains a vacant scale target. BanLing
 // builds parallel scale/transform lists at Start and indexes both on each fade.
-[HarmonyPatch(typeof(BanLing), "Start")]
+[HarmonyPatch]
 internal static class HeroChasingSpiritScaleTargets
 {
-    private static void Prefix(BanLing __instance)
+    private static readonly ConditionalWeakTable<BanLing,Action> pending=new();
+
+    [HarmonyPrefix, HarmonyPatch(typeof(BanLing),"Start")]
+    private static bool PrepareTargets(BanLing __instance)
     {
-        if(CoopSession.Host && CoopSession.HeroInFlow?.Shared.CurData3==1)
-            __instance.Items.RemoveAll(item=>!item);
+        if(!CoopSession.Active) return true;
+        // Start reads the boss root and both trail colours before it registers
+        // for BossDes. A spirit can reach Start after its boss is retired.
+        if(!__instance || !Boss.Instance || !__instance.Trail || __instance.Items==null) return false;
+        __instance.Items.RemoveAll(item=>!item);
+        __instance.Systems??=new List<ParticleSystem>();
+        __instance.Systems.RemoveAll(system=>!system);
+        return true;
+    }
+
+    [HarmonyPostfix, HarmonyPatch(typeof(BanLing),"Start")]
+    private static void Started(BanLing __instance,bool __runOriginal)
+    {
+        if(!pending.TryGetValue(__instance,out var fade)) return;
+        pending.Remove(__instance);
+        if(__runOriginal && CoopSession.Active && __instance && __instance.isActiveAndEnabled) fade();
+    }
+
+    [HarmonyPrefix, HarmonyPatch(typeof(BanLing),nameof(BanLing.Show))]
+    private static bool Show(BanLing __instance,GameObject ___m_Parent,List<Vector3> ___m_OldScale) =>
+        Ready(__instance,___m_Parent,___m_OldScale,true);
+
+    [HarmonyPrefix, HarmonyPatch(typeof(BanLing),nameof(BanLing.Hide))]
+    private static bool Hide(BanLing __instance,GameObject ___m_Parent,List<Vector3> ___m_OldScale) =>
+        Ready(__instance,___m_Parent,___m_OldScale,false);
+
+    private static bool Ready(BanLing spirit,GameObject parent,List<Vector3> scales,bool show)
+    {
+        if(!CoopSession.Active) return true;
+        if(!spirit || !spirit.Trail || spirit.Items==null) return false;
+        // Youmu.StageBefore can create and show a replacement in one frame.
+        // Only the latest request matters until Start records the original scales.
+        if(ReferenceEquals(parent,null))
+        {
+            pending.Remove(spirit);
+            pending.Add(spirit,show ? spirit.Show : spirit.Hide);
+            return false;
+        }
+        if(scales.Count!=spirit.Items.Count) return false;
+        for(int i=spirit.Items.Count-1;i>=0;i--)
+        {
+            if(spirit.Items[i]) continue;
+            spirit.Items.RemoveAt(i);
+            scales.RemoveAt(i);
+        }
+        spirit.Systems.RemoveAll(system=>!system);
+        return true;
+    }
+}
+
+// EventMgr can dispatch these between the old spirit's destruction and
+// StageBefore creating the next one. Only the visual part is optional.
+[HarmonyPatch]
+internal static class YoumuSpiritEvents
+{
+    private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+    {
+        yield return AccessTools.Method(typeof(BossPerformance_Youmu),"ShowBanLingEvent");
+        yield return AccessTools.Method(typeof(BossPerformance_Youmu),"HideBanLingEvent");
+    }
+
+    private static bool Prefix(BossPerformance_Youmu __instance) => !CoopSession.Active ||
+        __instance && __instance.BanLingGo && __instance.BanLingGo.TryGetComponent<BanLing>(out _);
+}
+
+[HarmonyPatch(typeof(BossPerformance_Youmu),nameof(BossPerformance_Youmu.BattleAfter))]
+internal static class YoumuSpiritExit
+{
+    private static readonly Func<BossPerformanceBase,System.Collections.IEnumerator> baseExit=
+        AccessTools.MethodDelegate<Func<BossPerformanceBase,System.Collections.IEnumerator>>(
+            AccessTools.Method(typeof(BossPerformanceBase),nameof(BossPerformanceBase.BattleAfter)),virtualCall:false);
+
+    [HarmonyPriority(Priority.Last)]
+    private static bool Prefix(BossPerformance_Youmu __instance,bool __runOriginal,ref System.Collections.IEnumerator __result)
+    {
+        if(!__runOriginal || !CoopSession.Active || __instance.BanLingGo) return true;
+        __result=baseExit(__instance);
+        return false;
     }
 }
 
@@ -487,17 +575,33 @@ internal static class HeroChasingSpiritScaleTargets
 internal static class HeroRetiredSpiritFade
 {
     private static bool Prefix(BanLing __instance) => !CoopSession.HeroHooksActive ||
-        __instance.isActiveAndEnabled && CoopSession.HeroInFlow?.Camp.Phase != CampPhase.Retrying;
+        __instance && __instance.isActiveAndEnabled && __instance.Trail &&
+        CoopSession.HeroInFlow?.Camp.Phase != CampPhase.Retrying;
+}
+
+// Show restores the trail on a 250 ms timer. Both fades also use untargeted
+// colour tweens that can still run after a hide, a retry or a destroyed trail.
+[HarmonyPatch]
+internal static class HeroSpiritTrail
+{
+    private static IEnumerable<System.Reflection.MethodBase> TargetMethods() =>
+        AccessTools.GetDeclaredMethods(typeof(BanLing)).Where(method =>
+            method.Name.StartsWith("<Show>b__",StringComparison.Ordinal) ||
+            method.Name.StartsWith("<Hide>b__",StringComparison.Ordinal));
+
+    private static bool Prefix(BanLing __instance,System.Reflection.MethodBase __originalMethod) =>
+        !CoopSession.Active || __instance && __instance.isActiveAndEnabled && __instance.Trail &&
+        __instance.IsHide==__originalMethod.Name.StartsWith("<Hide>b__",StringComparison.Ordinal);
 }
 
 // Again clears native targets before the hidden boss dialogue and rebuilds
-// them after it. Facing emitters read the target stack directly each frame.
+// them after it. Leave nonempty stacks to the native target resolver.
 [HarmonyPatch(typeof(Emitter), "Update")]
 internal static class HeroRetryEmitterTarget
 {
     private static bool Prefix(Emitter __instance) =>
         CoopSession.HeroInFlow?.Camp.Phase!=CampPhase.Retrying || !__instance.朝向目标方向 ||
-        TargetBuffer.TargetTransStack.TryGetValue(__instance.目标枚举,out var targets) && targets.Count>0;
+        TargetBuffer.TargetTransStack.TryGetValue(__instance.目标枚举,out var targets) && targets is { Count:>0 };
 }
 
 [HarmonyPatch(typeof(BattleManager), "Again")]
@@ -517,9 +621,7 @@ internal static class HeroRetryCleanup
             }
             if(run.Camp.Phase==CampPhase.Retrying && ActorContexts.Actors.Count==2)
             {
-                var guest=ActorContexts.Actors[1].Root;
-                CoopSession.StopActors();
-                UnityEngine.Object.Destroy(guest);
+                CoopSession.StopBeforeNativeClear();
             }
             else HeroRun.StopTracking();
         }

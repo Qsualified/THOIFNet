@@ -12,7 +12,7 @@ using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace THOIFNet;
 
-internal static class HeroPhase6ObsTest
+internal static partial class HeroPhase6ObsTest
 {
     private static readonly ConcurrentQueue<object> writes = new();
     private static readonly Dictionary<int,(int Inner,int Total)> before = new();
@@ -150,7 +150,7 @@ internal static class HeroPhase6ObsTest
         bool second = disconnect && run.Shared.Out.Count == 1;
         if (run.Shared.Out.Count != 0 && !second) return;
         var cfg = BaseSingleTon<ConfigManager>.Instance;
-        var award = cfg.cfgHeroModeLevelAward[extendedRoute ? 3 : second ? 2 : 1];
+        var award = cfg.cfgHeroModeLevelAward[reviewAward != 0 ? reviewAward : extendedRoute ? 3 : second ? 2 : 1];
         var data = run.Shared;
         if (extendedRoute)
         {
@@ -310,7 +310,7 @@ internal static class HeroPhase6ObsTest
         }
     }
 
-    private static class TweenTrace
+    internal static class TweenTrace
     {
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DG.Tweening.Tween, object> origins = new();
         private static readonly HeroGuestCombatGate gate =
@@ -364,7 +364,7 @@ internal static class HeroPhase6ObsTest
 
         // ShortcutExtensions sets the target after TweenManager registration.
         // Save the live hierarchy now, without retaining a Unity object.
-        private static void ScaleCreated(Transform __0, DG.Tweening.Tween __result)
+        private static void TargetCreated(Transform __0, DG.Tweening.Tween __result)
         {
             if (__result != null && origins.TryGetValue(__result, out var value))
                 ((Origin)value).Identify(__0);
@@ -397,7 +397,11 @@ internal static class HeroPhase6ObsTest
             harmony.Patch(error, prefix: new HarmonyMethod(typeof(TweenTrace), nameof(SafeMode)));
             foreach (var size in new[] { typeof(Vector3), typeof(float) })
                 harmony.Patch(AccessTools.Method(typeof(DG.Tweening.ShortcutExtensions), "DOScale",
-                    new[] { typeof(Transform), size, typeof(float) }), postfix: new HarmonyMethod(typeof(TweenTrace), nameof(ScaleCreated)));
+                    new[] { typeof(Transform), size, typeof(float) }), postfix: new HarmonyMethod(typeof(TweenTrace), nameof(TargetCreated)));
+            foreach (var name in new[] { "DOMove", "DOLocalMove" })
+                harmony.Patch(AccessTools.Method(typeof(DG.Tweening.ShortcutExtensions), name,
+                    new[] { typeof(Transform), typeof(Vector3), typeof(float), typeof(bool) }),
+                    postfix: new HarmonyMethod(typeof(TweenTrace), nameof(TargetCreated)));
             Record("tweenTraceInstalled", new { add = add.ToString(), error = error.ToString(), module = tween.Module.ModuleVersionId });
         }
     }
@@ -1139,6 +1143,9 @@ internal static class HeroPhase6ObsTest
             Environment.GetEnvironmentVariable("THOIFNET_PHASE6_TRACE_TWEEN") == "1")
             TweenTrace.Install(harmony);
         if (smoke) CombatSmoke.Install(harmony, host);
+        if (reviewAward == 7 && !host)
+            harmony.Patch(AccessTools.Method(typeof(RemoteShootFocus), "Focused"),
+                postfix: new HarmonyMethod(typeof(HeroPhase6ObsTest), nameof(ReviewFocus)));
         if (effects && host) WorldEffects.Observe(harmony);
         HarmonyMethod Hook(string name) => new(typeof(HeroPhase6ObsTest), name);
         harmony.Patch(AccessTools.Method(typeof(HeroPairStore), "Adopt"), Hook(nameof(BeforeAdopt)), Hook(nameof(Revision)));
@@ -1220,7 +1227,40 @@ internal static class HeroPhase6ObsTest
             .OrderBy(row => row.id)
             .Select(row => new[] { row.id, row.taskID, cfg.cfgTask[row.taskID].levels.FirstOrDefault() })
             .ToArray();
-        Record("loadedRoutes", new { routes });
+        var events = HoreModeSettings.Instance.Data3s;
+        var types = events.Select(entry => (int)entry.Type).ToArray();
+        Check(routes.Length == 22 && routes.Select(row => row[0]).Distinct().Count() == 22 &&
+            types.SequenceEqual(new[] { 10, 20, 40, 50, 60, 70 }) && events.All(entry => entry.EventPrefab && entry.Levels != null),
+            "native Hero route and encounter tables loaded");
+
+        // Compare the native task exclusions with the production decision without altering the live room.
+        const HeroDlc bothPacks = HeroDlc.Koishi | HeroDlc.MokouKaguya;
+        var excludedTasks = events.Select(_ => new List<int>()).ToArray();
+        var failures = new List<string>();
+        int baseline = 0, allowed = 0, excluded = 0, missingDlc = 0;
+        foreach (var row in routes)
+        {
+            int award = row[0], task = row[1], level = row[2];
+            for (int index = -1; index < events.Count; index++)
+            {
+                bool blocked = index >= 0 && events[index].Levels.Contains(task);
+                if (blocked) excludedTasks[index].Add(task);
+                var expected = blocked ? HeroFallbackReason.UnverifiedEncounter : HeroFallbackReason.None;
+                var actual = HeroDualCombatBridge.TestRouteGate(level, task, award, index, bothPacks);
+                if (actual != expected) failures.Add($"award={award} event={index} expected={expected} actual={actual}");
+                else if (index == -1) baseline++;
+                else if (blocked) excluded++;
+                else allowed++;
+
+                if (level < 5301) continue;
+                var noPack = HeroDualCombatBridge.TestRouteGate(level, task, award, index, HeroDlc.None);
+                if (noPack == HeroFallbackReason.MissingDlc) missingDlc++;
+                else failures.Add($"award={award} event={index} missing DLC returned {noPack}");
+            }
+        }
+        bool passed = failures.Count == 0 && baseline == 22 && allowed + excluded == 132 && missingDlc == 42;
+        Record("routeMatrix", new { routes, types, baseline, allowed, excluded, excludedTasks, missingDlc, passed, failures });
+        Check(passed, "native Hero route matrix including exclusions and missing DLC");
     }
 
     private static Delegate[] BuffCallbacks()
@@ -1376,7 +1416,17 @@ internal static class HeroPhase6ObsTest
             (!room.Host || run.PairBoundary.Diverged), "6g-cut committed battle 1 and active battle 2");
         Mark("cutReady" + room.Host);
         yield return Wait("both pre-cut records", () => Seen("cutReady" + !room.Host));
-        if (!room.Host)
+        string? timeoutMarker = Plugin.Isolated && Plugin.LoopbackTest &&
+            Environment.GetEnvironmentVariable("THOIFNET_PHASE6_SCENARIO") == "6g-cut"
+            ? Environment.GetEnvironmentVariable("THOIFNET_TEST_TIMEOUT_CUT_MARKER") : null;
+        if (timeoutMarker != null)
+        {
+            // Let LiteNetLib detect the loss. Neither peer sends a leave packet.
+            Record("timeoutCut", new { room.Host, room.Epoch, open.Attempt, store.Head });
+            if (room.Host)
+                System.IO.File.Open(timeoutMarker, System.IO.FileMode.CreateNew, System.IO.FileAccess.Write).Dispose();
+        }
+        else if (!room.Host)
         {
             Record("guestLeave", new { room.Epoch, open.Attempt, store.Head });
             Plugin.Instance.LeaveRoom();
@@ -1433,10 +1483,16 @@ internal static class HeroPhase6ObsTest
     private static IEnumerator CheckMealHud(NetworkSession room, HeroRun run)
     {
         var t = run.Trade;
-        var p2 = run.Personal(2);
         var hud = UIMgr.Instance.TempPlayerUI;
         yield return Wait("camp inventory after return", () => run.Camp.Phase == CampPhase.Free &&
             (room.Host ? room.RemoteReady : t.GuestInventoryReady && HeroDualCamp.Visible), 20);
+        if (reviewAward == 6)
+        {
+            Mark("inventory" + room.Host);
+            yield return Wait("both camp inventories", () => ReviewTutorialClosed() &&
+                Seen("inventory" + !room.Host) && !t.Awaiting && Time.timeScale > 0, 20);
+        }
+        var p2 = run.Personal(2);
         if (room.Host)
         {
             var actor = ActorContexts.Actors[1];
@@ -1455,20 +1511,48 @@ internal static class HeroPhase6ObsTest
             Mark("injured");
         }
         yield return Wait("P2 has one HP", () => Seen("injured") && p2.HeroHp == 1 && !t.Awaiting, 10);
-        yield return new WaitForSeconds(3.5f);
+        if (reviewAward == 6)
+        {
+            Record("reviewInjury", new { room.Host, t.LocalRevision, p2.HeroHp, t.Awaiting, Time.timeScale });
+            float hideAfter = Time.time + 3.5f;
+            yield return Wait("initial HUD expired", () => ReviewTutorialClosed() && Time.time >= hideAfter, 12);
+        }
+        else yield return new WaitForSeconds(3.5f);
         var p1 = run.Personal(1);
         float original = p1.HeroHp;
         bool Visible() => hud.activeInHierarchy && hud.transform.childCount > 0;
         Record("mealReady", new { room.Host, original, p2.HeroHp, visible = Visible(),
             panel = BattlePanel.Instance.gameObject.activeInHierarchy, bag = UIMgr.Instance.TempPlayerUI3.activeInHierarchy });
         Check(!Visible(), "previous HUD expired");
+        if (reviewAward == 6) HeroItemObservationTest.Sample("beforeMeal");
         Mark("meal" + room.Host);
         yield return Wait("meal on both sides", () => Seen("meal" + !room.Host), 8);
         if (!room.Host) t.Request(TradeOp.Open, 3010);
+        if (reviewShop)
+        {
+            float until=Time.realtimeSinceStartup+5f;
+            bool sampled=false;
+            while (p2.HeroHp<=1 && Time.realtimeSinceStartup<until)
+            {
+                yield return new WaitForEndOfFrame();
+                if(sampled || !t.ReviewMealShaking) continue;
+                sampled=true;
+                HeroItemObservationTest.Sample("shake");
+                HeroCampPresentationTest.Preview("gesture");
+            }
+        }
         yield return Wait("P2 meal receipt", () => p2.HeroHp > 1 && !t.Awaiting, 12);
+        if (reviewShop)
+        {
+            yield return new WaitForSeconds(.15f);
+            yield return new WaitForEndOfFrame();
+            HeroItemObservationTest.Sample("takeoff");
+            Record("reviewStation",t.ReviewInteraction);
+        }
         yield return new WaitForSeconds(1.35f);
         yield return new WaitForEndOfFrame();
         HeroCampPresentationTest.Preview("meal");
+        if (reviewAward == 6) HeroItemObservationTest.Sample("afterMeal");
         var tips = UnityEngine.Object.FindObjectsByType<AutoAdjustAn>(FindObjectsSortMode.None);
         int hpTips = tips.Count(n => n.name == HoreModeSettings.Instance.Hp.name + "(Clone)");
         int bonusTips = tips.Count(n => n.name == HoreModeSettings.Instance.SnowflakeFragment.name + "(Clone)");
@@ -1558,12 +1642,13 @@ internal static class HeroPhase6ObsTest
         var scenario = Environment.GetEnvironmentVariable("THOIFNET_PHASE6_OBS") == "1"
             ? Environment.GetEnvironmentVariable("THOIFNET_PHASE6_SCENARIO") : null;
         smoke = scenario == "6h-smoke";
+        if (Plugin.Isolated && Plugin.LoopbackTest)
+            reviewAward = scenario switch { "review-aya" => 6, "review-reimu" => 7, _ => 0 };
         bool checkCamp = Plugin.Isolated && Plugin.LoopbackTest &&
             Environment.GetEnvironmentVariable("THOIFNET_PARITY") == "camp";
         extendedRoute = scenario == "dual-route";
         bool checkRevival = extendedRoute && Plugin.Isolated && Plugin.LoopbackTest &&
             Environment.GetEnvironmentVariable("THOIFNET_DUAL_REVIVE_CHECK") == "1";
-        if (checkRevival) RecordNativeRoutes();
         checkSupply = extendedRoute && Plugin.Isolated && Plugin.LoopbackTest &&
             Environment.GetEnvironmentVariable("THOIFNET_DUAL_SUPPLY_CHECK") == "1";
         effects = scenario == "6g-effects";
@@ -1586,7 +1671,10 @@ internal static class HeroPhase6ObsTest
         Mark("actors" + room.Host);
         yield return Wait("both actors", () => Seen("actors" + !room.Host));
         if (extendedRoute) yield return HeroDualCamp.VerifyLocalMovement(room);
-        if (checkCamp)
+        reviewShop=checkCamp && reviewAward==6 &&
+            Environment.GetEnvironmentVariable("THOIFNET_CAMP_INTERACTION")=="1";
+        if (reviewShop) yield return ReviewShop(room,run);
+        if (checkCamp && reviewAward == 0)
         {
             yield return Wait("P2 local controls", () => room.Host || HeroDualCamp.Visible, 20);
             yield return HeroCampMovementTest.CheckCamp(room);
@@ -1613,6 +1701,11 @@ internal static class HeroPhase6ObsTest
         yield return Wait("first battle playable", () => camp.Phase == CampPhase.Fighting &&
             room.World.Hud.Ready && room.World.Hud.BossMax > 0);
         Record("playable", new { pair.Store.DurableRevision });
+        if (reviewAward != 0)
+        {
+            yield return ReviewBattle(room, run);
+            yield break;
+        }
         if (HeroDualCombatBridge.Enabled && room.Host)
             Record("hostActors", new { hostActorCount = ActorContexts.Actors.Count,
                 ids = ActorContexts.Actors.Select(a => a.Id).ToArray(),
@@ -1624,6 +1717,7 @@ internal static class HeroPhase6ObsTest
         if (extendedRoute)
         {
             yield return VerifyEncounter(room, run);
+            if (Plugin.Isolated && Plugin.LoopbackTest) RecordNativeRoutes();
             if (checkSupply) yield return HeroDualCombatSync.VerifySingleSupply(room);
             Delegate[] prior = Array.Empty<Delegate>();
             if (checkRevival)
@@ -1732,6 +1826,15 @@ internal static class HeroPhase6ObsTest
         Plugin.Log.LogInfo("HERO CAMP PASS Phase6Obs");
         Application.Quit();
     }
+}
+
+internal static partial class HeroDualCombatBridge
+{
+    internal static HeroFallbackReason TestRouteGate(int level, int task, int award, int encounter, HeroDlc dlc) =>
+        HeroCombatModeGate.Evaluate(level, task, award, encounter, isFirstBattle: false, firstGrantsReady: true,
+            hostDualClientEnabled: true, peerDualClientEnabled: true, permittedRoutes: null,
+            hasUnverifiedEncounter: !SupportedEncounter(encounter, task), hasUnverifiedLifelineOrLoadout: false,
+            enabledDlc: dlc, configuredTask: ConfiguredTask(award));
 }
 
 internal static partial class HeroDualCombatSync

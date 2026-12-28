@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using Rabi;
+using Spine.Unity;
 using UnityEngine;
 
 namespace THOIFNet;
@@ -23,6 +24,7 @@ internal sealed partial class HeroTrade
     private readonly Queue<RowCfgDialogueBubble>[] questions={new(),new()};
     private readonly int[] scores=new int[2];
     private int shownQuestion;
+    private Vector3 beforeOptions;
 
     private bool ReadyToMerge(int i,PlayerData d)=>mergePending[i] && d.Out.Count>=2 &&
         d.CurKnapsack.Any(p=>p.ID==452) && d.CurKnapsack.Any(p=>p.ID==453);
@@ -73,6 +75,7 @@ internal sealed partial class HeroTrade
         dialogue.InTheOptionsDisplay=false;
         dialogue.SelectPanel.gameObject.SetActive(false);
         dialogue.gameObject.SetActive(false);
+        UIMgr.Instance.tttt.transform.localScale=beforeOptions;
     }
     internal bool Answer(int choice)
     {
@@ -103,7 +106,7 @@ internal sealed partial class HeroTrade
             }
             return;
         }
-        if (nextPrompt==0 || displayed!=TradePage.Service || promptVersion!=revisions[Local] || Run.Leaving) return;
+        if (nextPrompt==0 || displayed!=TradePage.Service || promptVersion!=revisions[Local] || Run.Leaving || Time.time<holdUntil) return;
         var frame=DynamicPanel.Instance;
         if (frame.BtnClickCD>0 || frame.ExistFrame || frame.ExistTC || frame.ExistTeaching) return;
         var row=BaseSingleTon<ConfigManager>.Instance.cfgDialogueBubble[nextPrompt];
@@ -124,11 +127,20 @@ internal sealed partial class HeroTrade
         page.PanelFade.FadeIn(0,true);
 
         // Render the native bubble locally. Starting the global story would seize both players' controls.
-        var manager=DialogueMgr.Instance;
         var bubble=page.Left;
         bubble.GetComponent<FollowWorldPos>().Target=null;
         bubble.GetComponent<RectTransform>().anchoredPosition=new Vector2(510f,1100f*Screen.height/Screen.width);
         bubble.SetActive(true);
+        FillBubble(bubble,row,lang,Format(row.contents[lang]));
+        beforeOptions=UIMgr.Instance.tttt.transform.localScale;
+        page.ShowSelect(new RowCfgDialogueBubble {id=row.id,cameraDontGo=1,
+            aContents=row.aContents.Select(Format).ToArray(),bContents=row.bContents,
+            cContents=row.cContents,dContents=row.dContents});
+    }
+
+    private static RectTransform FillBubble(GameObject bubble,RowCfgDialogueBubble row,int lang,string line)
+    {
+        var manager=DialogueMgr.Instance;
         var box=(RectTransform)bubble.transform.Find("对话框父物体/对话框");
         box.gameObject.SetActive(true);
         box.localScale=manager.FrameSize;
@@ -139,43 +151,157 @@ internal sealed partial class HeroTrade
         name.color=ToolFun.StringToColor("#"+speaker.color);
         caption.sizeDelta=new Vector2(manager.Offset1+name.GetPreferredValues(name.text).x,caption.sizeDelta.y);
         var body=box.Find("Text").GetComponent<TransMeshPro>();
-        body.text=System.Text.RegularExpressions.Regex.Replace(Format(row.contents[lang]),"【[^】]*】","")
+        body.text=System.Text.RegularExpressions.Regex.Replace(line,"【[^】]*】","")
             .Replace("^","\n").Replace("%","#").Replace("{","").Replace("}","");
         var widths=body.text.Split('\n').Select(line=>body.GetPreferredValues(line).x).ToArray();
         float limit=manager.英文气泡对话长度上限-manager.Offset;
         int lines=widths.Sum(width=>Math.Max(1,Mathf.CeilToInt(width/limit)));
         box.sizeDelta=new Vector2(manager.Offset+Mathf.Min(limit,widths.Max()),(lines+1)*200f);
 
-        page.ShowSelect(new RowCfgDialogueBubble {id=row.id,cameraDontGo=1,
-            aContents=row.aContents.Select(Format).ToArray(),bContents=row.bContents,
-            cContents=row.cContents,dContents=row.dContents});
+        return box;
     }
 
-    internal bool Using(GameObject npc)=>
-        services[0] && services[0]!.gameObject==npc || services[1] && services[1]!.gameObject==npc;
+    internal bool Using(MonoBehaviour service)=>
+        services[0] && services[0]!.gameObject==service.gameObject ||
+        hostStation && hostStation!.gameObject==service.gameObject && Time.time<hostClipEnd;
+
+    // Native stations update their idle animation from P1's save. Only the
+    // outgoing camp snapshot should use P2's remaining charges. Keep one-shot
+    // motions on that same stream without playing them on the other player's rig.
+    private InteractableObject? hostStation;
+    private InteractableObject? guestStationOwner;
+    private SkeletonAnimation? guestStation;
+    private Spine.Animation[] guestClips=Array.Empty<Spine.Animation>();
+    private float guestClipStart,hostClipEnd;
+    private string? guestIdle;
+
+    private void PlayServiceAnimation(int i,SkeletonAnimation rig,string? idle,params string[] clips)
+    {
+        var station=services[i]??openings[i]?.Npc;
+        if (!station || !rig || !rig.skeletonDataAsset || rig.Skeleton==null ||
+            i==0 && rig.AnimationState==null || clips.Length==0 && idle==null) return;
+        var data=rig.Skeleton.Data;
+        var sequence=clips.Select(data.FindAnimation).ToArray();
+        if(sequence.Any(clip=>clip==null) || idle!=null && data.FindAnimation(idle)==null) return;
+        var cue=cues[i]=new StationCue(station!,clips.Length==0?idle!:clips[0]);
+        float length=sequence.Sum(clip=>clip.Duration);
+        cue.Hold=cue.Id switch
+        {
+            3010 or >=3030 and <=3032 or 4000 or >=3110 and <=3112=>Mathf.Max(.6f,length),
+            >=3020 and <=3022=>.2f,
+            >=3050 and <=3052 or >=3070 and <=3072=>length,
+            >=3080 and <=3082 or >=3100 and <=3102=>.5f,
+            4010 when cue.Name=="打开"=>Mathf.Max(1f,length),
+            4020 when cue.Name=="打开"=>Mathf.Max(.7f,length),
+            4030 when clips.Length==3=>Mathf.Max(3f,length),
+            4010 or 4020 or 4030=>length,
+            _=>0
+        };
+        if(cue.Id==4030 && clips.Length==2) cue.Name="未中奖";
+        if(i==0)
+        {
+            hostStation=station;
+            hostClipEnd=Time.time+Mathf.Max(.5f,length);
+            var state=rig.AnimationState;
+            if(clips.Length==0) {state.SetAnimation(0,idle!,true);return;}
+            state.SetAnimation(0,clips[0],false);
+            for(int j=1;j<clips.Length;j++) state.AddAnimation(0,clips[j],false,0);
+            if(idle!=null) state.AddAnimation(0,idle,true,0);
+            return;
+        }
+        guestStation=rig;
+        guestStationOwner=station;
+        guestClips=sequence;
+        guestIdle=idle;
+        guestClipStart=Time.time;
+    }
+
+    internal void GuestServicePose(int id,PlayerData data,SkeletonAnimation rig,SkeletonAnimationIndex animations,ref RenderPose pose)
+    {
+        string? idle=id switch
+        {
+            3010=>data.EatTimes>0?"待机":"餐盘残骸",
+            >=3020 and <=3022=>data.PropTimes>0?"待机_问号":"包裹残骸_问号",
+            >=3030 and <=3032=>data.CoinTimes>0?"待机_硬币":"包裹残骸_硬币",
+            >=3040 and <=3042=>"待机_灯",
+            >=3050 and <=3072 or >=3090 and <=3092=>"待机",
+            >=3080 and <=3082=>"黑屏待机",
+            >=3100 and <=3102=>data.当前卖血次数 switch
+            {
+                1=>"待机_冰沙1",2=>"待机_冰沙2",3=>"待机_冰沙3",_=>"待机_冰沙0"
+            },
+            >=3110 and <=3112=>data.契约次数>0?"交互前":"交互后",
+            4000=>data.壁挂零食箱次数>0?"关门待机":"开门待机",
+            4010=>data.上锁的箱子次数>0?"关闭状态待机":"打开状态待机",
+            4020=>data.投币的箱子次数>0?"关闭状态待机":"打开状态待机",
+            4030=>data.抽奖的箱子次数>0?"关闭or未中奖_待机":"红色打开待机",
+            _=>null
+        };
+        if(idle==null || !animations.TryGetValue(idle,out var animation)) return;
+        if(guestStation==rig)
+        {
+            float elapsed=Time.time-guestClipStart;
+            foreach(var clip in guestClips)
+            {
+                if(clip==null) continue;
+                if(elapsed<clip.Duration)
+                {
+                    if(!animations.TryGetValue(clip.Name,out var current)) break;
+                    pose.AnimationId=current;
+                    pose.AnimationTime=elapsed;
+                    pose.Loop=false;
+                    return;
+                }
+                elapsed-=clip.Duration;
+            }
+            bool inUse=guestStationOwner && customers[1]==guestStationOwner;
+            if(inUse && guestIdle==null && guestClips.Length>0 && id is >=3090 and <=3092)
+            {
+                var last=guestClips[guestClips.Length-1];
+                if(!animations.TryGetValue(last.Name,out var final)) return;
+                pose.AnimationId=final;
+                pose.AnimationTime=last.Duration;
+                pose.Loop=false;
+                return;
+            }
+            if(inUse && guestIdle!=null && animations.TryGetValue(guestIdle,out var next))
+            {
+                pose.AnimationId=next;
+                pose.AnimationTime=elapsed;
+                pose.Loop=true;
+                return;
+            }
+            guestStation=null;guestStationOwner=null;guestIdle=null;
+            guestClips=Array.Empty<Spine.Animation>();
+        }
+        pose.AnimationId=animation;
+        pose.AnimationTime=Time.time;
+        pose.Loop=true;
+    }
 
     internal static bool CanSellHp(PlayerData d)=>d.SellHpTimes>0 && d.HeroHp>1 && Player.Instance.CurHP>1;
 
     private void EndService(int i)
     {
         var npc=services[i];
-        services[i]=null;
         prompts[i]=0;
         questions[i].Clear();
-        if(!npc || services[1-i]==npc) return;
-        int id=NpcId(npc!);
-        if(id is >=3090 and <=3092)
+        if(npc)
         {
-            var anim=npc!.GetComponent<HeroModeEvent9>().Anim.AnimationState;
-            anim.SetAnimation(0,"关门",false);
-            anim.AddAnimation(0,"待机",true,0);
+            int id=NpcId(npc!);
+            if(id is >=3060 and <=3062)
+                PlayServiceAnimation(i,npc!.GetComponent<HeroModeEvent6>().Anim,"待机","关门");
+            if(id is >=3090 and <=3092)
+                PlayServiceAnimation(i,npc!.GetComponent<HeroModeEvent9>().Anim,"待机","关门");
+            if(id is >=3080 and <=3082)
+            {
+                var rig=npc!.GetComponent<HeroModeEvent8>().Anim;
+                if(cues[i] is { } answer)
+                    PlayServiceAnimation(i,rig,"黑屏待机",answer.Name,"关屏");
+                else PlayServiceAnimation(i,rig,"黑屏待机","关屏");
+            }
         }
-        if(id is >=3080 and <=3082)
-        {
-            var anim=npc!.GetComponent<HeroModeEvent8>().Anim.AnimationState;
-            anim.SetAnimation(0,"关屏",false);
-            anim.AddAnimation(0,"黑屏待机",true,0);
-        }
+        services[i]=null;
     }
 
     private int ServiceCost(int i,PlayerData d)
@@ -187,6 +313,18 @@ internal sealed partial class HeroTrade
         if (id is >=3100 and <=3102) return 20+5*d.当前卖血次数;
         return id is >=3090 and <=3092?30:id==4020?4:id==4030?5:0;
     }
+
+    // CoinInner applies the current multiplier again on every positive change.
+    // Check the inverse before consuming a withdrawal or the third deposit.
+    private static int BankCredit(PlayerData d,int amount)
+    {
+        float rate=d.局内代币获取倍率;
+        if (!(rate>0)) return 0;
+        float credit=amount/rate;
+        if (credit<1 || (double)credit+d.CoinInner>int.MaxValue) return 0;
+        return (int)credit;
+    }
+
     private void DrawPrize(int count)
     {
         var panel=AwardPanel1.Instance;
@@ -194,6 +332,40 @@ internal sealed partial class HeroTrade
         AddPrize(panel.GetItems(type,shop:false));
     }
     internal void WheelPrize()=>DrawPrize(1);
+
+    // The native panels redraw duplicates by decrementing the loop index.
+    // A short pool can never fill all three slots. Draw from the remaining
+    // weights instead so callers can decline an incomplete offer.
+    internal static IEnumerable<T> DrawWithoutReplacement<T>(IEnumerable<T> choices,Func<T,float> weight)
+    {
+        var pool=choices.Where(row=>weight(row)>0).ToList();
+        while(pool.Count>0)
+        {
+            float total=pool.Sum(weight);
+            float roll=UnityEngine.Random.Range(0f,total);
+            float cumulative=0;
+            int index=0;
+            // Random.Range can return the upper endpoint. Keep the last row.
+            for(;index<pool.Count-1;index++)
+            {
+                cumulative+=weight(pool[index]);
+                if(roll<cumulative) break;
+            }
+            var selected=pool[index];
+            pool.RemoveAll(row=>EqualityComparer<T>.Default.Equals(row,selected));
+            yield return selected;
+        }
+    }
+
+    private static List<RowCfgAromaTherapy> DrawAromas(int count)
+    {
+        var panel=香薰界面.Instance;
+        var choices=BaseSingleTon<ConfigManager>.Instance.cfgAromaTherapy.AllConfigs.Where(row=>
+            (string.IsNullOrEmpty(row.unlockCondition) || ToolFun.ExecuteJudgeEvents(row.unlockCondition)) &&
+            !panel.Contain(row.id) && !panel.Contain(row));
+        return DrawWithoutReplacement(choices,row=>row.weight).Take(count).ToList();
+    }
+
     private void OpenService(int i,PlayerData d,InteractableObject npc)
     {
         services[i]=npc;
@@ -202,15 +374,27 @@ internal sealed partial class HeroTrade
         {
             if(!d.已刷新过香薰)
             {
-                d.当前刷到的香薰=香薰界面.Instance.获取一组新数据(3);
-                d.已刷新过香薰=true;
+                var fresh=DrawAromas(3);
+                if(fresh.Count==3)
+                {
+                    d.当前刷到的香薰=fresh;
+                    d.已刷新过香薰=true;
+                }
             }
-            pages[i]=TradePage.Aroma;
+            if(d.已刷新过香薰 && d.当前刷到的香薰 is { Count:3 }) pages[i]=TradePage.Aroma;
+            else Plugin.Log.LogWarning("HERO aroma pool cannot fill the three offer slots");
         }
         else if (id is >=3110 and <=3112 && d.契约次数>0)
         {
-            if (d.当前契约==null || d.当前契约.Count==0) d.当前契约=契约界面.Instance.抽取契约();
-            pages[i]=TradePage.Contract;
+            if (d.当前契约==null || d.当前契约.Count<3)
+            {
+                var choices=契约界面.Instance.契约配置.Where(row=>
+                    string.IsNullOrEmpty(row.解锁条件) || ToolFun.ExecuteJudgeEvents(row.解锁条件));
+                var fresh=DrawWithoutReplacement(choices,row=>row.出现权重).Take(3).ToList();
+                if(fresh.Count==3) d.当前契约=fresh;
+            }
+            if(d.当前契约 is { Count:3 }) pages[i]=TradePage.Contract;
+            else Plugin.Log.LogWarning("HERO contract pool cannot fill the three offer slots");
         }
         else if (id is >=3050 and <=3052 && d.ExchangeTimes>0) pages[i]=TradePage.Exchange;
         else if (id is >=3060 and <=3062 && d.SellTimes>0) pages[i]=TradePage.Recycle;
@@ -219,14 +403,12 @@ internal sealed partial class HeroTrade
         else if(id is >=3080 and <=3082 && d.WDTimes>0)
         {
             prompts[i]=1477751;
-            var anim=npc.GetComponent<HeroModeEvent8>().Anim.AnimationState;
-            anim.SetAnimation(0,"开屏",false);
-            anim.AddAnimation(0,"开屏待机",true,0);
+            PlayServiceAnimation(i,npc.GetComponent<HeroModeEvent8>().Anim,"开屏待机","开屏");
         }
         else if (id is >=3090 and <=3092)
         {
             prompts[i]=d.YHTimes存>0?(d.YHTimes取>0?1477851:1477852):1477853;
-            npc.GetComponent<HeroModeEvent9>().Anim.AnimationState.SetAnimation(0,"开门",false);
+            PlayServiceAnimation(i,npc.GetComponent<HeroModeEvent9>().Anim,null,"开门");
         }
         else if (id is >=3100 and <=3102 && CanSellHp(d)) prompts[i]=1490301;
         else if(id==4000 && d.壁挂零食箱次数>0)
@@ -235,17 +417,24 @@ internal sealed partial class HeroTrade
             if(d.HeroHp>=3 && d.HeroSnowflakeFragment==1) chance*=1.25f;
             float threshold=d.HeroSnowflakeFragment==1?2.5f:2f;
             int count=d.HeroHp<threshold || UnityEngine.Random.value<=chance*DataMgr.Instance.餐车二血倍率?2:1;
-            npc.GetComponent<HeroModeEvent11>().AddHp(count);d.壁挂零食箱次数--;
+            var box=npc.GetComponent<HeroModeEvent11>();
+            PlayServiceAnimation(i,box.Anim,"开门待机","开门");
+            box.AddHp(count);d.壁挂零食箱次数--;
         }
         else if (id==4030 && d.抽奖的箱子次数>0) prompts[i]=8880301;
         else if (id==4010 && d.上锁的箱子次数>0) prompts[i]=8880101;
         else if (id==4020 && d.投币的箱子次数>0) prompts[i]=8880201;
-        else if (id is >=3020 and <=3022 && d.PropTimes>0) {DrawPrize(1);d.PropTimes--;}
+        else if (id is >=3020 and <=3022 && d.PropTimes>0)
+        {
+            DrawPrize(1);d.PropTimes--;
+            PlayServiceAnimation(i,npc.GetComponent<HeroModeEvent2>().Anim,d.PropTimes>0?"待机_问号":"包裹残骸_问号","包裹爆炸_问号");
+        }
         else if (id is >=3030 and <=3032 && d.CoinTimes>0)
         {
             var min=d.Out.Count<=2?4:d.Out.Count<=4?6:8;
             HoreModeSettings.Instance.CoinInner+=5*UnityEngine.Random.Range(min,min+2);
             d.CoinTimes--;
+            PlayServiceAnimation(i,npc.GetComponent<HeroModeEvent3>().Anim,d.CoinTimes>0?"待机_硬币":"包裹残骸_硬币","包裹爆炸_硬币");
         }
         else if (id==3010 && d.EatTimes>0)
         {
@@ -253,7 +442,9 @@ internal sealed partial class HeroTrade
             float two=d.HeroHp>=9?.1f:d.HeroHp>=6?.16f:d.HeroHp>=3?.28f:d.HeroHp>=2?.54f:1f;
             float three=d.HeroHp>=9?0:d.HeroHp>=6?.04f:d.HeroHp>=3?.08f:d.HeroHp>=2?.12f:.16f;
             int hp=roll<three*DataMgr.Instance.餐车三血倍率?3:d.HeroHp<2 || roll<=two*DataMgr.Instance.餐车二血倍率?2:1;
-            npc.GetComponent<HeroModeEvent1>().AddHp(hp);d.EatTimes--;
+            var cart=npc.GetComponent<HeroModeEvent1>();
+            PlayServiceAnimation(i,cart.Anim,d.EatTimes>1?"待机":"餐盘残骸","餐盘起飞");
+            cart.AddHp(hp);d.EatTimes--;
         }
         if (prompts[i]!=0 || prizes[i].Count>0) pages[i]=TradePage.Service;
         if (pages[i]==TradePage.None) services[i]=null;
@@ -261,12 +452,17 @@ internal sealed partial class HeroTrade
 
     private static void AromaPurchase(PlayerData d,TradeOp op,int slot)
     {
+        if(d.当前刷到的香薰 is not { Count:3 }) return;
         var panel=香薰界面.Instance;
         if(op==TradeOp.Refresh)
         {
-            int cost=panel.刷新花费[Math.Min(d.当前香薰刷新次数,panel.刷新花费.Count-1)];
-            if(d.当前已锁香薰槽位.Count==3 || d.CoinOut<cost) return;
-            var fresh=panel.获取一组新数据(3-d.当前已锁香薰槽位.Count);
+            if(panel.刷新花费.Count==0) return;
+            int cost=panel.刷新花费[Mathf.Clamp(d.当前香薰刷新次数,0,panel.刷新花费.Count-1)];
+            int count=0;
+            for(int index=0;index<3;index++) if(!d.当前已锁香薰槽位.Contains(index)) count++;
+            if(count<=0 || d.CoinOut<cost) return;
+            var fresh=DrawAromas(count);
+            if(fresh.Count!=count) return;
             int j=0;
             for(int index=0;index<3;index++) if(!d.当前已锁香薰槽位.Contains(index)) d.当前刷到的香薰[index]=fresh[j++];
             d.当前香薰刷新次数++;d.CoinOut-=cost;
@@ -295,6 +491,8 @@ internal sealed partial class HeroTrade
                 var contract=d.当前契约[choice];
                 d.Zuzhou.Add(Player.AddItem(contract.对应道具,autoEquip:true,maxTimes:2));
                 d.契约次数--;
+                if(services[i]!.TryGetComponent<HeroModeEvent15>(out var desk))
+                    PlayServiceAnimation(i,desk.Anim,d.契约次数>0?"交互前":"交互后","交互中");
                 break;
             case TradePage.Exchange:
             case TradePage.Recycle:
@@ -314,6 +512,7 @@ internal sealed partial class HeroTrade
                     var type=settings.GetType(1,false);
                     var rows=AwardPanel1.Instance.GetItems(type,false,quality,odds,new List<int>{row.id});
                     AddPrize(rows);d.ExchangeTimes--;
+                    PlayServiceAnimation(i,services[i]!.GetComponent<HeroModeEvent5>().Anim,"待机","投递");
                 }
                 else if (pages[i]==TradePage.Recycle)
                 {
@@ -325,6 +524,7 @@ internal sealed partial class HeroTrade
                     if(d.XJTimes<=0) return false;
                     d.XJTypes.Add(row.type);d.XJTimes--;settings.Sell(item.ID,0);
                     d.CoinOut+=(int)(row.priceOutsidUnknown/2f);
+                    PlayServiceAnimation(i,services[i]!.GetComponent<HeroModeEvent7>().Anim,"待机","燃烧");
                     if (row.tags.Contains("铃仙相关") && DataMgr.GetItemCount(452)==0 && DataMgr.GetItemCount(454)==0 && !Run.Shared.HasReiSen && !Run.Shared.镶嵌了宝石)
                         AddPrize(new[]{cfg.cfgShopItem[452]});
                 }
@@ -345,13 +545,15 @@ internal sealed partial class HeroTrade
                 {
                     var q=questions[i].Peek();
                     var options=new[]{q.aContents,q.bContents,q.cContents,q.dContents};
-                    if(string.IsNullOrEmpty(options[choice][0]))
+                    if(options[choice] is not { Length:>0 } || string.IsNullOrEmpty(options[choice][0]))
                     {prompts[i]=prompt;return false;}
                     questions[i].Dequeue();
-                    bool right=action.Contains("回答正确");
+                    bool right=action?.Contains("回答正确")==true;
                     if(right) scores[i]++;
-                    var anim=npc.GetComponent<HeroModeEvent8>().Anim.AnimationState;
-                    anim.SetAnimation(0,scores[i]==3?"全对":right?"答对":"答错",false);
+                    var tv=npc.GetComponent<HeroModeEvent8>().Anim;
+                    if (scores[i]==3) PlayServiceAnimation(i,tv,"全对");
+                    else if(right) PlayServiceAnimation(i,tv,"答对待机","答对");
+                    else PlayServiceAnimation(i,tv,"答错");
                     if(questions[i].Count>0) prompts[i]=questions[i].Peek().id;
                     else
                     {
@@ -387,14 +589,18 @@ internal sealed partial class HeroTrade
                 }
                 else if (action=="【存钱】" && d.YHTimes存>0 && d.CoinInner>=30)
                 {
+                    int bonus=d.BankScore>=20?BankCredit(d,20):0;
+                    if (d.BankScore>=20 && bonus==0) break;
                     settings.CoinInner-=30;d.BankCoin+=25;d.BankScore+=10;d.YHTimes存--;
                     if (d.BankScore>=30)
-                    { d.BankScore-=30;d.CoinOut+=10;settings.CoinInner+=(int)(20f/d.局内代币获取倍率); }
+                    { d.BankScore-=30;d.CoinOut+=10;settings.CoinInner+=bonus; }
                 }
                 else if (action=="【取钱】" && d.YHTimes取>0 && d.BankCoin>0)
                 {
                     int amount=Math.Min(30,d.BankCoin);
-                    d.YHTimes取--;d.BankCoin-=amount;settings.CoinInner+=(int)(amount/d.局内代币获取倍率);
+                    int credit=BankCredit(d,amount);
+                    if (credit==0) break;
+                    d.YHTimes取--;d.BankCoin-=amount;settings.CoinInner+=credit;
                 }
                 else if (action=="【卖血】" && CanSellHp(d))
                 {
@@ -404,39 +610,43 @@ internal sealed partial class HeroTrade
                     d.SellHpTimes--;
                     d.当前卖血次数++;
                     settings.CoinInner+=reward;
-                    var anim=npc.GetComponent<HeroModeEvent10>().Anim.AnimationState;
-                    anim.SetAnimation(0,$"震动刨冰_冰沙{d.当前卖血次数}",false);
-                    anim.AddAnimation(0,$"待机_冰沙{d.当前卖血次数}",true,0);
+                    PlayServiceAnimation(i,npc.GetComponent<HeroModeEvent10>().Anim,$"待机_冰沙{d.当前卖血次数}",$"震动刨冰_冰沙{d.当前卖血次数}");
                     if(CanSellHp(d)) prompts[i]=1490303;
                 }
                 else if (action=="【抽奖的箱子抽奖】" && d.CoinInner>=5 && d.抽奖的箱子次数>0)
                 {
                     settings.CoinInner-=5;
-                    var anim=npc.GetComponent<HeroModeEvent14>().Anim.AnimationState;
-                    anim.SetAnimation(0,"抽奖旋转",false);
+                    var rig=npc.GetComponent<HeroModeEvent14>().Anim;
                     if(UnityEngine.Random.value<.15f+.1f*lotteryMisses[i] || lotteryMisses[i]>=9)
                     {
-                        anim.AddAnimation(0,"红色中奖",false,0);
-                        anim.AddAnimation(0,"红色打开",false,0);
-                        anim.AddAnimation(0,"红色打开待机",true,0);
+                        PlayServiceAnimation(i,rig,"红色打开待机","抽奖旋转","红色中奖","红色打开");
                         DrawPrize(1);d.抽奖的箱子次数--;
                     }
                     else
                     {
-                        anim.AddAnimation(0,$"黄色{UnityEngine.Random.Range(1,4)}中奖",false,0);
+                        PlayServiceAnimation(i,rig,null,"抽奖旋转",$"黄色{UnityEngine.Random.Range(1,4)}中奖");
                         lotteryMisses[i]++;prompts[i]=8880301;
                     }
                 }
                 else if (action=="【投币的箱子抽奖】" && d.CoinOut>=4 && d.投币的箱子次数>0)
                 {
-                    npc.GetComponent<HeroModeEvent13>().Anim.AnimationState.SetAnimation(0,"打开",false);
+                    PlayServiceAnimation(i,npc.GetComponent<HeroModeEvent13>().Anim,"打开状态待机","打开");
                     DrawPrize(1);d.CoinOut-=4;d.投币的箱子次数--;
                 }
                 else if (action=="【上锁的箱子】" && DataMgr.GetItemCount(451)>0 && d.上锁的箱子次数>0)
                 {
-                    npc.GetComponent<HeroModeEvent12>().Anim.AnimationState.SetAnimation(0,"打开",false);
+                    PlayServiceAnimation(i,npc.GetComponent<HeroModeEvent12>().Anim,"打开状态待机","打开");
                     settings.Sell(451,0);d.上锁的箱子次数--;
                     for (int gift=0;gift<2;gift++) AddPrize(AwardPanel1.Instance.GetItems(settings.GetType(1,false),false,new(){0,1,1},new(){1,1,1.2f}));
+                }
+                else if(choice==0)
+                {
+                    if(prompt==8880101 && d.上锁的箱子次数>0)
+                        PlayServiceAnimation(i,npc.GetComponent<HeroModeEvent12>().Anim,"关闭状态待机","缺钱");
+                    if(prompt==8880201 && d.投币的箱子次数>0)
+                        PlayServiceAnimation(i,npc.GetComponent<HeroModeEvent13>().Anim,"关闭状态待机","缺钱");
+                    if(prompt==8880301 && d.抽奖的箱子次数>0)
+                        PlayServiceAnimation(i,npc.GetComponent<HeroModeEvent14>().Anim,"关闭or未中奖_待机","缺钱");
                 }
                 break;
         }
@@ -452,12 +662,14 @@ internal static class PersonalServiceAnimation
 {
     private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
     {
-        foreach(var type in new[]{typeof(HeroModeEvent8),typeof(HeroModeEvent9),typeof(HeroModeEvent10),
+        foreach(var type in new[]{typeof(HeroModeEvent1),typeof(HeroModeEvent2),typeof(HeroModeEvent3),
+            typeof(HeroModeEvent4),typeof(HeroModeEvent5),typeof(HeroModeEvent6),typeof(HeroModeEvent7),
+            typeof(HeroModeEvent8),typeof(HeroModeEvent9),typeof(HeroModeEvent10),typeof(HeroModeEvent11),
             typeof(HeroModeEvent12),typeof(HeroModeEvent13),typeof(HeroModeEvent14)})
             yield return AccessTools.Method(type,"Update");
     }
 
-    private static bool Prefix(MonoBehaviour __instance)=>CoopSession.HeroInFlow?.Trade.Using(__instance.gameObject)!=true;
+    private static bool Prefix(MonoBehaviour __instance)=>CoopSession.HeroInFlow?.Trade.Using(__instance)!=true;
 }
 
 [HarmonyPatch(typeof(HoreModeSettings),nameof(HoreModeSettings.SetPatchData))]
@@ -486,8 +698,7 @@ internal static class PersonalWheelAnimation
     private static bool Prefix(string __0,string __1,Action __2)
     {
         if (!HeroTrade.DrawingWheel) return true;
-        var anim=HeroModeEvent4.Instance.Anim.AnimationState;
-        anim.SetAnimation(0,__0,true);anim.SetAnimation(1,__1,false);
+        CoopSession.RequireHeroFlow().Trade.SpinWheel(__0,__1);
         __2();return false;
     }
 }

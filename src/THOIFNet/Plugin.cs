@@ -1338,6 +1338,7 @@ public sealed class Plugin : BaseUnityPlugin
             }
             if(CoopSession.HeroInFlow is HeroRun hero)
             {
+                hero.Trade.PresentInteractionCamera();
                 hero.Camp.PresentCancelTip(hero);
                 hero.Rewards.PresentWaitingPrompt(hero,network);
             }
@@ -1411,6 +1412,7 @@ public sealed class Plugin : BaseUnityPlugin
 #if THOIFNET_TEST
         if(CoopSession.Movement) return;
 #endif
+        if(RoundPresentation.Phase==RoundDisplay.Defeat) return;
         var world=network?.World;if(world==null || !world.Hud.Ready) return;
         var other=CoopSession.Host?1:0;var data=world.Hud.Players[other];
         var vitals=(other,data.Dead,Mathf.CeilToInt(data.Hp),Mathf.CeilToInt(data.MaxHp),CoopText.English);
@@ -1420,7 +1422,7 @@ public sealed class Plugin : BaseUnityPlugin
             teammateLabel=CoopText.Get("boss.teammate",other+1,data.Dead?CoopText.Get("boss.spectating"):vitals.Item3+" / "+vitals.Item4);
         }
         GUI.Box(new Rect(Screen.width/2-125,Screen.height-70,250,60),teammateLabel);
-        if(CoopSession.Finished && RoundPresentation.Phase!=RoundDisplay.Defeat)
+        if(CoopSession.Finished)
         {
             var result=(CoopSession.Result,CoopText.English);
             if(endResult!=result) {endResult=result;endResultLabel=result.Result+"\n"+CoopText.Get("boss.return");}

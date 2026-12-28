@@ -1,0 +1,176 @@
+{
+  "Version": "2.0.9",
+  "Protocol": 39,
+  "Build": "hero-effects",
+  "Game": "1.0.99",
+  "ModSha256": "99761735c9fe05de3db345c501eb786f1066189bf1a95f2dfa6461f1a0772e73",
+  "TestPluginSha256": "e6b5f6dc31a12046d8dd9c10e260202685beb3c5553e19b1185e84c2e560e42c",
+  "Mode": "HeroCamp",
+  "Transport": "isolated loopback host and client, host-simulated combat",
+  "Screen": "1280x720",
+  "ListenerVolume": 0,
+  "Scope": "两轮均由隔离测试插件驱动。使用测试档，主机模拟双角色。未启动正式插件，未覆盖双端各自战斗、远程网络或全部 Boss 与效果组合。",
+  "Notes": [
+    "TradeNpc 使用原版 NPC 预制体，指定测试钱包及道具。",
+    "EndRetry 指定追杀恶灵遭遇，设置 P2 的 SAN 为 100 触发原版倒地。倒计时将结束时触发团灭，刻意重复发送重试请求，主机忽略了上个回合的请求。"
+  ],
+  "Runs": [
+    {
+      "CampStop": "TradeNpc",
+      "StartedUtc": "2026-12-27T14:00:50.8325485Z",
+      "EndedUtc": "2026-12-27T14:01:51.0850029Z",
+      "FormalSaveCount": 4,
+      "TemporaryCopiesMatchedAndRemoved": true,
+      "Roles": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "ExitCode": 0,
+          "Errors": [],
+          "Warnings": [],
+          "FormalSavesUnchanged": true,
+          "Checks": [
+            "listen",
+            "personal aroma charge and busy elevator refusal",
+            "personal aroma lock through refresh",
+            "isolated audio muted",
+            "native selected sale quote and both currency icons",
+            "sale pays quoted amount in correct currency",
+            "owner sees native snack compensation or fragments",
+            "terminal adds only formula delta"
+          ],
+          "Completion": "HERO CAMP PASS S5 TradeNpc",
+          "Npc": "S5 NPC P1 aroma=17/4 refresh=2 curse=340 sale=0->45 quote=45"
+        },
+        {
+          "Role": "client",
+          "Passed": true,
+          "ExitCode": 0,
+          "Errors": [],
+          "Warnings": [],
+          "FormalSavesUnchanged": true,
+          "Checks": [
+            "connect",
+            "personal aroma charge and busy elevator refusal",
+            "personal aroma lock through refresh",
+            "isolated audio muted",
+            "native selected sale quote and both currency icons",
+            "sale pays quoted amount in correct currency",
+            "owner sees native snack compensation or fragments",
+            "terminal adds only formula delta"
+          ],
+          "Completion": "HERO CAMP PASS S5 TradeNpc",
+          "Npc": "S5 NPC P2 aroma=9/4 refresh=2 curse=341 sale=104->107 quote=3"
+        }
+      ]
+    },
+    {
+      "CampStop": "EndRetry",
+      "StartedUtc": "2026-12-27T14:02:40.6964747Z",
+      "EndedUtc": "2026-12-27T14:04:26.6676602Z",
+      "FormalSaveCount": 4,
+      "TemporaryCopiesMatchedAndRemoved": true,
+      "Roles": [
+        {
+          "Role": "host",
+          "Passed": true,
+          "ExitCode": 0,
+          "Errors": [],
+          "Warnings": [
+            "Ignored restart request outside the current round"
+          ],
+          "FormalSavesUnchanged": true,
+          "Checks": [
+            "listen",
+            "native SAN death scoped to P2",
+            "isolated audio muted",
+            "personal revival one HP",
+            "old personal revival pending at team retry",
+            "old encounter AI inactive before native Again clears targets",
+            "one shared retry debit",
+            "native retry growth and fragment restoration P1",
+            "playable personal snapshot P1",
+            "native retry growth and fragment restoration P2",
+            "playable personal snapshot P2",
+            "same native encounter rebuilt after the old tracker was destroyed",
+            "durable personal payment survived retry",
+            "terminal native clock frozen",
+            "native final eligibility and outcome match the durable record",
+            "ten native final page refreshes without a second credit",
+            "terminal released actors, wallet, original slot, page and clock",
+            "reconcile connect",
+            "swapped host adopted same terminal without second payout"
+          ],
+          "Completion": "HERO CAMP PASS EndRetry 31775b778f585e4f388b1af86f1554edd81115fc189b3bf500dad1fc238e32a9",
+          "Encounter": "S6 before retry encounter=1 ai=战斗特殊事件_追杀恶灵(Clone) frame=6201",
+          "HUD": {
+            "down": {
+              "Epoch": 2,
+              "HP": "6/0",
+              "Q": "15/20",
+              "Coins": "11/22"
+            },
+            "revived": {
+              "Epoch": 2,
+              "HP": "6/1",
+              "Q": "15/20",
+              "Coins": "11/22"
+            },
+            "retry": {
+              "Epoch": 3,
+              "HP": "6/6",
+              "Q": "15/20",
+              "Coins": "11/22"
+            }
+          }
+        },
+        {
+          "Role": "client",
+          "Passed": true,
+          "ExitCode": 0,
+          "Errors": [],
+          "Warnings": [],
+          "FormalSavesUnchanged": true,
+          "Checks": [
+            "connect",
+            "native guest has zero visible health cells",
+            "isolated audio muted",
+            "native guest health cells after revive",
+            "replicas belong to the original battle",
+            "one shared retry debit",
+            "retry destroys the old replica hierarchy and presents only the new epoch",
+            "retry consumes retained replica templates",
+            "terminal native clock frozen",
+            "native final eligibility and outcome match the durable record",
+            "ten native final page refreshes without a second credit",
+            "terminal released actors, wallet, original slot, page and clock",
+            "leave releases replica templates, handles and queues",
+            "reconcile listen",
+            "swapped host adopted same terminal without second payout"
+          ],
+          "Completion": "HERO CAMP PASS EndRetry 31775b778f585e4f388b1af86f1554edd81115fc189b3bf500dad1fc238e32a9",
+          "HUD": {
+            "down": {
+              "Epoch": 2,
+              "HP": "6/0",
+              "Q": "15/20",
+              "Coins": "11/22"
+            },
+            "revived": {
+              "Epoch": 2,
+              "HP": "6/1",
+              "Q": "15/20",
+              "Coins": "11/22"
+            },
+            "retry": {
+              "Epoch": 3,
+              "HP": "6/6",
+              "Q": "15/20",
+              "Coins": "11/22"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -28,6 +28,7 @@ internal sealed class CoopActor
     internal Coroutine? Revival;
     internal Action? FinishEffectsOnRevive;
     internal bool Destroying;
+    internal bool CanSample => Initialized && !Destroying && Player;
     internal Collider2D[] DeathColliders = System.Array.Empty<Collider2D>();
     internal Renderer[] DeathRenderers = System.Array.Empty<Renderer>();
     internal CoopActor(int id, Player player)
@@ -124,7 +125,9 @@ internal readonly struct ActorScope : IDisposable
     {this.actor=actor;this.previous=previous;this.ambientInPlace=ambientInPlace;}
     public void Dispose()
     {
-        if(actor==null) return;
+        // A retry can reset the actor list inside a native callback. Its old
+        // scope no longer owns the ambient player or the save binding.
+        if(actor==null || ActorContexts.Current!=actor) return;
         var perfStart=System.Diagnostics.Stopwatch.GetTimestamp();
         // The living primary still owns the statics. Enter captures them
         // before switching owners. Death and the camp overlay restore now.
@@ -144,6 +147,7 @@ internal static class ActorContexts
     internal static readonly List<CoopActor> Actors = new List<CoopActor>();
     internal static CoopActor? Current;
     internal static CoopActor? Primary => Actors.Count == 0 ? null : Actors[0];
+    internal static bool HasPlayerPair => Actors.Count==2 && Actors[0].CanSample && Actors[1].CanSample;
     // Combat init can arrive while the retired camp player's OnDestroy is pending.
     internal static bool LocalGuestActive => HeroDualCamp.Guest != null
         ? HeroDualCamp.LocalActive : HeroDualCombatBridge.GuestLocalCombatActive;
@@ -164,6 +168,15 @@ internal static class ActorContexts
     internal static void Bind(GameObject root,CoopActor actor)
     {foreach(var component in root.GetComponentsInChildren<Component>(true)) if(component!=null) components[component.GetInstanceID()]=actor;}
     private static readonly AccessTools.FieldRef<BuffContainer,IBuffOwner> buffOwner=AccessTools.FieldRefAccess<BuffContainer,IBuffOwner>("_owner");
+    internal static IBuffOwner? BuffOwner(BuffContainer container) => buffOwner(container);
+
+    internal static CoopActor? EventOwner(object? target)
+    {
+        // Bosses and summons may attach their own listeners inside a player's
+        // hit callback. Their buffs must not inherit that player's lifetime.
+        if (target is BuffContainer or BaseBuff or BaseBuffEffect) return Resolve(target);
+        return Resolve(target) ?? Current;
+    }
     internal static CoopActor? Resolve(object? target)
     {
         if (target is Component component)
@@ -193,22 +206,28 @@ internal static class ActorContexts
                 {components[id]=candidate;return candidate;}
             return null;
         }
-        if(target is BuffContainer container) {var owner=buffOwner(container);return owner==null?null:Resolve(owner.Mono);}
-        if(target is BaseBuffEffect effect) return Resolve(effect.BaseBuff.Owner.Mono);
-        if(target is BaseBuff buff) return Resolve(buff.Owner.Mono);
-        if (target == null) return null;
+        if(target is BuffContainer container) return Resolve(BuffOwner(container)?.Mono);
+        if(target is BaseBuffEffect effect) return Resolve(effect.BaseBuff?.Owner?.Mono);
+        if(target is BaseBuff buff) return Resolve(buff.Owner?.Mono);
+        if(target==null) return null;
+        var captured=CapturedOwner(target);
+        return captured==null ? null : Resolve(captured);
+    }
+
+    internal static object? CapturedOwner(object target)
+    {
         var type = target.GetType();
 #if THOIFNET_TEST
         if(Wp0MeasurementTest.B11aOff)
         {
             if(!reflectionOwnerFields.TryGetValue(type,out var field))
                 reflectionOwnerFields[type]=field=type.GetField("<>4__this",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic);
-            return field==null?null:Resolve(field.GetValue(target));
+            return field?.GetValue(target);
         }
 #endif
         if(!ownerFields.TryGetValue(type,out var readOwner))
             ownerFields[type]=readOwner=CompileOwnerField(type);
-        return readOwner==null?null:Resolve(readOwner(target));
+        return readOwner?.Invoke(target);
     }
 #if THOIFNET_TEST
     private static readonly Dictionary<Type,FieldInfo?> reflectionOwnerFields=new();
@@ -238,6 +257,10 @@ internal static class ActorContexts
     }
     internal static void Reset()
     {
+        // A victory while down skips Revive. Release only Die's permanent
+        // input lock before retiring that player, never a timed cutscene lock.
+        if (Primary is { Dead: true } && float.IsPositiveInfinity(Player.PlayerCantOprate))
+            Player.PlayerCantOprate = 0f;
         HeroDualCamp.Reset();
         ActorEventPatch.Reset();BuffEventPatch.Reset();ActorTweenContext.Owners.Clear();GuestHitCooldown.Reset();
         Actors.Clear(); components.Clear(); Current=null; ProjectileOwners.Reset();
@@ -339,6 +362,11 @@ internal static class ActorMethodPatch
     }
     private static bool PureInstanceMethod(MethodInfo method,MethodBody body)
     {
+        // The timer only waits and re-enables its own trigger. Blocking MoveNext
+        // during a death would leave that buff on cooldown for the entire fight.
+        if (method.DeclaringType==typeof(BuffEffectTrigger) && method.Name=="RecoverCooldown" ||
+            method.DeclaringType?.DeclaringType==typeof(BuffEffectTrigger) &&
+            method.DeclaringType.Name.StartsWith("<RecoverCooldown>",StringComparison.Ordinal)) return true;
         if(method.IsGenericMethod || method.DeclaringType!.IsGenericType || method.ReturnType.IsGenericType ||
             body.ExceptionHandlingClauses.Count!=0 || body.LocalVariables.Count!=0 ||
             method.Name is "OnEnter" or "OnDestroy") return false;
@@ -438,6 +466,7 @@ internal static class ActorMethodPatch
             {
                 var enclosing = __instance.GetType().DeclaringType;
                 if (enclosing == typeof(BuffContainer) || enclosing == typeof(BuffEffectPropertyBuff) ||
+                    enclosing == typeof(BEIceLase) && __originalMethod.Name.StartsWith("<OnRemove>", StringComparison.Ordinal) ||
                     enclosing == typeof(PlayerXuLiEmitter1) && __originalMethod.Name.StartsWith("<Update>", StringComparison.Ordinal) ||
                     enclosing == typeof(Emitter) && __originalMethod.Name.StartsWith("<StopShoot>", StringComparison.Ordinal))
                     return true;
@@ -532,11 +561,14 @@ internal static class ActorStateActionPatch
     private static IEnumerable<MethodBase> TargetMethods()=>ActorMethodPatch.TargetMethods().Where(method=>
         method.Name=="OnEnter" && typeof(PlayerStateBase).IsAssignableFrom(method.DeclaringType));
 
-    private static void Postfix(PlayerStateBase __instance)
+    private static void Postfix(PlayerStateBase __instance, bool __runOriginal)
     {
-        if(!CoopSession.Active || !CoopSession.Host || CoopSession.Movement) return;
+        // A skipped OnEnter leaves no action to publish. In particular the
+        // native victory timers still fire after a lethal hit cleared the FSM.
+        if(!__runOriginal || !CoopSession.Active || !CoopSession.Host || CoopSession.Movement) return;
         var actor=ActorContexts.Resolve(__instance);
-        if(actor!=null) NetworkSession.Instance?.Actions.Capture(actor);
+        if(actor is { Dead:false, Destroying:false } && Player.CurrentState)
+            NetworkSession.Instance?.Actions.Capture(actor);
     }
 }
 

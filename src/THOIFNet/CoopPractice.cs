@@ -133,17 +133,21 @@ internal static class CoopPractice
     private static bool Choose(PausePanel __instance,bool L,PracticeButton button)
     {
         if(!Active) return true;
-        var room=NetworkSession.Instance!;
+        if(!button || __instance!=PausePanel.m_Instance || NetworkSession.Instance is not {Host:true,PracticePaused:true,Editing:false} room) return false;
+        // Switching boss or difficulty replaces the stage buttons immediately.
+        // A click from the old list must not index the new list with -1.
+        int index=Array.IndexOf(L?__instance.Btns1:__instance.Btns2,button);
+        if(index<0) return false;
         var current=room.Preview;
         __instance.X1=L?0:1;
         if(L)
         {
-            var stage=__instance.StageIds[Array.IndexOf(__instance.Btns1,button)];
+            var stage=__instance.StageIds[index];
             room.PreviewEncounter(new EncounterSelection(current.Boss,current.Challenge,stage));
         }
         else
         {
-            var boss=EncounterCatalog.Bosses[Array.IndexOf(__instance.Btns2,button)];
+            var boss=EncounterCatalog.Bosses[index];
             if(boss.Boss.id!=current.Boss)
                 room.PreviewEncounter(new EncounterSelection(boss.Boss.id,current.Challenge && boss.Hard!=null));
         }
@@ -154,7 +158,7 @@ internal static class CoopPractice
     private static bool Challenge(PausePanel __instance)
     {
         if(!Active) return true;
-        var room=NetworkSession.Instance!;
+        if(__instance!=PausePanel.m_Instance || NetworkSession.Instance is not {Host:true,PracticePaused:true,Editing:false} room) return false;
         room.PreviewEncounter(new EncounterSelection(room.Preview.Boss,__instance.ChallengeMode.isOn));
         return false;
     }
@@ -163,7 +167,7 @@ internal static class CoopPractice
     private static bool Start()
     {
         if(!Active) return true;
-        NetworkSession.Instance!.StartPractice();
+        NetworkSession.Instance?.StartPractice();
         return false;
     }
 
@@ -172,7 +176,7 @@ internal static class CoopPractice
     {
         if(!Active) return true;
         if(__instance.m_PageIndex==1 && !UIMgr.NeedReturn(__instance.gameObject))
-            NetworkSession.Instance!.OpenBattleBook();
+            NetworkSession.Instance?.OpenBattleBook();
         return false;
     }
 
@@ -184,7 +188,7 @@ internal static class CoopPractice
             yield return AccessTools.Method(typeof(PracticeButton),nameof(PracticeButton.Enter));
             yield return AccessTools.Method(typeof(PracticeButton),nameof(PracticeButton.Click));
         }
-        private static bool Prefix(PracticeButton __instance)=>__instance.C || !Active || CoopSession.Host;
+        private static bool Prefix(PracticeButton __instance)=>!Active || __instance && (__instance.C || CoopSession.Host);
     }
 
     // Only the pause controller treats a whole encounter as practice. Changing

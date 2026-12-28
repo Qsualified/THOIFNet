@@ -85,6 +85,7 @@ internal sealed class EquipmentLobby
     internal bool Selecting=true;
     private readonly uint[] revisions=new uint[2];
     private bool warming;
+    private bool warmAcknowledged,cancelPending;
     private bool BothConfirmed=>!Selecting && Ready[0] && Ready[1];
     internal bool ConfigurationReceived;
     internal int Local=>session.Host?0:1;
@@ -185,6 +186,7 @@ internal sealed class EquipmentLobby
     {
         ConfigurationReceived = false;
         Selecting = true;
+        warmAcknowledged=cancelPending=false;
         Ready[0] = Ready[1] = false;
         Warmed[0] = Warmed[1] = 0;
     }
@@ -235,7 +237,13 @@ internal sealed class EquipmentLobby
         // that CoopSession.Leave is about to close; releasing the battle resources now would drop the
         // addressables the live scene still reports. Only ordinary preparation navigation clears here.
         if(phaseChanged && selecting && !session.InBattle) EquipmentVisuals.Clear();
-        if(current) {Revision=revision;Encounter=encounter;Selecting=selecting;if(changed) Warmed[Local]=0;if(encounterChanged || phaseChanged) Ready[Local]=false;}
+        if(current)
+        {
+            Revision=revision;Encounter=encounter;Selecting=selecting;
+            if(encounterChanged || phaseChanged || changed && cancelPending) Ready[Local]=false;
+            if(changed) Warmed[Local]=0;
+            if(changed || phaseChanged) warmAcknowledged=cancelPending=false;
+        }
         for(var i=0;i<2;i++)
         {
             var value=LoadoutSelection.Read(r);Protocol.Require(r,9);var choiceRevision=r.GetUInt();var ready=r.GetBool();var warmed=r.GetUInt();
@@ -243,7 +251,16 @@ internal sealed class EquipmentLobby
             if(!current || i==Local && Protocol.Newer(revisions[i],choiceRevision)) continue;
             // Only this peer changes its ready intent. An old loadout/ready echo may arrive
             // after a newer local click; a new encounter cancels it explicitly above.
-            Choices[i]=value;revisions[i]=choiceRevision;if(i!=Local) {Ready[i]=ready;Warmed[i]=warmed;}
+            Choices[i]=value;revisions[i]=choiceRevision;
+            if(i!=Local) {Ready[i]=ready;Warmed[i]=warmed;}
+            // The host echoes every accepted report in order. An earlier "not ready" echo
+            // cannot acknowledge a cancellation sent after this round's warmup.
+            else if(ready && warmed==Revision) warmAcknowledged=true;
+            else if(!ready && cancelPending && warmAcknowledged)
+            {
+                Ready[i]=false;Warmed[i]=0;
+                warmAcknowledged=cancelPending=false;
+            }
         }
         CoopSession.OpenBossLobby();
         ConfigurationReceived=true;if(changed && !Selecting) MarkReady(Ready[Local],Warmed[Local]);EnsureWarm();
@@ -252,7 +269,18 @@ internal sealed class EquipmentLobby
     {
         if(session.InBattle && !CoopSession.Finished || Selecting) return;
         if(!ConfigurationReceived) {Plugin.Instance.Status="正在接收房间配置，请稍候";return;}
-        if(Ready[Local]) {MarkReady(false,0);return;}
+        if(Ready[Local])
+        {
+            // Begin may already be on its way. Keep the prepared loadout locked until
+            // the host accepts the cancellation or opens the round it already started.
+            if(!session.Host && Warmed[Local]==Revision)
+            {
+                if(!cancelPending) SendReady(false,0);
+                cancelPending=true;
+            }
+            else MarkReady(false,0);
+            return;
+        }
         var error=EquipmentCatalog.Validate(Choices[Local]);if(error.Length>0) {Plugin.Instance.Status=error;return;}
         MarkReady(true,0);EnsureWarm();
     }
@@ -448,12 +476,15 @@ internal sealed class EquipmentLobby
     private void MarkReady(bool ready,uint warmed)
     {
         Ready[Local]=ready;Warmed[Local]=warmed;
-        if(session.Host) Broadcast();else session.Send(Message.EquipmentReady,w=>{w.Put(revisions[1]);w.Put(Revision);w.Put(ready);w.Put(warmed);});
+        if(session.Host) Broadcast();else SendReady(ready,warmed);
     }
+    private void SendReady(bool ready,uint warmed)=>
+        session.Send(Message.EquipmentReady,w=>{w.Put(revisions[1]);w.Put(Revision);w.Put(ready);w.Put(warmed);});
     internal void ReadReady(NetDataReader r)
     {
-        if(session.InBattle && !CoopSession.Finished) throw new InvalidDataException("Readiness changed during battle");
         Protocol.Require(r,13);var revision=r.GetUInt();var roomRevision=r.GetUInt();var value=r.GetBool();var warmed=r.GetUInt();
+        if(!value && warmed==0 && roomRevision+1==Revision && revision==revisions[1]) return;
+        if(session.InBattle && !CoopSession.Finished) throw new InvalidDataException("Readiness changed during battle");
         if(Selecting || revision!=revisions[1] || roomRevision!=Revision || warmed!=0 && warmed!=Revision) return;
         if(value && EquipmentCatalog.Validate(Choices[1]).Length>0) throw new InvalidDataException("Invalid ready loadout");
         Ready[1]=value;Warmed[1]=warmed;Broadcast();
@@ -469,7 +500,7 @@ internal sealed class EquipmentLobby
     // change between the two tokens, so leaving Warmed on the old revision made the *next* round's
     // own "was this prepared" check fail: the first restart after any battle threw
     // "Battle configuration was not prepared". The check itself is unchanged below.
-    internal void NewRound() {Revision++;Warmed[0]=Warmed[1]=Revision;}
+    internal void NewRound() {Revision++;Warmed[0]=Warmed[1]=Revision;warmAcknowledged=cancelPending=false;}
     internal void BeginWrite(NetDataWriter w) {w.Put(Revision);Encounter.Write(w);Choices[0].Write(w);Choices[1].Write(w);}
     internal void BeginRead(NetDataReader r)
     {
@@ -489,7 +520,7 @@ internal sealed class EquipmentLobby
             return;
         }
 #endif
-        Revision=revision;Warmed[0]=Warmed[1]=revision;
+        NewRound();
         for(var i=0;i<2;i++) {var value=LoadoutSelection.Read(r);if(EquipmentCatalog.Validate(value).Length>0) throw new InvalidDataException("Invalid battle loadout");Choices[i]=value;}
     }
 }

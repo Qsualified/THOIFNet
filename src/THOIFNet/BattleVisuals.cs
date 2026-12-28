@@ -108,7 +108,8 @@ internal static class BattleVisuals
     }
     private static void Walk(object value,string path)
     {
-        if(value is GameObject go) {if(!go.scene.IsValid()) Register(path,go);return;}
+        // Serialized fields and lists can still hold a released Unity object.
+        if(value is GameObject go) {if(go && !go.scene.IsValid()) Register(path,go);return;}
         if(value is EnumBullet bullet)
         {
             if(bullet is not (EnumBullet.None or EnumBullet.A999) && DataMgr.BulletPathDic.TryGetValue(bullet,out var asset)) bulletPaths.Add(asset);
@@ -254,8 +255,11 @@ internal static class BattleVisuals
             unusedBoss.enabled=false;
             // Aya can instantiate a shadow during a physics step. Keep its configured
             // colliders intact, but admit contacts only after native Start initialized it.
-            var body=clone.GetComponent<Rigidbody2D>();
-            if(body.simulated) {pendingSummons.Add(body);body.simulated=false;}
+            if(clone.TryGetComponent<Rigidbody2D>(out var body) && body.simulated)
+            {
+                pendingSummons.Add(body);
+                body.simulated=false;
+            }
         }
         if(lifetime==null) lifetime=clone.AddComponent<BattleVisualLifetime>();
 #if THOIFNET_TEST
@@ -271,7 +275,11 @@ internal static class BattleVisuals
         if(VisualTest.Enabled) VisualTest.EffectSeen(key);
 #endif
     }
-    internal static void SummonStarted(Summon summon) {var body=summon.GetComponent<Rigidbody2D>();if(pendingSummons.Remove(body)) body.simulated=true;}
+    internal static void SummonStarted(Summon summon)
+    {
+        if(pendingSummons.Count!=0 && summon && summon.TryGetComponent<Rigidbody2D>(out var body) &&
+            pendingSummons.Remove(body)) body.simulated=true;
+    }
     internal static object Report=>new {Registered=prefabs.Count,Spawned,Destroyed,Presented,Used=used.Select(p=>new {Key=p.Key,Source=paths[p.Key],Count=p.Value,Renderers=prefabs[p.Key].GetComponentsInChildren<Renderer>(true).Select(r=>new {Type=r.GetType().Name,r.name,Shader=r.sharedMaterial!=null?r.sharedMaterial.shader.name:""}).ToArray()}).ToArray()};
     internal static void ResetCounters() {Spawned=0;Destroyed=0;Presented=0;used.Clear();}
     internal static void Clear() {ClearRuntime();prefabs.Clear();sources.Clear();visited.Clear();bulletPaths.Clear();paths.Clear();pendingSummons.Clear();ResetCounters();}
@@ -330,11 +338,11 @@ internal sealed class BattleVisualTrailDrain : MonoBehaviour
         if(!draining)
         {
             draining=true;
-            foreach(var particle in particles) particle.Stop(false,ParticleSystemStopBehavior.StopEmitting);
-            foreach(var renderer in trails) renderer.emitting=false;
+            foreach(var particle in particles) if(particle) particle.Stop(false,ParticleSystemStopBehavior.StopEmitting);
+            foreach(var renderer in trails) if(renderer) renderer.emitting=false;
         }
-        foreach(var particle in particles) if(particle.IsAlive(false)) return;
-        foreach(var renderer in trails) if(renderer.positionCount>1) return;
+        foreach(var particle in particles) if(particle && particle.IsAlive(false)) return;
+        foreach(var renderer in trails) if(renderer && renderer.positionCount>1) return;
         Object.Destroy(gameObject);
     }
 }
@@ -394,28 +402,35 @@ internal static class BattleSummonReady
     private static void Postfix(Summon __instance)=>BattleVisuals.SummonStarted(__instance);
 }
 
-// The challenge Youmu shadow also ships a copy of the original Boss-only stages.
-// It can be spawned independently of the tracked network visual.
+// A challenge Youmu shadow can carry Boss-only stages. In 1.0.99 the native
+// getter schedules an orphan for destruction but Update still dereferences it.
 [HarmonyPatch(typeof(BossStageBase),"Update")]
-internal static class HeroYoumuShadowStage
+internal static class OrphanBossStage
 {
+    // The singleton getter constructs a new GameManager when the old scene has
+    // already released it. Only inspect the manager that owns this frame.
+    private static readonly AccessTools.FieldRef<GameManager> currentManager =
+        AccessTools.StaticFieldRefAccess<GameManager>(AccessTools.Field(typeof(BaseMonoSingleTon<GameManager>), "_instance"));
+
     private static bool Prefix(BossStageBase __instance)
     {
-        if(!CoopSession.HeroHooksActive || __instance.Instance ||
-            !__instance.transform.root.name.StartsWith("妖梦分身",System.StringComparison.Ordinal)) return true;
+        if(!CoopSession.Active) return true;
+        var manager=currentManager();
+        if(!manager) return false;
+        if(manager.CloseNew || __instance.Instance) return true;
         __instance.enabled=false;
         return false;
     }
 }
 
-// Aya's challenge spawn can arrive through an asset load before TrackKnown sees it.
-// The copied Boss behaviour must not subscribe to native events on a summon.
-[HarmonyPatch(typeof(BossPerformance_Aya),"Start")]
-internal static class HeroAyaShadowPerformance
+// Native Start already rejects an unowned Aya shadow, but Update also runs
+// after a pooled controller is re-enabled and reads Instance.Trans directly.
+[HarmonyPatch(typeof(BossPerformance_Aya),"Update")]
+internal static class AyaShadowPerformance
 {
     private static bool Prefix(BossPerformance_Aya __instance)
     {
-        if(!CoopSession.HeroHooksActive || __instance.Instance) return true;
+        if(!CoopSession.Active || __instance.Instance) return true;
         __instance.enabled=false;
         return false;
     }

@@ -21,7 +21,8 @@ internal static class HeroEndgameTest
     {
         private static void Postfix()
         {
-            if(!SampleMarisa || !CoopSession.Host || CoopSession.Hero is not {Level:-1} run || run.Shared.Out.Count!=0) return;
+            if(!SampleMarisa && !(Enabled && Mode=="EndEncounter")) return;
+            if(!CoopSession.Host || CoopSession.Hero is not {Level:-1} run || run.Shared.Out.Count!=0) return;
             // The first normal group has a native Marisa route (award 2, task 10001).
             var award=BaseSingleTon<ConfigManager>.Instance.cfgHeroModeLevelAward[2];
             var data=run.Shared;
@@ -73,6 +74,20 @@ internal static class HeroEndgameTest
             Plugin.Log.LogInfo($"S7 tween frame={Time.frameCount} phase={CoopSession.Hero?.Camp.Phase} target={t.target?.GetType().FullName} getter={getter?.Method.DeclaringType?.FullName}.{getter?.Method.Name} created={source}");
         }
     }
+    // Use the game's own pool and callback, but advance its timer only after returning to camp.
+    private static PETimer DeferAudioRecycle(AudioSource source)
+    {
+        var method=typeof(AudioMgr).GetNestedTypes(System.Reflection.BindingFlags.NonPublic)
+            .SelectMany(type=>AccessTools.GetDeclaredMethods(type))
+            .Single(m=>m.Name.StartsWith("<LoadAudios>b__",StringComparison.Ordinal));
+        var closure=Activator.CreateInstance(method.DeclaringType!,true);
+        AccessTools.Field(method.DeclaringType,"type").SetValue(closure,AudioMgr.AudioType.EnemyAttack);
+        AccessTools.Field(method.DeclaringType,"audio").SetValue(closure,source);
+        var timer=new PETimer();
+        timer.AddTimeTask((Action<int>)Delegate.CreateDelegate(typeof(Action<int>),closure,method),0);
+        return timer;
+    }
+
     private static PatrolMoveAI? previousAi;
     [HarmonyPatch(typeof(BattleManager),"Again")]
     private static class RetryAiOrder
@@ -103,6 +118,7 @@ internal static class HeroEndgameTest
             {
                 var d=CoopSession.Hero!.Shared;
                 d.CurTaskID=10001;
+                if(HeroEffectMatrixTest.Active) HeroEffectMatrixTest.Prepare(CoopSession.Hero!);
                 return;
             }
             if(Mode is not ("EndHidden" or "EndHiddenCut" or "EndIntroCut")) return;
@@ -393,7 +409,7 @@ internal static class HeroEndgameTest
                         var boss=Boss.Instance;
                         if(Time.realtimeSinceStartup>deadline) throw new TimeoutException("native encounter victory");
                         if(boss && boss.InCombat && !boss.Invincible && !boss.InvincibleStage && boss.CurHP>0 &&
-                            Time.timeScale>0 && Time.realtimeSinceStartup>=nextHit && !AudioMgr.m_EnemyAttackAudios.Any(source=>source && !source.clip))
+                            Time.timeScale>0 && RouteHitReady(nextHit))
                         {
                             nextHit=Time.realtimeSinceStartup+2;
                             boss.Hit(boss.CurHP*3+100,0,999,false,type:DamageType.None);
@@ -402,11 +418,42 @@ internal static class HeroEndgameTest
                     }
                 }
                 yield return Wait("ordinary victory with encounter",()=>camp.Phase==CampPhase.Rewards && pair.Store.Current!.Open?.Phase=="reward",180);
-                run.Rewards.Local(-1);
-                yield return Wait("native camp after encounter",()=>run.CampEntered && !CoopSession.Starting &&
+                var battleScene=run.Scene;
+                PETimer? recycle=null;
+                AudioSource? sound=null;
+                if(room.Host)
+                {
+                    sound=AudioMgr.PlaySound(EnumBind.BossStageFinish,AudioMgr.AudioType.EnemyAttack,false,true);
+                    yield return Wait("native sound loaded before return",()=>sound && sound.clip,12);
+                    Check(AudioMgr.m_EnemyAttackAudios.Contains(sound),"native battle sound in active list");
+                    recycle=DeferAudioRecycle(sound);
+                }
+                var offer=pair.Store.Current!.Open!.Rewards![pair.Store.Index(pair.Local)];
+                var summary=JieSuan_Temp.Instance;
+                yield return Wait("encounter reward summary",()=>summary.gameObject.activeInHierarchy && !summary.CantOprate);
+                Check(summary.Coins.Select(t=>int.Parse(t.text)).SequenceEqual(offer.Breakdown),"encounter reward matches local victory");
+                summary.Close(1);
+                if(offer.Items.Length>0)
+                {
+                    var award=AwardPanel1.Instance;
+                    yield return Wait("encounter reward choices",()=>award.gameObject.activeInHierarchy &&
+                        !award.CantOprate && PersonalBonusChoice.ArtReady(award));
+                    yield return SubmitRouteReward(room,run,-1);
+                }
+                yield return Wait("actors",()=>run.Level==-1 && run.CampEntered && !CoopSession.Starting &&
                     !LoadingPanel.Instance.gameObject.activeInHierarchy && pair.Store.Current!.Open?.Phase=="camp");
-                if(room.Host) Check(!previousAi && !UnityEngine.Object.FindFirstObjectByType<PatrolMoveAI>(),
-                    "normal scene transition destroyed the old chasing spirit");
+                Check(pair.Store.Current!.Open!.Scores.All(s=>s.History.Length==1 && s.History[0].Level==2),
+                    "one Marisa victory each after encounter");
+                if(room.Host)
+                {
+                    Check(!previousAi && !UnityEngine.Object.FindFirstObjectByType<PatrolMoveAI>(),
+                        "normal scene transition destroyed the old chasing spirit");
+                    Check(run.Scene!=battleScene && sound && AudioMgr.m_EnemyAttackAudios.Contains(sound!),
+                        "pending sound crossed scene boundary");
+                    recycle!.Update();
+                    Check(sound && sound!.mute && !sound.clip && !AudioMgr.m_EnemyAttackAudios.Contains(sound),
+                        "native sound returned to pool after scene change");
+                }
                 Mark("encounter-camp-"+room.Host);
                 yield return Wait("both returned from encounter",()=>Seen("encounter-camp-"+!room.Host));
                 if(!room.Host) Plugin.Instance.LeaveRoom();
@@ -576,6 +623,7 @@ internal static class HeroEndgameTest
             {
                 run.Shared.重开次数=hidden?0:1;
                 foreach(var actor in ActorContexts.Actors) actor.Player.InvincibleTime=120;
+                if(HeroEffectMatrixTest.Active) HeroEffectMatrixTest.Verify(run,"battle");
                 ActorContexts.Actors[1].Player.San值=100;
                 Check(ActorContexts.Actors[1].Dead && !ActorContexts.Actors[0].Dead,"native SAN death scoped to P2");
             }
@@ -587,6 +635,7 @@ internal static class HeroEndgameTest
             if(room.Host)
             {
                 Check(ActorContexts.Actors[1].Player.CurHP==1,"personal revival one HP");
+                if(HeroEffectMatrixTest.Active) HeroEffectMatrixTest.Verify(run,"revived");
                 Mark("revived");
             }
             yield return Wait("revived",()=>Seen("revived"));
@@ -636,9 +685,11 @@ internal static class HeroEndgameTest
                 {
                     var d=actor.Data;
                     Plugin.Log.LogInfo($"S6 playable P{actor.Id} hp={actor.Player.CurHP} dead={actor.Dead} wallet={d.CoinInner}/{d.CurCoin1} total={d.CoinTotal}/{d.CurTotalCoin1} Q={d.CurEquipSpellCards[0].UniqueID}/{d.QUniID1}:{d.CurEquipSpellCards[0].Times}/{d.QTimes1} E={d.CurEquipSpellCards[1].UniqueID}/{d.EUniID1}:{d.CurEquipSpellCards[1].Times}/{d.ETimes1} props={string.Join(",",d.CurEquipProps.Select(p=>p.UniqueID))}");
-                    Plugin.Log.LogInfo($"S6 growth P{actor.Id} level={actor.Player.CurLevel}/{d.CurLevelSave1} exp={actor.Player.CurExp}/{d.CurExp1} rate={actor.Player.ExpRate} fragment={actor.Player.SnowflakeFragment}/{d.CurHpClip1}");
+                    var init=HeroTwoBattlesTest.InitialExperience[actor.Id-1];
+                    Plugin.Log.LogInfo($"S6 growth P{actor.Id} level={actor.Player.CurLevel}/{d.CurLevelSave1} exp={actor.Player.CurExp}/{d.CurExp1} initRate={init.Rate} rate={actor.Player.ExpRate} fragment={actor.Player.SnowflakeFragment}/{d.CurHpClip1}");
                     Check(actor.Player.CurLevel==d.CurLevelSave1 && actor.Player.SnowflakeFragment==d.CurHpClip1 &&
-                        Mathf.Approximately(actor.Player.CurExp,actor.Player.CurLevel>=actor.Player.MaxLevel?0:d.CurExp1*actor.Player.ExpRate),
+                        init.Instance==actor.Player.GetInstanceID() && Mathf.Approximately(init.Input,d.CurExp1) &&
+                        Mathf.Approximately(actor.Player.CurExp,init.Capped?0:d.CurExp1*init.Rate),
                         "native retry growth and fragment restoration P"+actor.Id);
                     Check(!actor.Dead && d.CoinInner==d.CurCoin1 && d.CoinTotal==d.CurTotalCoin1 &&
                         d.CurEquipSpellCards[0].UniqueID==d.QUniID1 && d.CurEquipSpellCards[1].UniqueID==d.EUniID1 &&
@@ -650,6 +701,7 @@ internal static class HeroEndgameTest
                     yield return Wait("same encounter rebuilt",()=>UnityEngine.Object.FindFirstObjectByType<PatrolMoveAI>()!=null);
                     var rebuilt=UnityEngine.Object.FindFirstObjectByType<PatrolMoveAI>();
                     Check(!previousAi && run.Shared.CurData3==1,"same native encounter rebuilt after the old tracker was destroyed");
+                    if(HeroEffectMatrixTest.Active) HeroEffectMatrixTest.Verify(run,"retry");
                     Plugin.Log.LogInfo($"S6 rebuilt AI id={rebuilt.GetInstanceID()} frame={Time.frameCount}");
                 }
                 Check(run.Personal(2).CoinOut==permanent && run.Personal(2).Knapsack.Contains(119) &&

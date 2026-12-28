@@ -30,6 +30,8 @@ internal sealed class EncounterUI : MonoBehaviour
     private readonly List<(GameObject Root,GameObject Bg,GameObject Arrow,TransText Text,int Value)> stages=new();
     private int stageCount;
     internal bool Built;
+    private bool CanInteract=>this && Built && Instance==this && NetworkSession.Instance==session &&
+        !session.InBattle && session.Lobby.Selecting;
     private static GameObject? cover;
     // The clipboard loads asynchronously; without a cover the original UI shows through for a
     // few frames (a green copy of the Boss page), which reads as a stray window.
@@ -75,7 +77,7 @@ internal sealed class EncounterUI : MonoBehaviour
         var page=Instance;Instance=null;
         if(!page) return;
         page!.Unsubscribe();
-        if(EventSystem.current?.currentSelectedGameObject is GameObject selected && selected.transform.IsChildOf(page.transform))
+        if(EventSystem.current && EventSystem.current.currentSelectedGameObject is GameObject selected && selected && selected.transform.IsChildOf(page.transform))
             EventSystem.current.SetSelectedGameObject(null);
         page.gameObject.SetActive(false);
         if(!page.Built) Object.Destroy(page.gameObject);
@@ -89,6 +91,7 @@ internal sealed class EncounterUI : MonoBehaviour
     }
     private void OnDestroy()
     {
+        Unsubscribe();
         if(prefabLoad.IsValid()) Addressables.Release(prefabLoad);
     }
     private void Open()
@@ -130,7 +133,7 @@ internal sealed class EncounterUI : MonoBehaviour
         // Same second async boundary as the equipment book: the page can be replaced while this frame
         // is pending, and every call below touches the now-destroyed clone. Abort is token-guarded, so
         // a superseded build cannot clear the current generation's loading flag or reveal a stale page.
-        if(token!=generation || Instance!=controller) {Abort(token);yield break;}
+        if(token!=generation || Instance!=controller || !controller) {AbortLoad(network,token);yield break;}
         NativeLobbyPage.Reveal(root);cached=controller;controller.Open();loading=false;Uncover();
 #if THOIFNET_TEST
         if(Plugin.Isolated) EquipmentUI.DiagnosticsView(root,"encounter-hierarchy.json");
@@ -177,6 +180,8 @@ internal sealed class EncounterUI : MonoBehaviour
     }
     private void Choose(EncounterSelection value)
     {
+        // Depart changes Selecting before the next tick hides this page.
+        if(!CanInteract) return;
         if(!session.Host) {Plugin.Instance.Status="关卡由房主选择";return;}
         session.Lobby.SelectEncounter(value);
         if(revision!=session.Lobby.Revision) Refresh();
@@ -214,6 +219,7 @@ internal sealed class EncounterUI : MonoBehaviour
             stages.Add((root,original.Bg,original.Arrow,original.Text,stage));
             NativeLobbyPage.Bind(root,()=>
             {
+                if(!CanInteract || index>=stageCount) return;
                 var old=session.Lobby.Encounter;
                 Choose(new EncounterSelection(old.Boss,old.Challenge,stages[index].Value));
             },()=>Focus(root));
@@ -232,11 +238,13 @@ internal sealed class EncounterUI : MonoBehaviour
     }
     private void Focus(GameObject target)
     {
+        if(!CanInteract || !target || !target.activeInHierarchy) return;
         var boss=bosses.FindIndex(e=>e.Root==target);column=boss>=0?1:0;index=boss>=0?boss:stages.FindIndex(e=>e.Root==target);
+        departFocus=false;
         foreach(var entry in bosses) entry.Arrow.SetActive(entry.Root==target);
         foreach(var entry in stages) entry.Arrow.SetActive(entry.Root==target);
     }
-    private void Confirm() {if(session.Host) session.Lobby.EnterEquipment();}
+    private void Confirm() {if(CanInteract && session.Host) session.Lobby.EnterEquipment();}
     private void Subscribe()
     {
         InputMgr.StartD+=KeyboardBack;InputMgr.EastD+=Back;InputMgr.SouthD+=Activate;InputMgr.WestD+=Challenge;InputMgr.HAction+=Horizontal;InputMgr.VAction+=Vertical;InputMgr.HActionLong+=Horizontal;InputMgr.VActionLong+=Vertical;subscribed=true;
@@ -245,13 +253,15 @@ internal sealed class EncounterUI : MonoBehaviour
     {
         if(!subscribed) return;subscribed=false;InputMgr.StartD-=KeyboardBack;InputMgr.EastD-=Back;InputMgr.SouthD-=Activate;InputMgr.WestD-=Challenge;InputMgr.HAction-=Horizontal;InputMgr.VAction-=Vertical;InputMgr.HActionLong-=Horizontal;InputMgr.VActionLong-=Vertical;
     }
-    private void Back(float value) {if(CoopSession.CampOverlay) session.RequestCampReturn();}
+    private void Back(float value) {if(CanInteract && CoopSession.CampOverlay) session.RequestCampReturn();}
     private void KeyboardBack(float value) {if(InputMgr.IsKeyboard) Back(value);}
-    private void Challenge(float value) {if(view.ChallengeMode.interactable) ToggleChallenge(!session.Lobby.Encounter.Challenge);}
-    private void Horizontal(int dir) {if(dir!=0) {column=dir>0?1:0;index=0;departFocus=false;}}
+    private void Challenge(float value) {if(CanInteract && view.ChallengeMode.interactable) ToggleChallenge(!session.Lobby.Encounter.Challenge);}
+    private void Horizontal(int dir) {if(CanInteract && dir!=0) {column=dir>0?1:0;index=0;departFocus=false;}}
     private void Vertical(int dir)
     {
-        if(dir==0) return;var count=column==1?bosses.Count:stageCount;
+        if(!CanInteract || dir==0) return;
+        var count=column==1?bosses.Count:stageCount;
+        if(count==0) return;
         if(departFocus) {departFocus=false;index=Math.Max(0,count-1);return;}
         if(dir<0 && index>=count-1) {departFocus=true;view.Depart.GetComponent<NativeLobbyClick>().OnPointerEnter(null!);return;}
         index=(index-dir+count)%count;
@@ -262,9 +272,9 @@ internal sealed class EncounterUI : MonoBehaviour
         // InputMgr delegates can still fire after the page was torn down (leaving a battle rebuilds
         // the room and the old rows are destroyed first). Touching a destroyed row threw a
         // NullReferenceException from inside the input callback.
-        if(this==null || !Built) return;
+        if(!CanInteract) return;
         if(departFocus) {Confirm();return;}
-        if(index>=(column==1?bosses.Count:stageCount)) return;
+        if(index<0 || index>=(column==1?bosses.Count:stageCount)) return;
         var row=column==1?bosses[index].Root:stages[index].Root;
         if(row==null) return;
         var click=row.GetComponent<NativeLobbyClick>();

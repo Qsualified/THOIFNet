@@ -13,7 +13,9 @@ namespace THOIFNet;
 internal static class HeroTwoBattlesTest
 {
     private static bool holdVictory;
-    private static float diedAt, survivorHp, initializationInput, initializationRate;
+    private static float diedAt, survivorHp;
+    internal static readonly (int Instance, float Input, float Rate, bool Capped)[] InitialExperience =
+        new (int, float, float, bool)[2];
     private static int down;
     private static string Mode=>Environment.GetEnvironmentVariable("THOIFNET_CAMP_STOP");
 
@@ -73,12 +75,40 @@ internal static class HeroTwoBattlesTest
         Check(AudioListener.volume==0,"isolated audio muted");
         bool battleView=step.StartsWith("fight",StringComparison.Ordinal) || step.StartsWith("battle-",StringComparison.Ordinal) ||
             step.StartsWith("route-",StringComparison.Ordinal) && CoopSession.Hero?.Camp.Phase==CampPhase.Fighting;
-        if (battleView)
+        bool dark=false;
+        if(Mode=="Route" && (battleView || step.StartsWith("retry-",StringComparison.Ordinal)))
+        {
+            // On retry the guest need not receive a second encounter tip. Compare its
+            // replicated state to the native controller selected by the host.
+            string tag="hud-"+room.Epoch;
+            if(room.Host)
+            {
+                int row=CoopSession.Hero!.Shared.CurData3;
+                var rows=HoreModeSettings.Instance.Data3s;
+                if(row>=0 && row<rows.Count && rows[row].EventPrefab &&
+                    rows[row].EventPrefab.GetComponent<BattleEvent2>()) Mark(tag+"-dark");
+                Mark(tag+"-ready");
+            }
+            else yield return Wait("host encounter type",()=>Seen(tag+"-ready"),15);
+            dark=Seen(tag+"-dark");
+        }
+        if(dark)
+        {
+            var battle=BattlePanel.Instance;
+            var groups=battle.GetComponents<CanvasGroup>();
+            yield return Wait("dark encounter hides HUD",()=>room.World.Hud.EncounterDark &&
+                (!battle.gameObject.activeInHierarchy || groups.Any(g=>g.alpha<.01f)) &&
+                (!CoopHud.HealthRoot || !CoopHud.HealthRoot!.gameObject.activeInHierarchy) &&
+                (!CoopHud.HeroWallet || !CoopHud.HeroWallet!.gameObject.activeInHierarchy),15);
+            Check(!room.Host || BattleEvent2.m_Go && !battle.ShowUI,"dark encounter hid battle HUD "+step);
+        }
+        else if(battleView)
         {
             var nativeGroups=BattlePanel.Instance.GetComponents<CanvasGroup>();
-            yield return Wait("native HUD fade complete",()=>nativeGroups.All(g=>g.alpha>.99f));
+            yield return Wait("native HUD fade complete",()=>!room.World.Hud.EncounterDark &&
+                nativeGroups.All(g=>g.alpha>.99f));
         }
-        if (!room.Host && battleView)
+        if (!room.Host && battleView && !dark)
         {
             var panel=BattlePanel.Instance.PropItem.transform;
             yield return Wait("visible guest item icons",()=>panel.GetComponentsInChildren<UnityEngine.UI.Image>()
@@ -209,10 +239,11 @@ internal static class HeroTwoBattlesTest
         private static void RestoreExp(Player player,float value)
         {
             // Passives may change ExpRate after Player.Init, before the playable HUD frame.
-            if (Enabled && ActorContexts.Resolve(player)?.Id==1)
+            if (Enabled && ActorContexts.Resolve(player) is { Id: 1 or 2 } actor)
             {
-                initializationInput=value; initializationRate=player.ExpRate;
-                Plugin.Log.LogInfo($"S4 native experience setter P1 input={value} rate={initializationRate}");
+                var rate=player.ExpRate;
+                InitialExperience[actor.Id-1]=(player.GetInstanceID(),value,rate,player.CurLevel>=player.MaxLevel);
+                Plugin.Log.LogInfo($"S4 native experience setter P{actor.Id} input={value} rate={rate}");
             }
             player.CurExp=value;
         }
@@ -260,6 +291,7 @@ internal static class HeroTwoBattlesTest
                     Growth("return-camp");
                     var first=ActorContexts.Actors[0]; var second=ActorContexts.Actors[1];
                     campExp=first.Player.CurExp;
+                    var (_,initializationInput,initializationRate,_)=InitialExperience[0];
                     Check(Mathf.Approximately(initializationInput,beforeCamp) && Mathf.Approximately(campExp,beforeCamp*initializationRate) && second.Player.CurExp==0 && second.Data.HeroExp==19,"native camp experience per owner");
                     Check(run.Shared.Out.Count==1 && run.Personal(2).Out.Count==1,"return history once");
                 }
@@ -337,6 +369,7 @@ internal static class HeroTwoBattlesTest
                 {
                     var first=ActorContexts.Actors[0]; var second=ActorContexts.Actors[1];
                     // The playable-frame retry snapshot contains the post-initialization value.
+                    var (_,initializationInput,initializationRate,_)=InitialExperience[0];
                     var expectedExp=campExp*initializationRate;
                     Plugin.Log.LogInfo($"S8 second battle exp input={initializationInput} rate={initializationRate} retry={first.Data.CurExp1}/{second.Data.CurExp1} live={first.Player.CurExp}/{second.Player.CurExp}");
                     Check(Mathf.Approximately(first.Data.CurExp1,expectedExp) && Mathf.Approximately(initializationInput,campExp) && Mathf.Approximately(first.Player.CurExp,expectedExp) &&

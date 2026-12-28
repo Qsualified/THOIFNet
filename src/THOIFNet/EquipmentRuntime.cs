@@ -22,6 +22,7 @@ internal static class EquipmentVisuals
     internal static readonly Dictionary<string,Sprite> Sprites=new Dictionary<string,Sprite>(StringComparer.Ordinal);
     internal static readonly HashSet<string> RewardKeys=new HashSet<string>();
     internal static PlayerLaserEmitter[] PlayerLasers { get; private set; } = Array.Empty<PlayerLaserEmitter>();
+    internal static GameObject? PlayerTemplate { get; private set; }
     private static readonly Dictionary<(int Actor,string Key),int> spawned=new Dictionary<(int,string),int>();
     internal static int HeldResources=>handles.Count;
     internal static object Report=>new {HeldResources=handles.Count,Preloaded=prefabs.Count,Spawns=spawned.Select(p=>new {p.Key.Actor,p.Key.Key,Count=p.Value}).ToArray()};
@@ -102,6 +103,7 @@ internal static class EquipmentVisuals
     {
         prefabs.Clear();names.Clear();RewardKeys.Clear();Sprites.Clear();spawned.Clear();
         PlayerLasers=Array.Empty<PlayerLaserEmitter>();
+        PlayerTemplate=null;
     }
     internal static void Cache(string key,GameObject prefab)
     {
@@ -135,6 +137,7 @@ internal static class EquipmentVisuals
     }
     internal static void RegisterPlayerLasers(GameObject playerPrefab)
     {
+        PlayerTemplate=playerPrefab;
         var lasers=PlayerLasers=playerPrefab.GetComponentsInChildren<PlayerLaserEmitter>(true);
         for(var i=0;i<lasers.Length;i++) if(lasers[i].Prefab!=null) Cache("laser/"+i,lasers[i].Prefab);
         var hits=playerPrefab.GetComponentsInChildren<PlayerJG>(true);
@@ -249,19 +252,79 @@ internal static class SupplySpawnPatch
             HeroDualCombatSync.CastSupply();
             return false;
         }
-        if(CoopSession.Host) Spawn(ActorContexts.Current!,NetworkSession.Instance!.Epoch,path);
+        if(CoopSession.Host && NetworkSession.Instance is {} room)
+        {
+            var caster=ActorContexts.Current ?? ActorContexts.Resolve(Player.Instance);
+            if(caster is {CanSample:true,Dead:false}) Spawn(caster,room,path);
+        }
         return false;
     }
-    private static async void Spawn(CoopActor actor,uint epoch,string key)
+    private static async void Spawn(CoopActor actor,NetworkSession room,string key)
     {
-        var prefab=(await BaseSingleTon<AssetManager>.Instance.LoadAssetAsync<GameObject>(DataMgr.AssetPathDic[key])).Result;
-        if(NetworkSession.Instance==null || NetworkSession.Instance.Epoch!=epoch || actor.Player==null || actor.Dead) return;
+        var epoch=room.Epoch;
+        var load=await BaseSingleTon<AssetManager>.Instance.LoadAssetAsync<GameObject>(DataMgr.AssetPathDic[key]);
+        // A different room can reuse the same epoch while the old Player awaits OnDestroy.
+        if(NetworkSession.Instance!=room || room.Epoch!=epoch || !room.WorldActive ||
+            !actor.CanSample || actor.Dead || !ActorContexts.Actors.Contains(actor)) return;
+        if(!load.IsValid() || load.Status!=AsyncOperationStatus.Succeeded || !load.Result) return;
         using(actor.Enter())
         {
-            var clone=EquipmentVisuals.Spawn(prefab);
-            clone.transform.position=new Vector3(Player.Heart.position.x,clone.transform.position.y,0);
+            if(!Player.Heart) return;
+            var x=Player.Heart.position.x;
+            var clone=EquipmentVisuals.Spawn(load.Result);
+            clone.transform.position=new Vector3(x,clone.transform.position.y,0);
         }
     }
+}
+
+// Hot props and aromas can register a buff without an inventory Prop. Only
+// a formula that actually reads Prop.Times requires that instance.
+[HarmonyPatch(typeof(BuffEffectProperty),nameof(BuffEffectProperty.OnCalc))]
+internal static class HeroItemCountEffect
+{
+    private static bool Prefix(BuffEffectProperty __instance,string ___m_Value) =>
+        !CoopSession.HeroHooksActive || !string.IsNullOrEmpty(___m_Value) &&
+        (__instance.BaseBuff?.Prop!=null || !___m_Value.Contains("[次数]"));
+}
+
+// Hero players have independent Save3 unique ID counters. CommonBuff waits on
+// GameManager, then broadcasts only an integer that another owner can also hold.
+[HarmonyPatch]
+internal static class TimedBuffExpiry
+{
+    private static IBuffOwner? expiringOwner;
+
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(CommonBuff), nameof(CommonBuff.OnAdd))]
+    private static void Track(CommonBuff __instance, ref IEnumerator __result)
+    {
+        if (CoopSession.Active && !CoopSession.Movement && NetworkSession.Instance is { } room)
+            __result = Wait(__result, __instance, room, room.Epoch);
+    }
+
+    private static IEnumerator Wait(IEnumerator native, CommonBuff buff, NetworkSession room, uint epoch)
+    {
+        // Keep the original OnAdd and its scaled wait. Mark only the synchronous
+        // dispatch after the wait, never calls made while adding the effect.
+        if (!native.MoveNext()) yield break;
+        yield return native.Current;
+        if (room!=NetworkSession.Instance || epoch!=room.Epoch || !buff.Owner.Mono) yield break;
+        Dispatch(buff.Owner, () => native.MoveNext());
+    }
+
+    // OnBuffRemoved also dispatches each linked child by ID. Keep the same
+    // source through those nested removals, including a deferred revival.
+    internal static void Dispatch(IBuffOwner owner, Action remove)
+    {
+        var previous=expiringOwner;
+        try { expiringOwner=owner; remove(); }
+        finally { expiringOwner=previous; }
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(BuffContainer), "OnBuffRemoved")]
+    internal static bool Matches(BuffContainer __instance) =>
+        expiringOwner is null || ReferenceEquals(ActorContexts.BuffOwner(__instance), expiringOwner);
 }
 
 [HarmonyPatch]
@@ -301,7 +364,7 @@ internal static class BuffEventPatch
         // remove the same native delegate even if this pool loan now belongs to P1.
         if(__1.Target is Bullet && NetworkSession.Instance?.Pilot is {OutputPilot:true}) return;
 #endif
-        var owner=ActorContexts.Resolve(__1.Target)??ActorContexts.Current;
+        var owner=ActorContexts.EventOwner(__1.Target);
         if(owner==null) return;
         var key = (__instance, __0, owner, __1);
         bool removing = __originalMethod.Name == nameof(EventManager.UnRegisterEvent);
@@ -309,14 +372,27 @@ internal static class BuffEventPatch
         {
             if(removing) return;
             var original=__1;
+            bool endCondition=original.Target is BaseBuff && original.Method.Name.StartsWith("OnEvent",StringComparison.Ordinal);
             registration.Callback=args=>{
-                if(owner.Player==null || (ActorContexts.Current!=null && ActorContexts.Current!=owner)) return;
+                if(owner.Destroying || !owner.Player || (ActorContexts.Current!=null && ActorContexts.Current!=owner)) return;
+                if(original.Target is UnityEngine.Object target && !target) return;
+                // A configured removeEvent is evaluated once. Let the native
+                // listener check the event now, then defer only its removal.
+                if(endCondition && original.Target is BaseBuff buff)
+                {
+                    using(owner.Enter()) TimedBuffExpiry.Dispatch(buff.Owner,()=>original(args));
+                    return;
+                }
                 if(owner.Dead)
                 {
                     // Buff expiration is a one-shot event. Deliver only to the
                     // original container once its actor can run removal hooks.
-                    if(removal && HeroDualCombatBridge.DualActive && owner==ActorContexts.Primary)
-                        owner.FinishEffectsOnRevive += () => original(args);
+                    if(removal && original.Target is BuffContainer container &&
+                        (__0!=EventId.BuffRemove || TimedBuffExpiry.Matches(container)))
+                        owner.FinishEffectsOnRevive += () => {
+                            if(ReferenceEquals(ActorContexts.BuffOwner(container),owner.Player))
+                                TimedBuffExpiry.Dispatch(owner.Player, () => original(args));
+                        };
                     return;
                 }
                 using(owner.Enter()) original(args);

@@ -84,7 +84,6 @@ internal static class SceneEnvironment
 
     internal static void Loaded(Scene scene)
     {
-        CoopSession.CampScene?.Camp.ClearTargetCache();
         if(!CoopSession.Active || !EncounterCatalog.BattleScene(scene)) return;
         var views=new List<Renderer>();var lamps=new List<Light2D>();
         var roots=scene.GetRootGameObjects();
@@ -135,7 +134,8 @@ internal static class SceneEnvironment
             if(rig!=null && !rig.skeletonDataAsset) rig=null;
             rigs[i]=rig;
             animations[i]=SkeletonAnimationIndex.For(rig!=null?rig.skeletonDataAsset.GetSkeletonData(false):null);
-            if(rig!=null && renderer.sharedMaterial.shader.name=="Spine/Skeleton Tint")
+            if(rig!=null && renderer.sharedMaterial && renderer.sharedMaterial.shader &&
+                renderer.sharedMaterial.shader.name=="Spine/Skeleton Tint")
             {
                 tintBlocks[i]=new MaterialPropertyBlock();
                 if(!host) tintBuffers[i]=new PoseBuffer();
@@ -201,7 +201,9 @@ internal static class SceneEnvironment
             if(renderers[i]==null || !(renderers[i] is SpriteRenderer sprite)) continue;
             var asset=sprite.sprite;
             var sent=sentSprites[i]!;
-            if(sent.Name!=null && sent.Asset==asset) continue;
+            // Unity compares a released sprite equal to null. Its last name
+            // still needs a clear on the guest when the asset disappears.
+            if(sent.Name!=null && (asset ? sent.Asset==asset : sent.Name.Length==0)) continue;
             sent.Asset=asset;
             var name=asset!=null?asset.name:"";if(sent.Name==name) continue;
             var bytes=Protocol.EnvironmentSpriteSize(name);
@@ -252,13 +254,19 @@ internal static class SceneEnvironment
                 if(rig!=null)
                 {
                     var track=rig.AnimationState?.GetCurrent(0);
-                    pose.Animation=track!=null?animations[i][track.Animation.Name]:(ushort)0;
-                    pose.AnimationTime=track?.TrackTime??0;pose.Loop=track?.Loop??false;
+                    // Spine inserts an unnumbered <empty> track while fading a scene animation.
+                    if (track?.Animation != null && animations[i].TryGetValue(track.Animation.Name, out pose.Animation))
+                    {
+                        pose.AnimationTime = track.TrackTime;
+                        pose.Loop = track.Loop;
+                    }
                     var tint=tintBlocks[i];pose.Tinted=tint!=null;
                     if(tint!=null)
                     {
                         renderer.GetPropertyBlock(tint);
-                        pose.Tint=Packed(tint.HasProperty(TintColor)?tint.GetColor(TintColor):renderer.sharedMaterial.GetColor(TintColor));
+                        var material=renderer.sharedMaterial;
+                        pose.Tint=Packed(tint.HasProperty(TintColor)?tint.GetColor(TintColor):
+                            material && material.HasProperty(TintColor)?material.GetColor(TintColor):Color.white);
                     }
                 }
             }
@@ -282,8 +290,14 @@ internal static class SceneEnvironment
         }
         for(int i=0;i<lights.Length;i++)
         {
-            var light=lights[i];var color=light.color;
-            var sample=new Vector4(color.r,color.g,color.b,light.intensity);
+            // Keep the original slot when a breakable prop takes its light with it.
+            var light=lights[i];
+            var sample=Vector4.zero;
+            if(light && light.isActiveAndEnabled)
+            {
+                var color=light.color;
+                sample=new Vector4(color.r,color.g,color.b,light.intensity);
+            }
             if(!initial && (serial+(uint)i)%10!=0 && sample.Equals(sentLamps[i])) continue;
             sentLamps[i]=sample;dirtyIndices[dirty++]=(ushort)i;
             if(dirty==dirtyIndices.Length) FlushLamps();
@@ -319,7 +333,9 @@ internal static class SceneEnvironment
                     Protocol.Require(r,7);pose.AnimationId=r.GetUShort();pose.AnimationTime=Protocol.Float(r);pose.Loop=r.GetBool();
                     Protocol.Require(r,1);var tinted=r.GetBool();
                     if(tinted) {Protocol.Require(r,4);tintColor=(Color)new Color32(r.GetByte(),r.GetByte(),r.GetByte(),r.GetByte());}
-                    if(current && (rigs[i]==null || pose.AnimationId>animations[i].Count || tinted!=(tintBlocks[i]!=null))) throw new InvalidDataException("Scene skeleton layout differs");
+                    // Guest enemy cleanup can destroy the component after registration.
+                    // Validate the original slot even when Unity now compares it equal to null.
+                    if(current && (rigs[i] is null || pose.AnimationId>animations[i].Count || tinted!=(tintBlocks[i]!=null))) throw new InvalidDataException("Scene skeleton layout differs");
                 }
             }
             if(current && (ticks[i]==0 || Protocol.Newer(serial,ticks[i]))) {ticks[i]=serial;buffers[i].PushSparse(stamp,pose,.15f);tintBuffers[i]?.PushSparse(stamp,new RenderPose {Color=tintColor},.15f);}
@@ -337,9 +353,10 @@ internal static class SceneEnvironment
                 var color=new Color(Protocol.Float(r),Protocol.Float(r),Protocol.Float(r));var intensity=Protocol.Float(r);
                 if(!current || lampTicks[i]!=0 && !Protocol.Newer(serial,lampTicks[i])) continue;
                 var light=lights[i];
+                lampTicks[i]=serial;
+                if(!light) continue;
                 if(!light.color.Equals(color)) light.color=color;
                 if(light.intensity!=intensity) light.intensity=intensity;
-                lampTicks[i]=serial;
             }
         }
         if(current && count!=0) synchronized=true;
@@ -410,7 +427,7 @@ internal static class SceneEnvironment
             bool scaleChanged=first || !last.Scale.Equals(pose.Scale) || transform.localScale!=pose.Scale;
             if(scaleChanged) transform.localScale=pose.Scale;
             if(first || last.Visible!=pose.Visible || renderer.enabled!=pose.Visible) renderer.enabled=pose.Visible;
-            if(rig!=null)
+            if(rig!=null && rig.skeletonDataAsset && rig.Skeleton!=null && rig.AnimationState!=null)
             {
                 var state=rigPresentation[i]!;
                 ref var applied=ref state.Pose;
@@ -418,6 +435,9 @@ internal static class SceneEnvironment
                 if(pose.Visible && (switched || teleport || network.World.InCamera(renderer)))
                 {
                     var track=rig.AnimationState.GetCurrent(0);
+                    // Disabling a parent can clear Spine's tracks even if
+                    // the two network samples straddling it have the same clip.
+                    if(pose.AnimationId!=0 && track?.Animation?.Name!=animations[i][pose.AnimationId]) switched=true;
                     if(switched)
                     {
                         rig.AnimationState.ClearTracks();
@@ -430,7 +450,7 @@ internal static class SceneEnvironment
                         }
                     }
                     var animationTime=pose.AnimationTime;
-                    var duration=track?.Animation.Duration??0;
+                    var duration=track?.Animation?.Duration??0;
                     if(duration>0) animationTime=pose.Loop?animationTime%duration:Mathf.Min(animationTime,duration);
                     bool reset=teleport || state.Culled || !applied.Visible;
                     if(switched || reset || applied.Loop!=pose.Loop || applied.Color!=pose.Color || WorldReplication.FacingChanged(last,pose) ||
@@ -475,7 +495,7 @@ internal static class SceneEnvironment
                     {
                         if(received.Applied.Length!=0 || sprite.sprite!=null) {sprite.sprite=null;received.Applied="";}
                     }
-                    else if(wanted!=received.Applied)
+                    else if(wanted!=received.Applied || !sprite.sprite)
                     {
                         var asset=FindSprite(wanted);
                         if(asset!=null) {missingSprites.Remove(wanted);sprite.sprite=asset;received.Applied=wanted;}
@@ -491,7 +511,8 @@ internal static class SceneEnvironment
         if(sprite==null) return;
         var name=sprite.name;
         if(registerName) spriteAssets[name]=sprite;
-        if(sprite.texture is { } texture) exactSpriteAssets[(name,texture.name)]=sprite;
+        var texture=sprite.texture;
+        if(texture) exactSpriteAssets[(name,texture.name)]=sprite;
     }
 
     // Preserve the legacy name-only fallback (including its last enumerated match) for
@@ -513,7 +534,7 @@ internal static class SceneEnvironment
         // An exact dialogue miss is a packet error, not a visual that can retry next frame.
         // Check on demand even during the name-only cooldown, without changing its index.
         foreach(var sprite in Resources.FindObjectsOfTypeAll<Sprite>())
-            if(sprite!=null && sprite.name==name && sprite.texture is { } source && source.name==texture)
+            if(sprite!=null && sprite.name==name && sprite.texture is { } source && source && source.name==texture)
             {
                 exactSpriteAssets[(name,texture)]=sprite;
                 return sprite;
@@ -542,8 +563,16 @@ internal static class SceneEnvironment
     {
         foreach(var buffer in buffers) buffer.Clear();
         foreach(var buffer in tintBuffers) buffer?.Clear();
-        foreach(var sprite in receivedSprites)
-            if(sprite!=null) {sprite.Buffer.Clear();sprite.Tick=0;}
+        for(int i=0;i<receivedSprites.Length;i++)
+        {
+            if(receivedSprites[i] is not { } sprite) continue;
+            sprite.Buffer.Clear();
+            sprite.Tick=0;
+            // Again can replace the native image. Keep an existing match
+            // on this renderer when several textures share a sprite name.
+            var asset=renderers[i] is SpriteRenderer renderer && renderer ? renderer.sprite : null;
+            sprite.Applied=asset!=null?asset.name:"";
+        }
         foreach(var sprite in sentSprites)
             if(sprite!=null) {sprite.Asset=null;sprite.Name=null;}
         foreach(var rig in rigPresentation)

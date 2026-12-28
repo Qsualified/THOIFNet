@@ -214,14 +214,64 @@ internal static class TradeBagSlots
     }
 }
 
+// The first two native pools stop after 100 rejected draws. The final pool
+// decrements its index indefinitely when every item is a duplicate or capped.
+[HarmonyPatch(typeof(AwardPanel1),nameof(AwardPanel1.GetItems),
+    new[]{typeof(List<int>),typeof(bool),typeof(List<int>),typeof(List<float>),typeof(List<int>)})]
+internal static class HeroItemDrawLimit
+{
+    private static int Retry(int index,ref int retries)
+    {
+        if (CoopSession.HeroHooksActive && ++retries > 100) return index;
+        return index-1;
+    }
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code,ILGenerator generator)
+    {
+        // Replace only the two index-- operations in the last loop. Leave the
+        // weighted draws, earlier fallback pools and native shop cleanup intact.
+        var ops=code.ToList();
+        int start=ops.FindLastIndex(op=>op.opcode==OpCodes.Ldfld && op.operand is FieldInfo {Name:"weightTotal0"});
+        var retries=generator.DeclareLocal(typeof(int));
+        int patched=0;
+        for (int i=start+1; start>=0 && i<ops.Count; i++)
+        {
+            if (ops[i].opcode!=OpCodes.Sub || ops[i-1].opcode!=OpCodes.Ldc_I4_1) continue;
+            ops[i-1].opcode=OpCodes.Ldloca;
+            ops[i-1].operand=retries;
+            ops[i].opcode=OpCodes.Call;
+            ops[i].operand=AccessTools.Method(typeof(HeroItemDrawLimit),nameof(Retry));
+            patched++;
+        }
+        if (patched!=2) throw new InvalidOperationException("Unexpected AwardPanel1 item retry loop");
+        return ops;
+    }
+}
+
 // Native get-effects can open a second reward after a purchase. Keep its draw on the host,
 // and send the existing AwardPanel to the buyer, even when the other player has one open.
 [HarmonyPatch(typeof(HoreModeSettings),"AA158")]
 internal static class PersonalBonusDraw
 {
-    private static bool Visible(GameObject go)=>!HeroTrade.Delivering && CoopSession.HeroInFlow?.Rewards.DrawingBonus!=true && go.activeInHierarchy;
-    private static bool Showing(GameManager gm,PanelEnum page)=>!HeroTrade.Delivering && CoopSession.HeroInFlow?.Rewards.DrawingBonus!=true && gm.IsShow(page);
-    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
+    private static bool Personal => HeroTrade.Delivering || CoopSession.HeroInFlow?.Rewards.DrawingBonus==true;
+    private static bool Visible(GameObject go)=>!Personal && go.activeInHierarchy;
+    private static bool Showing(GameManager gm,PanelEnum page)=>!Personal && gm.IsShow(page);
+
+    private static bool Prefix(object[] __0)
+    {
+        // Starting aromas, heats and first grants run before a buyer or a
+        // reward panel exists. Their pools can be exhausted as well.
+        if(!CoopSession.HeroHooksActive || __0.Length<2 || __0[1]?.ToString()!="药品") return true;
+        // AA158 keeps rolling these four medicines until one is below its cap.
+        var shop=BaseSingleTon<ConfigManager>.Instance.cfgShopItem;
+        foreach(int id in new[]{429,430,449,442})
+            if(DataMgr.GetItemCount(id)<shop[id].maxCount) return true;
+        return false;
+    }
+
+    private static bool UseDraw(List<RowCfgShopItem> rows) => !CoopSession.HeroHooksActive || rows is { Count: >0 };
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code,ILGenerator generator)
     {
         foreach(var op in code)
         {
@@ -230,6 +280,23 @@ internal static class PersonalBonusDraw
             if(op.Calls(AccessTools.Method(typeof(GameManager),nameof(GameManager.IsShow),new[]{typeof(PanelEnum)})))
             {op.opcode=OpCodes.Call;op.operand=AccessTools.Method(typeof(PersonalBonusDraw),nameof(Showing));}
             yield return op;
+            // Each of the three native item draws reads rows[0] before InitItem.
+            // An exhausted bonus returns null like the normal end of AA158.
+            if(op.operand is MethodInfo draw && draw.DeclaringType==typeof(AwardPanel1) &&
+                draw.Name==nameof(AwardPanel1.GetItems) && draw.ReturnType==typeof(List<RowCfgShopItem>))
+            {
+                var next=generator.DefineLabel();
+                yield return new CodeInstruction(OpCodes.Dup);
+                yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(PersonalBonusDraw),nameof(UseDraw)));
+                yield return new CodeInstruction(OpCodes.Brtrue,next);
+                yield return new CodeInstruction(OpCodes.Pop);
+                yield return new CodeInstruction(OpCodes.Ldnull);
+                yield return new CodeInstruction(OpCodes.Ret);
+                var resume=new CodeInstruction(OpCodes.Nop);
+                var labels=AccessTools.Field(typeof(CodeInstruction),"labels");
+                ((System.Collections.IList)labels.GetValue(resume)).Add(next);
+                yield return resume;
+            }
         }
     }
 }
@@ -253,12 +320,35 @@ internal static class PersonalBonusChoice
     {
         foreach(var name in new[]{"Take","Sell","All"}) yield return AccessTools.Method(typeof(AwardPanel1),name);
     }
-    internal static bool ArtReady(AwardPanel1 panel)=>panel.ItemParent.Cast<Transform>().Where(card=>card.gameObject.activeInHierarchy)
-        .All(card=>card.Find("名字").GetComponent<Image>().enabled && card.Find("图标").GetComponent<Image>().enabled);
-
-    private static bool Prefix(MethodBase __originalMethod,object[] __args)
+    internal static bool ArtReady(AwardPanel1 panel)
     {
-        if(CoopSession.HeroHooksActive && !ArtReady(AwardPanel1.Instance)) return false;
+        if (!panel || !panel.gameObject.activeInHierarchy || !panel.ItemParent) return false;
+        foreach (Transform card in panel.ItemParent)
+        {
+            if (!card) return false;
+            if (!card.gameObject.activeInHierarchy) continue;
+            var name=card.Find("名字");
+            var icon=card.Find("图标");
+            if (!name || !icon || !name.TryGetComponent<Image>(out var label) || !label.enabled ||
+                !icon.TryGetComponent<Image>(out var image) || !image.enabled) return false;
+        }
+        return true;
+    }
+
+    private static bool Prefix(AwardPanel1 __instance,MethodBase __originalMethod,object[] __args)
+    {
+        if (CoopSession.HeroHooksActive)
+        {
+            // A queued click may outlive its panel. The Instance getter would create a new one.
+            if (__instance!=AwardPanel1.m_Instance || !ArtReady(__instance) || __instance.CantOprate || __instance.HideDuration)
+                return false;
+            if (__originalMethod.Name=="Take")
+            {
+                int index=(int)__args[0];
+                if (index<0 || index>=__instance.ItemParent.childCount ||
+                    !__instance.ItemParent.GetChild(index).gameObject.activeInHierarchy) return false;
+            }
+        }
         if(CoopSession.HeroInFlow?.Camp.Phase==CampPhase.Rewards)
         {
             CoopSession.RequireHeroFlow().Rewards.Pick(__originalMethod.Name switch

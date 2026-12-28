@@ -31,7 +31,7 @@ internal sealed partial class HeroTrade
     internal void AddPrize(IEnumerable<RowCfgShopItem> rows)=>prizes[ActorContexts.Current!.Id-1].Enqueue(rows.Select(r=>r.id).ToArray());
     private bool prizeVisible;
     private NewPanelBase? guestClosing;
-    private GameObject? serviceWallet;
+    private GameObject? serviceWallet,serviceHealth;
     private bool pending;
     private int pendingHostPurchase;
     private (FuKaDaoJuPanel Panel,PlayerData Data,List<Prop> Cards,List<Prop> Props)? beforeOuterBag;
@@ -44,6 +44,15 @@ internal sealed partial class HeroTrade
     internal uint LocalRevision=>revisions[Local];
     internal bool Rendering { get; private set; }
     internal TradePage LocalPage=>displayed;
+    private bool introShop;
+
+    internal void AdoptIntroShop()
+    {
+        if (Rendering || displayed != TradePage.None || pages[0] != TradePage.None) return;
+        introShop = true;
+        pages[0] = displayed = TradePage.Outer;
+    }
+
     internal int BusyMask=>(pages[0]==TradePage.None?0:1)|(pages[1]==TradePage.None?0:2);
     private static HeroRun Run=>CoopSession.RequireHeroFlow();
     private static NetworkSession Room=>NetworkSession.Instance!;
@@ -57,6 +66,8 @@ internal sealed partial class HeroTrade
 
     internal bool Input(NetworkSession room)
     {
+        if (greeting && (InteractPressed || UnityEngine.Input.GetKeyDown(KeyCode.Space) ||
+            UnityEngine.Input.GetKeyDown(KeyCode.Return))) AdvanceGreeting();
         if (pending || displayed!=TradePage.None) return true;
         if (!room.Host && InteractPressed && Run.Camp.GuestOutline>=0 && Run.Camp.GuestOutline!=CampCompass.Id && !Run.Camp.GuestNearLift)
         { Request(TradeOp.Open,Run.Camp.GuestOutline); return true; }
@@ -76,7 +87,8 @@ internal sealed partial class HeroTrade
     }
     internal void Request(TradeOp op,int arg=0,int[]? cards=null)
     {
-        if (Rendering || Awaiting || Run.Leaving || Plugin.Instance.LeavingRoom) return;
+        if (Rendering || Awaiting || Plugin.Instance.LeavingRoom || CoopSession.HeroInFlow?.Trade!=this ||
+            Run.Leaving || NetworkSession.Instance is not { Connected:true }) return;
         if (Room.Host) Act(1,revisions[0],op,arg,cards);
         else
         {
@@ -128,12 +140,20 @@ internal sealed partial class HeroTrade
     }
 
     internal void Act(int actor,uint revision,TradeOp op,int arg,int[]? cards=null)
+        =>ApplyTrade(actor,revision,op,arg,cards,null);
+
+    private void ApplyTrade(int actor,uint revision,TradeOp op,int arg,int[]? cards,Opening? arrived)
     {
         var camp=Run.Camp;
         if (!Room.Connected || Run.Leaving || Plugin.Instance.LeavingRoom) return;
         int i=actor-1;
+        // Scripted ShopOut holds the intro until its native close callback.
+        // Keep P2 locked while P1 uses the same purchase journal as usual.
+        bool inIntroShop = introShop && actor == 1 && Room.Host &&
+            pages[0] is TradePage.Outer or TradePage.OuterBag;
         if (camp.Phase!=CampPhase.Free || camp.CompassPending || Run.Level!=-1 || !Run.CampEntered || CoopSession.Starting ||
-            ActorContexts.Actors.Count!=2 || !ActorContexts.Actors[1].Ready || ActorContexts.Actors[i].Dead)
+            ActorContexts.Actors.Count!=2 || (!ActorContexts.Actors[1].Ready && !inIntroShop) ||
+            !ActorContexts.Actors[i].CanSample || ActorContexts.Actors[i].Dead)
         {
             // A guest can finish loading before the host's second actor. Release that request
             // without rendering an uninitialized wallet or replaying the input later.
@@ -152,13 +172,31 @@ internal sealed partial class HeroTrade
             bool obtainedGem=d.得到过宝石;
             HeroMeta? purchase=null;
             bool accepted=true;
-            if (op==TradeOp.Equip && replacement[i]!=null && arg is 0 or 1)
+            if (openings[i] is { } opening)
+            {
+                // Only the host can finish the approach. A second Open or a delayed
+                // option from a previous page cannot spend or open the station twice.
+                if (op==TradeOp.Use && opening.CanAdvance) opening.Advance=true;
+                if (arrived!=opening && op!=TradeOp.Close) { Publish(actor);return; }
+                openings[i]=null;
+                pages[i]=TradePage.None;
+                if (arrived==opening && op==TradeOp.Open)
+                {
+                    if (Merchant(opening.Id))
+                    {
+                        pages[i]=d.Out.Count==0?TradePage.Outer:TradePage.Inner;
+                        if (pages[i]==TradePage.Inner && !d.AreadyRefresh) Roll(d,true);
+                    }
+                    else OpenService(i,d,opening.Npc);
+                }
+            }
+            else if (op==TradeOp.Equip && replacement[i]!=null && arg is 0 or 1)
             {
                 var item=replacement[i]!;
-                if (arg==1)
+                if (arg==1 && d.CurKnapsack.Contains(item))
                 {
-                    int slot=item.ID>=30?2:d.CurEquipSpellCards[0].ID<0?0:1;
-                    d.CurEquipSpellCards[slot]=item;
+                    if (item.ID>=30) d.CurEquipSpellCards[2]=item;
+                    else SecretDoorLoadout.AutoEquip(d,item);
                 }
                 replacement[i]=null;
             }
@@ -182,19 +220,16 @@ internal sealed partial class HeroTrade
                     settings.CoinInner+=(int)((settings.SellBase+rows.Length*settings.SellPerItem)*d.局内代币获取倍率*d.放弃物品奖励倍率);
                 }
             }
-            else if (op==TradeOp.Open && page==TradePage.None && (camp.Bags&(1<<i))==0 && HeroCamp.Target(owner,arg,tradeOnly:true) is InteractableObject npc)
+            else if (op==TradeOp.Open && page==TradePage.None && (camp.Bags&(1<<i))==0 &&
+                CanApproach(owner) &&
+                HeroCamp.Target(owner,arg,tradeOnly:true) is InteractableObject npc && npc.isActiveAndEnabled)
             {
                 camp.Act(actor,CampAction.Cancel);
-                if (Merchant(NpcId(npc)))
-                {
-                    pages[i]=d.Out.Count==0?TradePage.Outer:TradePage.Inner;
-                    if (pages[i]==TradePage.Inner && !d.AreadyRefresh) Roll(d,true);
-                }
-                else OpenService(i,d,npc);
-                if (pages[i]!=TradePage.None) Player.StateDic[State.Static].OnEnter();
+                if (NpcId(npc)==4000) OpenService(i,d,npc);
+                else BeginOpening(i,npc);
             }
-            else if (services[i] && (op is TradeOp.Use or TradeOp.Refresh) &&
-                HeroCamp.Target(owner,NpcId(services[i]!),tradeOnly:true)!=services[i])
+            else if (services[i] is not null && (op is TradeOp.Use or TradeOp.Refresh) &&
+                (!services[i] || HeroCamp.Target(owner,NpcId(services[i]!),tradeOnly:true)!=services[i]))
                 pages[i]=TradePage.None;
             else if (page==TradePage.Aroma && (op==TradeOp.Refresh || op==TradeOp.Use))
                 AromaPurchase(d,op,arg);
@@ -261,7 +296,7 @@ internal sealed partial class HeroTrade
             }
             else if (page==TradePage.Outer && (op==TradeOp.Upgrade || op==TradeOp.Buy))
                 purchase=Purchase(op,arg,d);
-            if(ReadyToMerge(i,d)) MergeGems(i);
+            if(openings[i]==null && ReadyToMerge(i,d)) MergeGems(i);
             if (purchase!=null || d.CoinOut!=permanentCoins || unlocked!=d.Unlock.Count || obtainedGem!=d.得到过宝石)
             {
                 if (!Room.SaveHeroPurchase(actor,revisions[i],purchase??HeroPairSession.Native(d))) return;
@@ -270,10 +305,25 @@ internal sealed partial class HeroTrade
             }
             if (accepted && (op==TradeOp.Use || op==TradeOp.TakePrize || op==TradeOp.SellPrize || op==TradeOp.Equip) && page is >=TradePage.Service and <TradePage.Aroma && prizes[i].Count==0 && replacement[i]==null && prompts[i]==0)
                 pages[i]=TradePage.None;
+            // Leave the sale page before showing its station animation. The
+            // queued prize is still owned and delivered by the same transaction.
+            if(op==TradeOp.Use && page is TradePage.Exchange or TradePage.Sacrifice && prizes[i].Count>0)
+                pages[i]=TradePage.Service;
+            if(pages[i]==TradePage.None && cues[i] is {Pointer.Length:>0} wheel)
+            {
+                pages[i]=TradePage.Service;
+                wheelEnds[i]=Time.time+wheel.Hold;
+            }
             if (pages[i]==TradePage.None && page!=TradePage.None)
             {
+                wheelEnds[i]=0;
                 EndService(i);
-                Player.StateDic[State.Normal].OnEnter();
+                if (inIntroShop) introShop = false;
+                else
+                {
+                    if(customers[i] is not null) ReleaseInteraction(i);
+                    Player.StateDic[State.Normal].OnEnter();
+                }
             }
             revisions[i]++;
         }
@@ -289,7 +339,8 @@ internal sealed partial class HeroTrade
         if(target<0)
         {
             if(equipped.Any(p=>p.ID==item.ID && p.UniqueID==item.UniqueID)) return;
-            target=item.ID>30?2:equipped[0].ID==-1?0:equipped[1].ID==-1?1:-1;
+            if (item.ID==SecretDoorLoadout.CardId) target=0;
+            else target=item.ID>30?2:equipped[0].ID==-1?0:equipped[1].ID==-1?1:-1;
         }
         if(target>=0 && (item.ID is >0 and <30 && target<2 || item.ID>30 && target==2))
             Request(TradeOp.Equip,item.UniqueID*4+target);
@@ -305,7 +356,8 @@ internal sealed partial class HeroTrade
         if(argument<0)
         {
             if(source>2 || equipped[source].ID<=0) return;
-            if(target==3) equipped[source]=new Prop(-1,0);
+            if(target==3 && !SecretDoorLoadout.RemoveIfOccupying(equipped,source,0))
+                equipped[source]=new Prop(-1,0);
             else if(source<2 && target<2) (equipped[source],equipped[target])=(equipped[target],equipped[source]);
             return;
         }
@@ -313,10 +365,18 @@ internal sealed partial class HeroTrade
         var item=target==2
             ?data.CurKnapsack.FirstOrDefault(p=>p.UniqueID==source && p.ID>30 &&
                 DataMgr.PropsDic.TryGetValue(p.ID,out var prop) && prop.type==1)
-            :data.CurSpellCard.FirstOrDefault(p=>p.UniqueID==source && p.ID is >0 and <30 && p.Times>0);
+            :data.CurSpellCard.FirstOrDefault(p=>p.UniqueID==source && p.ID is >0 and <30 &&
+                (p.Times>0 || p.ID==SecretDoorLoadout.CardId));
         if(item==null) return;
+        // A manual click or drag can replace both Q/E slots. An offer cannot.
+        if(item.ID==SecretDoorLoadout.CardId)
+        {
+            SecretDoorLoadout.TryEquip(data,item);
+            return;
+        }
         for(int slot=0;slot<2;slot++)
             if(equipped[slot].ID==item.ID && equipped[slot].UniqueID==item.UniqueID) equipped[slot]=new Prop(-1,0);
+        SecretDoorLoadout.RemoveIfOccupying(equipped,target,0);
         equipped[target]=item;
     }
 
@@ -339,9 +399,8 @@ internal sealed partial class HeroTrade
                 if(data.CurEquipSpellCards[slot]==card) data.CurEquipSpellCards[slot]=new Prop(-1,0);
         }
         var merged=Player.AddItem(id,autoEquip:false);
+        SecretDoorLoadout.AutoEquip(data,merged);
         merged.Times=times;
-        if(data.CurEquipSpellCards[0].ID==-1) data.CurEquipSpellCards[0]=merged;
-        else if(data.CurEquipSpellCards[1].ID==-1) data.CurEquipSpellCards[1]=merged;
         return true;
     }
     private void Deliver(int i,PlayerData d,int item)
@@ -350,7 +409,7 @@ internal sealed partial class HeroTrade
         try
         {
             var received=Player.AddItem(item,autoEquip:false);
-            if (item<30 ? d.CurEquipSpellCards.Take(2).Any(p=>p.ID<0) : DataMgr.PropsDic[item].type==1)
+            if (item<30 ? SecretDoorLoadout.CanAutoEquip(d,item) : DataMgr.PropsDic[item].type==1)
                 replacement[i]=received;
         }
         finally {delivering=false;}
@@ -375,6 +434,12 @@ internal sealed partial class HeroTrade
             props.Any(id=>id!=-1 && (!DataMgr.PropsDic.ContainsKey(id) || !result.Owned.Contains(id)))) return null;
         var equippedCards=cards.Where(id=>id!=-1).ToArray();
         var equippedProps=props.Where(id=>id!=-1).ToArray();
+        // The native outer bag stores two slot IDs but charges strength once.
+        if(equippedCards.Contains(SecretDoorLoadout.CardId))
+        {
+            if(cards.Length<2 || cards[0]!=SecretDoorLoadout.CardId || cards[1]!=SecretDoorLoadout.CardId) return null;
+            equippedCards=equippedCards.Skip(1).ToArray();
+        }
         if(equippedCards.Distinct().Count()!=equippedCards.Length || equippedProps.Distinct().Count()!=equippedProps.Length ||
             equippedProps.Count(id=>DataMgr.PropsDic[id].type==1)>1) return null;
         var strength=equippedCards.Sum(id=>DataMgr.SpellCardDic[id].strength)+equippedProps.Sum(id=>DataMgr.PropsDic[id].strength);
@@ -436,6 +501,10 @@ internal sealed partial class HeroTrade
         public bool PermanentGem,LoadoutRejected;
         [JsonProperty(NullValueHandling=NullValueHandling.Ignore)]
         public ShopTip? Tip { get; set; }
+        [JsonProperty(NullValueHandling=NullValueHandling.Ignore)]
+        public InteractionView? Interaction { get; set; }
+        [JsonProperty(NullValueHandling=NullValueHandling.Ignore)]
+        public StationCue? Cue { get; set; }
         public float IncomeRate,RecycleRate,ExchangeRate;
         public bool Unknown;
         public List<Prop> Bag=new(),Cards=new(),Equipped=new(),Props=new(),Curses=new();
@@ -449,7 +518,7 @@ internal sealed partial class HeroTrade
             DiscountSlot=d.m_CurDisCountIndex,Discount=d.m_CurDiscount,Multiplier=d.局内商店价格倍率,Offer=offer?.ID??-1,
             IncomeRate=d.局内代币获取倍率,RecycleRate=d.通道回收倍率,ExchangeRate=d.放弃物品奖励倍率,Unknown=d.解锁局外购买未知 || d.CoinOut>150 || d.通关过勇者模式铃仙>0,OtherTimes=d.OtherTimes,
             Bag=d.CurKnapsack,Cards=d.CurSpellCard,Equipped=d.CurEquipSpellCards,Props=d.CurEquipProps,Curses=d.Zuzhou,Unlock=d.Unlock };
-        public void Apply(PlayerData d)
+        public void Apply(PlayerData d,bool inner)
         {
             d.BankCoin=Bank;d.BankScore=BankScore;d.SpinTimes=Spins;
             // Restore the confirmed inventory, as on battle entry. Native setters
@@ -465,8 +534,17 @@ internal sealed partial class HeroTrade
             d.局内代币获取倍率=IncomeRate; d.通道回收倍率=RecycleRate;d.放弃物品奖励倍率=ExchangeRate;d.解锁局外购买未知=Unknown; d.OtherTimes=OtherTimes;
             d.CurKnapsack=Bag; d.CurSpellCard=Cards; d.CurEquipSpellCards=Equipped.Select(p=>
                 (p.ID>30?Bag:Cards).Find(item=>p.ID==item.ID && p.UniqueID==item.UniqueID)??p).ToList();
-            d.CurEquipProps=Props; d.Zuzhou=Curses; d.Unlock=Unlock;
-            if (Items.Length==0) return;
+            // Starting cards may have no bag entry. JSON does not preserve object identity.
+            if(Equipped.Count>=2 && Equipped[0].ID==SecretDoorLoadout.CardId &&
+                Equipped[1].ID==SecretDoorLoadout.CardId && Equipped[0].UniqueID==Equipped[1].UniqueID)
+                d.CurEquipSpellCards[1]=d.CurEquipSpellCards[0];
+            // Native AddItem shares each timed curse/contract with the bag.
+            // Keep the same counter when the guest receives a JSON snapshot.
+            d.Zuzhou=Curses.Select(curse=>Bag.Find(item=>item.UniqueID==curse.UniqueID && item.ID==curse.ID)??curse).ToList();
+            d.CurEquipProps=Props; d.Unlock=Unlock;
+            // An empty shop roll must also replace the previous stock. Only
+            // non-shop pages omit the stock, locks and prices altogether.
+            if (!inner) return;
             d.Items=Items.Select(id=>BaseSingleTon<ConfigManager>.Instance.cfgShopItem[id]).ToList();
             d.Lock1=Locks.ToList(); d.Lock=Locks.Select(id=>id==0?0:1).ToList(); d.AlreadyBuy=Sold.ToList();
         }
@@ -498,6 +576,9 @@ internal sealed partial class HeroTrade
         var v=View.From(Run.Personal(actor),page==TradePage.Inner,replacement[i]);
         v.PermanentGem=permanentGem;
         v.LoadoutRejected=loadoutRejected;
+        v.Interaction=openings[i]?.View;
+        v.Cue=cues[i];
+        cues[i]=null;
         var d=Run.Personal(actor);
         v.Spins=d.SpinTimes;v.Bank=d.BankCoin;v.BankScore=d.BankScore;
         if(page==TradePage.Aroma)
@@ -537,7 +618,8 @@ internal sealed partial class HeroTrade
     {
         Protocol.Require(r,16);
         uint epoch=r.GetUInt(), visit=r.GetUInt(),cycle=r.GetUInt(),rev=r.GetUInt();
-        if (epoch!=room.Epoch || CoopSession.HeroInFlow is not HeroRun run || visit!=run.Camp.Visit || cycle!=run.Camp.Cycle || run.Leaving)
+        if (epoch!=room.Epoch || CoopSession.HeroInFlow is not HeroRun run || visit!=run.Camp.Visit ||
+            cycle!=run.Camp.Cycle || run.Leaving || Plugin.Instance.LeavingRoom || run.Camp.Phase==CampPhase.Terminal)
         { r.SkipBytes(r.AvailableBytes);return; }
         var t=run.Trade;
         if (room.Host && type==Message.TradeAction)
@@ -582,6 +664,14 @@ internal sealed partial class HeroTrade
             return;
         }
         if (rev<t.revisions[1] || rev==t.revisions[1] && !t.pending) return;
+        if(v.Interaction is { } intro && (page!=TradePage.Service ||
+            intro.Greeting is not (0 or 1477551 or 99990201 or >=99990203 and <=99990207) ||
+            !float.IsFinite(intro.FocusX) || !float.IsFinite(intro.FocusY) || !float.IsFinite(intro.Size) ||
+            !float.IsFinite(intro.Delay) || !float.IsFinite(intro.SpeakerX) || !float.IsFinite(intro.SpeakerY)))
+            throw new InvalidDataException("营地交互镜头或对白无效");
+        if(v.Cue is { } cue && (!Supported(cue.Id) || !float.IsFinite(cue.Hold) || !float.IsFinite(cue.X) ||
+            !float.IsFinite(cue.Y) || !float.IsFinite(cue.Z) || cue.Name==null || cue.Pointer==null))
+            throw new InvalidDataException("营地动作数据无效");
         bool initial=!t.guestInventoryReady;
         t.pending=false;t.previewingBag=false;t.guestInventoryReady=true;t.revisions[1]=rev;t.pages[1]=page;
         run.Bind(2);
@@ -593,7 +683,7 @@ internal sealed partial class HeroTrade
             v.Cards=data.CurSpellCard;
         }
         var before=(data.HeroHp,data.HeroSnowflakeFragment,data.HeroLevel);
-        v.Apply(data);
+        v.Apply(data,page==TradePage.Inner);
         if(t.hudVisit!=visit)
         {
             t.hudVisit=visit;
@@ -621,9 +711,10 @@ internal sealed partial class HeroTrade
     private bool WaitingForFade()=>guestClosing && guestClosing!.gameObject.activeInHierarchy;
     internal void FinishGuestFade()
     {
-        if (!guestClosing || WaitingForFade()) return;
+        if (guestClosing is null || WaitingForFade()) return;
         guestClosing=null;
-        if (displayed==TradePage.None) Run.Bind(1);
+        // A shop can finish fading after the guest has already bound P2 for combat.
+        if (displayed==TradePage.None && Run.Level==-1 && !Run.Leaving) Run.Bind(1);
     }
 
     private static NewPanelBase? Panel(TradePage page)=>page switch {
@@ -632,6 +723,9 @@ internal sealed partial class HeroTrade
     private void Present(TradePage page,View v)
     {
         CloseQuiz();
+        waitingPrize=null;
+        if (v.Cue!=null) PresentCue(v.Cue);
+        PresentInteraction(page,v.Interaction);
         if(v.PermanentGem) DynamicPanel.Instance.ShowAwardFrame(454);
         var old=displayed;
         Rendering=true;
@@ -656,16 +750,7 @@ internal sealed partial class HeroTrade
                 if (!Room.Host && closing.gameObject.activeInHierarchy) guestClosing=closing;
             }
             displayed=page;
-            if(serviceWallet && (page!=TradePage.Service || v.Prompt==0))
-            {
-                serviceWallet!.SetActive(false);serviceWallet=null;
-            }
-            if(page==TradePage.Service && v.Prompt!=0)
-            {
-                serviceWallet=v.Prompt==8880201?UIMgr.Instance.TempPlayerUI5:UIMgr.Instance.TempPlayerUI2;
-                serviceWallet.SetActive(true);
-                serviceWallet.GetComponent<CanvasGroup>().alpha=1f;
-            }
+            ShowServiceHud(page==TradePage.Service?v.Prompt:0);
             if (page==TradePage.None)
             {
                 if (prizeVisible) {AwardPanel1.Instance.Hide();prizeVisible=false;}
@@ -743,10 +828,8 @@ internal sealed partial class HeroTrade
             }
             if (v.Prizes!=null)
             {
-                var award=AwardPanel1.Instance;
-                award.InitItem(1,v.Prizes.Length,v.Prizes.Select(id=>BaseSingleTon<ConfigManager>.Instance.cfgShopItem[id]).ToList());
-                if (!prizeVisible) award.RealShow();
-                prizeVisible=true;
+                if(Time.time<holdUntil && !prizeVisible) waitingPrize=v.Prizes;
+                else ShowTradePrize(v.Prizes);
             }
             else if (prizeVisible) {AwardPanel1.Instance.Hide();prizeVisible=false;}
             if (v.Offer>=0 && !prizeVisible)
@@ -762,6 +845,35 @@ internal sealed partial class HeroTrade
             DynamicPanel.Instance.ShowTipFrame(CoopText.Get("trade.loadoutRejected"),()=>{});
         TickPrompt();
     }
+    private void ShowServiceHud(int prompt)
+    {
+        static void Set(ref GameObject? current,GameObject? next)
+        {
+            if(current==next) return;
+            if(current) current!.SetActive(false);
+            current=next;
+            if(!current) return;
+            current!.SetActive(true);
+            current.GetComponent<CanvasGroup>().alpha=1f;
+        }
+        bool ice=prompt is 1490301 or 1490303;
+        Set(ref serviceHealth,ice?UIMgr.Instance.TempPlayerUI3:null);
+        Set(ref serviceWallet,prompt switch
+        {
+            8880201=>UIMgr.Instance.TempPlayerUI5,
+            1477351 or 1477851 or 1477852 or 1477853 or 8880301=>UIMgr.Instance.TempPlayerUI2,
+            _=>ice?UIMgr.Instance.TempPlayerUI2:null
+        });
+    }
+
+    private void ShowTradePrize(int[] ids)
+    {
+        var award=AwardPanel1.Instance;
+        award.InitItem(1,ids.Length,ids.Select(id=>BaseSingleTon<ConfigManager>.Instance.cfgShopItem[id]).ToList());
+        if(!prizeVisible) award.RealShow();
+        prizeVisible=true;
+    }
+
     private void CloseOuterBag()
     {
         if(beforeOuterBag is not {} equipped) return;
@@ -774,7 +886,13 @@ internal sealed partial class HeroTrade
 
     internal void NewVisit()
     {
+        CloseQuiz();
+        ShowServiceHud(0);
+        ResetInteraction();
         CloseOuterBag();
+        introShop = false;
+        guestStation=null;
+        guestClips=Array.Empty<Spine.Animation>();
         pendingHostPurchase=0;
         if(previewingBag)
         {
@@ -792,6 +910,9 @@ internal sealed partial class HeroTrade
     }
     internal void Exit()
     {
+        // Closing during a fade cancels the native CloseAction callback.
+        if (ShopOut.m_Instance && ShopOut.m_Instance.Next && ShopOut.m_Instance.Queue)
+            ShopOut.m_Instance.Next = ShopOut.m_Instance.Queue = false;
         CloseOuterBag();
         HeroConfirmation.Close();
         CloseQuiz();

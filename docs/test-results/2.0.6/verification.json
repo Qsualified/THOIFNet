@@ -1,0 +1,1972 @@
+{
+  "Version": "2.0.6",
+  "Protocol": 37,
+  "SteamBuild": 27512662,
+  "Game": "1.0.99",
+  "SourceBaseCommit": "2dfcf2294e75de6134aaa243861948e9efa04718",
+  "Scenarios": {
+    "aya": "首营 → 射命丸文六个阶段 → 主机受伤且客机无伤 → 双方选牌 → 回营由客机使用餐车",
+    "reimu": "首营 → 灵梦 A 六个阶段 → 房主倒地 → 客机无伤 → 加速终局 → 主菜单 → 再次入营"
+  },
+  "Method": "隔离测试插件，直达指定关卡并加速换段，临时测试档，回环双开，静音 1280×720。所有试次只读保护四份正式存档并在退出后清理。记录抽样而非整局录像。",
+  "Fields": {
+    "passed": "检查程序退出和标记满足门槛。预览图人工复核另见 notes。",
+    "errors": "隔离脚本归类的日志匹配条数，同一异常可匹配多行。",
+    "unchanged": "四个正式存档的 SHA256 均未变。",
+    "bossFx": "nodes 按法阵、护盾收缩、破盾、大破盾记录找到的分支中活跃渲染器数与总数。初期检查的客机路径缺失，只有 reimu4 修正到复制容器下。nearby 只取附近渲染器材质分组前六项。",
+    "camera": "抽样帧数。MaxActivePan 为单帧镜头坐标位移，非百分比。LostFocus 包含战后演出交接。"
+  },
+  "Cases": [
+    {
+      "case": "aya",
+      "plugin": "7b64d2b8ecc463055a912f273317c129d2f592b351afb6265fa808af80fa62aa",
+      "durationSeconds": 139.2,
+      "roles": [
+        {
+          "role": "host",
+          "passed": false,
+          "exit": -1,
+          "timeout": false,
+          "unchanged": true,
+          "errors": 2,
+          "missing": [
+            "HERO CAMP PASS",
+            "ISOLATED TEST QUIT"
+          ],
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reviewGrade": [
+            {
+              "title": "决着(Clone)",
+              "Host": true,
+              "AllStageNoHit": 0,
+              "HitTimes": 1,
+              "Dead": false
+            }
+          ],
+          "camera": {
+            "Frames": 7097,
+            "PersonalFrames": 5668,
+            "NativeShotFrames": 1236,
+            "EndingFrames": 1429,
+            "PlayerSamples": 5668,
+            "NextingFrames": 274,
+            "NextingWithoutFocus": 0,
+            "PlayerOutside": 0,
+            "HandoffFrames": 0,
+            "OutsideDuringHandoff": 0,
+            "LostFocus": 1,
+            "stages": {
+              "1": {
+                "Frames": 2163,
+                "PersonalFrames": 2163,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 58,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 2163,
+                "PlayerOutside": 0,
+                "BossOutside": 87,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 48.7888
+              },
+              "2": {
+                "Frames": 398,
+                "PersonalFrames": 398,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 51,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 398,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 11.5694
+              },
+              "3": {
+                "Frames": 380,
+                "PersonalFrames": 380,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 47,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 380,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 14.6404
+              },
+              "4": {
+                "Frames": 412,
+                "PersonalFrames": 412,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 61,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 412,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 10.0962
+              },
+              "5": {
+                "Frames": 412,
+                "PersonalFrames": 412,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 57,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 412,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 17.80249
+              },
+              "6": {
+                "Frames": 3332,
+                "PersonalFrames": 1903,
+                "LostFocus": 1,
+                "NativeShotFrames": 1236,
+                "NextingFrames": 0,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 1429,
+                "PlayerSamples": 1903,
+                "PlayerOutside": 0,
+                "BossOutside": 536,
+                "MaxFocusSwitchPan": 0.04948,
+                "MaxFrameMs": 26.486
+              }
+            }
+          },
+          "reviewOutcome": [
+            {
+              "Host": true,
+              "title": "决着(Clone)",
+              "Dead": false,
+              "stage": 6,
+              "phase": "Rewards"
+            }
+          ],
+          "descriptions": [
+            {
+              "length": 8,
+              "original": "LiberationSans",
+              "actual": "LiberationSans",
+              "baseSize": 44,
+              "fontSize": 44,
+              "scaledSize": 29
+            },
+            {
+              "length": 35,
+              "original": "LiberationSans",
+              "actual": "LiberationSans",
+              "baseSize": 44,
+              "fontSize": 44,
+              "scaledSize": 29
+            },
+            {
+              "length": 41,
+              "original": "LiberationSans",
+              "actual": "LiberationSans",
+              "baseSize": 44,
+              "fontSize": 44,
+              "scaledSize": 29
+            }
+          ],
+          "beforeMeal": {
+            "cart": [
+              "待机"
+            ],
+            "p1": 1,
+            "p2": 1
+          },
+          "samples": 1
+        },
+        {
+          "role": "client",
+          "passed": false,
+          "exit": -1,
+          "timeout": false,
+          "unchanged": true,
+          "errors": 0,
+          "missing": [
+            "HERO CAMP PASS",
+            "ISOLATED TEST QUIT"
+          ],
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reviewGrade": [
+            {
+              "title": "完美决着",
+              "Host": false,
+              "AllStageNoHit": 1,
+              "HitTimes": 0,
+              "Dead": false
+            }
+          ],
+          "camera": {
+            "Frames": 7935,
+            "PersonalFrames": 6484,
+            "NativeShotFrames": 0,
+            "EndingFrames": 0,
+            "PlayerSamples": 6484,
+            "NextingFrames": 0,
+            "NextingWithoutFocus": 0,
+            "PlayerOutside": 4,
+            "HandoffFrames": 0,
+            "OutsideDuringHandoff": 0,
+            "LostFocus": 1,
+            "stages": {
+              "1": {
+                "Frames": 2433,
+                "PersonalFrames": 2432,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 0,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 2432,
+                "PlayerOutside": 4,
+                "BossOutside": 109,
+                "MaxFocusSwitchPan": 0.48161,
+                "MaxFrameMs": 18.492
+              },
+              "2": {
+                "Frames": 415,
+                "PersonalFrames": 415,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 0,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 415,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 13.9521
+              },
+              "3": {
+                "Frames": 404,
+                "PersonalFrames": 404,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 0,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 404,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 12.5159
+              },
+              "4": {
+                "Frames": 415,
+                "PersonalFrames": 415,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 0,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 415,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 10.6741
+              },
+              "5": {
+                "Frames": 420,
+                "PersonalFrames": 420,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 0,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 420,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 6.6691
+              },
+              "6": {
+                "Frames": 3848,
+                "PersonalFrames": 2398,
+                "LostFocus": 1,
+                "NativeShotFrames": 0,
+                "NextingFrames": 0,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 2398,
+                "PlayerOutside": 0,
+                "BossOutside": 759,
+                "MaxFocusSwitchPan": 0.00484,
+                "MaxFrameMs": 15.1114
+              }
+            }
+          },
+          "reviewOutcome": [
+            {
+              "Host": false,
+              "title": "完美决着",
+              "Dead": false,
+              "stage": 6,
+              "phase": "Rewards"
+            }
+          ],
+          "descriptions": [
+            {
+              "length": 26,
+              "original": "LiberationSans",
+              "actual": "LiberationSans",
+              "baseSize": 44,
+              "fontSize": 44,
+              "scaledSize": 29
+            },
+            {
+              "length": 63,
+              "original": "LiberationSans",
+              "actual": "LiberationSans",
+              "baseSize": 44,
+              "fontSize": 44,
+              "scaledSize": 29
+            },
+            {
+              "length": 13,
+              "original": "LiberationSans",
+              "actual": "LiberationSans",
+              "baseSize": 44,
+              "fontSize": 44,
+              "scaledSize": 29
+            }
+          ],
+          "samples": 1
+        }
+      ],
+      "notes": "双方已显示不同决着。回营餐车检查等待超时，后续改为等教学与说明弹窗结束、两端确认状态再操作。"
+    },
+    {
+      "case": "reimu",
+      "plugin": "0d768fde4a221b5d01631421b65b2f270cac08890f8027b65d924fa23df22ce1",
+      "durationSeconds": 97.2,
+      "roles": [
+        {
+          "role": "host",
+          "passed": false,
+          "exit": -1,
+          "timeout": false,
+          "unchanged": true,
+          "errors": 6,
+          "missing": [
+            "HERO CAMP PASS",
+            "ISOLATED TEST QUIT"
+          ],
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "samples": 10,
+          "firing": [
+            "s1-0 host=True FZ=0/0 absent",
+            "s1-1 host=True FZ=229/255 scale=7.407 (96.62,1.60) 3/5 1 s=0.50,0.25 p=0.50,0.25",
+            "s1-2 host=True FZ=0/0 scale=0.029 (96.00,0.81) 0/5 - s=0.00,0.00 p=0.00,0.00"
+          ]
+        },
+        {
+          "role": "client",
+          "passed": false,
+          "exit": -1,
+          "timeout": false,
+          "unchanged": true,
+          "errors": 0,
+          "missing": [
+            "HERO CAMP PASS",
+            "ISOLATED TEST QUIT"
+          ],
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "samples": 10,
+          "firing": [
+            "s1-0 host=False FZ=0/0 scale=0.000 (-3.30,1.54) 0/5 - s=0.00,0.00 p=0.00,0.00",
+            "s1-1 host=False FZ=229/255 scale=1.000 (-3.42,1.61) 2/5 1 s=0.50,0.25 p=0.50,0.25",
+            "s1-2 host=False FZ=0/0 scale=0.000 (-3.41,1.60) 0/5 - s=0.00,0.00 p=0.00,0.00"
+          ]
+        }
+      ],
+      "notes": "房主倒地后，原版战后定时器再次进入失效角色的静止状态，引发空引用。另查出房主镜像法阵位置错误。"
+    },
+    {
+      "case": "aya2",
+      "plugin": "cb1e3a18362addc0f091c3897b971dbb320e01e2f67769117c994e64960d8389",
+      "durationSeconds": 130.8,
+      "roles": [
+        {
+          "role": "host",
+          "passed": true,
+          "exit": 0,
+          "timeout": false,
+          "unchanged": true,
+          "errors": 0,
+          "missing": [],
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reviewHit": [
+            {
+              "stage": 1,
+              "Dead": false,
+              "CurHP": 6.0,
+              "m_Hiting": true
+            }
+          ],
+          "reviewGrade": [
+            {
+              "title": "决着(Clone)",
+              "Host": true,
+              "AllStageNoHit": 0,
+              "HitTimes": 1,
+              "Dead": false
+            }
+          ],
+          "camera": {
+            "Frames": 6481,
+            "PersonalFrames": 5034,
+            "NativeShotFrames": 1244,
+            "EndingFrames": 1447,
+            "PlayerSamples": 5034,
+            "NextingFrames": 256,
+            "NextingWithoutFocus": 0,
+            "PlayerOutside": 0,
+            "HandoffFrames": 0,
+            "OutsideDuringHandoff": 0,
+            "LostFocus": 1,
+            "stages": {
+              "1": {
+                "Frames": 1927,
+                "PersonalFrames": 1927,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 53,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 1927,
+                "PlayerOutside": 0,
+                "BossOutside": 78,
+                "HandoffFrames": 0,
+                "OutsideDuringHandoff": 0,
+                "MaxActivePan": 0.2223,
+                "MaxActiveZoomStep": 0.33703,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 95.533
+              },
+              "2": {
+                "Frames": 352,
+                "PersonalFrames": 352,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 53,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 352,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "HandoffFrames": 0,
+                "OutsideDuringHandoff": 0,
+                "MaxActivePan": 0.07619,
+                "MaxActiveZoomStep": 0.01146,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 16.5062
+              },
+              "3": {
+                "Frames": 377,
+                "PersonalFrames": 377,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 52,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 377,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "HandoffFrames": 0,
+                "OutsideDuringHandoff": 0,
+                "MaxActivePan": 0.05934,
+                "MaxActiveZoomStep": 0.00228,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 10.33061
+              },
+              "4": {
+                "Frames": 357,
+                "PersonalFrames": 357,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 45,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 357,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "HandoffFrames": 0,
+                "OutsideDuringHandoff": 0,
+                "MaxActivePan": 0.02438,
+                "MaxActiveZoomStep": 0.01313,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 10.4319
+              },
+              "5": {
+                "Frames": 363,
+                "PersonalFrames": 363,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 53,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 363,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "HandoffFrames": 0,
+                "OutsideDuringHandoff": 0,
+                "MaxActivePan": 0.0096,
+                "MaxActiveZoomStep": 0.00279,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 12.5348
+              },
+              "6": {
+                "Frames": 3105,
+                "PersonalFrames": 1658,
+                "LostFocus": 1,
+                "NativeShotFrames": 1244,
+                "NextingFrames": 0,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 1447,
+                "PlayerSamples": 1658,
+                "PlayerOutside": 0,
+                "BossOutside": 466,
+                "HandoffFrames": 0,
+                "OutsideDuringHandoff": 0,
+                "MaxActivePan": 0.33219,
+                "MaxActiveZoomStep": 0.00082,
+                "MaxFocusSwitchPan": 0.05732,
+                "MaxFrameMs": 30.3994
+              }
+            }
+          },
+          "reviewOutcome": [
+            {
+              "Host": true,
+              "title": "决着(Clone)",
+              "Dead": false,
+              "stage": 6,
+              "phase": "Rewards"
+            }
+          ],
+          "descriptions": [
+            {
+              "length": 35,
+              "original": "LiberationSans",
+              "actual": "沐瑶随心手写体",
+              "baseSize": 44,
+              "fontSize": 44,
+              "scaledSize": 29,
+              "missingHan": 0
+            },
+            {
+              "length": 13,
+              "original": "LiberationSans",
+              "actual": "沐瑶随心手写体",
+              "baseSize": 44,
+              "fontSize": 44,
+              "scaledSize": 29,
+              "missingHan": 0
+            },
+            {
+              "length": 11,
+              "original": "LiberationSans",
+              "actual": "沐瑶随心手写体",
+              "baseSize": 44,
+              "fontSize": 44,
+              "scaledSize": 29,
+              "missingHan": 0
+            }
+          ],
+          "reviewInjury": [
+            {
+              "Host": true,
+              "LocalRevision": 0,
+              "HeroHp": 1.0,
+              "Awaiting": false,
+              "timeScale": 1.0
+            }
+          ],
+          "beforeMeal": {
+            "cart": [
+              "待机"
+            ],
+            "p1": 1,
+            "p2": 1
+          },
+          "afterMeal": {
+            "cart": [
+              "待机"
+            ],
+            "p1": 1,
+            "p2": 0
+          },
+          "mealHud": [
+            {
+              "Host": true,
+              "before": 1,
+              "after": 3.0,
+              "original": 5.0,
+              "p1": 5.0,
+              "visible": false,
+              "icons": [],
+              "children": 0,
+              "hpTips": 0,
+              "bonusTips": 0,
+              "HeroSnowflakeFragment": 1
+            }
+          ],
+          "samples": 2
+        },
+        {
+          "role": "client",
+          "passed": true,
+          "exit": 0,
+          "timeout": false,
+          "unchanged": true,
+          "errors": 0,
+          "missing": [],
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reviewGrade": [
+            {
+              "title": "完美决着",
+              "Host": false,
+              "AllStageNoHit": 1,
+              "HitTimes": 0,
+              "Dead": false
+            }
+          ],
+          "camera": {
+            "Frames": 7773,
+            "PersonalFrames": 6285,
+            "NativeShotFrames": 0,
+            "EndingFrames": 0,
+            "PlayerSamples": 6285,
+            "NextingFrames": 308,
+            "NextingWithoutFocus": 0,
+            "PlayerOutside": 0,
+            "HandoffFrames": 177,
+            "OutsideDuringHandoff": 0,
+            "LostFocus": 1,
+            "stages": {
+              "1": {
+                "Frames": 2388,
+                "PersonalFrames": 2388,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 68,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 2388,
+                "PlayerOutside": 0,
+                "BossOutside": 123,
+                "HandoffFrames": 177,
+                "OutsideDuringHandoff": 0,
+                "MaxActivePan": 0.11646,
+                "MaxActiveZoomStep": 0.01406,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 21.9211
+              },
+              "2": {
+                "Frames": 404,
+                "PersonalFrames": 404,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 59,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 404,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "HandoffFrames": 0,
+                "OutsideDuringHandoff": 0,
+                "MaxActivePan": 0.05065,
+                "MaxActiveZoomStep": 0.01009,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 9.1845
+              },
+              "3": {
+                "Frames": 419,
+                "PersonalFrames": 419,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 61,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 419,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "HandoffFrames": 0,
+                "OutsideDuringHandoff": 0,
+                "MaxActivePan": 0.03966,
+                "MaxActiveZoomStep": 0.00217,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 9.3245
+              },
+              "4": {
+                "Frames": 415,
+                "PersonalFrames": 415,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 61,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 415,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "HandoffFrames": 0,
+                "OutsideDuringHandoff": 0,
+                "MaxActivePan": 0.02098,
+                "MaxActiveZoomStep": 0.01133,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 8.0157
+              },
+              "5": {
+                "Frames": 426,
+                "PersonalFrames": 426,
+                "LostFocus": 0,
+                "NativeShotFrames": 0,
+                "NextingFrames": 59,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 426,
+                "PlayerOutside": 0,
+                "BossOutside": 0,
+                "HandoffFrames": 0,
+                "OutsideDuringHandoff": 0,
+                "MaxActivePan": 0.00961,
+                "MaxActiveZoomStep": 0.00266,
+                "MaxFocusSwitchPan": 0.0,
+                "MaxFrameMs": 9.5843
+              },
+              "6": {
+                "Frames": 3721,
+                "PersonalFrames": 2233,
+                "LostFocus": 1,
+                "NativeShotFrames": 0,
+                "NextingFrames": 0,
+                "NextingWithoutFocus": 0,
+                "EndingFrames": 0,
+                "PlayerSamples": 2233,
+                "PlayerOutside": 0,
+                "BossOutside": 675,
+                "HandoffFrames": 0,
+                "OutsideDuringHandoff": 0,
+                "MaxActivePan": 0.16492,
+                "MaxActiveZoomStep": 0.0008,
+                "MaxFocusSwitchPan": 4e-05,
+                "MaxFrameMs": 12.786
+              }
+            }
+          },
+          "reviewOutcome": [
+            {
+              "Host": false,
+              "title": "完美决着",
+              "Dead": false,
+              "stage": 6,
+              "phase": "Rewards"
+            }
+          ],
+          "descriptions": [
+            {
+              "length": 55,
+              "original": "LiberationSans",
+              "actual": "沐瑶随心手写体",
+              "baseSize": 44,
+              "fontSize": 44,
+              "scaledSize": 29,
+              "missingHan": 0
+            },
+            {
+              "length": 25,
+              "original": "LiberationSans",
+              "actual": "沐瑶随心手写体",
+              "baseSize": 44,
+              "fontSize": 44,
+              "scaledSize": 29,
+              "missingHan": 0
+            },
+            {
+              "length": 24,
+              "original": "LiberationSans",
+              "actual": "沐瑶随心手写体",
+              "baseSize": 44,
+              "fontSize": 44,
+              "scaledSize": 29,
+              "missingHan": 0
+            }
+          ],
+          "reviewInjury": [
+            {
+              "Host": false,
+              "LocalRevision": 5,
+              "HeroHp": 1.0,
+              "Awaiting": false,
+              "timeScale": 1.0
+            }
+          ],
+          "beforeMeal": {
+            "cart": [
+              "待机"
+            ],
+            "p1": null,
+            "p2": null
+          },
+          "afterMeal": {
+            "cart": [
+              "餐盘残骸"
+            ],
+            "p1": null,
+            "p2": null
+          },
+          "mealHud": [
+            {
+              "Host": false,
+              "before": 1,
+              "after": 3.0,
+              "original": 0.0,
+              "p1": 0.0,
+              "visible": true,
+              "icons": [
+                "雪花完整",
+                "雪花完整",
+                "雪花完整",
+                "雪花一片"
+              ],
+              "children": 1,
+              "hpTips": 1,
+              "bonusTips": 1,
+              "HeroSnowflakeFragment": 1
+            }
+          ],
+          "samples": 2
+        }
+      ],
+      "notes": "射命丸文六段、两种决着、选牌和独立餐车表现均通过。此构建早于后续法阵和剧情商店改动。"
+    },
+    {
+      "case": "reimu2",
+      "plugin": "65cd29828eda65ef8f0f0ccac754dbe86a6b9e6c222d6515d352cbe824a8c098",
+      "durationSeconds": 338.4,
+      "roles": [
+        {
+          "role": "host",
+          "passed": false,
+          "exit": -1,
+          "timeout": true,
+          "unchanged": true,
+          "errors": 0,
+          "missing": [
+            "HERO CAMP PASS",
+            "ISOLATED TEST QUIT"
+          ],
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reviewActors": [
+            {
+              "label": "s1-1",
+              "Host": true,
+              "Dead": false,
+              "Destroying": false,
+              "hp": 6.0,
+              "p1": "(-4.07, 0.89, 0.00)",
+              "p2": "(-5.55, 0.87, 0.00)",
+              "staticOwner": true
+            },
+            {
+              "label": "s6-2",
+              "Host": true,
+              "Dead": true,
+              "Destroying": false,
+              "hp": 0.0,
+              "p1": "-",
+              "p2": "(-5.54, 0.89, 0.00)",
+              "staticOwner": true
+            }
+          ],
+          "reviewHit": [
+            {
+              "stage": 6,
+              "Dead": false,
+              "CurHP": 6.0,
+              "m_Hiting": true
+            }
+          ],
+          "reviewGrade": [
+            {
+              "title": "决着(Clone)",
+              "Host": true,
+              "AllStageNoHit": 0,
+              "HitTimes": 1,
+              "Dead": true
+            }
+          ],
+          "reviewOutcome": [
+            {
+              "Host": true,
+              "title": "决着(Clone)",
+              "Dead": true,
+              "stage": 6,
+              "phase": "Terminal"
+            }
+          ],
+          "reviewMenu": [
+            {
+              "Host": true,
+              "elapsed": 1.00572968,
+              "scene": "MainPanel",
+              "ShowDuration": false,
+              "timeScale": 1.0,
+              "visible": true,
+              "mask": 0.0,
+              "fade": 0.2898481,
+              "defeat": 0.0,
+              "animator": true,
+              "camera": "Main Camera"
+            },
+            {
+              "Host": true,
+              "elapsed": 6.02526855,
+              "scene": "MainPanel",
+              "ShowDuration": false,
+              "timeScale": 1.0,
+              "visible": true,
+              "mask": 0.0,
+              "fade": 0.0,
+              "defeat": 0.0,
+              "animator": true,
+              "camera": "Main Camera"
+            }
+          ],
+          "samples": 7,
+          "firing": [
+            "s1-0 host=True FZ=215/162 scale=4.706 (-4.96,0.35) 3/5 1 s=0.32,0.16 p=0.32,0.16 p2=(-5.50,0.01) root=(-5.50,0.01) maxDist=0.64 near=True",
+            "s1-1 host=True FZ=223/255 scale=7.407 (-4.78,0.70) 3/5 1 s=0.50,0.25 p=0.50,0.25 p2=(-5.50,0.01) root=(-5.50,0.01) maxDist=1.00 near=True",
+            "s1-2 host=True FZ=222/255 scale=7.407 (-4.76,0.68) 3/5 1 s=0.50,0.25 p=0.50,0.25 p2=(-5.50,0.01) root=(-5.50,0.01) maxDist=1.00 near=True"
+          ],
+          "ringSample": "灵梦转转_红2 #316(-8.97,5.74)9/12[+e1,+e1,+p19,+e2,+e1,+e1,off,off,dis,+e1,+e1,+e1] #322(-1.26,4.80)8/12[+e1,+e1,+p19,+e1,+e2,+e0,off,off,dis,+e1,+e1,+e1] #323(-4.30,11.96)9/12[+e1,+e1,+p19,+e2,+e2,+e1,off,off,dis,+e1,+e1,+e1]; 红灵梦环形阴阳玉B - 副本 #317(10.00,4"
+        },
+        {
+          "role": "client",
+          "passed": false,
+          "exit": -1,
+          "timeout": true,
+          "unchanged": true,
+          "errors": 0,
+          "missing": [
+            "HERO CAMP PASS",
+            "ISOLATED TEST QUIT"
+          ],
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reviewActors": [
+            {
+              "label": "s1-1",
+              "Host": false,
+              "Dead": false,
+              "Destroying": false,
+              "hp": 6.0,
+              "p1": "(-4.07, 0.89, 0.00)",
+              "p2": "(-5.57, 0.91, 0.00)",
+              "staticOwner": true
+            },
+            {
+              "label": "s6-2",
+              "Host": false,
+              "Dead": false,
+              "Destroying": false,
+              "hp": 6.0,
+              "p1": "(-4.07, 0.89, 0.00)",
+              "p2": "(-5.56, 0.92, 0.00)",
+              "staticOwner": true
+            }
+          ],
+          "reviewGrade": [
+            {
+              "title": "完美决着",
+              "Host": false,
+              "AllStageNoHit": 1,
+              "HitTimes": 0,
+              "Dead": false
+            }
+          ],
+          "reviewOutcome": [
+            {
+              "Host": false,
+              "title": "完美决着",
+              "Dead": false,
+              "stage": 6,
+              "phase": "Terminal"
+            }
+          ],
+          "reviewMenu": [
+            {
+              "Host": false,
+              "elapsed": 1.00308228,
+              "scene": "MainPanel",
+              "ShowDuration": false,
+              "timeScale": 1.0,
+              "visible": true,
+              "mask": 0.0,
+              "fade": 0.289939523,
+              "defeat": 0.0,
+              "animator": true,
+              "camera": "Main Camera"
+            },
+            {
+              "Host": false,
+              "elapsed": 6.018448,
+              "scene": "MainPanel",
+              "ShowDuration": false,
+              "timeScale": 1.0,
+              "visible": true,
+              "mask": 0.0,
+              "fade": 0.0,
+              "defeat": 0.0,
+              "animator": true,
+              "camera": "Main Camera"
+            }
+          ],
+          "samples": 7,
+          "firing": [
+            "s1-0 host=False FZ=218/230 scale=0.916 (-4.72,1.43) 2/5 1 s=0.46,0.23 p=0.46,0.23 p2=(-5.50,0.01) root=(-4.72,1.43) maxDist=1.61 near=True",
+            "s1-1 host=False FZ=223/255 scale=1.000 (-4.80,1.50) 2/5 1 s=0.50,0.25 p=0.50,0.25 p2=(-5.50,0.01) root=(-4.80,1.50) maxDist=1.65 near=True",
+            "s1-2 host=False FZ=222/255 scale=1.000 (-4.79,1.49) 2/5 1 s=0.50,0.25 p=0.50,0.25 p2=(-5.50,0.01) root=(-4.79,1.49) maxDist=1.64 near=True"
+          ],
+          "ringSample": "灵梦转转_红2 #316(-9.05,5.72)6/8[+e1,+e1,+p19,+e2,+e2,+e1,off,off] #322(-1.33,4.82)6/8[+e1,+e1,+p19,+e1,+e2,+e1,off,off] #323(-4.41,11.96)6/8[+e1,+e1,+p19,+e2,+e2,+e1,off,off]; 红灵梦环形阴阳玉B - 副本 #317(10.00,4.00)7/17[+e1,+e1,+e5,+p19,+e2,+e2,+e1,off,off,off,o"
+        }
+      ],
+      "notes": "房主背景恢复，但脚本没有确认标题页就重新进入营地，等角色就绪超时。小图发现多余的紫伞。"
+    },
+    {
+      "case": "reimu3",
+      "plugin": "a9481ff19a15c1db3621bd1a5ef2edd8d7e3a9114041627cab312955d5001947",
+      "durationSeconds": 215.4,
+      "roles": [
+        {
+          "role": "host",
+          "passed": false,
+          "exit": -1,
+          "timeout": false,
+          "unchanged": true,
+          "errors": 2,
+          "missing": [
+            "HERO CAMP PASS"
+          ],
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reviewActors": [
+            {
+              "label": "s1-1",
+              "Host": true,
+              "Dead": false,
+              "Destroying": false,
+              "hp": 6.0,
+              "p1": "(-4.07, 0.88, 0.00)",
+              "p2": "(-5.54, 0.88, 0.00)",
+              "staticOwner": true
+            },
+            {
+              "label": "s6-2",
+              "Host": true,
+              "Dead": true,
+              "Destroying": false,
+              "hp": 0.0,
+              "p1": "-",
+              "p2": "(-5.45, 0.86, 0.00)",
+              "staticOwner": true
+            }
+          ],
+          "reviewHit": [
+            {
+              "stage": 6,
+              "Dead": false,
+              "CurHP": 6.0,
+              "m_Hiting": true
+            }
+          ],
+          "reviewGrade": [
+            {
+              "title": "决着(Clone)",
+              "Host": true,
+              "AllStageNoHit": 0,
+              "HitTimes": 1,
+              "Dead": true
+            }
+          ],
+          "reviewOutcome": [
+            {
+              "Host": true,
+              "title": "决着(Clone)",
+              "Dead": true,
+              "stage": 6,
+              "phase": "Terminal"
+            }
+          ],
+          "reviewMenu": [
+            {
+              "Host": true,
+              "elapsed": 1.0052948,
+              "scene": "MainPanel",
+              "ShowDuration": false,
+              "m_Step": 0,
+              "timeScale": 1.0,
+              "visible": true,
+              "usable": false,
+              "mask": 0.0,
+              "fade": 0.289797366,
+              "defeat": 0.0,
+              "animator": true,
+              "camera": "Main Camera"
+            },
+            {
+              "Host": true,
+              "elapsed": 6.005951,
+              "scene": "MainPanel",
+              "ShowDuration": false,
+              "m_Step": 1,
+              "timeScale": 1.0,
+              "visible": true,
+              "usable": true,
+              "mask": 0.0,
+              "fade": 0.0,
+              "defeat": 0.0,
+              "animator": true,
+              "camera": "Main Camera"
+            }
+          ],
+          "openingSequence": [
+            660403,
+            660406,
+            660411
+          ],
+          "samples": 7,
+          "firing": [
+            "s1-0 host=True FZ=0/0 absent",
+            "s1-1 host=True FZ=223/255 scale=1.000 (-4.80,1.50) 3/5 1 s=0.50,0.25 p=0.50,0.25 p2=(-5.50,0.01) root=(-5.53,0.81) maxDist=1.64 near=True dy=0.80 mask=0E 1:1/3:+e1/00/FFFFFFFF@-4.8,1.5x0.50,2:2/2:+e33/00/FFFFFF01@-4.8,1.6x0.50,3:Spine GameObject (IMG_3357)/拆分_Material:+@-4.7,1.3x0.13",
+            "s1-2 host=True FZ=0/0 scale=1.000 (-5.47,0.81) 0/5 - s=0.00,0.00 p=0.00,0.00 p2=(-5.50,0.01) root=(-5.48,0.81) maxDist=-1.00 near=False dy=0.80 mask=00 "
+          ],
+          "bossFx": {
+            "s1-0": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s1-1": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "11*1/1",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s1-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "7*1/札弹贴图",
+                "7*2/2",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s2-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "8*2/2",
+                "6*1/札弹贴图",
+                "2*Hero P2 mirror/baka_Material",
+                "1*Spine/Reimu_Material",
+                "1*雪花特效/Trail_2_1"
+              ]
+            },
+            "s3-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "7*2/2",
+                "1*Spine/Reimu_Material",
+                "1*2/bllm_005",
+                "1*ROOT/bllm_001",
+                "1*1/bllm_002"
+              ]
+            },
+            "s4-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "9*xiaoyu/彩虹小玉基础",
+                "9*皮丝_重力紫拖尾/重力弹拖尾_红",
+                "1*灵梦阴阳玉/阴阳玉4_Material",
+                "1*Spine/Reimu_Material",
+                "1*ef_moon_P1/ef_moon_P1 - 副本 - 副本",
+                "1*lizi/5"
+              ]
+            },
+            "s5-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "1*Spine/baka_Material",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s6-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "5*ROOT/bllm_001",
+                "5*ef_moon_P1/ef_moon_P1 - 副本 - 副本",
+                "5*1/bllm_002",
+                "4*2/2",
+                "2*1/札弹贴图",
+                "1*Spine/Reimu_Material"
+              ]
+            }
+          }
+        },
+        {
+          "role": "client",
+          "passed": false,
+          "exit": -1,
+          "timeout": false,
+          "unchanged": true,
+          "errors": 2,
+          "missing": [
+            "HERO CAMP PASS"
+          ],
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reviewActors": [
+            {
+              "label": "s1-1",
+              "Host": false,
+              "Dead": false,
+              "Destroying": false,
+              "hp": 6.0,
+              "p1": "(-4.07, 0.88, 0.00)",
+              "p2": "(-5.57, 0.91, 0.00)",
+              "staticOwner": true
+            },
+            {
+              "label": "s6-2",
+              "Host": false,
+              "Dead": false,
+              "Destroying": false,
+              "hp": 6.0,
+              "p1": "(-4.07, 0.89, 0.00)",
+              "p2": "(-5.43, 0.92, 0.00)",
+              "staticOwner": true
+            }
+          ],
+          "reviewGrade": [
+            {
+              "title": "完美决着",
+              "Host": false,
+              "AllStageNoHit": 1,
+              "HitTimes": 0,
+              "Dead": false
+            }
+          ],
+          "reviewOutcome": [
+            {
+              "Host": false,
+              "title": "完美决着",
+              "Dead": false,
+              "stage": 6,
+              "phase": "Terminal"
+            }
+          ],
+          "reviewMenu": [
+            {
+              "Host": false,
+              "elapsed": 1.00582886,
+              "scene": "MainPanel",
+              "ShowDuration": false,
+              "m_Step": 0,
+              "timeScale": 1.0,
+              "visible": true,
+              "usable": false,
+              "mask": 0.0,
+              "fade": 0.289881229,
+              "defeat": 0.0,
+              "animator": true,
+              "camera": "Main Camera"
+            },
+            {
+              "Host": false,
+              "elapsed": 6.00719452,
+              "scene": "MainPanel",
+              "ShowDuration": false,
+              "m_Step": 1,
+              "timeScale": 1.0,
+              "visible": true,
+              "usable": true,
+              "mask": 0.0,
+              "fade": 0.0,
+              "defeat": 0.0,
+              "animator": true,
+              "camera": "Main Camera"
+            }
+          ],
+          "samples": 7,
+          "firing": [
+            "s1-0 host=False FZ=0/0 scale=0.000 (-4.81,1.54) 0/5 - s=0.00,0.00 p=0.00,0.00 p2=(-5.50,0.01) root=(-5.49,0.81) maxDist=-1.00 near=False dy=0.80 mask=00 ",
+            "s1-1 host=False FZ=223/255 scale=1.000 (-4.80,1.50) 2/5 1 s=0.50,0.25 p=0.50,0.25 p2=(-5.50,0.01) root=(-5.53,0.81) maxDist=1.65 near=True dy=0.80 mask=06 1:1/3:+e1/00/FFFFFFFF@-4.8,1.5x0.50,2:2/2:+e31/00/FFFFFFA5@-4.9,1.5x0.50",
+            "s1-2 host=False FZ=0/0 scale=0.000 (-4.74,1.49) 0/5 - s=0.00,0.00 p=0.00,0.00 p2=(-5.50,0.01) root=(-5.48,0.81) maxDist=-1.00 near=False dy=0.80 mask=00 "
+          ],
+          "bossFx": {
+            "s1-0": {
+              "nodes": [],
+              "nearby": [
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s1-1": {
+              "nodes": [],
+              "nearby": [
+                "13*1/1",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s1-2": {
+              "nodes": [],
+              "nearby": [
+                "7*1/札弹贴图",
+                "7*2/2",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s2-2": {
+              "nodes": [],
+              "nearby": [
+                "14*2/2",
+                "8*1/札弹贴图",
+                "2*Spine/baka_Material",
+                "2*雪花特效/Trail_2_1",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s3-2": {
+              "nodes": [],
+              "nearby": [
+                "7*2/2",
+                "1*Spine/Reimu_Material",
+                "1*2/bllm_005",
+                "1*1/bllm_002",
+                "1*ROOT/bllm_001"
+              ]
+            },
+            "s4-2": {
+              "nodes": [],
+              "nearby": [
+                "9*xiaoyu/彩虹小玉基础",
+                "9*皮丝_重力紫拖尾/重力弹拖尾_红",
+                "1*Spine/Reimu_Material",
+                "1*灵梦阴阳玉/阴阳玉4_Material",
+                "1*ef_moon_P1/ef_moon_P1 - 副本 - 副本",
+                "1*lizi/5"
+              ]
+            },
+            "s5-2": {
+              "nodes": [],
+              "nearby": [
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s6-2": {
+              "nodes": [],
+              "nearby": [
+                "4*1/bllm_002",
+                "4*ef_moon_P1/ef_moon_P1 - 副本 - 副本",
+                "4*ROOT/bllm_001",
+                "1*Spine/Reimu_Material"
+              ]
+            }
+          }
+        }
+      ],
+      "notes": "菜单可操作且背景可见。二次入营停在 660411 等待房主关闭教学商店。法阵发射点已对齐，仍多出紫伞。"
+    },
+    {
+      "case": "reimu4",
+      "plugin": "c397cf819584b562d74c5d6b43d5e44445ec8a3ac80d563b259ac5b9a74f4a74",
+      "durationSeconds": 165.8,
+      "roles": [
+        {
+          "role": "host",
+          "passed": true,
+          "exit": 0,
+          "timeout": false,
+          "unchanged": true,
+          "errors": 0,
+          "missing": [],
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reviewActors": [
+            {
+              "label": "s1-1",
+              "Host": true,
+              "Dead": false,
+              "Destroying": false,
+              "hp": 6.0,
+              "p1": "(-4.07, 0.89, 0.00)",
+              "p2": "(-5.55, 0.88, 0.00)",
+              "staticOwner": true
+            },
+            {
+              "label": "s6-2",
+              "Host": true,
+              "Dead": true,
+              "Destroying": false,
+              "hp": 0.0,
+              "p1": "-",
+              "p2": "(-5.45, 0.88, 0.00)",
+              "staticOwner": true
+            }
+          ],
+          "reviewHit": [
+            {
+              "stage": 6,
+              "Dead": false,
+              "CurHP": 6.0,
+              "m_Hiting": true
+            }
+          ],
+          "reviewGrade": [
+            {
+              "title": "决着(Clone)",
+              "Host": true,
+              "AllStageNoHit": 0,
+              "HitTimes": 1,
+              "Dead": true
+            }
+          ],
+          "reviewOutcome": [
+            {
+              "Host": true,
+              "title": "决着(Clone)",
+              "Dead": true,
+              "stage": 6,
+              "phase": "Terminal"
+            }
+          ],
+          "reviewMenu": [
+            {
+              "Host": true,
+              "elapsed": 1.0065155,
+              "scene": "MainPanel",
+              "ShowDuration": false,
+              "m_Step": 0,
+              "timeScale": 1.0,
+              "visible": true,
+              "usable": false,
+              "mask": 0.0,
+              "fade": 0.2850991,
+              "defeat": 0.0,
+              "animator": true,
+              "camera": "Main Camera"
+            },
+            {
+              "Host": true,
+              "elapsed": 6.006958,
+              "scene": "MainPanel",
+              "ShowDuration": false,
+              "m_Step": 1,
+              "timeScale": 1.0,
+              "visible": true,
+              "usable": true,
+              "mask": 0.0,
+              "fade": 0.0,
+              "defeat": 0.0,
+              "animator": true,
+              "camera": "Main Camera"
+            }
+          ],
+          "openingSequence": [
+            660403,
+            660406,
+            660413
+          ],
+          "reviewIntroShop": [
+            {
+              "Host": true,
+              "Next": true,
+              "Queue": true,
+              "action": 660411,
+              "ready": false,
+              "page": "Outer"
+            }
+          ],
+          "reviewReentry": [
+            {
+              "Host": true,
+              "actors": 2,
+              "closedShop": true,
+              "state": "Normal",
+              "Visible": false,
+              "page": "None",
+              "PlayerCantOprate": 0.0,
+              "hp": [
+                0.0,
+                0.0
+              ],
+              "mask": 0.0
+            }
+          ],
+          "samples": 10,
+          "firing": [
+            "s1-0 host=True FZ=0/0 absent",
+            "s1-1 host=True FZ=223/255 scale=1.000 (-4.80,1.50) 2/5 1 s=0.50,0.25 p=0.50,0.25 p2=(-5.50,0.01) root=(-5.53,0.81) maxDist=1.64 near=True dy=0.80 wire=06 mask=06 1:1/3:+e1/00/FFFFFFFF@-4.8,1.5x0.50,2:2/2:+e30/00/FFFFFF27@-4.8,1.4x0.50",
+            "s1-2 host=True FZ=0/0 scale=1.000 (-5.47,0.82) 0/5 - s=0.00,0.00 p=0.01,0.01 p2=(-5.50,0.01) root=(-5.47,0.81) maxDist=-1.00 near=False dy=0.80 wire=00 mask=00 "
+          ],
+          "bossFx": {
+            "s1-0": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s1-1": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "11*1/1",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s1-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "7*1/札弹贴图",
+                "7*2/2",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s2-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "14*2/2",
+                "6*1/札弹贴图",
+                "2*Spine/baka_Material",
+                "1*Spine/Reimu_Material",
+                "1*雪花特效/Trail_2_1"
+              ]
+            },
+            "s3-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "7*2/2",
+                "1*Spine/Reimu_Material",
+                "1*ROOT/bllm_001",
+                "1*1/bllm_002",
+                "1*2/bllm_005"
+              ]
+            },
+            "s4-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "1*Spine/Reimu_Material",
+                "1*Spine/baka_Material"
+              ]
+            },
+            "s5-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "2*1 (2)/1",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s6-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "5*1/bllm_002",
+                "5*ef_moon_P1/ef_moon_P1 - 副本 - 副本",
+                "5*ROOT/bllm_001",
+                "4*2/2",
+                "1*Spine/Reimu_Material",
+                "1*1/札弹贴图"
+              ]
+            }
+          }
+        },
+        {
+          "role": "client",
+          "passed": true,
+          "exit": 0,
+          "timeout": false,
+          "unchanged": true,
+          "errors": 0,
+          "missing": [],
+          "stages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reviewActors": [
+            {
+              "label": "s1-1",
+              "Host": false,
+              "Dead": false,
+              "Destroying": false,
+              "hp": 6.0,
+              "p1": "(-4.07, 0.88, 0.00)",
+              "p2": "(-5.57, 0.91, 0.00)",
+              "staticOwner": true
+            },
+            {
+              "label": "s6-2",
+              "Host": false,
+              "Dead": false,
+              "Destroying": false,
+              "hp": 6.0,
+              "p1": "(-4.07, 0.90, 0.00)",
+              "p2": "(-5.44, 0.93, 0.00)",
+              "staticOwner": true
+            }
+          ],
+          "reviewGrade": [
+            {
+              "title": "完美决着",
+              "Host": false,
+              "AllStageNoHit": 1,
+              "HitTimes": 0,
+              "Dead": false
+            }
+          ],
+          "reviewOutcome": [
+            {
+              "Host": false,
+              "title": "完美决着",
+              "Dead": false,
+              "stage": 6,
+              "phase": "Terminal"
+            }
+          ],
+          "reviewMenu": [
+            {
+              "Host": false,
+              "elapsed": 1.00474548,
+              "scene": "MainPanel",
+              "ShowDuration": false,
+              "m_Step": 0,
+              "timeScale": 1.0,
+              "visible": true,
+              "usable": false,
+              "mask": 0.0,
+              "fade": 0.285104573,
+              "defeat": 0.0,
+              "animator": true,
+              "camera": "Main Camera"
+            },
+            {
+              "Host": false,
+              "elapsed": 6.00610352,
+              "scene": "MainPanel",
+              "ShowDuration": false,
+              "m_Step": 1,
+              "timeScale": 1.0,
+              "visible": true,
+              "usable": true,
+              "mask": 0.0,
+              "fade": 0.0,
+              "defeat": 0.0,
+              "animator": true,
+              "camera": "Main Camera"
+            }
+          ],
+          "reviewReentry": [
+            {
+              "Host": false,
+              "actors": 1,
+              "closedShop": false,
+              "state": "Normal",
+              "Visible": true,
+              "page": "None",
+              "PlayerCantOprate": 0.0,
+              "hp": [
+                0.0
+              ],
+              "mask": 0.0
+            }
+          ],
+          "samples": 10,
+          "firing": [
+            "s1-0 host=False FZ=0/0 scale=0.000 (-4.81,1.54) 0/5 - s=0.00,0.00 p=0.00,0.00 p2=(-5.50,0.01) root=(-5.49,0.81) maxDist=-1.00 near=False dy=0.80 wire=00 mask=00 ",
+            "s1-1 host=False FZ=223/255 scale=1.000 (-4.80,1.50) 2/5 1 s=0.50,0.25 p=0.50,0.25 p2=(-5.50,0.01) root=(-5.53,0.81) maxDist=1.65 near=True dy=0.80 wire=06 mask=06 1:1/3:+e1/00/FFFFFFFF@-4.8,1.5x0.50,2:2/2:+e34/00/FFFFFF07@-4.7,1.4x0.50",
+            "s1-2 host=False FZ=0/0 scale=0.000 (-4.74,1.49) 0/5 - s=0.00,0.00 p=0.00,0.00 p2=(-5.50,0.01) root=(-5.48,0.81) maxDist=-1.00 near=False dy=0.80 wire=00 mask=00 "
+          ],
+          "bossFx": {
+            "s1-0": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s1-1": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "13*1/1",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s1-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "7*1/札弹贴图",
+                "7*2/2",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s2-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "12*2/2",
+                "6*1/札弹贴图",
+                "2*Spine/baka_Material",
+                "2*雪花特效/Trail_2_1",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s3-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "8*2/2",
+                "1*Spine/Reimu_Material",
+                "1*1/bllm_002",
+                "1*ROOT/bllm_001"
+              ]
+            },
+            "s4-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "2*雪花特效/Trail_2_1",
+                "1*Spine/baka_Material",
+                "1*Spine/Reimu_Material"
+              ]
+            },
+            "s5-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "1*Spine/Reimu_Material",
+                "1*雪花特效/Trail_2_1"
+              ]
+            },
+            "s6-2": {
+              "nodes": [
+                "3/4",
+                "0/4",
+                "0/6",
+                "0/8"
+              ],
+              "nearby": [
+                "4*1/bllm_002",
+                "4*ef_moon_P1/ef_moon_P1 - 副本 - 副本",
+                "4*ROOT/bllm_001",
+                "1*Spine/Reimu_Material"
+              ]
+            }
+          }
+        }
+      ],
+      "notes": "普通射击和停火时两边法阵可见性一致，紫伞消失。P1 倒地通关，P2 完美决着。标题页确认后两端背景及按钮可见。原版商店由房主关闭后双方均回到 Normal。"
+    }
+  ],
+  "MenuCleanup": "成功复测中 Unity 仍提示无法卸载最后一个 MainPanel 场景，记录与程序退出相邻。未观察到新黑屏。",
+  "CampHp": "首营初始化时 CurHP 为 0，两次进营相同。第一场战斗两端均为 6。二次入营只验证状态、客机可见和控制锁，未继续出战。",
+  "Limits": [
+    "常驻小蓝球未复现。旧局房主记录中的 42 个战斗特效资源键均在客机创建统计中找到，不能由此推断逐帧可见。",
+    "只检查一组方向的无伤差异。餐车实测，其他服务未逐个使用。",
+    "未实测公网、不同延迟、正式存档长局或正式 DLL。复测使用单独的测试构建。"
+  ]
+}

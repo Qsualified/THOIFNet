@@ -26,6 +26,11 @@ internal static partial class HeroDualCombatSync
     private static bool poseRejected;
     private static CircleCollider2D? core;
     private static SkeletonAnimation? mirror;
+    private static Transform? fireCircle;
+    private static Vector3 fireCircleScale;
+    private static Transform? circleSource;
+    private static Renderer[] circleRenderers = Array.Empty<Renderer>();
+    private static byte shownCircleMask;
     private static SkeletonAnimationIndex? clips;
     private static readonly HeroReviveTracker revive = new();
     private static readonly HeroProxyHitFilter contacts = new();
@@ -39,12 +44,14 @@ internal static partial class HeroDualCombatSync
         NetworkSession.Instance is { Connected:true } room && epoch == room.Epoch;
     internal static bool CanPollPose => Fighting && !Plugin.Instance.Paused && HeroDualCombatBridge.HostSingleP1Active;
     private static bool Fresh => pose.LifeSeq != 0 && Time.realtimeSinceStartupAsDouble - receivedAt <= PoseTimeout;
-    internal static bool RemoteDead => life?.GuestDead == true || !Fresh || pose.Dead;
+    // A missing pose excludes P2 from collision and targeting, but cannot declare a death.
+    private static bool GuestDown => life?.GuestDead == true || pose.Dead;
+    internal static bool RemoteDead => GuestDown || !Fresh;
     internal static Vector3? Anchor => Fresh ? new Vector3(pose.PosX, pose.PosY, 0) : null;
     internal static Transform? LiveGuestTarget => Fighting && !RemoteDead && mirror ? mirror!.transform : null;
     internal static PlayerHud RemoteHud => new() {
         Hp = life?.GuestDead == true ? 0 : pose.Hp, MaxHp = pose.MaxHp, Level = pose.Level, Fragments = pose.Fragments, Coins = pose.Coins,
-        Dead = RemoteDead, Q = pose.LifeSeq == 0 ? -1 : pose.Q, E = pose.LifeSeq == 0 ? -1 : pose.E,
+        Dead = GuestDown, Q = pose.LifeSeq == 0 ? -1 : pose.Q, E = pose.LifeSeq == 0 ? -1 : pose.E,
         QTimes = pose.QTimes, ETimes = pose.ETimes, CostQ = "", CostE = ""
     };
 
@@ -68,7 +75,7 @@ internal static partial class HeroDualCombatSync
     internal static bool Prepare(Player player)
     {
         core = player.GetComponentsInChildren<CircleCollider2D>(true).FirstOrDefault(c => c.CompareTag("PlayerCore"));
-        if (!core && ActorContexts.Primary is { Id:2 } actor)
+        if (!core && ActorContexts.Primary is { Id:2 } actor && actor.Root)
             core = actor.Root.GetComponentsInChildren<CircleCollider2D>(true).FirstOrDefault(c => c.CompareTag("PlayerCore"));
         if (!core) return false;
         if (!listeningForSpells)
@@ -109,10 +116,14 @@ internal static partial class HeroDualCombatSync
             Object.Destroy(mirror.gameObject);
         }
         mirror = null;
+        fireCircle = null;
+        circleSource = null;
+        circleRenderers = Array.Empty<Renderer>();
     }
 
     private static void ClearLife()
     {
+        HideCircle();
         ReleasePull();
         sentWallsForLife = 0;
         movementHits.BeginStep(0);
@@ -149,16 +160,18 @@ internal static partial class HeroDualCombatSync
         {
             EncounterFlow.Update();
             ExpirePull();
-            if (Fighting && HeroDualCombatBridge.GuestLocalCombatActive && ActorContexts.Primary is { Id:2 } actor &&
-                actor.Player && actor.Initialized && !actor.Dead)
+            if (Fighting && HeroDualCombatBridge.GuestLocalCombatActive &&
+                ActorContexts.Primary is { Id:2, CanSample:true, Dead:false } actor)
             {
                 SendPose(room, actor);
                 SendShots(room, actor);
             }
             return;
         }
-        if (!Fighting || !HeroDualCombatBridge.HostSingleP1Active || ActorContexts.Primary is not { } host || !host.Player)
+        if (!Fighting || !HeroDualCombatBridge.HostSingleP1Active ||
+            ActorContexts.Primary is not { CanSample:true } host)
         {
+            HideCircle();
             revive.Reset();
             return;
         }
@@ -217,6 +230,10 @@ internal static partial class HeroDualCombatSync
 
     private static void SendPose(NetworkSession room, CoopActor actor)
     {
+#if THOIFNET_TEST
+        if (ArenaDualTest.DropGuestPose && !actor.Dead) return;
+#endif
+        if (!actor.CanSample) return;
         float now = Time.realtimeSinceStartup;
         using var scope = actor.Enter();
         var p = actor.Player;
@@ -226,23 +243,27 @@ internal static partial class HeroDualCombatSync
             pose.Invincible == p.Invincible)) return;
         // Keep the 60 Hz deadline even when one frame is late or a state change sends early.
         if (now >= nextPose) nextPose = Protocol.NextTick(nextPose, now, 1f / 60);
-        if (!core) return;
+        if (!core && !Prepare(p)) return;
         var position = p.transform.position;
-        var rig = Player.Spine.Anim;
-        var track = rig.AnimationState.GetCurrent(0);
-        var velocity = Player.Rigidbody2D.linearVelocity;
+        // Skin and effect changes can rebuild Spine between two samples. Keep
+        // sending health, hitbox and death even if there is no animation yet.
+        var rig = Player.Spine ? Player.Spine.Anim : null;
+        var skeleton = rig && rig.skeletonDataAsset ? rig.Skeleton : null;
+        var track = skeleton != null ? rig!.AnimationState?.GetCurrent(0) : null;
+        var body = Player.Rigidbody2D;
+        var velocity = body ? body.linearVelocity : Vector2.zero;
         var center = WorldCenter(core!);
-        clips ??= SkeletonAnimationIndex.For(rig.Skeleton.Data);
         ushort clip = 0;
-        if (track != null) clips.TryGetValue(track.Animation.Name, out clip);
+        if (track?.Animation?.Name is string name)
+            SkeletonAnimationIndex.For(skeleton!.Data).TryGetValue(name, out clip);
         var spell = SpellChange.Instance;
         var sample = new HeroPeerPosePacket {
             Epoch = epoch, LifeSeq = lifeSeq, PosX = position.x, PosY = position.y,
             VelX = velocity.x, VelY = velocity.y, CoreX = center.x, CoreY = center.y,
             CoreRadius = WorldRadius(core!),
             // Native movement turns the player transform around Y as well as flipping Spine.
-            FacingRight = rig.transform.TransformVector(Vector3.right).x * rig.Skeleton.ScaleX >= 0,
-            ClipIndex = clip, ClipTime = track?.TrackTime ?? 0, ClipLoop = track?.Loop ?? false,
+            FacingRight = skeleton != null ? rig!.transform.TransformVector(Vector3.right).x * skeleton.ScaleX >= 0 : pose.FacingRight,
+            ClipIndex = clip, ClipTime = clip != 0 ? track!.TrackTime : 0, ClipLoop = clip != 0 && track!.Loop,
             // Hero healing clamps to the run cap after item bonuses, which can exceed Player.MaxHP.
             Hp = actor.Dead ? 0 : p.CurHP, MaxHp = CoopSession.InHeroFlow ? actor.Data.勇者模式血量上限 : p.MaxHP,
             Level = p.CurLevel,
@@ -267,7 +288,51 @@ internal static partial class HeroDualCombatSync
                 sample.ImpactPropRate = ToolFun.GetDamageRate(DamageType.Prop);
             }
         }
-        if (!actor.Dead) sample.Lasers = CaptureLasers(actor, now);
+        if (!actor.Dead)
+        {
+            sample.Lasers = CaptureLasers(actor, now);
+            // Native FZCX waits before opening, and FZXS shrinks the circle
+            // after the last shot. Neither shooting input nor shot events cover both.
+            var shoot = p.PlayerShoot;
+            var muzzle = shoot ? shoot.ShootDataSetting.FZ : null;
+            if (muzzle != null && muzzle.transform.childCount > 0)
+            {
+                var circle = muzzle.transform.GetChild(0);
+                if (circle.gameObject.activeInHierarchy && circle.localScale.x > 0)
+                {
+                    // FZCX switches the umbrella and other equipped visuals on
+                    // this branch. A prefab alone cannot tell which ones P2 has.
+                    if (circleSource != circle)
+                    {
+                        circleSource = circle;
+                        circleRenderers = circle.GetComponentsInChildren<Renderer>(true);
+                    }
+                    for (int i = 0; i < circleRenderers.Length && i < 8; ++i)
+                    {
+                        var node = circleRenderers[i];
+                        if (!node || !node.enabled || node.forceRenderingOff || !node.gameObject.activeInHierarchy || !node.sharedMaterial) continue;
+                        var scale = node.transform.lossyScale;
+                        if (Mathf.Abs(scale.x * scale.y) <= .000001f) continue;
+                        // The umbrella and parry can leave an enabled renderer
+                        // in the rig even with the corresponding item unequipped.
+                        if (p.MonsterKasa && node.transform.IsChildOf(p.MonsterKasa.transform) && p.Kasa < 1) continue;
+                        if (p.GDFJGo && node.transform.IsChildOf(p.GDFJGo.transform) && p.GDFJ < 1) continue;
+                        if (node is SpriteRenderer sprite && (!sprite.sprite || sprite.color.a <= 0)) continue;
+                        if (node is ParticleSystemRenderer && node.TryGetComponent<ParticleSystem>(out var particles) &&
+                            !particles.isPlaying && particles.particleCount == 0) continue;
+                        sample.CircleMask |= (byte)(1 << i);
+                    }
+                    if (sample.CircleMask != 0)
+                    {
+                        var offset = (muzzle.transform.position - position) * HeroPeerPosePacket.CircleUnits;
+                        sample.CircleX = (short)Mathf.Clamp(Mathf.RoundToInt(offset.x), short.MinValue, short.MaxValue);
+                        sample.CircleY = (short)Mathf.Clamp(Mathf.RoundToInt(offset.y), short.MinValue, short.MaxValue);
+                        sample.CircleScale = (byte)Mathf.Clamp(Mathf.RoundToInt(circle.localScale.x * 255), 1, 255);
+                        sample.CircleAngle = (byte)(Mathf.RoundToInt(muzzle.transform.eulerAngles.z * (256f / 360)) & 255);
+                    }
+                }
+            }
+        }
         poseRejected = !HeroCombatSyncCodec.IsValid(sample);
         if (poseRejected) return;
         HeroCombatSyncCodec.WritePose(room.BeginMessage(Message.HeroCombatPose), sample);
@@ -283,6 +348,7 @@ internal static partial class HeroDualCombatSync
     {
         if (RemoteDead)
         {
+            HideCircle();
             if (mirror) mirror!.gameObject.SetActive(false);
             return;
         }
@@ -290,7 +356,8 @@ internal static partial class HeroDualCombatSync
             (Vector3)MotionOffset((float)(Time.realtimeSinceStartupAsDouble - receivedAt));
         if (!mirror)
         {
-            var rig = Player.Spine.Anim;
+            var rig = Player.Spine ? Player.Spine.Anim : null;
+            if (!rig || !rig.skeletonDataAsset || rig.Skeleton == null || !rig.TryGetComponent<MeshRenderer>(out var source)) return;
             mirror = SkeletonAnimation.NewSkeletonAnimationGameObject(rig.skeletonDataAsset);
             mirror.name = "Hero P2 mirror";
             mirror.timeScale = 0;
@@ -300,7 +367,6 @@ internal static partial class HeroDualCombatSync
             mirror.transform.localScale = new Vector3(Mathf.Abs(scale.x), scale.y, scale.z);
             mirror.transform.position = at;
             mirror.gameObject.layer = rig.gameObject.layer;
-            var source = rig.GetComponent<MeshRenderer>();
             var renderer = mirror.GetComponent<MeshRenderer>();
             renderer.sortingLayerID = source.sortingLayerID;
             renderer.sortingOrder = source.sortingOrder - 1;
@@ -311,14 +377,99 @@ internal static partial class HeroDualCombatSync
         if (!mirror.gameObject.activeSelf || Vector3.Distance(t.position, at) > 4) t.position = at;
         else t.position = Vector3.Lerp(t.position, at, 1 - Mathf.Exp(-35 * Time.unscaledDeltaTime));
         mirror.gameObject.SetActive(true);
+        if (mirror.Skeleton == null) return;
         mirror.Skeleton.ScaleX = pose.FacingRight ? 1 : -1;
-        if (pose.ClipIndex == 0 || pose.ClipIndex > clips!.Count) return;
+        PresentCircle(t);
+        if (pose.ClipIndex == 0 || pose.ClipIndex > clips!.Count || mirror.AnimationState == null) return;
         var clip = clips[pose.ClipIndex];
         var track = mirror.AnimationState.GetCurrent(0);
-        if (track?.Animation.Name != clip || track.Loop != pose.ClipLoop)
+        if (track?.Animation?.Name != clip || track.Loop != pose.ClipLoop)
             track = mirror.AnimationState.SetAnimation(0, clip, pose.ClipLoop);
         track.TrackTime = pose.ClipTime;
         mirror.Update(0);
+    }
+
+    private static void HideCircle()
+    {
+        shownCircleMask = 0;
+        if (fireCircle != null && fireCircle.gameObject.activeSelf) fireCircle.gameObject.SetActive(false);
+    }
+
+    private static void PresentCircle(Transform anchor)
+    {
+        if (pose.CircleScale == 0 || EncounterFlow.Frozen)
+        {
+            HideCircle();
+            return;
+        }
+        if (fireCircle == null)
+        {
+            // P1's live copy can be hidden by a down or a different weapon.
+            // Clone only the pristine visual branch, never an emitter or a Player.
+            var template = EquipmentVisuals.PlayerTemplate;
+            if (template == null) return;
+            var shoot = template.GetComponentInChildren<PlayerShoot>(true);
+            var muzzle = shoot ? shoot.ShootDataSetting.FZ : null;
+            if (muzzle == null || muzzle.transform.childCount == 0) return;
+            var holder = new GameObject("Hero P2 fire circle");
+            holder.SetActive(false);
+            fireCircle = holder.transform;
+            // The mirror root is the Spine rig, not the native player's root.
+            // Preserve the muzzle's scale even when these two parents differ.
+            fireCircle.localScale = muzzle.transform.lossyScale;
+            fireCircle.SetParent(anchor, true);
+            fireCircleScale = fireCircle.localScale;
+            var branch = Object.Instantiate(muzzle.transform.GetChild(0), fireCircle, false);
+            branch.localScale = Vector3.one;
+            branch.gameObject.SetActive(true);
+            foreach (var script in branch.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(script);
+            foreach (var animator in branch.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
+            foreach (var animation in branch.GetComponentsInChildren<UnityEngine.Animation>(true)) animation.enabled = false;
+            foreach (var collider in branch.GetComponentsInChildren<Collider2D>(true)) Object.DestroyImmediate(collider);
+            foreach (var body in branch.GetComponentsInChildren<Rigidbody2D>(true)) Object.DestroyImmediate(body);
+            circleRenderers = branch.GetComponentsInChildren<Renderer>(true);
+            shownCircleMask = 0;
+            foreach (var effect in branch.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                var main = effect.main;
+                main.stopAction = ParticleSystemStopAction.None;
+                var collision = effect.collision;
+                collision.enabled = false;
+                var trigger = effect.trigger;
+                trigger.enabled = false;
+            }
+        }
+        // The prefab's unbound Spine is parked offstage. Use the live offset
+        // from the moving player, leaving the forward offset to the child.
+        var offset = new Vector3(pose.CircleX, pose.CircleY, 0) / HeroPeerPosePacket.CircleUnits;
+        fireCircle.SetPositionAndRotation(anchor.position + offset,
+            Quaternion.AngleAxis(pose.CircleAngle * (360f / 256), Vector3.forward));
+        fireCircle.localScale = fireCircleScale * (pose.CircleScale / 255f);
+        if (shownCircleMask == pose.CircleMask) return;
+        if (!fireCircle.gameObject.activeSelf) fireCircle.gameObject.SetActive(true);
+        for (int i = 0; i < circleRenderers.Length; ++i)
+        {
+            var node = circleRenderers[i];
+            if (!node) continue;
+            bool visible = i < 8 && (pose.CircleMask & (1 << i)) != 0;
+            node.forceRenderingOff = !visible;
+            node.enabled = visible;
+            if (!visible)
+            {
+                if (node.TryGetComponent<ParticleSystem>(out var hidden))
+                    hidden.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+                continue;
+            }
+            if ((shownCircleMask & (1 << i)) != 0) continue;
+            for (var t = node.transform; t && t != fireCircle; t = t.parent)
+                if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+            if (node.TryGetComponent<ParticleSystem>(out var effect))
+            {
+                effect.Simulate(.10f, withChildren:false, restart:true);
+                effect.Play(withChildren:false);
+            }
+        }
+        shownCircleMask = pose.CircleMask;
     }
 
     // Continuous effects expire with the pose. One-off spell events use the
@@ -364,14 +515,21 @@ internal static partial class HeroDualCombatSync
             }
         }
 
-        private static void Postfix(object __instance, bool __result)
+        // The native Suika, Koishi and Kaguya iterators read both transforms
+        // immediately after each wait, before the relay's postfix can run.
+        private static bool Prefix(object __instance, out BossPerformanceBase? __state)
         {
-            if (!CoopSession.Active || !CoopSession.Host || CoopSession.Movement) return;
-            var pulse = pulses[__instance.GetType()];
-            var source = (BossPerformanceBase)pulse.Owner.GetValue(__instance)!;
-            if (!source || !source.Instance || source.Instance != Boss.Instance) return;
-            pullingBoss = __result ? source : null;
-            SharePull(__result ? pulse.Read(source) : default);
+            __state = null;
+            if (!CoopSession.Active || !CoopSession.Host || CoopSession.Movement) return true;
+            __state = pulses[__instance.GetType()].Owner.GetValue(__instance) as BossPerformanceBase;
+            return __state != null && __state.Instance && Player.Instance;
+        }
+
+        private static void Postfix(object __instance, bool __result, BossPerformanceBase? __state)
+        {
+            if (__state == null || !__state.Instance || __state.Instance != Boss.Instance) return;
+            pullingBoss = __result ? __state : null;
+            SharePull(__result ? pulses[__instance.GetType()].Read(__state) : default);
         }
     }
 
@@ -406,7 +564,7 @@ internal static partial class HeroDualCombatSync
             return;
         }
         foreach (var actor in ActorContexts.Actors)
-            if (actor.Player && actor.Player != Player.Instance) ApplyPull(actor, pulse);
+            if (!actor.Destroying && actor.Player && actor.Player != Player.Instance) ApplyPull(actor, pulse);
     }
 
     private static void ApplyPull(CoopActor actor, in HeroPeerAction pulse)
@@ -511,7 +669,8 @@ internal static partial class HeroDualCombatSync
             // Never let a rejected or out-of-order sample overwrite live beam data.
             var buffer = ReferenceEquals(pose.Lasers.Active, lasersA) ? lasersB : lasersA;
             if (!HeroCombatSyncCodec.ReadPose(reader, epoch, lifeSeq, out var sample, buffer) || !room.Host ||
-                room.Epoch != epoch || life == null || life.TeamDown || sample.SampleTime < pose.SampleTime) return;
+                room.Epoch != epoch || life == null || life.TeamDown || CoopSession.InBossFlow && CoopSession.Finished ||
+                sample.SampleTime < pose.SampleTime) return;
             float now = Time.realtimeSinceStartup;
             float age = room.ObserveGuestSample(sample.SampleTime, (float)arrival, now, sample.DelayGrowthMs);
             if (age > PoseTimeout) return;
@@ -587,7 +746,10 @@ internal static partial class HeroDualCombatSync
                 SpawnProxy(room, a);
             return;
         }
-        if (ActorContexts.Primary is not { Id:2 } actor ||
+        // An ordered hit, stage change or revive can arrive during OnDestroy.
+        // Its life number alone does not establish that the local body is usable.
+        if (ActorContexts.Primary is not { Id:2, CanSample:true } actor ||
+            !actor.Root || actor.Player != Player.Instance ||
             !HeroDualCombatBridge.GuestLocalCombatActive && a.Kind != HeroCombatSyncKind.PeerRevive) return;
         switch (a.Kind)
         {
@@ -605,13 +767,13 @@ internal static partial class HeroDualCombatSync
                 EncounterFlow.ApplyGuestStage(actor, a.Kind == HeroCombatSyncKind.PeerStageLock, new Vector2(a.PosX, a.PosY));
                 break;
             case HeroCombatSyncKind.PeerStageEntry:
-                if (actor.Player) actor.Player.StageNoHit = 1;
+                actor.Player.StageNoHit = 1;
                 break;
             case HeroCombatSyncKind.PeerPickup:
                 ApplyPickup(actor, a);
                 break;
             case HeroCombatSyncKind.PeerAttraction:
-                if (actor.Player) ApplyPull(actor, a);
+                ApplyPull(actor, a);
                 break;
             case HeroCombatSyncKind.PeerHit:
                 if (a.HitId <= lastHit || actor.Dead) return;

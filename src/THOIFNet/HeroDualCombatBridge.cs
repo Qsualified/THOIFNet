@@ -577,6 +577,8 @@ internal static partial class HeroDualCombatBridge
         var row = run.Row;
         var prefab = BaseSingleTon<AssetManager>.Instance.LoadAssetSync<UnityEngine.GameObject>(
             DataMgr.AssetPathDic[row.playerId]).Result;
+        // WaitForCompletion can run callbacks which cancel this attempt.
+        if (!Current()) yield break;
         SpawnLocalPlayer(prefab, retry ? row.playerRestartPos : row.playerInitPos, run.Personal(2));
 
         // Init runs inside Start, before the weapon and skill slots are ready.
@@ -655,7 +657,7 @@ internal static partial class HeroDualCombatBridge
             !resultRequested && (!life.GuestDead || reportedDown) ||
             room.Epoch != latch.Epoch || run.Camp.Phase != CampPhase.Fighting || !room.Connected) return false;
         if (!localPlayer || localPlayer != Player.Instance || guestGate.State < GuestCombatState.LocalP2Prepared ||
-            GuestActor is not CoopActor guest || guest.Player != localPlayer)
+            GuestActor is not { CanSample:true } guest || guest.Player != localPlayer)
         {
             Plugin.Log.LogInfo("HERO dual fallback: replica-only guest has no local P2 facts");
             return false;
@@ -703,8 +705,20 @@ internal static partial class HeroDualCombatBridge
                 Player.PlayerCantOprate = localPlayer!.CantOparate = localPlayer.StaticTime = 0;
                 Player.CanShoot = Player.CanLevelShoot = Player.CanFukaShoot = true;
                 localPlayer.CanFly = 1;
-                // The guest skips P1's native intro transport into the arena.
+                // P2 skips the intro transport. Use P1's arrival point, with
+                // the same separation as a locally simulated pair.
                 var at = room.World.Reference(1, room.Timing.RenderTime);
+                const float spacing = 1.5f;
+                var camera = CameraFollow.Instance;
+                if (camera && camera.m_TempAirWall && camera.m_TempAirWall.activeInHierarchy)
+                {
+                    var walls = HeroCamp.Walls;
+                    float left = at.x - walls.z - .5f;
+                    float right = walls.w - at.x - .5f;
+                    if (left >= spacing || left >= right) at.x -= Math.Max(0, Math.Min(left, spacing));
+                    else at.x += Math.Max(0, Math.Min(right, spacing));
+                }
+                else at.x -= spacing;
                 PlaceArenaPlayer(localPlayer, at);
                 localPlayer.Free(true, false);
                 BattlePanel.Instance.Show();
@@ -764,7 +778,7 @@ internal static partial class HeroDualCombatBridge
 #endif
         if (status == HeroHandoverStatus.WaitingForPeer)
         {
-            if (GuestActor is CoopActor guest) hostSnapshot = CaptureResult(run, guest);
+            if (GuestActor is { CanSample:true } guest) hostSnapshot = CaptureResult(run, guest);
             latch.WaitForResult(UnityEngine.Time.realtimeSinceStartupAsDouble);
             var request = HeroCombatWire.WriteReady(room.Epoch, latch.Attempt);
             room.Send(Message.HeroCombatResult, writer => writer.Put(request));
@@ -778,7 +792,16 @@ internal static partial class HeroDualCombatBridge
 
     private static void Settle(HeroRun run, HeroVictoryKind kind)
     {
-        var host = ActorContexts.Actors[0];
+        // The host can disappear while the last hit or P2's report is pending.
+        // Keep the pair boundary closed until both results can be committed.
+        if (ActorContexts.Primary is not { Id:1, CanSample:true } host ||
+            !host.Root || staged is not { } packet)
+        {
+            pendingSettlement = HeroVictoryKind.None;
+            Plugin.Log.LogError("HERO dual victory lost its host actor or peer report, closing without live capture");
+            Plugin.Instance.LeaveRoom();
+            return;
+        }
         // The last projectile and the boss defeat may share a frame. Let
         // ResolveHitAsync finish and account for any native revival before payout.
         if (!host.Dead && (host.Player.复活中 || host.Player.m_Hiting && host.Player.CurHP > 0) &&
@@ -789,7 +812,6 @@ internal static partial class HeroDualCombatBridge
         }
         pendingSettlement = HeroVictoryKind.None;
         using (host.Enter()) run.BattleFacts[0] = Facts(host);
-        var packet = staged!;
         var d = run.Personal(2);
         // Only the host runs Boss. A broken stage rules out a no-attack
         // bonus for both players, even if P2 submitted before the break.
@@ -820,17 +842,31 @@ internal static partial class HeroDualCombatBridge
 [HarmonyLib.HarmonyPatch(typeof(BattlePanel), "Update")]
 internal static class GuestBattlePanelGuard
 {
-    private static bool Prefix() => !HeroDualCombatBridge.GuestPlayerStopped;
+    private static bool Prefix(BattlePanel __instance)
+    {
+        if (!CoopSession.Active || CoopSession.Movement) return true;
+        if (HeroDualCombatBridge.GuestPlayerStopped || !__instance.嗨到爆) return false;
+        // The cheer-stick gauge reads Player.Instance and its buff container.
+        // A delayed fade can reactivate it between the old and new Player.Start.
+        if (!__instance.嗨到爆.activeInHierarchy) return true;
+        if (!Player.Instance) return false;
+        return CoopSession.Host || ActorContexts.LocalGuestActive &&
+            ActorContexts.Primary is { Id:2, CanSample:true } guest &&
+            guest.Player == Player.Instance;
+    }
 }
 
-// After ResultSent the actor gate suppresses get_BuffContainer while the old
-// P2 is still registered. Treat its buff indicator as having no active player.
+// Tool064 outlives local control during camp interactions as well as after
+// ResultSent. Its Update reads BuffContainer even when the actor gate blocks it.
 [HarmonyLib.HarmonyPatch(typeof(Tool064), "Update")]
 internal static class HeroDualTool064Guard
 {
     private static bool Prefix(UnityEngine.GameObject ___child)
     {
-        if (!HeroDualCombatBridge.GuestPlayerStopped) return true;
+        if (!CoopSession.Active || CoopSession.Host) return true;
+        if (___child && ActorContexts.LocalGuestActive &&
+            ActorContexts.Primary is { Id: 2, Destroying: false } guest &&
+            guest.Player && guest.Player == Player.Instance) return true;
 
         if (___child) UnityExtensions.SetActiveSafe(___child, false);
         return false;

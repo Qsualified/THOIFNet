@@ -19,7 +19,8 @@ internal static class ActorEventPatch
         internal Registration(CoopActor owner,Func<object[],object> original)
         {
             Callback=args=>{
-                if(owner.Dead || owner.Player==null || (ActorContexts.Current!=null && ActorContexts.Current!=owner)) return null!;
+                if(owner.Dead || owner.Destroying || !owner.Player || (ActorContexts.Current!=null && ActorContexts.Current!=owner)) return null!;
+                if(original.Target is UnityEngine.Object target && !target) return null!;
                 if(owner == HeroDualCamp.Guest && !HeroDualCamp.LocalActive) return null!;
                 using(owner.Enter()) return original(args);
             };
@@ -60,7 +61,7 @@ internal static class ActorEventPatch
         if(registering && (!CoopSession.Active || !CoopSession.Host &&
             (!HeroDualCamp.LocalActive || ActorContexts.Resolve(__1.Target) != HeroDualCamp.Guest))) return;
         if(!wrappers.TryGetValue(__0,out var handlers) && !registering) return;
-        var owner=ActorContexts.Resolve(__1.Target)??ActorContexts.Current;
+        var owner=ActorContexts.EventOwner(__1.Target);
         var key=(Owner:owner!,Original:__1);
         if(registering)
         {
@@ -120,9 +121,16 @@ internal static class ActorTimerPatch
 
     private static IEnumerable<MethodBase> TargetMethods() => typeof(PETimer).GetMethods()
         .Where(m => m.Name.StartsWith("Add",StringComparison.Ordinal) && m.GetParameters().Length > 0 && m.GetParameters()[0].ParameterType == typeof(Action<int>));
-    private static bool CanRunResolveHitTimer(bool hitAnim,NetworkSession? session,uint epoch)
+    private static bool EncounterTimerType(Type? type)
     {
-        if(!CoopSession.Active || session!=NetworkSession.Instance || session!=null && (!session.InBattle || session.Epoch!=epoch)) return false;
+        if(type==null) return false;
+        var root=GameTypes.Root(type);
+        return typeof(Boss).IsAssignableFrom(root) || typeof(BossPerformanceBase).IsAssignableFrom(root) ||
+            typeof(SummonPerformanceBase).IsAssignableFrom(root);
+    }
+
+    private static bool CanRunResolveHitTimer(bool hitAnim)
+    {
         if(Player.Instance==null) return false;
         if(!hitAnim) return Player.Rigidbody2D!=null;
         var animator=Player.Animator;
@@ -147,11 +155,17 @@ internal static class ActorTimerPatch
         }
 #endif
         if (!CoopSession.Active) return;
+        // LoadAudios only returns a global AudioSource to AudioMgr's pool. A retry
+        // or actor teardown must not discard that cleanup with the old scene.
+        if (__0.Method.DeclaringType?.DeclaringType==typeof(AudioMgr) &&
+            __0.Method.Name.StartsWith("<LoadAudios>b__",StringComparison.Ordinal)) return;
         bool isResolveHit=__0.Method.DeclaringType?.DeclaringType==typeof(Player) &&
             __0.Method.Name.StartsWith("<ResolveHitAsync>",StringComparison.Ordinal);
         var owner=ActorContexts.Current;
         bool guestTimer = !CoopSession.Host && owner is {Id:2} && ActorContexts.LocalGuestActive;
-        if (!CoopSession.Host && !isResolveHit && !guestTimer)
+        // GJWO.Attack and InitAux queue instance callbacks without keeping their timer IDs.
+        var doll=__0.Target as GJWO;
+        if (!CoopSession.Host && !isResolveHit && !guestTimer && doll is null)
         {
             // TempPlayerUI creates the row after 30 ms and fills its cells
             // on subsequent timers. The trade has released P2's slot by then.
@@ -189,20 +203,33 @@ internal static class ActorTimerPatch
         if (heroOwner.HasValue && owner?.Id!=heroOwner.Value.OwnerId) owner=null;
         var run = CoopSession.HeroInFlow;
         var scene = run?.Scene;
-        var youmu=__0.Target as SummonPerformanceYoumu;
-        if(owner==null && !heroOwner.HasValue && !phaseFlow && !isResolveHit && (run == null || run.Leaving) && youmu is null) return;
+        // The native entrance, dash and defeat sequences use both instance
+        // delegates and closures. Some timers are never added to TimeTasks.
+        bool enemyTimer=EncounterTimerType(__0.Method.DeclaringType);
+        // A retry advances the room epoch before Again retires the old scene.
+        bool encounterTip=run!=null && __0.Method.DeclaringType?.DeclaringType==typeof(HoreModeSettings) &&
+            __0.Method.Name.StartsWith("<CreateTip>",StringComparison.Ordinal);
+        bool roundTimer=enemyTimer || doll is not null || phaseFlow || isResolveHit || encounterTip;
+        if(owner==null && !heroOwner.HasValue && !roundTimer && (run == null || run.Leaving)) return;
+        Component? source=doll;
+        if(enemyTimer && __0.Target is object target)
+            source=target as Component ?? ActorContexts.CapturedOwner(target) as Component;
         var original=__0;
         bool spellExpiry = guestTimer && original.Method.DeclaringType?.DeclaringType == typeof(PlayerNormal) &&
             original.Method.Name.StartsWith("<ReleaseSkill>", StringComparison.Ordinal);
-        var session=isResolveHit?NetworkSession.Instance:null;
+        var session=roundTimer ? NetworkSession.Instance : null;
         uint epoch=session?.Epoch??0;
         bool hitAnim=isResolveHit && original.Target?.GetType().Name=="<>c";
         __0=value => {
             if(run != null && (CoopSession.HeroInFlow != run || run.Scene != scene || run.Leaving)) return;
+            if(roundTimer && (!CoopSession.Active || CoopSession.Unsafe || session!=NetworkSession.Instance ||
+                session!=null && (!session.InBattle || session.Epoch!=epoch))) return;
+            // A summon can disappear without a scene or round change.
+            if(source is not null && (!source || source is SummonPerformanceBase summon && !summon.Summon)) return;
             // Same-scene retries can replace P2 before Player.Init's delayed
             // EnterLevelScene callback or an equipment timer runs.
             if(guestTimer && (owner != ActorContexts.Primary || !ActorContexts.LocalGuestActive)) return;
-            if(owner!=null && owner.Player==null) return;
+            if(owner!=null && (owner.Destroying || !owner.Player || !ActorContexts.Actors.Contains(owner))) return;
             // ReleaseSkill keeps both slots locked until its duration callback
             // installs the real cooldown. A downed actor cannot run it yet.
             if(spellExpiry && owner is {Dead:true})
@@ -210,8 +237,6 @@ internal static class ActorTimerPatch
                 owner.FinishEffectsOnRevive += () => original(value);
                 return;
             }
-            // The dash recovery timer can outlive Youmu's summon within the same scene.
-            if(youmu is not null && !youmu.Summon) return;
             if(phaseFlow) EncounterFlow.Depth++;
             try
             {
@@ -219,7 +244,7 @@ internal static class ActorTimerPatch
                 {
                     using(owner.Enter())
                     {
-                        if(isResolveHit && !CanRunResolveHitTimer(hitAnim,session,epoch)) return;
+                        if(isResolveHit && !CanRunResolveHitTimer(hitAnim)) return;
                         original(value);
                     }
                 }
@@ -228,13 +253,13 @@ internal static class ActorTimerPatch
                     if(CoopSession.HeroInFlow != bound.Run || bound.Run.Leaving) return;
                     using(HeroOwnerScope.EnterBindOnly(bound.Run,bound.OwnerId))
                     {
-                        if(isResolveHit && !CanRunResolveHitTimer(hitAnim,session,epoch)) return;
+                        if(isResolveHit && !CanRunResolveHitTimer(hitAnim)) return;
                         original(value);
                     }
                 }
                 else
                 {
-                    if(isResolveHit && !CanRunResolveHitTimer(hitAnim,session,epoch)) return;
+                    if(isResolveHit && !CanRunResolveHitTimer(hitAnim)) return;
                     original(value);
                 }
             }
@@ -601,12 +626,14 @@ internal static class CoopTargetPatch
 {
     private static bool Prefix(EnumTargetId targetId, ref Transform __result)
     {
-        if(!CoopSession.Active || !CoopSession.Host || targetId!=EnumTargetId.Player || ActorContexts.Primary==null || CoopSession.Starting) return true;
-        var origin=Boss.Instance!=null ? Boss.Instance.transform.position : ActorContexts.Primary.Player.transform.position;
+        if(!CoopSession.Active || !CoopSession.Host || targetId!=EnumTargetId.Player || CoopSession.Starting) return true;
+        var primary=ActorContexts.Primary;
+        if(primary==null || primary.Destroying || !primary.Player) return true;
+        var origin=Boss.Instance!=null ? Boss.Instance.transform.position : primary.Player.transform.position;
         CoopActor? actor=null;var distance=float.PositiveInfinity;
         foreach(var candidate in ActorContexts.Actors)
         {
-            if(candidate.Dead) continue;
+            if(candidate.Dead || candidate.Destroying || !candidate.Player) continue;
             var next=(candidate.Player.transform.position-origin).sqrMagnitude;
             if(next<distance) {actor=candidate;distance=next;}
         }
@@ -629,9 +656,26 @@ internal static class CoopTargetPatch
         }
 #endif
         // Native boss tracking continues during the team defeat animation.
-        __result=(actor??ActorContexts.Primary).Player.transform;
+        __result=(actor??primary).Player.transform;
         return false;
     }
+}
+
+// Factory batteries and Eientei's robots can still tick after StopActors.
+// Player.Instance can outlive its entry in the native target stack.
+[HarmonyPatch]
+internal static class CoopDeviceTarget
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        yield return AccessTools.DeclaredMethod(typeof(DeviceBase), nameof(DeviceBase.IsActive));
+        yield return AccessTools.DeclaredMethod(typeof(Robot2), "LateUpdate");
+    }
+
+    private static bool Prefix() =>
+        !CoopSession.Active || !CoopSession.Host ||
+        !CoopSession.Starting && ActorContexts.Primary is { Initialized:true, Destroying:false } actor &&
+        actor.Player && actor.Player.gameObject.activeInHierarchy && Player.CurrentState != null;
 }
 
 // Timed expiry can create an explosion without a collision callback.

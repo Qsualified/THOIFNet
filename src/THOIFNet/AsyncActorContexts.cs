@@ -17,6 +17,8 @@ internal static class AsyncActorContexts
 {
     private static readonly AccessTools.FieldRef<PlayerNormal,bool> skillActive =
         AccessTools.FieldRefAccess<PlayerNormal,bool>("m_SkillDuration");
+    private static readonly AccessTools.FieldRef<BuffContainer,Dictionary<int,List<BaseBuff>>> activeBuffs =
+        AccessTools.FieldRefAccess<BuffContainer,Dictionary<int,List<BaseBuff>>>("_buffDict");
     private static IEnumerable<MethodBase> TargetMethods()
     {
 #if THOIFNET_TEST
@@ -49,14 +51,64 @@ internal static class AsyncActorContexts
             if(move!=null) yield return move;
         }
     }
-    private static bool Enter(object owner, string method, out ActorScope scope)
+    private static bool StillApplied(BaseBuff buff)
+    {
+        var container=buff.Owner.BuffContainer;
+        return container!=null && activeBuffs(container).TryGetValue(buff.BuffId,out var list) && list.Contains(buff);
+    }
+
+    private static bool ResumeBuff(BaseBuffEffect effect, string method, CoopActor? actor)
+    {
+        var buff=effect.BaseBuff;
+        if (buff.Owner is Player && (actor==null || actor.Destroying || !actor.Player)) return false;
+        if (effect is BECreatePrefabToViewPos && !Camera.main) return false;
+        if (effect is BECreatePrefabToAimDir or BESuckAttack && actor==null && !Player.Instance) return false;
+        if (effect is BESuckAttack && !buff.Owner.Mono.GetComponentInChildren<SkillPoint>()) return false;
+        if (effect is BECreatePrefabToAimDir or BECreatePrefabToViewPos or BECreatePrefabToBuffTargetPos or BECreatePrefabToWorldPos)
+        {
+            // Outside DLC3, a cold load can finish after OnRemove has already
+            // retired the prefab. One-shot consumables intentionally outlive removal.
+            return buff is ConsumableBuff || StillApplied(buff);
+        }
+        if (effect is BEIceShield && actor!=null)
+        {
+            if (method=="PoSui") return actor.Player.GetComponentInChildren<ShieldPoint>();
+            // OnAdd counts the shield before loading it. RealHit consumes it
+            // before loading the break effect. Both need a matching OnRemove
+            // even if death or a missing attachment cancels the visual.
+            if (method is "OnAdd" or "RealHit")
+            {
+                if (actor.Dead)
+                {
+                    actor.FinishEffectsOnRevive += () => RemoveShield(buff);
+                    return false;
+                }
+                var point=actor.Player.ShieldPoint;
+                if (!point || method=="RealHit" && !point.GetComponentInChildren<ShieldPoint>())
+                {
+                    using (actor.Enter()) RemoveShield(buff);
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static void RemoveShield(BaseBuff buff)
+    {
+        if (StillApplied(buff)) TimedBuffExpiry.Dispatch(buff.Owner, () =>
+            BaseSingleTon<EventManager>.Instance.ExecuteEvent(EventId.BuffRemove,buff.UniqueId));
+    }
+
+    private static bool Enter(object owner, string method, int state, out ActorScope scope)
     {
         scope=default;
         if(owner is Component expired && expired==null) return false;
         if(owner is TestRocket rocket && !rocket.gameObject.activeInHierarchy) return false;
-        if(owner is BaseBuffEffect effect && effect.BaseBuff.Owner.Mono==null) return false;
+        if(owner is BaseBuffEffect effect && !effect.BaseBuff?.Owner?.Mono) return false;
         if(!CoopSession.Active || CoopSession.Movement) return true;
         var actor = CoopSession.Host || ActorContexts.Primary is { Id:2 } ? ActorContexts.Resolve(owner) : null;
+        if (state>=0 && owner is BaseBuffEffect buff && !ResumeBuff(buff,method,actor)) return false;
         // ReleaseSkill can await a flash asset before registering its cooldown.
         // Both roles discard the continuation on death. Unlock the next life.
         if (actor is { Dead:true } && method == "ReleaseSkill" && owner is PlayerNormal normal)
@@ -99,6 +151,8 @@ internal static class AsyncActorContexts
         // Capture the source method name once at patch time, not on every continuation.
         int end = type.Name.IndexOf('>');
         yield return new CodeInstruction(OpCodes.Ldstr, end > 1 ? type.Name.Substring(1, end - 1) : "");
+        yield return new CodeInstruction(OpCodes.Ldarg_0);
+        yield return new CodeInstruction(OpCodes.Ldfld,AccessTools.Field(type,"<>1__state"));
         yield return new CodeInstruction(OpCodes.Ldloca,scope);
         yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(AsyncActorContexts),nameof(Enter)));
         yield return new CodeInstruction(OpCodes.Brtrue,run);

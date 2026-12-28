@@ -159,7 +159,8 @@ internal sealed class HeroFixedView
             HeroModePerformance.Performance || speaking || tc || run.Camp.Phase!=CampPhase.Free);
         state.Reset();
         state.Put(locked);
-        state.Put((short)(run.Level==-1 && Player.Spine ? Player.Spine.Anim.GetComponent<Renderer>().sortingOrder : 11));
+        var rig=run.Level==-1 && Player.Spine ? Player.Spine.Anim : null;
+        state.Put((short)(rig && rig!.TryGetComponent<Renderer>(out var renderer) ? renderer.sortingOrder : 11));
         var panel=BattlePanel.Instance;
         state.Put(panel.gameObject.activeInHierarchy);
         state.Put(panel.BossFade.gameObject.activeInHierarchy);
@@ -182,13 +183,17 @@ internal sealed class HeroFixedView
         state.Put(shared && run.Camp.Selecting && run.Shared.难度选择教学 && DynamicPanel.Instance.ExistTeaching);
         state.Put(speaking);
 
+        // TC sets ExistTC before waiting for its dynamic page list. Preserve
+        // the camera lock during that wait, then publish the initialized page.
+        int index=tc ? tutorialPage(tc!) : -1;
+        if(tc && (tc!.NeedInit || tc.Sprites==null || index<0 || index>=tc.Sprites.Count ||
+            string.IsNullOrEmpty(tc.Sprites[index]) || tc.transform.childCount==0)) tc=null;
         state.Put(tc ? tutorialKeys.GetValue(tc!,_=>throw new InvalidOperationException("原生教学缺少资源键")) : "");
         if(tc)
         {
 #if THOIFNET_TEST
             if(tc!=publishedTutorial) Plugin.Log.LogInfo($"HERO TUTORIAL host {tc!.name} mask={tc.TryGetComponent<Image>(out _)}");
 #endif
-            int index=tutorialPage(tc!);
             state.Put(tc!.Sprites[index]);
             state.Put(tc.Prefabs!=null && index<tc.Prefabs.Count ? tc.Prefabs[index]??"" : "");
             state.Put(tc.CloseBtn && tc.CloseBtn.gameObject.activeSelf);
@@ -316,6 +321,7 @@ internal sealed class HeroFixedView
         }
         sceneVisible=r.GetBool();
         if(!sceneVisible) sceneFade=0;
+        title=GuestVictoryTitle(title);
         var key=title==0?"":victories[title-1];
         if(caption && caption!.name!=key) {Remove(caption);caption=null;}
         if(title!=0 && !caption)
@@ -537,7 +543,18 @@ internal sealed class HeroFixedView
                     victoryTitle=(byte)(i+1);
             }
         }
-        return victoryTitle;
+        return GuestVictoryTitle(victoryTitle);
+    }
+
+    private static byte GuestVictoryTitle(byte nativeTitle)
+    {
+        // The host owns the reveal time. Only the machine simulating P2 knows
+        // their grade at this point, before the final battle facts are sent.
+        if (nativeTitle==0) return 0;
+        var guest=ActorContexts.Actors.Find(actor=>actor.Id==2);
+        if (guest==null || !guest.Player || guest.Destroying) return nativeTitle;
+        using (guest.Enter())
+            return Player.AllStageNoHit==1 ? (byte)2 : (byte)1;
     }
 
     internal bool TryPrefab(string key,out GameObject prefab)
